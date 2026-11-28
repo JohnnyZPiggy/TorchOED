@@ -1,62 +1,53 @@
-# Week 19 goal — 2026-11-27 → 2026-12-03 (P2.5 part 3: TorchOED Studio, bootstrap and batched fits)
+# Week 20 goal — 2026-11-28 → 2026-12-04 (CONSOLIDATION: P2.5 exit audit and the Studio ANOVA defect, technical report and documentation health, 0.10.0 TestPyPI)
 
-**Auto-advance (Architect, 2026-11-27).** Week 18 (P2.5 part 2) goals were met on 2026-11-27:
-- G1 torch REML: `fit_reml` (§136–§138, #607); exact balanced EMS solution **81 / 81** quantities at 1e-10; R lme4 2.1-0 + lmerTest 3.2-1 within the W18 reference rule.
-- G2 prediction profiler data: `predict_least_squares` + `prediction_trace` (§139, #609); R `predict` **2 / 2** published examples MATCH at 1e-8 (`reports/w18-predict`).
-- G3 desirability: `d_max`, `d_min`, `d_target`, `d_overall`, `maximize_desirability` (§140–§142, #611); **2 / 2** checks: 15 frozen R `desirability` 2.1 values, max abs 8.9e-15; default-start D = 0.9425094070843 ≥ R 0.942509403229837 and ≥ the 101³ grid maximum 0.9400058.
+**Auto-advance (Architect, 2026-11-28).** Week 19 (P2.5 part 3) goals were met on 2026-11-28:
+- G1 Studio design workflow: **10 / 10** steps on E1 `rsm::ChemReact` and E2 `nlme::Oats`, every value equal to the direct library call (#622, #626).
+- G2 Studio analysis workflow and demo: **6 / 6** API steps (#628, #645; E2 profile via `predict_reml`, §146–§148, #640); replay demo on the docs site; run-locally guide (#633). Live hosting moved to P4 (Scientist decision 2026-11-28, 2A).
+- G3 bootstrap intervals and batched fits: **3 / 3** (#619, #633; GPU measurement `reports/w19-bootstrap-gpu`, CPU stays the default).
 
-Held-out H49–H51 were recorded as-is (#610, PR #613, `reports/w18-heldout`, R 4.5.2, lme4 2.1-0, lmerTest 3.2-1, run 45985746679): **3/3 MATCH**.
-- H49 MATCH: `lme4::cake` REML vs the exact EMS solution, max relative 2.96e-13; all variance components positive.
-- H50 MATCH: `stackloss` prediction at x₀ vs R `predict`, max relative 2.1e-15.
-- H51 MATCH: exact desirability optimum, |D − √0.605| = 2.2e-16, point error 5.1e-11.
+Held-out H52–H54 were recorded as-is (#649, PR #651, `reports/w19-heldout`, R 4.5.2, run 46161805372): **2 MATCH, 1 NO MATCH**.
+- H52 NO MATCH: `ToothGrowth`, `len ~ supp * factor(dose)` through Studio. Coefficients and SEs agree within 3.9e-15 relative, but Studio's ANOVA has 5 one-df rows (one per dummy column) while R `anova` has 3 terms (df 1, 2, 2). The metric is undefined on unequal lengths.
+- H53 MATCH: `PlantGrowth` Studio profile, max relative 1.55e-15.
+- H54 MATCH: `cars` residual bootstrap with R's frozen indices, max relative 8.75e-15.
 
 Baseline: `main` at the START of this goal's commit task.
 
-**Why this week:** P2.5 ends this week (VISION.md, weeks 17–19). The analysis functions are in the library; this week builds TorchOED Studio on top of them (VISION.md "Library first, light Studio") and closes the last P2.5 analysis row (bootstrap intervals and batched fits, carried from W18). Week 20 is a consolidation week.
+**Why this week:** week 20 is a consolidation week (VISION.md weekly cadence), so it adds no new features. The P2.5 exit evidence in VISION.md asks for analysis results matching R on published examples and Studio running end to end with automated workflow tests and a hosted demo. H52 found a real defect: Studio's `/api/fit` passes one term per model column to `fit_least_squares`, so a factor with more than two levels, or its interactions, is not tested as one term the way R `anova` and JMP's effect tests do. The library already supports grouped terms (`terms=`, §123–§124). The fix belongs to this week because it is a correctness fix in existing Studio code, not a new capability. The Scientist also decided on 2026-11-28 to drop the JOSS paper in favour of a living technical report (VISION.md, Publication), and `docs/ROADMAP.md` asks every minor release to update `docs/TECH_REPORT.md`, which does not exist yet. The last release was 0.9.0 (week 16); weeks 17–19 added the analysis functions and the Studio package.
 
-**Studio rules (binding for G1–G2).**
-- Studio is its own package in `studio/` (distribution `torchoed-studio`, import `torchoed_studio`), with its own `pyproject.toml`; it depends on `torchoed` and the Python standard library only. The core library never imports it; core `pyproject.toml` and `src/` are unchanged by Studio work.
-- Server: a standard-library HTTP server with JSON endpoints, one per workflow step; every endpoint calls public `torchoed` functions only. Client: one static page (plain HTML/CSS/JS, no build step, no CDN), responsive, with a web app manifest and a service worker so it is installable as a PWA (VISION.md P6 groundwork).
-- Tests live in `studio/tests/` and run in ordinary CI on one Linux job. Every Studio number in a test is compared with the direct public-library call on the same inputs (equal values, not re-tolerance) and, where a frozen R reference already exists in `reports/`, with that reference at its frozen tolerance.
-- Published examples: **E1** `rsm::ChemReact` (2-factor central composite design in 2 blocks, 14 runs; data in `reports/w17-lm-published/ChemReact.csv`) and **E2** `nlme::Oats` (split-plot: 6 blocks, 3 varieties on whole plots, 4 nitrogen levels on subplots; data in `reports/w17-reml-check/Oats.csv`).
+**Architect check (2026-11-28, sandbox, NumPy/SciPy dev reference on `reports/w19-heldout/ToothGrowth.csv`):** type I sequential F tests with grouped column blocks (supp: 1, dose: 2, supp:dose: 2) give F = 15.571979452497196, 91.99996489286707, 4.106991094022512, equal to R's 15.5719794524972, 91.9999648928671, 4.10699109402252 at ≤ 1e-14 relative. So grouping the existing columns into terms is enough; no new statistics are needed.
 
 | Goal | Falsifiable target | Baseline |
 |---|---|---|
-| **G1 Studio design workflow** | Five steps through the Studio JSON API: (1) factors and model, (2) generate design (public constructors or search; for E1 and E2 the generated runs equal the published layout as a multiset of runs, block and whole-plot labels up to relabelling; E1 compared in natural units to the published 2-decimal rounding, |Δ| ≤ 0.005), (3) evaluate (`design_diagnostics`: correlation map, VIF, prediction variance/FDS, power), (4) compare designs (`compare_designs` of the generated design with one alternative of the same size), (5) export CSV (re-import is value-identical). Measured number: steps passing the automated workflow test on both examples with every value equal to the direct library call, target **10 / 10**; matrix row `Studio: factors/model → design → evaluate → compare → export` ✅ | 0 / 10; no `studio/` |
-| **G2 Studio analysis workflow and demo** | Three steps through the Studio JSON API on E1 and E2: (1) import responses (CSV), (2) fit (`fit_least_squares` for E1 with the second-order model; `fit_reml` for E2 with blocks and whole plots), (3) profile (`predict_least_squares` / `prediction_trace` at the design centre for E1, and `maximize_desirability` for one response goal). Fit and profile values equal the direct library call and the frozen R references (`reports/w17-lm-published`, `reports/w18-predict` at 1e-8; `reports/w17-reml-check` at 1e-10 vs exact EMS). Plus a static demo of the Studio page on the docs site that replays recorded API responses for E1 and E2 (no server; live hosting needs a Scientist decision because no paid service is added). Measured number: analysis steps passing on both examples, target **6 / 6**, and the demo page reachable on the deployed site; matrix row `Studio: import responses → fit → profiler; hosted demo` ✅ (live hosting marked as the open item) | 0 / 6; no demo |
-| **G3 Bootstrap intervals and batched fits** | One public residual-bootstrap function on a `fit_least_squares` fit (fixed design, Davison–Hinkley Algorithm 6.3: modified residuals rᵢ = eᵢ/√(1 − hᵢ), centred; y* = ŷ + r*; percentile intervals by R `quantile(type = 7)`), accepting either a torch generator or a given (n, B) index matrix, and fitting all B replicates in one batched call; plus batched least-squares fits over B designs of equal size, (B, n, p) → coefficients and SEs. Checks: (a) with index matrices frozen from one `r-oracle.yml` dispatch, replicate coefficients and interval ends equal R `lm` refits and `quantile(type = 7)` at **1e-10** on `datasets::stackloss` and `rsm::ChemReact`; (b) batched-over-designs coefficients and SEs equal a loop of `fit_least_squares` at **1e-12** and an exact `Fraction` oracle on a small case; (c) one GPU-track measurement, CPU vs CUDA, B ∈ {10⁴, 10⁵, 10⁶}, recorded as-is (the default device stays CPU unless CUDA is measured faster). Measured number: checks passed, target **3 / 3** ((c) counts only when measured); matrix row `bootstrap intervals and batched fits for closed-loop rounds` ✅ | 0 / 3; row ❌ |
+| **G1 P2.5 exit audit and the Studio ANOVA defect** | (a) Studio `/api/fit` (least-squares path) passes grouped `terms=` to `fit_least_squares`: one term for the block columns, one per factor (all its dummy columns), one per squared term, one per interaction of two factors (all its product columns). Columns and coefficients are unchanged. Check: on `reports/w17-lm-published/warpbreaks.csv` with `breaks ~ wool + tension` (Studio model `linear`, two categorical factors), the Studio ANOVA df, SS, F and p equal the direct `fit_least_squares` call with the same grouped terms, and match the frozen R `anova` in `reports/w17-lm-published/r.json` at 1e-8. The existing E1/E2 Studio tests stay green unchanged. (b) One table "P2.5 open items for Scientist decision" in `docs/CAPABILITY_MATRIX.md` lists every P2.5 row or cell still ◐, ❌ or NR, with the missing evidence, the reason and the week that would close it. It covers at least the statistics-package adapters row (PyStatistics BUILD, no adapter built) and Studio live hosting (P4, 2A). (c) One line in the matrix names the P2.5 signature evidence on a published example, from merged reports only, or "not shown" stated as-is. Measured number: Studio ANOVA rows that differ in count from R on warpbreaks, target **0**; P2.5 rows neither complete nor listed, target **0** | Studio passes one term per column (`server.py`, H52); no P2.5 open-items table; no P2.5 signature line |
+| **G2 Technical report and documentation health** | (a) `docs/TECH_REPORT.md` (new; one file) is the living technical report seed: scope and the four signatures, methods with links to the gate sections, the certificate statements, the external-oracle evidence table (one row per published example matched, with report links), the full held-out record H1–H56 with verdicts as recorded (NO MATCH and NOT_RUN kept), the GPU measurements recorded so far (same-host only), and a "how to cite" line pointing to the repository. Every number cites a merged report or PR. (b) JOSS wording is replaced by the technical report everywhere outside historical reports: the matrix row `JOSS paper` becomes the technical-report row (v1 on arXiv at 1.0, Scientist decision 2026-11-28), and README/website say the same. (c) `reports/README.md` indexes every directory under `reports/`. (d) `website/api.md` lists every name in `torchoed.__all__`, checked once by a throw-away script whose output goes in the handoff. Measured number: JOSS mentions outside `reports/` and the VISION/ROADMAP decision text + unindexed report directories + exported names missing from the API page, target **0**; `docs/TECH_REPORT.md` present with the H1–H56 table | no technical report; JOSS row in the matrix; 106 entries under `reports/` vs 99 index rows; API gaps counted by the G2 task |
+| **G3 Release 0.10.0 on TestPyPI** | Steps: (1) one fully green CI run on `main`, including `test (macos-latest, …)`, recorded by run id; (2) version 0.10.0, with the CHANGELOG `Unreleased` section becoming `[0.10.0]` and `docs/TECH_REPORT.md` updated for the release; (3) the `testpypi.yml` workflow publishes `torchoed` 0.10.0; (4) a clean-venv install from TestPyPI runs `examples/cpu_quickstart.py` and one analysis guide snippet (`fit_least_squares` + `residual_bootstrap`), and the outputs are recorded. The Engineer pushes the tag in an Engineer task; `torchoed-studio` stays installed from the repository. Measured number: release steps done, target **4 / 4** | 0 / 4 (0.9.0 on TestPyPI) |
 
-**Held-out additions.** These are frozen here, before any week-19 task merges. They are never used for tests, tuning or dispatch choices. They run once at week end and are reported as-is.
-- **H52 (Studio import → fit, published data):** R `datasets::ToothGrowth` (60 rows), exported to CSV by `r-oracle.yml` in the week-end dispatch. Through the Studio JSON API with default settings: import the CSV, fit `len ~ supp * factor(dose)` (treatment contrasts in R's default column order).
-  - Reference: R `lm` + `anova` on the same model from that dispatch, with `sessionInfo()`.
+**Held-out additions.** These are frozen here, before any week-20 task merges. They are never used for tests, tuning or dispatch choices. They run once at week end and are reported as-is. H52 is not re-run; its NO MATCH stays in the record.
+- **H55 (Studio one-way fit, published data):** R `datasets::chickwts` (71 rows, `weight ~ feed`, 6 feeds), exported to CSV by `r-oracle.yml` in the week-end dispatch. Through the Studio JSON API with default settings: import the CSV, fit with `feed` as one categorical factor (Studio model `linear`).
+  - Reference: R `lm(weight ~ feed)` + `anova` from that dispatch, with `sessionInfo()`.
   - Shared metric: max relative difference over coefficients, SEs, and the ANOVA F and p values.
   - Verdict: MATCH if ≤ 1e-8, otherwise NO MATCH with the worst quantity.
-- **H53 (Studio profiler, published data):** R `datasets::PlantGrowth` (30 rows, `weight ~ group`), exported in the same dispatch. Through the Studio JSON API with default settings: import, fit, and profile at each of the three groups (level 0.95).
-  - Reference: R `predict(fit, newdata, interval = "confidence", se.fit = TRUE)` and `interval = "prediction"`.
-  - Shared metric: max relative difference over the fit, its SE and the four interval ends, all three groups.
+- **H56 (Studio Latin square, published data):** R `datasets::OrchardSprays` (64 rows, 8 × 8 Latin square), exported in the same dispatch. Through the Studio JSON API with default settings: import, fit `decrease ~ factor(rowpos) + factor(colpos) + treatment` as three categorical factors (Studio model `linear`).
+  - Reference: R `lm(decrease ~ factor(rowpos) + factor(colpos) + treatment)` + `anova`, with `sessionInfo()`.
+  - Shared metric: max relative difference over coefficients, SEs, and the ANOVA F and p values.
   - Verdict: MATCH if ≤ 1e-8, otherwise NO MATCH with the worst quantity.
-- **H54 (residual bootstrap, frozen indices):** R `datasets::cars` (50 rows), model `dist ~ speed`. The same dispatch writes the index matrix `set.seed(20261203); matrix(sample.int(50, 50 * 999, replace = TRUE), 50)` and computes in R the Algorithm 6.3 replicates (modified centred residuals as in G3, y* = ŷ + r*[idx], `lm` refit) and the 0.025 / 0.975 `quantile(type = 7)` interval for both coefficients.
-  - TorchOED: the G3 bootstrap function with default settings and that index matrix.
-  - Shared metric: max relative difference over the four interval ends.
-  - Verdict: MATCH if ≤ 1e-10, otherwise NO MATCH with the worst quantity.
 
 If a reference call fails or its versions are not recorded, its column is `NOT_RUN`, with the error verbatim.
 
 **Timing rule (durable, Scientist 2026-11-07):** per restart unless a goal says otherwise.
 
 **Safeguards:**
-- Production numerical dependency stays torch only. Studio depends on `torchoed` and the standard library only and is never a dependency of `torchoed`. R stays a dev-only reference; pyproject, `src/`, `studio/` and `tests/` never import or call it.
-- Studio calls public library functions only and adds no numerical code of its own; any number shown in Studio is the library's number.
-- Bootstrap math is gated before code (identities marked PROVED/OBSERVED/CONJECTURE, independent math review). Reported tables are float64; no FP32 path feeds them.
-- Analysis and Studio code call no new search code; any change to search code reruns `tools/bench_b0.py`, with no time regression and identical D results.
-- No paid service: no paid hosting, no paid runners; live Studio hosting is a Scientist decision.
+- No new public functions or keywords in `torchoed`; no new Studio endpoints. Refactors keep every behaviour test and every D/A/I result unchanged. Any change to search code reruns `tools/bench_b0.py`, with no time regression and identical D results.
+- The G1 fix is checked on non-held-out data only (warpbreaks, frozen in `reports/w17-lm-published`). H55–H56 are frozen above before the fix merges.
+- Matrix, checklist and technical-report statuses cite merged reports or PRs only. Open-items entries are proposals: a row counts as deferred only after a Scientist signal.
+- Studio depends on `torchoed` and the standard library only and adds no numerical code of its own.
 - External references follow the VISION.md oracle rules: R on `r-oracle.yml`, Colab only for GPU, one GPU task at a time.
-- No tuning on held-out cases. Historical reports and evidence are preserved.
+- No tuning on held-out cases. Historical reports and evidence are preserved, never deleted.
+- Releases and tag pushes are Engineer tasks. Real PyPI waits for the Scientist.
 
 **Out of scope this week:**
-- Live hosted Studio server (needs a Scientist decision on a free host), user accounts, persistent projects, plotting libraries, JMP-style data tables or scripting.
-- Browser automation tests (consider in the W20 consolidation), mobile packaging (P6).
-- Pairs (case) bootstrap, BCa intervals, bootstrap for REML fits.
-- Random slopes, unbalanced-data Kenward–Roger df, general GLMM, survival analysis and GP surrogates (out of scope by decision or beyond the designed structures).
-- Deferred P2+ items (Scientist 2026-11-21): group-orthogonal supersaturated designs, hard-to-change covariates, sphere packing, MSA, batched sample-size search.
-- P3, A/I GPU timing (W23), real PyPI and Issue #13.
+- New capabilities, including P3 work (approximate designs start in week 21 after the Mentor landscape review and gate), Studio live hosting (P4), browser automation tests (with the hosted Studio, P4), mobile packaging (P6).
+- A `torchoed-studio` release on TestPyPI.
+- Statistics-package adapters (the open-items table records the decision needed).
+- arXiv submission (week 28, needs the Scientist), any journal or conference submission.
+- Deferred P2+ items (Scientist 2026-11-21), real PyPI and Issue #13.

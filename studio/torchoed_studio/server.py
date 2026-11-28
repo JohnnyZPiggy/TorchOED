@@ -41,7 +41,7 @@ def fit_matrix(body):
         k = int(ids.max())
         columns += [(ids[:, None] == torch.arange(2, k+1)).double()]
         names += [f"Block{b}" for b in range(2, k+1)]
-        widths.append(k-1)
+        widths += [k-1] if k > 1 else []
     for j, factor in enumerate(body["factors"]):
         values = [row[j] for row in body["runs"]]
         if "low" in factor:

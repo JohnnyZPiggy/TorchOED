@@ -61,9 +61,9 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 |---|---|---|
 | BoTorch/Ax adapter for sequential design | ❌ | W25 |
 | gradient-based continuous design | ❌ | W25–26 |
-| API freeze, semver, deprecation policy, 1.0 on PyPI | ❌ (TestPyPI 0.7.0) | W27–28 |
+| API freeze, semver, deprecation policy, 1.0 on PyPI | ❌ (TestPyPI 0.9.0) | W27–28 |
 | discrete choice designs (idefix-style) | ❌ | W26 |
-| JOSS paper | ❌ | W28 |
+| living technical report (docs/TECH_REPORT.md); v1 on arXiv at 1.0 (Scientist decision 2026-11-28) | ◐ seed (#663) | W20 seed; W28 arXiv |
 
 ## Parity checklist vs JMP 18 DOE and R (Scientist 2026-11-16)
 One row per capability a practitioner would look for in JMP or the named R packages. "Advantage" names the TorchOED signature to demonstrate on that row where one applies.

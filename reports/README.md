@@ -103,3 +103,9 @@ One row per report directory. `current` retains distinct acceptance evidence; it
 | [w17-heldout](w17-heldout/) | W17 frozen H46–H48: npk least-squares, mixed-level OA, constrained mixture (#587) | 3/3 MATCH |
 | [w18-heldout](w18-heldout/) | W18 frozen H49–H51: cake REML, stackloss prediction, exact desirability optimum (#610) | 3/3 MATCH |
 | [w19-heldout](w19-heldout/) | W19 frozen H52-H54: Studio categorical fit/profile and residual bootstrap (#649) | H52 NO MATCH (ANOVA partition); H53/H54 MATCH; no tuning |
+| [w18-r-refs](w18-r-refs/) | W18 prediction and desirability references (#604) | frozen R references (R 4.5.2, run 45936707367) |
+| [w18-predict](w18-predict/) | W18 prediction profiler: frozen R comparison (#609) | Published examples: 2/2 MATCH |
+| [w18-desirability](w18-desirability/) | W18 desirability G3 (#611) | Checks (a) and (b): PASS; no timing or global-optimality claim |
+| [w19-bootstrap-refs](w19-bootstrap-refs/) | W19 residual-bootstrap references (#621) | frozen R references (R 4.5.2, run 46001372942) |
+| [w19-bootstrap-gpu](w19-bootstrap-gpu/) | W19 residual bootstrap CPU/CUDA (#636) | Tesla T4, same-host only: CPU faster; CPU stays default; 65 PASS cells |
+| [w19-reml-predict-refs](w19-reml-predict-refs/) | W19 REML prediction references (#644) | frozen R references (R 4.5.2, run 46132567842) |

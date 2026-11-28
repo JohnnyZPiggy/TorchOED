@@ -146,5 +146,19 @@ Decided by the Scientist on 2026-11-21 ("同意建议", [#516](https://github.co
 
 P2+ signature on a published example: not shown (not a P2+ exit blocker; week-16 evidence task, Scientist 2026-11-21)
 
+## P2.5 open items for Scientist decision
+
+Listed for Scientist decision; listing is not a deferral approval. Open P2.5 rows or cells neither completed nor listed: 0 (5 listed).
+
+| Item | Row / column | Status | Missing evidence | Why | Proposed close |
+|---|---|---|---|---|---|
+| Optional statistics-package adapters | P2.5 optional adapters | ◐; PyStatistics 7.0.0 BUILD | Working optional adapter and validated comparisons | Installation failed; PyStatistics comparisons NOT_RUN; no adapter built ([w17-reml-check](../reports/w17-reml-check/), #567) | W21: Architect decision on reuse package before adapter dispatch |
+| Studio live hosting | P2.5 import responses / hosted demo | ◐ | Live hosted Studio | Replay and local guide exist; live hosting moved to P4 (#633, #645; [w19-heldout](../reports/w19-heldout/)) | Scheduled: P4 (Scientist 2026-11-28, 2A) |
+| Interactive DOE workflow | Checklist Interactive DOE workflow | ◐ | Live hosting for the end-to-end workflow | Design 10/10 and analysis 6/6; replay is available, live hosting remains open (#626, #628, #645) | Scheduled: P4 (Scientist 2026-11-28, 2A) |
+| Studio grouped ANOVA | P2.5 import responses / HO; checklist Interactive DOE workflow | H52 NO MATCH within ◐ | Grouped factor and interaction ANOVA through Studio | One row per dummy column differs from R term grouping; frozen H52 stays NO MATCH ([w19-heldout](../reports/w19-heldout/), #649) | W20 G1 (a), #653 |
+| Historical positional least-squares verdict | P2.5 least-squares / Ext; checklist Fit Model | Frozen positional 1/2 within ✅ | Historical positional agreement | Term-order re-score is 2/2 MATCH; original positional verdict retained ([w17-lm-published](../reports/w17-lm-published/), #562, #576) | W20 audit: retain history; Scientist decision if further action is wanted |
+
+P2.5 signature on a published example: not shown; published-example parity is recorded, but the measured GPU bootstrap is slower than CPU ([w19-bootstrap-gpu](../reports/w19-bootstrap-gpu/)) and the merged P2.5 reports do not demonstrate another VISION signature.
+
 ## Known documentation debt (week 12 consolidation)
 Documentation debt is closed by #363 and #365.

@@ -3,9 +3,8 @@ from pathlib import Path
 from threading import Thread
 from urllib.request import Request, urlopen
 from http.server import ThreadingHTTPServer
-import pytest
 import torch
-from torchoed import fit_least_squares, fit_reml, predict_least_squares, prediction_trace, d_max, maximize_desirability
+from torchoed import fit_least_squares, fit_reml, predict_reml, predict_least_squares, prediction_trace, d_max, maximize_desirability
 from torchoed_studio.server import Handler, handle, json_values
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,8 +58,15 @@ def test_oats_fit():
     ref = json.loads((ROOT/"reports/w17-reml-check/results.json").read_text())["cases"]["Oats"]["exact"]
     for a, b in (("coef", "fixed"), ("se", "SE"), ("df", "df"), ("variance", "variance"), ("loglik", "logLik")):
         close(out[a], ref[b], 1e-10)
-    with pytest.raises(ValueError, match="profile needs a least-squares fit"):
-        handle("/api/profile", body)
+    ref = json.loads((ROOT/"reports/w19-reml-predict-refs/r.json").read_text())["contest"]
+    for i, point in enumerate((v, n) for v in sorted(E2[0]["levels"]) for n in E2[1]["levels"]):
+        v, n = point
+        row = [1]+[float(v == z) for z in ("Marvellous", "Victory")]+[float(n == z) for z in (.2, .4, .6)]+[float(n == z and v == w) for z in (.2, .4, .6) for w in ("Marvellous", "Victory")]
+        prediction = handle("/api/profile", dict(body, point=point))["prediction"]
+        assert prediction == json_values(predict_reml(fit, torch.tensor([row], dtype=torch.float64)))
+        for key, rkey in (("fit", "Estimate"), ("se", "Std. Error"), ("df", "df")):
+            close(prediction[key], ref[i][rkey], 1e-8 if key == "fit" else 1e-4)
+        close(prediction["ci"], [ref[i]["lower"], ref[i]["upper"]], 1e-4)
 
 def test_chemreact_profile():
     body = imported(); fit = chem_fit(body)

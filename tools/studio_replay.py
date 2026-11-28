@@ -31,8 +31,7 @@ def record():
                        whole_plot=['Block', 'Variety'] if oats else None)
         state = dict(factors=factors, model='interaction' if oats else 'quadratic', **save('import', request))
         save('fit', state)
-        if not oats:
-            save('profile', state)
+        save('profile', state)
     return json.dumps(entries, indent=1, sort_keys=True)
 
 

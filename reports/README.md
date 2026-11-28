@@ -102,3 +102,4 @@ One row per report directory. `current` retains distinct acceptance evidence; it
 | [w17-oa-design](w17-oa-design/) | W17 DoE.base oa.design catalogue comparison (#573) | 8/8 MATCH: run count, strength 2, A3 |
 | [w17-heldout](w17-heldout/) | W17 frozen H46–H48: npk least-squares, mixed-level OA, constrained mixture (#587) | 3/3 MATCH |
 | [w18-heldout](w18-heldout/) | W18 frozen H49–H51: cake REML, stackloss prediction, exact desirability optimum (#610) | 3/3 MATCH |
+| [w19-heldout](w19-heldout/) | W19 frozen H52-H54: Studio categorical fit/profile and residual bootstrap (#649) | H52 NO MATCH (ANOVA partition); H53/H54 MATCH; no tuning |

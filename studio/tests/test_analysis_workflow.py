@@ -49,6 +49,18 @@ def test_chemreact_fit():
         for key in keys:
             close(out[group][key], ref[group][key], 1e-8, key == "p")
 
+def test_warpbreaks_grouped_anova():
+    factors = [dict(name="wool", levels=["A", "B"]), dict(name="tension", levels=["L", "M", "H"])]
+    body = dict(handle("/api/import", dict(csv=(ROOT/"reports/w17-lm-published/warpbreaks.csv").read_text(), factors=factors, response="breaks")), factors=factors, model="linear")
+    matrix = torch.tensor([[1, float(w == "B"), float(t == "L"), float(t == "M")] for w, t in body["runs"]], dtype=torch.float64)
+    direct = json_values(fit_least_squares(matrix, torch.tensor(body["response"], dtype=torch.float64), terms=(1, 1, 2)))
+    out = handle("/api/fit", body)["anova"]
+    assert out["df"] == [1, 2]
+    ref = json.loads((ROOT/"reports/w17-lm-published/r.json").read_text())["warpbreaks"]["anova"]
+    for key in ("ss", "f", "p"):
+        assert out[key] == direct["anova"][key]
+        close(out[key], ref[key], 1e-8, key == "p")
+
 def test_oats_fit():
     body = imported(True)
     matrix = [[1]+[float(v == z) for z in ("Marvellous", "Victory")]+[float(n == z) for z in (.2, .4, .6)]+[float(n == z and v == w) for z in (.2, .4, .6) for w in ("Marvellous", "Victory")] for v, n in body["runs"]]

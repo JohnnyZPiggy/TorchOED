@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: Studio ANOVA tests each factor and interaction as one term, as R `anova` does.
+
 - Add `residual_bootstrap` percentile intervals and `fit_least_squares_batched` coefficients and SEs (§143–§144).
 
 - Add the `torchoed-studio` 0.1.0 package: design and analysis workflow JSON API, static PWA page, and replay demo on the docs site.

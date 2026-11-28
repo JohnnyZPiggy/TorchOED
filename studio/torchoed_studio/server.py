@@ -33,6 +33,7 @@ def features(body):
 
 def fit_matrix(body):
     groups, names = [], ["Intercept"]
+    widths = [1]
     n = len(body["runs"])
     columns = [torch.ones((n, 1), dtype=torch.float64)]
     if body.get("whole_plot") is None and body.get("block") is not None:
@@ -40,6 +41,7 @@ def fit_matrix(body):
         k = int(ids.max())
         columns += [(ids[:, None] == torch.arange(2, k+1)).double()]
         names += [f"Block{b}" for b in range(2, k+1)]
+        widths += [k-1] if k > 1 else []
     for j, factor in enumerate(body["factors"]):
         values = [row[j] for row in body["runs"]]
         if "low" in factor:
@@ -52,16 +54,20 @@ def fit_matrix(body):
             labels = [f"{factor['name']}[{v}]" for v in levels]
         groups.append((group, labels))
         columns.append(group)
+        widths.append(group.shape[1])
         names += labels
     if body["model"] == "quadratic":
         columns += [g.square() for g, _ in groups]
         names += [f"{labels[0]}^2" for _, labels in groups]
+        widths += [1 for g, _ in groups for _ in range(g.shape[1])]
     if body["model"] in ("quadratic", "interaction"):
         for i, (a, an) in enumerate(groups):
             for b, bn in groups[i+1:]:
                 columns += [(a[:, :, None]*b[:, None, :]).transpose(1, 2).flatten(1)]
                 names += [f"{x}:{y}" for y in bn for x in an]
+                widths.append(a.shape[1]*b.shape[1])
     body["terms"] = names
+    body["term_widths"] = tuple(widths)
     return torch.cat(columns, dim=1)
 
 
@@ -91,7 +97,7 @@ def handle(path: str, body: dict) -> dict | str:
     if path in ("/api/fit", "/api/profile"):
         F, y = fit_matrix(body), torch.tensor(body["response"], dtype=torch.float64)
         reml = body.get("whole_plot") is not None
-        fit = fit_reml(F, y, tuple(torch.tensor(body[k]) for k in ("block", "whole_plot"))) if reml else fit_least_squares(F, y, terms=(1,)*F.shape[1])
+        fit = fit_reml(F, y, tuple(torch.tensor(body[k]) for k in ("block", "whole_plot"))) if reml else fit_least_squares(F, y, terms=body["term_widths"] if path == "/api/fit" else (1,)*F.shape[1])
         if path == "/api/fit":
             return dict(json_values(fit), kind="reml" if reml else "least_squares", terms=body["terms"])
         factors = body["factors"]

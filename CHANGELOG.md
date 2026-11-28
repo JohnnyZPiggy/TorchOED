@@ -2,29 +2,32 @@
 
 ## Unreleased
 
-- Fix: Studio ANOVA tests each factor and interaction as one term, as R `anova` does.
+## [0.10.0] — 2026-11-28
+
+### Added
 
 - Add `residual_bootstrap` percentile intervals and `fit_least_squares_batched` coefficients and SEs (§143–§144).
-
 - Add the `torchoed-studio` 0.1.0 package: design and analysis workflow JSON API, static PWA page, and replay demo on the docs site.
-
 - Add Derringer–Suich desirabilities and a CPU float64 autograd BFGS box maximiser (§140–§142).
-
 - Add `predict_least_squares` intervals and `prediction_trace` effect data using the saved OLS QR factor (§139).
-
 - Add `fit_reml` for CPU float64 random-intercept REML: coefficients, SEs, Satterthwaite df and variance components (§136–§138).
-
 - Add `fit_least_squares` for least-squares analysis of one or more responses: coefficients, SEs, t tests, sequential F tests, lack of fit and residual diagnostics (§123–§124).
-
 - Add `covering_array`: optimal binary strength-2 and prime-power index-1 families, and the deterministic general family H for strength 2/3, 2 ≤ v ≤ 6, k ≤ 100 (not optimal in general; §131–§135).
-
 - Add `orthogonal_array` for strength-2 GF(q), mixed-level replacement and Plackett–Burman arrays.
-
 - `mixture_vertices` accepts general linear constraints, including ABCD regions, and exact face centroids (§126–§127).
-
-### Changed
-
 - A/I two-swap search keeps candidate screening on large candidate sets by bounding its workspace; k = 5 quadratic, n = 42, m = 5·10³ now finishes on CPU (#527, #531).
+
+### Fixed
+
+- Fix: Studio ANOVA tests each factor and interaction as one term, as R `anova` does.
+
+### Known limitations
+
+- Design search and analysis are CPU float64; GPU bootstrap measured slower than CPU (`reports/w19-bootstrap-gpu`).
+- The API is experimental.
+- `torchoed-studio` is not published: install from the repository. Live hosting is planned for P4 (Scientist decision 2026-11-28, 2A).
+- Statistics-package adapters are not built (PyStatistics BUILD, #567).
+- Real PyPI publication requires the Scientist.
 
 ## [0.9.0] — 2026-11-21
 

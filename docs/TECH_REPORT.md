@@ -192,4 +192,4 @@ The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU
 
 ## How to cite
 
-Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **unreleased**, with the commit SHA used for the experiment.
+Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

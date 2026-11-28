@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 from torchoed import (central_composite, full_factorial, effects_coding,
                       polynomial_features, design_diagnostics, compare_designs,
-                      fit_least_squares, fit_reml, predict_least_squares,
+                      fit_least_squares, fit_reml, predict_least_squares, predict_reml,
                       prediction_trace, d_max, maximize_desirability)
 
 
@@ -94,8 +94,6 @@ def handle(path: str, body: dict) -> dict | str:
         fit = fit_reml(F, y, tuple(torch.tensor(body[k]) for k in ("block", "whole_plot"))) if reml else fit_least_squares(F, y, terms=(1,)*F.shape[1])
         if path == "/api/fit":
             return dict(json_values(fit), kind="reml" if reml else "least_squares", terms=body["terms"])
-        if reml:
-            raise ValueError("profile needs a least-squares fit")
         factors = body["factors"]
         point = body.get("point", [(f["low"]+f["high"])/2 if "low" in f else sorted(f["levels"])[0] for f in factors])
         k = max(body["block"]) if body.get("block") else 1
@@ -106,7 +104,7 @@ def handle(path: str, body: dict) -> dict | str:
             return fit_matrix(dict(body, factors=factors_coded, runs=list(coded)+[f0], block=block))[:len(coded)]
         f0 = [((v-(f["low"]+f["high"])/2)/((f["high"]-f["low"])/2)) if "low" in f else v for v, f in zip(point, factors)]
         level = body.get("level", .95)
-        out = dict(prediction=predict_least_squares(fit, rows([f0]), level=level))
+        out = dict(prediction=(predict_reml if reml else predict_least_squares)(fit, rows([f0]), level=level))
         if body.get("trace"):
             trace = body["trace"]
             j = next(i for i, f in enumerate(factors) if f["name"] == trace["factor"])

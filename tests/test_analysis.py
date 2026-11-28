@@ -1,6 +1,8 @@
 from fractions import Fraction as F
 from itertools import product
 import math
+import json
+from pathlib import Path
 import pytest
 import torch
 from torchoed import fit_least_squares
@@ -157,6 +159,14 @@ def test_reml_fraction_ems():
             prediction = predict_reml(out, torch.tensor(L, dtype=torch.float64))
             for j, key in enumerate(('fit', 'se', 'df')):
                 torch.testing.assert_close(prediction[key], torch.tensor([r[j] for r in expected], dtype=torch.float64), rtol=1e-10, atol=0)
+            refs = Path(__file__).resolve().parents[1] / 'reports/w19-reml-predict-refs'
+            rows_r = list(csv.reader((refs/'L.csv').open()))[1:]
+            prediction = predict_reml(out, torch.tensor([[float(v) for v in row[1:]] for row in rows_r], dtype=torch.float64))
+            ref = json.loads((refs/'r.json').read_text())['contest']
+            for key, rkey in (('fit', 'Estimate'), ('se', 'Std. Error'), ('df', 'df')):
+                torch.testing.assert_close(prediction[key], torch.tensor([r[rkey] for r in ref], dtype=torch.float64), rtol=1e-8 if key == 'fit' else 1e-4, atol=0)
+            ends = torch.tensor([[r['lower'], r['upper']] for r in ref], dtype=torch.float64)
+            assert ((prediction['ci']-ends).abs()/ends.abs().clamp_min(1) <= 1e-4).all()
         print(name, 'exact relative errors', errors, 'iterations', out['iterations'])
         # Frozen R is external, under W18's measured reference rule, never refit.
         r = {}
@@ -305,3 +315,13 @@ def test_reml_prediction_quantile():
                     hi = mid
             expected = float((lo+hi)/2)
         assert math.isclose(float(actual), expected, rel_tol=1e-12)
+
+
+def test_reml_prediction_r_quantile():
+    from torchoed import predict_reml
+    refs = Path(__file__).resolve().parents[1] / 'reports/w19-reml-predict-refs/r.json'
+    for row in json.loads(refs.read_text())['qt']:
+        one = torch.ones((1, 1), dtype=torch.float64)
+        fit = dict(coef=one[:, 0], cov=one, cov_grad=one[None], variance_cov=2*one/row['df'])
+        actual = predict_reml(fit, one, level=row['level'])['t'][0]
+        assert math.isclose(float(actual), row['t'], rel_tol=1e-12)

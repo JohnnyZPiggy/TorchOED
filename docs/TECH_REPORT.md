@@ -1,0 +1,192 @@
+# TorchOED living technical report
+
+## Scope and the four signatures
+
+TorchOED provides a PyTorch-native engine for exact experimental design and analysis, with industrial design structures and a local Studio workflow. This seed describes merged methods and evidence, including failures; it does not claim that every planned capability is implemented. The [VISION](VISION.md#four-signatures-what-makes-it-more-than-another-doe-package) names the four signatures: **Certified designs everywhere**, **Autograd-native model-based design**, **GPU scale**, and **Differentiable and composable**. Their implementation and open evidence are tracked in the [capability matrix](CAPABILITY_MATRIX.md); the P2.5 published-example signature is recorded there as **not shown**.
+
+## Methods
+
+- Exchange search and criteria: deterministic variable-neighbourhood exchange, low-rank scores and bounded workspace ([search gate §1–§3](M3B2_K2_SEARCH_GATE.md), [D/A/I gate §1–§3](W1_GENERIC_CRITERIA_GATE.md)); nominal model Jacobians and ask/tell augmentation ([model gate §1–§2](P15_MODEL_GATE.md)).
+- Certificates: candidate-set efficiency floors and numerical local-search labels ([D/A/I gate §4–§4b](W1_GENERIC_CRITERIA_GATE.md#4-certified-efficiency-lower-bound-proved)); structure-specific bounds ([P2 gate §22–§26](P2_GATE.md#22-efficiency-floors-for-blocked-and-split-plot-designs-w9-b3-part-1)).
+- Structured designs: blocks/split plots ([P2 gate §1–§26](P2_GATE.md)), fractional factorials and response surfaces (§28–§44), mixtures (§45–§60, §126–§127), covariates/compound/alias criteria (§62–§78), space filling (§83–§92), nested/strip designs (§102–§122), and orthogonal/covering arrays (§128–§135), all in the same [P2 gate](P2_GATE.md).
+- Bayesian and model-robust designs: optional-term priors and weighted model objectives ([P2 gate §93–§98](P2_GATE.md#93-if-possible-terms-bayesian-d-and-i-w14-b1)); these are the gate's specified linear-model constructions.
+- Power and comparison: noncentral tests, effect-group power and simulated GLM power ([P2 gate §11, §19–§20, §56–§58, §99–§101, §111–§118](P2_GATE.md)).
+- Analysis: least squares (§123–§125), random-intercept REML (§136–§138), prediction (§139, §146–§148), desirability (§140–§142), residual bootstrap and batched fits (§143–§145), as specified in the [P2 gate](P2_GATE.md#123-least-squares-analysis-w17-g1-p25).
+- Studio: design and analysis workflows call the library; [design workflow PR](https://github.com/JohnnyZPiggy/TorchOED/pull/626), [analysis PR](https://github.com/JohnnyZPiggy/TorchOED/pull/628), [REML profile PR](https://github.com/JohnnyZPiggy/TorchOED/pull/650), and [grouped ANOVA fix](https://github.com/JohnnyZPiggy/TorchOED/pull/659). Statistical contracts are the analysis gate sections above; live hosting remains scheduled for P4 in the [matrix](CAPABILITY_MATRIX.md).
+
+## Certificate statements
+
+The normative statements and proofs remain in the gates:
+
+- [D/A/I §4](W1_GENERIC_CRITERIA_GATE.md#4-certified-efficiency-lower-bound-proved): D floor `p/(n·max_j G_jj)` and L-efficiency floor `tr(B M⁻¹)/(n·max_j Q_jj)`, against the approximate optimum on the candidate set and hence the best exact design.
+- [D/A/I §4b](W1_GENERIC_CRITERIA_GATE.md#4b-dual-approximate-design-efficiency-floor--week-3-w2-proved): valid dual bounds at any positive-definite normalized moment matrix; the returned floor keeps the maximum of the current and dual bounds. This bounds efficiency, not equality with a global optimum.
+- [P2 §22–§26, §65–§66](P2_GATE.md): the structure, augmentation and compound-criterion statements apply with their stated feasible-set restrictions.
+- [Model gate §1–§2](P15_MODEL_GATE.md): Jacobian-based certificates concern the linearized problem at the nominal parameters; ask/tell bounds concern the full augmented design conditional on fixed runs.
+- [Exchange gate §3](M3_FEDOROV_EXCHANGE_GATE.md#3-monotonicity-stopping-and-certificate-scope): numerical local labels are not rigorous universal floating-point proofs or global-optimality claims. The [published-design evaluation](../reports/w16-signature/) retains fixed D `NOT_CERTIFIED` alongside a dual efficiency floor.
+
+## External-oracle evidence
+
+Each row identifies a published example or a separately recorded comparison, without increasing the historical published-match count. Original and later authorized verdicts are distinguished. Package versions and exact calls are in the linked reports; R is a development oracle only.
+
+| Published example | Reference (package, version) | Quantity | Verdict | Report |
+|---|---|---|---|---|
+| Federov Rd D | AlgDesign 1.2.1.2 | Shared logdet | MATCH | [W12](../reports/w12-published/) |
+| Federov Rd A | AlgDesign 1.2.1.2 | Shared inverse trace | NO MATCH | [W12](../reports/w12-published/), [floor evaluation](../reports/w16-signature/) |
+| Federov Rd I | AlgDesign 1.2.1.2 | Shared integrated variance | MATCH | [W12](../reports/w12-published/) |
+| SLD(3,2) | mixexp 1.2.7.1 | Sorted coordinates | MATCH | [W11](../reports/w11-mixlat/), [source audit](../reports/w12-published/) |
+| SLD(4,3) | mixexp 1.2.7.1 | Sorted coordinates | MATCH | [W11](../reports/w11-mixlat/) |
+| SCD(3) | mixexp 1.2.7.1 | Sorted coordinates | MATCH | [W11](../reports/w11-mixlat/) |
+| SCD(5) | mixexp 1.2.7.1 | Sorted coordinates | MATCH | [W11](../reports/w11-mixlat/) |
+| SCD(12) | mixexp 1.2.7.1 | Sorted coordinates | Initial NR; later MATCH | [W12](../reports/w12-published/), [W13](../reports/w13-published/) |
+| Xvert Rd vertices and edge centroids | mixexp 1.2.7.1 | Hausdorff coordinates | Initial NR; later NO MATCH | [W12](../reports/w12-published/), [W13](../reports/w13-published/) |
+| pb(8) | FrF2 2.3-5 | Exact Gram | Initial NR; later MATCH | [W12](../reports/w12-published/), [W13](../reports/w13-published/) |
+| pb(40) | FrF2 2.3-5 | Exact Gram | Initial NR; later MATCH | [W12](../reports/w12-published/), [W13](../reports/w13-published/) |
+| Inscribed CCD Rd | rsm 2.10.6 | Coded quadratic logdet | MATCH | [W12](../reports/w12-published/) |
+| gen_design Rd split plot | skpr 1.9.2 | Shared GLS logdet | PASS, equal | [W8](../reports/w8-skpr/) |
+| Split-plot I comparison | skpr 1.9.2 | Shared I | NOT_RUN | [W9](../reports/w9-skpr-i/) |
+| FrF2 catalogue and PB constructors | FrF2 2.3.5 / DoE.base 1.2.5 | WLP and Gram | Catalogue 22/22 under amended contract; original 7/22; PB 3/3 MATCH | [W10](../reports/w10-rref/) |
+| Definitive screening | daewr 1.2-11 | Shape and second-order diagnostics | k=6 MATCH; k=7 NO MATCH | [W10](../reports/w10-dsd/) |
+| CCD A, B, C constructor references | rsm 2.10.6 | Coded coordinates, blocks, axial distances | Frozen reference shapes recorded; C2 comparisons in merged PR | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| BBD, three factors | rsm 2.10.6 | Coordinates and shape | MATCH in C2 implementation; reference retained | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| BBD, five factors | rsm 2.10.6 | Coordinates and shape | MATCH in C2 implementation; reference retained | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| BBD, six factors | rsm 2.10.6 | Coordinates and shape | Frozen reference recorded | [W10](../reports/w10-rref/) |
+| BBD, seven factors | rsm 2.10.6 | Coordinates and shape | Frozen reference recorded | [W10](../reports/w10-rref/) |
+| Mixture vertices R1/R3 | mixexp 1.2.7.1 | Coordinates at original tolerance | NO MATCH | [W11](../reports/w11-mixref/) |
+| Mixture D | AlgDesign 1.2.1.2 | Shared D | MATCH | [W11](../reports/w11-mixref/) |
+| Mixture A | AlgDesign 1.2.1.2 / exhaustive | Shared inverse trace | MATCH | [W11](../reports/w11-mixai/) |
+| Mixture I | AlgDesign 1.2.1.2 / exhaustive | Shared integrated variance | MATCH | [W11](../reports/w11-mixai/) |
+| Mixture-process D | AlgDesign 1.2.1.2 | Shared logdet | MATCH | [W11](../reports/w11-mixproc/) |
+| Mixture-process A | AlgDesign 1.2.1.2 | Shared inverse trace | MATCH | [W11](../reports/w11-mixproc/) |
+| Mixture-process I | AlgDesign 1.2.1.2 | Shared integrated variance | TorchOED better | [W11](../reports/w11-mixproc/) |
+| Nested-block external probe | skpr 1.9.2 | GLS objective | NOT_RUN, reference errors | [W11](../reports/w11-skpr/) |
+| Adjusted covariate design | skpr 1.9.2 / exhaustive | Shared adjusted information | Exhaustive MATCH; skpr NOT_RUN | [W11](../reports/w11-covext/) |
+| Alias-penalized design | skpr 1.9.2 / exhaustive | Determinant and alias trace | Initial call error; corrected MATCH | [W11](../reports/w11-aliasext/) |
+| maximinLHS Rd | lhs 1.3.0 | Shared phi15 | TorchOED better | [W13](../reports/w13-spacefill-ext/) |
+| MaxProLHD Rd | MaxPro 4.1-2 | Shared psi | TorchOED better | [W13](../reports/w13-spacefill-ext/) |
+| discrepancyCriteria Rd | DiceDesign 1.10 | Shared CD2 | MATCH | [W13](../reports/w13-spacefill-ext/) |
+| Separate space-filling quality comparison | lhs 1.3.0 / MaxPro 4.1-2 | phi15 / psi | Maximin better; MaxPro NO MATCH | [W13](../reports/w13-spacefill-ext/) |
+| sp Rd normal-target example | support 0.1.7 | Support design | NOT_RUN; not comparable to frozen FFF region | [W13](../reports/w13-fff-ext/) |
+| DuMouchel–Jones optional terms | Published paper, full text inaccessible | Verbatim example | NR | [W14](../reports/w14-paper-ext/) |
+| Li–Nachtsheim model robustness | Published paper, full text inaccessible | Verbatim example | NR | [W14](../reports/w14-paper-ext/) |
+| eval_design Rd simple | skpr 1.9.2 | Power | MATCH | [W14](../reports/w14-skpr-rd/) |
+| eval_design Rd coffee | skpr 1.9.2 | Joint effect power | MATCH | [W14](../reports/w14-skpr-rd/) |
+| Separate D8/D12/D16 power comparison | skpr 1.9.2 | Power | NO MATCH at frozen tolerance | [W14](../reports/w14-skpr-power/) |
+| FrF2 Rd blocked RD1 | FrF2 2.3-5 | WLP/confounding | Reference RECORDED, no search verdict in freeze | [W15](../reports/w15-frf2-ext/) |
+| FrF2 MA1–MA3, BL1, BL3 | FrF2 2.3-5 | WLP/confounding | Reference RECORDED, no search verdict in freeze | [W15](../reports/w15-frf2-ext/) |
+| FrF2 BL2 | FrF2 2.3-5 | Block confounding | NOT_RUN, no adequate blocked design | [W15](../reports/w15-frf2-ext/) |
+| Nested split-plot SS1 | skpr 1.9.2 / exhaustive | Shared GLS determinant | MATCH | [W15](../reports/w15-skpr-ssp/) |
+| Published nested split-plot SS2 | skpr 1.9.2 | Shared GLS determinant | MATCH | [W15](../reports/w15-skpr-ssp/) |
+| Binomial Monte Carlo RD1 | skpr 1.9.2 | Coefficient powers | Initial NOT_RUN; authorized RD1b NO MATCH | [RD1](../reports/w15-glmpower-rd1/), [RD1b](../reports/w15-glmpower-rd1b/) |
+| Poisson Monte Carlo RD2 | skpr 1.9.2 / mbest 0.6.1 | Coefficient powers | Initial NOT_RUN; authorized RD2b MATCH | [RD2](../reports/w15-glmpower-rd2/), [RD2b](../reports/w15-glmpower-rd2b/) |
+| warpbreaks least squares | R 4.5.2 stats lm/anova | Fit, diagnostics, grouped ANOVA | MATCH | [W17](../reports/w17-lm-published/) |
+| ChemReact least squares | R 4.5.2 / rsm 2.10.6 | Fit, diagnostics, ANOVA | Frozen positional NO MATCH; authorized R-order MATCH | [W17](../reports/w17-lm-published/) |
+| Oats REML reuse check | lme4 2.1-0 / lmerTest 3.2-1 | Exact EMS vs optimized R | Fixed/logLik agree; other groups exceed original tolerance | [W17](../reports/w17-reml-check/) |
+| Strip REML reuse check | lme4 2.1-0 / lmerTest 3.2-1 | Exact EMS vs optimized R | Fixed/logLik agree; other groups exceed original tolerance | [W17](../reports/w17-reml-check/) |
+| REML optional-package reuse | PyStatistics 7.0.0 | Oats/strip fit quantities | BUILD; comparisons NOT_RUN, installation failed | [W17](../reports/w17-reml-check/) |
+| Non-box Xvert R1 | mixexp 1.2.7.1 / Fraction | Vertices under frozen tolerances | MATCH | [W17](../reports/w17-xvert-conmx/) |
+| Non-box Xvert R2 | mixexp 1.2.7.1 / Fraction | Vertices under frozen tolerances | MATCH | [W17](../reports/w17-xvert-conmx/) |
+| OA C1, binary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C2, binary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C3, binary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C4, ternary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C5, ternary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C6, quaternary factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C7, five-level factors | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| OA C8, mixed levels | DoE.base 1.2-5 | Run count, strength, A3 | MATCH | [W17](../reports/w17-oa-design/) |
+| Covering-array best-known snapshot | CAs 0.24-3 / caverify 0.3.0 | Coverage and size ratio | 99/99 covered; max ratio 2.81, not equality with best-known sizes | [W17](../reports/w17-ca-bestknown/) |
+| warpbreaks prediction | R 4.5.2 stats predict.lm | Fit, SE, interval ends | MATCH | [W18](../reports/w18-predict/) |
+| ChemReact prediction | R 4.5.2 / rsm 2.10.6 | Fit, SE, interval ends | MATCH | [W18](../reports/w18-predict/) |
+| Conversion/activity desirability | desirability 2.1 | Individual/overall values and maximizer | PASS; no global-optimality claim | [W18](../reports/w18-desirability/) |
+| stackloss residual bootstrap | R 4.5.2 stats | Frozen-index replicates/intervals | R consistency PASS; Torch comparison in implementation PR | [references](../reports/w19-bootstrap-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/624) |
+| ChemReact residual bootstrap | R 4.5.2 / rsm 2.10.6 | Frozen-index replicates/intervals | R consistency PASS; Torch comparison in implementation PR | [references](../reports/w19-bootstrap-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/624) |
+| Oats population prediction | lme4 2.1-0 / lmerTest 3.2-1 / nlme 3.1-168 | Contest estimates/SE/df/CI | Frozen R values; direct-library/exact checks in implementation PR | [references](../reports/w19-reml-predict-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/643) |
+
+## Held-out record H1–H56
+
+Rows retain the frozen report's wording and distinguish local checks from unavailable references. H1–H8 include both the original W3 verdict and the separate W4 record; their restart counts differ, so quality comparisons across those runs are not comparable. H39 and H31–H32 retain failed initial references alongside authorized completions. H52 is not re-judged after the fix. No held-out call was executed to prepare this report.
+
+| Case | Week | What | Verdict as recorded | Report |
+|---|---|---|---|---|
+| H1 | W3; W4 | Grid quadratic D/A/I | W3 quality PASS, D time PASS, A/I time FAIL; W4 time PASS, quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H2 | W3; W4 | Mixed-factor D/I | W3 quality PASS, time N/A; W4 quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H3 | W3; W4 | Constrained quadratic D/A/I | W3 quality PASS, time FAIL; W4 time PASS, quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H4 | W3; W4 | Random interaction D | W3 quality PASS, time N/A; W4 quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H5 | W3; W4 | Larger grid D | W3 quality PASS, time PASS; W4 time PASS, quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H6 | W3; W4 | Fixed-run augmentation D/I | W3 quality PASS, time N/A; W4 quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H7 | W3; W4 | Mixed-factor I/D | W3 quality PASS, time N/A; W4 quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H8 | W3; W4 | Random quadratic D/A/I | W3 quality PASS, D time PASS, A/I time FAIL; W4 D time PASS, A/I time FAIL, quality vs W3 not comparable | [W3](../reports/w3-heldout/final/), [W4](../reports/w4-heldout/) |
+| H9 | W5 | Nominal nonlinear D/I | Oracle PASS; measurement only | [W5](../reports/w5-heldout/) |
+| H10 | W5 | Nominal nonlinear D/A | Oracle PASS; measurement only | [W5](../reports/w5-heldout/) |
+| H11 | W6 | Fixed blocks | PASS | [W6](../reports/w6-heldout/) |
+| H12 | W6 | Definitive screening | PASS | [W6](../reports/w6-heldout/) |
+| H13 | W6 | Design diagnostics | PASS | [W6](../reports/w6-heldout/) |
+| H14 | W7 | Split-plot D | PASS; skpr NOT_RUN | [W7](../reports/w7-heldout/) |
+| H15 | W7 | Mixture D | PASS | [W7](../reports/w7-heldout/) |
+| H16 | W7 | Power | PASS | [W7](../reports/w7-heldout/) |
+| H17 | W8 | Split-plot D | PASS | [W8](../reports/w8-heldout/) |
+| H18 | W8 | Mixture D | PASS | [W8](../reports/w8-heldout/) |
+| H19 | W9 | Blocked I | PASS local; reference NOT_RUN | [W9](../reports/w9-heldout/) |
+| H20 | W9 | Split-plot A | PASS local; reference NOT_RUN | [W9](../reports/w9-heldout/) |
+| H21 | W10 | Fractional factorial | PASS local; reference NOT_RUN | [W10](../reports/w10-heldout/) |
+| H22 | W10 | Blocked CCD | PASS/PASS local and R oracles | [W10](../reports/w10-heldout/) |
+| H23 | W10 | Box–Behnken | PASS/PASS local and R oracles | [W10](../reports/w10-heldout/) |
+| H24 | W11 | Box-constrained mixture vertices | Fraction PASS; coordinates NO MATCH at 1e-12 | [W11](../reports/w11-heldout/) |
+| H25 | W11 | Mixture D | Shared D agrees; reference floor recorded | [W11](../reports/w11-heldout/) |
+| H26 | W11 | Nested blocks/split plot D | Local oracles PASS; skpr NOT_RUN | [W11](../reports/w11-heldout/) |
+| H27 | W11 | Mixture-process D | MATCH | [W11](../reports/w11-heldout2/) |
+| H28 | W11 | Covariates A | MATCH | [W11](../reports/w11-heldout2/) |
+| H29 | W11 | Alias-penalized design | MATCH | [W11](../reports/w11-heldout2/) |
+| H30 | W12 | Exact A multiset | MATCH | [W12](../reports/w12-heldout/) |
+| H31 | W12 | PB orthogonality and triple histogram | Initial R NOT_RUN; authorized completion MATCH | [W12](../reports/w12-heldout/) |
+| H32 | W12 | Blocked D | Initial R NOT_RUN; authorized completion NO MATCH | [W12](../reports/w12-heldout/) |
+| H33 | W13 | Maximin LHS | MATCH | [W13](../reports/w13-heldout/) |
+| H34 | W13 | MaxPro LHS | MATCH or TorchOED better | [W13](../reports/w13-heldout/) |
+| H35 | W13 | Uniform LHS discrepancy | MATCH | [W13](../reports/w13-heldout/) |
+| H36 | W14 | Bayesian optional-term D | MATCH | [W14](../reports/w14-heldout/) |
+| H37 | W14 | Bayesian I | MATCH | [W14](../reports/w14-heldout/) |
+| H38 | W14 | Model-robust D | MATCH | [W14](../reports/w14-heldout/) |
+| H39 | W14 | Constrained FFF | Initial R NOT_RUN; authorized completion MATCH or TorchOED better | [W14](../reports/w14-heldout/), [completion](../reports/w14-heldout/h39-r/) |
+| H40 | W15 | Split-split-plot D | MATCH | [W15](../reports/w15-heldout/) |
+| H41 | W15 | Strip-plot D | MATCH | [W15](../reports/w15-heldout/) |
+| H42 | W15 | Minimum aberration WLP | MATCH | [W15](../reports/w15-heldout/) |
+| H43 | W16 | Blocked minimum aberration | MATCH | [W16](../reports/w16-heldout/) |
+| H44 | W16 | Poisson GLM power | MATCH | [W16](../reports/w16-heldout/) |
+| H45 | W16 | Strip-plot A | MATCH | [W16](../reports/w16-heldout/) |
+| H46 | W17 | npk least squares | MATCH | [W17](../reports/w17-heldout/) |
+| H47 | W17 | Mixed-level OA | MATCH | [W17](../reports/w17-heldout/) |
+| H48 | W17 | Constrained mixture | MATCH | [W17](../reports/w17-heldout/) |
+| H49 | W18 | cake REML | MATCH | [W18](../reports/w18-heldout/) |
+| H50 | W18 | stackloss prediction | MATCH | [W18](../reports/w18-heldout/) |
+| H51 | W18 | Desirability optimum | MATCH | [W18](../reports/w18-heldout/) |
+| H52 | W19 | ToothGrowth Studio fit | NO MATCH | [W19](../reports/w19-heldout/) |
+| H53 | W19 | PlantGrowth Studio profile | MATCH | [W19](../reports/w19-heldout/) |
+| H54 | W19 | cars residual bootstrap | MATCH | [W19](../reports/w19-heldout/) |
+| H55 | W20 | chickwts Studio fit | pending (W20 week end) | [Frozen goal](WEEK_GOAL.md) |
+| H56 | W20 | OrchardSprays Studio Latin square | pending (W20 week end) | [Frozen goal](WEEK_GOAL.md) |
+
+## GPU measurements
+
+Times below are seconds, CPU/CUDA measured on the same host within each row. Single-call exchange timings and seed medians are identified separately; no ratio combines hosts or source versions. Exact source/runtime, warmups, synchronization, transfers, errors and cleanup are retained in each report. These historical measurements do not promise speed on today's source or arbitrary devices.
+
+| Workload / host | Size | Same-host CPU / CUDA seconds or result | Report |
+|---|---|---|---|
+| D exchange, Tesla T4, W5 run 2, single call | k=3; m=1000 / 10000 / 100000; n=2p | 0.683756 / 1.023741; 7.396111 / 4.611441; 685.184348 / 55.065779 | [W5 run 2](../reports/w5-crossover/run2-summary.md) |
+| D exchange, Tesla T4, W5 run 2, single call | k=5; m=1000 / 10000 / 100000; n=2p | 0.811538 / 1.723951; 40.707822 / 9.194157; CPU TIMEOUT / 187.721388 | [W5 run 2](../reports/w5-crossover/run2-summary.md) |
+| G0 D probe, A100, single call | k=3, m=1000, n=2p | 0.700645 / 0.986782 | [G0](../reports/g0-probe/) |
+| G1 D, A100, single calls | k=3/5/7; m=1000,10000; k=3 m=100000; n=2p | Every completed pair tabulated in report; CUDA wins k=5,m=10000 at 1.67x and k=3,m=100000 at 4.91x; CUDA A/I ERROR | [G1 night 1](../reports/g1-crossover/summary.md#night-1-final-session-architect-authorized-continuation) |
+| G1 D, L4, paired continuation, single calls | k=5/7, m=100000, n=2p | 754.989266 / 102.882663; 66.006007 / 93.713155; k=3,m=1000000 CUDA TIMEOUT, CPU NOT_RUN | [G1](../reports/g1-crossover/) |
+| G1 D, Tesla T4, latest completed pair, single call | k=3,m=100000,n=20 | 652.019211 / 54.481010; million-candidate cells TIMEOUT; no completed million pair | [G1 retry](../reports/g1-crossover/) |
+| Space filling, NVIDIA L4, single calls | LHS k=5,n=50/200/400; FFF k=3,m=16384/131072 | All paired times and differing LHS diagnostics retained; maximin n=400: 111.948291 / 9.731118; MaxPro: 115.116047 / 7.327634; uniform: 84.406397 / 4.570371 | [W13](../reports/w13-sfgpu/) |
+| Binomial GLM, A100, single calls | nsim=10000/100000 | 0.343351 / 0.370267; 5.300537 / 0.421676; coefficient agreement within recorded MC bands | [G1 C3](../reports/g1-crossover/) |
+| Binomial GLM, Tesla T4, seed medians | nsim=100000/1000000 | 13.119114 / 2.316147; million CPU ERROR, CUDA 19.471909 | [G4 retry](../reports/g1-crossover/) |
+| Binomial GLM, NVIDIA L4, seed medians | nsim=1000000 | 33.627583 / 5.014523; pooled coefficient agreement MATCH | [G4 high RAM](../reports/g1-crossover/) |
+| Bootstrap stackloss, Tesla T4, seed medians | n=21,p=4; B=10000/100000/1000000 | 0.011444 / 0.268597; 0.097440 / 0.272459; 0.958274 / 10.794355 | [W19](../reports/w19-bootstrap-gpu/) |
+| Bootstrap ChemReact, Tesla T4, seed medians | n=14,p=7; B=10000/100000/1000000 | 0.011027 / 0.273840; 0.109051 / 0.262028; 1.188194 / 10.575435; CPU stays default | [W19](../reports/w19-bootstrap-gpu/) |
+| Structured CPU/CUDA comparison | Blocks/split plots D/A/I | BLOCKED allocation; GPU NOT_RUN | [W12](../reports/w12-structgpu/) |
+| Batched c-optimality, T4/L4/A100/Blackwell, separate per-device tables | p=3/10/30/100; B up to 16384 | Same-host resident/transfer-inclusive medians and break-even intervals in report; H100 NOT_RUN | [Multi-GPU](../reports/m2b-multigpu/) |
+
+The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU baseline from another machine; it is excluded from same-host speed comparisons. Failed transports and allocations in [G1](../reports/g1-crossover/) establish no timing result. The measured [P2.5 bootstrap](../reports/w19-bootstrap-gpu/) is slower on CUDA; its CPU default is retained.
+
+## How to cite
+
+Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **unreleased**, with the commit SHA used for the experiment.

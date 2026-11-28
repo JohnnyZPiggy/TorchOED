@@ -45,8 +45,11 @@ Each row identifies a published example or a separately recorded comparison, wit
 | gen_design Rd split plot | skpr 1.9.2 | Shared GLS logdet | PASS, equal | [W8](../reports/w8-skpr/) |
 | Split-plot I comparison | skpr 1.9.2 | Shared I | NOT_RUN | [W9](../reports/w9-skpr-i/) |
 | FrF2 catalogue and PB constructors | FrF2 2.3.5 / DoE.base 1.2.5 | WLP and Gram | Catalogue 22/22 under amended contract; original 7/22; PB 3/3 MATCH | [W10](../reports/w10-rref/) |
-| Definitive screening | daewr 1.2-11 | Shape and second-order diagnostics | k=6 MATCH; k=7 NO MATCH | [W10](../reports/w10-dsd/) |
-| CCD A, B, C constructor references | rsm 2.10.6 | Coded coordinates, blocks, axial distances | Frozen reference shapes recorded; C2 comparisons in merged PR | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| Definitive screening, six factors | daewr 1.2-11 | Shape and second-order diagnostics | MATCH | [W10](../reports/w10-dsd/) |
+| Definitive screening, seven factors | daewr 1.2-11 | Shape and second-order diagnostics | NO MATCH | [W10](../reports/w10-dsd/) |
+| CCD A constructor reference | rsm 2.10.6 | Coded coordinates, blocks, axial distances | Frozen reference recorded; C2 comparison in merged PR | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| CCD B constructor reference | rsm 2.10.6 | Coded coordinates, blocks, axial distances | Frozen reference recorded; C2 comparison in merged PR | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
+| CCD C constructor reference | rsm 2.10.6 | Coded coordinates, blocks, axial distances | Frozen reference recorded; C2 comparison in merged PR | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
 | BBD, three factors | rsm 2.10.6 | Coordinates and shape | MATCH in C2 implementation; reference retained | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
 | BBD, five factors | rsm 2.10.6 | Coordinates and shape | MATCH in C2 implementation; reference retained | [W10](../reports/w10-rref/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/259) |
 | BBD, six factors | rsm 2.10.6 | Coordinates and shape | Frozen reference recorded | [W10](../reports/w10-rref/) |

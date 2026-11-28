@@ -1,0 +1,341 @@
+{
+  "run_id": "46161805372",
+  "source_sha": "24b696d7ff0ae6ce48e505b241fc49e4b431db87",
+  "R_version": "R version 4.5.2 (2025-10-31)",
+  "packages": {
+    "abind": "1.4-8",
+    "AlgDesign": "1.2.1.2",
+    "backports": "1.5.1",
+    "BH": "1.90.0-1",
+    "bigmemory": "4.6.6",
+    "bigmemory.sri": "0.1.8",
+    "broom": "1.0.13",
+    "car": "3.1-5",
+    "carData": "3.0-6",
+    "CAs": "0.24-3",
+    "caverify": "0.3.0",
+    "cli": "3.6.6",
+    "colorspace": "2.1-4",
+    "combinat": "0.0-9",
+    "conf.design": "2.0.0",
+    "cowplot": "1.2.0",
+    "cpp11": "0.5.5",
+    "crayon": "1.5.3",
+    "curl": "8.2.0",
+    "daewr": "1.2-11",
+    "Deriv": "4.3.6",
+    "desirability": "2.1",
+    "DiceDesign": "1.10",
+    "digest": "0.6.39",
+    "disordR": "0.9-8-7",
+    "doBy": "4.7.2",
+    "DoE.base": "1.2-5",
+    "doFuture": "1.4.0",
+    "doParallel": "1.0.17",
+    "doRNG": "1.8.6.3",
+    "dplyr": "1.2.1",
+    "estimability": "1.5.1",
+    "farver": "2.1.2",
+    "foreach": "1.5.2",
+    "forecast": "9.0.2",
+    "Formula": "1.2-6",
+    "fracdiff": "1.5-4",
+    "freealg": "1.1-8",
+    "FrF2": "2.3-5",
+    "future": "1.82.0",
+    "future.apply": "1.21.0",
+    "generics": "0.1.4",
+    "geometry": "0.5.2",
+    "ggplot2": "4.0.4",
+    "globals": "0.20.0",
+    "glue": "1.8.1",
+    "gmp": "0.7-5.1",
+    "gridExtra": "2.3.1",
+    "gtable": "0.3.6",
+    "hms": "1.1.4",
+    "igraph": "2.3.4",
+    "isoband": "0.3.0",
+    "iterators": "1.0.14",
+    "jsonlite": "2.0.0",
+    "labeling": "0.4.3",
+    "lhs": "1.3.0",
+    "lifecycle": "1.0.5",
+    "linprog": "0.9-6",
+    "listenv": "1.1.0",
+    "lme4": "2.1-0",
+    "lmerTest": "3.2-1",
+    "lmtest": "0.9-40",
+    "logging": "0.10-111",
+    "lpSolve": "5.6.23",
+    "magic": "1.6-1-1",
+    "magrittr": "2.0.5",
+    "MatrixModels": "0.5-4",
+    "MaxPro": "4.1-2",
+    "mbest": "0.6.1",
+    "minqa": "1.2.8",
+    "mixexp": "1.2.7.1",
+    "modelr": "0.1.11",
+    "nloptr": "2.2.1",
+    "numbers": "0.9-2",
+    "numDeriv": "2016.8-1.1",
+    "parallelly": "1.50.0",
+    "partitions": "1.11-1",
+    "pbkrtest": "0.5.5",
+    "permutations": "1.1-9-1",
+    "pillar": "1.11.1",
+    "pkgconfig": "2.0.3",
+    "plotrix": "3.8-14",
+    "polynom": "1.4-1",
+    "prepplot": "1.0-2",
+    "prettyunits": "1.2.0",
+    "primes": "1.6.1",
+    "progress": "1.2.3",
+    "progressr": "1.1.0",
+    "purrr": "1.2.2",
+    "quantreg": "6.1",
+    "R6": "2.6.1",
+    "randtoolbox": "2.0.5",
+    "rbibutils": "2.4.1",
+    "RColorBrewer": "1.1-3",
+    "Rcpp": "1.1.2",
+    "RcppArmadillo": "15.8.0-1",
+    "RcppEigen": "0.3.4.0.2",
+    "RcppProgress": "0.4.2",
+    "Rdpack": "2.6.6",
+    "reformulas": "0.4.4",
+    "remotes": "2.5.0",
+    "rlang": "1.3.0",
+    "rngtools": "1.5.2",
+    "rngWELL": "0.10-10",
+    "rsm": "2.10.6",
+    "S7": "1.0.0",
+    "scales": "1.4.0",
+    "scatterplot3d": "0.3-45",
+    "sets": "1.0-25",
+    "sfsmisc": "1.1-26",
+    "shape": "1.4.6.1",
+    "skpr": "1.9.2",
+    "SparseM": "1.84-2",
+    "stringi": "1.8.9",
+    "stringr": "1.6.0",
+    "support": "0.1.7",
+    "tibble": "3.3.1",
+    "tidyr": "1.3.2",
+    "tidyselect": "1.2.1",
+    "timeDate": "4052.112",
+    "urca": "1.3-4",
+    "utf8": "1.2.6",
+    "uuid": "1.2-2",
+    "vcd": "1.4-14",
+    "vctrs": "0.7.3",
+    "viridis": "0.6.5",
+    "viridisLite": "0.4.3",
+    "withr": "3.0.3",
+    "zoo": "1.9-1",
+    "base": "4.5.2",
+    "boot": "1.3-32",
+    "class": "7.3-23",
+    "cluster": "2.1.8.1",
+    "codetools": "0.2-20",
+    "compiler": "4.5.2",
+    "datasets": "4.5.2",
+    "foreign": "0.8-90",
+    "graphics": "4.5.2",
+    "grDevices": "4.5.2",
+    "grid": "4.5.2",
+    "KernSmooth": "2.23-26",
+    "lattice": "0.22-7",
+    "MASS": "7.3-65",
+    "Matrix": "1.7-4",
+    "methods": "4.5.2",
+    "mgcv": "1.9-3",
+    "nlme": "3.1-168",
+    "nnet": "7.3-20",
+    "parallel": "4.5.2",
+    "rpart": "4.1.24",
+    "spatial": "7.3-18",
+    "splines": "4.5.2",
+    "stats": "4.5.2",
+    "stats4": "4.5.2",
+    "survival": "3.8-3",
+    "tcltk": "4.5.2",
+    "tools": "4.5.2",
+    "utils": "4.5.2"
+  },
+  "wall_seconds": 0.4805,
+  "r_sessionInfo": "R version 4.5.2 (2025-10-31)\nPlatform: x86_64-pc-linux-gnu\nRunning under: Ubuntu 24.04.5 LTS\n\nMatrix products: default\nBLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 \nLAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0\n\nlocale:\n [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       \n [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   \n [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          \n[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   \n\ntime zone: UTC\ntzcode source: system (glibc)\n\nattached base packages:\n[1] stats     graphics  grDevices utils     datasets  methods   base     \n\nloaded via a namespace (and not attached):\n[1] compiler_4.5.2\n",
+  "torchoed": {
+    "H52": {
+      "coef": [
+        13.230000000000008,
+        -5.250000000000007,
+        9.46999999999999,
+        12.829999999999991,
+        -0.6799999999999916,
+        5.330000000000019
+      ],
+      "se": [
+        1.1483530880416595,
+        1.6240165115015404,
+        1.6240165115015384,
+        1.6240165115015393,
+        2.296706176083319,
+        2.296706176083319
+      ],
+      "terms": [
+        "Intercept",
+        "supp[VC]",
+        "dose[1.0]",
+        "dose[2.0]",
+        "supp[VC]:dose[1.0]",
+        "supp[VC]:dose[2.0]"
+      ],
+      "anova": {
+        "df": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ss": [
+          205.34999999999974,
+          25.484083333333256,
+          2400.9502499999994,
+          37.296750000000046,
+          71.02225000000048
+        ],
+        "f": [
+          15.57197945249722,
+          1.9324938983802915,
+          182.0674358873538,
+          2.828265033576465,
+          5.385717154468613
+        ],
+        "p": [
+          0.00023118280977341144,
+          0.17018973063856535,
+          1.3877787807814457e-17,
+          0.0983935538440539,
+          0.024108256604380318
+        ],
+        "ss_resid": 712.106
+      }
+    },
+    "H53": [
+      {
+        "fit": [
+          5.032
+        ],
+        "se": [
+          0.1971283657736567
+        ],
+        "ci": [
+          [
+            4.627526003441724,
+            5.436473996558276
+          ]
+        ],
+        "pi": [
+          [
+            3.6905115159606963,
+            6.373488484039304
+          ]
+        ],
+        "t": 2.0518305164802833
+      },
+      {
+        "fit": [
+          4.6610000000000005
+        ],
+        "se": [
+          0.19712836577365672
+        ],
+        "ci": [
+          [
+            4.256526003441724,
+            5.065473996558277
+          ]
+        ],
+        "pi": [
+          [
+            3.3195115159606967,
+            6.002488484039304
+          ]
+        ],
+        "t": 2.0518305164802833
+      },
+      {
+        "fit": [
+          5.526000000000001
+        ],
+        "se": [
+          0.19712836577365672
+        ],
+        "ci": [
+          [
+            5.1215260034417245,
+            5.930473996558277
+          ]
+        ],
+        "pi": [
+          [
+            4.184511515960697,
+            6.8674884840393045
+          ]
+        ],
+        "t": 2.0518305164802833
+      }
+    ],
+    "H54": {
+      "lower": [
+        -29.37773679630766,
+        3.0925775560670035
+      ],
+      "upper": [
+        -3.44958747130568,
+        4.696870497798541
+      ]
+    }
+  },
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "wall_seconds_torchoed": 0.20906739999190904,
+  "artifact": {
+    "name": "r-oracle-46161805372",
+    "id": 15270142155,
+    "archive_size_bytes": 67495,
+    "github_archive_digest": "sha256:d368928fd9dbd8884eecc22beee0ba2a1200876e6ee67a5e19cd11271b2746b9",
+    "downloaded_files": {
+      "cars.csv": {
+        "bytes": 308,
+        "sha256": "e66c42a8c270c9e6f62b539b371db8fa4b2c4e5ceba5efe498540c34fe8d5663"
+      },
+      "indices.csv": {
+        "bytes": 140844,
+        "sha256": "3bae21aa523c21bf6aae6a8317c2015cc9a77d0bfe7aefcf9c383d3e63113128"
+      },
+      "PlantGrowth.csv": {
+        "bytes": 374,
+        "sha256": "acc6d7a431292801036f27bf3efe21588119ff7812af505750f0c648475134a8"
+      },
+      "r.json": {
+        "bytes": 46037,
+        "sha256": "1396effd93224033ed6138a21cfcd323b9cb9db7f51b1cebcc537535161ed0c3"
+      },
+      "runtime.json": {
+        "bytes": 4020,
+        "sha256": "a53c9e23e4e45accd1d207a34291631dc6f1835a56357b33e252caeebbffe59b"
+      },
+      "sessionInfo.txt": {
+        "bytes": 796,
+        "sha256": "1154aa4a6c645acf3c67e86d41e6664f52840ca01908253c7c5983f0b93bbe35"
+      },
+      "ToothGrowth.csv": {
+        "bytes": 760,
+        "sha256": "35d9d3e5931ec8679135d84ebe2fadc6a5b3582bb66792e289dd00c45a65ccb7"
+      }
+    }
+  }
+}

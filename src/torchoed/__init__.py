@@ -1,6 +1,6 @@
 """Torch-only M1 constructors and polynomial features; CPU acceptance only."""
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 from .analysis import residual_bootstrap, fit_least_squares_batched, d_max, d_min, d_target, d_overall, maximize_desirability, fit_least_squares, fit_reml, predict_reml, predict_least_squares, prediction_trace
 from .factorial import (

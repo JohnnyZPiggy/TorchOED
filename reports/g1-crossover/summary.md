@@ -372,3 +372,13 @@ Dense local rescore 5 PASS / 0 FAIL, 1e-9 relative. Host tables remain separate.
 Cleanup4/4 PASS; final fresh sessions0/assignments0/rate0, balance308.97. Task 1.93/60 CU; November loop ledger >= 40.38 CU; floor250.90 intact. Matrix unchanged.
 
 Next change to try: continue first missing cells in a longer bounded in-run session, with CPU200000 and reserved CUDA repeat4 together (same session). Resume from inrun4-recovered.json and explicitly SKIP repeat3 because its completion is NOT_VERIFIED after the final artifact was lost. Preserve the L4 and T4 tables separately; never pool models. No tuning or completed-cell reruns.
+
+### D scaling final disposition — 2026-11-29 (#648), CLOSED TO SAMPLING
+
+Architect ruling [7257233251](https://github.com/JohnnyZPiggy/TorchOED/issues/648#issuecomment-7257233251) closes this task for the week-21 GPU goal. No further session or rerun. Five PASS cells stand; CUDA200000 repeat3 remains NOT_VERIFIED. CUDA800000, CPU200000, CUDA200000 repeat4, the same-host pair (required check 2), and complete five-repeat spread are NOT_RUN: closed by Architect ruling for the week-21 GPU goal. Earlier continuation instructions above are historical and superseded.
+
+There are three CUDA repeat-0 PASS cells overall (100000 T4, 200000 T4, 400000 L4), but no session has three, and neither GPU model has three. Per-session and same-model cross-session exponent b and the million-candidate prediction therefore remain NOT_RUN; different GPU models are not pooled. Required check 1: frozen-source dense rescore 5 PASS / 0 FAIL at 1e-9 relative, as already recorded.
+
+Next change to try for the next long GPU task: retain inrun3/4 checkpoint-download timeout recovery (four transient timeouts recovered), and extend it to retry final-artifact downloads after the observed final timeout. This is a controller suggestion only; tools/g1_driver.py stays unchanged in this revision.
+
+Final fresh cleanup readback: no active server sessions, assignments0, rate0.00 CU/hr, balance308.97. Task1.93/60 CU; November loop ledger >=40.38 CU; balance floor250.90 intact. No new allocation or CU this closing run. Task-owned scratch remains under .sae-648-20261129/scratch and D:/sae-scratch/.sae-648-20261129 until merge.

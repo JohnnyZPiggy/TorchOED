@@ -16,7 +16,7 @@ if '--cell' in sys.argv:
         start=time.perf_counter(); r=approximate_design(F.to(dev),'D')
         if dev=='cuda': t.cuda.synchronize()
         seconds=time.perf_counter()-start; support=t.nonzero(r['weights']>0).flatten()
-        print(json.dumps(dict(seconds=seconds,iterations=r['iterations'],efficiency_bound=r['efficiency_bound'],value=r['value'],support=support.tolist(),weights=r['weights'][support].tolist(),support_size=support.numel(),threads=t.get_num_threads(),peak_gpu_bytes=t.cuda.max_memory_allocated() if dev=='cuda' else 0,peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)))
+        print(json.dumps(dict(seconds=seconds,iterations=r['iterations'],efficiency_bound=r['efficiency_bound'],value=float(r['value']),support=support.tolist(),weights=r['weights'][support].tolist(),support_size=support.numel(),threads=t.get_num_threads(),peak_gpu_bytes=t.cuda.max_memory_allocated() if dev=='cuda' else 0,peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)))
         sys.exit(0)
     if kind=='d':
         from bench_crossover import call

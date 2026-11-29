@@ -57,6 +57,7 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 | pseudo-Bayesian D/A/I by batched prior Monte Carlo with MC standard errors; Oracle: `acebayes` / `ICAOD` published examples | ❌ | W22 |
 | standardized maximin-efficiency / minimax designs with a duality-gap certificate; Oracle: `ICAOD` minimax examples, exact small cases by LP or enumeration | ❌ | W23 |
 | GPU-scale exchange to 10⁶ candidates (Mentor #125 pair-screening bound) and the internal backend interface for search-heavy kernels; Oracle: identical D results to the CPU path | ◐ 10⁵ measured for D | W23 |
+
 ## P4 — ecosystem and 1.0 (weeks 25+)
 | Capability | Status | Week |
 |---|---|---|

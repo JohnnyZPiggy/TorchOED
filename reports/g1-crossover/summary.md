@@ -306,3 +306,40 @@ Every PASS objective independently rescored locally from saved ids with dense fl
 Cleanup 5/5 PASS including prior attempts; fresh zero sessions/assignments, rate0. Task 10.03/60 CU (including 0.10 CU settled after controller cleanup); known November since Nov19 >= 38.45 CU, full month NOT_VERIFIED. No usage polling during cells.
 
 Next change to try: Architect review of these unchanged-protocol measurements; no further tuning within #637.
+
+### D scaling and k=2 scans - 2026-11-29 (#648), IN PROGRESS
+
+Frozen library `d66fa7567b0070093160c45f06031dc52aaf10eb`, unchanged driver `f23c238bf0518d1e82eee5e33d61fbfce663edb2`. Architect ruling 7253031304: in-run mode; download completed checkpoints; predict CUDA time by the squared size ratio and CPU 200000 at 2600s, reserve 600s setup. Per-cell cap remains 7200s. No completed cell rerun.
+
+Tesla T4; driver580.82.07, torch2.14.1+cu130, CUDA13.0, Python3.13.16, CPU1 thread, host RAM13605818368 bytes. Float64, seed0, one restart, synchronized transfer-inclusive CUDA timing. Original and resumed hosts remain separate.
+
+Host `d648-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 100000 | cuda | 0 | PASS | 52.74736482200001 | 21.74694934757779 | 0.9733020143258417 | 1.0 | LOCAL_2_NUMERICAL | 566679552 |
+
+Host `d648-resume-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| - | - | - | INTERRUPTED, no new cell recovered | - | - | - | - | - | - |
+
+Host `d648-inrun1-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 200000 | cuda | 0 | PASS | 174.684854361 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+| 200000 | cuda | 1 | PASS | 173.667073072 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+| 200000 | cuda | 2 | PASS | 173.88706973 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+
+d648-t4 m=100000 repeat=0: seconds per 10^12 scanned k2 pairs = 55.5463135735.
+d648-inrun1-t4 m=200000 repeat=0: seconds per 10^12 scanned k2 pairs = 45.9791237536.
+d648-inrun1-t4 m=200000 repeat=1: seconds per 10^12 scanned k2 pairs = 45.7112316573.
+d648-inrun1-t4 m=200000 repeat=2: seconds per 10^12 scanned k2 pairs = 45.7691373847.
+
+Local dense slogdet rescoring at frozen source: 4 PASS / 0 FAIL at 1e-9 relative. b per session and cross-session same GPU model = NOT_RUN (only two repeat-0 sizes); predicted million time NOT_RUN. CPU/CUDA 200000 pair and full five-repeat spread NOT_RUN. Remaining cells retain NOT_RUN reason: predicted cell time plus 600s setup exceeds in-run remaining budget. No TIMEOUT claimed.
+
+Prior sessions lost with 0.48 and 0.41 CU used; exact termination cause NOT_VERIFIED (logs lack termination timestamps). In-run session downloaded all new completed cells and cleaned up before run end. Cleanup all sessions PASS; fresh assignments0/rate0. Task 1.07/60 CU; November loop ledger >= 39.52 CU, balance floor250.90 intact. Matrix unchanged.
+
+Next change to try: continue first missing cells in a longer bounded in-run session; reserve one remaining CUDA 200000 repeat for the same-host CPU pair. Preserve all completed cells and host provenance; no tuning.

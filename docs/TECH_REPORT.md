@@ -13,6 +13,7 @@ TorchOED provides a PyTorch-native engine for exact experimental design and anal
 - Power and comparison: noncentral tests, effect-group power and simulated GLM power ([P2 gate §11, §19–§20, §56–§58, §99–§101, §111–§118](P2_GATE.md)).
 - Analysis: least squares (§123–§125), random-intercept REML (§136–§138), prediction (§139, §146–§148), desirability (§140–§142), residual bootstrap and batched fits (§143–§145), as specified in the [P2 gate](P2_GATE.md#123-least-squares-analysis-w17-g1-p25).
 - Studio: design and analysis workflows call the library; [design workflow PR](https://github.com/JohnnyZPiggy/TorchOED/pull/626), [analysis PR](https://github.com/JohnnyZPiggy/TorchOED/pull/628), [REML profile PR](https://github.com/JohnnyZPiggy/TorchOED/pull/650), and [grouped ANOVA fix](https://github.com/JohnnyZPiggy/TorchOED/pull/659). Statistical contracts are the analysis gate sections above; live hosting remains scheduled for P4 in the [matrix](CAPABILITY_MATRIX.md).
+- Approximate designs and rounding (P3): `approximate_design` computes D-, A- and I-optimal weights on a finite candidate set by pairwise Frank–Wolfe with exact line search, and `efficient_rounding` rounds weights to n runs by the Pukelsheim–Rieder rule ([P3 gate §149–§152](P3_GATE.md)).
 
 ## Certificate statements
 
@@ -23,6 +24,7 @@ The normative statements and proofs remain in the gates:
 - [P2 §22–§26, §65–§66](P2_GATE.md): the structure, augmentation and compound-criterion statements apply with their stated feasible-set restrictions.
 - [Model gate §1–§2](P15_MODEL_GATE.md): Jacobian-based certificates concern the linearized problem at the nominal parameters; ask/tell bounds concern the full augmented design conditional on fixed runs.
 - [Exchange gate §3](M3_FEDOROV_EXCHANGE_GATE.md#3-monotonicity-stopping-and-certificate-scope): numerical local labels are not rigorous universal floating-point proofs or global-optimality claims. The [published-design evaluation](../reports/w16-signature/) retains fixed D `NOT_CERTIFIED` alongside a dual efficiency floor.
+- [P3 §149 and §151](P3_GATE.md): approximate-design efficiency lower bounds `p / max_i d_i(w)` (D) and `Φ_B(w) / max_i s_i(w)` (A, I) relative to the approximate optimum on the candidate set, hence relative to every exact design on it; rounding returns `ε = min_{i ∈ S} c_i / (n w_i)` with efficiency of `c/n` relative to `w` at least `ε`.
 
 ## External-oracle evidence
 
@@ -103,6 +105,8 @@ Each row identifies a published example or a separately recorded comparison, wit
 | stackloss residual bootstrap | R 4.5.2 stats | Frozen-index replicates/intervals | R consistency PASS; Torch comparison in implementation PR | [references](../reports/w19-bootstrap-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/624) |
 | ChemReact residual bootstrap | R 4.5.2 / rsm 2.10.6 | Frozen-index replicates/intervals | R consistency PASS; Torch comparison in implementation PR | [references](../reports/w19-bootstrap-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/624) |
 | Oats population prediction | lme4 2.1-0 / lmerTest 3.2-1 / nlme 3.1-168 | Contest estimates/SE/df/CI | Frozen R values; direct-library/exact checks in implementation PR | [references](../reports/w19-reml-predict-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/643) |
+| OptimalDesign P1–P4 approximate D, A, I | OptimalDesign 1.0.1 (`od_REX`) | Efficiency relative to R; certificate | ≥ 1 − 1e-8; certificate ≥ 1 − 1e-9 | [references](../reports/w21-optimaldesign-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/678) |
+| Efficient rounding, 5 weight vectors × 4 n | OptimalDesign 1.0.1 (`od_PUK`) | ε relative to the exhaustive maximum | 20 PASS; counts differ only where ε ties | [references](../reports/w21-optimaldesign-rounding/) |
 
 ## Held-out record H1–H56
 

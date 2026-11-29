@@ -1,5 +1,7 @@
 import csv
 import json
+import itertools
+import math
 from fractions import Fraction as Q
 from pathlib import Path
 
@@ -7,7 +9,32 @@ import pytest
 import torch
 
 from torchoed import (approximate_design, a_optimality, d_optimality,
-                      i_optimality, weighted_information)
+                      i_optimality, weighted_information, efficient_rounding, exact_information)
+
+
+def test_rounding_fraction_oracle():
+    for w in ([Q(1, 3)]*3, [Q(1, 4), Q(1, 2), Q(1, 4)], [Q(1, 7), Q(2, 7), Q(4, 7)]):
+        for n in (3, 4, 5, 8):
+            c = [math.ceil((n-Q(len(w), 2))*v) for v in w]
+            while sum(c) != n:
+                j = min(range(3), key=lambda i: c[i]/w[i]) if sum(c) < n else max(range(3), key=lambda i: (c[i]-1)/w[i])
+                c[j] += 1 if sum(c) < n else -1
+            epsilon = max(min(Q(a, n)/v for a, v in zip(t, w))
+                          for t in itertools.product(range(n+1), repeat=3) if sum(t) == n)
+            r = efficient_rounding(torch.tensor([float(v) for v in w], dtype=torch.float64), n)
+            assert r['counts'].tolist() == c
+            assert abs(r['epsilon']-float(epsilon)) < 1e-12
+
+
+def test_rounding_a_efficiency():
+    x = torch.linspace(-1, 1, 101, dtype=torch.float64)
+    F = torch.stack((torch.ones_like(x), x, x*x), 1)
+    w = torch.zeros_like(x); w[[0, 50, 100]] = x.new_tensor([.25, .5, .25])
+    r = efficient_rounding(w, 10)
+    assert len(r['ids']) == 10 and bool((r['ids'][1:] >= r['ids'][:-1]).all())
+    M = exact_information(F, r['ids'], normalized=True, allow_repeats=True)
+    assert torch.trace(torch.linalg.inv(weighted_information(F, w)))/torch.trace(torch.linalg.inv(M)) >= r['epsilon']
+    torch.testing.assert_close(a_optimality(M), -torch.trace(torch.linalg.inv(M)))
 
 
 def square_problem():

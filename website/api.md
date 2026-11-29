@@ -184,6 +184,12 @@ Return −cᵀM⁻¹c for a matched contrast vector and positive-definite inform
 G and V return negative maximum and mean prediction variance; I returns `-tr(M^-1 W)`.
 Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment `W`.
 
+## Approximate designs
+
+`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]`
+
+Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate D/A/I designs in CPU or CUDA float64, with the device following `F`. The bound β certifies efficiency relative to the approximate optimum; see `docs/P3_GATE.md` §149–§153.
+
 ## Exchange and restarted design
 
 `glm_power(X, beta, family, *, alpha=0.05, nsim=1000, groups=None, generator=None, max_elements=10_000_000)` returns Monte Carlo Wald power and standard errors from batched float64 binomial or Poisson IRLS, with nonconverged and separated fit counts (P2 gate §111–§113).

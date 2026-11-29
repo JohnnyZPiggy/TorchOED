@@ -1,5 +1,4 @@
 """Finite-candidate pairwise weight exchange with equivalence certificates."""
-import math
 import torch
 
 from .criteria import a_optimality, d_optimality, i_optimality
@@ -65,13 +64,13 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         dab = U[:, a] @ U[:, b]
         e1, e2 = d[a] - d[b], (d[a] * d[b] - dab.square()).clamp_min(0)
         if criterion == "D":
-            root = float(e1 / (2 * e2)) if e2 > 0 else math.inf
+            root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
         else:
             q = s[b] - s[a]
             c2 = s[a] * d[b] + s[b] * d[a] - 2 * (G[:, a] @ G[:, b]) * dab
             discriminant = c2.square() - (c2 * e1 + q * e2) * q
             denominator = c2 + discriminant.clamp_min(0).sqrt()
-            root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else math.inf
+            root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")
         alpha = min(root, float(w[b]))
         w[a] += alpha
         w[b] -= alpha

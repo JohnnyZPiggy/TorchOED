@@ -1,0 +1,140 @@
+{
+  "recorded_at": "2026-11-29T23:05:57.535371+00:00",
+  "library_sha": "fc730da031ab493b2aa6f1b9972455c004034dc5",
+  "driver_sha": "6201f34f4baabfb5876a077d56b3e784044af765",
+  "attempts": [
+    {
+      "run_id": "approx685-a100",
+      "source_sha": "79b6cb5d92d36a4ba6907593c651ca443b6aaf8a",
+      "status": "FAIL",
+      "error": "INTERRUPTED",
+      "device_requested": "A100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx685-h100",
+      "source_sha": "79b6cb5d92d36a4ba6907593c651ca443b6aaf8a",
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "device_requested": "H100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx685-l4",
+      "source_sha": "79b6cb5d92d36a4ba6907593c651ca443b6aaf8a",
+      "status": "FAIL",
+      "error": "INTERRUPTED",
+      "device_requested": "L4",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx685-r2-a100",
+      "source_sha": "6201f34f4baabfb5876a077d56b3e784044af765",
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "device_requested": "A100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx685-r2-h100",
+      "source_sha": "6201f34f4baabfb5876a077d56b3e784044af765",
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "device_requested": "H100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx685-r2-l4",
+      "source_sha": "6201f34f4baabfb5876a077d56b3e784044af765",
+      "status": "PASS",
+      "error": null,
+      "device_requested": "L4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "NVIDIA L4",
+            "memory_total_mib": 23034,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "NVIDIA L4",
+          "capability": [
+            8,
+            9
+          ]
+        }
+      },
+      "work_exit_code": 0,
+      "driver_exit": "0",
+      "driver_log_tail": "\n",
+      "artifact_sha256": {
+        "g1-crossover.json": "01876bd843c5ce74bd564ac159e63ba6dda314f5bfe1545343ae5df7fc6fb2c6"
+      },
+      "artifact_status": "PASS"
+    }
+  ],
+  "task_cu": 9.47,
+  "month_ledger_before_at_least": 40.38,
+  "architect_stop": {
+    "ruling": "https://github.com/JohnnyZPiggy/TorchOED/issues/685#issuecomment-7262784307",
+    "reason": "stopped by Architect ruling 2026-11-29 after the seed-0 CUDA TIMEOUT; 9 × 7 200 s exceeds the 8 h wall cap",
+    "mechanism": "transport-only guard in future child entry point; current seed1 already loaded pinned driver, numerical/library code unchanged; remaining calls return NOT_RUN without importing torch",
+    "upload_exit": 0,
+    "readback": "PASS",
+    "current_cell": {
+      "m": 1000000,
+      "device": "cuda",
+      "seed": 1
+    },
+    "guard_source": "import sys, json\nif '--cell' in sys.argv and sys.argv[2]=='approx' and sys.argv[4]=='1000000' and (sys.argv[3]=='cpu' or int(sys.argv[5])>=2):\n    print(json.dumps(dict(status='NOT_RUN',reason='stopped by Architect ruling 2026-11-29 after the seed-0 CUDA TIMEOUT; 9 × 7 200 s exceeds the 8 h wall cap')))\n    raise SystemExit(0)\n",
+    "guard_checks": [
+      {
+        "device": "cuda",
+        "seed": 2,
+        "status": "PASS"
+      },
+      {
+        "device": "cpu",
+        "seed": 0,
+        "status": "PASS"
+      }
+    ],
+    "reason_verbatim_check": "PASS"
+  },
+  "downloaded_artifact": {
+    "sha256": "01876bd843c5ce74bd564ac159e63ba6dda314f5bfe1545343ae5df7fc6fb2c6",
+    "bytes": 25022
+  },
+  "month_ledger_after_at_least": 49.85,
+  "cell_timeout_seconds": 7200,
+  "internal_wall_limit_seconds": 28800
+}

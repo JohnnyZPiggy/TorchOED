@@ -1,0 +1,476 @@
+{
+  "environment": {
+    "torch": "2.14.1+cpu",
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "threads": 8,
+    "device": "cpu",
+    "dtype": "float64"
+  },
+  "checks": [
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 99,
+      "device": "cuda",
+      "warmup": true,
+      "value": -8.510299805781266,
+      "beta": 0.9999999990252104,
+      "relative_errors": [
+        0.0,
+        1.1102230257073904e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 0,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.400897978234283,
+      "beta": 0.9999999990444428,
+      "relative_errors": [
+        2.114484480114599e-16,
+        7.771561179802267e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 1,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.630145191646855,
+      "beta": 0.99999999901364,
+      "relative_errors": [
+        2.0583162854775508e-16,
+        2.4424906565845193e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 2,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.849373157403734,
+      "beta": 0.9999999990099216,
+      "relative_errors": [
+        2.0073250475533176e-16,
+        6.661338154346181e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 3,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.725244662578522,
+      "beta": 0.9999999990508014,
+      "relative_errors": [
+        2.0358819816466826e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 4,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.800607518596868,
+      "beta": 0.9999999990670261,
+      "relative_errors": [
+        6.055343914541928e-16,
+        3.3306690769828973e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 0,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.400897978234287,
+      "beta": 0.9999999990423601,
+      "relative_errors": [
+        0.0,
+        3.330669077065051e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 1,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.630145191646854,
+      "beta": 0.999999999013642,
+      "relative_errors": [
+        0.0,
+        2.553512959156538e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 2,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.84937315740373,
+      "beta": 0.9999999990754591,
+      "relative_errors": [
+        0.0,
+        1.110223025651603e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 3,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.725244662578525,
+      "beta": 0.9999999990508022,
+      "relative_errors": [
+        2.0358819816466817e-16,
+        1.1102230256789778e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 4,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.800607518596868,
+      "beta": 0.9999999990670254,
+      "relative_errors": [
+        6.055343914541928e-16,
+        2.220446051321933e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.9495274974855175,
+      "beta": 0.9999999990245778,
+      "relative_errors": [
+        1.1172719636243302e-16,
+        5.551115128540464e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.038675907994039,
+      "beta": 0.99999999900113,
+      "relative_errors": [
+        4.419525951117787e-16,
+        3.330669077202375e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.060299014959053,
+      "beta": 0.9999999991664754,
+      "relative_errors": [
+        2.2038349149374257e-16,
+        1.1102230255505547e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.994928121314125,
+      "beta": 0.9999999990705153,
+      "relative_errors": [
+        2.2218546714191986e-16,
+        4.440892102628367e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.010367063164782,
+      "beta": 0.9999999990404902,
+      "relative_errors": [
+        6.652717005574164e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 0,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.949527497485521,
+      "beta": 0.9999999990501317,
+      "relative_errors": [
+        2.2345439272486595e-16,
+        3.3306690770391657e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 1,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.038675907994039,
+      "beta": 0.9999999991846951,
+      "relative_errors": [
+        2.209762975558894e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 2,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.06029901495905,
+      "beta": 0.9999999990215755,
+      "relative_errors": [
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 3,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.994928121314098,
+      "beta": 0.9999999990332047,
+      "relative_errors": [
+        1.1109273357096027e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 4,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.010367063164795,
+      "beta": 0.9999999990182674,
+      "relative_errors": [
+        4.4351446703827667e-16,
+        3.330669077145296e-16
+      ],
+      "status": "PASS"
+    }
+  ],
+  "pairs": [
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 0,
+      "efficiency": 0.9999999999999997,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 1,
+      "efficiency": 1.0000000000000002,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 2,
+      "efficiency": 1.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 3,
+      "efficiency": 0.9999999999999997,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "seed": 4,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 0,
+      "efficiency": 0.9999999999999997,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 1,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 2,
+      "efficiency": 1.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 3,
+      "efficiency": 1.0000000000000027,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "seed": 4,
+      "efficiency": 0.9999999999999988,
+      "status": "PASS"
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "seed": 0,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "seed": 1,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "seed": 2,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "seed": 3,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "seed": 4,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    }
+  ],
+  "timing": [
+    {
+      "host": "r2-L4",
+      "m": 10000,
+      "devices": {
+        "cpu": {
+          "n": 5,
+          "median": 1.7233052769999802,
+          "min": 0.4011522170000035,
+          "max": 8.024874378999982
+        },
+        "cuda": {
+          "n": 5,
+          "median": 3.1657885040000053,
+          "min": 0.9877124960000003,
+          "max": 13.140018091000002
+        }
+      },
+      "median_ratio": 0.5443526233109277,
+      "certified_pairs": 5,
+      "speedup": 0.5443526233109277
+    },
+    {
+      "host": "r2-L4",
+      "m": 100000,
+      "devices": {
+        "cpu": {
+          "n": 5,
+          "median": 14.614302905999978,
+          "min": 6.714892873999986,
+          "max": 86.26996664900003
+        },
+        "cuda": {
+          "n": 5,
+          "median": 8.102413278,
+          "min": 3.2087292580000053,
+          "max": 57.89826187400001
+        }
+      },
+      "median_ratio": 1.8036975410377205,
+      "certified_pairs": 5,
+      "speedup": 1.8036975410377205
+    },
+    {
+      "host": "r2-L4",
+      "m": 1000000,
+      "devices": {},
+      "median_ratio": null,
+      "certified_pairs": 0,
+      "speedup": null
+    }
+  ],
+  "counts": {
+    "dense": {
+      "PASS": 21,
+      "FAIL": 0,
+      "NOT_RUN": 0
+    },
+    "pairs": {
+      "PASS": 10,
+      "FAIL": 0,
+      "NOT_RUN": 5
+    }
+  }
+}

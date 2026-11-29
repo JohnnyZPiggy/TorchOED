@@ -1,0 +1,210 @@
+[
+  {
+    "run_id": "approx685-a100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 308.97,
+    "balance_after": 308.97,
+    "error": "INTERRUPTED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": -1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 56.233755152999976,
+    "cleanup_status": "PASS"
+  },
+  {
+    "run_id": "approx685-h100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 308.97,
+    "balance_after": 308.97,
+    "error": "ALLOCATION_FAILED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 32.13091702,
+    "cleanup_status": "PASS"
+  },
+  {
+    "run_id": "approx685-l4",
+    "created": false,
+    "cleanup_confirmed": false,
+    "assignments_before": null,
+    "assignments_after": null,
+    "balance_before": null,
+    "balance_after": null,
+    "error": "INTERRUPTED",
+    "commands": [],
+    "total_seconds": 24.919085671999994,
+    "cleanup_status": "NOT_REQUIRED"
+  },
+  {
+    "run_id": "approx685-r2-a100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 308.97,
+    "balance_after": 308.97,
+    "error": "ALLOCATION_FAILED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 67.13900060100002,
+    "cleanup_status": "PASS"
+  },
+  {
+    "run_id": "approx685-r2-h100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 308.97,
+    "balance_after": 308.97,
+    "error": "ALLOCATION_FAILED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 34.038357233,
+    "cleanup_status": "PASS"
+  },
+  {
+    "run_id": "approx685-r2-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 308.97,
+    "balance_after": 299.5,
+    "error": null,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 15222.321582653,
+    "cleanup_status": "PASS"
+  }
+]

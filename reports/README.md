@@ -111,4 +111,4 @@ One row per report directory. `current` retains distinct acceptance evidence; it
 | [w19-reml-predict-refs](w19-reml-predict-refs/) | W19 REML prediction references (#644) | frozen R references (R 4.5.2, run 46132567842) |
 | [w20-heldout](w20-heldout/) | W20 frozen H55-H56: Studio one-way and Latin-square fits vs R (#664) | 2 NO MATCH under frozen relative p-value metric; no tuning |
 | [w21-optimaldesign-refs](w21-optimaldesign-refs/) | W21 frozen OptimalDesign 1.0.1 D/A/I references (#670) | P1–P4 consistency and P1 closed form: 5 PASS, 0 FAIL; R run 46217629870 |
-| [w21-optimaldesign-rounding](w21-optimaldesign-rounding/) | W21 frozen OptimalDesign 1.0.1 od_PUK references (#679) | Corrected R calls: 20 NOT_RUN (ncol must be >= 2); Fraction optimality: 20 PASS; R run 46275190093 |
+| [w21-optimaldesign-rounding](w21-optimaldesign-rounding/) | W21 frozen OptimalDesign 1.0.1 od_PUK references (#679) | R epsilon vs exhaustive optimum: 20 PASS, 0 FAIL; Fraction rule: 20 PASS; R run 46279975355 |

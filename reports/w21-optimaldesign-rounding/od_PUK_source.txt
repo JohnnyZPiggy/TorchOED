@@ -30,5 +30,5 @@ function (Fx, w, echo = TRUE)
     w.res[(1:n)[supp]] <- w.temp
     return(list(call = cl, w.round = w.res))
 }
-<bytecode: 0x555e1f906700>
+<bytecode: 0x5598636f6350>
 <environment: namespace:OptimalDesign>

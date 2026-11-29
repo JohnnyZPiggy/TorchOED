@@ -47,4 +47,4 @@ New module `src/torchoed/approximate.py`; both functions are exported from `torc
 
 ## 153. Not in §149–§152
 
-E-, c- and G-criteria, compound and model-robust approximate designs, weight constraints, blocked and split-plot approximate designs, nonlinear and Bayesian designs (W22), minimax designs (W23), multi-pair REX steps, rank-one updates and the internal backend interface (W23, P5), FP32/TF32 search, rounding for `n < ℓ`, an R rounding comparison unless the Mentor confirms the rule, and any change to `_dual_floor` or exact-design search.
+E-, c- and G-criteria, compound and model-robust approximate designs, weight constraints, blocked and split-plot approximate designs, nonlinear and Bayesian designs (W22), minimax designs (W23), multi-pair REX steps, rank-one updates and the internal backend interface (W23, P5), FP32/TF32 search, rounding for `n < ℓ`, R rounding comparisons beyond §151.6 (count identity with `od_PUK`, rounding of `od_REX` weights), and any change to `_dual_floor` or exact-design search.

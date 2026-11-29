@@ -2,7 +2,7 @@
 import json, math, pathlib, statistics, sys
 import torch
 root=pathlib.Path(__file__).resolve().parent
-data=json.loads((root/'results.json').read_text()); checks=[]; pairs=[]; times=[]
+data=json.loads((root/'results.json').read_text(encoding='utf-8')); checks=[]; pairs=[]; times=[]
 for host in data['hosts']:
     good={}
     for r in host['rows']:

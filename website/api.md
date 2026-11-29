@@ -190,11 +190,11 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate D/A/I designs in CPU or CUDA float64, with the device following `F`. The bound β certifies efficiency relative to the approximate optimum; see `docs/P3_GATE.md` §149–§153.
 
-## Exchange and restarted design
-
 `efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]`
 
 Returns int64 `counts`, ascending repeated candidate `ids` and the rounding efficiency bound `epsilon` by `docs/P3_GATE.md` §151, for float64 weights and `n` at least the support size. Multiplying `epsilon` by the approximate design certificate bounds efficiency relative to the approximate optimum and the best exact design.
+
+## Exchange and restarted design
 
 `glm_power(X, beta, family, *, alpha=0.05, nsim=1000, groups=None, generator=None, max_elements=10_000_000)` returns Monte Carlo Wald power and standard errors from batched float64 binomial or Poisson IRLS, with nonconverged and separated fit counts (P2 gate §111–§113).
 

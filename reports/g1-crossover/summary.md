@@ -343,3 +343,15 @@ Local dense slogdet rescoring at frozen source: 4 PASS / 0 FAIL at 1e-9 relative
 Prior sessions lost with 0.48 and 0.41 CU used; exact termination cause NOT_VERIFIED (logs lack termination timestamps). In-run session downloaded all new completed cells and cleaned up before run end. Cleanup all sessions PASS; fresh assignments0/rate0. Task 1.07/60 CU; November loop ledger >= 39.52 CU, balance floor250.90 intact. Matrix unchanged.
 
 Next change to try: continue first missing cells in a longer bounded in-run session; reserve one remaining CUDA 200000 repeat for the same-host CPU pair. Preserve all completed cells and host provenance; no tuning.
+
+### D scaling controller failure - 2026-11-29 (#648), BLOCKED
+
+T4/H100/A100 allocation failed; cleanup3/3 PASS, zero CU. L4 allocated: NVIDIA L4 23034MiB, driver580.82.07, torch2.14.1+cu130, CUDA13.0. Controller d648-inrun2-l4 ended WORK_EXEC_FAILED after902.366s; exec marked TIMEOUT, driver-exit download timed out, final artifact contains only the unchanged four prior PASS cells. No new result, no per-cell TIMEOUT claim, no result assigned to the L4 host. The existing five NOT_RUN cells and all separate host tables remain as-is.
+
+Controller WORK_EXEC_FAILED: exec marked TIMEOUT before 7800s cap; a 25s checkpoint-download TimeoutExpired can escape monitored() into cli(), causing exec TIMEOUT classification and cleanup. Remote termination cause NOT_VERIFIED; no new completed cell recovered. Not a per-cell TIMEOUT.
+
+A controller checkpoint-download timeout now continues the active cell in task-local inrun3.py; deterministic fake-process self-check1 PASS0 FAIL, no CLI calls or allocation. Live validation remains pending. Earlier four dense rescoring PASS checks reused (source/results unchanged); historical JSON outside attempt_d_scaling_w19 preserved3 PASS0 FAIL.
+
+L4 cleanup PASS, fresh sessions0/assignments0/rate0; balance309.40. This session0.43CU; task1.50/60CU; November loop ledger>=39.95CU, floor250.90 intact. One session with no new completed cell since the last successful in-run session; Architect stop rule is two.
+
+Next change to try: resume the corrected controller in a dedicated in-run cycle from inrun1-T4/g1-crossover.json (four PASS), skipping every completed key. Reserve CUDA200000 repeat4 for the same-session CPU pair. No science rerun, source or matrix change.

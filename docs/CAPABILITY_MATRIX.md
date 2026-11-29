@@ -45,13 +45,13 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 | prediction profiler data (prediction ± interval at a point, effect traces) | ✅ `predict_least_squares` + `prediction_trace` (§139, #609); R predict 2/2 MATCH at 1e-8 ([w18-predict](../reports/w18-predict/)); Dev: CPU float64, no timing claim; HO: H50 MATCH (#610, [w18-heldout](../reports/w18-heldout/)) | W18 |
 | desirability functions and multi-response optimisation | ✅ `d_max`, `d_min`, `d_target`, `d_overall`, `maximize_desirability` (§140–§142, #608); [w18-desirability](../reports/w18-desirability/) G3 2/2 PASS; Dev: CPU float64, no timing claim; HO: H51 MATCH (#610, [w18-heldout](../reports/w18-heldout/)) | W18 |
 | Studio: factors/model → design → evaluate → compare → export | ✅ 5/5 steps on E1 and E2 (10/10), #622 + #623; evaluate/compare equal direct public-library calls; Dev: CPU float64, no timing claim | W19 |
-| Studio: import responses → fit → profiler; hosted demo | ◐ API 6/6 on E1/E2 (#625, #645); REML profile via `predict_reml` (§146–§148, #640, #645), 12 cells equal direct calls and frozen R contest under the W18 rule; replay demo `/studio/?replay` includes Oats profile; run-locally guide (#633); open: live hosting (P4, Scientist decision 2A); Dev: CPU float64, no timing claim; HO: H53 MATCH (1.55e-15); H52 NO MATCH: Studio ANOVA one row per dummy column vs R grouped terms, fix in W20 G1 (#649, [w19-heldout](../reports/w19-heldout/)) | W19 |
+| Studio: import responses → fit → profiler; hosted demo | ◐ API 6/6 on E1/E2 (#625, #645); REML profile via `predict_reml` (§146–§148, #640, #645), 12 cells equal direct calls and frozen R contest under the W18 rule; replay demo `/studio/?replay` includes Oats profile; run-locally guide (#633); open: live hosting (P4, Scientist decision 2A); Dev: CPU float64, no timing claim; HO: H53 MATCH (1.55e-15); H52 NO MATCH: Studio ANOVA one row per dummy column vs R grouped terms, fix in W20 G1 (#649, [w19-heldout](../reports/w19-heldout/)); HO: H55–H56 NO MATCH on deep-tail ANOVA p-values (relative 3.12e-8 / 3.27e-6; absolute ≈ 2e-17, §124 item 6; coefficients, SEs and F within 1.37e-14) (#664, [w20-heldout](../reports/w20-heldout/)) | W19 |
 
 ## P3 — torch-native frontier (weeks 21–23)
 | Capability | Status | Week |
 |---|---|---|
 | approximate designs (multiplicative / Frank–Wolfe weights) on GPU + equivalence-theorem certificates + efficient rounding | ❌ | W21 |
-| nonlinear local designs reproduced from the literature (ICAOD examples) | ❌ | W21 |
+| nonlinear local designs reproduced from the literature (ICAOD examples) | ❌ | W22 |
 | Bayesian / pseudo-Bayesian designs by batched prior Monte Carlo | ❌ | W22 |
 | minimax / maximin-efficiency robust designs | ❌ | W23 |
 | GPU-scale exchange to 10⁶ candidates | ◐ 10⁵ measured for D | W23 |
@@ -148,7 +148,7 @@ P2+ signature on a published example: not shown (not a P2+ exit blocker; week-16
 
 ## P2.5 open items for Scientist decision
 
-Listed for Scientist decision; listing is not a deferral approval. Open P2.5 rows or cells neither completed nor listed: 0 (5 listed).
+Listed for Scientist decision; listing is not a deferral approval. Open P2.5 rows or cells neither completed nor listed: 0 (6 listed).
 
 | Item | Row / column | Status | Missing evidence | Why | Proposed close |
 |---|---|---|---|---|---|
@@ -157,6 +157,7 @@ Listed for Scientist decision; listing is not a deferral approval. Open P2.5 row
 | Interactive DOE workflow | Checklist Interactive DOE workflow | ◐ | Live hosting for the end-to-end workflow | Design 10/10 and analysis 6/6; replay is available, live hosting remains open (#626, #628, #645) | Scheduled: P4 (Scientist 2026-11-28, 2A) |
 | Studio grouped ANOVA | P2.5 import responses / HO; checklist Interactive DOE workflow | H52 NO MATCH within ◐ | Grouped factor and interaction ANOVA through Studio | One row per dummy column differs from R term grouping; frozen H52 stays NO MATCH ([w19-heldout](../reports/w19-heldout/), #649) | W20 G1 (a), #653 |
 | Historical positional least-squares verdict | P2.5 least-squares / Ext; checklist Fit Model | Frozen positional 1/2 within ✅ | Historical positional agreement | Term-order re-score is 2/2 MATCH; original positional verdict retained ([w17-lm-published](../reports/w17-lm-published/), #562, #576) | W20 audit: retain history; Scientist decision if further action is wanted |
+| Deep-tail F/t p-value accuracy | P2.5 least-squares; Studio import responses / HO | H55–H56 NO MATCH within ✅/◐ | Relative accuracy of tiny p-values | `_f_survival` forms 1 − I_x(d₁/2, d₂/2) and is accurate in absolute terms only (§124 item 6); R's p-values agree with a 60-digit oracle to ≤ 5.4e-14 relative ([w20-heldout](../reports/w20-heldout/), #664) | Proposal: evaluate I_x̄(d₂/2, d₁/2) directly in a later consolidation week, with gate text and math review; Scientist decision |
 
 P2.5 signature on a published example: not shown; published-example parity is recorded, but the measured GPU bootstrap is slower than CPU ([w19-bootstrap-gpu](../reports/w19-bootstrap-gpu/)) and the merged P2.5 reports do not demonstrate another VISION signature.
 

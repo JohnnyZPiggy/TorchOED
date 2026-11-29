@@ -164,8 +164,8 @@ Rows retain the frozen report's wording and distinguish local checks from unavai
 | H52 | W19 | ToothGrowth Studio fit | NO MATCH | [W19](../reports/w19-heldout/) |
 | H53 | W19 | PlantGrowth Studio profile | MATCH | [W19](../reports/w19-heldout/) |
 | H54 | W19 | cars residual bootstrap | MATCH | [W19](../reports/w19-heldout/) |
-| H55 | W20 | chickwts Studio fit | pending (W20 week end) | [Frozen goal](WEEK_GOAL.md) |
-| H56 | W20 | OrchardSprays Studio Latin square | pending (W20 week end) | [Frozen goal](WEEK_GOAL.md) |
+| H55 | W20 | chickwts Studio fit | NO MATCH | [W20](../reports/w20-heldout/) |
+| H56 | W20 | OrchardSprays Studio Latin square | NO MATCH | [W20](../reports/w20-heldout/) |
 
 ## GPU measurements
 

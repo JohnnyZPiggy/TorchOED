@@ -109,3 +109,24 @@ def test_frozen_r(problem, device):
     assert efficiency >= 1-1e-8
     assert r['efficiency_bound'] >= 1-1e-9
     torch.testing.assert_close(r['value'], score(M), rtol=1e-12, atol=1e-12)
+
+
+def test_rounding_frozen_r_epsilon():
+    root = Path(__file__).resolve().parents[1] / 'reports/w21-optimaldesign-rounding'
+    report = json.loads((root/'results.json').read_text())
+    with (root/'weights.csv').open(newline='') as stream:
+        weights = {(r['id'], int(r['n'])): [Q(str(v)).limit_denominator() for v in json.loads(r['weights'])]
+                   for r in csv.DictReader(stream)}
+    compared = 0
+    for row in report['rows']:
+        if row['status'] != 'PASS':
+            continue
+        n = row['n']
+        w = weights[row['id'], n]
+        epsilon = min(Q(c, n)/v for c, v in zip(row['R_counts'], w) if v)
+        assert sum(row['R_counts']) == n
+        assert epsilon == Q(row['brute_force_epsilon'])
+        result = efficient_rounding(torch.tensor([float(v) for v in w], dtype=torch.float64), n)
+        assert abs(result['epsilon'] - float(epsilon)) <= 1e-12
+        compared += 1
+    assert compared == report['passed']

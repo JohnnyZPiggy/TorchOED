@@ -50,11 +50,13 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 ## P3 — torch-native frontier (weeks 21–23)
 | Capability | Status | Week |
 |---|---|---|
-| approximate designs (multiplicative / Frank–Wolfe weights) on GPU + equivalence-theorem certificates + efficient rounding | ❌ | W21 |
-| nonlinear local designs reproduced from the literature (ICAOD examples) | ❌ | W22 |
-| Bayesian / pseudo-Bayesian designs by batched prior Monte Carlo | ❌ | W22 |
-| minimax / maximin-efficiency robust designs | ❌ | W23 |
-| GPU-scale exchange to 10⁶ candidates | ◐ 10⁵ measured for D | W23 |
+| approximate designs D, A, I on a finite candidate set with equivalence-theorem certificates (`docs/P3_GATE.md` §149–§150, §152); Oracle: §149.5 closed forms, R `OptimalDesign` 1.0.1 `od_REX` P1–P4 | ◐ `approximate_design` (#676): closed forms §149.5 at 1e-10; R P1–P4 ([w21-optimaldesign-refs](../reports/w21-optimaldesign-refs/)) efficiency ≥ 1 − 1e-8, certificate ≥ 1 − 1e-9; Dev: CPU float64, CUDA through the GPU track; HO: H57–H59 at week end | W21 |
+| efficient rounding to n runs with the rounding-loss bound (§151); Oracle: `Fraction` rule and enumeration; R `NOT_RUN` unless Mentor #667 confirms the rule | ❌ | W21 |
+| same-host CPU vs CUDA approximate-design curve, m ∈ {10⁴, 10⁵, 10⁶}; Oracle: CPU float64 certificate | ❌ GPU track | W21 |
+| nonlinear local designs via autograd Jacobians (Michaelis–Menten, Emax, exponential decay, logistic); Oracle: closed-form local designs from the literature, `ICAOD` published examples | ❌ | W22 |
+| pseudo-Bayesian D/A/I by batched prior Monte Carlo with MC standard errors; Oracle: `acebayes` / `ICAOD` published examples | ❌ | W22 |
+| standardized maximin-efficiency / minimax designs with a duality-gap certificate; Oracle: `ICAOD` minimax examples, exact small cases by LP or enumeration | ❌ | W23 |
+| GPU-scale exchange to 10⁶ candidates (Mentor #125 pair-screening bound) and the internal backend interface for search-heavy kernels; Oracle: identical D results to the CPU path | ◐ 10⁵ measured for D | W23 |
 
 ## P4 — ecosystem and 1.0 (weeks 25+)
 | Capability | Status | Week |

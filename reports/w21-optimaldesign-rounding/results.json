@@ -1,0 +1,455 @@
+{
+  "run_id": "46279975355",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "OptimalDesign": "1.0.1",
+  "Python": "3.14.6",
+  "rows": [
+    {
+      "id": "R1",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "1",
+      "brute_force_epsilon": "1",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        1
+      ],
+      "R_epsilon": "1",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R1",
+      "n": 4,
+      "rule_counts": [
+        2,
+        1,
+        1
+      ],
+      "rule_epsilon": "3/4",
+      "brute_force_epsilon": "3/4",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        2
+      ],
+      "R_epsilon": "3/4",
+      "counts_equal": false,
+      "status": "PASS"
+    },
+    {
+      "id": "R1",
+      "n": 5,
+      "rule_counts": [
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "3/5",
+      "brute_force_epsilon": "3/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        2,
+        2
+      ],
+      "R_epsilon": "3/5",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R1",
+      "n": 10,
+      "rule_counts": [
+        4,
+        3,
+        3
+      ],
+      "rule_epsilon": "9/10",
+      "brute_force_epsilon": "9/10",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        3,
+        4,
+        3
+      ],
+      "R_epsilon": "9/10",
+      "counts_equal": false,
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        1
+      ],
+      "R_epsilon": "2/3",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "n": 4,
+      "rule_counts": [
+        1,
+        2,
+        1
+      ],
+      "rule_epsilon": "1",
+      "brute_force_epsilon": "1",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        2,
+        1
+      ],
+      "R_epsilon": "1",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "n": 5,
+      "rule_counts": [
+        2,
+        2,
+        1
+      ],
+      "rule_epsilon": "4/5",
+      "brute_force_epsilon": "4/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        2,
+        2
+      ],
+      "R_epsilon": "4/5",
+      "counts_equal": false,
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "n": 10,
+      "rule_counts": [
+        2,
+        5,
+        3
+      ],
+      "rule_epsilon": "4/5",
+      "brute_force_epsilon": "4/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        3,
+        5,
+        2
+      ],
+      "R_epsilon": "4/5",
+      "counts_equal": false,
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "7/12",
+      "brute_force_epsilon": "7/12",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        1
+      ],
+      "R_epsilon": "7/12",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "n": 5,
+      "rule_counts": [
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "7/10",
+      "brute_force_epsilon": "7/10",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        2,
+        2
+      ],
+      "R_epsilon": "7/10",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "n": 8,
+      "rule_counts": [
+        2,
+        2,
+        4
+      ],
+      "rule_epsilon": "7/8",
+      "brute_force_epsilon": "7/8",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        2,
+        2,
+        4
+      ],
+      "R_epsilon": "7/8",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "n": 20,
+      "rule_counts": [
+        3,
+        6,
+        11
+      ],
+      "rule_epsilon": "77/80",
+      "brute_force_epsilon": "77/80",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        3,
+        6,
+        11
+      ],
+      "R_epsilon": "77/80",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "n": 4,
+      "rule_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "1/2",
+      "brute_force_epsilon": "1/2",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "R_epsilon": "1/2",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "n": 6,
+      "rule_counts": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "R_epsilon": "2/3",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "n": 9,
+      "rule_counts": [
+        1,
+        1,
+        3,
+        4
+      ],
+      "rule_epsilon": "20/27",
+      "brute_force_epsilon": "20/27",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "R_epsilon": "20/27",
+      "counts_equal": false,
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "n": 25,
+      "rule_counts": [
+        2,
+        4,
+        7,
+        12
+      ],
+      "rule_epsilon": "14/15",
+      "brute_force_epsilon": "14/15",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        2,
+        4,
+        7,
+        12
+      ],
+      "R_epsilon": "14/15",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "n": 3,
+      "rule_counts": [
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "R_epsilon": "2/3",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "n": 4,
+      "rule_counts": [
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "rule_epsilon": "3/4",
+      "brute_force_epsilon": "3/4",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "R_epsilon": "3/4",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "n": 7,
+      "rule_counts": [
+        0,
+        2,
+        0,
+        2,
+        3
+      ],
+      "rule_epsilon": "6/7",
+      "brute_force_epsilon": "6/7",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        0,
+        2,
+        0,
+        2,
+        3
+      ],
+      "R_epsilon": "6/7",
+      "counts_equal": true,
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "n": 11,
+      "rule_counts": [
+        0,
+        2,
+        0,
+        4,
+        5
+      ],
+      "rule_epsilon": "10/11",
+      "brute_force_epsilon": "10/11",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(cbind(1, seq_along(w)), n * w, echo = FALSE)",
+      "R_counts": [
+        0,
+        2,
+        0,
+        4,
+        5
+      ],
+      "R_epsilon": "10/11",
+      "counts_equal": true,
+      "status": "PASS"
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "not_run": 0
+}

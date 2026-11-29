@@ -1,147 +1,147 @@
 {
-  "run_id": "46269729679",
+  "run_id": "46275190093",
   "R": "R version 4.5.2 (2025-10-31)",
   "OptimalDesign": "1.0.1",
   "rows": [
     {
       "id": "R1",
       "n": 3,
-      "call": "od_PUK(w, 3)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R1",
       "n": 4,
-      "call": "od_PUK(w, 4)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R1",
       "n": 5,
-      "call": "od_PUK(w, 5)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R1",
       "n": 10,
-      "call": "od_PUK(w, 10)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R2",
       "n": 3,
-      "call": "od_PUK(w, 3)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R2",
       "n": 4,
-      "call": "od_PUK(w, 4)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R2",
       "n": 5,
-      "call": "od_PUK(w, 5)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R2",
       "n": 10,
-      "call": "od_PUK(w, 10)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R3",
       "n": 3,
-      "call": "od_PUK(w, 3)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R3",
       "n": 5,
-      "call": "od_PUK(w, 5)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R3",
       "n": 8,
-      "call": "od_PUK(w, 8)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R3",
       "n": 20,
-      "call": "od_PUK(w, 20)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R4",
       "n": 4,
-      "call": "od_PUK(w, 4)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R4",
       "n": 6,
-      "call": "od_PUK(w, 6)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R4",
       "n": 9,
-      "call": "od_PUK(w, 9)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R4",
       "n": 25,
-      "call": "od_PUK(w, 25)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R5",
       "n": 3,
-      "call": "od_PUK(w, 3)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R5",
       "n": 4,
-      "call": "od_PUK(w, 4)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R5",
       "n": 7,
-      "call": "od_PUK(w, 7)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     },
     {
       "id": "R5",
       "n": 11,
-      "call": "od_PUK(w, 11)",
+      "call": "od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)",
       "status": "NOT_RUN",
-      "error": "Fx must be a matrix of real numbers."
+      "error": "The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP."
     }
   ]
 }

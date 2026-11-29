@@ -1,8 +1,10 @@
 # Frozen OptimalDesign efficient-rounding references
 
-One R run [46269729679](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/46269729679), source `6205f2d4d6047dc9ac18946c0ac10eb9fc670c7b`; R 4.5.2, OptimalDesign 1.0.1, local Python 3.14.6. Exact package versions are in `sessionInfo.txt`. Inputs were frozen once as float64 repr of the Issue's rationals; no changed calls, substitutions or R reruns after observing results.
+First dispatch 46269729679, source `6205f2d4d6047dc9ac18946c0ac10eb9fc670c7b`, used the Issue's wrong-signature `od_PUK(w, n)` call: all 20 rows NOT_RUN, verbatim error `Fx must be a matrix of real numbers.`
 
-All 20 prescribed `od_PUK(w, n)` calls are **NOT_RUN**, error verbatim: `Fx must be a matrix of real numbers.` R returned no counts, so R epsilon, support/sum checks and count equality are NOT_RUN (null in results.json): 0 PASS, 0 FAIL, 20 NOT_RUN. The separate exact Fraction rule agrees with the exhaustive maximum on all 20 cases: 20 PASS, 0 FAIL.
+The Architect-authorized corrected dispatch [46275190093](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/46275190093), source `3c44ea490c6c48b47bd4433dddabb43ef393d1f4`, used `set.seed(20261129)` and exactly `od_PUK(matrix(1, length(w), 1), n * w, echo = FALSE)`. R 4.5.2, OptimalDesign 1.0.1, Python 3.14.6; exact sessionInfo committed. Frozen inputs and run.py logic unchanged; exactly one new dispatch, no further dispatch or substituted call.
+
+Corrected calls: 0 PASS, 0 FAIL, 20 NOT_RUN. Verbatim error: `The number m=ncol(Fx) of model parameters must be at least 2. The case of m=1 is an (often trivial) problem of LP or ILP.` R returned no counts, so epsilon, support/sum checks and count equality remain NOT_RUN (null). Independent Fraction rule versus exhaustive maximum: 20 PASS, 0 FAIL. External comparison remains blocked on an Architect decision.
 
 Captured source: `function (Fx, w, echo = TRUE)`; `N <- floor(sum(w) + sqrt(.Machine$double.eps))`; `w.supp <- w[supp] + sqrt(.Machine$double.eps) * runif(n.supp)`; `w.temp <- ceiling(w.supp * (1 - n.supp/2/N))`; decrement uses `i.max <- which.max((w.temp - 1)/w.supp)`, increment uses `i.min <- which.min(w.temp/w.supp)`. These are the multiplier and selection expressions in `od_PUK_source.txt`; the source adds the shown random perturbation before either selection. No R equivalence claim is made.
 
@@ -29,4 +31,4 @@ Captured source: `function (Fx, w, echo = TRUE)`; `N <- floor(sum(w) + sqrt(.Mac
 | R5 | 7 | (0,2,0,2,3) | 6/7 | NOT_RUN |
 | R5 | 11 | (0,2,0,4,5) | 10/11 | NOT_RUN |
 
-Reproduction: `python reports/w21-optimaldesign-rounding/run.py`; 0 PASS, 0 FAIL, 20 NOT_RUN, wall 0.072198 s. A second local scoring run reproduces results.json byte-identically; no R is invoked by this command.
+Reproduction: `python reports/w21-optimaldesign-rounding/run.py`; 0 PASS, 0 FAIL, 20 NOT_RUN, wall 0.073593 s. A second local scoring run reproduces results.json byte-identically; no R is invoked by this command.

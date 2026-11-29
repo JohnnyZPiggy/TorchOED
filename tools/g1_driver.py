@@ -4,9 +4,20 @@ if '--cell' in sys.argv:
     sys.path.insert(0,str(pathlib.Path('src').resolve()))
     import torch as t
     from torchoed import glm_power, residual_bootstrap
-    t.set_num_threads(os.cpu_count())
+    if sys.argv[2]!='approx': t.set_num_threads(os.cpu_count())
     kind,dev,size,seed=sys.argv[2:6]; N=int(size)
     dataset=sys.argv[6] if kind=='boot' else None
+    if kind=='approx':
+        from torchoed import approximate_design
+        X=2*t.rand(N,3,generator=t.Generator().manual_seed(int(seed)),dtype=t.float64)-1
+        x,y,z=X.unbind(1)
+        F=t.stack((t.ones(N),x,y,z,x*y,x*z,y*z,x*x,y*y,z*z),1)
+        if dev=='cuda': t.cuda.synchronize(); t.cuda.reset_peak_memory_stats()
+        start=time.perf_counter(); r=approximate_design(F.to(dev),'D')
+        if dev=='cuda': t.cuda.synchronize()
+        seconds=time.perf_counter()-start; support=t.nonzero(r['weights']>0).flatten()
+        print(json.dumps(dict(seconds=seconds,iterations=r['iterations'],efficiency_bound=r['efficiency_bound'],value=float(r['value']),support=support.tolist(),weights=r['weights'][support].tolist(),support_size=support.numel(),threads=t.get_num_threads(),peak_gpu_bytes=t.cuda.max_memory_allocated() if dev=='cuda' else 0,peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)))
+        sys.exit(0)
     if kind=='d':
         from bench_crossover import call
         import importlib
@@ -43,7 +54,7 @@ checkpoint=pathlib.Path('/content/g1-crossover.json')
 if not checkpoint.exists(): checkpoint.write_text('{"status":"STARTED"}')
 log=open('/content/g1-driver.log','a',buffering=1); os.dup2(log.fileno(),1); os.dup2(log.fileno(),2)
 root=pathlib.Path('/content/torchoed-g1'); driver=pathlib.Path(__file__).read_bytes()
-sha='d66fa7567b0070093160c45f06031dc52aaf10eb'
+sha='fc730da031ab493b2aa6f1b9972455c004034dc5'
 subprocess.run(['git','clone','https://github.com/JohnnyZPiggy/TorchOED.git',str(root)],check=True,capture_output=True)
 subprocess.run(['git','checkout',sha],cwd=root,check=True,capture_output=True)
 (root/'tools/g1_driver.py').write_bytes(driver)
@@ -55,8 +66,9 @@ start=time.monotonic()
 attempt_boot_w19=[('stackloss',10000,0,'cuda',True)]+[(ds,999,'oracle',dev,False) for ds in ('stackloss','ChemReact') for dev in ('cuda','cpu')]+[(ds,B,seed,dev,False) for ds in ('stackloss','ChemReact') for B in (10000,100000,1000000) for seed in range(5) for dev in ('cuda','cpu')]
 attempt_d1e6_w19=[('3',100000,0,'cuda',False),('3',100000,0,'cpu',False),('3',1000000,0,'cuda',False),('3',1000000,0,'cpu',False),('5',1000000,0,'cuda',False),('5',1000000,0,'cpu',False)]+[('3',1000000,i,'cuda',False) for i in (1,2)]
 attempt_d_scaling_w19=[('3',m,0,'cuda',False) for m in (100000,200000,400000,800000)]+[('3',200000,0,'cpu',False)]+[('3',200000,i,'cuda',False) for i in range(1,5)]
-cells=attempt_d_scaling_w19
-completed={(r['dataset'],r['nsim'],r['seed'],r['method'],r['warmup']) for r in data['rows'] if r['status']!='NOT_RUN'}
+attempt_approx_w21=[('approx',10000,99,'cuda',True)]+[('approx',m,seed,dev,False) for m in (10000,100000,1000000) for dev in ('cuda','cpu') for seed in range(5)]
+cells=attempt_approx_w21
+completed={(r.get('kind',r['dataset']),r['nsim'],r['seed'],r['method'],r['warmup']) for r in data['rows'] if r['status']!='NOT_RUN'}
 data['rows']=[r for r in data['rows'] if r['status']!='NOT_RUN']
 for dataset,N,seed,dev,warmup in cells:
     if (dataset,N,seed,dev,warmup) in completed: continue
@@ -64,10 +76,10 @@ for dataset,N,seed,dev,warmup in cells:
     row=dict(status='NOT_RUN',reason='internal wall budget exhausted')
     if remaining>0:
         try:
-            r=subprocess.run([sys.executable,'-B','tools/g1_driver.py','--cell','d',dev,str(N),str(seed),dataset],cwd=root,capture_output=True,text=True,timeout=min(7200,remaining))
+            r=subprocess.run([sys.executable,'-B','tools/g1_driver.py','--cell',('approx' if dataset=='approx' else 'd'),dev,str(N),str(seed),dataset],cwd=root,capture_output=True,text=True,timeout=min(7200,remaining))
             row=json.loads(r.stdout) if r.returncode==0 else dict(status='ERROR',returncode=r.returncode,error=r.stderr[-2000:])
         except subprocess.TimeoutExpired: row=dict(status='TIMEOUT')
     row.setdefault('status','PASS')
-    row.update(dataset=dataset,nsim=N,seed=seed,method=dev,warmup=warmup)
+    row.update(kind='approx' if dataset=='approx' else 'd',dataset=dataset,nsim=N,seed=seed,method=dev,warmup=warmup)
     data['rows'].append(row)
     checkpoint.write_text(json.dumps(data,allow_nan=False)+'\n')

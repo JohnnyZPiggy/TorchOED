@@ -306,3 +306,79 @@ Every PASS objective independently rescored locally from saved ids with dense fl
 Cleanup 5/5 PASS including prior attempts; fresh zero sessions/assignments, rate0. Task 10.03/60 CU (including 0.10 CU settled after controller cleanup); known November since Nov19 >= 38.45 CU, full month NOT_VERIFIED. No usage polling during cells.
 
 Next change to try: Architect review of these unchanged-protocol measurements; no further tuning within #637.
+
+### D scaling and k=2 scans - 2026-11-29 (#648), IN PROGRESS
+
+Frozen library `d66fa7567b0070093160c45f06031dc52aaf10eb`, unchanged driver `f23c238bf0518d1e82eee5e33d61fbfce663edb2`. Architect ruling 7253031304: in-run mode; download completed checkpoints; predict CUDA time by the squared size ratio and CPU 200000 at 2600s, reserve 600s setup. Per-cell cap remains 7200s. No completed cell rerun.
+
+Tesla T4; driver580.82.07, torch2.14.1+cu130, CUDA13.0, Python3.13.16, CPU1 thread, host RAM13605818368 bytes. Float64, seed0, one restart, synchronized transfer-inclusive CUDA timing. Original and resumed hosts remain separate.
+
+Host `d648-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 100000 | cuda | 0 | PASS | 52.74736482200001 | 21.74694934757779 | 0.9733020143258417 | 1.0 | LOCAL_2_NUMERICAL | 566679552 |
+
+Host `d648-resume-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| - | - | - | INTERRUPTED, no new cell recovered | - | - | - | - | - | - |
+
+Host `d648-inrun1-t4`:
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 200000 | cuda | 0 | PASS | 174.684854361 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+| 200000 | cuda | 1 | PASS | 173.667073072 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+| 200000 | cuda | 2 | PASS | 173.88706973 | 21.885186242957136 | 0.9772416155575121 | 1.0 | LOCAL_2_NUMERICAL | 603686912 |
+
+d648-t4 m=100000 repeat=0: seconds per 10^12 scanned k2 pairs = 55.5463135735.
+d648-inrun1-t4 m=200000 repeat=0: seconds per 10^12 scanned k2 pairs = 45.9791237536.
+d648-inrun1-t4 m=200000 repeat=1: seconds per 10^12 scanned k2 pairs = 45.7112316573.
+d648-inrun1-t4 m=200000 repeat=2: seconds per 10^12 scanned k2 pairs = 45.7691373847.
+
+Local dense slogdet rescoring at frozen source: 4 PASS / 0 FAIL at 1e-9 relative. b per session and cross-session same GPU model = NOT_RUN (only two repeat-0 sizes); predicted million time NOT_RUN. CPU/CUDA 200000 pair and full five-repeat spread NOT_RUN. Remaining cells retain NOT_RUN reason: predicted cell time plus 600s setup exceeds in-run remaining budget. No TIMEOUT claimed.
+
+Prior sessions lost with 0.48 and 0.41 CU used; exact termination cause NOT_VERIFIED (logs lack termination timestamps). In-run session downloaded all new completed cells and cleaned up before run end. Cleanup all sessions PASS; fresh assignments0/rate0. Task 1.07/60 CU; November loop ledger >= 39.52 CU, balance floor250.90 intact. Matrix unchanged.
+
+Next change to try: continue first missing cells in a longer bounded in-run session; reserve one remaining CUDA 200000 repeat for the same-host CPU pair. Preserve all completed cells and host provenance; no tuning.
+
+### D scaling controller failure - 2026-11-29 (#648), BLOCKED
+
+T4/H100/A100 allocation failed; cleanup3/3 PASS, zero CU. L4 allocated: NVIDIA L4 23034MiB, driver580.82.07, torch2.14.1+cu130, CUDA13.0. Controller d648-inrun2-l4 ended WORK_EXEC_FAILED after902.366s; exec marked TIMEOUT, driver-exit download timed out, final artifact contains only the unchanged four prior PASS cells. No new result, no per-cell TIMEOUT claim, no result assigned to the L4 host. The existing five NOT_RUN cells and all separate host tables remain as-is.
+
+Controller WORK_EXEC_FAILED: exec marked TIMEOUT before 7800s cap; a 25s checkpoint-download TimeoutExpired can escape monitored() into cli(), causing exec TIMEOUT classification and cleanup. Remote termination cause NOT_VERIFIED; no new completed cell recovered. Not a per-cell TIMEOUT.
+
+A controller checkpoint-download timeout now continues the active cell in task-local inrun3.py; deterministic fake-process self-check1 PASS0 FAIL, no CLI calls or allocation. Live validation remains pending. Earlier four dense rescoring PASS checks reused (source/results unchanged); historical JSON outside attempt_d_scaling_w19 preserved3 PASS0 FAIL.
+
+L4 cleanup PASS, fresh sessions0/assignments0/rate0; balance309.40. This session0.43CU; task1.50/60CU; November loop ledger>=39.95CU, floor250.90 intact. One session with no new completed cell since the last successful in-run session; Architect stop rule is two.
+
+Next change to try: resume the corrected controller in a dedicated in-run cycle from inrun1-T4/g1-crossover.json (four PASS), skipping every completed key. Reserve CUDA200000 repeat4 for the same-session CPU pair. No science rerun, source or matrix change.
+
+### D scaling continuation — 2026-11-29 (#648), IN PROGRESS
+
+In-run fallback; resume from the four completed cells in inrun1-T4/g1-crossover.json; no completed key rerun. T4, H100 and A100 allocation failed; L4 allocated. Corrected checkpoint-timeout handling recovered four download timeouts and stayed active until cell completion; counter of consecutive sessions with no progress resets to zero. Final artifact DOWNLOAD_FAILED after driver exit0; only the saved five-PASS checkpoint is recovered. CUDA200000 repeat3 result is NOT_VERIFIED and must not be rerun; repeat4 remains reserved. No per-cell error or timeout is claimed. Every allocation attempt cleanup confirmed. 1500s scheduling budget: CUDA prediction from the preceding CUDA time and squared size ratio, CPU prediction2600s, reserve600s setup. Per-cell7200s cap unchanged. Repeat4 reserved for the future same-session CPU pair.
+
+Host `d648-inrun4-l4`: {"device": {"nvidia_smi": [{"name": "NVIDIA L4", "memory_total_mib": 23034, "driver_version": "580.82.07"}], "torch": {"status": "AVAILABLE", "version": "2.14.1+cu130", "cuda": "13.0", "name": "NVIDIA L4", "capability": [8, 9]}}, "environment": {"torch": "2.14.1+cu130", "cuda": "13.0", "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]"}, "host_ram_bytes": 56863301632}
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 400000 | cuda | 0 | PASS | 679.396176167 | 21.979904957608536 | 0.9764050759253889 | 1.0 | LOCAL_2_NUMERICAL | 618782720 |
+Seconds per 10^12 scanned k2 pairs: 44.7016986599 (m=400000, repeat=0).
+
+Dense local rescore 5 PASS / 0 FAIL, 1e-9 relative. Host tables remain separate. Per-session b and cross-session same-model b remain NOT_RUN: no model has three repeat-0 sizes. Predicted million time, CPU/CUDA200000 pair and complete five-repeat spread NOT_RUN. Remaining 4 cells retain explicit NOT_RUN reasons, not TIMEOUT.
+
+Cleanup4/4 PASS; final fresh sessions0/assignments0/rate0, balance308.97. Task 1.93/60 CU; November loop ledger >= 40.38 CU; floor250.90 intact. Matrix unchanged.
+
+Next change to try: continue first missing cells in a longer bounded in-run session, with CPU200000 and reserved CUDA repeat4 together (same session). Resume from inrun4-recovered.json and explicitly SKIP repeat3 because its completion is NOT_VERIFIED after the final artifact was lost. Preserve the L4 and T4 tables separately; never pool models. No tuning or completed-cell reruns.
+
+### D scaling final disposition — 2026-11-29 (#648), CLOSED TO SAMPLING
+
+Architect ruling [7257233251](https://github.com/JohnnyZPiggy/TorchOED/issues/648#issuecomment-7257233251) closes this task for the week-21 GPU goal. No further session or rerun. Five PASS cells stand; CUDA200000 repeat3 remains NOT_VERIFIED. CUDA800000, CPU200000, CUDA200000 repeat4, the same-host pair (required check 2), and complete five-repeat spread are NOT_RUN: closed by Architect ruling for the week-21 GPU goal. Earlier continuation instructions above are historical and superseded.
+
+There are three CUDA repeat-0 PASS cells overall (100000 T4, 200000 T4, 400000 L4), but no session has three, and neither GPU model has three. Per-session and same-model cross-session exponent b and the million-candidate prediction therefore remain NOT_RUN; different GPU models are not pooled. Required check 1: frozen-source dense rescore 5 PASS / 0 FAIL at 1e-9 relative, as already recorded.
+
+Next change to try for the next long GPU task: retain inrun3/4 checkpoint-download timeout recovery (four transient timeouts recovered), and extend it to retry final-artifact downloads after the observed final timeout. This is a controller suggestion only; tools/g1_driver.py stays unchanged in this revision.
+
+Final fresh cleanup readback: no active server sessions, assignments0, rate0.00 CU/hr, balance308.97. Task1.93/60 CU; November loop ledger >=40.38 CU; balance floor250.90 intact. No new allocation or CU this closing run. Task-owned scratch remains under .sae-648-20261129/scratch and D:/sae-scratch/.sae-648-20261129 until merge.

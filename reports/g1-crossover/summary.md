@@ -355,3 +355,20 @@ A controller checkpoint-download timeout now continues the active cell in task-l
 L4 cleanup PASS, fresh sessions0/assignments0/rate0; balance309.40. This session0.43CU; task1.50/60CU; November loop ledger>=39.95CU, floor250.90 intact. One session with no new completed cell since the last successful in-run session; Architect stop rule is two.
 
 Next change to try: resume the corrected controller in a dedicated in-run cycle from inrun1-T4/g1-crossover.json (four PASS), skipping every completed key. Reserve CUDA200000 repeat4 for the same-session CPU pair. No science rerun, source or matrix change.
+
+### D scaling continuation — 2026-11-29 (#648), IN PROGRESS
+
+In-run fallback; resume from the four completed cells in inrun1-T4/g1-crossover.json; no completed key rerun. T4, H100 and A100 allocation failed; L4 allocated. Corrected checkpoint-timeout handling recovered four download timeouts and stayed active until cell completion; counter of consecutive sessions with no progress resets to zero. Final artifact DOWNLOAD_FAILED after driver exit0; only the saved five-PASS checkpoint is recovered. CUDA200000 repeat3 result is NOT_VERIFIED and must not be rerun; repeat4 remains reserved. No per-cell error or timeout is claimed. Every allocation attempt cleanup confirmed. 1500s scheduling budget: CUDA prediction from the preceding CUDA time and squared size ratio, CPU prediction2600s, reserve600s setup. Per-cell7200s cap unchanged. Repeat4 reserved for the future same-session CPU pair.
+
+Host `d648-inrun4-l4`: {"device": {"nvidia_smi": [{"name": "NVIDIA L4", "memory_total_mib": 23034, "driver_version": "580.82.07"}], "torch": {"status": "AVAILABLE", "version": "2.14.1+cu130", "cuda": "13.0", "name": "NVIDIA L4", "capability": [8, 9]}}, "environment": {"torch": "2.14.1+cu130", "cuda": "13.0", "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]"}, "host_ram_bytes": 56863301632}
+
+| m | method | repeat | status | seconds | logdet | returned floor | k2 passes | stop reason | peak GPU bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 400000 | cuda | 0 | PASS | 679.396176167 | 21.979904957608536 | 0.9764050759253889 | 1.0 | LOCAL_2_NUMERICAL | 618782720 |
+Seconds per 10^12 scanned k2 pairs: 44.7016986599 (m=400000, repeat=0).
+
+Dense local rescore 5 PASS / 0 FAIL, 1e-9 relative. Host tables remain separate. Per-session b and cross-session same-model b remain NOT_RUN: no model has three repeat-0 sizes. Predicted million time, CPU/CUDA200000 pair and complete five-repeat spread NOT_RUN. Remaining 4 cells retain explicit NOT_RUN reasons, not TIMEOUT.
+
+Cleanup4/4 PASS; final fresh sessions0/assignments0/rate0, balance308.97. Task 1.93/60 CU; November loop ledger >= 40.38 CU; floor250.90 intact. Matrix unchanged.
+
+Next change to try: continue first missing cells in a longer bounded in-run session, with CPU200000 and reserved CUDA repeat4 together (same session). Resume from inrun4-recovered.json and explicitly SKIP repeat3 because its completion is NOT_VERIFIED after the final artifact was lost. Preserve the L4 and T4 tables separately; never pool models. No tuning or completed-cell reruns.

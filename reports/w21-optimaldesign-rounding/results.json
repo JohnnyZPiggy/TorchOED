@@ -1,0 +1,383 @@
+{
+  "run_id": "46269729679",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "OptimalDesign": "1.0.1",
+  "Python": "3.14.6",
+  "rows": [
+    {
+      "id": "R1",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "1",
+      "brute_force_epsilon": "1",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 3)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R1",
+      "n": 4,
+      "rule_counts": [
+        2,
+        1,
+        1
+      ],
+      "rule_epsilon": "3/4",
+      "brute_force_epsilon": "3/4",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 4)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R1",
+      "n": 5,
+      "rule_counts": [
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "3/5",
+      "brute_force_epsilon": "3/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 5)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R1",
+      "n": 10,
+      "rule_counts": [
+        4,
+        3,
+        3
+      ],
+      "rule_epsilon": "9/10",
+      "brute_force_epsilon": "9/10",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 10)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R2",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 3)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R2",
+      "n": 4,
+      "rule_counts": [
+        1,
+        2,
+        1
+      ],
+      "rule_epsilon": "1",
+      "brute_force_epsilon": "1",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 4)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R2",
+      "n": 5,
+      "rule_counts": [
+        2,
+        2,
+        1
+      ],
+      "rule_epsilon": "4/5",
+      "brute_force_epsilon": "4/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 5)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R2",
+      "n": 10,
+      "rule_counts": [
+        2,
+        5,
+        3
+      ],
+      "rule_epsilon": "4/5",
+      "brute_force_epsilon": "4/5",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 10)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R3",
+      "n": 3,
+      "rule_counts": [
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "7/12",
+      "brute_force_epsilon": "7/12",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 3)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R3",
+      "n": 5,
+      "rule_counts": [
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "7/10",
+      "brute_force_epsilon": "7/10",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 5)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R3",
+      "n": 8,
+      "rule_counts": [
+        2,
+        2,
+        4
+      ],
+      "rule_epsilon": "7/8",
+      "brute_force_epsilon": "7/8",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 8)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R3",
+      "n": 20,
+      "rule_counts": [
+        3,
+        6,
+        11
+      ],
+      "rule_epsilon": "77/80",
+      "brute_force_epsilon": "77/80",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 20)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R4",
+      "n": 4,
+      "rule_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "rule_epsilon": "1/2",
+      "brute_force_epsilon": "1/2",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 4)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R4",
+      "n": 6,
+      "rule_counts": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 6)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R4",
+      "n": 9,
+      "rule_counts": [
+        1,
+        1,
+        3,
+        4
+      ],
+      "rule_epsilon": "20/27",
+      "brute_force_epsilon": "20/27",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 9)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R4",
+      "n": 25,
+      "rule_counts": [
+        2,
+        4,
+        7,
+        12
+      ],
+      "rule_epsilon": "14/15",
+      "brute_force_epsilon": "14/15",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 25)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R5",
+      "n": 3,
+      "rule_counts": [
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "rule_epsilon": "2/3",
+      "brute_force_epsilon": "2/3",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 3)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R5",
+      "n": 4,
+      "rule_counts": [
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "rule_epsilon": "3/4",
+      "brute_force_epsilon": "3/4",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 4)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R5",
+      "n": 7,
+      "rule_counts": [
+        0,
+        2,
+        0,
+        2,
+        3
+      ],
+      "rule_epsilon": "6/7",
+      "brute_force_epsilon": "6/7",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 7)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    },
+    {
+      "id": "R5",
+      "n": 11,
+      "rule_counts": [
+        0,
+        2,
+        0,
+        4,
+        5
+      ],
+      "rule_epsilon": "10/11",
+      "brute_force_epsilon": "10/11",
+      "fraction_check": "PASS",
+      "R_call": "od_PUK(w, 11)",
+      "status": "NOT_RUN",
+      "error": "Fx must be a matrix of real numbers.",
+      "R_counts": null,
+      "R_epsilon": null,
+      "counts_equal": null
+    }
+  ],
+  "passed": 0,
+  "failed": 0,
+  "not_run": 20
+}

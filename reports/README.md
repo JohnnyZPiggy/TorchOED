@@ -109,3 +109,4 @@ One row per report directory. `current` retains distinct acceptance evidence; it
 | [w19-bootstrap-refs](w19-bootstrap-refs/) | W19 residual-bootstrap references (#621) | frozen R references (R 4.5.2, run 46001372942) |
 | [w19-bootstrap-gpu](w19-bootstrap-gpu/) | W19 residual bootstrap CPU/CUDA (#636) | Tesla T4, same-host only: CPU faster; CPU stays default; 65 PASS cells |
 | [w19-reml-predict-refs](w19-reml-predict-refs/) | W19 REML prediction references (#644) | frozen R references (R 4.5.2, run 46132567842) |
+| [w20-heldout](w20-heldout/) | W20 frozen H55-H56: Studio one-way and Latin-square fits vs R (#664) | 2 NO MATCH under frozen relative p-value metric; no tuning |

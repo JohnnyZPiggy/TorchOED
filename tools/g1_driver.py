@@ -9,8 +9,17 @@ if '--cell' in sys.argv:
     dataset=sys.argv[6] if kind=='boot' else None
     if kind=='d':
         from bench_crossover import call
+        import importlib
+        design=importlib.import_module('torchoed.d_optimal_design')
+        original=design.k2_exchange; scan={}
+        def capture(*args,**kwargs):
+            result=original(*args,**kwargs)
+            scan.update({key:result[key] for key in ('scanned_pairs','accepted_swaps','verification_attempts','stop_reason','certificate')})
+            return result
+        design.k2_exchange=capture
         if dev=='cuda': t.cuda.reset_peak_memory_stats()
         row=call(int(sys.argv[6]),N,dev)
+        row.update(scan)
         row.update(threads=t.get_num_threads(),peak_gpu_bytes=t.cuda.max_memory_allocated() if dev=='cuda' else 0,peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
         print(json.dumps(row)); sys.exit(0)
     a=(json.loads(pathlib.Path('reports/w19-bootstrap-refs/r.json').read_text())[dataset] if kind=='boot' else json.loads(pathlib.Path('reports/w15-glmpower-rd1b/skpr.json').read_text())['attributes'])
@@ -34,7 +43,7 @@ checkpoint=pathlib.Path('/content/g1-crossover.json')
 if not checkpoint.exists(): checkpoint.write_text('{"status":"STARTED"}')
 log=open('/content/g1-driver.log','a',buffering=1); os.dup2(log.fileno(),1); os.dup2(log.fileno(),2)
 root=pathlib.Path('/content/torchoed-g1'); driver=pathlib.Path(__file__).read_bytes()
-sha='b9d4e50d56eeed862bfd431ce06aeef8f737631a'
+sha='d66fa7567b0070093160c45f06031dc52aaf10eb'
 subprocess.run(['git','clone','https://github.com/JohnnyZPiggy/TorchOED.git',str(root)],check=True,capture_output=True)
 subprocess.run(['git','checkout',sha],cwd=root,check=True,capture_output=True)
 (root/'tools/g1_driver.py').write_bytes(driver)
@@ -45,7 +54,8 @@ data["host_ram_bytes"]=os.sysconf("SC_PAGE_SIZE")*os.sysconf("SC_PHYS_PAGES")
 start=time.monotonic()
 attempt_boot_w19=[('stackloss',10000,0,'cuda',True)]+[(ds,999,'oracle',dev,False) for ds in ('stackloss','ChemReact') for dev in ('cuda','cpu')]+[(ds,B,seed,dev,False) for ds in ('stackloss','ChemReact') for B in (10000,100000,1000000) for seed in range(5) for dev in ('cuda','cpu')]
 attempt_d1e6_w19=[('3',100000,0,'cuda',False),('3',100000,0,'cpu',False),('3',1000000,0,'cuda',False),('3',1000000,0,'cpu',False),('5',1000000,0,'cuda',False),('5',1000000,0,'cpu',False)]+[('3',1000000,i,'cuda',False) for i in (1,2)]
-cells=attempt_d1e6_w19
+attempt_d_scaling_w19=[('3',m,0,'cuda',False) for m in (100000,200000,400000,800000)]+[('3',200000,0,'cpu',False)]+[('3',200000,i,'cuda',False) for i in range(1,5)]
+cells=attempt_d_scaling_w19
 completed={(r['dataset'],r['nsim'],r['seed'],r['method'],r['warmup']) for r in data['rows'] if r['status']!='NOT_RUN'}
 data['rows']=[r for r in data['rows'] if r['status']!='NOT_RUN']
 for dataset,N,seed,dev,warmup in cells:

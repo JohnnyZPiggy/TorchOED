@@ -1,0 +1,104 @@
+{
+  "recorded_at": "2026-11-30T00:04:03.468538+00:00",
+  "library_sha": "41afec8f605313fb4614f5e5f92a3dde024ba86d",
+  "driver_sha": "be50b4dcbc645bbb933d07ffcf0c0f321cdbdaaf",
+  "attempts": [
+    {
+      "run_id": "approx695-a100",
+      "source_sha": "be50b4dcbc645bbb933d07ffcf0c0f321cdbdaaf",
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "device_requested": "A100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx695-h100",
+      "source_sha": "be50b4dcbc645bbb933d07ffcf0c0f321cdbdaaf",
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "device_requested": "H100",
+      "device_observed": null,
+      "work_exit_code": null,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    },
+    {
+      "run_id": "approx695-l4",
+      "source_sha": "be50b4dcbc645bbb933d07ffcf0c0f321cdbdaaf",
+      "status": "FAIL",
+      "error": "TIME_BUDGET_EXPIRED",
+      "device_requested": "L4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "NVIDIA L4",
+            "memory_total_mib": 23034,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "NVIDIA L4",
+          "capability": [
+            8,
+            9
+          ]
+        }
+      },
+      "work_exit_code": -1,
+      "driver_exit": null,
+      "driver_log_tail": null,
+      "artifact_sha256": {},
+      "artifact_status": null
+    }
+  ],
+  "task_cu": 0.31,
+  "month": "2026-11",
+  "month_ledger_before_at_least": 49.85,
+  "month_ledger_after_at_least": 50.16,
+  "cell_timeout_seconds": 1800,
+  "internal_wall_seconds": 14400,
+  "command": "WSL python3 -u scratch/run.py; pinned existing download-tolerant controller; H100 > A100 > L4 > T4, first allocated host only",
+  "local_failures": [
+    "preflight \u2014 missing task temp-root \u2014 created D:/sae-scratch/.sae-695-20261130/temp before retry; no allocation"
+  ],
+  "downloaded_artifact": {
+    "name": "progress.json",
+    "sha256": "502a3d93f695391c784fe45da4059c3a39d91ae2c6352bf5cca455065a08a0f7",
+    "bytes": 19261
+  },
+  "status": "BLOCKED",
+  "controller_error": "Engineer set --allocation-seconds 900; existing controller uses this as whole-session deadline, truncating the frozen 4 h protocol before the active cell reached its 1800 s cap. Missing results are NOT_RUN, not scientific TIMEOUT.",
+  "ruling_requested": "Issue #695 comment 7264903942; no cell reruns or new allocation until Architect ruling",
+  "controller_configuration": {
+    "task_seconds": 16200,
+    "allocation_seconds": 900,
+    "work_timeout": 14700,
+    "kernel_timeout": 300,
+    "cleanup_seconds": 180,
+    "science_wall_seconds": 14400,
+    "cell_cap_seconds": 1800,
+    "cli_version": "0.7.4",
+    "budget_cu": 60,
+    "month_hard_stop": 185,
+    "source": "existing #685 controller; download retries/checkpoint monitoring reused",
+    "script": "import datetime,json,pathlib,subprocess,sys,time\ns=pathlib.Path(__file__).resolve().parent\nsys.path.insert(0,str(s/'controller')); import colab_control as c\noriginal=subprocess.run\nsession=None\nseen=0\n\ndef monitored(cmd,*a,**kw):\n    global seen\n    if 'download' in cmd:\n        for attempt in range(3):\n            try:\n                result=original(cmd,*a,**kw)\n                if result.returncode==0:return result\n            except subprocess.TimeoutExpired:\n                if attempt==2:raise\n        return result\n    if 'exec' in cmd and '--env' in cmd:\n        u=original([cmd[0],'usage'],capture_output=True,text=True,timeout=30)\n        info=c.authenticated_usage(u.stdout); rate=float(u.stdout.split('Usage rate: ')[1].split('/')[0])\n        assert info and info['assignments']==1 and info['balance']>=239.50\n        assert rate*4.5<=min(60,info['balance']-239.50), 'Four-hour allocation exceeds existing task/month CU limit'\n        (s/'start.json').write_text(json.dumps(dict(started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),balance=info['balance'],rate=rate,session=session))+'\\n')\n        options=dict(kw);options.pop('timeout',None);options.pop('capture_output',None)\n        with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,**options) as proc:\n            deadline=time.monotonic()+kw['timeout']\n            while True:\n                try:\n                    out,err=proc.communicate(timeout=30)\n                    return subprocess.CompletedProcess(cmd,proc.returncode,out,err)\n                except subprocess.TimeoutExpired:\n                    if time.monotonic()>deadline:proc.kill();proc.communicate();raise\n                    try:\n                        r=original([cmd[0],'download','-s',session,'/content/g1-crossover.json',str(s/'progress.json')],capture_output=True,text=True,timeout=25)\n                    except subprocess.TimeoutExpired:\n                        print('Checkpoint download timeout; continuing active cell',flush=True);continue\n                    if r.returncode==0:\n                        data=json.loads((s/'progress.json').read_text());n=len(data.get('rows',[]))\n                        if n>seen:\n                            seen=n;(s/f'checkpoint-{n}.json').write_text(json.dumps(data)+'\\n')\n                            print(json.dumps(dict(cells=n,last={k:v for k,v in data['rows'][-1].items() if k not in ('support','weights')})),flush=True)\n    return original(cmd,*a,**kw)\nsubprocess.run=monitored\nif __name__=='__main__':\n    for device in ('H100','A100','L4','T4'):\n        session='sae-approx695-'+device.lower()\n        args=['--repo-path',str(s/'linux-repo'),'--source-sha','be50b4dcbc645bbb933d07ffcf0c0f321cdbdaaf','--cli','/home/zhangru/.local/bin/colab','--temp-root','/mnt/d/sae-scratch/.sae-695-20261130/temp','--driver','tools/g1_driver.py','--artifacts','tools/g1_artifacts.json','--task-seconds','16200','--allocation-seconds','900','--kernel-timeout','300','--work-timeout','14700','--cleanup-seconds','180','--device',device,'--run-id','approx695-'+device.lower(),'--out',str(s/(''+device))]\n        if device=='H100':\n            pre=args.copy(); pre[pre.index('--out')+1]=str(s/'preflight-ready'); pre+=['--preflight-only']; r=c.run(c.parser().parse_args(pre)); print(json.dumps(r),flush=True)\n            if r['status']!='PREFLIGHT_PASS': break\n        r=c.run(c.parser().parse_args(args));print(json.dumps(r),flush=True)\n        if r['created'] or not r['cleanup_confirmed'] or r['error']=='INTERRUPTED':break\n\n"
+  },
+  "fresh_cleanup_readback": {
+    "assignments": 0,
+    "usage_rate": 0,
+    "balance": 299.19,
+    "sessions": "none",
+    "status": "PASS"
+  },
+  "definition_of_done": "NOT_MET: full 60-call protocol incomplete; BLOCKED awaiting Architect ruling"
+}

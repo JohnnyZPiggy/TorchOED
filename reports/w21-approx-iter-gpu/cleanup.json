@@ -1,0 +1,114 @@
+[
+  {
+    "run_id": "approx695-a100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 299.5,
+    "balance_after": 299.5,
+    "error": "ALLOCATION_FAILED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 60.352727659999985,
+    "status": "PASS"
+  },
+  {
+    "run_id": "approx695-h100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 299.5,
+    "balance_after": 299.5,
+    "error": "ALLOCATION_FAILED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 29.309528092000008,
+    "status": "PASS"
+  },
+  {
+    "run_id": "approx695-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 299.5,
+    "balance_after": 299.19,
+    "error": "TIME_BUDGET_EXPIRED",
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "TIMEOUT",
+        "exit_code": -1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "total_seconds": 770.786244504,
+    "status": "PASS"
+  }
+]

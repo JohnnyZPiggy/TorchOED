@@ -112,3 +112,4 @@ One row per report directory. `current` retains distinct acceptance evidence; it
 | [w20-heldout](w20-heldout/) | W20 frozen H55-H56: Studio one-way and Latin-square fits vs R (#664) | 2 NO MATCH under frozen relative p-value metric; no tuning |
 | [w21-optimaldesign-refs](w21-optimaldesign-refs/) | W21 frozen OptimalDesign 1.0.1 D/A/I references (#670) | P1–P4 consistency and P1 closed form: 5 PASS, 0 FAIL; R run 46217629870 |
 | [w21-optimaldesign-rounding](w21-optimaldesign-rounding/) | W21 frozen OptimalDesign 1.0.1 od_PUK references (#679) | R epsilon vs exhaustive optimum: 20 PASS, 0 FAIL; Fraction rule: 20 PASS; R run 46279975355 |
+| [w21-approx-gpu](w21-approx-gpu/) | W21 approximate_design D CPU/CUDA to convergence, m = 10⁴/10⁵/10⁶ (#685) | NVIDIA L4, same-host only: 20 PASS, 10/10 certified pairs; CPU/CUDA median ratio 0.544 (10⁴), 1.804 (10⁵); 10⁶ 2 TIMEOUT, 8 NOT_RUN |

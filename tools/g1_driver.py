@@ -68,7 +68,7 @@ attempt_boot_w19=[('stackloss',10000,0,'cuda',True)]+[(ds,999,'oracle',dev,False
 attempt_d1e6_w19=[('3',100000,0,'cuda',False),('3',100000,0,'cpu',False),('3',1000000,0,'cuda',False),('3',1000000,0,'cpu',False),('5',1000000,0,'cuda',False),('5',1000000,0,'cpu',False)]+[('3',1000000,i,'cuda',False) for i in (1,2)]
 attempt_d_scaling_w19=[('3',m,0,'cuda',False) for m in (100000,200000,400000,800000)]+[('3',200000,0,'cpu',False)]+[('3',200000,i,'cuda',False) for i in range(1,5)]
 attempt_approx_w21=[('approx',10000,99,'cuda',True)]+[('approx',m,seed,dev,False) for m in (10000,100000,1000000) for dev in ('cuda','cpu') for seed in range(5)]
-attempt_approx_iter_w21=[('approx_iter',100000,99,'cuda',True,0)]+[('approx_iter',m,seed,dev,False,k) for m in (100000,1000000,10000000) for dev in ('cuda','cpu') for seed in range(5) for k in (0,200)]
+attempt_approx_iter_w21=[('approx_iter',100000,99,'cuda',True,0)]+[('approx_iter',m,seed,dev,False,k) for m in (1000000,10000000) for dev in ('cuda','cpu') for seed in range(5) for k in (0,200)]
 cells=attempt_approx_iter_w21
 completed={(r.get('kind',r['dataset']),r['nsim'],r['seed'],r['method'],r['warmup'],r.get('k')) for r in data['rows'] if r['status']!='NOT_RUN'}
 data['rows']=[r for r in data['rows'] if r['status']!='NOT_RUN']

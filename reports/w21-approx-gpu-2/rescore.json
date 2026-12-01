@@ -1,0 +1,615 @@
+{
+  "environment": {
+    "torch": "2.15.0+cpu",
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "threads": 1,
+    "device": "cpu",
+    "dtype": "float64"
+  },
+  "checks": [
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 99,
+      "device": "cuda",
+      "warmup": true,
+      "value": -8.510299805781266,
+      "beta": 0.9999999992477077,
+      "relative_errors": [
+        4.174604608391175e-16,
+        1.1102230254603687e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 0,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.400897978234289,
+      "beta": 0.99999999901628,
+      "relative_errors": [
+        2.1144844801145972e-16,
+        2.22044605143461e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 1,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.630145191646855,
+      "beta": 0.9999999990136431,
+      "relative_errors": [
+        0.0,
+        2.553512959156535e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 2,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.849373157403733,
+      "beta": 0.9999999990404536,
+      "relative_errors": [
+        0.0,
+        1.3322676308285588e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 3,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.725244662578525,
+      "beta": 0.999999999050802,
+      "relative_errors": [
+        2.0358819816466822e-16,
+        5.55111512839489e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 4,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.800607518596864,
+      "beta": 0.9999999990670259,
+      "relative_errors": [
+        2.0184479715139777e-16,
+        2.2204460513219313e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 0,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.400897978234278,
+      "beta": 0.9999999990575769,
+      "relative_errors": [
+        6.343453440343797e-16,
+        2.220446051342913e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 1,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.630145191646854,
+      "beta": 0.9999999990136377,
+      "relative_errors": [
+        0.0,
+        1.4432899334363083e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 2,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.849373157403733,
+      "beta": 0.9999999990754591,
+      "relative_errors": [
+        2.007325047553318e-16,
+        2.220446051303206e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 3,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.725244662578525,
+      "beta": 0.9999999990508022,
+      "relative_errors": [
+        2.0358819816466822e-16,
+        4.440892102715911e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 4,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.80060751859687,
+      "beta": 0.9999999990670259,
+      "relative_errors": [
+        0.0,
+        2.220446051321932e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.949527497485522,
+      "beta": 0.9999999990341296,
+      "relative_errors": [
+        1.1172719636243297e-16,
+        5.551115128487438e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.038675907994042,
+      "beta": 0.999999999382472,
+      "relative_errors": [
+        0.0,
+        4.4408921012430015e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.06029901495905,
+      "beta": 0.9999999990915147,
+      "relative_errors": [
+        1.1019174574687124e-15,
+        1.1102230256337778e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.994928121314123,
+      "beta": 0.9999999990375668,
+      "relative_errors": [
+        4.443709342838396e-16,
+        4.440892102774688e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "warmup": false,
+      "value": -8.010367063164782,
+      "beta": 0.9999999990404904,
+      "relative_errors": [
+        2.2175723351913878e-16,
+        4.440892102761703e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 0,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.949527497485521,
+      "beta": 0.9999999990584145,
+      "relative_errors": [
+        4.469087854497319e-16,
+        8.881784205364203e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 1,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.03867590799404,
+      "beta": 0.9999999990589548,
+      "relative_errors": [
+        8.839051902235568e-16,
+        6.4392935488855745e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 2,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.06029901495905,
+      "beta": 0.9999999990277524,
+      "relative_errors": [
+        0.0,
+        2.220446051409136e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 3,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.994928121314096,
+      "beta": 0.9999999990409064,
+      "relative_errors": [
+        0.0,
+        2.109423748810932e-15
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 4,
+      "device": "cpu",
+      "warmup": false,
+      "value": -8.010367063164793,
+      "beta": 0.9999999990404883,
+      "relative_errors": [
+        2.2175723351913848e-16,
+        1.1102230256904284e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 0,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.683539923512411,
+      "beta": 0.9999999990329491,
+      "relative_errors": [
+        0.0,
+        1.1102230256987987e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 1,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.691128142991081,
+      "beta": 0.9999999990047514,
+      "relative_errors": [
+        1.1548090256557763e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 2,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.631106735453273,
+      "beta": 0.9999999990137123,
+      "relative_errors": [
+        1.1638920152613605e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 3,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.72760778905991,
+      "beta": 0.9999999990578268,
+      "relative_errors": [
+        4.597430117804541e-16,
+        4.440892102684716e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 4,
+      "device": "cuda",
+      "warmup": false,
+      "value": -7.686484745588713,
+      "beta": 0.9999999990642795,
+      "relative_errors": [
+        1.15550664458139e-16,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 0,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.683539923512415,
+      "beta": 0.9999999990059711,
+      "relative_errors": [
+        0.0,
+        3.33066907718625e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 1,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.691128142991078,
+      "beta": 0.9999999992697011,
+      "relative_errors": [
+        4.619236102623106e-16,
+        1.1102230254359512e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 2,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.6311067354532796,
+      "beta": 0.9999999990668557,
+      "relative_errors": [
+        0.0,
+        1.110223025661155e-16
+      ],
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 4,
+      "device": "cpu",
+      "warmup": false,
+      "value": -7.686484745588707,
+      "beta": 0.999999999076504,
+      "relative_errors": [
+        9.244053156651117e-16,
+        2.220446051300886e-16
+      ],
+      "status": "PASS"
+    }
+  ],
+  "pairs": [
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 0,
+      "efficiency": 1.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 1,
+      "efficiency": 1.0000000000000002,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 2,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 3,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "seed": 4,
+      "efficiency": 0.9999999999999994,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 0,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 1,
+      "efficiency": 1.0000000000000002,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 2,
+      "efficiency": 1.0,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 3,
+      "efficiency": 1.0000000000000027,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "seed": 4,
+      "efficiency": 0.9999999999999989,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 0,
+      "efficiency": 0.9999999999999997,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 1,
+      "efficiency": 1.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 2,
+      "efficiency": 0.9999999999999993,
+      "status": "PASS"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 3,
+      "efficiency": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "seed": 4,
+      "efficiency": 1.0000000000000004,
+      "status": "PASS"
+    }
+  ],
+  "timing": [
+    {
+      "host": "fresh-host-approx753",
+      "m": 10000,
+      "devices": {
+        "cpu": {
+          "n": 5,
+          "median": 1.7648984900000073,
+          "min": 0.4392653609999968,
+          "max": 8.16672153799999
+        },
+        "cuda": {
+          "n": 5,
+          "median": 3.207549088999997,
+          "min": 1.0039855029999956,
+          "max": 12.924557778000008
+        }
+      },
+      "median_ratio": 0.5502327294233996,
+      "certified_pairs": 5,
+      "speedup": 0.5502327294233996
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 100000,
+      "devices": {
+        "cpu": {
+          "n": 5,
+          "median": 15.954327595999985,
+          "min": 6.884752514000013,
+          "max": 112.741133392
+        },
+        "cuda": {
+          "n": 5,
+          "median": 8.044282551999999,
+          "min": 3.050359243999992,
+          "max": 56.181630170000005
+        }
+      },
+      "median_ratio": 1.983312681133181,
+      "certified_pairs": 5,
+      "speedup": 1.983312681133181
+    },
+    {
+      "host": "fresh-host-approx753",
+      "m": 1000000,
+      "devices": {
+        "cpu": {
+          "n": 4,
+          "median": 149.44419147500003,
+          "min": 94.32779117699988,
+          "max": 278.50740929100004
+        },
+        "cuda": {
+          "n": 5,
+          "median": 28.891909919,
+          "min": 23.46283185699997,
+          "max": 141.73434148500007
+        }
+      },
+      "median_ratio": 5.172527253960529,
+      "certified_pairs": 4,
+      "speedup": null
+    }
+  ],
+  "counts": {
+    "dense": {
+      "PASS": 30,
+      "FAIL": 0,
+      "NOT_RUN": 0
+    },
+    "pairs": {
+      "PASS": 14,
+      "FAIL": 0,
+      "NOT_RUN": 1
+    }
+  }
+}

@@ -37,7 +37,8 @@ def _d_rank_update(F, H, d, a, b, alpha):
 
 def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        B: torch.Tensor | None = None, tol: float = 1e-9,
-                       max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]:
+                       max_iter: int = 100_000,
+                       initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
     Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
@@ -61,17 +62,26 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         if B is not None:
             raise ValueError("B is only used for I")
         C = torch.eye(p, dtype=F.dtype, device=F.device)
-    R = F.clone()
-    w = F.new_zeros(F.shape[0])
-    initial = R.square().sum(1).max()
-    for _ in range(p):
-        norms = R.square().sum(1)
-        i = norms.argmax()
-        if bool(norms[i] <= 1e-12 * initial):
-            raise ValueError("F is numerically rank deficient")
-        q = R[i] / norms[i].sqrt()
-        R = R - (R @ q)[:, None] * q
-        w[i] = 1 / p
+    if initial_weights is None:
+        R = F.clone()
+        w = F.new_zeros(F.shape[0])
+        initial = R.square().sum(1).max()
+        for _ in range(p):
+            norms = R.square().sum(1)
+            i = norms.argmax()
+            if bool(norms[i] <= 1e-12 * initial):
+                raise ValueError("F is numerically rank deficient")
+            q = R[i] / norms[i].sqrt()
+            R = R - (R @ q)[:, None] * q
+            w[i] = 1 / p
+    else:
+        if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+                or initial_weights.device != F.device or initial_weights.shape != (len(F),)
+                or not bool(torch.isfinite(initial_weights).all())
+                or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
+            raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
+        initial_weights = initial_weights.clone()
+        w = initial_weights.clone()
     iteration = 0
     H = None
     rank_updates = criterion == "D"
@@ -100,8 +110,11 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             if (s >= s.max() - gap).sum() > 1:
                 # Replay ambiguous problems from initialization with original arithmetic.
                 rank_updates = False
-                w.zero_()
-                w[initial_support] = 1 / p
+                if initial_weights is None:
+                    w.zero_()
+                    w[initial_support] = 1 / p
+                else:
+                    w.copy_(initial_weights)
                 H = None
                 continue
         if criterion == "D" and not refresh:

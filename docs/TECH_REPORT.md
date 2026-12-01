@@ -194,6 +194,44 @@ Times below are seconds, CPU/CUDA measured on the same host within each row. Sin
 
 The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU baseline from another machine; it is excluded from same-host speed comparisons. Failed transports and allocations in [G1](../reports/g1-crossover/) establish no timing result. The measured [P2.5 bootstrap](../reports/w19-bootstrap-gpu/) is slower on CUDA; its CPU default is retained.
 
+## Approximate designs and efficient rounding (Week 21)
+
+### Method
+
+- `approximate_design` (`src/torchoed/approximate.py`; [P3 gate §149–§153](P3_GATE.md), [#678](https://github.com/JohnnyZPiggy/TorchOED/pull/678)) computes continuous-weight designs `w ∈ Δ_m` on a finite candidate set `F ∈ ℝ^{m×p}` (`p ≥ 2`) for D (`−log det M(w)`), A (`tr(M(w)⁻¹)`), and I (`tr(B M(w)⁻¹)`) using pairwise Frank–Wolfe (vertex exchange) with exact line search (`tol = 1e-9`, `max_iter = 100_000` by default).
+- Equivalence-theorem certificates return `β = p / max_i d_i(w)` for D and `β = Φ_B(w) / max_i s_i(w)` for A and I (§149), bounding efficiency relative to the approximate optimum on `F` and therefore relative to every exact `n`-run design on `F`.
+- `efficient_rounding` ([§151](P3_GATE.md#151-efficient-rounding-to-n-runs-w21-g3), [#681](https://github.com/JohnnyZPiggy/TorchOED/pull/681)) implements Pukelsheim–Rieder apportionment for `n ≥ |S|`, returning integer counts positive on the support `S` and `ε = min_{i ∈ S} c_i / (n w_i)` with chained exact-design efficiency bound `≥ ε β`.
+
+### R oracle comparisons and CPU reproductions
+
+- `OptimalDesign` 1.0.1 `od_REX` (R 4.5.2; [w21-optimaldesign-refs](../reports/w21-optimaldesign-refs/summary.md), [#678](https://github.com/JohnnyZPiggy/TorchOED/pull/678)): 5 PASS, 0 FAIL across P1–P4 (P1 D, P2 D, P3 A, P4 I, plus P1 closed form). Efficiency relative to R is ≥ 1 − 1e-8 on all four problems (recorded relative errors 4.20e-16, 7.02e-16, 4.97e-16, 5.91e-16; returned bounds ≥ 1 − 1e-12).
+- `OptimalDesign` 1.0.1 `od_PUK` ([w21-optimaldesign-rounding](../reports/w21-optimaldesign-rounding/summary.md), [#691](https://github.com/JohnnyZPiggy/TorchOED/pull/691)): 20/20 PASS, 0 FAIL, 0 NOT_RUN across 5 weight vectors × 4 run sizes; TorchOED and R both attain the exact brute-force maximum `ε` in every case (counts differ only where `ε` ties because R perturbs ties).
+- Independent CPU reproductions on AMD Ryzen 7 4800H: [w21-repro-ag](../reports/w21-repro-ag/summary.md) ([#716](https://github.com/JohnnyZPiggy/TorchOED/pull/716)) reproduced 5 PASS / 0 FAIL on `w21-optimaldesign-refs` (4.634314 s process, 0.019701 s script) and 20 PASS / 0 FAIL / 0 NOT_RUN on `w21-optimaldesign-rounding` (0.284298 s process, 0.076745 s script); after the right-side triangular solve change ([#718](https://github.com/JohnnyZPiggy/TorchOED/pull/718)), [w21-repro-ag-fix](../reports/w21-repro-ag-fix/summary.md) ([#758](https://github.com/JohnnyZPiggy/TorchOED/pull/758)) reproduced the same 5 PASS and 20 PASS counts.
+
+### CPU/CUDA measurements (D, p = 10, float64)
+
+| Study / host | Size | Recorded outcome (same-host CPU / CUDA) | Report / PR |
+|---|---|---|---|
+| Convergence curve (`tol = 1e-9`), NVIDIA L4 | `m = 10⁴` (5 seeds) | CPU median 1.72331 s [0.401152, 8.02487]; CUDA median 3.16579 s [0.987712, 13.14]; CPU/CUDA 0.544353 (5/5 certified pairs) | [w21-approx-gpu](../reports/w21-approx-gpu/summary.md), [#694](https://github.com/JohnnyZPiggy/TorchOED/pull/694) |
+| Convergence curve (`tol = 1e-9`), NVIDIA L4 | `m = 10⁵` (5 seeds) | CPU median 14.6143 s [6.71489, 86.27]; CUDA median 8.10241 s [3.20873, 57.8983]; CPU/CUDA 1.80370 (5/5 certified pairs) | [w21-approx-gpu](../reports/w21-approx-gpu/summary.md), [#694](https://github.com/JohnnyZPiggy/TorchOED/pull/694) |
+| Convergence curve (`tol = 1e-9`), NVIDIA L4 | `m = 10⁶` (5 seeds) | CUDA seeds 0–1 TIMEOUT (7200 s cap), CUDA seeds 2–4 NOT_RUN, CPU seeds 0–4 NOT_RUN (0/5 pairs) | [w21-approx-gpu](../reports/w21-approx-gpu/summary.md), [#694](https://github.com/JohnnyZPiggy/TorchOED/pull/694) |
+| Fixed-iteration (`k = 0, 200`), NVIDIA L4 | `m = 10⁵ / 10⁶ / 10⁷` | BLOCKED partial (21 PASS, 39 NOT_RUN): `m = 10⁵` median iter 0.002504 s CPU / 0.001560 s CUDA (ratio 1.60555, 5/5 pairs); `m = 10⁶` CUDA seed 0 `k = 0` 10.900416 s, rest NOT_RUN; `m = 10⁷` NOT_RUN | [w21-approx-iter-gpu](../reports/w21-approx-iter-gpu/summary.md), [#698](https://github.com/JohnnyZPiggy/TorchOED/pull/698) |
+| Profile and `k = 5`, Tesla T4 | `m = 10⁶` (5 seeds) | BLOCKED partial (24 PASS, 1 ERROR): median iter 0.130953 s CPU / 11.526603 s CUDA (ratio 0.011361); `m = 10⁵` CUDA profile top op `aten::linalg_solve_triangular` (11.388 ms); `m = 10⁶` CUDA profile ERROR (signal 9) | [w21-approx-profile-gpu](../reports/w21-approx-profile-gpu/summary.md), [#704](https://github.com/JohnnyZPiggy/TorchOED/pull/704) |
+| Triangular-solve isolation, Tesla T4 | `m = 10⁵–10⁶` | BLOCKED partial (18 PASS, 26 NOT_RUN): at `m = 6·10⁵` (2/5 seeds), CUDA left-side (a)/(b) 6.406 s / 6.367 s vs right-side (c) 0.006788 s and inverse+GEMM (d) 0.006387 s; `m = 8·10⁵, 10⁶`, CPU, and profiles NOT_RUN | [w21-trsm-gpu](../reports/w21-trsm-gpu/summary.md), [#708](https://github.com/JohnnyZPiggy/TorchOED/pull/708) |
+| Completion run | — | NOT_RUN (Colab access failure; no GPU allocation) | [#710](https://github.com/JohnnyZPiggy/TorchOED/issues/710), [#724](https://github.com/JohnnyZPiggy/TorchOED/pull/724) |
+
+The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and 4/5 at m = 10⁴, 10⁵ and 10⁶. Its same-host CPU/CUDA median ratios are 0.5502, 1.9833 and 5.1725. The last uses four CPU and five CUDA samples and carries no full five-pair speedup claim. The independent local CPU A/B (#762, [w21-cpu-solve-ab](../reports/w21-cpu-solve-ab/summary.md)) records a POST/PRE per-iteration median ratio of 2.0298 under variable machine load.
+
+### Tail-accurate F and t p-values (§154)
+
+- `fit_least_squares` and `predict_reml` now evaluate F and t survival tails directly via a vectorized DLMF 8.17.22 incomplete-beta continued fraction ([P2 gate §154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669), [#707](https://github.com/JohnnyZPiggy/TorchOED/pull/707)). Stated claims on `d₁ ≥ 1, d₂ ≥ 1/2`: relative error ≤ 1e-12 for `d₁ + d₂ ≤ 200` and ≤ 1e-10 for `d₁ + d₂ ≤ 10⁴` (no claim beyond `10⁴` or below `1e-300`).
+- Frozen R 4.5.2 `pf`/`pt` comparison ([w21-ftail-r](../reports/w21-ftail-r/summary.md), [#712](https://github.com/JohnnyZPiggy/TorchOED/issues/712), [#722](https://github.com/JohnnyZPiggy/TorchOED/pull/722)): 960 F + 72 t grid points; every non-underflowing claimed point is within claim — `F df ≤ 200`: 712/712 (56 skipped underflow, worst relative 8.57e-14); `F 200 < df ≤ 10⁴`: 55/55 (41 skipped, worst 6.78e-13); `F df > 10⁴` (no claim): 54 evaluated, 42 skipped (worst 6.08e-11); `t` across `ν ∈ {0.5, 1, 1.5, 2, 3, 7.25, 30, 300}`: 70/70 non-skipped within claim (2 skipped at `ν = 300`, worst 7.64e-14); closed-form spot `d₁ = d₂ = 1, f = 10¹²`: relative error 3.33e-16.
+
+### Limitations
+
+- At m = 10⁶ the later right-side-solve run reached convergence for 5/5 CUDA and 4/5 CPU calls on one L4 host; CPU seed 3 reached the unchanged 300 s cap (#767, [w21-approx-gpu-2](../reports/w21-approx-gpu-2/summary.md), source 6222fd8). The full five-pair speedup remains NOT_RUN. The older failures in the table remain historical results. At m = 10⁷ the recorded status remains NOT_RUN.
+- Exclusions in [§153](P3_GATE.md#153-not-in-149152) (E/c/G criteria, constrained/structured/nonlinear/Bayesian approximate designs, `n < |S|` rounding) and [§154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669) (log-scale p-values, noncentral F/t, claims beyond `d₁ + d₂ = 10⁴`) remain unimplemented or out of scope. D-only rank-two updates are now merged (#768), with full-refresh certificates and the existing P1/P2/random equivalence checks; CUDA performance of that implementation is assigned separately in #748.
+
 ## How to cite
 
 Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

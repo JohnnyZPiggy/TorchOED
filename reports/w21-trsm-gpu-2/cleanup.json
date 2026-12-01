@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "note": "All three attempted allocations were explicitly stopped and read back zero. T4 failed before any allocation attempt. A later authenticated readback recovered and confirmed zero assignments.",
+  "runs": [
+    {
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "device_requested": "L4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "device_requested": "T4",
+      "created": false,
+      "error": "READBACK_UNVERIFIED",
+      "cleanup_confirmed": false,
+      "assignments_before": null,
+      "assignments_after": null,
+      "balance_before": null,
+      "balance_after": null
+    }
+  ],
+  "final_readback": {
+    "balance": 294.68,
+    "active_assignments": 0,
+    "cu_per_hour": 0.0
+  },
+  "cu_task_readback_delta": 0.0,
+  "cu_december_displayed": 0.21,
+  "cu_precision": 0.01,
+  "cu_caveat": "Displayed delta; billing may lag"
+}

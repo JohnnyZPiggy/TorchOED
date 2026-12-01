@@ -1,0 +1,390 @@
+{
+  "environment": {
+    "torch": "2.15.0+cpu",
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "threads": 8,
+    "dtype": "float64",
+    "device": "cpu"
+  },
+  "checks": [],
+  "counts": {
+    "PASS": 0,
+    "FAIL": 0
+  },
+  "table": [
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    }
+  ],
+  "scaling": [
+    {
+      "device": "cuda",
+      "form": "a",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "b",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "c",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "d",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "a",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "b",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "c",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "d",
+      "ratio": null
+    }
+  ],
+  "cuda_cpu": [
+    {
+      "m": 100000,
+      "form": "a",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "b",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "c",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "d",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "a",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "b",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "c",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "d",
+      "cuda_cpu": null
+    }
+  ],
+  "threshold_m": null,
+  "fastest_cuda_1e6": null
+}

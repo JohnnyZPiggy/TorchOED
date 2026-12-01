@@ -1,0 +1,405 @@
+{
+  "status": "NOT_RUN",
+  "source_sha": "96a242ef506a6fb58b47dd20ddcda06ada56ca5c",
+  "driver_sha": "5b59ab55cdb26cd6a762f61100f5dd692e397aea",
+  "device_observed": null,
+  "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued.",
+  "rows": [
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 99,
+      "method": "cuda",
+      "warmup": true,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 200000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 200000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 200000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 200000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 200000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 400000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 400000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 400000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 400000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 400000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 1,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 2,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 3,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 4,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 0,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 1,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 2,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 3,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 4,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 200000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 400000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "No allocation succeeded: H100/A100/L4 ALLOCATION_FAILED; T4 pre-allocation usage readback failed (READBACK_UNVERIFIED). No T4 new command was issued."
+    }
+  ]
+}

@@ -67,27 +67,27 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         X = F[support]
         M = X.mT @ (w[support, None] * X)
         L = torch.linalg.cholesky(M)
-        U = torch.linalg.solve_triangular(L, F.mT, upper=False)
-        d = U.square().sum(0)
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        d = W.square().sum(1)
         if criterion == "D":
             s, tau = d, F.new_tensor(p)
         else:
             V = torch.linalg.solve_triangular(L, C, upper=False)
-            G = V.mT @ U
-            s, tau = G.square().sum(0), V.square().sum()
+            Gt = W @ V
+            s, tau = Gt.square().sum(1), V.square().sum()
         beta = float(tau / s.max())
         if beta >= 1 - tol or iteration == max_iter:
             value = (d_optimality(M) if criterion == "D" else
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
-        dab = U[:, a] @ U[:, b]
+        dab = W[a] @ W[b]
         e1, e2 = d[a] - d[b], (d[a] * d[b] - dab.square()).clamp_min(0)
         if criterion == "D":
             root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
         else:
             q = s[b] - s[a]
-            c2 = s[a] * d[b] + s[b] * d[a] - 2 * (G[:, a] @ G[:, b]) * dab
+            c2 = s[a] * d[b] + s[b] * d[a] - 2 * (Gt[a] @ Gt[b]) * dab
             discriminant = c2.square() - (c2 * e1 + q * e2) * q
             denominator = c2 + discriminant.clamp_min(0).sqrt()
             root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")

@@ -3,18 +3,29 @@ import torch
 
 
 def _f_survival(f, d1, d2):
-    # The same log-space U/T recurrences as information._coefficient_power.
-    a0, b0, b = (0.5 if d1 % 2 else 1.), (0.5 if d2 % 2 else 1.), d2 / 2
-    positive = f.clamp_min(0)
-    x = torch.where(positive.isinf(), 1., d1 * positive / (d1 * positive + d2))
-    central = ((2 / torch.pi) * x.sqrt().asin() if b0 == .5 else x.sqrt()) if a0 == .5 else (1 - (1 - x).sqrt() if b0 == .5 else x)
-    u = torch.arange(b0, b, dtype=f.dtype, device=f.device)
-    t = torch.arange(a0, d1 / 2, dtype=f.dtype, device=f.device)
-    log_u = (u + a0).lgamma() - (u + 1).lgamma() - f.new_tensor(a0).lgamma()
-    log_t = (t + b).lgamma() - (t + 1).lgamma() - f.new_tensor(b).lgamma()
-    p = 1 - central - (log_u + a0 * x[..., None].log() + u * (-x[..., None]).log1p()).exp().sum(-1)
-    p = p + (log_t + t * x[..., None].log() + b * (-x[..., None]).log1p()).exp().sum(-1)
-    return torch.where(f <= 0, 1., torch.where(f.isinf(), 0., p))
+    a, b = f.new_tensor(d1 / 2), torch.as_tensor(d2, dtype=f.dtype, device=f.device) / 2
+    positive = torch.where((f <= 0) | f.isinf(), 1., f)
+    denominator = d2 + d1 * positive
+    xb, x = d2 / denominator, d1 * positive / denominator
+    direct = xb < (b + 1) / (a + b + 2)
+    def beta(y, yb, p, q):
+        def guard(v):
+            return torch.where(v.abs() < 1e-300, 1e-300, v)
+        c, d = torch.ones_like(y), 1 / guard(1 - (p + q) * y / (p + 1))
+        h = d.clone()
+        for m in range(1, 4001):
+            for aa in (m * (q - m) * y / ((p + 2*m - 1) * (p + 2*m)),
+                       -(p + m) * (p + q + m) * y / ((p + 2*m) * (p + 2*m + 1))):
+                d, c = 1 / guard(1 + aa * d), guard(1 + aa / c)
+                delta = d * c
+                h = h * delta
+            if (delta - 1).abs().max() <= 1e-15:
+                break
+        return ((p+q).lgamma()-p.lgamma()-q.lgamma()+p*y.log()+q*yb.log()).exp()*h/p
+    tail = beta(torch.where(direct, xb, .5), torch.where(direct, x, .5), b, a)
+    complement = beta(torch.where(direct, .5, x), torch.where(direct, .5, xb), a, b)
+    value = torch.where(direct, tail, 1 - complement)
+    return torch.where(f <= 0, 1., torch.where(f.isinf(), 0., value))
 
 
 def fit_least_squares(X: torch.Tensor, Y: torch.Tensor, *, terms: tuple[int, ...] | None = None,
@@ -23,7 +34,7 @@ def fit_least_squares(X: torch.Tensor, Y: torch.Tensor, *, terms: tuple[int, ...
 
     X must be float64, n > p. Y is (n,) or (n,J) on X's device.
     With intercept=True the first term must be the constant column alone.
-    P-values use finite beta recurrences: absolute accuracy degrades at large df.
+    F/t p-values have relative accuracy 1e-12 for total df <= 200 and 1e-10 for total df <= 10000; no claim below 1e-300 (see §154).
     """
     if X.ndim != 2 or X.dtype != torch.float64:
         raise ValueError('X must be 2-D float64')
@@ -264,26 +275,8 @@ def predict_least_squares(fit: dict[str, torch.Tensor | int], X0: torch.Tensor, 
 
 
 def _t_survival(t, nu):
-    """Two-sided real-df t survival via incomplete beta (§146 item 4)."""
-    x, xb = nu / (nu + t*t), t*t / (nu + t*t)
-    a, b = nu/2, nu.new_tensor(.5)
-    complement = x >= (a+1)/(a+b+2)
-    if complement:
-        a, b, x, xb = b, a, xb, x
-    def guard(v):
-        return torch.where(v.abs() < 1e-300, 1e-300, v)
-    c, d = torch.ones_like(x), 1/guard(1-(a+b)*x/(a+1))
-    h = d.clone()
-    for m in range(1, 301):
-        for aa in (m*(b-m)*x/((a+2*m-1)*(a+2*m)),
-                   -(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1))):
-            d, c = 1/guard(1+aa*d), guard(1+aa/c)
-            delta = d*c
-            h = h*delta
-        if abs(delta-1) <= 1e-15:
-            break
-    value = ((a+b).lgamma()-a.lgamma()-b.lgamma()+a*x.log()+b*xb.log()).exp()*h/a
-    return 1-value if complement else value
+    """Two-sided real-df t survival via the shared F tail (§154)."""
+    return _f_survival(t*t, 1, nu)
 
 
 def predict_reml(fit: dict[str, torch.Tensor | int], X0: torch.Tensor, *, level: float = 0.95) -> dict[str, torch.Tensor]:

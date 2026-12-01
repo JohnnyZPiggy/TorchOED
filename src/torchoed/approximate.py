@@ -24,6 +24,17 @@ def efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | floa
         torch.arange(len(w), device=w.device), counts), epsilon=float((c / (n * weights)).min()))
 
 
+def _d_rank_update(F, H, d, a, b, alpha):
+    for u, step in ((F[a], alpha), (F[b], -alpha)):
+        v = H @ u
+        delta = 1 + step * (u @ v)
+        if delta < 1e-8:
+            return None, d
+        d = d - (step / delta) * (F @ v).square()
+        H = H - (step / delta) * torch.outer(v, v)
+    return H, d
+
+
 def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        B: torch.Tensor | None = None, tol: float = 1e-9,
                        max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]:
@@ -62,13 +73,18 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         R = R - (R @ q)[:, None] * q
         w[i] = 1 / p
     iteration = 0
+    H = None
     while True:
         support = (w > 0).nonzero().flatten()
-        X = F[support]
-        M = X.mT @ (w[support, None] * X)
-        L = torch.linalg.cholesky(M)
-        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
-        d = W.square().sum(1)
+        refresh = criterion != "D" or H is None or iteration % 50 == 0
+        if refresh:
+            X = F[support]
+            M = X.mT @ (w[support, None] * X)
+            L = torch.linalg.cholesky(M)
+            W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+            d = W.square().sum(1)
+            if criterion == "D":
+                H = torch.cholesky_inverse(L)
         if criterion == "D":
             s, tau = d, F.new_tensor(p)
         else:
@@ -77,11 +93,15 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             s, tau = Gt.square().sum(1), V.square().sum()
         beta = float(tau / s.max())
         if beta >= 1 - tol or iteration == max_iter:
+            if not refresh:
+                # Only a fresh Cholesky evaluation may certify termination.
+                H = None
+                continue
             value = (d_optimality(M) if criterion == "D" else
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
-        dab = W[a] @ W[b]
+        dab = F[a] @ (H @ F[b]) if criterion == "D" else W[a] @ W[b]
         e1, e2 = d[a] - d[b], (d[a] * d[b] - dab.square()).clamp_min(0)
         if criterion == "D":
             root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
@@ -94,4 +114,6 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         alpha = min(root, float(w[b]))
         w[a] += alpha
         w[b] -= alpha
+        if criterion == "D":
+            H, d = _d_rank_update(F, H, d, a, b, alpha)
         iteration += 1

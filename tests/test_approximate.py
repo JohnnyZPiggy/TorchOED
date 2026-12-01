@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import torch
+from torchoed.approximate import _d_rank_update
 
 from torchoed import (approximate_design, a_optimality, d_optimality,
                       i_optimality, weighted_information, efficient_rounding, exact_information)
@@ -44,6 +45,21 @@ def square_problem():
     inv = torch.linalg.inv(F)
     root = (inv.mT @ B @ inv).diagonal().sqrt()
     return F, B, root / root.sum()
+
+
+def test_d_rank_updates_dense_oracle():
+    F = torch.randn(40, 5, generator=torch.Generator().manual_seed(0), dtype=torch.float64)
+    w = F.new_full((40,), 1/40)
+    H = torch.linalg.inv(F.mT @ (w[:, None] * F))
+    d = (F * (F @ H)).sum(1)
+    for k in range(30):
+        a, b = k, (k + 7) % 40
+        H, d = _d_rank_update(F, H, d, a, b, .001)
+        w[a] += .001
+        w[b] -= .001
+    dense = torch.linalg.inv(F.mT @ (w[:, None] * F))
+    torch.testing.assert_close(H, dense, rtol=0, atol=1e-12)
+    torch.testing.assert_close(d, (F * (F @ dense)).sum(1), rtol=0, atol=1e-12)
 
 
 def test_square_closed_forms():

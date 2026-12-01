@@ -325,3 +325,26 @@ def test_reml_prediction_r_quantile():
         fit = dict(coef=one[:, 0], cov=one, cov_grad=one[None], variance_cov=2*one/row['df'])
         actual = predict_reml(fit, one, level=row['level'])['t'][0]
         assert math.isclose(float(actual), row['t'], rel_tol=1e-12)
+
+
+def test_f_survival_exact_deep_tail():
+    worst = 0.
+    for d1, d2 in ((2,2),(2,10),(4,10),(10,4),(6,40),(10,40),(20,8),(4,200),(30,60),(100,100)):
+        for text in ('1e-6','.01','.5','1','3','10','100','1e4','1e8','1e12','1e30'):
+            f = F(text); a, b = d1//2, d2//2
+            xb, x = F(d2)/(d2+d1*f), d1*f/(d2+d1*f)
+            exact = xb**b * sum(math.comb(b+k-1,k)*x**k for k in range(a))
+            if exact < F('1e-300'): continue
+            actual = float(_f_survival(torch.tensor(float(f),dtype=torch.float64),d1,d2))
+            worst = max(worst, abs(actual-float(exact))/float(exact))
+    print('even-df worst relative error',worst)
+    assert worst <= 1e-13
+
+
+def test_f_survival_odd_deep_tail():
+    f = torch.tensor([1e-6,1.,1e4,1e12,1e30],dtype=torch.float64)
+    refs = ((1,2/math.pi*torch.atan(1/f.sqrt())),(2,2/((2+f).sqrt()*((2+f).sqrt()+f.sqrt()))))
+    for d2, ref in refs:
+        error = float(((_f_survival(f,1,d2)-ref)/ref).abs().max())
+        print('odd-df',d2,'worst relative error',error)
+        assert error <= 1e-13

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix deep-tail F/t p-values with the direct incomplete-beta tail and shared continued fraction (§154).
+
 ### Added
 
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).

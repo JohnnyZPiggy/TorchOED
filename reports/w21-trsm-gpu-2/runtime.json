@@ -37,7 +37,8 @@
       "balance_after": 294.68,
       "artifact_sha256": {},
       "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-      "total_seconds": 48.57771800200001
+      "total_seconds": 48.57771800200001,
+      "attempt_round": 0
     },
     {
       "status": "FAIL",
@@ -76,7 +77,8 @@
       "balance_after": 294.68,
       "artifact_sha256": {},
       "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-      "total_seconds": 76.37721265599998
+      "total_seconds": 76.37721265599998,
+      "attempt_round": 0
     },
     {
       "status": "FAIL",
@@ -115,7 +117,8 @@
       "balance_after": 294.68,
       "artifact_sha256": {},
       "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-      "total_seconds": 72.68613859200002
+      "total_seconds": 72.68613859200002,
+      "attempt_round": 0
     },
     {
       "status": "FAIL",
@@ -139,7 +142,168 @@
       "balance_after": null,
       "artifact_sha256": {},
       "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-      "total_seconds": 60.354494714
+      "total_seconds": 60.354494714,
+      "attempt_round": 0
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "5b59ab55cdb26cd6a762f61100f5dd692e397aea",
+      "run_id": "trsm710r1-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 44.246575078000006,
+      "attempt_round": 1
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "5b59ab55cdb26cd6a762f61100f5dd692e397aea",
+      "run_id": "trsm710r1-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 77.318139666,
+      "attempt_round": 1
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "5b59ab55cdb26cd6a762f61100f5dd692e397aea",
+      "run_id": "trsm710r1-l4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 85.775484272,
+      "attempt_round": 1
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "5b59ab55cdb26cd6a762f61100f5dd692e397aea",
+      "run_id": "trsm710r1-t4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "T4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 73.98094507200003,
+      "attempt_round": 1
     }
   ],
   "cli_version": "0.7.4",
@@ -150,5 +314,6 @@
   "remote_driver": null,
   "remote_threads": null,
   "remote_ram_bytes": null,
-  "inventory_error": "ReadTimeout: HTTPSConnectionPool(host='colab.research.google.com', port=443): Read timed out. (read timeout=120)"
+  "inventory_error": "ReadTimeout: HTTPSConnectionPool(host='colab.research.google.com', port=443): Read timed out. (read timeout=120)",
+  "latest_attempt": "All four requested GPU types returned ALLOCATION_FAILED; no created assignment or remote probe."
 }

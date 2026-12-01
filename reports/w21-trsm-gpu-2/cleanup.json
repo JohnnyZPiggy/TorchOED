@@ -1,8 +1,9 @@
 {
   "status": "PASS",
-  "note": "All three attempted allocations were explicitly stopped and read back zero. T4 failed before any allocation attempt. A later authenticated readback recovered and confirmed zero assignments.",
+  "note": "All seven allocation attempts across two scheduled runs were stopped and read back zero. Round-0 T4 failed before allocation; round-1 T4 allocation failed and was stopped/read back zero.",
   "runs": [
     {
+      "attempt_round": 0,
       "device_requested": "H100",
       "created": false,
       "error": "ALLOCATION_FAILED",
@@ -13,6 +14,7 @@
       "balance_after": 294.68
     },
     {
+      "attempt_round": 0,
       "device_requested": "A100",
       "created": false,
       "error": "ALLOCATION_FAILED",
@@ -23,6 +25,7 @@
       "balance_after": 294.68
     },
     {
+      "attempt_round": 0,
       "device_requested": "L4",
       "created": false,
       "error": "ALLOCATION_FAILED",
@@ -33,6 +36,7 @@
       "balance_after": 294.68
     },
     {
+      "attempt_round": 0,
       "device_requested": "T4",
       "created": false,
       "error": "READBACK_UNVERIFIED",
@@ -41,6 +45,50 @@
       "assignments_after": null,
       "balance_before": null,
       "balance_after": null
+    },
+    {
+      "attempt_round": 1,
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "attempt_round": 1,
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "attempt_round": 1,
+      "device_requested": "L4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
+    },
+    {
+      "attempt_round": 1,
+      "device_requested": "T4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68
     }
   ],
   "final_readback": {

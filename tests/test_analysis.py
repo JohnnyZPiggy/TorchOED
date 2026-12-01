@@ -348,3 +348,10 @@ def test_f_survival_odd_deep_tail():
         error = float(((_f_survival(f,1,d2)-ref)/ref).abs().max())
         print('odd-df',d2,'worst relative error',error)
         assert error <= 1e-13
+
+
+def test_f_survival_mixed_vector_matches_scalars():
+    f = torch.tensor([1e-3, .5, 2., 30., 1e4], dtype=torch.float64)
+    for d1, d2 in ((3, 7), (1, 200)):
+        scalar = torch.stack([_f_survival(x, d1, d2) for x in f])
+        torch.testing.assert_close(_f_survival(f, d1, d2), scalar, rtol=1e-14, atol=0)

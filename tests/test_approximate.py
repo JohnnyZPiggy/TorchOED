@@ -62,6 +62,19 @@ def test_d_rank_updates_dense_oracle():
     torch.testing.assert_close(d, (F * (F @ dense)).sum(1), rtol=0, atol=1e-12)
 
 
+def test_d_rank_updates_preserve_symmetric_weights(monkeypatch):
+    root = Path(__file__).resolve().parents[1] / 'reports/w21-optimaldesign-refs'
+    with (root/'Fx.csv').open(newline='') as stream:
+        F = torch.tensor([json.loads(r['features']) for r in csv.DictReader(stream)
+                          if r['problem'] == 'P2'], dtype=torch.float64)
+    updated = approximate_design(F)
+    monkeypatch.setattr('torchoed.approximate._d_rank_update',
+                        lambda F, H, d, a, b, alpha: (None, d))
+    refreshed = approximate_design(F)
+    torch.testing.assert_close(updated['weights'], refreshed['weights'], rtol=0, atol=1e-10)
+    assert updated['efficiency_bound'] >= 1 - 1e-9
+
+
 def test_square_closed_forms():
     F, B, optimum = square_problem()
     assert torch.allclose(approximate_design(F)['weights'], F.new_full((3,), 1/3), atol=1e-10, rtol=0)

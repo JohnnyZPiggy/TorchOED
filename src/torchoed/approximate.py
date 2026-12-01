@@ -91,6 +91,13 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             V = torch.linalg.solve_triangular(L, C, upper=False)
             Gt = W @ V
             s, tau = Gt.square().sum(1), V.square().sum()
+        if criterion == "D" and not refresh:
+            # Resolve competing candidates using the original Cholesky arithmetic.
+            gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
+            if ((s >= s.max() - gap).sum() > 1 or
+                    (s[support] <= s[support].min() + gap).sum() > 1):
+                H = None
+                continue
         beta = float(tau / s.max())
         if beta >= 1 - tol or iteration == max_iter:
             if not refresh:
@@ -101,7 +108,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
-        dab = F[a] @ (H @ F[b]) if criterion == "D" else W[a] @ W[b]
+        dab = F[a] @ (H @ F[b]) if criterion == "D" and not refresh else W[a] @ W[b]
         e1, e2 = d[a] - d[b], (d[a] * d[b] - dab.square()).clamp_min(0)
         if criterion == "D":
             root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")

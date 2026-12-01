@@ -1,0 +1,1103 @@
+{
+  "environment": {
+    "torch": "2.15.0+cpu",
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "threads": 8,
+    "dtype": "float64",
+    "device": "cpu"
+  },
+  "checks": [
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 99,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 99,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 99,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 99,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "dense_max": 49.25794319033669,
+      "dense_argmax": 35302,
+      "max_relative_error": 5.7699748689425005e-15,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "dense_max": 49.25794319033669,
+      "dense_argmax": 35302,
+      "max_relative_error": 5.7699748689425005e-15,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.164153218269348e-16,
+      "dense_max": 49.25794319033669,
+      "dense_argmax": 35302,
+      "max_relative_error": 5.914224240666063e-15,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "dense_max": 49.25794319033669,
+      "dense_argmax": 35302,
+      "max_relative_error": 5.7699748689425005e-15,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "dense_max": 50.23459770940763,
+      "dense_argmax": 165653,
+      "max_relative_error": 9.901142593183818e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "dense_max": 50.23459770940763,
+      "dense_argmax": 165653,
+      "max_relative_error": 9.901142593183818e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 3.4924596548080445e-16,
+      "dense_max": 50.23459770940763,
+      "dense_argmax": 165653,
+      "max_relative_error": 8.486693651300415e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "dense_max": 50.23459770940763,
+      "dense_argmax": 165653,
+      "max_relative_error": 9.901142593183818e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 200000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 0.0,
+      "dense_max": 50.5576832754899,
+      "dense_argmax": 165653,
+      "max_relative_error": 4.216229995478655e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 0.0,
+      "dense_max": 50.5576832754899,
+      "dense_argmax": 165653,
+      "max_relative_error": 4.216229995478655e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 0.0,
+      "dense_max": 50.5576832754899,
+      "dense_argmax": 165653,
+      "max_relative_error": 5.62163999397154e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 0.0,
+      "dense_max": 50.5576832754899,
+      "dense_argmax": 165653,
+      "max_relative_error": 4.216229995478655e-16,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.164153218269348e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 2,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 3,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 400000,
+      "seed": 4,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 2.328306436538696e-16,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 1.5522042910257976e-16,
+      "dense_max": 50.62223123439419,
+      "dense_argmax": 165653,
+      "max_relative_error": 2.372114373770826e-14,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 1.5522042910257976e-16,
+      "dense_max": 50.62223123439419,
+      "dense_argmax": 165653,
+      "max_relative_error": 2.372114373770826e-14,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 1.5522042910257976e-16,
+      "dense_max": 50.62223123439419,
+      "dense_argmax": 165653,
+      "max_relative_error": 2.3861505534972806e-14,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 0,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.5522042910257976e-16,
+      "dense_max": 50.62223123439419,
+      "dense_argmax": 165653,
+      "max_relative_error": 2.4001867332237353e-14,
+      "argmax_matches_or_tied": true,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "a",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "b",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "c",
+      "sum_relative_error": 0.0,
+      "status": "PASS"
+    },
+    {
+      "kind": "trsm",
+      "m": 600000,
+      "seed": 1,
+      "device": "cuda",
+      "form": "d",
+      "sum_relative_error": 1.5522042910257976e-16,
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 72,
+    "FAIL": 0
+  },
+  "table": [
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "a",
+      "n": 5,
+      "median": 0.0019024599999966085,
+      "min": 0.001488689000012755,
+      "max": 0.0019761430000073688
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "b",
+      "n": 5,
+      "median": 0.0021460140000044703,
+      "min": 0.0017604500000061307,
+      "max": 0.002213033000003861
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "c",
+      "n": 5,
+      "median": 0.001962235000007695,
+      "min": 0.0016343319999805317,
+      "max": 0.0020841620000169314
+    },
+    {
+      "device": "cuda",
+      "m": 100000,
+      "form": "d",
+      "n": 5,
+      "median": 0.0023742890000164607,
+      "min": 0.0019212580000100843,
+      "max": 0.0025544520000266857
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "a",
+      "n": 5,
+      "median": 0.0031770329999858404,
+      "min": 0.0030052200000056928,
+      "max": 0.004630532000021503
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "b",
+      "n": 5,
+      "median": 0.0037721859999919616,
+      "min": 0.003571160000007012,
+      "max": 0.005224810999976626
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "c",
+      "n": 5,
+      "median": 0.003461856000001262,
+      "min": 0.00330711299997688,
+      "max": 0.004787702999976773
+    },
+    {
+      "device": "cuda",
+      "m": 200000,
+      "form": "d",
+      "n": 5,
+      "median": 0.0038532380000049216,
+      "min": 0.0036297160000060558,
+      "max": 0.00565463399999544
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "a",
+      "n": 5,
+      "median": 0.006484760999995842,
+      "min": 0.0059696449999933066,
+      "max": 0.009167219999994813
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "b",
+      "n": 5,
+      "median": 0.007665735000017548,
+      "min": 0.007118551000019124,
+      "max": 0.010354538999990837
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "c",
+      "n": 5,
+      "median": 0.007001429000013104,
+      "min": 0.006492687999980262,
+      "max": 0.009449910999990152
+    },
+    {
+      "device": "cuda",
+      "m": 400000,
+      "form": "d",
+      "n": 5,
+      "median": 0.007666268999997783,
+      "min": 0.0070149489999948855,
+      "max": 0.010972874000003685
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "a",
+      "n": 2,
+      "median": 6.4062805075,
+      "min": 6.069184874000001,
+      "max": 6.743376140999999
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "b",
+      "n": 2,
+      "median": 6.366851788999995,
+      "min": 6.044716399000009,
+      "max": 6.68898717899998
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "c",
+      "n": 2,
+      "median": 0.006788064500000246,
+      "min": 0.006779026000003796,
+      "max": 0.006797102999996696
+    },
+    {
+      "device": "cuda",
+      "m": 600000,
+      "form": "d",
+      "n": 2,
+      "median": 0.006387175999989836,
+      "min": 0.006346205999989252,
+      "max": 0.00642814599999042
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 800000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cuda",
+      "m": 1000000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 100000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "a",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "b",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "c",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    {
+      "device": "cpu",
+      "m": 1000000,
+      "form": "d",
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+    }
+  ],
+  "scaling": [
+    {
+      "device": "cuda",
+      "form": "a",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "b",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "c",
+      "ratio": null
+    },
+    {
+      "device": "cuda",
+      "form": "d",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "a",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "b",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "c",
+      "ratio": null
+    },
+    {
+      "device": "cpu",
+      "form": "d",
+      "ratio": null
+    }
+  ],
+  "cuda_cpu": [
+    {
+      "m": 100000,
+      "form": "a",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "b",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "c",
+      "cuda_cpu": null
+    },
+    {
+      "m": 100000,
+      "form": "d",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "a",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "b",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "c",
+      "cuda_cpu": null
+    },
+    {
+      "m": 1000000,
+      "form": "d",
+      "cuda_cpu": null
+    }
+  ],
+  "threshold_m": 600000,
+  "fastest_cuda_1e6": null
+}

@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "runs": [
+    {
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "total_seconds": 64.525690533
+    },
+    {
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "total_seconds": 90.94678552100001
+    },
+    {
+      "device_requested": "L4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "total_seconds": 99.28158285899997
+    },
+    {
+      "device_requested": "T4",
+      "created": true,
+      "error": "INTERRUPTED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "total_seconds": 259.329804962
+    }
+  ],
+  "cu_task": 0.0,
+  "cu_december": 0.21,
+  "cu_precision": 0.01,
+  "final_readback": {
+    "balance": 294.68,
+    "active_assignments": 0,
+    "cu_per_hour": 0.0
+  },
+  "cu_task_status": "displayed balance delta only; billing may lag; not a claim of zero actual consumption",
+  "interruption_reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+}

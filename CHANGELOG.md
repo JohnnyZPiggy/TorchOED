@@ -11,6 +11,40 @@
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).
 - Add `examples/approximate_rounding.py`, a runnable approximate D-optimal design rounded to 9 runs, tested in CI (#721).
+- Add cubic D-optimal closed-form test with exact Fraction certificate (#756).
+- Add efficient-rounding epsilon comparison tests against frozen R references (#691).
+
+### Fixed
+
+- Stop quantile bisection at float64 fixed points to speed up F/t quantiles (#759).
+
+### Evidence
+
+- Record independent CPU reproduction after the `approximate_design` solve change (#758).
+- Record frozen F and t deep-tail comparison against R (#722).
+- Record independent CPU reproduction of W21 approximate-design and rounding reports (#716).
+- Record partial T4 CUDA triangular-solve isolation evidence (#708).
+- Record T4 per-iteration timings and blocked CUDA profile at 10⁶ candidates (#704).
+- Record blocked L4 per-iteration approximate-design evidence (#698).
+- Record partial L4 approximate-design CPU/CUDA scaling curve (#694).
+- Freeze R efficient-rounding reference outputs (#684).
+- Record D-optimal exchange scaling and scan-count benchmarks (#675).
+- Freeze R OptimalDesign D/A/I approximate-design reference outputs (#672).
+- Record frozen H55–H56 Studio comparison evidence (#668).
+
+### Docs
+
+- Record W21 changes in CHANGELOG and index `w21-repro-ag` (#757).
+- Record W21 CUDA triangular-solve finding in the capability matrix (#723).
+- Index three W21 GPU report directories in `reports/README.md` (#717).
+- Record P5 reuse-first roadmap amendment (#706).
+- Index partial approximate-design GPU curve report (#697).
+- Align efficient-rounding gate and completion status in docs (#693).
+- Record P3 methods and external references in capability matrix and roadmap (#690).
+- Add initial approximate-design and rounding entries to CHANGELOG (#687).
+- Add approximate designs and efficient rounding documentation guide (#683).
+- Separate GitHub Pages docs build and deploy jobs (#674).
+- Commit Week 21 goal and held-out status (#671).
 
 ## [0.10.0] — 2026-11-28
 

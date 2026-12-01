@@ -1,0 +1,803 @@
+{
+  "rows": [
+    {
+      "round": 1,
+      "side": "PRE",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "1a9a170f28223180f77cd7a7cc68e56b1d1eb340",
+      "load_start": {
+        "utc": "2026-12-01T18:53:02.379589+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 68
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 102.48744470003294, \"iterations\": 5821, \"efficiency_bound\": 0.9999999990064342, \"value\": -7.949527497485519, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238773672837973, 0.06449365633948785, 0.036548978266309186, 0.035412534605568105, 0.06179495331835738, 0.06628690797208195, 0.06827972074440918, 0.03484883964657792, 0.06297473096405358, 0.03724999658767698, 0.03563663284184406, 0.036807598722515995, 0.03988856808200715, 0.03991347249806671, 0.015378401635877332, 0.0002628467384684828, 0.038668500785913204, 0.03224815860933483, 0.038760155207804584, 0.059819722348551006, 0.03004553540105737, 0.054209221020181234, 0.05866688494691956, 0.029565209044098633], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 268972032}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 102.48744470003294,
+        "iterations": 5821,
+        "efficiency_bound": 0.9999999990064342,
+        "value": -7.949527497485519,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238773672837973,
+          0.06449365633948785,
+          0.036548978266309186,
+          0.035412534605568105,
+          0.06179495331835738,
+          0.06628690797208195,
+          0.06827972074440918,
+          0.03484883964657792,
+          0.06297473096405358,
+          0.03724999658767698,
+          0.03563663284184406,
+          0.036807598722515995,
+          0.03988856808200715,
+          0.03991347249806671,
+          0.015378401635877332,
+          0.0002628467384684828,
+          0.038668500785913204,
+          0.03224815860933483,
+          0.038760155207804584,
+          0.059819722348551006,
+          0.03004553540105737,
+          0.054209221020181234,
+          0.05866688494691956,
+          0.029565209044098633
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 268972032
+      },
+      "command_wall_seconds": 109.5656111999997
+    },
+    {
+      "round": 1,
+      "side": "POST",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d",
+      "load_start": {
+        "utc": "2026-12-01T18:54:54.107364+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 76
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 320.92063790000975, \"iterations\": 5740, \"efficiency_bound\": 0.9999999990124886, \"value\": -7.949527497485521, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238774942642335, 0.06449365644413102, 0.0365489780904689, 0.035412534536679224, 0.06179495307568025, 0.0662869080409192, 0.06827972085239553, 0.034848839412813686, 0.06297473087303113, 0.03724999670119501, 0.03563663306556014, 0.03680759862187273, 0.0398885917593452, 0.039913472641866725, 0.015378400255855964, 0.0002628467645495947, 0.03866850089375379, 0.03224815877901763, 0.038760155149481564, 0.05981972245289527, 0.030045511684855628, 0.054209221001530944, 0.058666885073652815, 0.02956520888580587], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 267501568}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 320.92063790000975,
+        "iterations": 5740,
+        "efficiency_bound": 0.9999999990124886,
+        "value": -7.949527497485521,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238774942642335,
+          0.06449365644413102,
+          0.0365489780904689,
+          0.035412534536679224,
+          0.06179495307568025,
+          0.0662869080409192,
+          0.06827972085239553,
+          0.034848839412813686,
+          0.06297473087303113,
+          0.03724999670119501,
+          0.03563663306556014,
+          0.03680759862187273,
+          0.0398885917593452,
+          0.039913472641866725,
+          0.015378400255855964,
+          0.0002628467645495947,
+          0.03866850089375379,
+          0.03224815877901763,
+          0.038760155149481564,
+          0.05981972245289527,
+          0.030045511684855628,
+          0.054209221001530944,
+          0.058666885073652815,
+          0.02956520888580587
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 267501568
+      },
+      "command_wall_seconds": 328.01080449996516
+    },
+    {
+      "round": 2,
+      "side": "PRE",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "1a9a170f28223180f77cd7a7cc68e56b1d1eb340",
+      "load_start": {
+        "utc": "2026-12-01T19:00:24.736281+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 71
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 123.62364199996227, \"iterations\": 5821, \"efficiency_bound\": 0.9999999990064342, \"value\": -7.949527497485519, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238773672837973, 0.06449365633948785, 0.036548978266309186, 0.035412534605568105, 0.06179495331835738, 0.06628690797208195, 0.06827972074440918, 0.03484883964657792, 0.06297473096405358, 0.03724999658767698, 0.03563663284184406, 0.036807598722515995, 0.03988856808200715, 0.03991347249806671, 0.015378401635877332, 0.0002628467384684828, 0.038668500785913204, 0.03224815860933483, 0.038760155207804584, 0.059819722348551006, 0.03004553540105737, 0.054209221020181234, 0.05866688494691956, 0.029565209044098633], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 260014080}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 123.62364199996227,
+        "iterations": 5821,
+        "efficiency_bound": 0.9999999990064342,
+        "value": -7.949527497485519,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238773672837973,
+          0.06449365633948785,
+          0.036548978266309186,
+          0.035412534605568105,
+          0.06179495331835738,
+          0.06628690797208195,
+          0.06827972074440918,
+          0.03484883964657792,
+          0.06297473096405358,
+          0.03724999658767698,
+          0.03563663284184406,
+          0.036807598722515995,
+          0.03988856808200715,
+          0.03991347249806671,
+          0.015378401635877332,
+          0.0002628467384684828,
+          0.038668500785913204,
+          0.03224815860933483,
+          0.038760155207804584,
+          0.059819722348551006,
+          0.03004553540105737,
+          0.054209221020181234,
+          0.05866688494691956,
+          0.029565209044098633
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 260014080
+      },
+      "command_wall_seconds": 133.11825080000563
+    },
+    {
+      "round": 2,
+      "side": "POST",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d",
+      "load_start": {
+        "utc": "2026-12-01T19:02:39.603042+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 51
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 207.05253829999128, \"iterations\": 5740, \"efficiency_bound\": 0.9999999990124886, \"value\": -7.949527497485521, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238774942642335, 0.06449365644413102, 0.0365489780904689, 0.035412534536679224, 0.06179495307568025, 0.0662869080409192, 0.06827972085239553, 0.034848839412813686, 0.06297473087303113, 0.03724999670119501, 0.03563663306556014, 0.03680759862187273, 0.0398885917593452, 0.039913472641866725, 0.015378400255855964, 0.0002628467645495947, 0.03866850089375379, 0.03224815877901763, 0.038760155149481564, 0.05981972245289527, 0.030045511684855628, 0.054209221001530944, 0.058666885073652815, 0.02956520888580587], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 261525504}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 207.05253829999128,
+        "iterations": 5740,
+        "efficiency_bound": 0.9999999990124886,
+        "value": -7.949527497485521,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238774942642335,
+          0.06449365644413102,
+          0.0365489780904689,
+          0.035412534536679224,
+          0.06179495307568025,
+          0.0662869080409192,
+          0.06827972085239553,
+          0.034848839412813686,
+          0.06297473087303113,
+          0.03724999670119501,
+          0.03563663306556014,
+          0.03680759862187273,
+          0.0398885917593452,
+          0.039913472641866725,
+          0.015378400255855964,
+          0.0002628467645495947,
+          0.03866850089375379,
+          0.03224815877901763,
+          0.038760155149481564,
+          0.05981972245289527,
+          0.030045511684855628,
+          0.054209221001530944,
+          0.058666885073652815,
+          0.02956520888580587
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 261525504
+      },
+      "command_wall_seconds": 212.96536149998428
+    },
+    {
+      "round": 3,
+      "side": "PRE",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "1a9a170f28223180f77cd7a7cc68e56b1d1eb340",
+      "load_start": {
+        "utc": "2026-12-01T19:06:14.436455+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 62
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 166.0289005000377, \"iterations\": 5821, \"efficiency_bound\": 0.9999999990064342, \"value\": -7.949527497485519, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238773672837973, 0.06449365633948785, 0.036548978266309186, 0.035412534605568105, 0.06179495331835738, 0.06628690797208195, 0.06827972074440918, 0.03484883964657792, 0.06297473096405358, 0.03724999658767698, 0.03563663284184406, 0.036807598722515995, 0.03988856808200715, 0.03991347249806671, 0.015378401635877332, 0.0002628467384684828, 0.038668500785913204, 0.03224815860933483, 0.038760155207804584, 0.059819722348551006, 0.03004553540105737, 0.054209221020181234, 0.05866688494691956, 0.029565209044098633], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 259006464}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 166.0289005000377,
+        "iterations": 5821,
+        "efficiency_bound": 0.9999999990064342,
+        "value": -7.949527497485519,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238773672837973,
+          0.06449365633948785,
+          0.036548978266309186,
+          0.035412534605568105,
+          0.06179495331835738,
+          0.06628690797208195,
+          0.06827972074440918,
+          0.03484883964657792,
+          0.06297473096405358,
+          0.03724999658767698,
+          0.03563663284184406,
+          0.036807598722515995,
+          0.03988856808200715,
+          0.03991347249806671,
+          0.015378401635877332,
+          0.0002628467384684828,
+          0.038668500785913204,
+          0.03224815860933483,
+          0.038760155207804584,
+          0.059819722348551006,
+          0.03004553540105737,
+          0.054209221020181234,
+          0.05866688494691956,
+          0.029565209044098633
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 259006464
+      },
+      "command_wall_seconds": 173.80032840004424
+    },
+    {
+      "round": 3,
+      "side": "POST",
+      "kind": "approx",
+      "m": 100000,
+      "source_sha": "6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d",
+      "load_start": {
+        "utc": "2026-12-01T19:09:11.039563+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 96
+        }
+      },
+      "command": "python tools/g1_driver.py --cell approx cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"profile\": [], \"k\": 100000, \"converged_early\": true, \"seconds\": 247.43488830002025, \"iterations\": 5740, \"efficiency_bound\": 0.9999999990124886, \"value\": -7.949527497485521, \"support\": [1522, 4474, 22434, 23383, 31241, 34834, 35302, 38041, 41547, 42383, 47967, 54251, 54653, 58873, 62277, 63758, 67382, 67430, 70612, 81175, 83195, 84112, 85212, 96486], \"weights\": [0.022238774942642335, 0.06449365644413102, 0.0365489780904689, 0.035412534536679224, 0.06179495307568025, 0.0662869080409192, 0.06827972085239553, 0.034848839412813686, 0.06297473087303113, 0.03724999670119501, 0.03563663306556014, 0.03680759862187273, 0.0398885917593452, 0.039913472641866725, 0.015378400255855964, 0.0002628467645495947, 0.03866850089375379, 0.03224815877901763, 0.038760155149481564, 0.05981972245289527, 0.030045511684855628, 0.054209221001530944, 0.058666885073652815, 0.02956520888580587], \"support_size\": 24, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 258961408}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "profile": [],
+        "k": 100000,
+        "converged_early": true,
+        "seconds": 247.43488830002025,
+        "iterations": 5740,
+        "efficiency_bound": 0.9999999990124886,
+        "value": -7.949527497485521,
+        "support": [
+          1522,
+          4474,
+          22434,
+          23383,
+          31241,
+          34834,
+          35302,
+          38041,
+          41547,
+          42383,
+          47967,
+          54251,
+          54653,
+          58873,
+          62277,
+          63758,
+          67382,
+          67430,
+          70612,
+          81175,
+          83195,
+          84112,
+          85212,
+          96486
+        ],
+        "weights": [
+          0.022238774942642335,
+          0.06449365644413102,
+          0.0365489780904689,
+          0.035412534536679224,
+          0.06179495307568025,
+          0.0662869080409192,
+          0.06827972085239553,
+          0.034848839412813686,
+          0.06297473087303113,
+          0.03724999670119501,
+          0.03563663306556014,
+          0.03680759862187273,
+          0.0398885917593452,
+          0.039913472641866725,
+          0.015378400255855964,
+          0.0002628467645495947,
+          0.03866850089375379,
+          0.03224815877901763,
+          0.038760155149481564,
+          0.05981972245289527,
+          0.030045511684855628,
+          0.054209221001530944,
+          0.058666885073652815,
+          0.02956520888580587
+        ],
+        "support_size": 24,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 258961408
+      },
+      "command_wall_seconds": 259.3695418999996
+    },
+    {
+      "round": null,
+      "side": "POST",
+      "kind": "trsm",
+      "m": 100000,
+      "source_sha": "6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d",
+      "load_start": {
+        "utc": "2026-12-01T19:13:32.390327+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 56
+        }
+      },
+      "command": "python tools/g1_driver.py --cell trsm cpu 100000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"forms\": {\"a\": {\"seconds\": [0.01076240005204454, 0.01464860001578927, 0.02284180000424385], \"median\": 0.01464860001578927, \"sum\": 999999.9999999979, \"max\": 49.25794319033668, \"argmax\": 35302}, \"b\": {\"seconds\": [0.025371899944730103, 0.03371840005274862, 0.027275200001895428], \"median\": 0.027275200001895428, \"sum\": 999999.9999999979, \"max\": 49.25794319033668, \"argmax\": 35302}, \"c\": {\"seconds\": [0.03639580000890419, 0.05382059997646138, 0.05090380000183359], \"median\": 0.05090380000183359, \"sum\": 999999.9999999979, \"max\": 49.25794319033669, \"argmax\": 35302}, \"d\": {\"seconds\": [0.01587679999647662, 0.017162200005259365, 0.0270924000069499], \"median\": 0.017162200005259365, \"sum\": 999999.9999999979, \"max\": 49.25794319033668, \"argmax\": 35302}}, \"kernels\": [], \"kernel_count\": null, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 246284288}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "forms": {
+          "a": {
+            "seconds": [
+              0.01076240005204454,
+              0.01464860001578927,
+              0.02284180000424385
+            ],
+            "median": 0.01464860001578927,
+            "sum": 999999.9999999979,
+            "max": 49.25794319033668,
+            "argmax": 35302
+          },
+          "b": {
+            "seconds": [
+              0.025371899944730103,
+              0.03371840005274862,
+              0.027275200001895428
+            ],
+            "median": 0.027275200001895428,
+            "sum": 999999.9999999979,
+            "max": 49.25794319033668,
+            "argmax": 35302
+          },
+          "c": {
+            "seconds": [
+              0.03639580000890419,
+              0.05382059997646138,
+              0.05090380000183359
+            ],
+            "median": 0.05090380000183359,
+            "sum": 999999.9999999979,
+            "max": 49.25794319033669,
+            "argmax": 35302
+          },
+          "d": {
+            "seconds": [
+              0.01587679999647662,
+              0.017162200005259365,
+              0.0270924000069499
+            ],
+            "median": 0.017162200005259365,
+            "sum": 999999.9999999979,
+            "max": 49.25794319033668,
+            "argmax": 35302
+          }
+        },
+        "kernels": [],
+        "kernel_count": null,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 246284288
+      },
+      "command_wall_seconds": 8.162094800034538
+    },
+    {
+      "round": null,
+      "side": "POST",
+      "kind": "trsm",
+      "m": 1000000,
+      "source_sha": "6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d",
+      "load_start": {
+        "utc": "2026-12-01T19:13:42.417495+00:00",
+        "cpu": {
+          "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+          "NumberOfCores": 8,
+          "NumberOfLogicalProcessors": 16,
+          "LoadPercentage": 66
+        }
+      },
+      "command": "python tools/g1_driver.py --cell trsm cpu 1000000 0",
+      "status": "PASS",
+      "returncode": 0,
+      "raw_stdout": "{\"forms\": {\"a\": {\"seconds\": [0.20544829999562353, 0.19910670001991093, 0.21232970000710338], \"median\": 0.20544829999562353, \"sum\": 10000000.000000097, \"max\": 50.994075816412675, \"argmax\": 900397}, \"b\": {\"seconds\": [0.2822326000314206, 0.3262659999891184, 0.32352909998735413], \"median\": 0.32352909998735413, \"sum\": 10000000.000000097, \"max\": 50.994075816412675, \"argmax\": 900397}, \"c\": {\"seconds\": [0.38923419994534925, 0.4981398999807425, 0.38428790000034496], \"median\": 0.38923419994534925, \"sum\": 10000000.000000097, \"max\": 50.99407581641269, \"argmax\": 900397}, \"d\": {\"seconds\": [0.1975603000028059, 0.1853967000497505, 0.1869921999750659], \"median\": 0.1869921999750659, \"sum\": 10000000.000000097, \"max\": 50.99407581641268, \"argmax\": 900397}}, \"kernels\": [], \"kernel_count\": null, \"threads\": 1, \"peak_gpu_bytes\": 0, \"peak_rss_bytes\": 510099456}\n",
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n",
+      "result": {
+        "forms": {
+          "a": {
+            "seconds": [
+              0.20544829999562353,
+              0.19910670001991093,
+              0.21232970000710338
+            ],
+            "median": 0.20544829999562353,
+            "sum": 10000000.000000097,
+            "max": 50.994075816412675,
+            "argmax": 900397
+          },
+          "b": {
+            "seconds": [
+              0.2822326000314206,
+              0.3262659999891184,
+              0.32352909998735413
+            ],
+            "median": 0.32352909998735413,
+            "sum": 10000000.000000097,
+            "max": 50.994075816412675,
+            "argmax": 900397
+          },
+          "c": {
+            "seconds": [
+              0.38923419994534925,
+              0.4981398999807425,
+              0.38428790000034496
+            ],
+            "median": 0.38923419994534925,
+            "sum": 10000000.000000097,
+            "max": 50.99407581641269,
+            "argmax": 900397
+          },
+          "d": {
+            "seconds": [
+              0.1975603000028059,
+              0.1853967000497505,
+              0.1869921999750659
+            ],
+            "median": 0.1869921999750659,
+            "sum": 10000000.000000097,
+            "max": 50.99407581641268,
+            "argmax": 900397
+          }
+        },
+        "kernels": [],
+        "kernel_count": null,
+        "threads": 1,
+        "peak_gpu_bytes": 0,
+        "peak_rss_bytes": 510099456
+      },
+      "command_wall_seconds": 12.538478399976157
+    }
+  ],
+  "checks": [
+    {
+      "check": "certificate",
+      "round": 1,
+      "side": "PRE",
+      "value": 0.9999999990064342,
+      "status": "PASS"
+    },
+    {
+      "check": "certificate",
+      "round": 1,
+      "side": "POST",
+      "value": 0.9999999990124886,
+      "status": "PASS"
+    },
+    {
+      "check": "certificate",
+      "round": 2,
+      "side": "PRE",
+      "value": 0.9999999990064342,
+      "status": "PASS"
+    },
+    {
+      "check": "certificate",
+      "round": 2,
+      "side": "POST",
+      "value": 0.9999999990124886,
+      "status": "PASS"
+    },
+    {
+      "check": "certificate",
+      "round": 3,
+      "side": "PRE",
+      "value": 0.9999999990064342,
+      "status": "PASS"
+    },
+    {
+      "check": "certificate",
+      "round": 3,
+      "side": "POST",
+      "value": 0.9999999990124886,
+      "status": "PASS"
+    },
+    {
+      "check": "value_agreement",
+      "round": 1,
+      "relative_error": 2.2345439272486595e-16,
+      "status": "PASS"
+    },
+    {
+      "check": "value_agreement",
+      "round": 2,
+      "relative_error": 2.2345439272486595e-16,
+      "status": "PASS"
+    },
+    {
+      "check": "value_agreement",
+      "round": 3,
+      "relative_error": 2.2345439272486595e-16,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 100000,
+      "form": "a",
+      "relative_error": 2.0954757928848267e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 100000,
+      "form": "b",
+      "relative_error": 2.0954757928848267e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 100000,
+      "form": "c",
+      "relative_error": 2.0954757928848267e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 100000,
+      "form": "d",
+      "relative_error": 2.0954757928848267e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 1000000,
+      "form": "a",
+      "relative_error": 9.685754776000977e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 1000000,
+      "form": "b",
+      "relative_error": 9.685754776000977e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 1000000,
+      "form": "c",
+      "relative_error": 9.685754776000977e-15,
+      "status": "PASS"
+    },
+    {
+      "check": "trace_identity",
+      "m": 1000000,
+      "form": "d",
+      "relative_error": 9.685754776000977e-15,
+      "status": "PASS"
+    }
+  ],
+  "per_iteration_medians": {
+    "PRE": 0.02123752654182482,
+    "POST": 0.04310712339721607
+  },
+  "POST_PRE_per_iteration_ratio": 2.0297619552032877,
+  "check_counts": {
+    "PASS": 17,
+    "FAIL": 0
+  }
+}

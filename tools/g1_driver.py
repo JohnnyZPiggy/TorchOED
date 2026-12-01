@@ -91,7 +91,7 @@ checkpoint=pathlib.Path('/content/g1-crossover.json')
 if not checkpoint.exists(): checkpoint.write_text('{"status":"STARTED"}')
 log=open('/content/g1-driver.log','a',buffering=1); os.dup2(log.fileno(),1); os.dup2(log.fileno(),2)
 root=pathlib.Path('/content/torchoed-g1'); driver=pathlib.Path(__file__).read_bytes()
-sha='bd6cf9c38cccb88f7c6e1e98e512c542a5511c79'
+sha='6222fd823b7b95f50b2cf0bb8c8daabe0fe1f99d'
 subprocess.run(['git','clone','https://github.com/JohnnyZPiggy/TorchOED.git',str(root)],check=True,capture_output=True)
 subprocess.run(['git','checkout',sha],cwd=root,check=True,capture_output=True)
 (root/'tools/g1_driver.py').write_bytes(driver)
@@ -107,7 +107,7 @@ attempt_approx_w21=[('approx',10000,99,'cuda',True)]+[('approx',m,seed,dev,False
 attempt_approx_iter_w21=[('approx_iter',100000,99,'cuda',True,0)]+[('approx_iter',m,seed,dev,False,k) for m in (100000,1000000,10000000) for dev in ('cuda','cpu') for seed in range(5) for k in (0,200)]
 attempt_approx_prof_w21=[('approx_iter',100000,99,'cuda',True,0)]+[('approx_iter',1000000,seed,dev,False,k) for dev in ('cuda','cpu') for seed in range(5) for k in (0,5)]+[('approx_prof',m,0,dev,False,5) for m in (100000,1000000) for dev in ('cuda','cpu')]
 attempt_trsm_w21=[('trsm',100000,99,'cuda',True)]+[('trsm',m,seed,'cuda',False) for m in (100000,200000,400000,600000,800000,1000000) for seed in range(5)]+[('trsm',m,seed,'cpu',False) for m in (100000,1000000) for seed in range(5)]+[('trsm_prof',m,0,'cuda',False) for m in (100000,200000,400000)]
-cells=attempt_trsm_w21
+cells=attempt_approx_w21
 completed={(r.get('kind',r['dataset']),r['nsim'],r['seed'],r['method'],r['warmup'],r.get('k')) for r in data['rows'] if r['status']!='NOT_RUN'}
 data['rows']=[r for r in data['rows'] if r['status']!='NOT_RUN']
 for cell in cells:

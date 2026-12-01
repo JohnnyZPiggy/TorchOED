@@ -1,0 +1,199 @@
+{
+  "runs": [
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "d46daec89fca5ac13001ccbffa8c3bebab889248",
+      "run_id": "approx753-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 54.38537113
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "d46daec89fca5ac13001ccbffa8c3bebab889248",
+      "run_id": "approx753-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 294.68,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 118.947847175
+    },
+    {
+      "status": "FAIL",
+      "error": "WORK_EXEC_FAILED",
+      "source_sha": "d46daec89fca5ac13001ccbffa8c3bebab889248",
+      "run_id": "approx753-l4",
+      "created": true,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "download",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "download",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "NVIDIA L4",
+            "memory_total_mib": 23034,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "NVIDIA L4",
+          "capability": [
+            8,
+            9
+          ]
+        }
+      },
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.68,
+      "balance_after": 293.65,
+      "artifact_sha256": {
+        "g1-crossover.json": "7096ee50361ae25e946f262ec0c5045084eeacb9085878194d89724e29d5f384"
+      },
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "work_exit_code": -1,
+      "artifact_status": "PASS",
+      "driver_exit": "0",
+      "driver_log_tail": "\n",
+      "total_seconds": 1908.2532417809998
+    }
+  ],
+  "allocation_stderr": [
+    {
+      "device": "H100",
+      "exit_code": 1,
+      "stderr_redacted": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "device": "A100",
+      "exit_code": 1,
+      "stderr_redacted": "\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Traceback (most recent call last) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/commands/session.py:141 in new                               \u2502\n\u2502                                                                              \u2502\n\u2502   138 \u2502                                                                      \u2502\n\u2502   139 \u2502   typer.echo(f\"[colab] Creating session '{name}'...\")                \u2502\n\u2502   140 \u2502   try:                                                               \u2502\n\u2502 \u2771 141 \u2502   \u2502   res = state.client.assign(                                     \u2502\n\u2502   142 \u2502   \u2502   \u2502   uuid.uuid4(), variant=variant, accelerator=accelerator,    \u2502\n\u2502       shape=shape                                                            \u2502\n\u2502   143 \u2502   \u2502   )                                                              \u2502\n\u2502   144 \u2502   except TooManyAssignmentsError:                                    \u2502\n\u2502                                                                              \u2502\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/client.py:285 in assign                                      \u2502\n\u2502                                                                              \u2502\n\u2502   282 \u2502   \u2502   except ColabRequestError as e:                                 \u2502\n\u2502   283 \u2502   \u2502   \u2502   if get_status_code(e) == 412:                              \u2502\n\u2502   284 \u2502   \u2502   \u2502   \u2502   raise TooManyAssignmentsError(str(e))                  \u2502\n\u2502 \u2771 285 \u2502   \u2502   \u2502   raise e                                                    \u2502\n\u2502   286 \u2502   \u2502                                                                  \u2502\n\u2502   287 \u2502   \u2502   return res                                                     \u2502\n\u2502   288                                                                        \u2502\n\u2502                                                                              \u2502\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/client.py:279 in assign                                      \u2502\n\u2502                                                                              \u2502\n\u2502   276 \u2502   \u2502   \u2502   return assignment                                          \u2502\n\u2502   277 \u2502   \u2502                                                                  \u2502\n\u2502   278 \u2502   \u2502   try:                                                           \u2502\n\u2502 \u2771 279 \u2502   \u2502   \u2502   res = self._post_assignment(                               \u2502\n\u2502   280 \u2502   \u2502   \u2502   \u2502   notebook_hash, assignment.token, variant, accelerator, \u2502\n\u2502       shape                                                                  \u2502\n\u2502   281 \u2502   \u2502   \u2502   )                                                          \u2502\n\u2502   282 \u2502   \u2502   except ColabRequestError as e:                                 \u2502\n\u2502                                                                              \u2502\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/client.py:329 in _post_assignment                            \u2502\n\u2502                                                                              \u2502\n\u2502   326 \u2502   ) -> PostAssignmentResponse:                                       \u2502\n\u2502   327 \u2502   \u2502   url = self._build_assign_url(notebook_hash, variant,           \u2502\n\u2502       accelerator, shape)                                                    \u2502\n\u2502   328 \u2502   \u2502   headers = {COLAB_XSRF_TOKEN_HEADER[\"key\"]: xsrf_token}         \u2502\n\u2502 \u2771 329 \u2502   \u2502   return self._issue_request(                                    \u2502\n\u2502   330 \u2502   \u2502   \u2502   url, method=\"POST\", headers=headers,                       \u2502\n\u2502       schema=PostAssignmentResponse                                          \u2502\n\u2502   331 \u2502   \u2502   )                                                              \u2502\n\u2502   332                                                                        \u2502\n\u2502                                                                              \u2502\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/client.py:229 in _issue_request                              \u2502\n\u2502                                                                              \u2502\n\u2502   226 \u2502   \u2502   self.logger.debug(f\"Response Headers: {response.headers}\")     \u2502\n\u2502   227 \u2502   \u2502   self.logger.debug(f\"Response Body: {response.text}\")           \u2502\n\u2502   228 \u2502   \u2502   if not response.ok:                                            \u2502\n\u2502 \u2771 229 \u2502   \u2502   \u2502   raise ColabRequestError(                                   \u2502\n\u2502   230 \u2502   \u2502   \u2502   \u2502   f\"Failed to issue request {method} {endpoint}:         \u2502\n\u2502       {response.reason}\",                                                    \u2502\n\u2502   231 \u2502   \u2502   \u2502   \u2502   request=response.request,                              \u2502\n\u2502   232 \u2502   \u2502   \u2502   \u2502   response=response,                                     \u2502\n\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f\nColabRequestError: Failed to issue request POST \n[REDACTED]\n[REDACTED_QUERY] Service Unavailable\n"
+    },
+    {
+      "device": "L4",
+      "exit_code": 0,
+      "stderr_redacted": ""
+    }
+  ],
+  "start": {
+    "started_at": "2026-12-01T18:57:59.784376+00:00",
+    "balance": 294.68,
+    "rate": 2.33,
+    "session": "sae-approx753-l4"
+  },
+  "checkpoint_source": "g1-crossover.json",
+  "recovery": {
+    "description": "The local CLI work-exec monitor timed out while the remote driver continued. A bounded task-owned checkpoint watcher temporarily suspended only the local controller, verified the assignment and controller after waits, downloaded checkpoints through all 31 rows and driver exit 0, then resumed the controller. No scientific restart, code or tolerance change. Original transport WORK_EXEC_FAILED is preserved above; science is rescored independently.",
+    "driver_exit": 0,
+    "captured_rows": 31
+  }
+}

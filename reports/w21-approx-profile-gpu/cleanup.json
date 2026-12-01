@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "runs": [
+    {
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.87,
+      "balance_after": 294.87,
+      "total_seconds": 64.795298923
+    },
+    {
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.87,
+      "balance_after": 294.87,
+      "total_seconds": 34.202430441000004
+    },
+    {
+      "device_requested": "L4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.87,
+      "balance_after": 294.87,
+      "total_seconds": 63.145319056000005
+    },
+    {
+      "device_requested": "T4",
+      "created": true,
+      "error": null,
+      "cleanup_confirmed": true,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 294.87,
+      "balance_after": 294.68,
+      "total_seconds": 855.4858128589999
+    }
+  ],
+  "cu_task": 0.19,
+  "cu_december": 0.21,
+  "final_readback": {
+    "balance": 294.68,
+    "active_assignments": 0,
+    "cu_per_hour": 0.0
+  },
+  "cu_precision": 0.01
+}

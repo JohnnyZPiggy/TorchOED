@@ -1,0 +1,303 @@
+[
+  {
+    "m": 100000,
+    "device": "cuda",
+    "status": "PASS",
+    "wall_seconds": 0.09365309099996466,
+    "rows": [
+      {
+        "name": "aten::linalg_solve_triangular",
+        "count": 6,
+        "self_time_us": 11387.925000000003,
+        "total_time_us": 11808.615999999973
+      },
+      {
+        "name": "void batch_trsm_left_kernel<double, 64, 4, 3, false, false, false>(cublasTrsmBatchParams2<double>, double, double const*, int)",
+        "count": 6,
+        "self_time_us": 11387.925000000003,
+        "total_time_us": 11387.925000000003
+      },
+      {
+        "name": "aten::addmv_",
+        "count": 10,
+        "self_time_us": 8851.737000000001,
+        "total_time_us": 8851.737000000001
+      },
+      {
+        "name": "void gemv2T_kernel_val<int, int, double, double, double, double, 128, 16, 2, 2, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>, double, double)",
+        "count": 10,
+        "self_time_us": 8851.737000000001,
+        "total_time_us": 8851.737000000001
+      },
+      {
+        "name": "aten::argmax",
+        "count": 15,
+        "self_time_us": 5155.675999999978,
+        "total_time_us": 5155.675999999978
+      },
+      {
+        "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4> >(at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4>)",
+        "count": 15,
+        "self_time_us": 5155.675999999978,
+        "total_time_us": 5155.675999999978
+      },
+      {
+        "name": "aten::sum",
+        "count": 18,
+        "self_time_us": 3643.2629999999644,
+        "total_time_us": 3643.2629999999644
+      },
+      {
+        "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4>)",
+        "count": 18,
+        "self_time_us": 3643.2629999999644,
+        "total_time_us": 3643.2629999999644
+      },
+      {
+        "name": "aten::copy_",
+        "count": 63,
+        "self_time_us": 2339.0100000000584,
+        "total_time_us": 2339.0100000000584
+      },
+      {
+        "name": "Memcpy HtoD (Pageable -> Device)",
+        "count": 17,
+        "self_time_us": 1788.5610000000179,
+        "total_time_us": 1788.5610000000179
+      },
+      {
+        "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::MaxNanFunctor<double> >, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::MaxNanFunctor<double> >, unsigned int, double, 4, 4>)",
+        "count": 9,
+        "self_time_us": 1539.2590000000127,
+        "total_time_us": 1539.2590000000127
+      },
+      {
+        "name": "aten::max",
+        "count": 7,
+        "self_time_us": 1522.1390000000174,
+        "total_time_us": 1522.1390000000174
+      },
+      {
+        "name": "aten::pow",
+        "count": 23,
+        "self_time_us": 1196.994000000006,
+        "total_time_us": 1196.994000000006
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<2, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>, false>(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>)",
+        "count": 22,
+        "self_time_us": 1193.4100000000035,
+        "total_time_us": 1193.4100000000035
+      },
+      {
+        "name": "aten::sub",
+        "count": 21,
+        "self_time_us": 1045.956999999973,
+        "total_time_us": 1045.956999999973
+      }
+    ]
+  },
+  {
+    "m": 100000,
+    "device": "cpu",
+    "status": "PASS",
+    "wall_seconds": 0.15407830000003742,
+    "rows": [
+      {
+        "name": "aten::pow",
+        "count": 23,
+        "self_time_us": 39967.1539999999,
+        "total_time_us": 40025.66799999996
+      },
+      {
+        "name": "aten::sub",
+        "count": 21,
+        "self_time_us": 25664.29899999997,
+        "total_time_us": 25664.29899999997
+      },
+      {
+        "name": "aten::sum",
+        "count": 18,
+        "self_time_us": 19668.85699999999,
+        "total_time_us": 21448.705999999976
+      },
+      {
+        "name": "aten::mul",
+        "count": 43,
+        "self_time_us": 15450.16299999998,
+        "total_time_us": 15477.283999999994
+      },
+      {
+        "name": "aten::copy_",
+        "count": 62,
+        "self_time_us": 9349.079999999934,
+        "total_time_us": 9349.079999999934
+      },
+      {
+        "name": "aten::linalg_solve_triangular",
+        "count": 6,
+        "self_time_us": 8536.445999999996,
+        "total_time_us": 16851.760999999984
+      },
+      {
+        "name": "aten::addmv_",
+        "count": 10,
+        "self_time_us": 6327.435000000005,
+        "total_time_us": 6327.435000000005
+      },
+      {
+        "name": "aten::abs",
+        "count": 10,
+        "self_time_us": 3829.7470000000303,
+        "total_time_us": 7635.524999999964
+      },
+      {
+        "name": "aten::argmax",
+        "count": 15,
+        "self_time_us": 3398.387999999999,
+        "total_time_us": 3489.9029999999802
+      },
+      {
+        "name": "aten::ne",
+        "count": 4,
+        "self_time_us": 2283.9479999999858,
+        "total_time_us": 2290.872999999974
+      },
+      {
+        "name": "aten::eq",
+        "count": 3,
+        "self_time_us": 2257.111000000017,
+        "total_time_us": 2257.111000000017
+      },
+      {
+        "name": "aten::fill_",
+        "count": 36,
+        "self_time_us": 1844.2549999999646,
+        "total_time_us": 1844.2549999999646
+      },
+      {
+        "name": "aten::nonzero",
+        "count": 6,
+        "self_time_us": 1434.872000000003,
+        "total_time_us": 1466.6060000000143
+      },
+      {
+        "name": "aten::gt",
+        "count": 12,
+        "self_time_us": 927.4079999999813,
+        "total_time_us": 1029.7019999999757
+      },
+      {
+        "name": "aten::all",
+        "count": 2,
+        "self_time_us": 763.470999999985,
+        "total_time_us": 773.8069999999971
+      }
+    ]
+  },
+  {
+    "m": 1000000,
+    "device": "cuda",
+    "status": "ERROR",
+    "wall_seconds": null,
+    "rows": []
+  },
+  {
+    "m": 1000000,
+    "device": "cpu",
+    "status": "PASS",
+    "wall_seconds": 2.683236854000029,
+    "rows": [
+      {
+        "name": "aten::pow",
+        "count": 23,
+        "self_time_us": 746933.0120000005,
+        "total_time_us": 747083.2229999998
+      },
+      {
+        "name": "aten::sub",
+        "count": 21,
+        "self_time_us": 468848.51699999906,
+        "total_time_us": 468848.51699999906
+      },
+      {
+        "name": "aten::mul",
+        "count": 43,
+        "self_time_us": 398119.0310000008,
+        "total_time_us": 398151.0390000007
+      },
+      {
+        "name": "aten::copy_",
+        "count": 62,
+        "self_time_us": 255750.94000000143,
+        "total_time_us": 255750.94000000143
+      },
+      {
+        "name": "aten::sum",
+        "count": 18,
+        "self_time_us": 221500.9949999991,
+        "total_time_us": 243816.61899999957
+      },
+      {
+        "name": "aten::linalg_solve_triangular",
+        "count": 6,
+        "self_time_us": 99928.7470000002,
+        "total_time_us": 319313.149
+      },
+      {
+        "name": "aten::addmv_",
+        "count": 10,
+        "self_time_us": 95518.45999999973,
+        "total_time_us": 95518.45999999973
+      },
+      {
+        "name": "aten::abs",
+        "count": 10,
+        "self_time_us": 38112.807999999466,
+        "total_time_us": 75135.49900000017
+      },
+      {
+        "name": "aten::argmax",
+        "count": 15,
+        "self_time_us": 33524.365999999456,
+        "total_time_us": 33704.59099999949
+      },
+      {
+        "name": "aten::ne",
+        "count": 4,
+        "self_time_us": 23668.152000000584,
+        "total_time_us": 23683.755000000237
+      },
+      {
+        "name": "aten::eq",
+        "count": 3,
+        "self_time_us": 23576.128999999863,
+        "total_time_us": 23576.128999999863
+      },
+      {
+        "name": "aten::fill_",
+        "count": 36,
+        "self_time_us": 23242.807000000932,
+        "total_time_us": 23242.807000000932
+      },
+      {
+        "name": "aten::nonzero",
+        "count": 6,
+        "self_time_us": 14050.90699999989,
+        "total_time_us": 14132.129999999655
+      },
+      {
+        "name": "aten::all",
+        "count": 2,
+        "self_time_us": 8209.877999999662,
+        "total_time_us": 8229.562999999995
+      },
+      {
+        "name": "aten::gt",
+        "count": 12,
+        "self_time_us": 8103.373000001535,
+        "total_time_us": 8276.249000001
+      }
+    ]
+  }
+]

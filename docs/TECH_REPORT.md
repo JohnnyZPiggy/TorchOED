@@ -220,6 +220,8 @@ The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU
 | Triangular-solve isolation, Tesla T4 | `m = 10⁵–10⁶` | BLOCKED partial (18 PASS, 26 NOT_RUN): at `m = 6·10⁵` (2/5 seeds), CUDA left-side (a)/(b) 6.406 s / 6.367 s vs right-side (c) 0.006788 s and inverse+GEMM (d) 0.006387 s; `m = 8·10⁵, 10⁶`, CPU, and profiles NOT_RUN | [w21-trsm-gpu](../reports/w21-trsm-gpu/summary.md), [#708](https://github.com/JohnnyZPiggy/TorchOED/pull/708) |
 | Completion run | — | NOT_RUN (Colab access failure; no GPU allocation) | [#710](https://github.com/JohnnyZPiggy/TorchOED/issues/710), [#724](https://github.com/JohnnyZPiggy/TorchOED/pull/724) |
 
+The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and 4/5 at m = 10⁴, 10⁵ and 10⁶. Its same-host CPU/CUDA median ratios are 0.5502, 1.9833 and 5.1725. The last uses four CPU and five CUDA samples and carries no full five-pair speedup claim. The independent local CPU A/B (#762, [w21-cpu-solve-ab](../reports/w21-cpu-solve-ab/summary.md)) records a POST/PRE per-iteration median ratio of 2.0298 under variable machine load.
+
 ### Tail-accurate F and t p-values (§154)
 
 - `fit_least_squares` and `predict_reml` now evaluate F and t survival tails directly via a vectorized DLMF 8.17.22 incomplete-beta continued fraction ([P2 gate §154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669), [#707](https://github.com/JohnnyZPiggy/TorchOED/pull/707)). Stated claims on `d₁ ≥ 1, d₂ ≥ 1/2`: relative error ≤ 1e-12 for `d₁ + d₂ ≤ 200` and ≤ 1e-10 for `d₁ + d₂ ≤ 10⁴` (no claim beyond `10⁴` or below `1e-300`).
@@ -227,8 +229,8 @@ The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU
 
 ### Limitations
 
-- `m = 10⁶` has not been reached to convergence on either CPU or CUDA in the committed W21 records ([#694](https://github.com/JohnnyZPiggy/TorchOED/pull/694), [#698](https://github.com/JohnnyZPiggy/TorchOED/pull/698), [#704](https://github.com/JohnnyZPiggy/TorchOED/pull/704), [#708](https://github.com/JohnnyZPiggy/TorchOED/pull/708), [#724](https://github.com/JohnnyZPiggy/TorchOED/pull/724)); `m = 10⁷` is NOT_RUN; L4 and T4 timings are not compared across GPUs.
-- Exclusions in [§153](P3_GATE.md#153-not-in-149152) (E/c/G criteria, constrained/structured/nonlinear/Bayesian approximate designs, rank-two updates, `n < |S|` rounding) and [§154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669) (log-scale p-values, noncentral F/t, claims beyond `d₁ + d₂ = 10⁴`) remain unimplemented or out of scope.
+- At m = 10⁶ the later right-side-solve run reached convergence for 5/5 CUDA and 4/5 CPU calls on one L4 host; CPU seed 3 reached the unchanged 300 s cap (#767, [w21-approx-gpu-2](../reports/w21-approx-gpu-2/summary.md), source 6222fd8). The full five-pair speedup remains NOT_RUN. The older failures in the table remain historical results. At m = 10⁷ the recorded status remains NOT_RUN.
+- Exclusions in [§153](P3_GATE.md#153-not-in-149152) (E/c/G criteria, constrained/structured/nonlinear/Bayesian approximate designs, `n < |S|` rounding) and [§154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669) (log-scale p-values, noncentral F/t, claims beyond `d₁ + d₂ = 10⁴`) remain unimplemented or out of scope. D-only rank-two updates are now merged (#768), with full-refresh certificates and the existing P1/P2/random equivalence checks; CUDA performance of that implementation is assigned separately in #748.
 
 ## How to cite
 

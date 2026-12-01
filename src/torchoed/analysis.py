@@ -266,6 +266,8 @@ def predict_least_squares(fit: dict[str, torch.Tensor | int], X0: torch.Tensor, 
         hi = 2*hi
     for _ in range(200):
         mid = (lo+hi)/2
+        if mid == lo or mid == hi:
+            break
         if _f_survival(mid.square(), 1, fit['df_resid']) > 1-level:
             lo = mid
         else:
@@ -295,6 +297,8 @@ def predict_reml(fit: dict[str, torch.Tensor | int], X0: torch.Tensor, *, level:
             hi = 2*hi
         for _ in range(200):
             mid = (lo+hi)/2
+            if mid == lo or mid == hi:
+                break
             if _t_survival(mid, nu) > 1-level:
                 lo = mid
             else:

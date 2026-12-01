@@ -1,0 +1,1366 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "bd6cf9c38cccb88f7c6e1e98e512c542a5511c79",
+  "driver_sha": "bdd1fadf2d6b9d8fd8c02f02457d12b91997169c",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]"
+  },
+  "rows": [
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.002220467000000781,
+            0.002157101999983979,
+            0.0021515070000077685
+          ],
+          "median": 0.002157101999983979,
+          "sum": 999999.9999999998,
+          "max": 49.17580630880626,
+          "argmax": 80028
+        },
+        "b": {
+          "seconds": [
+            0.0024419359999967583,
+            0.002434754999995903,
+            0.0024509270000123706
+          ],
+          "median": 0.0024419359999967583,
+          "sum": 999999.9999999998,
+          "max": 49.17580630880626,
+          "argmax": 80028
+        },
+        "c": {
+          "seconds": [
+            0.002253891999998814,
+            0.002227605999991056,
+            0.002227831999988439
+          ],
+          "median": 0.002227831999988439,
+          "sum": 999999.9999999998,
+          "max": 49.17580630880626,
+          "argmax": 80028
+        },
+        "d": {
+          "seconds": [
+            0.0027914460000033614,
+            0.0028012299999886636,
+            0.002750156000018933
+          ],
+          "median": 0.0027914460000033614,
+          "sum": 999999.9999999998,
+          "max": 49.17580630880626,
+          "argmax": 80028
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 835960832,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 99,
+      "method": "cuda",
+      "warmup": true
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0020044739999889316,
+            0.0019761430000073688,
+            0.0019086390000211395
+          ],
+          "median": 0.0019761430000073688,
+          "sum": 1000000.0000000001,
+          "max": 49.257943190336974,
+          "argmax": 35302
+        },
+        "b": {
+          "seconds": [
+            0.002213033000003861,
+            0.0022005479999904765,
+            0.0022705890000054296
+          ],
+          "median": 0.002213033000003861,
+          "sum": 1000000.0000000001,
+          "max": 49.257943190336974,
+          "argmax": 35302
+        },
+        "c": {
+          "seconds": [
+            0.0021003120000102626,
+            0.0020841620000169314,
+            0.002078635999993139
+          ],
+          "median": 0.0020841620000169314,
+          "sum": 1000000.0000000001,
+          "max": 49.25794319033698,
+          "argmax": 35302
+        },
+        "d": {
+          "seconds": [
+            0.0025544520000266857,
+            0.0025591520000034507,
+            0.0025135029999887593
+          ],
+          "median": 0.0025544520000266857,
+          "sum": 1000000.0000000001,
+          "max": 49.257943190336974,
+          "argmax": 35302
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 837537792,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0017430449999835673,
+            0.0016795460000196272,
+            0.0016834239999923284
+          ],
+          "median": 0.0016834239999923284,
+          "sum": 1000000.0000000002,
+          "max": 49.89858651221901,
+          "argmax": 53552
+        },
+        "b": {
+          "seconds": [
+            0.0019550289999870074,
+            0.0019436930000154007,
+            0.0019429380000133278
+          ],
+          "median": 0.0019436930000154007,
+          "sum": 1000000.0000000002,
+          "max": 49.89858651221901,
+          "argmax": 53552
+        },
+        "c": {
+          "seconds": [
+            0.0018015610000077231,
+            0.0017968900000084886,
+            0.0020307320000085838
+          ],
+          "median": 0.0018015610000077231,
+          "sum": 1000000.0000000002,
+          "max": 49.89858651221902,
+          "argmax": 53552
+        },
+        "d": {
+          "seconds": [
+            0.002208910000007336,
+            0.0021360119999940252,
+            0.002135406999997258
+          ],
+          "median": 0.0021360119999940252,
+          "sum": 1000000.0000000002,
+          "max": 49.89858651221902,
+          "argmax": 53552
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 837627904,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0015583729999946172,
+            0.001488689000012755,
+            0.001485479999985273
+          ],
+          "median": 0.001488689000012755,
+          "sum": 1000000.0000000001,
+          "max": 48.9298398291914,
+          "argmax": 31151
+        },
+        "b": {
+          "seconds": [
+            0.0017682360000037534,
+            0.0017604500000061307,
+            0.0017601169999750255
+          ],
+          "median": 0.0017604500000061307,
+          "sum": 1000000.0000000001,
+          "max": 48.9298398291914,
+          "argmax": 31151
+        },
+        "c": {
+          "seconds": [
+            0.0016343319999805317,
+            0.0016281119999916882,
+            0.0016447569999797906
+          ],
+          "median": 0.0016343319999805317,
+          "sum": 1000000.0000000002,
+          "max": 48.9298398291914,
+          "argmax": 31151
+        },
+        "d": {
+          "seconds": [
+            0.001969640999988087,
+            0.0019212580000100843,
+            0.0019010560000083387
+          ],
+          "median": 0.0019212580000100843,
+          "sum": 1000000.0000000001,
+          "max": 48.9298398291914,
+          "argmax": 31151
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 837472256,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0019824319999770523,
+            0.0019024599999966085,
+            0.0018920500000092488
+          ],
+          "median": 0.0019024599999966085,
+          "sum": 1000000.0000000001,
+          "max": 48.49678023793223,
+          "argmax": 90882
+        },
+        "b": {
+          "seconds": [
+            0.0021737520000044697,
+            0.00216388299998016,
+            0.0021649190000232466
+          ],
+          "median": 0.0021649190000232466,
+          "sum": 1000000.0000000001,
+          "max": 48.49678023793223,
+          "argmax": 90882
+        },
+        "c": {
+          "seconds": [
+            0.0020002500000089185,
+            0.001997947999996086,
+            0.001996237000014389
+          ],
+          "median": 0.001997947999996086,
+          "sum": 1000000.0000000001,
+          "max": 48.49678023793222,
+          "argmax": 90882
+        },
+        "d": {
+          "seconds": [
+            0.0025405259999899954,
+            0.002479305999997905,
+            0.0024796809999827474
+          ],
+          "median": 0.0024796809999827474,
+          "sum": 1000000.0000000001,
+          "max": 48.49678023793223,
+          "argmax": 90882
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 837795840,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0019390020000003005,
+            0.0019053340000141361,
+            0.0018604279999863138
+          ],
+          "median": 0.0019053340000141361,
+          "sum": 999999.9999999999,
+          "max": 49.95707972600442,
+          "argmax": 69774
+        },
+        "b": {
+          "seconds": [
+            0.002145621000011033,
+            0.0021460140000044703,
+            0.0021665449999943576
+          ],
+          "median": 0.0021460140000044703,
+          "sum": 999999.9999999999,
+          "max": 49.95707972600442,
+          "argmax": 69774
+        },
+        "c": {
+          "seconds": [
+            0.0019680400000083864,
+            0.0019526410000025862,
+            0.001962235000007695
+          ],
+          "median": 0.001962235000007695,
+          "sum": 1000000.0,
+          "max": 49.95707972600442,
+          "argmax": 69774
+        },
+        "d": {
+          "seconds": [
+            0.002395230999979958,
+            0.0023742890000164607,
+            0.0023385690000168324
+          ],
+          "median": 0.0023742890000164607,
+          "sum": 999999.9999999999,
+          "max": 49.95707972600442,
+          "argmax": 69774
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 33321984,
+      "peak_rss_bytes": 837488640,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 100000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0030547500000182026,
+            0.00299681900000337,
+            0.0030052200000056928
+          ],
+          "median": 0.0030052200000056928,
+          "sum": 1999999.9999999995,
+          "max": 50.23459770940758,
+          "argmax": 165653
+        },
+        "b": {
+          "seconds": [
+            0.0035927030000095783,
+            0.003571160000007012,
+            0.0035680679999927634
+          ],
+          "median": 0.003571160000007012,
+          "sum": 1999999.9999999995,
+          "max": 50.23459770940758,
+          "argmax": 165653
+        },
+        "c": {
+          "seconds": [
+            0.003314919999979793,
+            0.0033316649999903802,
+            0.0033105120000129773
+          ],
+          "median": 0.003314919999979793,
+          "sum": 1999999.9999999993,
+          "max": 50.23459770940759,
+          "argmax": 165653
+        },
+        "d": {
+          "seconds": [
+            0.0036781640000072002,
+            0.0036297160000060558,
+            0.003620922000010296
+          ],
+          "median": 0.0036297160000060558,
+          "sum": 1999999.9999999995,
+          "max": 50.23459770940758,
+          "argmax": 165653
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 60453376,
+      "peak_rss_bytes": 841056256,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 200000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.004745574999986957,
+            0.004630532000021503,
+            0.004603723999991871
+          ],
+          "median": 0.004630532000021503,
+          "sum": 1999999.9999999995,
+          "max": 50.09403468211563,
+          "argmax": 53552
+        },
+        "b": {
+          "seconds": [
+            0.005226537999988068,
+            0.005224810999976626,
+            0.005204461000005267
+          ],
+          "median": 0.005224810999976626,
+          "sum": 1999999.9999999995,
+          "max": 50.09403468211563,
+          "argmax": 53552
+        },
+        "c": {
+          "seconds": [
+            0.004789199000015287,
+            0.004784327999999505,
+            0.004787702999976773
+          ],
+          "median": 0.004787702999976773,
+          "sum": 1999999.9999999995,
+          "max": 50.09403468211563,
+          "argmax": 53552
+        },
+        "d": {
+          "seconds": [
+            0.005686585999995941,
+            0.00565463399999544,
+            0.005633165999995526
+          ],
+          "median": 0.00565463399999544,
+          "sum": 1999999.9999999995,
+          "max": 50.094034682115634,
+          "argmax": 53552
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 60453376,
+      "peak_rss_bytes": 840921088,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 200000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.0030730729999959294,
+            0.003027409999987185,
+            0.0030166260000044076
+          ],
+          "median": 0.003027409999987185,
+          "sum": 1999999.9999999995,
+          "max": 50.56793580154627,
+          "argmax": 195720
+        },
+        "b": {
+          "seconds": [
+            0.0036017009999795846,
+            0.003597159999998212,
+            0.0035957619999749113
+          ],
+          "median": 0.003597159999998212,
+          "sum": 1999999.9999999995,
+          "max": 50.56793580154627,
+          "argmax": 195720
+        },
+        "c": {
+          "seconds": [
+            0.00330711299997688,
+            0.003312316999995346,
+            0.0033059440000045015
+          ],
+          "median": 0.00330711299997688,
+          "sum": 1999999.9999999995,
+          "max": 50.56793580154627,
+          "argmax": 195720
+        },
+        "d": {
+          "seconds": [
+            0.003778495999995357,
+            0.0037041260000023613,
+            0.0037366319999989628
+          ],
+          "median": 0.0037366319999989628,
+          "sum": 1999999.9999999995,
+          "max": 50.56793580154627,
+          "argmax": 195720
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 60453376,
+      "peak_rss_bytes": 840609792,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 200000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.003246731999979602,
+            0.0031770329999858404,
+            0.0031767579999950613
+          ],
+          "median": 0.0031770329999858404,
+          "sum": 1999999.9999999995,
+          "max": 48.14791588557814,
+          "argmax": 169213
+        },
+        "b": {
+          "seconds": [
+            0.0037721859999919616,
+            0.0037513490000264937,
+            0.0037756449999903907
+          ],
+          "median": 0.0037721859999919616,
+          "sum": 1999999.9999999995,
+          "max": 48.14791588557814,
+          "argmax": 169213
+        },
+        "c": {
+          "seconds": [
+            0.0034530989999836947,
+            0.003461856000001262,
+            0.003465290000008281
+          ],
+          "median": 0.003461856000001262,
+          "sum": 1999999.9999999995,
+          "max": 48.14791588557814,
+          "argmax": 169213
+        },
+        "d": {
+          "seconds": [
+            0.0038729200000204855,
+            0.003848343000015575,
+            0.0038532380000049216
+          ],
+          "median": 0.0038532380000049216,
+          "sum": 1999999.9999999998,
+          "max": 48.14791588557814,
+          "argmax": 169213
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 60453376,
+      "peak_rss_bytes": 841007104,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 200000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.004714156999995112,
+            0.004626605999987987,
+            0.004627054999986058
+          ],
+          "median": 0.004627054999986058,
+          "sum": 1999999.9999999995,
+          "max": 50.211293993237895,
+          "argmax": 69774
+        },
+        "b": {
+          "seconds": [
+            0.005220094999998537,
+            0.005228498999997555,
+            0.005208164000009674
+          ],
+          "median": 0.005220094999998537,
+          "sum": 1999999.9999999995,
+          "max": 50.211293993237895,
+          "argmax": 69774
+        },
+        "c": {
+          "seconds": [
+            0.004783486000007997,
+            0.004776943999985406,
+            0.004771289000018442
+          ],
+          "median": 0.004776943999985406,
+          "sum": 1999999.9999999998,
+          "max": 50.211293993237895,
+          "argmax": 69774
+        },
+        "d": {
+          "seconds": [
+            0.005746595999994497,
+            0.005644682999985662,
+            0.005652959000002511
+          ],
+          "median": 0.005652959000002511,
+          "sum": 1999999.9999999998,
+          "max": 50.2112939932379,
+          "argmax": 69774
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 60453376,
+      "peak_rss_bytes": 841146368,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 200000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.006540427000004456,
+            0.006468592999993916,
+            0.006468302000001813
+          ],
+          "median": 0.006468592999993916,
+          "sum": 4000000.0,
+          "max": 50.55768327548992,
+          "argmax": 165653
+        },
+        "b": {
+          "seconds": [
+            0.007665735000017548,
+            0.007667633000011165,
+            0.007665414000001647
+          ],
+          "median": 0.007665735000017548,
+          "sum": 4000000.0,
+          "max": 50.55768327548992,
+          "argmax": 165653
+        },
+        "c": {
+          "seconds": [
+            0.0069944980000116175,
+            0.007001429000013104,
+            0.007015596000002233
+          ],
+          "median": 0.007001429000013104,
+          "sum": 4000000.0,
+          "max": 50.55768327548993,
+          "argmax": 165653
+        },
+        "d": {
+          "seconds": [
+            0.00773288600001365,
+            0.00763777399998844,
+            0.007666268999997783
+          ],
+          "median": 0.007666268999997783,
+          "sum": 4000000.0,
+          "max": 50.55768327548992,
+          "argmax": 165653
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 107721728,
+      "peak_rss_bytes": 846028800,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 400000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.008228750999990098,
+            0.00836402100000555,
+            0.008366811000001917
+          ],
+          "median": 0.00836402100000555,
+          "sum": 3999999.9999999995,
+          "max": 50.01367426485038,
+          "argmax": 53552
+        },
+        "b": {
+          "seconds": [
+            0.009557570999987774,
+            0.009536311000005071,
+            0.00954529000000548
+          ],
+          "median": 0.00954529000000548,
+          "sum": 3999999.9999999995,
+          "max": 50.01367426485038,
+          "argmax": 53552
+        },
+        "c": {
+          "seconds": [
+            0.00873641900000166,
+            0.008717391999994106,
+            0.008726470999988578
+          ],
+          "median": 0.008726470999988578,
+          "sum": 3999999.9999999995,
+          "max": 50.01367426485038,
+          "argmax": 53552
+        },
+        "d": {
+          "seconds": [
+            0.010006102000005512,
+            0.009959129999998595,
+            0.009984120000012808
+          ],
+          "median": 0.009984120000012808,
+          "sum": 3999999.999999999,
+          "max": 50.01367426485038,
+          "argmax": 53552
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 107721728,
+      "peak_rss_bytes": 846393344,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 400000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.006021371999992198,
+            0.0059696449999933066,
+            0.00594880099998818
+          ],
+          "median": 0.0059696449999933066,
+          "sum": 4000000.0000000005,
+          "max": 50.1832512587567,
+          "argmax": 195720
+        },
+        "b": {
+          "seconds": [
+            0.007142737999998872,
+            0.007118551000019124,
+            0.007113994000008006
+          ],
+          "median": 0.007118551000019124,
+          "sum": 4000000.0000000005,
+          "max": 50.1832512587567,
+          "argmax": 195720
+        },
+        "c": {
+          "seconds": [
+            0.006530870999995386,
+            0.006527355000002899,
+            0.006522608000011587
+          ],
+          "median": 0.006527355000002899,
+          "sum": 4000000.0000000005,
+          "max": 50.18325125875669,
+          "argmax": 195720
+        },
+        "d": {
+          "seconds": [
+            0.007181822000006832,
+            0.007101144999978715,
+            0.0070687300000145115
+          ],
+          "median": 0.007101144999978715,
+          "sum": 4000000.000000001,
+          "max": 50.1832512587567,
+          "argmax": 195720
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 107721728,
+      "peak_rss_bytes": 846495744,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 400000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.009210429999995995,
+            0.009167219999994813,
+            0.009150798000007399
+          ],
+          "median": 0.009167219999994813,
+          "sum": 4000000.0,
+          "max": 50.641036067443,
+          "argmax": 296384
+        },
+        "b": {
+          "seconds": [
+            0.01035654899999372,
+            0.01033040199999391,
+            0.010354538999990837
+          ],
+          "median": 0.010354538999990837,
+          "sum": 4000000.0,
+          "max": 50.641036067443,
+          "argmax": 296384
+        },
+        "c": {
+          "seconds": [
+            0.009435529999990422,
+            0.009449910999990152,
+            0.009455911000003425
+          ],
+          "median": 0.009449910999990152,
+          "sum": 4000000.0,
+          "max": 50.641036067443,
+          "argmax": 296384
+        },
+        "d": {
+          "seconds": [
+            0.011004094000014675,
+            0.010972874000003685,
+            0.008457128000003422
+          ],
+          "median": 0.010972874000003685,
+          "sum": 4000000.0,
+          "max": 50.641036067443,
+          "argmax": 296384
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 107721728,
+      "peak_rss_bytes": 846184448,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 400000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            0.006516942000018844,
+            0.006484760999995842,
+            0.0064657950000253095
+          ],
+          "median": 0.006484760999995842,
+          "sum": 3999999.999999999,
+          "max": 50.64169749500779,
+          "argmax": 359086
+        },
+        "b": {
+          "seconds": [
+            0.007659904999997025,
+            0.007654661999993095,
+            0.007647256000012703
+          ],
+          "median": 0.007654661999993095,
+          "sum": 3999999.999999999,
+          "max": 50.64169749500779,
+          "argmax": 359086
+        },
+        "c": {
+          "seconds": [
+            0.006500210000012885,
+            0.006471605000001546,
+            0.006492687999980262
+          ],
+          "median": 0.006492687999980262,
+          "sum": 3999999.999999999,
+          "max": 50.64169749500779,
+          "argmax": 359086
+        },
+        "d": {
+          "seconds": [
+            0.007023688999993283,
+            0.0070149489999948855,
+            0.006951334999996561
+          ],
+          "median": 0.0070149489999948855,
+          "sum": 3999999.999999999,
+          "max": 50.64169749500779,
+          "argmax": 359086
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 107721728,
+      "peak_rss_bytes": 846295040,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 400000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            6.069184874000001,
+            6.749636207000009,
+            6.000201836999992
+          ],
+          "median": 6.069184874000001,
+          "sum": 6000000.000000001,
+          "max": 50.62223123439299,
+          "argmax": 165653
+        },
+        "b": {
+          "seconds": [
+            6.044716399000009,
+            6.7818515060000095,
+            5.960504404999995
+          ],
+          "median": 6.044716399000009,
+          "sum": 6000000.000000001,
+          "max": 50.62223123439299,
+          "argmax": 165653
+        },
+        "c": {
+          "seconds": [
+            0.006832405000011477,
+            0.006797102999996696,
+            0.006789139000005662
+          ],
+          "median": 0.006797102999996696,
+          "sum": 6000000.000000001,
+          "max": 50.622231234392984,
+          "argmax": 165653
+        },
+        "d": {
+          "seconds": [
+            0.0065455110000129935,
+            0.006403719000019237,
+            0.00642814599999042
+          ],
+          "median": 0.00642814599999042,
+          "sum": 6000000.000000001,
+          "max": 50.62223123439298,
+          "argmax": 165653
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 158025216,
+      "peak_rss_bytes": 931348480,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 600000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "forms": {
+        "a": {
+          "seconds": [
+            6.772467039999981,
+            5.964837942999992,
+            6.743376140999999
+          ],
+          "median": 6.743376140999999,
+          "sum": 6000000.0,
+          "max": 50.98162728127464,
+          "argmax": 467097
+        },
+        "b": {
+          "seconds": [
+            6.68898717899998,
+            5.916959949000045,
+            6.699816623000004
+          ],
+          "median": 6.68898717899998,
+          "sum": 6000000.0,
+          "max": 50.98162728127464,
+          "argmax": 467097
+        },
+        "c": {
+          "seconds": [
+            0.006795913000019027,
+            0.006765624000024673,
+            0.006779026000003796
+          ],
+          "median": 0.006779026000003796,
+          "sum": 6000000.0,
+          "max": 50.98162728127465,
+          "argmax": 467097
+        },
+        "d": {
+          "seconds": [
+            0.006368813999984013,
+            0.006320141999992757,
+            0.006346205999989252
+          ],
+          "median": 0.006346205999989252,
+          "sum": 5999999.999999999,
+          "max": 50.98162728127465,
+          "argmax": 467097
+        }
+      },
+      "kernels": [],
+      "kernel_count": null,
+      "threads": 1,
+      "peak_gpu_bytes": 158025216,
+      "peak_rss_bytes": 931725312,
+      "status": "PASS",
+      "kind": "trsm",
+      "k": null,
+      "dataset": "trsm",
+      "nsim": 600000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 600000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 800000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 1,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 2,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 3,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 4,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 1,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 2,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 3,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 100000,
+      "seed": 4,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 0,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 1,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 2,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 3,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm",
+      "nsim": 1000000,
+      "seed": 4,
+      "method": "cpu",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 100000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 200000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    },
+    {
+      "kind": "trsm_prof",
+      "nsim": 400000,
+      "seed": 0,
+      "method": "cuda",
+      "warmup": false,
+      "status": "NOT_RUN",
+      "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+    }
+  ],
+  "host_ram_bytes": 13605818368,
+  "checkpoint_status": "PASS",
+  "reason": "Controller deliberately interrupted under the Scientist BLOCKED/FAIL stop rule when the concurrent code-lane local regression check emitted a failure. GPU calls themselves did not fail."
+}

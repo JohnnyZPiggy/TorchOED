@@ -74,16 +74,19 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         w[i] = 1 / p
     iteration = 0
     H = None
+    rank_updates = criterion == "D"
     while True:
         support = (w > 0).nonzero().flatten()
-        refresh = criterion != "D" or H is None or iteration % 50 == 0
+        if iteration == 0:
+            initial_support = support
+        refresh = not rank_updates or H is None or iteration % 50 == 0
         if refresh:
             X = F[support]
             M = X.mT @ (w[support, None] * X)
             L = torch.linalg.cholesky(M)
             W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
             d = W.square().sum(1)
-            if criterion == "D":
+            if rank_updates:
                 H = torch.cholesky_inverse(L)
         if criterion == "D":
             s, tau = d, F.new_tensor(p)
@@ -91,6 +94,16 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             V = torch.linalg.solve_triangular(L, C, upper=False)
             Gt = W @ V
             s, tau = Gt.square().sum(1), V.square().sum()
+        beta = float(tau / s.max())
+        if rank_updates and beta < 1 - tol and iteration < max_iter:
+            gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
+            if (s >= s.max() - gap).sum() > 1:
+                # Replay ambiguous problems from initialization with original arithmetic.
+                rank_updates = False
+                w.zero_()
+                w[initial_support] = 1 / p
+                H = None
+                continue
         if criterion == "D" and not refresh:
             # Resolve competing candidates using the original Cholesky arithmetic.
             gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
@@ -98,7 +111,6 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                     (s[support] <= s[support].min() + gap).sum() > 1):
                 H = None
                 continue
-        beta = float(tau / s.max())
         if beta >= 1 - tol or iteration == max_iter:
             if not refresh:
                 # Only a fresh Cholesky evaluation may certify termination.
@@ -121,6 +133,6 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         alpha = min(root, float(w[b]))
         w[a] += alpha
         w[b] -= alpha
-        if criterion == "D":
+        if rank_updates:
             H, d = _d_rank_update(F, H, d, a, b, alpha)
         iteration += 1

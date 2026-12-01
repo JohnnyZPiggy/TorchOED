@@ -46,10 +46,11 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 - **Exit.** Every P4 row is complete. 1.0 is released. Report v1 is public.
 
 ### P5: cuOED (weeks 29–31)
-- Profile first; build only what the profile shows. Triton kernels for batched exchange scoring, low-rank updates and certificate evaluation; raw CUDA only where Triton is measured to be the limit.
+- **Entry (Scientist decision 2026-12-01: "不完全自研，就是跟踪检索当前所有开源的cuda算子或者triton算子等算法库，能直接调用就调用，不要重复造轮子").** A Mentor landscape survey comes first: maintained open-source CUDA and Triton kernels, batched dense linear algebra, reductions and top-k primitives, GPU LP/conic solvers, and what `torch.compile` already generates. For each need (batched exchange scoring, low-rank updates, certificate evaluation, first-order solvers) the survey records candidate libraries with licence, maintenance status, install burden and a measured same-host trial. Survey entries are claims to verify, not facts.
+- **Decision rule per need:** call an existing library through a thin optional adapter when it meets the exit tolerances; write an own Triton kernel only for a gap the survey and a profile both show; write raw CUDA only where Triton is measured to be the limit. Every adapter and kernel records the library name and exact version, and the report states which parts are reused and which are new.
 - GPU first-order solvers for approximate designs: Frank–Wolfe with away steps, and mirror descent on the simplex. Where the problem is an LP or conic program (e.g. discretized minimax, E-optimality), use PDHG-type solvers in the style of cuPDLP / CuClarabel, through thin optional adapters if a maintained package exists (Reuse before build).
 - FP32/TF32 search; every reported certificate re-verified in float64.
-- **Exit.** Same-host CPU vs PyTorch-GPU vs cuOED curves up to 10⁶ (10⁷ if memory allows). Designs and certificates equal to the float64 CPU path within stated tolerances.
+- **Exit.** Same-host CPU vs PyTorch-GPU vs cuOED curves up to 10⁶ (10⁷ if memory allows). Designs and certificates equal to the float64 CPU path within stated tolerances. The report lists reused versus new components.
 
 ### I: infrastructure (weeks 33–35)
 - **I1 OEDBench and certified design catalogue.** A frozen problem suite with a JSON problem schema (model, region, constraints, n, criterion). Runners for TorchOED and for the R packages via `r-oracle.yml`. A results page. The catalogue holds the best known design for standard problems (factorial and response-surface models for k ≤ 8 on cube, sphere and simplex regions; D, A and I), each with its certified efficiency lower bound. Released with a Zenodo DOI (free).

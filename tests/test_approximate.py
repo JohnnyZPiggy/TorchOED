@@ -130,3 +130,30 @@ def test_rounding_frozen_r_epsilon():
         assert abs(result['epsilon'] - float(epsilon)) <= 1e-12
         compared += 1
     assert compared == report['passed']
+
+
+def test_cubic_d_closed_form_and_fraction_certificate():
+    # Guest (1958): D-optimal cubic on [-1, 1] puts 1/4 on ±1 and ±1/sqrt(5); x² = 1/5 keeps M rational.
+    x = torch.cat((torch.linspace(-1, 1, 101, dtype=torch.float64),
+                   torch.tensor([-5**-.5, 5**-.5], dtype=torch.float64)))
+    F = torch.stack([x**k for k in range(4)], 1)
+    result = approximate_design(F, 'D', tol=1e-12)
+    expected = x.new_zeros(103)
+    expected[[0, 100, 101, 102]] = .25
+    assert torch.allclose(result['weights'], expected, atol=1e-6, rtol=0)
+    assert result['efficiency_bound'] >= 1 - 1e-12
+    assert abs(float(result['value']) - math.log(Q(16, 3125))) <= 1e-10
+    moments = [Q(1), Q(0), Q(3, 5), Q(0), Q(13, 25), Q(0), Q(63, 125)]
+    aug = [[moments[i+j] for j in range(4)] + [Q(i == j) for j in range(4)] for i in range(4)]
+    for k in range(4):
+        pivot = aug[k][k]
+        aug[k] = [v/pivot for v in aug[k]]
+        for i in range(4):
+            if i != k:
+                scale = aug[i][k]
+                aug[i] = [a-scale*b for a, b in zip(aug[i], aug[k])]
+    inverse = [r[4:] for r in aug]
+    assert all(inverse[i][j] == 0 for i in range(4) for j in range(4) if (i+j) % 2)
+    d = lambda x: sum(inverse[i][j]*x**(i+j) for i in range(4) for j in range(4))
+    assert max(d(Q(-1) + Q(k, 50)) for k in range(101)) == d(Q(1)) == 4
+    assert sum(inverse[i][j]*Q(1, 5)**((i+j)//2) for i in range(4) for j in range(4)) == 4

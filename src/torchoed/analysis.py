@@ -22,9 +22,11 @@ def _f_survival(f, d1, d2):
             if (delta - 1).abs().max() <= 1e-15:
                 break
         return ((p+q).lgamma()-p.lgamma()-q.lgamma()+p*y.log()+q*yb.log()).exp()*h/p
-    tail = beta(torch.where(direct, xb, .5), torch.where(direct, x, .5), b, a)
-    complement = beta(torch.where(direct, .5, x), torch.where(direct, .5, xb), a, b)
-    value = torch.where(direct, tail, 1 - complement)
+    value = torch.empty_like(f)
+    if direct.any():
+        value[direct] = beta(xb[direct], x[direct], b, a)
+    if (~direct).any():
+        value[~direct] = 1 - beta(x[~direct], xb[~direct], a, b)
     return torch.where(f <= 0, 1., torch.where(f.isinf(), 0., value))
 
 

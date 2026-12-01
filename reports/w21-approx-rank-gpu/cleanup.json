@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "runs": [
+    {
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.65,
+      "balance_after": 293.65,
+      "total_seconds": 40.26784963499999
+    },
+    {
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.65,
+      "balance_after": 293.65,
+      "total_seconds": 69.658088464
+    },
+    {
+      "device_requested": "L4",
+      "created": true,
+      "error": null,
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.65,
+      "balance_after": 293.26,
+      "total_seconds": 1044.201303774
+    }
+  ],
+  "balance_before": 293.65,
+  "balance_after": 293.07,
+  "cu_task": 0.58,
+  "cu_december": 1.82,
+  "precision_cu": 0.01,
+  "caveat": "Displayed balance deltas; billing may lag.",
+  "final_readback": {
+    "utc": "2026-12-01T23:10:04.564108+00:00",
+    "active_sessions": 0,
+    "active_assignments": 0,
+    "cu_per_hour": 0.0,
+    "balance": 293.07,
+    "method": "authenticated colab sessions and colab usage"
+  }
+}

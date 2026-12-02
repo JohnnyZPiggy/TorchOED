@@ -26,6 +26,6 @@
 
 ## Scope & Caveats
 
-- Drift grows roughly linearly over 200 unrefreshed moves and stays >3 orders of magnitude below `1e-10` on all quantities (`max_abs <= 9.550e-12`, `max_rel <= 2.843e-14`).
+- Across these 200 unrefreshed moves, all elementwise comparisons passed at rtol=atol=1e-10. Maximum absolute discrepancy was 9.550e-12 and maximum relative max-norm discrepancy was 2.843e-14; these diagnostics have different scales and are not an interval guarantee.
 - This is accumulated-drift evidence only, not a full-solver speedup claim or a production certificate; timings are host-local (AMD Ryzen 7 4800H) and not compared with Codex or Colab.
 - All source and script files remained read-only; no state refresh, tolerance change, or source adoption was performed.

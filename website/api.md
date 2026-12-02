@@ -186,7 +186,9 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 ## Approximate designs
 
-`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]`
+`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int]`
+
+`initial_weights` reuses a previous approximate design as the starting point for a related solve. Supply a finite nonnegative float64 tensor of shape `(m,)` on the same device as `F`, with weights summing to one within `1e-12`. Candidate rows must retain the meaning and order of the supplied weights. The solver preserves the caller's tensor and returns a fresh criterion value and efficiency certificate for the current `F`. An omitted starting point uses the existing initialization. A singular starting information matrix raises through the existing Cholesky factorization. See #777 for the recorded cold/warm example.
 
 Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate D/A/I designs in CPU or CUDA float64, with the device following `F`. The bound β certifies efficiency relative to the approximate optimum; see `docs/P3_GATE.md` §149–§153.
 

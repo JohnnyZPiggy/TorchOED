@@ -53,11 +53,10 @@ def test_F3_different_id_equal_features_legal():
     assert result['accepted_swaps']==0
 
 
-def test_F4_repeats_rejected():
+def test_F4_repeats_require_opt_in():
     with pytest.raises(ValueError,match='duplicate ID'):
         run(SIMPLE,[0,0])
-    with pytest.raises(NotImplementedError):
-        run(SIMPLE,[0,1],allow_repeats=True)
+    assert determinant(SIMPLE,run(SIMPLE,[0,1],allow_repeats=True)['ids'].tolist()) == 4
 
 
 def test_F5_no_initializer():

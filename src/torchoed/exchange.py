@@ -2,8 +2,9 @@
 import torch
 
 from ._validation import budget, integer
-from .criteria import d_optimality
-from .information import exact_information
+from .approximate import efficient_rounding
+from .criteria import _cholesky, d_optimality
+from .information import exact_information, weighted_information
 
 
 def _exchange_ratios(R, T):
@@ -35,15 +36,13 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
         raise ValueError("ids must be a CPU vector")
     if type(allow_repeats) is not bool:
         raise TypeError("allow_repeats must be bool")
-    if allow_repeats:
-        raise NotImplementedError("M3-A has no with-replacement search")
     integer(max_iter, "max_iter", 0)
     integer(tile_size, "tile_size")
     integer(max_elements, "max_elements")
     m, p = F.shape
     n = ids.numel()
-    if not m >= n >= p >= 1:
-        raise ValueError("require m>=n>=p>=1")
+    if not (n >= p >= 1 and m >= p and (allow_repeats or m >= n)):
+        raise ValueError("require n>=p>=1 and m>=p" if allow_repeats else "require m>=n>=p>=1")
     budget(F.shape, max_elements)
     budget((max_iter + 1, 8), max_elements)
     # Conservative major-tensor workspace estimate, excluding caller-owned F.
@@ -54,7 +53,7 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
         raise ValueError("insufficient max_elements for one score tile/workspace")
     width = min(tile_size, capacity)
     current = ids.clone()
-    M = exact_information(F, current, max_elements=max_elements)
+    M = exact_information(F, current, allow_repeats=allow_repeats, max_elements=max_elements)
     try:
         score = d_optimality(M, max_elements=max_elements).item()
     except ValueError as exc:
@@ -64,7 +63,7 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
     evaluated = 0
     full_checked = False
     while True:
-        if n == m:
+        if n == m and not allow_repeats:
             reason = "NO_LEGAL_SWAP"
             break
         if len(swaps) >= max_iter:
@@ -73,9 +72,12 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
         L = torch.linalg.cholesky(M)
         R = torch.linalg.solve_triangular(L, F[current].mT, upper=False)
         condition = torch.linalg.cond(M).item()
-        selected = torch.zeros(m, dtype=torch.bool)
-        selected[current] = True
-        incoming = (~selected).nonzero().flatten()  # exact IDs, ascending
+        if allow_repeats:
+            incoming = torch.arange(m)
+        else:
+            selected = torch.zeros(m, dtype=torch.bool)
+            selected[current] = True
+            incoming = (~selected).nonzero().flatten()  # exact IDs, ascending
         diagnostics = dict(evaluated=0, verified_spd=0, qr_zero=0, uncertain=0, uncertain_nonimproving=0,
                            marginal=0, marginal_upper_gain=0.,
                            max_ratio_log_error=0., condition=condition,
@@ -95,7 +97,7 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
                     trial[i] = j
                     diagnostics['evaluated'] += 1
                     try:
-                        trial_M = exact_information(F, trial, max_elements=max_elements)
+                        trial_M = exact_information(F, trial, allow_repeats=allow_repeats, max_elements=max_elements)
                         value = d_optimality(trial_M, max_elements=max_elements).item()
                     except ValueError:
                         # A numerical zero QR diagonal diagnoses rank loss; a tiny
@@ -168,7 +170,7 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
                 trial[i] = j
                 diagnostics['tie_rechecks'] += 1
                 try:
-                    trial_M = exact_information(F, trial, max_elements=max_elements)
+                    trial_M = exact_information(F, trial, allow_repeats=allow_repeats, max_elements=max_elements)
                     value = d_optimality(trial_M, max_elements=max_elements).item()
                 except ValueError:
                     continue
@@ -189,7 +191,7 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
             break
         best_move = chosen
         current[best_move['position']] = best_move['incoming_id']
-        M = exact_information(F, current, max_elements=max_elements)
+        M = exact_information(F, current, allow_repeats=allow_repeats, max_elements=max_elements)
         score = best_move['score']
         swaps.append(best_move)
         objectives.append(score)
@@ -201,3 +203,30 @@ def fedorov_exchange(F: torch.Tensor, ids: torch.Tensor, *, max_iter: int = 100,
                 full_neighborhood_checked=full_checked, scans=scans,
                 certificate="NUMERICAL_ONLY" if reason == "LOCAL_1_SWAP_NUMERICAL" else "NONE",
                 effective_tile_size=width, workspace_element_estimate=fixed + per_column*width)
+
+
+@torch.no_grad()
+def round_and_polish(F: torch.Tensor, w: torch.Tensor, n: int, *, max_iter: int = 100,
+                     tile_size: int = 64, max_elements: int = 1_000_000) -> dict[str, object]:
+    """Compose §155 support-preserving rounding, replicated D search and its bound."""
+    if not isinstance(F, torch.Tensor) or F.dtype != torch.float64:
+        raise TypeError("F must be a float64 torch.Tensor")
+    if F.device.type != "cpu" or F.ndim != 2:
+        raise ValueError("round_and_polish supports unbatched CPU features only")
+    integer(n, "n")
+    budget((n, F.shape[1]), max_elements)
+    L = _cholesky(weighted_information(F, w, max_elements=max_elements), max_elements)
+    whitened = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+    p = F.shape[1]
+    beta = float(p / whitened.square().sum(1).max())
+    rounded = efficient_rounding(w, n)
+    search = fedorov_exchange(F, rounded['ids'], allow_repeats=True, max_iter=max_iter,
+                              tile_size=tile_size, max_elements=max_elements)
+    ids = search['ids']
+    epsilon = float(rounded['epsilon'])
+    delta = search['final_objective'] - search['initial_objective']
+    # Log form evaluates the capped determinant-root factor without exp overflow.
+    log_bound = L.new_tensor(epsilon).log() + L.new_tensor(beta).log() + delta / p
+    return dict(ids=ids, counts=torch.bincount(ids, minlength=len(F)), epsilon=epsilon,
+                input_efficiency_bound=beta, efficiency_bound=float(log_bound.clamp(max=0).exp()),
+                search=search)

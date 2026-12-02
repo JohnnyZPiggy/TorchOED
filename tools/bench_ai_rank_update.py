@@ -6,10 +6,13 @@ import statistics
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 os.environ['OMP_NUM_THREADS'] = os.environ['MKL_NUM_THREADS'] = '1'
 import torch as t
 t.set_num_threads(1)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from torchoed.approximate import _ai_rank_update as update
 
 
 def dense(F, weights, C):
@@ -18,17 +21,6 @@ def dense(F, weights, C):
     V = t.linalg.solve_triangular(L, C, upper=False)
     Gt = W @ V
     return L, Gt.square().sum(1), V.square().sum()
-
-
-def update(F, B, state, receiver, donor, alpha):
-    H, R, s, tau = state
-    for u, delta in ((F[receiver], alpha), (F[donor], -alpha)):
-        v = H @ u
-        k = delta / (1 + delta * (u @ v))
-        a, b, gamma = R @ u, R @ (B @ v), v @ B @ v
-        H, R = H - k * t.outer(v, v), R - k * t.outer(a, v)
-        s, tau = s - 2*k*a*b + k*k*gamma*a.square(), tau - k*gamma
-    return H, R, s, tau
 
 
 if __name__ == '__main__':

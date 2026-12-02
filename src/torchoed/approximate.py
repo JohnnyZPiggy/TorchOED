@@ -35,6 +35,20 @@ def _d_rank_update(F, H, d, a, b, alpha):
     return H, d
 
 
+def _ai_rank_update(F, B, state, receiver, donor, alpha):
+    H, R, s, tau = state
+    for u, delta in ((F[receiver], alpha), (F[donor], -alpha)):
+        v = H @ u
+        rho = 1 + delta * (u @ v)
+        if rho < 1e-8:
+            return None, R, s, tau
+        k = delta / rho
+        a, b, gamma = R @ u, R @ (B @ v), v @ B @ v
+        H, R = H - k * torch.outer(v, v), R - k * torch.outer(a, v)
+        s, tau = s - 2*k*a*b + k*k*gamma*a.square(), tau - k*gamma
+    return H, R, s, tau
+
+
 def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        B: torch.Tensor | None = None, tol: float = 1e-9,
                        max_iter: int = 100_000,
@@ -85,25 +99,28 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     iteration = 0
     H = None
     rank_updates = criterion == "D"
+    ai_updates = criterion in ("A", "I") and F.device.type == "cuda"
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
             initial_support = support
-        refresh = not rank_updates or H is None or iteration % 50 == 0
+        refresh = (not rank_updates and not ai_updates) or H is None or iteration % 50 == 0
         if refresh:
             X = F[support]
             M = X.mT @ (w[support, None] * X)
             L = torch.linalg.cholesky(M)
             W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
             d = W.square().sum(1)
-            if rank_updates:
+            if rank_updates or ai_updates:
                 H = torch.cholesky_inverse(L)
         if criterion == "D":
             s, tau = d, F.new_tensor(p)
-        else:
+        elif not ai_updates or refresh:
             V = torch.linalg.solve_triangular(L, C, upper=False)
             Gt = W @ V
             s, tau = Gt.square().sum(1), V.square().sum()
+            if ai_updates:
+                R = F @ H
         beta = float(tau / s.max())
         if rank_updates and beta < 1 - tol and iteration < max_iter:
             gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
@@ -133,13 +150,18 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
-        dab = F[a] @ (H @ F[b]) if criterion == "D" and not refresh else W[a] @ W[b]
-        e1, e2 = d[a] - d[b], (d[a] * d[b] - dab.square()).clamp_min(0)
+        if ai_updates:
+            da, db, dab = F[a] @ R[a], F[b] @ R[b], F[a] @ R[b]
+            z = R[a] @ R[b] if criterion == "A" else R[a] @ (B @ R[b])
+        else:
+            da, db = d[a], d[b]
+            dab = F[a] @ (H @ F[b]) if criterion == "D" and not refresh else W[a] @ W[b]
+        e1, e2 = da - db, (da * db - dab.square()).clamp_min(0)
         if criterion == "D":
             root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
         else:
             q = s[b] - s[a]
-            c2 = s[a] * d[b] + s[b] * d[a] - 2 * (Gt[a] @ Gt[b]) * dab
+            c2 = s[a] * db + s[b] * da - 2 * (z if ai_updates else Gt[a] @ Gt[b]) * dab
             discriminant = c2.square() - (c2 * e1 + q * e2) * q
             denominator = c2 + discriminant.clamp_min(0).sqrt()
             root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")
@@ -148,4 +170,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         w[b] -= alpha
         if rank_updates:
             H, d = _d_rank_update(F, H, d, a, b, alpha)
+        elif ai_updates:
+            H, R, s, tau = _ai_rank_update(F, C if criterion == "A" else B,
+                                          (H, R, s, tau), a, b, alpha)
         iteration += 1

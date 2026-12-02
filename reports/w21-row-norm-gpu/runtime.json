@@ -1,0 +1,125 @@
+{
+  "controller": {
+    "status": "PASS",
+    "error": null,
+    "source_sha": "2827815adfdc7da3e03d472f00b5ad061b2874ab",
+    "run_id": "approx782-t4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "T4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 292.63,
+    "balance_after": 292.63,
+    "artifact_sha256": {
+      "g1-crossover.json": "be6c4c953986973c116f9325a6361cac43cfbbfc0215991b9e20a2e814a820f4"
+    },
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 0,
+    "artifact_status": "PASS",
+    "driver_exit": "0",
+    "driver_log_tail": "\n",
+    "total_seconds": 67.555495655
+  },
+  "cli_version": "0.7.4",
+  "context_source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
+  "actual_adapter_sha": "2827815adfdc7da3e03d472f00b5ad061b2874ab",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "ram_bytes": 13605818368
+  },
+  "observed_device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "rate_cu_per_hour": 1.24,
+  "science_seconds": 9.595848473999993,
+  "failure_history": "Six earlier scheduled attempts: four allocation failures (T4,L4,A100,T4), then two initial-readback failures; all earlier science NOT_RUN. Full operational traces remain in task-owned scratch.",
+  "policy": "One allocation request this scheduled run; unchanged frozen benchmark, no retry loop.",
+  "deadline_utc": "2026-12-02T10:10:00Z"
+}

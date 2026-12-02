@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "active_sessions": 0,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance": 292.62,
+  "cu_task_displayed": 0.01,
+  "cu_task_conservative": 0.03,
+  "cu_month_displayed_approx": 2.27,
+  "cu_month_conservative": 2.4299999999999997,
+  "runtime_released": true,
+  "utc": "2026-12-02T09:50:47.368276+00:00",
+  "accounting": "Final settled balance292.62 versus292.63 before run. Conservative task estimate rounds up the entire67.556s controller duration at observed1.24CU/hr; not a claim of billed duration. Original immediate controller balance292.63 is retained."
+}

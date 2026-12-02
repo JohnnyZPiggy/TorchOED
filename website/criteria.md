@@ -54,3 +54,18 @@ print(polished["counts"], polished["efficiency_bound"])
 ```
 
 Here rounding gives counts [2,2,2] and determinant24; polishing gives [3,0,3] and determinant36. The squared efficiency lower bound is24/25 (bound about0.979796). It combines the input equivalence certificate, rounding loss and verified determinant improvement. This is a global efficiency lower bound, distinct from the numerical local search status in `polished["search"]`; float64 values are not interval certificates. See §155 and the [API](api.md#round-and-polish-contract-155). No runtime or speedup is claimed by this example.
+
+## Distinct-ID D certificate
+
+`distinct_d_efficiency_bound` evaluates a given design against the best design using the same number of distinct candidate IDs. It uses the top-n candidate leverages and can give a tighter bound than n times the maximum leverage, without running or changing an optimizer.
+
+```python
+import torch
+from torchoed import distinct_d_efficiency_bound
+
+F = torch.tensor([[2, 0], [0, 1], [1, 1], [0, 2]], dtype=torch.float64)
+ids = torch.tensor([0, 1], dtype=torch.int64)
+print(distinct_d_efficiency_bound(F, ids))
+```
+
+The output is8/21 (about0.380952), compared with1/4 from the maximum-leverage bound. Exhaustive distinct-pair enumeration gives achieved D efficiency1/2 in this example; neither lower bound is the achieved efficiency. This function requires distinct IDs and numerical positive definiteness. It does not certify unrestricted approximate weights or repeated observation events. Matched batches return one tensor value per batch; see §156 and the [API](api.md#distinct-id-d-efficiency-bound-156).

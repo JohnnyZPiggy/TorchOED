@@ -81,6 +81,22 @@ def test_square_closed_forms():
     assert torch.allclose(approximate_design(F, 'I', B=B, tol=1e-12)['weights'], optimum, atol=1e-10, rtol=0)
 
 
+def test_warm_quadratic_optimum():
+    x = torch.tensor([-1., 0., 1.], dtype=torch.float64)
+    F = torch.stack((torch.ones_like(x), x, x.square()), 1)
+    w = x.new_full((3,), 1/3)
+    result = approximate_design(F, initial_weights=w)
+    assert result['iterations'] <= 1 and result['efficiency_bound'] >= 1 - 1e-9
+    assert torch.equal(w, x.new_full((3,), 1/3))
+    assert result['weights'].data_ptr() != w.data_ptr()
+
+
+def test_negative_initial_weight():
+    F, _, _ = square_problem()
+    with pytest.raises(ValueError, match='initial_weights'):
+        approximate_design(F, initial_weights=F.new_tensor([-.1, .5, .6]))
+
+
 @pytest.mark.parametrize('criterion,weights', [('D', [1/3]*3), ('A', [.25, .5, .25])])
 def test_grid_closed_form_and_fraction_certificate(criterion, weights):
     x = torch.linspace(-1, 1, 101, dtype=torch.float64)

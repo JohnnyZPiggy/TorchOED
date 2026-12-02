@@ -1,1 +1,612 @@
-{"status":"NOT_RUN"}
+{
+  "status": "NOT_RUN",
+  "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "adapter_sha": "0754bfa79475b1b15f7d62550447adab562352a0",
+  "adapter_execution": "NOT_RUN",
+  "device_observed": null,
+  "error": "ALLOCATION_FAILED: Service Unavailable",
+  "rows": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    }
+  ],
+  "cross_device": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "NOT_RUN"
+    }
+  ]
+}

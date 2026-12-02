@@ -1,1 +1,13 @@
-{"status":"NOT_RUN"}
+{
+  "status": "PASS",
+  "active_sessions": 0,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance": 292.62,
+  "cu_task_displayed": 0.0,
+  "cu_task_conservative": 0.0,
+  "cu_month_displayed_approx": 2.27,
+  "cu_month_conservative": 2.43,
+  "runtime_released": true,
+  "utc": "2026-12-02T12:55:34.661881+00:00"
+}

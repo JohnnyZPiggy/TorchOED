@@ -1,1 +1,51 @@
-{"status":"NOT_RUN"}
+{
+  "controller": {
+    "status": "FAIL",
+    "error": "ALLOCATION_FAILED",
+    "source_sha": "0754bfa79475b1b15f7d62550447adab562352a0",
+    "run_id": "ai811-t4",
+    "created": false,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "T4",
+    "device_observed": null,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 292.62,
+    "balance_after": 292.62,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 62.909821862
+  },
+  "cli_version": "0.7.4",
+  "frozen_library_source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "loaded_adapter_sha": "0754bfa79475b1b15f7d62550447adab562352a0",
+  "executed_adapter_sha": null,
+  "observed_runtime_versions": null,
+  "adapter_syntax": "PASS",
+  "science": "NOT_RUN",
+  "deadline_utc": "2026-12-02T13:20:00Z",
+  "failure_history": "One T4 allocation attempt returned Service Unavailable; no assignment created. Full sanitized traceback retained only in task-owned scratch/allocation-errors.json.",
+  "protocol": "Import committed dense/update kernels;60 frozen same-input size/seed/criterion/device cases,30 cross-device checks,1e-10 tolerance. No runtime execution occurred."
+}

@@ -1,11 +1,11 @@
 {
   "status": "PASS",
   "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance": 292.63,
   "cu_task": 0.0,
   "cu_month_displayed_approx": 2.26,
   "cu_month_conservative": 2.4,
-  "balance": 292.63,
-  "cu_per_hour": 0.0,
-  "utc": "2026-12-02T03:57:15.154239+00:00",
-  "runtime_released": true
+  "runtime_released": true,
+  "utc": "2026-12-02T05:19:16.158604+00:00"
 }

@@ -2,8 +2,8 @@
   "controller": {
     "status": "FAIL",
     "error": "ALLOCATION_FAILED",
-    "source_sha": "ebab3e9f582443267bd6c33e3f7a10ca97c28d47",
-    "run_id": "approx782-t4",
+    "source_sha": "b3e845777ea70f7ddc55fa4ca0b6147df3333866",
+    "run_id": "approx782-l4",
     "created": false,
     "cleanup_confirmed": true,
     "commands": [
@@ -28,7 +28,7 @@
         "exit_code": 0
       }
     ],
-    "device_requested": "T4",
+    "device_requested": "L4",
     "device_observed": null,
     "assignments_before": 0,
     "assignments_after": 0,
@@ -36,17 +36,25 @@
     "balance_after": 292.63,
     "artifact_sha256": {},
     "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-    "total_seconds": 67.98301001899999
+    "total_seconds": 64.65601126200002
   },
-  "allocation_stderr": [
+  "cli_version": "0.7.4",
+  "context_source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
+  "actual_adapter_sha": "b3e845777ea70f7ddc55fa4ca0b6147df3333866",
+  "failure_history": [
     {
       "device": "T4",
       "error": "ALLOCATION_FAILED",
       "provider_error": "Service Unavailable",
-      "traceback_location": "task-owned scratch/allocation-errors.json"
+      "science": "NOT_RUN"
+    },
+    {
+      "device": "L4",
+      "error": "ALLOCATION_FAILED",
+      "provider_error": "Service Unavailable",
+      "science": "NOT_RUN"
     }
   ],
-  "cli_version": "0.7.4",
-  "policy": "One T4 allocation attempt, no retry loop. No operation was executed; no observed GPU/torch/CUDA versions.",
-  "source_declared": "e909a56265593b2b19e49378b11701f7529c0f58"
+  "tracebacks": "Full sanitized operational traces retained in task-owned scratch/allocation-errors.json and scratch/retry2/allocation-errors.json; not numerical evidence.",
+  "policy": "One allocation attempt per scheduled Engineer run, no retry loop; no scientific execution or observed runtime versions."
 }

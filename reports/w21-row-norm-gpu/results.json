@@ -1,7 +1,6 @@
 {
   "status": "NOT_RUN",
-  "source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
-  "adapter_sha": "ebab3e9f582443267bd6c33e3f7a10ca97c28d47",
+  "adapter_sha": "b3e845777ea70f7ddc55fa4ca0b6147df3333866",
   "device_observed": null,
   "oracle": [
     {
@@ -224,5 +223,7 @@
       "status": "NOT_RUN",
       "reason": "ALLOCATION_FAILED; see runtime.json"
     }
-  ]
+  ],
+  "context_source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
+  "allocation_attempts": 2
 }

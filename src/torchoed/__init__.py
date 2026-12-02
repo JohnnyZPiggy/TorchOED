@@ -11,7 +11,7 @@ from .factorial import (
 from .features import mixture_process_features, scheffe_features, polynomial_features, effects_coding, feasible_candidates, jacobian_features
 from .sampling import lhs, sobol, space_filling_diagnostics, fast_flexible_filling
 from .information import compare_designs, design_diagnostics, exact_information, weighted_information, glm_power
-from .criteria import d_optimality, a_optimality, e_optimality, c_optimality, g_optimality, v_optimality, i_optimality
+from .criteria import distinct_d_efficiency_bound, d_optimality, a_optimality, e_optimality, c_optimality, g_optimality, v_optimality, i_optimality
 from .exchange import fedorov_exchange, round_and_polish
 from .two_swap import score_two_swaps
 from .k2_exchange import k2_exchange
@@ -19,5 +19,5 @@ from .d_optimal_design import d_optimal_design, optimal_design, next_batch
 
 __all__ = ["efficient_rounding", "approximate_design", "residual_bootstrap", "fit_least_squares_batched", "d_max", "d_min", "d_target", "d_overall", "maximize_desirability", "predict_least_squares", "prediction_trace", "fit_reml", "predict_reml", "covering_array", "orthogonal_array", "fit_least_squares", "full_factorial", "ff2n", "definitive_screening", "plackett_burman", "central_composite", "box_behnken", "simplex_lattice", "simplex_centroid", "mixture_vertices", "lhs", "sobol", "space_filling_diagnostics", "fast_flexible_filling", "polynomial_features", "scheffe_features", "mixture_process_features", "effects_coding", "feasible_candidates", "jacobian_features",
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
-           "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality",
+           "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch"]

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "active_sessions": 0,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance": 292.58,
+  "cu_task_displayed": 0.04,
+  "cu_task_conservative": 0.07,
+  "cu_month_displayed_approx": 2.31,
+  "cu_month_conservative": 2.5,
+  "runtime_released": true,
+  "utc": "2026-12-02T17:51:03.489870+00:00",
+  "accounting": "Final readback292.58 vs292.62 before allocation; immediate controller balance292.62 preserved. Conservative task estimate rounds up entire167.916s controller duration at observed1.32CU/hr,not billed-duration assertion."
+}

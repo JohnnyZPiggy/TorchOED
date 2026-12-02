@@ -1,0 +1,6100 @@
+{
+  "status": "PASS",
+  "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "adapter_sha": "d0e8d6f1f8a99e0c38619ca0c56c238c0cfda50f",
+  "rows": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.10405220200001963,
+      "shared_transfer_seconds": 0.23346522500000333,
+      "receiver": 7739,
+      "donor": 2488,
+      "alpha": 5e-05,
+      "load_before": [
+        0.8310546875,
+        0.50146484375,
+        0.20166015625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.12060657000000674,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.112052951240298e-16
+        },
+        "R": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 7.913053791777593e-16
+        },
+        "s": {
+          "max_absolute": 2.2737367544323206e-13,
+          "relative_max_norm": 5.142200923925755e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.649102995060563e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0009931419999986701,
+        0.0008762790000105269,
+        0.000869527999981301,
+        0.0008765119999907256,
+        0.0009895970000002308
+      ],
+      "new_seconds": [
+        0.0011412639999832663,
+        0.0010252499999978681,
+        0.0010463170000036826,
+        0.001331946999982847,
+        0.0013095810000152142
+      ],
+      "ratio_old_over_new": 0.7680186179565617,
+      "dense_tau": 74.42067385476052,
+      "dense_bound": 0.1683071081597884,
+      "updated_bound": 0.16830710815978836,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 702435328
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.10405220200001963,
+      "shared_transfer_seconds": 0.23346522500000333,
+      "receiver": 7739,
+      "donor": 2488,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.00013035399999239417,
+      "initialization_seconds": 0.5457950349999976,
+      "errors": {
+        "H": {
+          "max_absolute": 1.1102230246251565e-14,
+          "relative_max_norm": 9.725165472625869e-16
+        },
+        "R": {
+          "max_absolute": 1.687538997430238e-14,
+          "relative_max_norm": 1.8793502755471788e-15
+        },
+        "s": {
+          "max_absolute": 6.252776074688882e-13,
+          "relative_max_norm": 1.41410525407956e-15
+        },
+        "tau": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 5.728591524017583e-16
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 8.245514975302907e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0020458489999839458,
+        0.0020796119999886287,
+        0.0019527350000032584,
+        0.0019575209999800336,
+        0.0019439670000167553
+      ],
+      "new_seconds": [
+        0.0013018190000195773,
+        0.0013458109999930912,
+        0.0009681169999851136,
+        0.0009701650000124573,
+        0.0008586829999899237
+      ],
+      "ratio_old_over_new": 2.0177196661958514,
+      "dense_tau": 74.42067385476088,
+      "dense_bound": 0.1683071081597865,
+      "updated_bound": 0.16830710815978636,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1007964160
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.10405220200001963,
+      "shared_transfer_seconds": 0.23346522500000333,
+      "receiver": 7739,
+      "donor": 2932,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0031187429999874894,
+      "errors": {
+        "H": {
+          "max_absolute": 1.5987211554602254e-14,
+          "relative_max_norm": 1.4003822984620938e-15
+        },
+        "R": {
+          "max_absolute": 1.9539925233402755e-14,
+          "relative_max_norm": 2.1761299019457737e-15
+        },
+        "s": {
+          "max_absolute": 5.684341886080802e-14,
+          "relative_max_norm": 1.1778576712027453e-15
+        },
+        "tau": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.5535031878293907e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.679563858121187e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0007902039999976296,
+        0.000806673999989016,
+        0.0009117820000028587,
+        0.0009769339999934346,
+        0.0009799729999997453
+      ],
+      "new_seconds": [
+        0.0010570839999957116,
+        0.0010604309999848738,
+        0.0012112439999896196,
+        0.0011234250000029533,
+        0.0010944180000080905
+      ],
+      "ratio_old_over_new": 0.8331204347846237,
+      "dense_tau": 9.997778223383635,
+      "dense_bound": 0.20716487522032867,
+      "updated_bound": 0.20716487522032873,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1014517760
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.10405220200001963,
+      "shared_transfer_seconds": 0.23346522500000333,
+      "receiver": 7739,
+      "donor": 2932,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 8.594299998776478e-05,
+      "initialization_seconds": 0.0025963450000006105,
+      "errors": {
+        "H": {
+          "max_absolute": 1.5987211554602254e-14,
+          "relative_max_norm": 1.400382298462086e-15
+        },
+        "R": {
+          "max_absolute": 1.7763568394002505e-14,
+          "relative_max_norm": 1.9782999108597935e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 1.0306254623023949e-15
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767515939146912e-16
+        },
+        "beta": {
+          "max_absolute": 1.6653345369377348e-16,
+          "relative_max_norm": 8.038691574363601e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0019603940000081366,
+        0.0019494930000121258,
+        0.001967092000001003,
+        0.0019542879999789875,
+        0.001961800999993102
+      ],
+      "new_seconds": [
+        0.0011806340000077853,
+        0.000920370999978104,
+        0.0010951179999949545,
+        0.0011288210000088839,
+        0.0008795629999838184
+      ],
+      "ratio_old_over_new": 1.7901212472237409,
+      "dense_tau": 9.997778223383659,
+      "dense_bound": 0.20716487522032767,
+      "updated_bound": 0.2071648752203275,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1014517760
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.000797145000007049,
+      "shared_transfer_seconds": 0.00042783799997891947,
+      "receiver": 2892,
+      "donor": 6893,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.001373196000002963,
+      "errors": {
+        "H": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.0945942318802797e-15
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3379068324963934e-15
+        },
+        "s": {
+          "max_absolute": 5.684341886080801e-13,
+          "relative_max_norm": 1.2839575662747997e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9092316056990438e-16
+        },
+        "beta": {
+          "max_absolute": 1.6653345369377348e-16,
+          "relative_max_norm": 9.905340847699664e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0010314740000012534,
+        0.00094481700000415,
+        0.0008752930000071046,
+        0.0008760249999966163,
+        0.0010109669999849302
+      ],
+      "new_seconds": [
+        0.0012307529999873168,
+        0.0012694979999992029,
+        0.0011742970000057085,
+        0.0010625389999745494,
+        0.0011174589999995987
+      ],
+      "ratio_old_over_new": 0.804580953540337,
+      "dense_tau": 74.43232488286228,
+      "dense_bound": 0.16812490983836045,
+      "updated_bound": 0.1681249098383603,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1015304192
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.000797145000007049,
+      "shared_transfer_seconds": 0.00042783799997891947,
+      "receiver": 2892,
+      "donor": 6893,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 5.299299999705909e-05,
+      "initialization_seconds": 0.0025247819999947296,
+      "errors": {
+        "H": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 7.818530227716226e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1467772849969082e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 1.0271660530198197e-15
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.818463211398066e-16
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 4.9526704238499e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.001967292000017551,
+        0.0019460659999879226,
+        0.0019395759999838447,
+        0.001956690000014305,
+        0.0019387440000002698
+      ],
+      "new_seconds": [
+        0.000947327000005771,
+        0.0010530399999879592,
+        0.0009086020000097506,
+        0.0010720570000160023,
+        0.0010497159999829364
+      ],
+      "ratio_old_over_new": 1.853897625662138,
+      "dense_tau": 74.4323248828627,
+      "dense_bound": 0.16812490983835815,
+      "updated_bound": 0.16812490983835823,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1014517760
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.000797145000007049,
+      "shared_transfer_seconds": 0.00042783799997891947,
+      "receiver": 2892,
+      "donor": 9053,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0016716280000252937,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.690993707212867e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.556574864470646e-16
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.994716300553692e-16
+        },
+        "tau": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.5534875809967704e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0013179970000010144,
+        0.000934800999999652,
+        0.0010123730000088926,
+        0.0009309929999972155,
+        0.0009149980000131563
+      ],
+      "new_seconds": [
+        0.0010832780000100684,
+        0.0013077290000182984,
+        0.0011091419999900154,
+        0.0011783740000055332,
+        0.0011421969999787507
+      ],
+      "ratio_old_over_new": 0.8184236169566572,
+      "dense_tau": 9.997822133386906,
+      "dense_bound": 0.21087439325143728,
+      "updated_bound": 0.21087439325143728,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.000797145000007049,
+      "shared_transfer_seconds": 0.00042783799997891947,
+      "receiver": 2892,
+      "donor": 9053,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 7.36389999929088e-05,
+      "initialization_seconds": 0.00252922499998931,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.381987414425655e-16
+        },
+        "R": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.529051978315303e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 1.0490753525968859e-15
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767437904983798e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 5.264854625100845e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0019335750000095686,
+        0.001969363999990037,
+        0.0019514049999997951,
+        0.0019391059999804838,
+        0.00192682700000546
+      ],
+      "new_seconds": [
+        0.0009340670000028695,
+        0.000956037999998216,
+        0.001019041000006382,
+        0.0009432220000178404,
+        0.0009362449999912315
+      ],
+      "ratio_old_over_new": 2.0558320309999205,
+      "dense_tau": 9.997822133386936,
+      "dense_bound": 0.21087439325143584,
+      "updated_bound": 0.21087439325143595,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1015304192
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0009080390000235639,
+      "shared_transfer_seconds": 0.00040679999997905725,
+      "receiver": 6915,
+      "donor": 5673,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0015176120000148785,
+      "errors": {
+        "H": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 7.766407514537464e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3643823260831785e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 1.0414966931749568e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.8845197997216189e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 6.428401851216136e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0009852499999851716,
+        0.0009054930000047534,
+        0.000923814000003631,
+        0.0009652139999900555,
+        0.0009198230000038166
+      ],
+      "new_seconds": [
+        0.0011311330000012276,
+        0.0012517309999964255,
+        0.0013140309999926103,
+        0.0011622719999877518,
+        0.0011025280000183102
+      ],
+      "ratio_old_over_new": 0.7948345998297871,
+      "dense_tau": 75.40835982355415,
+      "dense_bound": 0.17270591514360956,
+      "updated_bound": 0.17270591514360967,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0009080390000235639,
+      "shared_transfer_seconds": 0.00040679999997905725,
+      "receiver": 6915,
+      "donor": 5673,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 7.143700000256104e-05,
+      "initialization_seconds": 0.0025666520000129367,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.659844508722446e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.745588043451287e-16
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 9.113096065280722e-16
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.7690395994432195e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.6071004628040526e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.001928578000018888,
+        0.0019470719999787889,
+        0.0020050950000154444,
+        0.0019169040000122095,
+        0.0019422510000026705
+      ],
+      "new_seconds": [
+        0.0011684119999983977,
+        0.0008973799999978382,
+        0.0009743749999984175,
+        0.0010593970000059016,
+        0.0009007660000008855
+      ],
+      "ratio_old_over_new": 1.9933300833927645,
+      "dense_tau": 75.40835982355452,
+      "dense_bound": 0.17270591514360756,
+      "updated_bound": 0.17270591514360753,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0009080390000235639,
+      "shared_transfer_seconds": 0.00040679999997905725,
+      "receiver": 6915,
+      "donor": 754,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0019737910000117154,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.659791402767845e-16
+        },
+        "R": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 5.847416278577411e-16
+        },
+        "s": {
+          "max_absolute": 2.1316282072803006e-14,
+          "relative_max_norm": 4.632815490025405e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767307187853422e-16
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 3.8320339351333125e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.000929517999992413,
+        0.0008360319999951571,
+        0.0009974669999905927,
+        0.0009497179999868877,
+        0.000947262000011051
+      ],
+      "new_seconds": [
+        0.0010229709999975967,
+        0.0011323239999967427,
+        0.0012158339999928103,
+        0.001240062999983138,
+        0.0010979449999979352
+      ],
+      "ratio_old_over_new": 0.8365644462307396,
+      "dense_tau": 9.99789568908142,
+      "dense_bound": 0.21729120424396758,
+      "updated_bound": 0.21729120424396767,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0009080390000235639,
+      "shared_transfer_seconds": 0.00040679999997905725,
+      "receiver": 6915,
+      "donor": 754,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 9.215500000436805e-05,
+      "initialization_seconds": 0.0024769839999976284,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.213055203690415e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1694832557154825e-15
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 6.177087320033818e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767307187853368e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.2773446450444452e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0019510429999911594,
+        0.001932110000012699,
+        0.0019291959999918618,
+        0.001942316999986815,
+        0.0019275199999810866
+      ],
+      "new_seconds": [
+        0.0011031770000045071,
+        0.0009351650000155587,
+        0.0011061769999969329,
+        0.0011142300000130945,
+        0.0011050430000238975
+      ],
+      "ratio_old_over_new": 1.7484477979326736,
+      "dense_tau": 9.99789568908145,
+      "dense_bound": 0.21729120424396625,
+      "updated_bound": 0.21729120424396628,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0008117169999763973,
+      "shared_transfer_seconds": 0.0003956399999935911,
+      "receiver": 9364,
+      "donor": 3626,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0016335969999943245,
+      "errors": {
+        "H": {
+          "max_absolute": 1.509903313490213e-14,
+          "relative_max_norm": 1.3401806526623463e-15
+        },
+        "R": {
+          "max_absolute": 1.687538997430238e-14,
+          "relative_max_norm": 1.8385547234723943e-15
+        },
+        "s": {
+          "max_absolute": 7.389644451905042e-13,
+          "relative_max_norm": 1.8909284953110747e-15
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.825927279489773e-16
+        },
+        "beta": {
+          "max_absolute": 1.6653345369377348e-16,
+          "relative_max_norm": 8.760652245909388e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0010442280000120263,
+        0.0009332629999789788,
+        0.0009767100000033224,
+        0.0010110070000166616,
+        0.001506417999991072
+      ],
+      "new_seconds": [
+        0.0012190460000169878,
+        0.0012346470000181853,
+        0.0010855289999938122,
+        0.0012865790000091692,
+        0.0012151809999920715
+      ],
+      "ratio_old_over_new": 0.8293427811604918,
+      "dense_tau": 74.28711356530106,
+      "dense_bound": 0.19009252852324204,
+      "updated_bound": 0.1900925285232422,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0008117169999763973,
+      "shared_transfer_seconds": 0.0003956399999935911,
+      "receiver": 9364,
+      "donor": 3626,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 6.11880000178644e-05,
+      "initialization_seconds": 0.002512676000009151,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.460098724675332e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.676603807749442e-16
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 1.1636483048067957e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9129636397448774e-16
+        },
+        "beta": {
+          "max_absolute": 1.6653345369377348e-16,
+          "relative_max_norm": 8.760652245909491e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0019222459999923558,
+        0.001868326999982628,
+        0.0018845900000030724,
+        0.0018681019999746695,
+        0.0019032090000052904
+      ],
+      "new_seconds": [
+        0.0009317629999827659,
+        0.0009245000000248638,
+        0.0008796699999891189,
+        0.0009569099999851005,
+        0.0008738629999811565
+      ],
+      "ratio_old_over_new": 2.0384964845347624,
+      "dense_tau": 74.28711356530141,
+      "dense_bound": 0.1900925285232398,
+      "updated_bound": 0.19009252852323996,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 12131328,
+          "peak_bytes": 14777344,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 12131328,
+          "peak_bytes": 14614528,
+          "incremental_bytes": 2483200
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0008117169999763973,
+      "shared_transfer_seconds": 0.0003956399999935911,
+      "receiver": 9364,
+      "donor": 5205,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.002045624000004409,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.306632367927529e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1611890553152105e-15
+        },
+        "s": {
+          "max_absolute": 2.1316282072803006e-14,
+          "relative_max_norm": 4.859757054510401e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.2176822669420415e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0008243959999845174,
+        0.000819011000004366,
+        0.0008653040000012879,
+        0.0008913439999957973,
+        0.0009300689999918177
+      ],
+      "new_seconds": [
+        0.0010149659999854066,
+        0.0010127740000029917,
+        0.0010341699999969478,
+        0.0011528519999899345,
+        0.0012066049999930328
+      ],
+      "ratio_old_over_new": 0.8367134997184619,
+      "dense_tau": 9.998000558045387,
+      "dense_bound": 0.22793775001200708,
+      "updated_bound": 0.22793775001200706,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0008117169999763973,
+      "shared_transfer_seconds": 0.0003956399999935911,
+      "receiver": 9364,
+      "donor": 5205,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 8.345500000928041e-05,
+      "initialization_seconds": 0.002545654000016384,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.459948551891226e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1611890553152103e-15
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 9.719514109020706e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767120826681803e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 4.870729067768199e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0019015950000209614,
+        0.001876202000005378,
+        0.00187905600000704,
+        0.0018790860000024168,
+        0.0019066809999799261
+      ],
+      "new_seconds": [
+        0.0009992869999848608,
+        0.0010364799999820207,
+        0.001000770000018747,
+        0.0010294299999884515,
+        0.0009454590000075314
+      ],
+      "ratio_old_over_new": 1.8776402170001267,
+      "dense_tau": 9.998000558045419,
+      "dense_bound": 0.22793775001200556,
+      "updated_bound": 0.22793775001200567,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1016090624
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0008646770000098059,
+      "shared_transfer_seconds": 0.0004540110000164077,
+      "receiver": 7370,
+      "donor": 3528,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0016377000000034059,
+      "errors": {
+        "H": {
+          "max_absolute": 1.5987211554602254e-14,
+          "relative_max_norm": 1.3909139714761097e-15
+        },
+        "R": {
+          "max_absolute": 2.220446049250313e-14,
+          "relative_max_norm": 2.3869895151527987e-15
+        },
+        "s": {
+          "max_absolute": 9.663381206337363e-13,
+          "relative_max_norm": 2.432392797526855e-15
+        },
+        "tau": {
+          "max_absolute": 5.684341886080802e-14,
+          "relative_max_norm": 7.615245680561492e-16
+        },
+        "beta": {
+          "max_absolute": 3.0531133177191805e-16,
+          "relative_max_norm": 1.624957681536113e-15
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0010397640000121555,
+        0.0010036679999814169,
+        0.0010434689999954117,
+        0.0010761940000065806,
+        0.0009452730000134579
+      ],
+      "new_seconds": [
+        0.0011472000000196658,
+        0.0014415379999945799,
+        0.0012298959999839099,
+        0.001157784000014317,
+        0.0012314059999880556
+      ],
+      "ratio_old_over_new": 0.8454080670444967,
+      "dense_tau": 74.6442350585028,
+      "dense_bound": 0.18788878949961307,
+      "updated_bound": 0.18788878949961338,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1018368000
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0008646770000098059,
+      "shared_transfer_seconds": 0.0004540110000164077,
+      "receiver": 7370,
+      "donor": 3528,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 9.079700001279889e-05,
+      "initialization_seconds": 0.0025954330000104164,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.181839873227108e-16
+        },
+        "R": {
+          "max_absolute": 9.769962616701378e-15,
+          "relative_max_norm": 1.0502753866672311e-15
+        },
+        "s": {
+          "max_absolute": 2.2737367544323206e-13,
+          "relative_max_norm": 5.723277170651337e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.4772342559419364e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0018736819999958243,
+        0.0018889790000002904,
+        0.0018919470000184901,
+        0.0019060609999996814,
+        0.0018938559999810423
+      ],
+      "new_seconds": [
+        0.0009451270000226941,
+        0.0010439429999848926,
+        0.0009694519999925433,
+        0.000983697999998867,
+        0.0011546819999921354
+      ],
+      "ratio_old_over_new": 1.9233006471708483,
+      "dense_tau": 74.64423505850314,
+      "dense_bound": 0.1878887894996111,
+      "updated_bound": 0.18788878949961113,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1018368000
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.0008646770000098059,
+      "shared_transfer_seconds": 0.0004540110000164077,
+      "receiver": 7370,
+      "donor": 2247,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.0017313500000000204,
+      "errors": {
+        "H": {
+          "max_absolute": 1.8318679906315083e-15,
+          "relative_max_norm": 1.5937266473271164e-16
+        },
+        "R": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 5.728750071850759e-16
+        },
+        "s": {
+          "max_absolute": 1.7763568394002505e-14,
+          "relative_max_norm": 4.0799590653661133e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.776709423030837e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.417357230691121e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0010157720000165682,
+        0.0009369480000032127,
+        0.0009188269999924614,
+        0.0008381009999993694,
+        0.0008409639999911178
+      ],
+      "new_seconds": [
+        0.0011691980000136937,
+        0.0011617060000048696,
+        0.0010682779999910963,
+        0.0010261189999880571,
+        0.0010228870000048573
+      ],
+      "ratio_old_over_new": 0.8601010223931593,
+      "dense_tau": 9.998015524508308,
+      "dense_bound": 0.22963569689444377,
+      "updated_bound": 0.22963569689444382,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1018368000
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.0008646770000098059,
+      "shared_transfer_seconds": 0.0004540110000164077,
+      "receiver": 7370,
+      "donor": 2247,
+      "alpha": 5e-05,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 7.918899999026507e-05,
+      "initialization_seconds": 0.0025144100000034086,
+      "errors": {
+        "H": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.0818023303068816e-15
+        },
+        "R": {
+          "max_absolute": 1.1546319456101628e-14,
+          "relative_max_norm": 1.241229182234331e-15
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 6.527934504585724e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7767094230308317e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 4.834714461382271e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0018630389999998442,
+        0.0018808380000052694,
+        0.0018671070000095824,
+        0.00188976000001162,
+        0.0019104140000081316
+      ],
+      "new_seconds": [
+        0.0009061419999909504,
+        0.0009286599999995815,
+        0.0008481600000038725,
+        0.0009209330000032878,
+        0.000887940000012577
+      ],
+      "ratio_old_over_new": 2.075654809096205,
+      "dense_tau": 9.998015524508336,
+      "dense_bound": 0.2296356968944424,
+      "updated_bound": 0.22963569689444252,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        },
+        {
+          "operation": "old",
+          "before_bytes": 10365952,
+          "peak_bytes": 12849152,
+          "incremental_bytes": 2483200
+        },
+        {
+          "operation": "new",
+          "before_bytes": 10365952,
+          "peak_bytes": 13011968,
+          "incremental_bytes": 2646016
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1018368000
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.012458967000014809,
+      "shared_transfer_seconds": 0.0020077460000038627,
+      "receiver": 35302,
+      "donor": 19216,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.02908497100000318,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.45562157458857e-16
+        },
+        "R": {
+          "max_absolute": 9.769962616701378e-15,
+          "relative_max_norm": 1.0782133525232387e-15
+        },
+        "s": {
+          "max_absolute": 3.410605131648481e-13,
+          "relative_max_norm": 7.582092911955273e-16
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.8162255750852503e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.014408976999987999,
+        0.01547308599998587,
+        0.014753307999995968,
+        0.017611780999999382,
+        0.020628480999988597
+      ],
+      "new_seconds": [
+        0.02411910100002501,
+        0.022829580999996324,
+        0.02241999299999975,
+        0.022164345999982515,
+        0.033200931000010314
+      ],
+      "ratio_old_over_new": 0.6777647824543237,
+      "dense_tau": 74.4759681292401,
+      "dense_bound": 0.16556701472819987,
+      "updated_bound": 0.16556701472819987,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.012458967000014809,
+      "shared_transfer_seconds": 0.0020077460000038627,
+      "receiver": 35302,
+      "donor": 19216,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0001443240000185142,
+      "initialization_seconds": 0.01729249800001753,
+      "errors": {
+        "H": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 7.879684645490323e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1762327482071693e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 1.0109457215939993e-15
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.816225575085208e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 3.3527904892401504e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.013939778999997543,
+        0.013968175000002248,
+        0.013960615000002008,
+        0.013973781000004237,
+        0.013934863000002906
+      ],
+      "new_seconds": [
+        0.004405119000011837,
+        0.004431733999979315,
+        0.0044312150000109796,
+        0.00443893199999934,
+        0.004421790000009196
+      ],
+      "ratio_old_over_new": 3.15051628051616,
+      "dense_tau": 74.47596812924093,
+      "dense_bound": 0.16556701472819566,
+      "updated_bound": 0.1655670147281957,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.012458967000014809,
+      "shared_transfer_seconds": 0.0020077460000038627,
+      "receiver": 35302,
+      "donor": 46344,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.02927993800003037,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.455600377965008e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3722763923150093e-15
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.772801398508185e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.733088150490668e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.017412313999983553,
+        0.01925017099998172,
+        0.019876005999975632,
+        0.018492772000001878,
+        0.01771085800001515
+      ],
+      "new_seconds": [
+        0.0214520220000054,
+        0.027303552999995873,
+        0.02237500100000034,
+        0.022047090000000935,
+        0.022084476000003406
+      ],
+      "ratio_old_over_new": 0.8373652152760621,
+      "dense_tau": 9.99977373393805,
+      "dense_bound": 0.20310779665592554,
+      "updated_bound": 0.2031077966559256,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.012458967000014809,
+      "shared_transfer_seconds": 0.0020077460000038627,
+      "receiver": 35302,
+      "donor": 46344,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.00011338799998839022,
+      "initialization_seconds": 0.009019735999999057,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.455600377964832e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1762369076985795e-15
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.772801398508079e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.776397033236356e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.3665440752453504e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0074318300000015824,
+        0.007445905999986735,
+        0.007442568000016081,
+        0.007437272999993638,
+        0.007453830999992306
+      ],
+      "new_seconds": [
+        0.0026234309999892957,
+        0.0026034899999842764,
+        0.0026589040000146724,
+        0.002634475999997221,
+        0.0026118600000017977
+      ],
+      "ratio_old_over_new": 2.8369596913532122,
+      "dense_tau": 9.999773733938113,
+      "dense_bound": 0.20310779665592313,
+      "updated_bound": 0.20310779665592316,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.009974895999988576,
+      "shared_transfer_seconds": 0.0020829579999883663,
+      "receiver": 53552,
+      "donor": 95811,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.027520631999976786,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.735150435783207e-16
+        },
+        "R": {
+          "max_absolute": 1.1546319456101628e-14,
+          "relative_max_norm": 1.275747951236727e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 9.94510037331786e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9123601192856048e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.015941056000002618,
+        0.0143517779999911,
+        0.018975597000007838,
+        0.01944426500000418,
+        0.014798584999994091
+      ],
+      "new_seconds": [
+        0.016452960999998822,
+        0.013543295999994598,
+        0.014267731999979105,
+        0.018038706999988108,
+        0.015884975999995277
+      ],
+      "ratio_old_over_new": 1.0035303799015722,
+      "dense_tau": 74.31055778610732,
+      "dense_bound": 0.1625135263656732,
+      "updated_bound": 0.1625135263656732,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.009974895999988576,
+      "shared_transfer_seconds": 0.0020829579999883663,
+      "receiver": 53552,
+      "donor": 95811,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 7.533900000566973e-05,
+      "initialization_seconds": 0.008828263999987485,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.313533914377496e-16
+        },
+        "R": {
+          "max_absolute": 9.769962616701378e-15,
+          "relative_max_norm": 1.0794790356618463e-15
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.701962826652778e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 5.123679776631629e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.0073954500000184,
+        0.005649801999993542,
+        0.005636941999995315,
+        0.005642561999991358,
+        0.005656754000000319
+      ],
+      "new_seconds": [
+        0.0025965769999913846,
+        0.002686221000004707,
+        0.002093235999979015,
+        0.002115139000011368,
+        0.0021331109999778164
+      ],
+      "ratio_old_over_new": 2.6486207234655383,
+      "dense_tau": 74.3105577861082,
+      "dense_bound": 0.16251352636566863,
+      "updated_bound": 0.1625135263656687,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.009974895999988576,
+      "shared_transfer_seconds": 0.0020829579999883663,
+      "receiver": 53552,
+      "donor": 62947,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.014290230000000292,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.1567594950167334e-16
+        },
+        "R": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 5.888082568711103e-16
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.698698467094607e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763976117018848e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.3843143593495412e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.014500808999997616,
+        0.01438775799999803,
+        0.01450299100000052,
+        0.013712789000010162,
+        0.0141479689999926
+      ],
+      "new_seconds": [
+        0.015934130999994522,
+        0.013934124000002157,
+        0.013411255999983496,
+        0.01411251999999763,
+        0.013894339000017908
+      ],
+      "ratio_old_over_new": 1.03255561670011,
+      "dense_tau": 9.999770477615114,
+      "dense_bound": 0.20050052524681347,
+      "updated_bound": 0.2005005252468135,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1094393856
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.009974895999988576,
+      "shared_transfer_seconds": 0.0020829579999883663,
+      "receiver": 53552,
+      "donor": 62947,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 8.572600000888997e-05,
+      "initialization_seconds": 0.006785078000007161,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.470278485050032e-16
+        },
+        "R": {
+          "max_absolute": 1.1546319456101628e-14,
+          "relative_max_norm": 1.2757512232207383e-15
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 8.548047700641732e-16
+        },
+        "tau": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.5527952234037465e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.7686287186991224e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005645928999996386,
+        0.005626556000009941,
+        0.005606782999990401,
+        0.005601759000001039,
+        0.005617702000023428
+      ],
+      "new_seconds": [
+        0.002090374000005113,
+        0.002089802000000418,
+        0.002077824999986433,
+        0.002090629999997873,
+        0.0021024909999880492
+      ],
+      "ratio_old_over_new": 2.6874147879803743,
+      "dense_tau": 9.99977047761518,
+      "dense_bound": 0.2005005252468106,
+      "updated_bound": 0.20050052524681067,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1087111168
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.00905744900001082,
+      "shared_transfer_seconds": 0.0020931249999875945,
+      "receiver": 31151,
+      "donor": 43482,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.016816261999991866,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.283412438200077e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3694433191605573e-15
+        },
+        "s": {
+          "max_absolute": 5.684341886080801e-13,
+          "relative_max_norm": 1.2615226773820526e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9037989723566937e-16
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 8.377342283510914e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.010798287999989498,
+        0.010940991999973448,
+        0.011155002999998942,
+        0.010787131000000727,
+        0.010543572999978323
+      ],
+      "new_seconds": [
+        0.01039014700000962,
+        0.00999679399998854,
+        0.009975982000014483,
+        0.010142932999997356,
+        0.01000685600001816
+      ],
+      "ratio_old_over_new": 1.0790889765946368,
+      "dense_tau": 74.64472311176074,
+      "dense_bound": 0.16565859837349664,
+      "updated_bound": 0.1656585983734965,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.00905744900001082,
+      "shared_transfer_seconds": 0.0020931249999875945,
+      "receiver": 31151,
+      "donor": 43482,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.00013250699998934579,
+      "initialization_seconds": 0.006853221000000076,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.1417062190999897e-16
+        },
+        "R": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 7.825390395203175e-16
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.830658741673991e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 6.701873826808935e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005636124999995218,
+        0.005612436999996362,
+        0.005629492999986496,
+        0.0056087840000031974,
+        0.005638137000005372
+      ],
+      "new_seconds": [
+        0.0021095010000067305,
+        0.0021025239999801215,
+        0.002107563999999229,
+        0.002110232999996242,
+        0.0021315930000014305
+      ],
+      "ratio_old_over_new": 2.6686372748666796,
+      "dense_tau": 74.64472311176165,
+      "dense_bound": 0.1656585983734916,
+      "updated_bound": 0.16565859837349148,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.00905744900001082,
+      "shared_transfer_seconds": 0.0020931249999875945,
+      "receiver": 31151,
+      "donor": 8157,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0048828125,
+        0.54296875,
+        0.216796875
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.02040139999999724,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.283397124706981e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3694492530053634e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 1.017011016128e-15
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 6.787230268058574e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.018324302999985775,
+        0.01822787700001527,
+        0.018433207000015273,
+        0.026237636000018938,
+        0.018689906999981076
+      ],
+      "new_seconds": [
+        0.022240229000004774,
+        0.022067442000007986,
+        0.02316551699999536,
+        0.02795347500000389,
+        0.023012714999993023
+      ],
+      "ratio_old_over_new": 0.8010009683786056,
+      "dense_tau": 9.999775404986867,
+      "dense_bound": 0.20446908767962094,
+      "updated_bound": 0.2044690876796208,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.00905744900001082,
+      "shared_transfer_seconds": 0.0020931249999875945,
+      "receiver": 31151,
+      "donor": 8157,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.00011606500001448694,
+      "initialization_seconds": 0.006910331000000269,
+      "errors": {
+        "H": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 7.854246405883601e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.78178037860973e-16
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 8.71723728109695e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763967363850733e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 5.429784214446945e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005634728999979188,
+        0.005622206999987611,
+        0.00563520099998982,
+        0.005638054000002057,
+        0.005614744000013161
+      ],
+      "new_seconds": [
+        0.00208575499999597,
+        0.0020967199999972763,
+        0.002111976000009008,
+        0.0020770140000081483,
+        0.002113370000017767
+      ],
+      "ratio_old_over_new": 2.687401751300368,
+      "dense_tau": 9.999775404986929,
+      "dense_bound": 0.2044690876796177,
+      "updated_bound": 0.20446908767961758,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.009211522000015293,
+      "shared_transfer_seconds": 0.002094628999998349,
+      "receiver": 35516,
+      "donor": 25076,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.02103050099998427,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.451522700192482e-16
+        },
+        "R": {
+          "max_absolute": 1.3322676295501878e-14,
+          "relative_max_norm": 1.4705594627987646e-15
+        },
+        "s": {
+          "max_absolute": 5.684341886080801e-13,
+          "relative_max_norm": 1.2722587250026933e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9050892466249388e-16
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 8.312279192914643e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.011117493000000422,
+        0.010700599999978522,
+        0.010785088000005771,
+        0.010862731000003123,
+        0.013333969999990813
+      ],
+      "new_seconds": [
+        0.010474609999988616,
+        0.010709335000001374,
+        0.010917963999986569,
+        0.011199486999998953,
+        0.010705187000013439
+      ],
+      "ratio_old_over_new": 1.0143235784483098,
+      "dense_tau": 74.59416791301506,
+      "dense_bound": 0.16695526564656096,
+      "updated_bound": 0.16695526564656082,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.009211522000015293,
+      "shared_transfer_seconds": 0.002094628999998349,
+      "receiver": 35516,
+      "donor": 25076,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 6.972599999244267e-05,
+      "initialization_seconds": 0.00673150400001532,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.725761350096144e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1764475702390105e-15
+        },
+        "s": {
+          "max_absolute": 3.410605131648481e-13,
+          "relative_max_norm": 7.633552350015813e-16
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.8101784932498274e-16
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 4.987367515748948e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005605752000008124,
+        0.00560435899998879,
+        0.005611547999990307,
+        0.005603731999997308,
+        0.0056350560000169025
+      ],
+      "new_seconds": [
+        0.002093908000006195,
+        0.002105851999999686,
+        0.0021680050000156825,
+        0.0020888120000108756,
+        0.0020769859999916207
+      ],
+      "ratio_old_over_new": 2.6771720629519247,
+      "dense_tau": 74.59416791301604,
+      "dense_bound": 0.16695526564655555,
+      "updated_bound": 0.16695526564655547,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 44529664,
+          "peak_bytes": 70934528,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 44529664,
+          "peak_bytes": 69331968,
+          "incremental_bytes": 24802304
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.009211522000015293,
+      "shared_transfer_seconds": 0.002094628999998349,
+      "receiver": 90882,
+      "donor": 86892,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.02064272100000153,
+      "errors": {
+        "H": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.260199121844147e-15
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3724964721550153e-15
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 8.795042224128271e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763963501776496e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.026573350999996137,
+        0.027595218000016075,
+        0.02501609899999835,
+        0.02700196500001084,
+        0.024504177000011396
+      ],
+      "new_seconds": [
+        0.02599932399999716,
+        0.02288116200000445,
+        0.02382121699997697,
+        0.02597735400001966,
+        0.02524651500002051
+      ],
+      "ratio_old_over_new": 1.0525552140552688,
+      "dense_tau": 9.999777579044254,
+      "dense_bound": 0.20629410358525185,
+      "updated_bound": 0.20629410358525185,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.009211522000015293,
+      "shared_transfer_seconds": 0.002094628999998349,
+      "receiver": 90882,
+      "donor": 86892,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.00015446499998006402,
+      "initialization_seconds": 0.007037088999993557,
+      "errors": {
+        "H": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 7.876244511525761e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.372496472155014e-15
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.863361482752043e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.776396350177638e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.3454371760150326e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005675977999999304,
+        0.005663376000001108,
+        0.005717156999992312,
+        0.005672382000000198,
+        0.005697077999997191
+      ],
+      "new_seconds": [
+        0.00221944300000132,
+        0.0021480540000027304,
+        0.0021230819999971118,
+        0.0021507779999865306,
+        0.0021984920000193142
+      ],
+      "ratio_old_over_new": 2.6390348050960397,
+      "dense_tau": 9.999777579044318,
+      "dense_bound": 0.20629410358524833,
+      "updated_bound": 0.20629410358524836,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.014064704999981359,
+      "shared_transfer_seconds": 0.0021794780000163883,
+      "receiver": 69774,
+      "donor": 55472,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.035730790000002344,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.703489068645673e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.837200692564735e-16
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.711562917177105e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9076782725059853e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 3.403669016213022e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.01311241199999813,
+        0.013243544999994583,
+        0.013713703000007627,
+        0.01351331000000755,
+        0.012679566000002751
+      ],
+      "new_seconds": [
+        0.01243333400000779,
+        0.012211070999995854,
+        0.01299758400000428,
+        0.01277471800000285,
+        0.01263047699998765
+      ],
+      "ratio_old_over_new": 1.0485387844028007,
+      "dense_tau": 74.49293164373144,
+      "dense_bound": 0.16309209552055812,
+      "updated_bound": 0.16309209552055806,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.014064704999981359,
+      "shared_transfer_seconds": 0.0021794780000163883,
+      "receiver": 69774,
+      "donor": 55472,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.00011901999999963664,
+      "initialization_seconds": 0.006957676999974183,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.703489068645601e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.83720069256473e-16
+        },
+        "s": {
+          "max_absolute": 2.8421709430404007e-13,
+          "relative_max_norm": 6.22254494084055e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005687930999982882,
+        0.0058041540000033365,
+        0.005658074999985274,
+        0.005674663999997165,
+        0.005667785000014192
+      ],
+      "new_seconds": [
+        0.0021613739999963855,
+        0.0021823889999836865,
+        0.0021499430000062603,
+        0.0021586659999854874,
+        0.0021336469999937435
+      ],
+      "ratio_old_over_new": 2.6287827760456297,
+      "dense_tau": 74.49293164373225,
+      "dense_bound": 0.16309209552055362,
+      "updated_bound": 0.16309209552055362,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.014064704999981359,
+      "shared_transfer_seconds": 0.0021794780000163883,
+      "receiver": 69774,
+      "donor": 89061,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.018682818000030466,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.703476364749998e-16
+        },
+        "R": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 7.869753928755415e-16
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.692054890689169e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763976495449284e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.3859301143710538e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.012840328999999429,
+        0.012653807999981836,
+        0.012141826999993555,
+        0.012279836000004707,
+        0.012039939000004551
+      ],
+      "new_seconds": [
+        0.012008711000021322,
+        0.012266783000001169,
+        0.011751596000010522,
+        0.012210745000004408,
+        0.012901467999995475
+      ],
+      "ratio_old_over_new": 1.0056582133195209,
+      "dense_tau": 9.999770264587502,
+      "dense_bound": 0.20026677628131787,
+      "updated_bound": 0.2002667762813179,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.014064704999981359,
+      "shared_transfer_seconds": 0.0021794780000163883,
+      "receiver": 69774,
+      "donor": 89061,
+      "alpha": 5e-06,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.00011108799998282848,
+      "initialization_seconds": 0.006940444000008483,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.271301819666571e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.837192410944266e-16
+        },
+        "s": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 5.69205489068906e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.776397649544918e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.3859301143710726e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.005656638999994357,
+        0.005636046000006445,
+        0.005640231999990419,
+        0.005630381000003126,
+        0.005639989000002288
+      ],
+      "new_seconds": [
+        0.002105311999997639,
+        0.002137043999994148,
+        0.0020927060000133224,
+        0.0021121780000044055,
+        0.0020895730000063395
+      ],
+      "ratio_old_over_new": 2.6789326237672197,
+      "dense_tau": 9.99977026458756,
+      "dense_bound": 0.20026677628131517,
+      "updated_bound": 0.20026677628131515,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        },
+        {
+          "operation": "old",
+          "before_bytes": 26925056,
+          "peak_bytes": 51727360,
+          "incremental_bytes": 24802304
+        },
+        {
+          "operation": "new",
+          "before_bytes": 26925056,
+          "peak_bytes": 53329920,
+          "incremental_bytes": 26404864
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1110396928
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.19251628200001392,
+      "shared_transfer_seconds": 0.01984032500001831,
+      "receiver": 900397,
+      "donor": 732370,
+      "alpha": 5e-07,
+      "load_before": [
+        1.0849609375,
+        0.5673828125,
+        0.2265625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.35311406499997133,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.155264162992628e-16
+        },
+        "R": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 7.87402695075226e-16
+        },
+        "s": {
+          "max_absolute": 3.410605131648481e-13,
+          "relative_max_norm": 7.232311857041898e-16
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.8152316828602225e-16
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 5.27104241089923e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.30052870800000164,
+        0.310204060000018,
+        0.31279387099999667,
+        0.3035691269999745,
+        0.38615270100001453
+      ],
+      "new_seconds": [
+        0.35550422299999695,
+        0.34443344599998227,
+        0.3498745569999926,
+        0.3502125969999952,
+        0.45604664699999375
+      ],
+      "ratio_old_over_new": 0.8857592863800449,
+      "dense_tau": 74.49536959468914,
+      "dense_bound": 0.15797013257702397,
+      "updated_bound": 0.1579701325770239,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1709621248
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.19251628200001392,
+      "shared_transfer_seconds": 0.01984032500001831,
+      "receiver": 900397,
+      "donor": 732370,
+      "alpha": 5e-07,
+      "load_before": [
+        1.078125,
+        0.57470703125,
+        0.23095703125
+      ],
+      "B_transfer_seconds": 0.000152695999986463,
+      "initialization_seconds": 0.15104852000001756,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.310528325985412e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3779547163816449e-15
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.437697166549431e-16
+        },
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 3.815231682860293e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 3.5140282739326563e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05382561400000441,
+        0.0537268230000052,
+        0.053687217000003784,
+        0.053687792000005174,
+        0.053670765999981995
+      ],
+      "new_seconds": [
+        0.018927386000001434,
+        0.01882576700000982,
+        0.018859395000021095,
+        0.018836772000014435,
+        0.018836461000006466
+      ],
+      "ratio_old_over_new": 2.850158827635862,
+      "dense_tau": 74.49536959468776,
+      "dense_bound": 0.15797013257703132,
+      "updated_bound": 0.15797013257703127,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1709621248
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.19251628200001392,
+      "shared_transfer_seconds": 0.01984032500001831,
+      "receiver": 900397,
+      "donor": 370270,
+      "alpha": 5e-07,
+      "load_before": [
+        1.07177734375,
+        0.58203125,
+        0.2353515625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.38159916499998303,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.732895267856271e-16
+        },
+        "R": {
+          "max_absolute": 7.993605777301127e-15,
+          "relative_max_norm": 8.858282122094932e-16
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 8.360718024553571e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610133249791e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 5.6612082108204e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.3038376960000164,
+        0.32221076600001197,
+        0.29704745899999807,
+        0.30672136800001226,
+        0.3000800570000024
+      ],
+      "new_seconds": [
+        0.3500862869999821,
+        0.34321144199998344,
+        0.3484508750000259,
+        0.34020009200000345,
+        0.362044032
+      ],
+      "ratio_old_over_new": 0.8719670914874121,
+      "dense_tau": 9.999976502947895,
+      "dense_bound": 0.19611061513391456,
+      "updated_bound": 0.19611061513391467,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1709621248
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.19251628200001392,
+      "shared_transfer_seconds": 0.01984032500001831,
+      "receiver": 900397,
+      "donor": 370270,
+      "alpha": 5e-07,
+      "load_before": [
+        1.06591796875,
+        0.58935546875,
+        0.23974609375
+      ],
+      "B_transfer_seconds": 0.00011152600001196333,
+      "initialization_seconds": 0.15137916900002324,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.310527023808518e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.3779549967703227e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 9.754171028646175e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610133249974e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.4153020527050649e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.053817688999998836,
+        0.054284601000006205,
+        0.053694265000018504,
+        0.05367030299998987,
+        0.05370220899999367
+      ],
+      "new_seconds": [
+        0.018948894000004657,
+        0.018843406000002005,
+        0.018846874999979946,
+        0.018845632999983764,
+        0.018893066000003955
+      ],
+      "ratio_old_over_new": 2.8493959343419433,
+      "dense_tau": 9.999976502947792,
+      "dense_bound": 0.19611061513391942,
+      "updated_bound": 0.1961106151339194,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1709621248
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.18897826299999565,
+      "shared_transfer_seconds": 0.019449946999998247,
+      "receiver": 467097,
+      "donor": 312993,
+      "alpha": 5e-07,
+      "load_before": [
+        1.06591796875,
+        0.58935546875,
+        0.23974609375
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.3585051029999988,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.1564238290852355e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.85494517026364e-16
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.407540807067092e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9076287807456023e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.7633281959557153e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.3801380919999815,
+        0.40202540100000306,
+        0.40399738599998614,
+        0.29974299200000587,
+        0.3125290870000015
+      ],
+      "new_seconds": [
+        0.4302688969999906,
+        0.41992427899998575,
+        0.4162478930000191,
+        0.3649577239999928,
+        0.32654282699999726
+      ],
+      "ratio_old_over_new": 0.9132492882071215,
+      "dense_tau": 74.49486429769449,
+      "dense_bound": 0.15740447909406635,
+      "updated_bound": 0.15740447909406632,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1733586944
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.18897826299999565,
+      "shared_transfer_seconds": 0.019449946999998247,
+      "receiver": 467097,
+      "donor": 312993,
+      "alpha": 5e-07,
+      "load_before": [
+        1.06591796875,
+        0.58935546875,
+        0.23974609375
+      ],
+      "B_transfer_seconds": 9.10130000022491e-05,
+      "initialization_seconds": 0.06278398300000276,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.312847658170613e-16
+        },
+        "R": {
+          "max_absolute": 1.2434497875801753e-14,
+          "relative_max_norm": 1.379692323836912e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 9.608618065220133e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9076287807456343e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 3.5266563919112704e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05363200200000051,
+        0.053724579999993693,
+        0.05361684299998615,
+        0.05325850700000956,
+        0.053284074999993436
+      ],
+      "new_seconds": [
+        0.018822876999990967,
+        0.018823997999987796,
+        0.018862128000023404,
+        0.01875642000001676,
+        0.01875160500000561
+      ],
+      "ratio_old_over_new": 2.848493511380427,
+      "dense_tau": 74.49486429769324,
+      "dense_bound": 0.1574044790940735,
+      "updated_bound": 0.15740447909407357,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1709621248
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.18897826299999565,
+      "shared_transfer_seconds": 0.019449946999998247,
+      "receiver": 467097,
+      "donor": 368156,
+      "alpha": 5e-07,
+      "load_before": [
+        1.12939453125,
+        0.61962890625,
+        0.25390625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.36486553799997523,
+      "errors": {
+        "H": {
+          "max_absolute": 3.552713678800501e-15,
+          "relative_max_norm": 3.156423178855135e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1825934465759801e-15
+        },
+        "s": {
+          "max_absolute": 3.552713678800501e-14,
+          "relative_max_norm": 6.949883468154619e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610243499283e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.418841710308331e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.29997946599999636,
+        0.31682199100001185,
+        0.2980584469999883,
+        0.30760712099998955,
+        0.2929945639999971
+      ],
+      "new_seconds": [
+        0.3278592089999961,
+        0.32714891099999477,
+        0.32708093300001906,
+        0.3201723569999899,
+        0.3253704249999885
+      ],
+      "ratio_old_over_new": 0.9171414036536911,
+      "dense_tau": 9.999976440883241,
+      "dense_bound": 0.19562136786630907,
+      "updated_bound": 0.19562136786630904,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1733607424
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.18897826299999565,
+      "shared_transfer_seconds": 0.019449946999998247,
+      "receiver": 467097,
+      "donor": 368156,
+      "alpha": 5e-07,
+      "load_before": [
+        1.12939453125,
+        0.61962890625,
+        0.25390625
+      ],
+      "B_transfer_seconds": 0.0001204499999971631,
+      "initialization_seconds": 0.16185697099999174,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.312846357710415e-16
+        },
+        "R": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 7.883956310506547e-16
+        },
+        "s": {
+          "max_absolute": 3.552713678800501e-14,
+          "relative_max_norm": 6.949883468154849e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610243499446e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.418841710308297e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05720426700000303,
+        0.05375303799999642,
+        0.053350430999984155,
+        0.053232320999995864,
+        0.05326719899997556
+      ],
+      "new_seconds": [
+        0.019845615000008365,
+        0.018950918000001593,
+        0.018966616000000158,
+        0.018773594999998977,
+        0.018746771999985867
+      ],
+      "ratio_old_over_new": 2.815189797136987,
+      "dense_tau": 9.999976440883149,
+      "dense_bound": 0.19562136786631373,
+      "updated_bound": 0.1956213678663137,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1733586944
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.1653937259999907,
+      "shared_transfer_seconds": 0.019546558000001824,
+      "receiver": 482965,
+      "donor": 998427,
+      "alpha": 5e-07,
+      "load_before": [
+        1.11865234375,
+        0.6259765625,
+        0.25830078125
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.3685099059999857,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.461937955536338e-16
+        },
+        "R": {
+          "max_absolute": 1.1546319456101628e-14,
+          "relative_max_norm": 1.2795738287696567e-15
+        },
+        "s": {
+          "max_absolute": 6.252776074688882e-13,
+          "relative_max_norm": 1.314184913843897e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.908626878169588e-16
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 8.868240806770564e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.37464541500000337,
+        0.41496123900000725,
+        0.29511932900001625,
+        0.2942087250000043,
+        0.305984331000019
+      ],
+      "new_seconds": [
+        0.4149512820000041,
+        0.3483586520000017,
+        0.33470282600001156,
+        0.3309580179999898,
+        0.32984320399998523
+      ],
+      "ratio_old_over_new": 0.9141970345957234,
+      "dense_tau": 74.45590795006775,
+      "dense_bound": 0.15648862170295708,
+      "updated_bound": 0.15648862170295721,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.1653937259999907,
+      "shared_transfer_seconds": 0.019546558000001824,
+      "receiver": 482965,
+      "donor": 998427,
+      "alpha": 5e-07,
+      "load_before": [
+        1.26953125,
+        0.66552734375,
+        0.2734375
+      ],
+      "B_transfer_seconds": 0.00012398100000154955,
+      "initialization_seconds": 0.14907214900000554,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.73096897776833e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.842875605920414e-16
+        },
+        "s": {
+          "max_absolute": 3.126388037344441e-13,
+          "relative_max_norm": 6.570924569219908e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9086268781696243e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05368333900000266,
+        0.05378853799999206,
+        0.05371593799998209,
+        0.053683970000008685,
+        0.05371237200000678
+      ],
+      "new_seconds": [
+        0.018862197000004244,
+        0.01889867100001652,
+        0.018875952000001917,
+        0.018858938999983366,
+        0.018848267000009855
+      ],
+      "ratio_old_over_new": 2.847620136720802,
+      "dense_tau": 74.45590795006635,
+      "dense_bound": 0.15648862170296418,
+      "updated_bound": 0.15648862170296418,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.1653937259999907,
+      "shared_transfer_seconds": 0.019546558000001824,
+      "receiver": 526871,
+      "donor": 8157,
+      "alpha": 5e-07,
+      "load_before": [
+        1.24755859375,
+        0.67138671875,
+        0.27734375
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.38092817700001547,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.307957518972993e-16
+        },
+        "R": {
+          "max_absolute": 7.993605777301127e-15,
+          "relative_max_norm": 8.858472005095045e-16
+        },
+        "s": {
+          "max_absolute": 3.552713678800501e-14,
+          "relative_max_norm": 6.899679244595645e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.776361057930187e-16
+        },
+        "beta": {
+          "max_absolute": 1.1102230246251565e-16,
+          "relative_max_norm": 5.716662692997907e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.298314916999999,
+        0.3121352629999876,
+        0.2976242299999967,
+        0.3099202759999855,
+        0.29842672799998127
+      ],
+      "new_seconds": [
+        0.3376474300000041,
+        0.35670140700000275,
+        0.34296774300000266,
+        0.34377504399998315,
+        0.35248732700000573
+      ],
+      "ratio_old_over_new": 0.868087236722151,
+      "dense_tau": 9.999976251844085,
+      "dense_bound": 0.19420824425849384,
+      "updated_bound": 0.19420824425849395,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.1653937259999907,
+      "shared_transfer_seconds": 0.019546558000001824,
+      "receiver": 526871,
+      "donor": 8157,
+      "alpha": 5e-07,
+      "load_before": [
+        1.2275390625,
+        0.67724609375,
+        0.28125
+      ],
+      "B_transfer_seconds": 0.00012405999999032247,
+      "initialization_seconds": 0.15556198999999538,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.461936278459808e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1811296006793364e-15
+        },
+        "s": {
+          "max_absolute": 3.552713678800501e-14,
+          "relative_max_norm": 6.899679244595876e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610579302054e-16
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.4291656732494436e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05377108600001179,
+        0.053684407000019974,
+        0.05375389300002098,
+        0.053696972000011556,
+        0.053705127999990054
+      ],
+      "new_seconds": [
+        0.018943973000006054,
+        0.019052917999999863,
+        0.018852883999983305,
+        0.018902413999995815,
+        0.018908741999979384
+      ],
+      "ratio_old_over_new": 2.840227446122466,
+      "dense_tau": 9.99997625184398,
+      "dense_bound": 0.1942082442584983,
+      "updated_bound": 0.19420824425849834,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.2123558669999852,
+      "shared_transfer_seconds": 0.019923134000009668,
+      "receiver": 296384,
+      "donor": 111446,
+      "alpha": 5e-07,
+      "load_before": [
+        1.2275390625,
+        0.67724609375,
+        0.28125
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.31099691800002915,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.30615749740664e-16
+        },
+        "R": {
+          "max_absolute": 1.5987211554602254e-14,
+          "relative_max_norm": 1.7642080359823818e-15
+        },
+        "s": {
+          "max_absolute": 6.252776074688882e-13,
+          "relative_max_norm": 1.336470013002342e-15
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9060337867128767e-16
+        },
+        "beta": {
+          "max_absolute": 1.3877787807814457e-16,
+          "relative_max_norm": 8.708518831878356e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.29641879500002233,
+        0.30821240500000613,
+        0.2961009370000056,
+        0.305437339000008,
+        0.3005024560000038
+      ],
+      "new_seconds": [
+        0.3371343549999892,
+        0.3283858210000119,
+        0.3333404429999973,
+        0.3226312109999867,
+        0.32870406300000354
+      ],
+      "ratio_old_over_new": 0.9142036555842651,
+      "dense_tau": 74.55720257566827,
+      "dense_bound": 0.15935876210100738,
+      "updated_bound": 0.15935876210100725,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.2123558669999852,
+      "shared_transfer_seconds": 0.019923134000009668,
+      "receiver": 296384,
+      "donor": 111446,
+      "alpha": 5e-07,
+      "load_before": [
+        1.2275390625,
+        0.67724609375,
+        0.28125
+      ],
+      "B_transfer_seconds": 0.00011513100000115628,
+      "initialization_seconds": 0.06289967000000729,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.3061574974068205e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.80115575545766e-16
+        },
+        "s": {
+          "max_absolute": 3.410605131648481e-13,
+          "relative_max_norm": 7.289836434558668e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9060337867129105e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.053660121000007166,
+        0.05362773999999604,
+        0.0536237630000187,
+        0.05365803599997321,
+        0.053660159000003205
+      ],
+      "new_seconds": [
+        0.01891954800001372,
+        0.0188404099999957,
+        0.01891080199999351,
+        0.01893484000001422,
+        0.018933188999994854
+      ],
+      "ratio_old_over_new": 2.8361161693680152,
+      "dense_tau": 74.55720257566695,
+      "dense_bound": 0.15935876210101416,
+      "updated_bound": 0.15935876210101416,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 368528384,
+          "peak_bytes": 632532480,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 368528384,
+          "peak_bytes": 616530432,
+          "incremental_bytes": 248002048
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.2123558669999852,
+      "shared_transfer_seconds": 0.019923134000009668,
+      "receiver": 296384,
+      "donor": 578220,
+      "alpha": 5e-07,
+      "load_before": [
+        1.19189453125,
+        0.68798828125,
+        0.2890625
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.37090155600000685,
+      "errors": {
+        "H": {
+          "max_absolute": 5.584074869169342e-15,
+          "relative_max_norm": 4.955936658732332e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.801157590987937e-16
+        },
+        "s": {
+          "max_absolute": 4.263256414560601e-14,
+          "relative_max_norm": 8.414642619556349e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.812464348982341e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.22567431800001714,
+        0.22061059600000021,
+        0.22384346199999072,
+        0.28218722500000126,
+        0.29076087600000733
+      ],
+      "new_seconds": [
+        0.3284623459999807,
+        0.336365738000012,
+        0.33197264400001814,
+        0.41930535800000257,
+        0.4054144160000135
+      ],
+      "ratio_old_over_new": 0.6709194561308414,
+      "dense_tau": 9.999976666705946,
+      "dense_bound": 0.19737548407091424,
+      "updated_bound": 0.19737548407091418,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.2123558669999852,
+      "shared_transfer_seconds": 0.019923134000009668,
+      "receiver": 296384,
+      "donor": 578220,
+      "alpha": 5e-07,
+      "load_before": [
+        1.208984375,
+        0.6826171875,
+        0.28515625
+      ],
+      "B_transfer_seconds": 9.36130000184221e-05,
+      "initialization_seconds": 0.15286585300000866,
+      "errors": {
+        "H": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 9.45923418181184e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.1761389109185499e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 9.81708305614937e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 8.326672684688674e-17,
+          "relative_max_norm": 4.218696523473426e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.053672708000021885,
+        0.05410306200002424,
+        0.05374719400001027,
+        0.0537042999999926,
+        0.05366203400001268
+      ],
+      "new_seconds": [
+        0.01888890699999024,
+        0.018801982999974598,
+        0.018940052000004926,
+        0.018836757000002535,
+        0.018918695000024854
+      ],
+      "ratio_old_over_new": 2.8431660974359367,
+      "dense_tau": 9.999976666705848,
+      "dense_bound": 0.19737548407091826,
+      "updated_bound": 0.19737548407091834,
+      "gpu_memory": [
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.16156312499998648,
+      "shared_transfer_seconds": 0.0192675640000175,
+      "receiver": 622454,
+      "donor": 563692,
+      "alpha": 5e-07,
+      "load_before": [
+        1.2568359375,
+        0.7099609375,
+        0.29833984375
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.37766258499999594,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.737913067508119e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.834990739454266e-16
+        },
+        "s": {
+          "max_absolute": 3.979039320256561e-13,
+          "relative_max_norm": 8.495954117043383e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 2.7755575615628914e-17,
+          "relative_max_norm": 1.7462900418188884e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.30113162800000737,
+        0.3084135290000063,
+        0.29924833100000114,
+        0.29574927099997694,
+        0.3126467710000327
+      ],
+      "new_seconds": [
+        0.32864405400002283,
+        0.32547341699998356,
+        0.33868591600000286,
+        0.32502596300000164,
+        0.32364555899999914
+      ],
+      "ratio_old_over_new": 0.9252111302227259,
+      "dense_tau": 74.43889771596598,
+      "dense_bound": 0.15894023874017776,
+      "updated_bound": 0.15894023874017774,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.16156312499998648,
+      "shared_transfer_seconds": 0.0192675640000175,
+      "receiver": 622454,
+      "donor": 563692,
+      "alpha": 5e-07,
+      "load_before": [
+        1.23583984375,
+        0.71484375,
+        0.30224609375
+      ],
+      "B_transfer_seconds": 0.00011333499998045227,
+      "initialization_seconds": 0.1612455979999936,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.317217423344316e-16
+        },
+        "R": {
+          "max_absolute": 1.0658141036401503e-14,
+          "relative_max_norm": 1.180198888734513e-15
+        },
+        "s": {
+          "max_absolute": 4.547473508864641e-13,
+          "relative_max_norm": 9.709661848050087e-16
+        },
+        "tau": {
+          "max_absolute": 1.4210854715202004e-14,
+          "relative_max_norm": 1.9090630236662172e-16
+        },
+        "beta": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05538234100004047,
+        0.05367164799997681,
+        0.05364975700001651,
+        0.05413470599995662,
+        0.05378715699998793
+      ],
+      "new_seconds": [
+        0.018853573999990658,
+        0.01883592899997666,
+        0.01883696800001644,
+        0.018975413000021035,
+        0.018850767000003543
+      ],
+      "ratio_old_over_new": 2.8533139792125075,
+      "dense_tau": 74.4388977159648,
+      "dense_bound": 0.15894023874018354,
+      "updated_bound": 0.15894023874018354,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.16156312499998648,
+      "shared_transfer_seconds": 0.0192675640000175,
+      "receiver": 622454,
+      "donor": 278941,
+      "alpha": 5e-07,
+      "load_before": [
+        1.23583984375,
+        0.71484375,
+        0.30224609375
+      ],
+      "B_transfer_seconds": 0.0,
+      "initialization_seconds": 0.26482252400001016,
+      "errors": {
+        "H": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 6.317216020298902e-16
+        },
+        "R": {
+          "max_absolute": 8.881784197001252e-15,
+          "relative_max_norm": 9.834991919998855e-16
+        },
+        "s": {
+          "max_absolute": 3.552713678800501e-14,
+          "relative_max_norm": 6.983934288745286e-16
+        },
+        "tau": {
+          "max_absolute": 0.0,
+          "relative_max_norm": 0.0
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.823847997657869e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.2282208010000204,
+        0.23214794400001892,
+        0.233305066000014,
+        0.3089109160000021,
+        0.28266943900001706
+      ],
+      "new_seconds": [
+        0.27074096700005157,
+        0.2606429100000014,
+        0.2730365490000395,
+        0.35293286500001386,
+        0.3306299569999851
+      ],
+      "ratio_old_over_new": 0.8544829139339153,
+      "dense_tau": 9.999976560423491,
+      "dense_bound": 0.19657981335149555,
+      "updated_bound": 0.1965798133514955,
+      "gpu_memory": [],
+      "process_wide_peak_rss_bytes": 1837608960
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "device": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.16156312499998648,
+      "shared_transfer_seconds": 0.0192675640000175,
+      "receiver": 622454,
+      "donor": 278941,
+      "alpha": 5e-07,
+      "load_before": [
+        1.29736328125,
+        0.736328125,
+        0.3115234375
+      ],
+      "B_transfer_seconds": 0.00013932600000998718,
+      "initialization_seconds": 0.16187428399996406,
+      "errors": {
+        "H": {
+          "max_absolute": 5.329070518200751e-15,
+          "relative_max_norm": 4.737912015224295e-16
+        },
+        "R": {
+          "max_absolute": 9.769962616701378e-15,
+          "relative_max_norm": 1.0818491111998762e-15
+        },
+        "s": {
+          "max_absolute": 4.973799150320701e-14,
+          "relative_max_norm": 9.777508004243656e-16
+        },
+        "tau": {
+          "max_absolute": 1.7763568394002505e-15,
+          "relative_max_norm": 1.7763610031152307e-16
+        },
+        "beta": {
+          "max_absolute": 5.551115123125783e-17,
+          "relative_max_norm": 2.82384799765782e-16
+        }
+      },
+      "failures": [],
+      "old_seconds": [
+        0.05717632699997921,
+        0.05412983100001156,
+        0.05373865799998612,
+        0.053664565999952174,
+        0.05368504000000485
+      ],
+      "new_seconds": [
+        0.01975760900000978,
+        0.018839298999978382,
+        0.01890770599999314,
+        0.01883154500001183,
+        0.018936978999988696
+      ],
+      "ratio_old_over_new": 2.842156420245037,
+      "dense_tau": 9.9999765604234,
+      "dense_bound": 0.19657981335149893,
+      "updated_bound": 0.19657981335149888,
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        },
+        {
+          "operation": "old",
+          "before_bytes": 192524288,
+          "peak_bytes": 440526336,
+          "incremental_bytes": 248002048
+        },
+        {
+          "operation": "new",
+          "before_bytes": 192524288,
+          "peak_bytes": 456528384,
+          "incremental_bytes": 264004096
+        }
+      ],
+      "process_wide_peak_rss_bytes": 1837608960
+    }
+  ],
+  "cross_device": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.552713678800501e-13,
+          "relative_max_norm": 4.7738262700146756e-15
+        },
+        "beta": {
+          "max_absolute": 1.887379141862766e-15,
+          "relative_max_norm": 1.1213900366411828e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 2.3092638912203256e-14,
+          "relative_max_norm": 2.309777072089104e-15
+        },
+        "beta": {
+          "max_absolute": 9.992007221626409e-16,
+          "relative_max_norm": 4.823214944618137e-15
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 4.263256414560601e-13,
+          "relative_max_norm": 5.727694817097131e-15
+        },
+        "beta": {
+          "max_absolute": 2.3037127760972e-15,
+          "relative_max_norm": 1.37023881726512e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.019806626980426e-14,
+          "relative_max_norm": 3.020464443847255e-15
+        },
+        "beta": {
+          "max_absolute": 1.4432899320127035e-15,
+          "relative_max_norm": 6.844311012631052e-15
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.694822225952521e-13,
+          "relative_max_norm": 4.899751479276209e-15
+        },
+        "beta": {
+          "max_absolute": 1.9984014443252818e-15,
+          "relative_max_norm": 1.1571123332189044e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.019806626980426e-14,
+          "relative_max_norm": 3.020442221935082e-15
+        },
+        "beta": {
+          "max_absolute": 1.3322676295501878e-15,
+          "relative_max_norm": 6.1312542962133e-15
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.552713678800501e-13,
+          "relative_max_norm": 4.782409099362216e-15
+        },
+        "beta": {
+          "max_absolute": 2.248201624865942e-15,
+          "relative_max_norm": 1.1826880531977674e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.197442310920451e-14,
+          "relative_max_norm": 3.1980817488027345e-15
+        },
+        "beta": {
+          "max_absolute": 1.5265566588595902e-15,
+          "relative_max_norm": 6.697252468181228e-15
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 3.410605131648481e-13,
+          "relative_max_norm": 4.569147408336895e-15
+        },
+        "beta": {
+          "max_absolute": 1.970645868709653e-15,
+          "relative_max_norm": 1.0488363217187639e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 2.842170943040401e-14,
+          "relative_max_norm": 2.842735076849339e-15
+        },
+        "beta": {
+          "max_absolute": 1.3600232051658168e-15,
+          "relative_max_norm": 5.922525215193247e-15
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 8.242295734817162e-13,
+          "relative_max_norm": 1.1067054167747225e-14
+        },
+        "beta": {
+          "max_absolute": 4.218847493575595e-15,
+          "relative_max_norm": 2.548120771822449e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 6.394884621840902e-14,
+          "relative_max_norm": 6.395029319650924e-15
+        },
+        "beta": {
+          "max_absolute": 2.4147350785597155e-15,
+          "relative_max_norm": 1.1888933454634406e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 8.810729923425242e-13,
+          "relative_max_norm": 1.185663273957075e-14
+        },
+        "beta": {
+          "max_absolute": 4.579669976578771e-15,
+          "relative_max_norm": 2.8180238771473165e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 6.572520305780927e-14,
+          "relative_max_norm": 6.572671163296974e-15
+        },
+        "beta": {
+          "max_absolute": 2.858824288409778e-15,
+          "relative_max_norm": 1.4258437901300277e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 9.094947017729282e-13,
+          "relative_max_norm": 1.218431342308284e-14
+        },
+        "beta": {
+          "max_absolute": 5.051514762044462e-15,
+          "relative_max_norm": 3.049352591197973e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 6.217248937900877e-14,
+          "relative_max_norm": 6.217388577347795e-15
+        },
+        "beta": {
+          "max_absolute": 3.247402347028583e-15,
+          "relative_max_norm": 1.5882118827257064e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 9.805489753489383e-13,
+          "relative_max_norm": 1.3145115801712078e-14
+        },
+        "beta": {
+          "max_absolute": 5.412337245047638e-15,
+          "relative_max_norm": 3.241788885236711e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 6.394884621840902e-14,
+          "relative_max_norm": 6.395026860639538e-15
+        },
+        "beta": {
+          "max_absolute": 3.524958103184872e-15,
+          "relative_max_norm": 1.7087052135390623e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 8.100187187665142e-13,
+          "relative_max_norm": 1.0873766153284115e-14
+        },
+        "beta": {
+          "max_absolute": 4.496403249731884e-15,
+          "relative_max_norm": 2.756971903132548e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 5.861977570020827e-14,
+          "relative_max_norm": 5.862112243498263e-15
+        },
+        "beta": {
+          "max_absolute": 2.6922908347160046e-15,
+          "relative_max_norm": 1.3443522109399223e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.3784529073745944e-12,
+          "relative_max_norm": 1.8503873661872077e-14
+        },
+        "beta": {
+          "max_absolute": 7.355227538141662e-15,
+          "relative_max_norm": 4.656087462960986e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.0302869668521453e-13,
+          "relative_max_norm": 1.0302893877284879e-14
+        },
+        "beta": {
+          "max_absolute": 4.85722573273506e-15,
+          "relative_max_norm": 2.476778592233925e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.2505552149377763e-12,
+          "relative_max_norm": 1.67871332705613e-14
+        },
+        "beta": {
+          "max_absolute": 7.16093850883226e-15,
+          "relative_max_norm": 4.549386745565746e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 9.237055564881302e-14,
+          "relative_max_norm": 9.237077326619628e-15
+        },
+        "beta": {
+          "max_absolute": 4.6629367034256575e-15,
+          "relative_max_norm": 2.383654073317996e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.4068746168049984e-12,
+          "relative_max_norm": 1.8895406093878923e-14
+        },
+        "beta": {
+          "max_absolute": 7.105427357601002e-15,
+          "relative_max_norm": 4.540539293066529e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.0480505352461478e-13,
+          "relative_max_norm": 1.0480530241788102e-14
+        },
+        "beta": {
+          "max_absolute": 4.468647674116255e-15,
+          "relative_max_norm": 2.3009567339316572e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.3216094885137863e-12,
+          "relative_max_norm": 1.7726114216429754e-14
+        },
+        "beta": {
+          "max_absolute": 6.772360450213455e-15,
+          "relative_max_norm": 4.249757189956638e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 9.769962616701378e-14,
+          "relative_max_norm": 9.769985413295634e-15
+        },
+        "beta": {
+          "max_absolute": 4.0245584642661925e-15,
+          "relative_max_norm": 2.0390366530121974e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 1.1795009413617663e-12,
+          "relative_max_norm": 1.5845223096429352e-14
+        },
+        "beta": {
+          "max_absolute": 5.773159728050814e-15,
+          "relative_max_norm": 3.632283286983288e-14
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "I",
+      "status": "PASS",
+      "errors": {
+        "tau": {
+          "max_absolute": 9.059419880941277e-14,
+          "relative_max_norm": 9.059441115887593e-15
+        },
+        "beta": {
+          "max_absolute": 3.3861802251067274e-15,
+          "relative_max_norm": 1.7225472785713e-14
+        }
+      },
+      "failures": []
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "interop_threads": 1,
+    "OMP": "1",
+    "MKL": "1",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "checkout_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "science_seconds": 85.75682982599997
+}

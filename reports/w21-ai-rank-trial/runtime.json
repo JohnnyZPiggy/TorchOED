@@ -1,0 +1,113 @@
+{
+  "issue": 803,
+  "started_utc": "2026-12-02T12:34:05.092844+00:00",
+  "finished_utc": "2026-12-02T12:34:57.312148+00:00",
+  "total_elapsed_seconds": 52.219334,
+  "budget_seconds": 1500.0,
+  "stopped_reason": null,
+  "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "script_commit_sha": "d4942313dfaf41f7249bcc0e53131a6589279900",
+  "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "torch_num_threads": 1,
+  "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "invocations": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 4.509585,
+      "cpu_load_before_pct": 7.5,
+      "cpu_load_after_pct": 0.0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 4.420828,
+      "cpu_load_before_pct": 1.55,
+      "cpu_load_after_pct": 0.0
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 4.447464,
+      "cpu_load_before_pct": 5.99,
+      "cpu_load_after_pct": 2.04
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 4.537608,
+      "cpu_load_before_pct": 0.95,
+      "cpu_load_after_pct": 1.47
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 4.521023,
+      "cpu_load_before_pct": 11.32,
+      "cpu_load_after_pct": 8.91
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 5.218955,
+      "cpu_load_before_pct": 0.49,
+      "cpu_load_after_pct": 0.0
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 5.137102,
+      "cpu_load_before_pct": 0.95,
+      "cpu_load_after_pct": 1.01
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 5.172079,
+      "cpu_load_before_pct": 1.53,
+      "cpu_load_after_pct": 2.4
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 5.137861,
+      "cpu_load_before_pct": 5.26,
+      "cpu_load_after_pct": 5.18
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "status": "PASS",
+      "returncode": 0,
+      "wall_seconds": 5.095472,
+      "cpu_load_before_pct": 8.29,
+      "cpu_load_after_pct": 5.15
+    }
+  ]
+}

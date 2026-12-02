@@ -1,0 +1,1088 @@
+{
+  "issue": 803,
+  "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "script_path": "tools/bench_ai_rank_update.py",
+  "script_commit_sha": "d4942313dfaf41f7249bcc0e53131a6589279900",
+  "runs": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.01138020004145801,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.224105902480209e-16
+            },
+            "R": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 7.913053791777594e-16
+            },
+            "s": {
+              "max_absolute": 2.8421709430404007e-13,
+              "relative_max_norm": 6.427751154906303e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.909530508005789e-16
+            },
+            "beta": {
+              "max_absolute": 5.551115123125783e-17,
+              "relative_max_norm": 3.298205990121443e-16
+            }
+          },
+          "initialization_seconds": 0.012093900004401803,
+          "receiver": 7739,
+          "donor": 2488,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0015076000127010047,
+            0.0014765000087209046,
+            0.0014897999935783446,
+            0.0016447000089101493,
+            0.0015165000222623348
+          ],
+          "new_seconds": [
+            0.0010160999954678118,
+            0.0010136999771930277,
+            0.000989499967545271,
+            0.000989799969829619,
+            0.0010111000156030059
+          ],
+          "ratio_old_over_new": 1.491049341742808,
+          "dense_bound": 0.1683071081597722,
+          "updated_bound": 0.16830710815977226,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.223921326497817e-16
+            },
+            "R": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 9.89149955429897e-16
+            },
+            "s": {
+              "max_absolute": 3.552713678800501e-14,
+              "relative_max_norm": 7.361610445016659e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            }
+          },
+          "initialization_seconds": 0.002224800002295524,
+          "receiver": 7739,
+          "donor": 2932,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.001519799989182502,
+            0.001532800029963255,
+            0.00149200001033023,
+            0.0015200000489130616,
+            0.0015176000306382775
+          ],
+          "new_seconds": [
+            0.0010807000217027962,
+            0.0010624999995343387,
+            0.0010377999860793352,
+            0.000998699979390949,
+            0.0009843000443652272
+          ],
+          "ratio_old_over_new": 1.46444402540811,
+          "dense_bound": 0.20716487522031912,
+          "updated_bound": 0.20716487522031912,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.0016778000281192362,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.254824182172647e-16
+            },
+            "R": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 9.556477374974233e-16
+            },
+            "s": {
+              "max_absolute": 2.8421709430404007e-13,
+              "relative_max_norm": 6.419787831373099e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            }
+          },
+          "initialization_seconds": 0.00320759997703135,
+          "receiver": 2892,
+          "donor": 6893,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0014640999725088477,
+            0.0015002000145614147,
+            0.0014932999620214105,
+            0.0014989000046625733,
+            0.0017560000414960086
+          ],
+          "new_seconds": [
+            0.0009191000135615468,
+            0.0009707000572234392,
+            0.000929199974052608,
+            0.0009295000345446169,
+            0.0009560000034980476
+          ],
+          "ratio_old_over_new": 1.6125873576722547,
+          "dense_bound": 0.16812490983834383,
+          "updated_bound": 0.16812490983834383,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 5.329070518200751e-15,
+              "relative_max_norm": 4.690993707212582e-16
+            },
+            "R": {
+              "max_absolute": 9.769962616701378e-15,
+              "relative_max_norm": 1.0512232350917701e-15
+            },
+            "s": {
+              "max_absolute": 2.842170943040401e-14,
+              "relative_max_norm": 5.994716300553264e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 5.551115123125783e-17,
+              "relative_max_norm": 2.6324273125505346e-16
+            }
+          },
+          "initialization_seconds": 0.002363600011449307,
+          "receiver": 2892,
+          "donor": 9053,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0015338999801315367,
+            0.0015088999643921852,
+            0.00146540004061535,
+            0.001560000004246831,
+            0.0015370000037364662
+          ],
+          "new_seconds": [
+            0.0008614000398665667,
+            0.0009340000106021762,
+            0.000957600015681237,
+            0.000978299998678267,
+            0.001119100023061037
+          ],
+          "ratio_old_over_new": 1.6018169956276784,
+          "dense_bound": 0.21087439325142687,
+          "updated_bound": 0.21087439325142682,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.001727099996060133,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.0658141036401503e-14,
+              "relative_max_norm": 9.319689017444362e-16
+            },
+            "R": {
+              "max_absolute": 1.3322676295501878e-14,
+              "relative_max_norm": 1.461838206517692e-15
+            },
+            "s": {
+              "max_absolute": 3.979039320256561e-13,
+              "relative_max_norm": 9.113096065279503e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.8845197997215328e-16
+            },
+            "beta": {
+              "max_absolute": 1.3877787807814457e-16,
+              "relative_max_norm": 8.035502314021009e-16
+            }
+          },
+          "initialization_seconds": 0.0032458999776281416,
+          "receiver": 6915,
+          "donor": 5673,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0015269999857991934,
+            0.0015234000165946782,
+            0.0015356999938376248,
+            0.0014890999882481992,
+            0.0014992000069469213
+          ],
+          "new_seconds": [
+            0.0009286999702453613,
+            0.000950200017541647,
+            0.0010744999744929373,
+            0.0009267000132240355,
+            0.0009176000021398067
+          ],
+          "ratio_old_over_new": 1.6403575593872344,
+          "dense_bound": 0.17270591514359152,
+          "updated_bound": 0.17270591514359138,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.2434497875801753e-14,
+              "relative_max_norm": 1.0872846606457619e-15
+            },
+            "R": {
+              "max_absolute": 1.0658141036401503e-14,
+              "relative_max_norm": 1.1694832557154829e-15
+            },
+            "s": {
+              "max_absolute": 2.842170943040401e-14,
+              "relative_max_norm": 6.17708732003339e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 5.551115123125783e-17,
+              "relative_max_norm": 2.5546892900890127e-16
+            }
+          },
+          "initialization_seconds": 0.0022526999819092453,
+          "receiver": 6915,
+          "donor": 754,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0015756000066176057,
+            0.0015540000167675316,
+            0.001510299975052476,
+            0.0016166000277735293,
+            0.0016431999974884093
+          ],
+          "new_seconds": [
+            0.0009950000094249845,
+            0.0009973000269383192,
+            0.0009819999686442316,
+            0.0010797999566420913,
+            0.000992199988104403
+          ],
+          "ratio_old_over_new": 1.5835175795909318,
+          "dense_bound": 0.21729120424395584,
+          "updated_bound": 0.2172912042439558,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.001584600016940385,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.306732483116582e-16
+            },
+            "R": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 9.676603807749414e-16
+            },
+            "s": {
+              "max_absolute": 3.410605131648481e-13,
+              "relative_max_norm": 8.727362286049895e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.9129636397448064e-16
+            },
+            "beta": {
+              "max_absolute": 8.326672684688674e-17,
+              "relative_max_norm": 4.3803261229551223e-16
+            }
+          },
+          "initialization_seconds": 0.00313660001847893,
+          "receiver": 9364,
+          "donor": 3626,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.001494100026320666,
+            0.0015292000025510788,
+            0.0015567999798804522,
+            0.0014847000129520893,
+            0.0014676999999210238
+          ],
+          "new_seconds": [
+            0.0009113000123761594,
+            0.0009996999870054424,
+            0.0012279999791644514,
+            0.000972400011960417,
+            0.0010125000262632966
+          ],
+          "ratio_old_over_new": 1.4945484102647408,
+          "dense_bound": 0.19009252852322345,
+          "updated_bound": 0.19009252852322336,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 7.883290459908979e-16
+            },
+            "R": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 9.676575460960063e-16
+            },
+            "s": {
+              "max_absolute": 2.842170943040401e-14,
+              "relative_max_norm": 6.479676072680085e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.2176822669420985e-16
+            }
+          },
+          "initialization_seconds": 0.0022855999995954335,
+          "receiver": 9364,
+          "donor": 5205,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0017638999852351844,
+            0.0014979000552557409,
+            0.0015044999890960753,
+            0.00150379998376593,
+            0.001509999972768128
+          ],
+          "new_seconds": [
+            0.000881000014487654,
+            0.0010175000061281025,
+            0.0009803999564610422,
+            0.0009425000171177089,
+            0.0009626999963074923
+          ],
+          "ratio_old_over_new": 1.5627921417541264,
+          "dense_bound": 0.22793775001199643,
+          "updated_bound": 0.2279377500119964,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.0017757999594323337,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 7.727299841533433e-16
+            },
+            "R": {
+              "max_absolute": 1.1546319456101628e-14,
+              "relative_max_norm": 1.2412345478794565e-15
+            },
+            "s": {
+              "max_absolute": 3.979039320256561e-13,
+              "relative_max_norm": 1.0015735048638655e-15
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.9038114201402965e-16
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.4772342559420586e-16
+            }
+          },
+          "initialization_seconds": 0.003200399980414659,
+          "receiver": 7370,
+          "donor": 3528,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.00150529999518767,
+            0.001679499982856214,
+            0.0014899999951012433,
+            0.0014833000022917986,
+            0.001490199996624142
+          ],
+          "new_seconds": [
+            0.0009648000122979283,
+            0.0009809000184759498,
+            0.0009950000094249845,
+            0.0009561999468132854,
+            0.0009518999722786248
+          ],
+          "ratio_old_over_new": 1.5445687993668589,
+          "dense_bound": 0.18788878949959556,
+          "updated_bound": 0.1878887894995956,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 5.329070518200751e-15,
+              "relative_max_norm": 4.636295701314932e-16
+            },
+            "R": {
+              "max_absolute": 7.993605777301127e-15,
+              "relative_max_norm": 8.593125107776144e-16
+            },
+            "s": {
+              "max_absolute": 2.1316282072803006e-14,
+              "relative_max_norm": 4.895950878439014e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            }
+          },
+          "initialization_seconds": 0.0022773999953642488,
+          "receiver": 7370,
+          "donor": 2247,
+          "alpha": 5e-05,
+          "old_seconds": [
+            0.0015643999795429409,
+            0.0015015999670140445,
+            0.0015937999705784023,
+            0.0016355999978259206,
+            0.0015081999590620399
+          ],
+          "new_seconds": [
+            0.0009939000010490417,
+            0.0010028000106103718,
+            0.0012996000004932284,
+            0.0010021000052802265,
+            0.000999899988528341
+          ],
+          "ratio_old_over_new": 1.5611216159064616,
+          "dense_bound": 0.2296356968944337,
+          "updated_bound": 0.2296356968944337,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.015805200033355504,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.303747716395825e-16
+            },
+            "R": {
+              "max_absolute": 9.769962616701378e-15,
+              "relative_max_norm": 1.0782133525232412e-15
+            },
+            "s": {
+              "max_absolute": 3.410605131648481e-13,
+              "relative_max_norm": 7.582092911965436e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.9081127875433657e-16
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.6763952446184356e-16
+            }
+          },
+          "initialization_seconds": 0.030000700033269823,
+          "receiver": 35302,
+          "donor": 19216,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.02476060000481084,
+            0.02387899998575449,
+            0.023135999974329025,
+            0.023401299957185984,
+            0.023530100006610155
+          ],
+          "new_seconds": [
+            0.016526299994438887,
+            0.012847300036810338,
+            0.013776799954939634,
+            0.014422399981413037,
+            0.01321279996773228
+          ],
+          "ratio_old_over_new": 1.7079510542049718,
+          "dense_bound": 0.16556701472835758,
+          "updated_bound": 0.1655670147283576,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.105427357601002e-15,
+              "relative_max_norm": 6.303733585313451e-16
+            },
+            "R": {
+              "max_absolute": 1.2434497875801753e-14,
+              "relative_max_norm": 1.372276392315013e-15
+            },
+            "s": {
+              "max_absolute": 4.263256414560601e-14,
+              "relative_max_norm": 8.65920209776821e-16
+            },
+            "tau": {
+              "max_absolute": 1.7763568394002505e-15,
+              "relative_max_norm": 1.7763970332367412e-16
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.3665440752446852e-16
+            }
+          },
+          "initialization_seconds": 0.03243120003025979,
+          "receiver": 35302,
+          "donor": 46344,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.02332499995827675,
+            0.022876199975144118,
+            0.024288899963721633,
+            0.023203799966722727,
+            0.022884400037582964
+          ],
+          "new_seconds": [
+            0.013005299959331751,
+            0.013102099997922778,
+            0.014431799994781613,
+            0.013053200033027679,
+            0.013384299993049353
+          ],
+          "ratio_old_over_new": 1.7709985399593564,
+          "dense_bound": 0.203107796656022,
+          "updated_bound": 0.20310779665602197,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.01675840001553297,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 7.549516567451064e-15,
+              "relative_max_norm": 6.708129784029941e-16
+            },
+            "R": {
+              "max_absolute": 1.1546319456101628e-14,
+              "relative_max_norm": 1.2757479512367336e-15
+            },
+            "s": {
+              "max_absolute": 6.252776074688882e-13,
+              "relative_max_norm": 1.3674513013330707e-15
+            },
+            "tau": {
+              "max_absolute": 2.842170943040401e-14,
+              "relative_max_norm": 3.8247202385726873e-16
+            },
+            "beta": {
+              "max_absolute": 1.3877787807814457e-16,
+              "relative_max_norm": 8.53946629437746e-16
+            }
+          },
+          "initialization_seconds": 0.02993870002683252,
+          "receiver": 53552,
+          "donor": 95811,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.025007100019138306,
+            0.02335460000904277,
+            0.026379000046290457,
+            0.023454399954061955,
+            0.023936100013088435
+          ],
+          "new_seconds": [
+            0.013025299995206296,
+            0.01545910001732409,
+            0.013332100003026426,
+            0.01350330002605915,
+            0.013305400032550097
+          ],
+          "ratio_old_over_new": 1.7953735726295834,
+          "dense_bound": 0.16251352636583208,
+          "updated_bound": 0.16251352636583222,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.2434497875801753e-14,
+              "relative_max_norm": 1.1048658232564712e-15
+            },
+            "R": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.5701553516563017e-15
+            },
+            "s": {
+              "max_absolute": 5.684341886080802e-14,
+              "relative_max_norm": 1.1397396934197222e-15
+            },
+            "tau": {
+              "max_absolute": 3.552713678800501e-15,
+              "relative_max_norm": 3.552795223404519e-16
+            },
+            "beta": {
+              "max_absolute": 1.1102230246251565e-16,
+              "relative_max_norm": 5.537257437395442e-16
+            }
+          },
+          "initialization_seconds": 0.03289779997430742,
+          "receiver": 53552,
+          "donor": 62947,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.023157000017818063,
+            0.024589599983301014,
+            0.025927700044121593,
+            0.026232499978505075,
+            0.025244100019335747
+          ],
+          "new_seconds": [
+            0.013026000000536442,
+            0.013228999974671751,
+            0.015171199978794903,
+            0.016596600005868822,
+            0.013334599963854998
+          ],
+          "ratio_old_over_new": 1.8931276594545654,
+          "dense_bound": 0.20050052524691206,
+          "updated_bound": 0.20050052524691217,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.01650200004223734,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 3.552713678800501e-15,
+              "relative_max_norm": 3.1417062191018524e-16
+            },
+            "R": {
+              "max_absolute": 9.769962616701378e-15,
+              "relative_max_norm": 1.075991179340432e-15
+            },
+            "s": {
+              "max_absolute": 2.8421709430404007e-13,
+              "relative_max_norm": 6.307613386918712e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.9037989723574313e-16
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.6754684567005873e-16
+            }
+          },
+          "initialization_seconds": 0.03136859997175634,
+          "receiver": 31151,
+          "donor": 43482,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.0257514999830164,
+            0.023272199963685125,
+            0.027409400034230202,
+            0.02381649997550994,
+            0.023616500024218112
+          ],
+          "new_seconds": [
+            0.015606899978592992,
+            0.013666699989698827,
+            0.01528280001366511,
+            0.013002399995457381,
+            0.013581399980466813
+          ],
+          "ratio_old_over_new": 1.7426664808228358,
+          "dense_bound": 0.16565859837365438,
+          "updated_bound": 0.1656585983736544,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 5.329070518200751e-15,
+              "relative_max_norm": 4.712547843532956e-16
+            },
+            "R": {
+              "max_absolute": 7.993605777301127e-15,
+              "relative_max_norm": 8.80360234074872e-16
+            },
+            "s": {
+              "max_absolute": 2.842170943040401e-14,
+              "relative_max_norm": 5.811491520735404e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 2.7755575615628914e-17,
+              "relative_max_norm": 1.3574460536110721e-16
+            }
+          },
+          "initialization_seconds": 0.03192820004187524,
+          "receiver": 31151,
+          "donor": 8157,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.0254420000128448,
+            0.02503760001854971,
+            0.024887499981559813,
+            0.02451439999276772,
+            0.024796799989417195
+          ],
+          "new_seconds": [
+            0.01503990002674982,
+            0.014016700035426766,
+            0.01563979999627918,
+            0.014042099996004254,
+            0.013644399994518608
+          ],
+          "ratio_old_over_new": 1.7723488643893484,
+          "dense_bound": 0.20446908767971772,
+          "updated_bound": 0.2044690876797177,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.016326599987223744,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 5.329070518200751e-15,
+              "relative_max_norm": 4.725761350098924e-16
+            },
+            "R": {
+              "max_absolute": 8.881784197001252e-15,
+              "relative_max_norm": 9.803729751991726e-16
+            },
+            "s": {
+              "max_absolute": 3.410605131648481e-13,
+              "relative_max_norm": 7.633552350026411e-16
+            },
+            "tau": {
+              "max_absolute": 1.4210854715202004e-14,
+              "relative_max_norm": 1.905089246625682e-16
+            },
+            "beta": {
+              "max_absolute": 8.326672684688674e-17,
+              "relative_max_norm": 4.987367515744036e-16
+            }
+          },
+          "initialization_seconds": 0.030453199986368418,
+          "receiver": 35516,
+          "donor": 25076,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.02763919997960329,
+            0.02378099999623373,
+            0.02322719997027889,
+            0.023248799960128963,
+            0.023429599998053163
+          ],
+          "new_seconds": [
+            0.01316099998075515,
+            0.012904000002890825,
+            0.01304109999909997,
+            0.013042200007475913,
+            0.012766300002112985
+          ],
+          "ratio_old_over_new": 1.7965969128118144,
+          "dense_bound": 0.16695526564672,
+          "updated_bound": 0.16695526564671992,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.1546319456101628e-14,
+              "relative_max_norm": 1.0239117864989495e-15
+            },
+            "R": {
+              "max_absolute": 1.687538997430238e-14,
+              "relative_max_norm": 1.862673783638942e-15
+            },
+            "s": {
+              "max_absolute": 4.263256414560601e-14,
+              "relative_max_norm": 8.795042224134386e-16
+            },
+            "tau": {
+              "max_absolute": 0.0,
+              "relative_max_norm": 0.0
+            },
+            "beta": {
+              "max_absolute": 1.3877787807814457e-16,
+              "relative_max_norm": 6.727185880071771e-16
+            }
+          },
+          "initialization_seconds": 0.032521800021640956,
+          "receiver": 90882,
+          "donor": 86892,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.023268899996764958,
+            0.024014500027988106,
+            0.02383459999691695,
+            0.023354099947027862,
+            0.02352960000280291
+          ],
+          "new_seconds": [
+            0.013587999972514808,
+            0.01319809997221455,
+            0.014466800028458238,
+            0.013272900017909706,
+            0.013168699981179088
+          ],
+          "ratio_old_over_new": 1.7727550099114275,
+          "dense_bound": 0.20629410358535236,
+          "updated_bound": 0.2062941035853525,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "threads": 1,
+      "input_generation_seconds": 0.01611969998339191,
+      "criteria": {
+        "A": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.4307999229856705e-14,
+              "relative_max_norm": 1.2628378202542734e-15
+            },
+            "R": {
+              "max_absolute": 2.220446049250313e-14,
+              "relative_max_norm": 2.459300173141184e-15
+            },
+            "s": {
+              "max_absolute": 1.0231815394945443e-12,
+              "relative_max_norm": 2.2401161787057353e-15
+            },
+            "tau": {
+              "max_absolute": 4.263256414560601e-14,
+              "relative_max_norm": 5.723034817520177e-16
+            },
+            "beta": {
+              "max_absolute": 1.942890293094024e-16,
+              "relative_max_norm": 1.1912841556733974e-15
+            }
+          },
+          "initialization_seconds": 0.03072730003623292,
+          "receiver": 69774,
+          "donor": 55472,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.025070000032428652,
+            0.024707800010219216,
+            0.024553700000979006,
+            0.023341900028754026,
+            0.02311010000994429
+          ],
+          "new_seconds": [
+            0.01570660003926605,
+            0.014501800003927201,
+            0.013400800002273172,
+            0.01338329998543486,
+            0.01310179999563843
+          ],
+          "ratio_old_over_new": 1.8322562829692237,
+          "dense_bound": 0.16309209552071696,
+          "updated_bound": 0.16309209552071716,
+          "oracle": false
+        },
+        "I": {
+          "status": "PASS",
+          "failures": [],
+          "errors": {
+            "H": {
+              "max_absolute": 1.5987211554602254e-14,
+              "relative_max_norm": 1.4110429094257911e-15
+            },
+            "R": {
+              "max_absolute": 2.042810365310288e-14,
+              "relative_max_norm": 2.2625542545171833e-15
+            },
+            "s": {
+              "max_absolute": 6.394884621840902e-14,
+              "relative_max_norm": 1.2807123504059692e-15
+            },
+            "tau": {
+              "max_absolute": 3.552713678800501e-15,
+              "relative_max_norm": 3.552795299090621e-16
+            },
+            "beta": {
+              "max_absolute": 1.3877787807814457e-16,
+              "relative_max_norm": 6.929650571851858e-16
+            }
+          },
+          "initialization_seconds": 0.032003299973439425,
+          "receiver": 69774,
+          "donor": 89061,
+          "alpha": 5e-06,
+          "old_seconds": [
+            0.02307150000706315,
+            0.023186000005807728,
+            0.024308199994266033,
+            0.023014099977444857,
+            0.0230907000368461
+          ],
+          "new_seconds": [
+            0.012997300014831126,
+            0.013116399990394711,
+            0.01475959998788312,
+            0.013006200024392456,
+            0.014204900013282895
+          ],
+          "ratio_old_over_new": 1.7604449432584919,
+          "dense_bound": 0.20026677628141645,
+          "updated_bound": 0.2002667762814166,
+          "oracle": false
+        }
+      },
+      "status": "PASS"
+    }
+  ]
+}

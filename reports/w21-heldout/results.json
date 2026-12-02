@@ -1,0 +1,70 @@
+{
+  "run_id": "46993109992",
+  "R_source_sha": "45ffda55fccce0dc79514dbd7286e8854f4474db",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "OptimalDesign": "1.0.1",
+  "Python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "problems": {
+    "H57": {
+      "criterion": "D",
+      "R_call": "od_REX(Fx, crit=\"D\")",
+      "metric": 1.000000000000004,
+      "verdict": "MATCH",
+      "efficiency_bound": 0.99999999903216,
+      "iterations": 50,
+      "weights": {
+        "torch": {
+          "sum": 0.9999999999999999,
+          "minimum": 0.0,
+          "check": true
+        },
+        "R": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "check": true
+        }
+      }
+    },
+    "H58": {
+      "criterion": "A",
+      "R_call": "od_REX(Fx, crit=\"A\")",
+      "metric": 1.000000000014615,
+      "verdict": "MATCH",
+      "efficiency_bound": 0.9999999990113069,
+      "iterations": 868,
+      "weights": {
+        "torch": {
+          "sum": 1.0000000000000004,
+          "minimum": 0.0,
+          "check": true
+        },
+        "R": {
+          "sum": 1.0000000000000004,
+          "minimum": 0.0,
+          "check": true
+        }
+      }
+    },
+    "H59": {
+      "criterion": "I",
+      "R_call": "od_REX(Fx, crit=\"I\")",
+      "metric": 1.0000000000000004,
+      "verdict": "MATCH",
+      "efficiency_bound": 0.9999999990281901,
+      "iterations": 319,
+      "weights": {
+        "torch": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "check": true
+        },
+        "R": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "check": true
+        }
+      }
+    }
+  }
+}

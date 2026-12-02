@@ -2,9 +2,9 @@
 
 Frozen library source `96f7ed7c9e620707601d62d4fc774bfed77caaf2`; driver `351dcfd9547abb4561655113bc11824e50fa26e6`. Integrated main prerequisite CI46769155183 and corrected-source push CI46768945529 were green before CLAIM.
 
-Unchanged attempt_approx_iter_w21: p=10, quadratic features of three uniform factors; m=100000/1000000/10000000; seeds0â€“4 CPU/CUDA; k=0 and200; one CUDA warm-up. Fresh cells, default tolerance, per-call cap300s, science3000s, allocation3600s, task4CU; hard deadline2026-12-02 01:10 UTC. No new convergence sweep, baseline or source tuning.
+Unchanged attempt_approx_iter_w21: p=10, quadratic features of three uniform factors; m=100000/1000000/10000000; seeds0–4 CPU/CUDA; k=0 and200; one CUDA warm-up. Fresh cells, default tolerance, per-call cap300s, science3000s, allocation3600s, task4CU; hard deadline2026-12-02 01:10 UTC. No new convergence sweep, baseline or source tuning.
 
-Fixed-iteration outputs are partial designs with their actual certificates; PASS means completed and independently rescored, not optimal convergence. Time per reported iteration is the unchanged (t200âˆ’t0)/reported_iterations calculation, including any consumed replay work. Negative or incomplete measurements are retained.
+Fixed-iteration outputs are partial designs with their actual certificates; PASS means completed and independently rescored, not optimal convergence. Time per reported iteration is the unchanged (t200−t0)/reported_iterations calculation, including any consumed replay work. Negative or incomplete measurements are retained.
 
 Observed device: {"nvidia_smi": [{"name": "Tesla T4", "memory_total_mib": 15360, "driver_version": "580.82.07"}], "torch": {"status": "AVAILABLE", "version": "2.14.1+cu130", "cuda": "13.0", "name": "Tesla T4", "capability": [7, 5]}}
 Environment: {"torch": "2.14.1+cu130", "cuda": "13.0", "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]"}

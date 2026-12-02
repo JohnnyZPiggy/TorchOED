@@ -1,1 +1,20 @@
-{"status":"NOT_RUN"}
+{
+  "runtime_released": true,
+  "explicit_stop": true,
+  "authenticated_readback_at_utc": "2026-12-02T23:16:38.431289+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 292.09 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 292.58,
+  "balance_after": 292.09,
+  "task_cu_displayed": 0.49,
+  "task_cu_conservative": 0.51,
+  "month_displayed_before": 2.31,
+  "month_conservative_before": 2.5,
+  "month_displayed": 2.8,
+  "month_conservative": 3.01,
+  "month_hard_stop": 185,
+  "month_budget": 200,
+  "accounting": "Displayed cost is the observed balance difference; conservative cost rounds the full controller wall duration at the observed allocation rate upward to 0.01 CU. Provider balance may settle later."
+}

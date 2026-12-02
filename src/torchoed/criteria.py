@@ -2,7 +2,7 @@
 import torch
 
 from ._validation import budget, floating
-from .information import _reject
+from .information import _reject, exact_information
 
 
 def _symmetric(M, max_elements):
@@ -100,6 +100,15 @@ def g_optimality(M: torch.Tensor, F: torch.Tensor, *, max_elements: int = 1_000_
     for M=X.T@X/n with every X row in F; omitting rows can give a ratio above 1.
     """
     return _score(-_prediction(M, F, max_elements).amax(dim=-1))
+
+
+def distinct_d_efficiency_bound(F: torch.Tensor, ids: torch.Tensor, *,
+                                max_elements: int = 1_000_000) -> torch.Tensor:
+    """§156 D-efficiency lower bound against n-distinct-ID designs only."""
+    M = exact_information(F, ids, max_elements=max_elements)
+    leverage = _prediction(M, F, max_elements)
+    total = leverage.topk(ids.shape[-1], dim=-1).values.sum(dim=-1)
+    return _score((F.shape[-1] / total).clamp(max=1))
 
 
 def v_optimality(M: torch.Tensor, F: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor:

@@ -48,3 +48,27 @@ New module `src/torchoed/approximate.py`; both functions are exported from `torc
 ## 153. Not in §149–§152
 
 E-, c- and G-criteria, compound and model-robust approximate designs, weight constraints, blocked and split-plot approximate designs, nonlinear and Bayesian designs (W22), minimax designs (W23), multi-pair REX steps, rank-one updates and the internal backend interface (W23, P5), FP32/TF32 search, rounding for `n < ℓ`, R rounding comparisons beyond §151.6 (count identity with `od_PUK`, rounding of `od_REX` weights), and any change to `_dual_floor` or exact-design search.
+
+## 155. CPU D rounding followed by replicated 1-swap polishing
+
+Setting. F has m candidate rows f_i in R^p. The input probability weights w have M_w=F^T diag(w) F positive definite. Let n be at least the positive support size of w. Use the existing support-preserving §151 rounding, with integer counts c_i>=1 on positive input weights and c_i=0 elsewhere, summing to n.
+
+1. **Rounding and positivity (PROVED, reuses §151).** Define epsilon=min_{w_i>0} c_i/(n w_i), S0=sum_i c_i f_i f_i^T. Then epsilon>0 and S0/n >= epsilon M_w >0 in Loewner order. The rounded start is nonsingular.
+
+2. **Replicated neighborhood (contract).** The opt-in allow_repeats=True branch of fedorov_exchange treats each selected position as an observation event. Every outgoing position considers every candidate ID, including IDs already represented. n may exceed m. The n==m no-legal-swap shortcut applies to the distinct-ID branch. Pass allow_repeats through every exact_information evaluation. The default distinct-ID branch retains its existing contract.
+
+3. **Replacement ratio (PROVED).** For current S>0, outgoing row a and incoming row b,
+det(S-aa^T+bb^T)/det(S)=(1-a^T S^-1 a)(1+b^T S^-1 b)+(a^T S^-1 b)^2.
+This determinant-lemma identity holds with duplicated other observation rows. Reuse the current tiled whitened ratios, direct-trial SPD checks, gain tolerances, tie ordering and stop reasons.
+
+4. **Numerical status (OBSERVED policy).** The implementation accepts only verified improving moves under the existing numerical policy. Returned local statuses retain their existing numerical meaning. The repeated full neighborhood has n*m position/candidate pairs and retains the existing tiled workspace, without an n*m score-record array.
+
+5. **Chained D bound (PROVED in exact arithmetic).** Reuse beta=p/max_i f_i^T M_w^-1 f_i from §149. Let Sf be the final information matrix and Delta=logdet(Sf)-logdet(S0). The bound
+min(1, epsilon*beta*exp(Delta/p))
+lower-bounds the final design's D efficiency relative to the approximate optimum, hence relative to the exact n-run optimum. Proof: the Loewner inequality in item1 gives a determinant-root factor at least epsilon against M_w, §149 supplies beta, and the observed determinant-root improvement contributes exp(Delta/p). This proof also applies after an early or numerically inconclusive stop, with the returned actual Sf. Float64 evaluation follows the existing gate's numerical conventions.
+
+6. **Public composition (contract).** Export a plain CPU float64 round_and_polish(F,w,n,*,max_iter=100,tile_size=64,max_elements=1000000) function from the existing exchange module. Reuse efficient_rounding, weighted_information and fedorov_exchange(...,allow_repeats=True). Return ids, counts, epsilon, input_efficiency_bound, efficiency_bound and search. Compute a fresh input beta and the chained bound. Reuse validation at the existing public boundaries. Both source inputs remain caller-owned.
+
+7. **Exact oracles (PROVED).** For F=((1,-1),(1,0),(1,1)), w=(1/3,1/3,1/3), n=6: c=(2,2,2), det(S0)=24, epsilon=1, beta=4/5. The repeated optimum counts are (3,0,3), det=36 and the chained bound is (4/5)*sqrt(3/2), whose square is24/25. For 2^3 main effects with n=8, the full-factorial determinant is4096.
+
+Scope. CPU D only, existing numerical SPD and stop policies, repeated unstructured observation events. The extension composes the current rounding and exact-search implementation. Structured/categorical constraints, repeated k2 search and GPU polishing remain outside this section.

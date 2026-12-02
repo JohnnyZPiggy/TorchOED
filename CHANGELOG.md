@@ -13,6 +13,7 @@
 - Add `examples/approximate_rounding.py`, a runnable approximate D-optimal design rounded to 9 runs, tested in CI (#721).
 - Add cubic D-optimal closed-form test with exact Fraction certificate (#756).
 - Add efficient-rounding epsilon comparison tests against frozen R references (#691).
+- Add optional `initial_weights` to `approximate_design` for related D/A/I solves, preserving the caller's weights and computing a fresh efficiency certificate (#777).
 
 ### Fixed
 

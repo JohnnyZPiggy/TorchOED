@@ -69,3 +69,25 @@ print(distinct_d_efficiency_bound(F, ids))
 ```
 
 The output is8/21 (about0.380952), compared with1/4 from the maximum-leverage bound. Exhaustive distinct-pair enumeration gives achieved D efficiency1/2 in this example; neither lower bound is the achieved efficiency. This function requires distinct IDs and numerical positive definiteness. It does not certify unrestricted approximate weights or repeated observation events. Matched batches return one tensor value per batch; see §156 and the [API](api.md#distinct-id-d-efficiency-bound-156).
+
+## Local Bernoulli logistic design
+
+For a Bernoulli model, scale the logit's parameter Jacobian by the square root of p(1-p). The unscaled response-probability Jacobian gives a different information matrix.
+
+```python
+import torch
+from torchoed import jacobian_features, approximate_design
+
+model = torch.nn.Linear(1, 1, dtype=torch.float64).eval()
+with torch.no_grad():
+    model.bias.fill_(-4)
+    model.weight.fill_(1.3333)
+X = torch.tensor([[1.], [2.], [3.]], dtype=torch.float64)
+prob = model(X).detach().squeeze(-1).sigmoid()
+F = jacobian_features(model, X, params=["bias", "weight"])
+F = F * (prob * (1-prob)).sqrt()[:, None]
+answer = approximate_design(F, "D")
+print(answer["weights"], answer["efficiency_bound"])
+```
+
+This published ICAOD log3 finite-candidate example gives weights approximately [0.5,0,0.5] and a bound approximately 1. The certificate applies to the three supplied candidates, not the continuous interval [0,6]. Actual ICAOD 1.0.2 reference outputs and the shared-metric comparison are in reports/w22-local-logistic (#805); this example makes no timing claim or claim that all nonlinear models are complete.

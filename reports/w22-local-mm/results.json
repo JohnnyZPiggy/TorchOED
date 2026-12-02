@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "run_id": "46873744208",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "OptimalDesign": "1.0.1",
+  "R_source_sha": "44ffd64d73f49a935590c9060d34675f8c372ebc",
+  "torch_source_sha": "44ffd64d73f49a935590c9060d34675f8c372ebc",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "threads": 1,
+  "seed": 0,
+  "parameters": {
+    "V": 1,
+    "K": 1
+  },
+  "weights": [
+    0.0,
+    0.5,
+    0.0,
+    0.5
+  ],
+  "R_weights": [
+    0,
+    0.5,
+    0,
+    0.5
+  ],
+  "logdet": -8.317766166719338,
+  "R_logdet": -8.317766166719338,
+  "efficiency_vs_R": 1.0,
+  "efficiency_bound": 1.0000000000000016,
+  "R_scale_error": 3.1086244689504383e-15,
+  "closed_determinant_error": 1.463672932855431e-18
+}

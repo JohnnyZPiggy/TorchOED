@@ -1,10 +1,10 @@
 {
   "controller": {
-    "status": "FAIL",
-    "error": "ALLOCATION_FAILED",
-    "source_sha": "0754bfa79475b1b15f7d62550447adab562352a0",
+    "status": "PASS",
+    "error": null,
+    "source_sha": "d0e8d6f1f8a99e0c38619ca0c56c238c0cfda50f",
     "run_id": "ai811-t4",
-    "created": false,
+    "created": true,
     "cleanup_confirmed": true,
     "commands": [
       {
@@ -14,8 +14,33 @@
       },
       {
         "operation": "new",
-        "status": "FAIL",
-        "exit_code": 1
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
       },
       {
         "operation": "stop",
@@ -29,23 +54,75 @@
       }
     ],
     "device_requested": "T4",
-    "device_observed": null,
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
     "assignments_before": 0,
     "assignments_after": 0,
     "balance_before": 292.62,
     "balance_after": 292.62,
-    "artifact_sha256": {},
+    "artifact_sha256": {
+      "g1-crossover.json": "6b7645ae7d6b51d6ee558a619c80edb0aea65088b8f7091acc9c0a1114858dd6"
+    },
     "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-    "total_seconds": 62.909821862
+    "work_exit_code": 0,
+    "artifact_status": "PASS",
+    "driver_exit": "0",
+    "driver_log_tail": "\n",
+    "total_seconds": 167.915867939
   },
   "cli_version": "0.7.4",
   "frozen_library_source_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
-  "loaded_adapter_sha": "0754bfa79475b1b15f7d62550447adab562352a0",
-  "executed_adapter_sha": null,
-  "observed_runtime_versions": null,
-  "adapter_syntax": "PASS",
-  "science": "NOT_RUN",
-  "deadline_utc": "2026-12-02T13:20:00Z",
-  "failure_history": "One T4 allocation attempt returned Service Unavailable; no assignment created. Full sanitized traceback retained only in task-owned scratch/allocation-errors.json.",
-  "protocol": "Import committed dense/update kernels;60 frozen same-input size/seed/criterion/device cases,30 cross-device checks,1e-10 tolerance. No runtime execution occurred."
+  "checkout_sha": "94e8fe62aedb22ebd56a418c423eb7e948ef6c35",
+  "executed_adapter_sha": "d0e8d6f1f8a99e0c38619ca0c56c238c0cfda50f",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "interop_threads": 1,
+    "OMP": "1",
+    "MKL": "1",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "science_seconds": 85.75682982599997,
+  "rate_cu_per_hour": 1.32,
+  "deadline_utc": "2026-12-02T18:10:00Z",
+  "failure_history": "Three earlier scheduled allocation attempts (T4,L4,T4) returned Service Unavailable; all earlier scientific cases NOT_RUN. Full operational traces remain in task-owned scratch.",
+  "protocol": "One frozen pair transfer, imported dense/update kernels;two warm-ups and five alternating samples;no numerical rerun,refresh/repair,alternative kernel or production adoption."
 }

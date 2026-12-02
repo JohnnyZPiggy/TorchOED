@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "runs": [
+    {
+      "device_requested": "H100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.07,
+      "balance_after": 293.07,
+      "total_seconds": 37.839138555
+    },
+    {
+      "device_requested": "A100",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.07,
+      "balance_after": 293.07,
+      "total_seconds": 77.14700273099999
+    },
+    {
+      "device_requested": "L4",
+      "created": false,
+      "error": "ALLOCATION_FAILED",
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.07,
+      "balance_after": 293.07,
+      "total_seconds": 71.26143076099999
+    },
+    {
+      "device_requested": "T4",
+      "created": true,
+      "error": null,
+      "cleanup_confirmed": true,
+      "assignments_after": 0,
+      "balance_before": 293.07,
+      "balance_after": 292.63,
+      "total_seconds": 1659.1985328790001
+    }
+  ],
+  "balance_before": 293.07,
+  "balance_after": 292.63,
+  "cu_task": 0.44,
+  "cu_december": 2.26,
+  "precision_cu": 0.01,
+  "caveat": "Displayed balance deltas; billing may lag.",
+  "final_readback": {
+    "utc": "2026-12-02T00:24:37.657498+00:00",
+    "active_sessions": 0,
+    "active_assignments": 0,
+    "cu_per_hour": 0.0,
+    "balance": 292.63,
+    "method": "authenticated colab sessions and colab usage"
+  },
+  "cu_task_rate_time_upper_bound": 0.58,
+  "cu_december_upper_bound": 2.4,
+  "rate_time_bound_note": "Observed assigned rate times full created-controller wall, including preallocation/cleanup overhead, rounded upward; conservative billing-lag guard."
+}

@@ -38,3 +38,19 @@ assert r["efficiency_bound"] >= 1 - 1e-9
 print(rounded["ids"], rounded["epsilon"],
       rounded["epsilon"] * r["efficiency_bound"])
 ```
+
+## D rounding and polishing
+
+`round_and_polish` rounds input weights and improves the resulting repeated observation events with CPU float64 D-optimal 1-swap search. The run count n must be at least the number of positive input weights. Replicates are allowed: the same candidate row may occur more than once.
+
+```python
+import torch
+from torchoed import round_and_polish
+
+F = torch.tensor([[1, -1], [1, 0], [1, 1]], dtype=torch.float64)
+w = torch.full((3,), 1/3, dtype=torch.float64)
+polished = round_and_polish(F, w, 6)
+print(polished["counts"], polished["efficiency_bound"])
+```
+
+Here rounding gives counts [2,2,2] and determinant24; polishing gives [3,0,3] and determinant36. The squared efficiency lower bound is24/25 (bound about0.979796). It combines the input equivalence certificate, rounding loss and verified determinant improvement. This is a global efficiency lower bound, distinct from the numerical local search status in `polished["search"]`; float64 values are not interval certificates. See §155 and the [API](api.md#round-and-polish-contract-155). No runtime or speedup is claimed by this example.

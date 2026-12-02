@@ -289,3 +289,9 @@ Return Derringer–Suich desirabilities of the same shape as float64 `y`. Thresh
 `maximize_desirability(overall, lower, upper, *, starts=None)`
 
 CPU float64 box maximisation: `overall` maps `(m, k)` factor settings to `(m,)` desirabilities using torch operations. Bounds are length-k tensors, strictly ordered; optional starts have shape `(s, k)` and lie inside the box. The default is the 5-per-factor midpoint grid in cartesian-product order. Returns `x` `(k,)`, scalar `value`, every start's final `values` `(s,)`, and accepted-step counts `iterations` `(s,)`; ties select the first start. Sine-transformed BFGS uses weak Wolfe bisection, at most 500 steps and 60 line-search trials; zero desirability, zero/nonfinite gradient or line-search failure stops a start. Nonsmooth convergence is observed; no global guarantee, timing, GPU or plotting claim. See the [guide](industrial.md#desirability-and-multiple-responses) and [published comparison](https://github.com/JohnnyZPiggy/TorchOED/tree/main/reports/w18-desirability).
+
+## Round-and-polish contract (§155)
+
+`round_and_polish(F: torch.Tensor, w: torch.Tensor, n: int, *, max_iter: int = 100, tile_size: int = 64, max_elements: int = 1_000_000) -> dict[str, object]`
+
+The §155 contract composes support-preserving rounding with CPU float64 D-optimal 1-swap polishing of repeated observation events. The returned fields are `ids`, `counts`, `epsilon`, `input_efficiency_bound`, `efficiency_bound` and `search`. Its global D-efficiency lower bound combines the input equivalence certificate, rounding loss and measured determinant improvement. Local search status follows the existing numerical policy. Implementation is tracked in #745.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 import torch
-from torchoed.approximate import _d_rank_update
+from torchoed.approximate import _ai_rank_update, _d_rank_update
 
 from torchoed import (approximate_design, a_optimality, d_optimality,
                       i_optimality, weighted_information, efficient_rounding, exact_information)
@@ -47,6 +47,23 @@ def square_problem():
     return F, B, root / root.sum()
 
 
+def test_ai_rank_update_supplied_oracle():
+    F = torch.tensor([[1, 0], [0, 1], [1, 1], [1, -1]], dtype=torch.float64)
+    H = F.new_tensor([[4/3, 0], [0, 4/3]])
+    R = F @ H
+    expected_H = F.new_tensor([[56, -8], [-8, 48]]) / 41
+    for diagonal, numerator, trace, bound in [([1, 1], [3200, 2368, 3904, 7232], 104, 533/904),
+                                               ([2, 3], [6464, 7040, 9408, 17600], 256, 164/275)]:
+        B = torch.diag(F.new_tensor(diagonal))
+        state = H, R, (R * (R @ B)).sum(1), (B * H).sum()
+        h, r, s, tau = _ai_rank_update(F, B, state, 2, 0, 1/8)
+        for actual, expected in [(h, expected_H), (r, F @ expected_H),
+                                 (s, F.new_tensor(numerator)/1681), (tau, F.new_tensor(trace/41)),
+                                 (tau/s.max(), F.new_tensor(bound))]:
+            torch.testing.assert_close(actual, expected, rtol=1e-10, atol=1e-10)
+        assert _ai_rank_update(F, B, state, 2, 0, 2)[0] is None
+
+
 def test_d_rank_updates_dense_oracle():
     F = torch.randn(40, 5, generator=torch.Generator().manual_seed(0), dtype=torch.float64)
     w = F.new_full((40,), 1/40)
@@ -75,9 +92,15 @@ def test_d_rank_updates_preserve_symmetric_weights(monkeypatch):
     assert updated['efficiency_bound'] >= 1 - 1e-9
 
 
-def test_square_closed_forms():
+@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason='CUDA unavailable'))])
+def test_square_closed_forms(device):
     F, B, optimum = square_problem()
+    F, B, optimum = F.to(device), B.to(device), optimum.to(device)
     assert torch.allclose(approximate_design(F)['weights'], F.new_full((3,), 1/3), atol=1e-10, rtol=0)
+    a_weights = torch.linalg.inv(F).square().sum(0).sqrt()
+    a_weights = a_weights / a_weights.sum()
+    assert torch.allclose(approximate_design(F, 'A', tol=1e-12)['weights'], a_weights, atol=1e-10, rtol=0)
     assert torch.allclose(approximate_design(F, 'I', B=B, tol=1e-12)['weights'], optimum, atol=1e-10, rtol=0)
 
 
@@ -127,8 +150,11 @@ def test_grid_closed_form_and_fraction_certificate(criterion, weights):
 
 
 @pytest.mark.parametrize('steps', [0, 1, 2])
-def test_partial_iteration_certificate_direction(steps):
+@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason='CUDA unavailable'))])
+def test_partial_iteration_certificate_direction(steps, device):
     F, B, optimum = square_problem()
+    F, B, optimum = F.to(device), B.to(device), optimum.to(device)
     result = approximate_design(F, 'I', B=B, max_iter=steps)
     phi = lambda w: torch.trace(B @ torch.linalg.inv(F.mT @ (w[:, None]*F))).item()
     efficiency = phi(optimum) / phi(result['weights'])

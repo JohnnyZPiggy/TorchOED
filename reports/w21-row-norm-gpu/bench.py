@@ -1,14 +1,12 @@
 """Frozen same-input row-norm operation benchmark on a guarded Colab host."""
-import json, os, pathlib, platform, resource, subprocess, time
+import json, os, pathlib, platform, resource, time
 import torch
 torch.set_num_threads(1)
-pin='e909a56265593b2b19e49378b11701f7529c0f58'; root='/content/row-norm-source'
-subprocess.run(['git','clone','https://github.com/JohnnyZPiggy/TorchOED.git',root],check=True,capture_output=True)
-subprocess.run(['git','-C',root,'checkout',pin],check=True,capture_output=True)
+pin='e909a56265593b2b19e49378b11701f7529c0f58'
 p=pathlib.Path('/content/g1-crossover.json'); start=time.monotonic()
 old=lambda G:G.square().sum(1)
 new=lambda G:torch.einsum('ij,ij->i',G,G)
-data=dict(status='FAIL',source_sha=subprocess.check_output(['git','-C',root,'rev-parse','HEAD'],text=True).strip(),adapter_sha=os.getenv('SAE_CANDIDATE_SHA'),device_observed=json.loads(os.environ['SAE_DEVICE_OBSERVED']),environment=dict(python=platform.python_version(),torch=torch.__version__,cuda=torch.version.cuda,threads=torch.get_num_threads(),cpu=next(l.split(':',1)[1].strip() for l in pathlib.Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),ram_bytes=os.sysconf('SC_PHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')),oracle=[],rows=[])
+data=dict(status='FAIL',context_source_sha=pin,adapter_sha=os.getenv('SAE_CANDIDATE_SHA'),device_observed=json.loads(os.environ['SAE_DEVICE_OBSERVED']),environment=dict(python=platform.python_version(),torch=torch.__version__,cuda=torch.version.cuda,threads=torch.get_num_threads(),cpu=next(l.split(':',1)[1].strip() for l in pathlib.Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),ram_bytes=os.sysconf('SC_PHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')),oracle=[],rows=[])
 def save():p.write_text(json.dumps(data,indent=2)+'\n')
 def sync(dev):
     if dev=='cuda':torch.cuda.synchronize()

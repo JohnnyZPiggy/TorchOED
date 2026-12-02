@@ -14,14 +14,11 @@ from torchoed import approximate_design, exact_information, fedorov_exchange, ro
 torch.set_num_threads(1)
 OUT = Path(__file__).resolve().parent
 OPTIONS = dict(max_iter=100, tile_size=64, max_elements=1_000_000)
-
-
 def features(family, seed):
     if family == 'random40':
         return torch.randn(40, 5, dtype=torch.float64, generator=torch.Generator().manual_seed(seed))
     x = torch.linspace(-1, 1, int(family[4:]), dtype=torch.float64)
     return torch.stack((torch.ones_like(x), x, x.square()), 1)
-
 
 def measure(F, seed, path):
     n, p = F.shape
@@ -44,15 +41,12 @@ def measure(F, seed, path):
                 input_beta=result['input_efficiency_bound'] if path == 'warm' else None,
                 warm_chained_bound=result['efficiency_bound'] if path == 'warm' else None)
 
-
 def load():
     if os.name != 'nt':
         return dict(load_average=os.getloadavg())
     value = subprocess.check_output(['powershell', '-NoProfile', '-Command',
         "(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter \"Name='_Total'\").PercentProcessorTime"], text=True)
     return dict(cpu_percent=int(value.strip()))
-
-
 if __name__ == '__main__':
     if len(sys.argv) > 1:
         family, seed, path = sys.argv[1:]
@@ -78,9 +72,17 @@ if __name__ == '__main__':
             for path in (('cold', 'warm') if seed % 2 == 0 else ('warm', 'cold')):
                 remaining = 1500 - (time.monotonic() - started)
                 try:
-                    child = subprocess.run([sys.executable, __file__, family, str(seed), path],
-                        capture_output=True, text=True, timeout=max(.001, remaining), check=True)
-                    case[path] = json.loads(child.stdout)
+                    child = subprocess.Popen([sys.executable, __file__, family, str(seed), path],
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    try:
+                        output, error = child.communicate(timeout=max(.001, remaining))
+                    except subprocess.TimeoutExpired:
+                        if os.name == 'nt': subprocess.run(['taskkill', '/PID', str(child.pid), '/T', '/F'], capture_output=True)
+                        else: child.kill()
+                        child.communicate()
+                        raise
+                    if child.returncode: raise subprocess.CalledProcessError(child.returncode, child.args, stderr=error)
+                    case[path] = json.loads(output)
                     if family.startswith('grid'):
                         case[path]['achieved_efficiency'] = math.exp((case[path]['logdet'] - 3*math.log(int(family[4:])) - math.log(4/27))/3)
                 except subprocess.TimeoutExpired:

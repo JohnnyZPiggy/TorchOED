@@ -1,15 +1,52 @@
 {
-  "status": "NOT_RUN",
-  "adapter_sha": "b3e845777ea70f7ddc55fa4ca0b6147df3333866",
-  "device_observed": null,
+  "status": "PASS",
+  "context_source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
+  "adapter_sha": "2827815adfdc7da3e03d472f00b5ad061b2874ab",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "ram_bytes": 13605818368
+  },
   "oracle": [
     {
       "device": "cpu",
-      "status": "NOT_RUN"
+      "status": "PASS",
+      "values": [
+        14,
+        29,
+        0
+      ]
     },
     {
       "device": "cuda",
-      "status": "NOT_RUN"
+      "status": "PASS",
+      "values": [
+        14,
+        29,
+        0
+      ]
     }
   ],
   "rows": [
@@ -17,213 +54,1997 @@
       "m": 10000,
       "seed": 0,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 4.593544131981001e-16,
+      "old_seconds": [
+        0.0003646790000004785,
+        0.00039322000000652224,
+        0.00034097099998575686,
+        0.0003544470000065303,
+        0.0003816779999965547
+      ],
+      "new_seconds": [
+        0.0004942529999993894,
+        0.0005107750000092892,
+        0.0004953480000153831,
+        0.00047238700000207245,
+        0.000465329999997266
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        0.7378387182291842,
+        0.7698497381417864,
+        0.6883463746197984,
+        0.7503318253994612,
+        0.8202308039430023
+      ],
+      "process_wide_peak_rss_bytes": 806400000
     },
     {
       "m": 10000,
       "seed": 0,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 4.45396775859855e-16,
+      "old_seconds": [
+        0.00017783100000201557,
+        0.0001003330000060032,
+        7.873499998822808e-05,
+        7.178600000656843e-05,
+        7.196799998610004e-05
+      ],
+      "new_seconds": [
+        0.00029816099998924983,
+        0.0002780700000073466,
+        0.0003284659999849282,
+        0.000278075000011313,
+        0.00029622400001017013
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 9480704,
+          "peak_bytes": 10361344,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        }
+      ],
+      "paired_old_over_new": [
+        0.5964260919718785,
+        0.360819218194528,
+        0.23970517493999643,
+        0.2581533759009186,
+        0.24295128005708247
+      ],
+      "process_wide_peak_rss_bytes": 912568320
     },
     {
       "m": 10000,
       "seed": 1,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 7.105427357601002e-15,
+      "max_relative_error": 5.273331470001386e-16,
+      "old_seconds": [
+        0.0002062249999994492,
+        0.00023561799997651178,
+        0.0002243360000022676,
+        0.00019240400001763192,
+        0.00018907000000467633
+      ],
+      "new_seconds": [
+        0.0003029609999884997,
+        0.0002516940000134582,
+        0.0002946030000146038,
+        0.00021057600000062848,
+        0.00024080500000422944
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        0.6806981756967975,
+        0.9361287911667071,
+        0.7614857961091605,
+        0.9137033660866275,
+        0.7851581154932644
+      ],
+      "process_wide_peak_rss_bytes": 914141184
     },
     {
       "m": 10000,
       "seed": 1,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 5.184177548539633e-16,
+      "old_seconds": [
+        8.210199999325596e-05,
+        9.84689999938837e-05,
+        7.839700000999983e-05,
+        8.000900001547961e-05,
+        7.334099998956845e-05
+      ],
+      "new_seconds": [
+        0.00030963800000449737,
+        0.0003331849999881342,
+        0.0002773980000085885,
+        0.00027896999998233696,
+        0.00026626999999734835
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 9480704,
+          "peak_bytes": 10361344,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        }
+      ],
+      "paired_old_over_new": [
+        0.2651547936366449,
+        0.29553851463118236,
+        0.2826155920647322,
+        0.28680144825803994,
+        0.2754384646798318
+      ],
+      "process_wide_peak_rss_bytes": 914141184
     },
     {
       "m": 10000,
       "seed": 2,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 5.080573301391995e-16,
+      "old_seconds": [
+        0.00019899000000123124,
+        0.00025142399999822374,
+        0.0002123729999823354,
+        0.0002597799999932704,
+        0.000198444000005793
+      ],
+      "new_seconds": [
+        0.0002139549999924384,
+        0.0002541590000078031,
+        0.0002193050000016683,
+        0.00021950100000367456,
+        0.00020898600001828527
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        0.9300553855168795,
+        0.9892390196314299,
+        0.9683910534676355,
+        1.1835025808033746,
+        0.9495564295619329
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 10000,
       "seed": 2,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 4.442100354136968e-16,
+      "old_seconds": [
+        7.271999999147738e-05,
+        9.001899999816487e-05,
+        7.769399999801863e-05,
+        7.425900000157526e-05,
+        6.968099998516664e-05
+      ],
+      "new_seconds": [
+        0.00027674700001512065,
+        0.00027414400000225214,
+        0.000268741000013506,
+        0.00028603000001226064,
+        0.000288681000000679
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 9480704,
+          "peak_bytes": 10361344,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        }
+      ],
+      "paired_old_over_new": [
+        0.2627670760207127,
+        0.32836392551879795,
+        0.2891036350765756,
+        0.25961962031392566,
+        0.24137716020452593
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 10000,
       "seed": 3,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.118784149971568e-16,
+      "old_seconds": [
+        0.00018072099999244529,
+        0.0002282330000014099,
+        0.00022108999999659318,
+        0.0002193010000155482,
+        0.00021883899998442757
+      ],
+      "new_seconds": [
+        0.0002924879999852692,
+        0.00021942699999044635,
+        0.0003100620000111576,
+        0.00023827699999401375,
+        0.00023661400001628863
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        0.6178749213695847,
+        1.0401317978705764,
+        0.7130509381628102,
+        0.9203615960460209,
+        0.9248776486994117
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 10000,
       "seed": 3,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.291752450285704e-16,
+      "old_seconds": [
+        8.072999997921215e-05,
+        8.073499998317857e-05,
+        7.273699998222583e-05,
+        6.985999999642445e-05,
+        9.247799999911877e-05
+      ],
+      "new_seconds": [
+        0.0002700489999938327,
+        0.00033955000000673863,
+        0.0002716029999874081,
+        0.0002665719999868088,
+        0.0002669579999974303
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 9480704,
+          "peak_bytes": 10361344,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        }
+      ],
+      "paired_old_over_new": [
+        0.29894574681282227,
+        0.23777057865285325,
+        0.2678063202011687,
+        0.26206803415167923,
+        0.3464140426584292
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 10000,
       "seed": 4,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 7.105427357601002e-15,
+      "max_relative_error": 5.839591778962042e-16,
+      "old_seconds": [
+        0.00022581799998988572,
+        0.00020113599998694554,
+        0.00019717600000035418,
+        0.00019026300000746232,
+        0.0002131880000035835
+      ],
+      "new_seconds": [
+        0.00025673700000083954,
+        0.0002894939999862345,
+        0.000221235999987357,
+        0.0002084379999871544,
+        0.00021118800000863303
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        0.8795693647162165,
+        0.6947846932803775,
+        0.8912473558174178,
+        0.9128038074592341,
+        1.009470235026937
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 10000,
       "seed": 4,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 7.105427357601002e-15,
+      "max_relative_error": 4.571954836647165e-16,
+      "old_seconds": [
+        6.722399999148365e-05,
+        6.962499998053318e-05,
+        8.466200000611934e-05,
+        7.401999999956388e-05,
+        7.074999999190368e-05
+      ],
+      "new_seconds": [
+        0.0002789769999935743,
+        0.0002786570000239408,
+        0.0002684270000088418,
+        0.00026388199998450546,
+        0.0002700160000017604
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 9480704,
+          "peak_bytes": 10361344,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        },
+        {
+          "operation": "old",
+          "before_bytes": 9561088,
+          "peak_bytes": 10441728,
+          "incremental_bytes": 880640
+        },
+        {
+          "operation": "new",
+          "before_bytes": 9561088,
+          "peak_bytes": 9641472,
+          "incremental_bytes": 80384
+        }
+      ],
+      "paired_old_over_new": [
+        0.24096610112314645,
+        0.2498591457402877,
+        0.31540046270803845,
+        0.2805041647551184,
+        0.26202150980476124
+      ],
+      "process_wide_peak_rss_bytes": 914927616
     },
     {
       "m": 100000,
       "seed": 0,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.730473755143953e-16,
+      "old_seconds": [
+        0.0018844160000242027,
+        0.0021921469999881538,
+        0.0017628479999984847,
+        0.00182096699998624,
+        0.0019897410000169202
+      ],
+      "new_seconds": [
+        0.0016800880000005236,
+        0.0013961800000004132,
+        0.0014727429999936703,
+        0.001388275000010708,
+        0.001674116000003778
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        1.1216174391005802,
+        1.5701034250508565,
+        1.196982772965861,
+        1.3116760007723214,
+        1.1885323358790132
+      ],
+      "process_wide_peak_rss_bytes": 931774464
     },
     {
       "m": 100000,
       "seed": 0,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.232754934795685e-16,
+      "old_seconds": [
+        0.0002479259999859096,
+        0.00024386100000128863,
+        0.00024411999999074396,
+        0.0002417769999851771,
+        0.0002442060000191759
+      ],
+      "new_seconds": [
+        0.001804716000009421,
+        0.0018107250000127806,
+        0.0018164249999870208,
+        0.0018408710000130668,
+        0.0018119449999858261
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 18120192,
+          "peak_bytes": 26920448,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        }
+      ],
+      "paired_old_over_new": [
+        0.1373767396003667,
+        0.13467588949153925,
+        0.1343958599955893,
+        0.13133837188127845,
+        0.13477561406173266
+      ],
+      "process_wide_peak_rss_bytes": 931774464
     },
     {
       "m": 100000,
       "seed": 1,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.782061332272021e-16,
+      "old_seconds": [
+        0.0018303679999860378,
+        0.0017849819999753436,
+        0.00196431400001984,
+        0.0019575520000216784,
+        0.0018089980000013384
+      ],
+      "new_seconds": [
+        0.0013893400000029033,
+        0.001485910000013746,
+        0.0013874539999960689,
+        0.0014452650000009726,
+        0.0014737279999792463
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        1.3174370564312645,
+        1.2012719478022431,
+        1.4157687390179463,
+        1.354458870878601,
+        1.2274978829382448
+      ],
+      "process_wide_peak_rss_bytes": 937328640
     },
     {
       "m": 100000,
       "seed": 1,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.961089662665426e-16,
+      "old_seconds": [
+        0.000603312000009737,
+        0.00024352100001578947,
+        0.0002456439999889426,
+        0.00024584300001606607,
+        0.00024281500000711276
+      ],
+      "new_seconds": [
+        0.0018212729999902422,
+        0.0018121129999997265,
+        0.001811723000002985,
+        0.0018043930000146702,
+        0.0018554969999797777
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 18120192,
+          "peak_bytes": 26920448,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        }
+      ],
+      "paired_old_over_new": [
+        0.3312584110196381,
+        0.1343851073392367,
+        0.13558584838219634,
+        0.13624692625944976,
+        0.13086251285222186
+      ],
+      "process_wide_peak_rss_bytes": 937328640
     },
     {
       "m": 100000,
       "seed": 2,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 6.294373859311084e-16,
+      "old_seconds": [
+        0.0019251429999940228,
+        0.001871555999997554,
+        0.0019302080000045407,
+        0.0018337600000108978,
+        0.0017784540000036486
+      ],
+      "new_seconds": [
+        0.0014731420000089201,
+        0.0014265869999974257,
+        0.001476816000007375,
+        0.001394822000008844,
+        0.0014319080000007034
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        1.3068278550081158,
+        1.3119115763713893,
+        1.3070064246290003,
+        1.3146910501836582,
+        1.2420169452246757
+      ],
+      "process_wide_peak_rss_bytes": 937328640
     },
     {
       "m": 100000,
       "seed": 2,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 5.498683683331429e-16,
+      "old_seconds": [
+        0.0002499439999894548,
+        0.00024696399998447305,
+        0.00023935300001198812,
+        0.0002378410000005715,
+        0.0002377369999919665
+      ],
+      "new_seconds": [
+        0.0018139590000032513,
+        0.001814541000015879,
+        0.0018031409999821335,
+        0.0017983440000080009,
+        0.001794263999983059
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 18120192,
+          "peak_bytes": 26920448,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        }
+      ],
+      "paired_old_over_new": [
+        0.13778922235232816,
+        0.13610273891982153,
+        0.13274225366422246,
+        0.13225556400750543,
+        0.13249833914864878
+      ],
+      "process_wide_peak_rss_bytes": 937328640
     },
     {
       "m": 100000,
       "seed": 3,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.441855609425977e-16,
+      "old_seconds": [
+        0.0018311039999900913,
+        0.0019301929999926415,
+        0.0019615440000109174,
+        0.001962160000005042,
+        0.0017817309999941244
+      ],
+      "new_seconds": [
+        0.0014219429999968725,
+        0.0018067919999964488,
+        0.001397434000011799,
+        0.0015086950000124943,
+        0.0014111929999955919
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        1.2877478211110565,
+        1.0682983984855121,
+        1.4036755939775012,
+        1.3005677091716963,
+        1.262570746878485
+      ],
+      "process_wide_peak_rss_bytes": 944615424
     },
     {
       "m": 100000,
       "seed": 3,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 5.828337870964334e-16,
+      "old_seconds": [
+        0.0002479260000143313,
+        0.0002423699999951623,
+        0.0002396650000093814,
+        0.00023919099999147875,
+        0.00024179999999773827
+      ],
+      "new_seconds": [
+        0.0018068649999918307,
+        0.0018028199999946537,
+        0.0017953080000268073,
+        0.0017947380000009616,
+        0.0017978889999881176
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 18120192,
+          "peak_bytes": 26920448,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        }
+      ],
+      "paired_old_over_new": [
+        0.1372133502035029,
+        0.1344393783050338,
+        0.13349519971269708,
+        0.13327349172489275,
+        0.13449106146115603
+      ],
+      "process_wide_peak_rss_bytes": 944615424
     },
     {
       "m": 100000,
       "seed": 4,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 6.27327136516036e-16,
+      "old_seconds": [
+        0.0021371340000087002,
+        0.0018024109999998927,
+        0.0019525959999953102,
+        0.0019841760000076647,
+        0.001901150000009011
+      ],
+      "new_seconds": [
+        0.0014539640000066356,
+        0.001398609999995415,
+        0.0013786880000168367,
+        0.0014450319999923522,
+        0.0016611759999989317
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        1.4698672044142405,
+        1.288715939401121,
+        1.416271121509337,
+        1.3731017721532575,
+        1.144460310051574
+      ],
+      "process_wide_peak_rss_bytes": 944615424
     },
     {
       "m": 100000,
       "seed": 4,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.0658141036401503e-14,
+      "max_relative_error": 5.867058764184307e-16,
+      "old_seconds": [
+        0.0007484160000217344,
+        0.00024604000000749693,
+        0.00024422199999207805,
+        0.00023914999999874453,
+        0.00024931199999400633
+      ],
+      "new_seconds": [
+        0.0018207519999862143,
+        0.0018150909999974374,
+        0.0018228830000168728,
+        0.0018266770000252563,
+        0.001836810000014566
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 18120192,
+          "peak_bytes": 26920448,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        },
+        {
+          "operation": "old",
+          "before_bytes": 18920448,
+          "peak_bytes": 27720704,
+          "incremental_bytes": 8800256
+        },
+        {
+          "operation": "new",
+          "before_bytes": 18920448,
+          "peak_bytes": 19720704,
+          "incremental_bytes": 800256
+        }
+      ],
+      "paired_old_over_new": [
+        0.4110477429256708,
+        0.13555243236170764,
+        0.13397568576250782,
+        0.13092079223389683,
+        0.135730968359291
+      ],
+      "process_wide_peak_rss_bytes": 944615424
     },
     {
       "m": 1000000,
       "seed": 0,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.829230737302839e-16,
+      "old_seconds": [
+        0.05576863500002105,
+        0.06258726599997999,
+        0.058249880000005305,
+        0.05723531399999615,
+        0.06055441600000222
+      ],
+      "new_seconds": [
+        0.019341381999993246,
+        0.01665423099998975,
+        0.017857044999999516,
+        0.019989557999991803,
+        0.0172108289999926
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        2.8833841863027434,
+        3.7580399839547387,
+        3.2620111558215195,
+        2.8632606083646084,
+        3.518390427330854
+      ],
+      "process_wide_peak_rss_bytes": 1112580096
     },
     {
       "m": 1000000,
       "seed": 0,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.963912212576313e-16,
+      "old_seconds": [
+        0.002764622000000827,
+        0.0030019999999808533,
+        0.0027555289999838806,
+        0.0017684919999965132,
+        0.0017579459999979008
+      ],
+      "new_seconds": [
+        0.0262351689999889,
+        0.026229115000006686,
+        0.015625965999987557,
+        0.013276228999984596,
+        0.013276412000010396
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 104519680,
+          "peak_bytes": 192519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        }
+      ],
+      "paired_old_over_new": [
+        0.1053784711660137,
+        0.11445296572073012,
+        0.17634295377233478,
+        0.13320740399992836,
+        0.13241122676793432
+      ],
+      "process_wide_peak_rss_bytes": 1112580096
     },
     {
       "m": 1000000,
       "seed": 1,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 2.1316282072803006e-14,
+      "max_relative_error": 6.314255283052399e-16,
+      "old_seconds": [
+        0.05559206299997754,
+        0.059766934999998966,
+        0.05792446099999893,
+        0.058558763999997154,
+        0.06114680899997893
+      ],
+      "new_seconds": [
+        0.017840722999977743,
+        0.017379995000027293,
+        0.01928717699999538,
+        0.019088037000017266,
+        0.0174503140000013
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        3.1160207464712557,
+        3.438834993905643,
+        3.0032627895732382,
+        3.0678253609810264,
+        3.504052076081518
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 1,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.453122657060781e-16,
+      "old_seconds": [
+        0.0017619120000063049,
+        0.0017433270000140055,
+        0.0017416250000223954,
+        0.0017428639999934603,
+        0.001741973999997981
+      ],
+      "new_seconds": [
+        0.013079433000001472,
+        0.013061483999990742,
+        0.013045825000006062,
+        0.013034486999998762,
+        0.013035978000004889
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 104519680,
+          "peak_bytes": 192519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        }
+      ],
+      "paired_old_over_new": [
+        0.13470859172611738,
+        0.13347082154028142,
+        0.13350056435845079,
+        0.13371174484992204,
+        0.13362817887521194
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 2,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.769226963482621e-16,
+      "old_seconds": [
+        0.05899011899998641,
+        0.061306075999993936,
+        0.06168495599999346,
+        0.06065394799998103,
+        0.06189784700001155
+      ],
+      "new_seconds": [
+        0.020204467000013437,
+        0.016748293999995667,
+        0.018133559000006017,
+        0.01970394399998554,
+        0.01700574400001642
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        2.919657271827422,
+        3.6604370570524853,
+        3.401701563381628,
+        3.0782643312438127,
+        3.6398199925831993
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 2,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.9462890625,
+        0.4853515625,
+        0.19189453125
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.137915359709564e-16,
+      "old_seconds": [
+        0.0014995949999843106,
+        0.0014993740000193156,
+        0.001493154999991475,
+        0.001500254000006862,
+        0.0014963839999779793
+      ],
+      "new_seconds": [
+        0.00972319299998503,
+        0.009717338000001519,
+        0.009708858000010423,
+        0.009709133999990627,
+        0.00970872199999917
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 104519680,
+          "peak_bytes": 192519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        }
+      ],
+      "paired_old_over_new": [
+        0.15422865718973378,
+        0.15429884192760213,
+        0.1537930619636081,
+        0.15451985728163917,
+        0.15412780384257652
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 3,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.95068359375,
+        0.494140625,
+        0.1962890625
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.441855609425977e-16,
+      "old_seconds": [
+        0.05702878499999997,
+        0.06130991199998448,
+        0.06137853100000257,
+        0.05939908799999216,
+        0.06130237099998226
+      ],
+      "new_seconds": [
+        0.019181615999997348,
+        0.01753690000001029,
+        0.018839307000007466,
+        0.01896055000000274,
+        0.017019830000009506
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        2.973095958130319,
+        3.49605186777301,
+        3.258003651619364,
+        3.1327724143014617,
+        3.601820405958698
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 3,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.95068359375,
+        0.494140625,
+        0.1962890625
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.369081147672616e-16,
+      "old_seconds": [
+        0.0018430639999849063,
+        0.0018476390000046194,
+        0.0018570229999852472,
+        0.001655956999996988,
+        0.0016337579999969876
+      ],
+      "new_seconds": [
+        0.014306921000013517,
+        0.014317657000020745,
+        0.013832114999985379,
+        0.011568361000001914,
+        0.01150922600001536
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 104519680,
+          "peak_bytes": 192519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        }
+      ],
+      "paired_old_over_new": [
+        0.12882324575519533,
+        0.1290461840231221,
+        0.1342544506018935,
+        0.14314534271507554,
+        0.14195203048361438
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 4,
       "device": "cpu",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.95068359375,
+        0.494140625,
+        0.1962890625
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.596357669368711e-16,
+      "old_seconds": [
+        0.059024182999991126,
+        0.06089678700001855,
+        0.059381489000003285,
+        0.058667273999986946,
+        0.06259896299999923
+      ],
+      "new_seconds": [
+        0.018788247000003366,
+        0.016865895000023556,
+        0.018755139000006693,
+        0.019863856000000624,
+        0.017050793999999314
+      ],
+      "gpu_memory": [],
+      "paired_old_over_new": [
+        3.141548171044406,
+        3.610646633335112,
+        3.166144969652429,
+        2.953468551120442,
+        3.671322461581657
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     },
     {
       "m": 1000000,
       "seed": 4,
       "device": "cuda",
-      "status": "NOT_RUN",
-      "reason": "ALLOCATION_FAILED; see runtime.json"
+      "status": "PASS",
+      "load_before": [
+        0.95068359375,
+        0.494140625,
+        0.1962890625
+      ],
+      "max_abs_error": 1.4210854715202004e-14,
+      "max_relative_error": 6.237930391478605e-16,
+      "old_seconds": [
+        0.0016311589999986609,
+        0.0016217620000134048,
+        0.0016178900000056728,
+        0.001611155999995617,
+        0.0016679290000070068
+      ],
+      "new_seconds": [
+        0.011395585000002484,
+        0.011367202000002408,
+        0.01138947799998391,
+        0.01137687100001017,
+        0.011381770000014058
+      ],
+      "gpu_memory": [
+        {
+          "operation": "old",
+          "before_bytes": 104519680,
+          "peak_bytes": 192519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        },
+        {
+          "operation": "old",
+          "before_bytes": 112519680,
+          "peak_bytes": 200519680,
+          "incremental_bytes": 88000000
+        },
+        {
+          "operation": "new",
+          "before_bytes": 112519680,
+          "peak_bytes": 120519680,
+          "incremental_bytes": 8000000
+        }
+      ],
+      "paired_old_over_new": [
+        0.14313955799533815,
+        0.14267028948839489,
+        0.14205128628440727,
+        0.14161679428325916,
+        0.14654390310162188
+      ],
+      "process_wide_peak_rss_bytes": 1128579072
     }
   ],
-  "context_source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
-  "allocation_attempts": 2
+  "science_seconds": 9.595848473999993
 }

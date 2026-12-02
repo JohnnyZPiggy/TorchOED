@@ -69,6 +69,7 @@ if __name__ == '__main__':
                 tick = time.perf_counter()
                 result = call()
                 samples[name].append(time.perf_counter() - tick)
+                del result  # Release each output outside timers, before the next method.
         # H/R are accuracy-only additions to the fresh dense reference, outside timers.
         reference_L, reference_s, reference_tau = dense(F, moved, C)
         reference_H = t.cholesky_inverse(reference_L)

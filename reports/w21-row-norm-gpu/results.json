@@ -1,0 +1,228 @@
+{
+  "status": "NOT_RUN",
+  "source_sha": "e909a56265593b2b19e49378b11701f7529c0f58",
+  "adapter_sha": "ebab3e9f582443267bd6c33e3f7a10ca97c28d47",
+  "device_observed": null,
+  "oracle": [
+    {
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "device": "cuda",
+      "status": "NOT_RUN"
+    }
+  ],
+  "rows": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "device": "cpu",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "device": "cuda",
+      "status": "NOT_RUN",
+      "reason": "ALLOCATION_FAILED; see runtime.json"
+    }
+  ]
+}

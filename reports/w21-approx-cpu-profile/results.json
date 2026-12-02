@@ -1,0 +1,574 @@
+{
+  "source_sha": "5d3c0e4e28f6fe326ed9a0b224abed01c31f5115",
+  "checkout_head": "5d3c0e4e28f6fe326ed9a0b224abed01c31f5115",
+  "seed": 0,
+  "max_iter": 200,
+  "tol": 1e-09,
+  "share_operator_keys": {
+    "solve": [
+      "aten::linalg_cholesky",
+      "aten::linalg_cholesky_ex",
+      "aten::cholesky_inverse",
+      "aten::linalg_solve_triangular",
+      "aten::_linalg_check_errors",
+      "aten::linalg_solve",
+      "aten::linalg_solve_ex",
+      "aten::_linalg_solve_ex",
+      "aten::linalg_lu_factor_ex",
+      "aten::linalg_lu_solve"
+    ],
+    "matmul": [
+      "aten::mm",
+      "aten::mv",
+      "aten::addmv_",
+      "aten::matmul",
+      "aten::bmm",
+      "aten::dot",
+      "aten::outer"
+    ],
+    "reduction": [
+      "aten::sum",
+      "aten::max",
+      "aten::min",
+      "aten::argmax",
+      "aten::argmin",
+      "aten::all",
+      "aten::any"
+    ]
+  },
+  "environment": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "threads": 1,
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "rows": [
+    {
+      "status": "PASS",
+      "m": 10000,
+      "criterion": "D",
+      "iterations": 200,
+      "value": -8.402054672965898,
+      "certificate": 0.9962191204780017,
+      "converged": false,
+      "profiled_wall_seconds": 4.091223199968226,
+      "total_self_cpu_us": 150690.80000000057,
+      "top10": [
+        {
+          "key": "aten::addmv_",
+          "calls": 1006,
+          "self_cpu_us": 15302.599999999893,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::mul",
+          "calls": 3228,
+          "self_cpu_us": 10331.999999999749,
+          "self_net_bytes": 40765357
+        },
+        {
+          "key": "aten::argmax",
+          "calls": 210,
+          "self_cpu_us": 8487.499999999838,
+          "self_net_bytes": 1680
+        },
+        {
+          "key": "aten::sum",
+          "calls": 609,
+          "self_cpu_us": 8206.700000000112,
+          "self_net_bytes": -30435088
+        },
+        {
+          "key": "aten::gt",
+          "calls": 994,
+          "self_cpu_us": 6791.200000000219,
+          "self_net_bytes": 2007585
+        },
+        {
+          "key": "aten::sub",
+          "calls": 1607,
+          "self_cpu_us": 6265.400000000214,
+          "self_net_bytes": 40327168
+        },
+        {
+          "key": "aten::nonzero",
+          "calls": 201,
+          "self_cpu_us": 6248.300000000021,
+          "self_net_bytes": 40752
+        },
+        {
+          "key": "aten::pow",
+          "calls": 617,
+          "self_cpu_us": 6219.499999999585,
+          "self_net_bytes": 44801680
+        },
+        {
+          "key": "aten::copy_",
+          "calls": 2031,
+          "self_cpu_us": 6205.39999999964,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::select",
+          "calls": 2840,
+          "self_cpu_us": 6191.7000000001935,
+          "self_net_bytes": 0
+        }
+      ],
+      "shares": {
+        "solve": 0.008855218765843472,
+        "matmul": 0.15869250146657796,
+        "reduction": 0.1586188406989687
+      },
+      "process_wide_peak_rss_bytes": 846106624,
+      "net_self_bytes_by_operator": {
+        "aten::isfinite": -1001010,
+        "aten::abs": 32482408,
+        "aten::empty": 32943628,
+        "aten::ne": 100098,
+        "aten::eq": 100101,
+        "aten::mul": 40765357,
+        "aten::all": 2,
+        "[memory]": -202710876,
+        "aten::resize_": 4004800,
+        "aten::empty_strided": 32527862,
+        "aten::pow": 44801680,
+        "aten::sum": -30435088,
+        "aten::argmax": 1680,
+        "aten::le": 4999,
+        "aten::sqrt": 80,
+        "aten::div": 4008,
+        "aten::sub": 40327168,
+        "aten::gt": 2007585,
+        "aten::nonzero": 40752,
+        "aten::index": 130328,
+        "aten::mm": 4000,
+        "aten::linalg_cholesky": -20,
+        "aten::linalg_cholesky_ex": 4824,
+        "aten::_linalg_check_errors": -10,
+        "aten::any": 6,
+        "aten::cholesky_inverse": -20,
+        "aten::ge": 3960000,
+        "aten::argmin": 1600,
+        "aten::cat": 3200,
+        "aten::clamp_min": 1600,
+        "aten::add": 2368,
+        "aten::lt": 400,
+        "aten::reciprocal": 6400,
+        "aten::bitwise_not": 2,
+        "aten::amax": 16,
+        "aten::log": 80
+      },
+      "exit_code": 0,
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nUSDT:2026-12-02 01:32:55 28164:17712 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:39] profiler_start\nUSDT:2026-12-02 01:32:56 28164:17712 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:46] profiler_stop\n",
+      "command": [
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Scripts\\python.exe",
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-733-20261202\\reports\\w21-approx-cpu-profile\\profile.py",
+        "10000",
+        "D"
+      ],
+      "load_before": {
+        "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+        "NumberOfCores": 8,
+        "NumberOfLogicalProcessors": 16,
+        "LoadPercentage": 16
+      },
+      "started_utc": "2026-12-02T00:32:49.515990+00:00"
+    },
+    {
+      "status": "PASS",
+      "m": 10000,
+      "criterion": "A",
+      "iterations": 200,
+      "value": -32.73258820209482,
+      "certificate": 0.9903801112941717,
+      "converged": false,
+      "profiled_wall_seconds": 3.203559999994468,
+      "total_self_cpu_us": 371771.1999999978,
+      "top10": [
+        {
+          "key": "aten::mm",
+          "calls": 402,
+          "self_cpu_us": 84800.6000000007,
+          "self_net_bytes": 160960800
+        },
+        {
+          "key": "aten::sum",
+          "calls": 615,
+          "self_cpu_us": 74877.30000000025,
+          "self_net_bytes": 33041616
+        },
+        {
+          "key": "aten::copy_",
+          "calls": 2016,
+          "self_cpu_us": 36848.90000000096,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::linalg_solve_triangular",
+          "calls": 402,
+          "self_cpu_us": 35609.999999999854,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::pow",
+          "calls": 1015,
+          "self_cpu_us": 32047.100000000122,
+          "self_net_bytes": 330564080
+        },
+        {
+          "key": "aten::select",
+          "calls": 4040,
+          "self_cpu_us": 9481.100000002562,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::argmax",
+          "calls": 210,
+          "self_cpu_us": 8705.100000000002,
+          "self_net_bytes": 1680
+        },
+        {
+          "key": "aten::index",
+          "calls": 602,
+          "self_cpu_us": 7299.799999999623,
+          "self_net_bytes": 549256
+        },
+        {
+          "key": "aten::mul",
+          "calls": 1827,
+          "self_cpu_us": 6688.300000000541,
+          "self_net_bytes": 8570909
+        },
+        {
+          "key": "aten::nonzero",
+          "calls": 201,
+          "self_cpu_us": 6485.599999999782,
+          "self_net_bytes": 45792
+        }
+      ],
+      "shares": {
+        "solve": 0.10580835739831396,
+        "matmul": 0.23930982281575625,
+        "reduction": 0.23697182568203443
+      },
+      "process_wide_peak_rss_bytes": 731803648,
+      "net_self_bytes_by_operator": {
+        "aten::isfinite": -1001010,
+        "aten::abs": 802408,
+        "aten::empty": 886420,
+        "aten::ne": 100098,
+        "aten::eq": 100101,
+        "aten::mul": 8570909,
+        "aten::all": 2,
+        "[memory]": -706507089,
+        "aten::resize_": 160962400,
+        "aten::empty_strided": 806614,
+        "aten::pow": 330564080,
+        "aten::sum": 33041616,
+        "aten::argmax": 1680,
+        "aten::le": 20,
+        "aten::sqrt": 1680,
+        "aten::div": 4008,
+        "aten::sub": 8008800,
+        "aten::gt": 2006993,
+        "aten::nonzero": 45792,
+        "aten::index": 549256,
+        "aten::mm": 160960800,
+        "aten::linalg_cholesky": -804,
+        "aten::linalg_cholesky_ex": 162408,
+        "aten::_linalg_check_errors": -202,
+        "aten::any": 6,
+        "aten::argmin": 1600,
+        "aten::cat": 3200,
+        "aten::clamp_min": 3200,
+        "aten::add": 5600,
+        "aten::ge": -1400,
+        "aten::neg": 1608,
+        "aten::bitwise_not": 2,
+        "aten::amax": 16,
+        "aten::_cholesky_solve_helper": -804
+      },
+      "exit_code": 0,
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nUSDT:2026-12-02 01:33:09 17860:31524 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:39] profiler_start\nUSDT:2026-12-02 01:33:10 17860:31524 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:46] profiler_stop\n",
+      "command": [
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Scripts\\python.exe",
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-733-20261202\\reports\\w21-approx-cpu-profile\\profile.py",
+        "10000",
+        "A"
+      ],
+      "load_before": {
+        "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+        "NumberOfCores": 8,
+        "NumberOfLogicalProcessors": 16,
+        "LoadPercentage": 23
+      },
+      "started_utc": "2026-12-02T00:33:04.554410+00:00"
+    },
+    {
+      "status": "PASS",
+      "m": 100000,
+      "criterion": "D",
+      "iterations": 200,
+      "value": -7.956237646544944,
+      "certificate": 0.9959963561041869,
+      "converged": false,
+      "profiled_wall_seconds": 3.9357429000083357,
+      "total_self_cpu_us": 937773.8999999991,
+      "top10": [
+        {
+          "key": "aten::addmv_",
+          "calls": 1006,
+          "self_cpu_us": 352748.6000000014,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::argmax",
+          "calls": 210,
+          "self_cpu_us": 70159.49999999857,
+          "self_net_bytes": 1680
+        },
+        {
+          "key": "aten::pow",
+          "calls": 617,
+          "self_cpu_us": 61847.200000001256,
+          "self_net_bytes": 448001680
+        },
+        {
+          "key": "aten::copy_",
+          "calls": 2031,
+          "self_cpu_us": 56138.90000000118,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::nonzero",
+          "calls": 201,
+          "self_cpu_us": 49245.400000000634,
+          "self_net_bytes": 42144
+        },
+        {
+          "key": "aten::sum",
+          "calls": 609,
+          "self_cpu_us": 45680.30000000319,
+          "self_net_bytes": -304036456
+        },
+        {
+          "key": "aten::ge",
+          "calls": 396,
+          "self_cpu_us": 45439.10000000124,
+          "self_net_bytes": 39600000
+        },
+        {
+          "key": "aten::sub",
+          "calls": 1607,
+          "self_cpu_us": 43849.699999997494,
+          "self_net_bytes": 400327168
+        },
+        {
+          "key": "aten::mul",
+          "calls": 3228,
+          "self_cpu_us": 33817.900000003596,
+          "self_net_bytes": 401665597
+        },
+        {
+          "key": "aten::gt",
+          "calls": 994,
+          "self_cpu_us": 29699.49999999923,
+          "self_net_bytes": 20097585
+        }
+      ],
+      "shares": {
+        "solve": 0.011240449323659347,
+        "matmul": 0.3906402172208042,
+        "reduction": 0.1517917058685518
+      },
+      "process_wide_peak_rss_bytes": 871297024,
+      "net_self_bytes_by_operator": {
+        "aten::isfinite": -10001010,
+        "aten::abs": 324802408,
+        "aten::empty": 328863628,
+        "aten::ne": 1000098,
+        "aten::eq": 1000101,
+        "aten::mul": 401665597,
+        "aten::all": 2,
+        "[memory]": -2015587071,
+        "aten::resize_": 40004800,
+        "aten::empty_strided": 324849230,
+        "aten::pow": 448001680,
+        "aten::sum": -304036456,
+        "aten::argmax": 1680,
+        "aten::le": 5170,
+        "aten::sqrt": 80,
+        "aten::div": 4008,
+        "aten::sub": 400327168,
+        "aten::gt": 20097585,
+        "aten::nonzero": 42144,
+        "aten::index": 134720,
+        "aten::mm": 4000,
+        "aten::linalg_cholesky": -20,
+        "aten::linalg_cholesky_ex": 4824,
+        "aten::_linalg_check_errors": -10,
+        "aten::any": 6,
+        "aten::cholesky_inverse": -20,
+        "aten::ge": 39600000,
+        "aten::argmin": 1600,
+        "aten::cat": 3200,
+        "aten::clamp_min": 1600,
+        "aten::add": 2368,
+        "aten::lt": 400,
+        "aten::reciprocal": 6400,
+        "aten::bitwise_not": 2,
+        "aten::amax": 16,
+        "aten::log": 80
+      },
+      "exit_code": 0,
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nUSDT:2026-12-02 01:33:22 12512:24316 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:39] profiler_start\nUSDT:2026-12-02 01:33:23 12512:24316 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:46] profiler_stop\n",
+      "command": [
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Scripts\\python.exe",
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-733-20261202\\reports\\w21-approx-cpu-profile\\profile.py",
+        "100000",
+        "D"
+      ],
+      "load_before": {
+        "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+        "NumberOfCores": 8,
+        "NumberOfLogicalProcessors": 16,
+        "LoadPercentage": 1
+      },
+      "started_utc": "2026-12-02T00:33:17.273121+00:00"
+    },
+    {
+      "status": "PASS",
+      "m": 100000,
+      "criterion": "A",
+      "iterations": 200,
+      "value": -31.32237998100301,
+      "certificate": 0.981464044521024,
+      "converged": false,
+      "profiled_wall_seconds": 7.862380100006703,
+      "total_self_cpu_us": 4345999.999999998,
+      "top10": [
+        {
+          "key": "aten::copy_",
+          "calls": 2016,
+          "self_cpu_us": 1150014.2999999996,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::mm",
+          "calls": 402,
+          "self_cpu_us": 953901.4999999944,
+          "self_net_bytes": 1608160800
+        },
+        {
+          "key": "aten::sum",
+          "calls": 615,
+          "self_cpu_us": 767559.6000000009,
+          "self_net_bytes": 330401616
+        },
+        {
+          "key": "aten::pow",
+          "calls": 1015,
+          "self_cpu_us": 671096.7000000058,
+          "self_net_bytes": 3304164080
+        },
+        {
+          "key": "aten::linalg_solve_triangular",
+          "calls": 402,
+          "self_cpu_us": 440059.00000001123,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::argmax",
+          "calls": 210,
+          "self_cpu_us": 72580.2000000053,
+          "self_net_bytes": 1680
+        },
+        {
+          "key": "aten::nonzero",
+          "calls": 201,
+          "self_cpu_us": 49637.09999999085,
+          "self_net_bytes": 45192
+        },
+        {
+          "key": "aten::fill_",
+          "calls": 1233,
+          "self_cpu_us": 36000.90000000491,
+          "self_net_bytes": 0
+        },
+        {
+          "key": "aten::gt",
+          "calls": 402,
+          "self_cpu_us": 29220.800000003903,
+          "self_net_bytes": 20096993
+        },
+        {
+          "key": "aten::sub",
+          "calls": 1011,
+          "self_cpu_us": 24810.999999996708,
+          "self_net_bytes": 80008800
+        }
+      ],
+      "shares": {
+        "solve": 0.10232434422457844,
+        "matmul": 0.22357970547629707,
+        "reduction": 0.19696619880349733
+      },
+      "process_wide_peak_rss_bytes": 748146688,
+      "net_self_bytes_by_operator": {
+        "aten::isfinite": -10001010,
+        "aten::abs": 8002408,
+        "aten::empty": 8806420,
+        "aten::ne": 1000098,
+        "aten::eq": 1000101,
+        "aten::mul": 81464909,
+        "aten::all": 2,
+        "[memory]": -7049243297,
+        "aten::resize_": 1608162400,
+        "aten::empty_strided": 8006614,
+        "aten::pow": 3304164080,
+        "aten::sum": 330401616,
+        "aten::argmax": 1680,
+        "aten::le": 20,
+        "aten::sqrt": 1680,
+        "aten::div": 4008,
+        "aten::sub": 80008800,
+        "aten::gt": 20096993,
+        "aten::nonzero": 45192,
+        "aten::index": 542064,
+        "aten::mm": 1608160800,
+        "aten::linalg_cholesky": -804,
+        "aten::linalg_cholesky_ex": 162408,
+        "aten::_linalg_check_errors": -202,
+        "aten::any": 6,
+        "aten::argmin": 1600,
+        "aten::cat": 3200,
+        "aten::clamp_min": 3200,
+        "aten::add": 5600,
+        "aten::ge": -1400,
+        "aten::neg": 1608,
+        "aten::bitwise_not": 2,
+        "aten::amax": 16,
+        "aten::_cholesky_solve_helper": -804
+      },
+      "exit_code": 0,
+      "stderr": "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nUSDT:2026-12-02 01:33:39 26992:16752 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:39] profiler_start\nUSDT:2026-12-02 01:33:43 26992:16752 C:\\actions-runner\\_work\\pytorch\\pytorch\\third_party\\kineto\\libkineto\\src\\SyncActivityProfilerHandler.cpp:46] profiler_stop\n",
+      "command": [
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-w118-final-venv\\Scripts\\python.exe",
+        "D:\\Dropbox\\study\\ms-phd\\PHD-EPFL\\Doctoral proposal\\EPFL\\small interesting research\\TorchOED\\.sae-733-20261202\\reports\\w21-approx-cpu-profile\\profile.py",
+        "100000",
+        "A"
+      ],
+      "load_before": {
+        "Name": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+        "NumberOfCores": 8,
+        "NumberOfLogicalProcessors": 16,
+        "LoadPercentage": 17
+      },
+      "started_utc": "2026-12-02T00:33:32.191221+00:00"
+    }
+  ],
+  "harness_repair": "Initial profile.py shadowed stdlib profile and recursively ran a case, causing duplicate JSON and contaminated profiles. Corrected sys.path before importing torch; discarded attempts retained in task scratch. Only the four clean frozen cases are reported; no numerical change."
+}

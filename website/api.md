@@ -295,3 +295,9 @@ CPU float64 box maximisation: `overall` maps `(m, k)` factor settings to `(m,)` 
 `round_and_polish(F: torch.Tensor, w: torch.Tensor, n: int, *, max_iter: int = 100, tile_size: int = 64, max_elements: int = 1_000_000) -> dict[str, object]`
 
 `round_and_polish` (#789, §155) composes support-preserving rounding with CPU float64 D-optimal 1-swap polishing of repeated observation events. The returned fields are `ids`, `counts`, `epsilon`, `input_efficiency_bound`, `efficiency_bound` and `search`. Its global D-efficiency lower bound combines the input equivalence certificate, rounding loss and measured determinant improvement. Local search status follows the existing numerical policy. Requires n at least the number of positive input weights. See the [runnable guide](criteria.md#d-rounding-and-polishing).
+
+## Distinct-ID D-efficiency bound (§156)
+
+`distinct_d_efficiency_bound(F: torch.Tensor, ids: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor`
+
+Returns a post-hoc D-efficiency lower bound against the best design using n distinct candidate IDs from F. It sums the n largest candidate leverages instead of n times the maximum leverage. Inputs follow exact_information's distinct-ID and matched-batch conventions; the information must meet the existing numerical-SPD policy. Output is a scalar tensor, or one value per batch. Float64 values are not interval certificates. This bound does not apply to unrestricted approximate weights or repeated observation events. No search or stopping rule is changed.

@@ -91,3 +91,45 @@ print(answer["weights"], answer["efficiency_bound"])
 ```
 
 This published ICAOD log3 finite-candidate example gives weights approximately [0.5,0,0.5] and a bound approximately 1. The certificate applies to the three supplied candidates, not the continuous interval [0,6]. Actual ICAOD 1.0.2 reference outputs and the shared-metric comparison are in reports/w22-local-logistic (#805); this example makes no timing claim or claim that all nonlinear models are complete.
+
+## Two Gaussian local-design examples
+
+These fixed-nominal examples reuse the parameter Jacobian and finite-candidate D solver. Gaussian observation variance is 1; neither example introduces a new optimizer.
+
+```python
+import torch
+from torchoed import jacobian_features, approximate_design
+
+class Emax(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.theta = torch.nn.Parameter(torch.ones(3, dtype=torch.float64))
+    def forward(self, X):
+        a, b, c = self.theta
+        x = X[:, 0]
+        return a + b*x/(c+x)
+
+class ExponentialDecay(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.theta = torch.nn.Parameter(torch.ones(2, dtype=torch.float64))
+    def forward(self, X):
+        a, b = self.theta
+        return a*torch.exp(-b*X[:, 0])
+
+cases = [
+    ("Emax", Emax().eval(), torch.arange(301, dtype=torch.float64)[:, None]/300),
+    ("exponential", ExponentialDecay().eval(),
+     torch.tensor([0., .5, 1., 1.5, 2.], dtype=torch.float64)[:, None]),
+]
+for name, model, X in cases:
+    F = jacobian_features(model, X, params=["theta"])
+    answer = approximate_design(F, "D")
+    print(name, X[answer["weights"] > 1e-8].flatten(),
+          answer["weights"][answer["weights"] > 1e-8],
+          answer["efficiency_bound"])
+```
+
+At nominal parameters all equal to 1, Emax places weights 1/3 at x=0,1/3,1 on its 301-point grid; its normalized information determinant is 1/27648. The amplitude-exponential model places weights 1/2 at x=0,1 on its five-point grid; its determinant is exp(-2)/4. Both finite-pool D certificates are 1 in exact arithmetic. Parameter order follows each model's theta vector.
+
+The exact development oracles and independent reviews are recorded in [Emax](https://github.com/JohnnyZPiggy/TorchOED/issues/703#issuecomment-7356141655) and [amplitude exponential](https://github.com/JohnnyZPiggy/TorchOED/issues/703#issuecomment-7356080831). These are fixed-nominal finite-pool examples, not published external comparisons, prior-optimal designs or claims that W22 acceptance is complete.

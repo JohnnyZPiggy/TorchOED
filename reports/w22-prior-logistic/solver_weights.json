@@ -1,0 +1,53 @@
+{
+  "source_sha": "428881e62e72584ea462305455ae83b33a75dd23",
+  "accepted_source_sha": "f5028eba76af68a8fffe9bb25462b8cc7678174b",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "threads": 1,
+  "seeds": "none; frozen four scenarios",
+  "arguments": {
+    "tol": 1e-09,
+    "max_iter": 100000,
+    "prior_batch_size": 32,
+    "initial_weights": "default uniform"
+  },
+  "criteria": {
+    "D": {
+      "status": "PASS",
+      "weights": [
+        0.0,
+        0.499999999999997,
+        0.5000000000000029
+      ],
+      "value": -9.799299562285027,
+      "bound": 0.999999999999994,
+      "iterations": 2,
+      "wall_seconds": 0.03835480002453551
+    },
+    "A": {
+      "status": "PASS",
+      "weights": [
+        0.0,
+        0.08366968001259678,
+        0.9163303199874031
+      ],
+      "value": -9786.70895927872,
+      "bound": 0.9999999999999885,
+      "iterations": 2,
+      "wall_seconds": 0.007200299995020032
+    },
+    "I": {
+      "status": "PASS",
+      "weights": [
+        0.0,
+        0.4992211090962806,
+        0.5007788909037194
+      ],
+      "value": -1.3375168851116683,
+      "bound": 0.9999999999999666,
+      "iterations": 2,
+      "wall_seconds": 0.007679700036533177
+    }
+  }
+}

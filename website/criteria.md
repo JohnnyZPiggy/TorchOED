@@ -178,3 +178,32 @@ for label, cost in (("A", -a_optimality(information)),
 ```
 
 These positive costs reverse the library's maximization-oriented signs; MCSE is unchanged. With this fixed two-point design, Gaussian intercept and bounded slope, both costs have finite second moments: inverse-information bounds grow at most as exp(abs(intercept)), whose square has finite Gaussian expectation. Sharing the same evaluation sample across criteria does not make it an optimization sample. These are fixed-design value estimates, not prior-optimality certificates or confidence intervals.
+
+## Optimize one design for several frozen prior scenarios
+
+A three-dimensional feature tensor has shape (scenario,candidate,parameter). All scenarios share candidate IDs and one probability vector; each feature row includes its model's Fisher scaling. D maximizes the mean log determinant. A/I minimize the mean inverse-trace cost,returned with the library's maximization-oriented negative sign. For I,the fixed prediction moments have shape (scenario,parameter,parameter).
+
+```python
+import torch
+from torchoed import approximate_design
+
+F_prior = torch.tensor([
+    [[1., 0.], [0., 1.], [1., 1.]],
+    [[2., 0.], [0., 1.], [1., 1.]],
+], dtype=torch.float64)
+uniform = torch.full((3,), 1 / 3, dtype=torch.float64)
+B_prior = F_prior.mT @ (uniform[None, :, None] * F_prior)
+
+for criterion in ("D", "A", "I"):
+    result = approximate_design(
+        F_prior, criterion,
+        B=B_prior if criterion == "I" else None,
+        initial_weights=uniform, prior_batch_size=1, max_iter=50,
+    )
+    print(criterion, result["weights"], result["value"],
+          result["efficiency_bound"], result["iterations"])
+```
+
+This reuses the exact two-scenario development inputs in §158; the I moments are fixed before optimization. `prior_batch_size` controls scenario chunks for three-dimensional input; raw scenario sums/counts are combined before the candidate maximum. Existing two-dimensional local-design calls keep their behavior,and a single scenario delegates to that path. A capped result reports its actual finite-surrogate value,certificate and iteration count; do not infer convergence merely from this example's cap.
+
+These deterministic scenarios are a frozen finite surrogate,not iid prior Monte Carlo draws. The certificate concerns its optimum. To estimate a selected design's true-prior criterion,apply the independent fixed-design evaluation recipe above to fresh iid draws under its stated moment assumptions; optimization-sample reuse does not supply that interpretation. Actual ICAOD reference and production comparisons are recorded in [the reference task](https://github.com/JohnnyZPiggy/TorchOED/issues/833) and [the production comparison](https://github.com/JohnnyZPiggy/TorchOED/issues/840),including negative or partial outcomes.

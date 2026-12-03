@@ -1,0 +1,43 @@
+## ICAOD::minimax
+function (formula, predvars, parvars, family = gaussian(), lx, 
+    ux, lp, up, iter, k, n.grid = 0, fimfunc = NULL, ICA.control = list(), 
+    sens.control = list(), sens.minimax.control = list(), crt.minimax.control = list(), 
+    standardized = FALSE, initial = NULL, localdes = NULL, npar = length(lp), 
+    plot_3d = c("lattice", "rgl"), x = NULL, crtfunc = NULL, 
+    sensfunc = NULL) 
+NULL
+
+## ICAOD::locally
+function (formula, predvars, parvars, family = gaussian(), lx, 
+    ux, iter, k, inipars, fimfunc = NULL, ICA.control = list(), 
+    sens.control = list(), initial = NULL, npar = length(inipars), 
+    plot_3d = c("lattice", "rgl"), x = NULL, crtfunc = NULL, 
+    sensfunc = NULL) 
+NULL
+
+## ICAOD::robust
+function (formula, predvars, parvars, family = gaussian(), lx, 
+    ux, iter, k, prob, parset, fimfunc = NULL, ICA.control = list(), 
+    sens.control = list(), initial = NULL, npar = dim(parset)[2], 
+    plot_3d = c("lattice", "rgl"), x = NULL, crtfunc = NULL, 
+    sensfunc = NULL) 
+NULL
+
+## ICAOD::sensminimax
+function (formula, predvars, parvars, family = gaussian(), x, 
+    w, lx, ux, lp, up, fimfunc = NULL, standardized = FALSE, 
+    localdes = NULL, sens.control = list(), sens.minimax.control = list(), 
+    calculate_criterion = TRUE, crt.minimax.control = list(), 
+    plot_3d = c("lattice", "rgl"), plot_sens = TRUE, npar = length(lp), 
+    silent = FALSE, crtfunc = NULL, sensfunc = NULL) 
+NULL
+
+## ICAOD::sensbayes
+function (formula, predvars, parvars, family = gaussian(), x, 
+    w, lx, ux, fimfunc = NULL, prior = list(), sens.control = list(), 
+    sens.bayes.control = list(), crt.bayes.control = list(), 
+    plot_3d = c("lattice", "rgl"), plot_sens = TRUE, npar = NULL, 
+    calculate_criterion = TRUE, silent = FALSE, crtfunc = NULL, 
+    sensfunc = NULL) 
+NULL
+

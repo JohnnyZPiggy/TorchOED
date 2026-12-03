@@ -114,7 +114,8 @@ def _dual_floor(F, M, n, criterion, current):
 @torch.no_grad()
 def d_optimal_design(F: torch.Tensor, n: int, *, fixed_ids: list[int] | tuple[int, ...] | torch.Tensor | None = None, restarts: int = 10, generator: torch.Generator | None = None, max_iter: int = 100,
                      tile_size: int = 64, max_elements: int = 1_000_000) -> dict[str, object]:
-    """Return the best restarted k2_exchange run; see docs/MILESTONE_API_HISTORY.md."""
+    """Return the best restarted k2_exchange run; see docs/MILESTONE_API_HISTORY.md.
+    generator: a CPU torch.Generator, also when F is on CUDA (random starts are drawn on the CPU)."""
     return _exact_design(F, n, "D", fixed_ids, restarts, generator, max_iter, max_elements, tile_size)
 
 
@@ -1346,6 +1347,7 @@ def optimal_design(F: torch.Tensor, n: int, *, criterion: str | dict[str, float]
     Set strip=(r, c), row_hard, col_hard and eta_row/eta_col for crossed strip-plot strata.
     Set covariates to fixed per-run columns; ids keep run order and covariates never move.
     For structured designs, fixed_ids fill the leading positions, block by block.
+    generator: a CPU torch.Generator, also when F is on CUDA (random starts are drawn on the CPU).
     """
     if strip is not None or row_hard is not None or col_hard is not None:
         if (strip is None or row_hard is None or col_hard is None
@@ -1487,6 +1489,7 @@ def next_batch(F: torch.Tensor, run_ids: list[int] | tuple[int, ...] | torch.Ten
 
     Certificates refer to the full augmented design conditional on run_ids,
     for the current linearization only, rather than the new points alone.
+    generator: a CPU torch.Generator, also when F is on CUDA (random starts are drawn on the CPU).
     """
     ids = optimal_design(F, len(run_ids)+k, criterion=criterion, fixed_ids=run_ids if len(run_ids) else None,
                          restarts=restarts, generator=generator, **kwargs)["ids"]

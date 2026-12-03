@@ -1,0 +1,760 @@
+{
+  "status": "PASS",
+  "source_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "adapter_sha": "94480b3a1f4a4158ef0ee4b16f9207d5166223f8",
+  "rows": [
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.49055452999999716,
+      "transfer_seconds": 0.27111666100000775,
+      "load_before": [
+        0.57177734375,
+        0.412109375,
+        0.177734375
+      ],
+      "seconds": 23.472077745999997,
+      "scoring_seconds": 1.4223178830000052,
+      "fresh_value": -3.3450633287146445,
+      "fresh_bound": 0.9242790761672561,
+      "returned_value": -3.345063328714648,
+      "returned_bound": 0.9242790761672559,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000002,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1008816128
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.49055452999999716,
+      "transfer_seconds": 0.27111666100000775,
+      "load_before": [
+        1.01318359375,
+        0.525390625,
+        0.2216796875
+      ],
+      "gpu_memory": {
+        "before_bytes": 163920384,
+        "peak_bytes": 277757440,
+        "incremental_bytes": 113837056
+      },
+      "seconds": 22.613297079000006,
+      "scoring_seconds": 1.334028257,
+      "fresh_value": -3.3450633287146445,
+      "fresh_bound": 0.9242790761672561,
+      "returned_value": -3.345063328714648,
+      "returned_bound": 0.9242790761672557,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000002,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1249300480
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.4332906580000042,
+      "transfer_seconds": 0.03695872700001246,
+      "load_before": [
+        1.1083984375,
+        0.63134765625,
+        0.2763671875
+      ],
+      "seconds": 22.240235167000037,
+      "scoring_seconds": 1.3152685730000258,
+      "fresh_value": -3.3637301069551957,
+      "fresh_bound": 0.926415315406394,
+      "returned_value": -3.363730106955195,
+      "returned_bound": 0.926415315406393,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1542221824
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.4332906580000042,
+      "transfer_seconds": 0.03695872700001246,
+      "load_before": [
+        1.06494140625,
+        0.587890625,
+        0.25341796875
+      ],
+      "gpu_memory": {
+        "before_bytes": 172440064,
+        "peak_bytes": 277757440,
+        "incremental_bytes": 105317376
+      },
+      "seconds": 21.80117175500004,
+      "scoring_seconds": 1.3535555409999915,
+      "fresh_value": -3.3637301069551957,
+      "fresh_bound": 0.926415315406394,
+      "returned_value": -3.3637301069551944,
+      "returned_bound": 0.9264153154063932,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1542221824
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.4209233880000056,
+      "transfer_seconds": 0.037682992999975795,
+      "load_before": [
+        1.2138671875,
+        0.69482421875,
+        0.306640625
+      ],
+      "seconds": 21.422028463000004,
+      "scoring_seconds": 1.5856520660000228,
+      "fresh_value": -3.3259997763653586,
+      "fresh_bound": 0.9200640462359176,
+      "returned_value": -3.325999776365358,
+      "returned_bound": 0.9200640462359181,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.4209233880000056,
+      "transfer_seconds": 0.037682992999975795,
+      "load_before": [
+        1.22021484375,
+        0.7373046875,
+        0.33154296875
+      ],
+      "gpu_memory": {
+        "before_bytes": 172440064,
+        "peak_bytes": 277757440,
+        "incremental_bytes": 105317376
+      },
+      "seconds": 22.223709910999958,
+      "scoring_seconds": 1.2372928579999893,
+      "fresh_value": -3.3259997763653586,
+      "fresh_bound": 0.9200640462359176,
+      "returned_value": -3.325999776365358,
+      "returned_bound": 0.9200640462359179,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.5458035589999781,
+      "transfer_seconds": 0.04565406699998675,
+      "load_before": [
+        1.16015625,
+        0.79150390625,
+        0.37109375
+      ],
+      "seconds": 20.894437261000007,
+      "scoring_seconds": 1.2440712859999508,
+      "fresh_value": -3.370815146434067,
+      "fresh_bound": 0.9313593689650751,
+      "returned_value": -3.3708151464340617,
+      "returned_bound": 0.9313593689650744,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.5458035589999781,
+      "transfer_seconds": 0.04565406699998675,
+      "load_before": [
+        1.15673828125,
+        0.7548828125,
+        0.34716796875
+      ],
+      "gpu_memory": {
+        "before_bytes": 172440064,
+        "peak_bytes": 277757440,
+        "incremental_bytes": 105317376
+      },
+      "seconds": 22.00826477999999,
+      "scoring_seconds": 1.2447990350000282,
+      "fresh_value": -3.370815146434067,
+      "fresh_bound": 0.9313593689650751,
+      "returned_value": -3.3708151464340617,
+      "returned_bound": 0.9313593689650745,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 0.3854557180000029,
+      "transfer_seconds": 0.03560031799997887,
+      "load_before": [
+        1.38330078125,
+        0.87451171875,
+        0.40966796875
+      ],
+      "seconds": 20.777066807999972,
+      "scoring_seconds": 1.2201514999999858,
+      "fresh_value": -3.3601636694686547,
+      "fresh_bound": 0.9253364636643726,
+      "returned_value": -3.3601636694686556,
+      "returned_bound": 0.9253364636643734,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 0.3854557180000029,
+      "transfer_seconds": 0.03560031799997887,
+      "load_before": [
+        1.4169921875,
+        0.916015625,
+        0.43408203125
+      ],
+      "gpu_memory": {
+        "before_bytes": 172440064,
+        "peak_bytes": 277757440,
+        "incremental_bytes": 105317376
+      },
+      "seconds": 21.844468080000013,
+      "scoring_seconds": 1.600741357000004,
+      "fresh_value": -3.3601636694686547,
+      "fresh_bound": 0.9253364636643726,
+      "returned_value": -3.3601636694686556,
+      "returned_bound": 0.9253364636643735,
+      "iterations": 50,
+      "weight_sum": 1.0000000000000004,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 1559719936
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 3.819769484999995,
+      "transfer_seconds": 0.34554294499997695,
+      "load_before": [
+        1.32568359375,
+        0.94140625,
+        0.45947265625
+      ],
+      "seconds": 242.93069605299996,
+      "scoring_seconds": 6.9244198799999594,
+      "fresh_value": -3.347053687701572,
+      "fresh_bound": 0.9199445255479364,
+      "returned_value": -3.3470536877015724,
+      "returned_bound": 0.9199445255479359,
+      "iterations": 50,
+      "weight_sum": 0.9999999999999999,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 4549849088
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 3.819769484999995,
+      "transfer_seconds": 0.34554294499997695,
+      "load_before": [
+        1.2802734375,
+        1.18212890625,
+        0.68896484375
+      ],
+      "gpu_memory": {
+        "before_bytes": 1647719936,
+        "peak_bytes": 2675060224,
+        "incremental_bytes": 1027340288
+      },
+      "seconds": 219.694954767,
+      "scoring_seconds": 7.545973940000067,
+      "fresh_value": -3.347053687701572,
+      "fresh_bound": 0.9199445255479364,
+      "returned_value": -3.347053687701573,
+      "returned_bound": 0.9199445255479359,
+      "iterations": 50,
+      "weight_sum": 0.9999999999999999,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 4549849088
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 4.230096718000027,
+      "transfer_seconds": 0.4059063590000278,
+      "load_before": [
+        1.24072265625,
+        1.3056640625,
+        0.96435546875
+      ],
+      "seconds": 237.56844908300013,
+      "scoring_seconds": 6.9021880400000555,
+      "fresh_value": -3.365648661035544,
+      "fresh_bound": 0.921568587262121,
+      "returned_value": -3.3656486610355385,
+      "returned_bound": 0.9215685872621217,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983383552
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 4.230096718000027,
+      "transfer_seconds": 0.4059063590000278,
+      "load_before": [
+        1.244140625,
+        1.24658203125,
+        0.837890625
+      ],
+      "gpu_memory": {
+        "before_bytes": 1647719936,
+        "peak_bytes": 2675060224,
+        "incremental_bytes": 1027340288
+      },
+      "seconds": 220.1365305490001,
+      "scoring_seconds": 6.687853064999899,
+      "fresh_value": -3.365648661035544,
+      "fresh_bound": 0.921568587262121,
+      "returned_value": -3.3656486610355376,
+      "returned_bound": 0.9215685872621217,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983383552
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 4.8076529940001365,
+      "transfer_seconds": 0.34993827499988583,
+      "load_before": [
+        1.29296875,
+        1.330078125,
+        1.056640625
+      ],
+      "seconds": 239.9973154070001,
+      "scoring_seconds": 7.538351743000021,
+      "fresh_value": -3.3280944566347452,
+      "fresh_bound": 0.9112413661043891,
+      "returned_value": -3.328094456634745,
+      "returned_bound": 0.9112413661043894,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983383552
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 4.8076529940001365,
+      "transfer_seconds": 0.34993827499988583,
+      "load_before": [
+        1.3291015625,
+        1.39404296875,
+        1.150390625
+      ],
+      "gpu_memory": {
+        "before_bytes": 1647719936,
+        "peak_bytes": 2675060224,
+        "incremental_bytes": 1027340288
+      },
+      "seconds": 220.77258067399998,
+      "scoring_seconds": 7.579292081999938,
+      "fresh_value": -3.3280944566347452,
+      "fresh_bound": 0.9112413661043891,
+      "returned_value": -3.3280944566347452,
+      "returned_bound": 0.9112413661043892,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983383552
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 4.021693355000025,
+      "transfer_seconds": 0.3592803220001315,
+      "load_before": [
+        1.2802734375,
+        1.3359375,
+        1.2060546875
+      ],
+      "seconds": 238.297822086,
+      "scoring_seconds": 6.704053171999931,
+      "fresh_value": -3.37262788265358,
+      "fresh_bound": 0.9274966822724641,
+      "returned_value": -3.3726278826535783,
+      "returned_bound": 0.9274966822724645,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983457280
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 4.021693355000025,
+      "transfer_seconds": 0.3592803220001315,
+      "load_before": [
+        1.3662109375,
+        1.37890625,
+        1.19287109375
+      ],
+      "gpu_memory": {
+        "before_bytes": 1647719936,
+        "peak_bytes": 2675060224,
+        "incremental_bytes": 1027340288
+      },
+      "seconds": 221.13585782600012,
+      "scoring_seconds": 6.788367750000361,
+      "fresh_value": -3.37262788265358,
+      "fresh_bound": 0.9274966822724641,
+      "returned_value": -3.372627882653579,
+      "returned_bound": 0.9274966822724641,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983457280
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cpu",
+      "status": "PASS",
+      "generation_seconds": 4.784379869000077,
+      "transfer_seconds": 0.3481809439999779,
+      "load_before": [
+        1.45654296875,
+        1.42529296875,
+        1.2734375
+      ],
+      "seconds": 237.04248106399973,
+      "scoring_seconds": 7.505602884999917,
+      "fresh_value": -3.362107076837882,
+      "fresh_bound": 0.9197604504959975,
+      "returned_value": -3.3621070768378756,
+      "returned_bound": 0.9197604504959978,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983457280
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cuda",
+      "status": "PASS",
+      "generation_seconds": 4.784379869000077,
+      "transfer_seconds": 0.3481809439999779,
+      "load_before": [
+        1.40283203125,
+        1.43408203125,
+        1.31201171875
+      ],
+      "gpu_memory": {
+        "before_bytes": 1647719936,
+        "peak_bytes": 2675060224,
+        "incremental_bytes": 1027340288
+      },
+      "seconds": 220.25397993099978,
+      "scoring_seconds": 7.317223783999907,
+      "fresh_value": -3.362107076837882,
+      "fresh_bound": 0.9197604504959975,
+      "returned_value": -3.3621070768378756,
+      "returned_bound": 0.9197604504959978,
+      "iterations": 50,
+      "weight_sum": 1.0,
+      "weight_min": 0.0,
+      "nonnegative": true,
+      "process_wide_peak_rss_bytes": 5983457280
+    }
+  ],
+  "comparisons": [
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 0,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 1,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 2,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 3,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 4,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 0,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 1,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 2,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 3,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 4,
+      "status": "PASS",
+      "errors": {
+        "value": {
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "bound": {
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "failures": []
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "interop_threads": 1,
+    "OMP": "1",
+    "MKL": "1",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "checkout_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "science_seconds": 2633.640404619
+}

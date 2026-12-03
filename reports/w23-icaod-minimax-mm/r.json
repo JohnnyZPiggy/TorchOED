@@ -1,0 +1,4 @@
+{
+  "status": "NOT_RUN",
+  "error": "Efficiency value 1.05333023608651 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+}

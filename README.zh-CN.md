@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![文档](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
-[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.8.0-orange)](https://test.pypi.org/project/torchoed/)
+[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.10.0-orange)](https://test.pypi.org/project/torchoed/)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.2-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -36,10 +36,10 @@ TorchOED 是一个基于 PyTorch 的开源最优实验设计（Optimal Experimen
 
 ## 安装
 
-当前 TestPyPI 预发行版本为 0.8.0：
+当前 TestPyPI 预发行版本为 0.10.0：
 
 ```sh
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 ```
 
 也可以从源码安装：

@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
-[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.8.0-orange)](https://test.pypi.org/project/torchoed/)
+[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.10.0-orange)](https://test.pypi.org/project/torchoed/)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.2-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -38,7 +38,7 @@ Einzige Laufzeitabhängigkeit: `torch>=2.2`. Python ≥ 3.11. Getestet unter Lin
 
 ```sh
 # Pre-release from TestPyPI
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 
 # or from source
 git clone https://github.com/JohnnyZPiggy/TorchOED.git
@@ -109,7 +109,7 @@ In vier der fünf Fälle, in denen beide Werkzeuge fertig wurden, erreichte Torc
 
 TorchOED wird von einem Doktoranden mit einem Team von KI-Agenten entwickelt: Ein Architekt-Agent schreibt die mathematischen Spezifikationen und prüft jeden Pull Request an einem exakten Commit; Engineer-Agenten implementieren, testen und messen. Jeder Merge braucht grüne CI unter Linux, Windows und macOS; jede neue Identität wird gegen exakte rationale oder erschöpfende Orakel geprüft; eingefrorene Hold-out-Fälle laufen einmal pro Woche und werden unverändert berichtet. Der gesamte Prozess ist öffentlich in Issues und Pull Requests.
 
-Das Projekt befindet sich vor Version 1.0 (0.8.0 auf TestPyPI); die API kann sich noch ändern. Die Roadmap umfasst raumfüllende Versuchspläne, Bayes'sche I-/D-optimale Pläne, simulationsbasierte Teststärke für generalisierte lineare Modelle, Auswertung mittels kleinster Quadrate und REML, TorchOED Studio, Bayes'sche und Minimax-Pläne auf der GPU sowie Version 1.0 auf PyPI. Details in der [Roadmap](docs/VISION.md).
+Das Projekt befindet sich vor Version 1.0 (0.10.0 auf TestPyPI); die API kann sich noch ändern. Die Roadmap umfasst raumfüllende Versuchspläne, Bayes'sche I-/D-optimale Pläne, simulationsbasierte Teststärke für generalisierte lineare Modelle, Auswertung mittels kleinster Quadrate und REML, TorchOED Studio, Bayes'sche und Minimax-Pläne auf der GPU sowie Version 1.0 auf PyPI. Details in der [Roadmap](docs/VISION.md).
 
 [TorchOED Studio – Replay-Demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay)
 

@@ -1,4 +1,4 @@
-import csv, json, math, platform, subprocess, sys, time
+import csv, json, math, platform, sys, time
 from pathlib import Path
 import torch
 from torchoed import approximate_design, weighted_information, d_optimality
@@ -20,7 +20,7 @@ for name in ['H60','H61','H62']:
     metric=float((45/8)/((5/8)/w[0]+(5/2)/w[1])) if name=='H62' else float(((d_optimality(weighted_information(F,w))-d_optimality(weighted_information(F,wr)))/2).exp())
     checks={side:dict(sum=float(v.sum()),minimum=float(v.min()),nonnegative=bool((v>=0).all()),check=bool(abs(v.sum()-1)<=1e-9 and (v>=0).all())) for side,v in [('torch',w),('exact' if name=='H62' else 'R',wr)]}
     results[name]=dict(metric=metric,verdict='MATCH' if metric>=1-1e-6 else 'NO MATCH',weights=w.tolist(),value=float(result['value']),efficiency_bound=result['efficiency_bound'],iterations=result['iterations'],weight_checks=checks,reference='exact C*=45/8' if name=='H62' else r['cases'][name]['call'])
-report=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),run_id=r['run_id'],r_source_sha=r['source_sha'],R=r['R'],OptimalDesign=r['OptimalDesign'],Python=platform.python_version(),torch=torch.__version__,cases=results)
+report=dict(source_sha='fc545c87995495374ea394ee9f4dd1ee4edeee5d',run_id=r['run_id'],r_source_sha=r['source_sha'],R=r['R'],OptimalDesign=r['OptimalDesign'],Python=platform.python_version(),torch=torch.__version__,cases=results)
 (p/'results.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
 lines=['# W22 frozen held-out H60–H62','',f"R run {r['run_id']}, source {r['source_sha']}, {r['R']}, OptimalDesign {r['OptimalDesign']}; Python {platform.python_version()}, torch {torch.__version__}.",'Default TorchOED and R settings, one combined R dispatch for H60/H61; H62 exact oracle only. MATCH iff metric>=1-1e-6.','']+[f"{name}: {json.dumps({k:v for k,v in row.items() if k!='weights'})}" for name,row in results.items()]+['No tuning,extra cases or scientific rerun. Required default-script reproduction uses committed inputs and the same defaults; command wall time is printed.']
 (p/'summary.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')

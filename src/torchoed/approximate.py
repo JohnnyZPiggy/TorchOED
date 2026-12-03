@@ -287,22 +287,34 @@ def maximin_certificate(F: torch.Tensor, weights: torch.Tensor, criterion: str =
             or not bool(torch.isfinite(lam).all()) or bool((lam < 0).any())
             or abs(float(lam.sum())-1) > 1e-12):
         raise ValueError("lam must be a matching probability vector (K,)")
-    values, local, bounds, sensitivities = [], [], [], []
+    local, bounds = _maximin_locals(F, criterion, B, tol, max_iter)
+    return _maximin_evaluate(F, weights, criterion, B, lam, local, bounds)[1]
+
+
+def _maximin_locals(F, criterion, B, tol, max_iter):
+    local, bounds = [], []
+    for j, X in enumerate(F):
+        result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
+                                    tol=tol, max_iter=max_iter)
+        Q = weighted_information(X, result['weights'])
+        local.append(d_optimality(Q) if criterion == "D" else
+                     -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))
+        bounds.append(result['efficiency_bound'])
+    return torch.stack(local), F.new_tensor(bounds)
+
+
+def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds):
+    K, _, p = F.shape
+    values, sensitivities = [], []
     for j, X in enumerate(F):
         C = B[j] if criterion == "I" else torch.eye(p, dtype=F.dtype, device=F.device)
-        result = approximate_design(X, criterion, B=C if criterion == "I" else None,
-                                    tol=tol, max_iter=max_iter)
         M = weighted_information(X, weights)
         H = torch.cholesky_inverse(torch.linalg.cholesky(M))
-        Q = weighted_information(X, result['weights'])
         values.append(d_optimality(M) if criterion == "D" else
                       -a_optimality(M) if criterion == "A" else -i_optimality(M, C))
-        local.append(d_optimality(Q) if criterion == "D" else
-                     -a_optimality(Q) if criterion == "A" else -i_optimality(Q, C))
         R = X @ H
         sensitivities.append((X*R).sum(1) if criterion == "D" else (R*(R@C)).sum(1))
-        bounds.append(result['efficiency_bound'])
-    values, local, bounds = torch.stack(values), torch.stack(local), F.new_tensor(bounds)
+    values = torch.stack(values)
     sensitivity = torch.stack(sensitivities)
     if criterion == "D":
         low = ((values-local+p*bounds.log())/p).min()
@@ -313,5 +325,68 @@ def maximin_certificate(F: torch.Tensor, weights: torch.Tensor, criterion: str =
         cost = (lam*values/local).sum()
         S = (lam[:, None]*sensitivity/local[:, None]).sum(0).max()
         worst, ratio = 1/T, cost.square()/S/T
-    return dict(worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
+    return sensitivity, dict(worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
                 scenario_values=values, local_values=local, local_bounds=bounds, lam=lam)
+
+
+def maximin_design(F, criterion="D", *, B=None, tol=1e-6, max_iter=10_000,
+                   initial_weights=None, local_tol=1e-9, local_max_iter=100_000):
+    """Optimize finite-scenario common weights by §163 smoothed Frank–Wolfe.
+
+    Returns the original enclosed certificate, not a continuum or true-prior bound.
+    Caps and numerical stops do not imply convergence or a rate.
+    """
+    if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
+            or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
+        raise ValueError("F must be float64 (K,m,p), criterion D/A/I")
+    if not 0 <= tol < 1 or type(max_iter) is not int or max_iter < 0:
+        raise ValueError("require 0 <= tol < 1 and nonnegative integer max_iter")
+    K, m, p = F.shape
+    if criterion == "I" and (B is None or B.shape != (K, p, p)):
+        raise ValueError("I requires matched B(K,p,p)")
+    w = F.new_full((m,), 1/m) if initial_weights is None else initial_weights.clone()
+    if (w.shape != (m,) or w.dtype != F.dtype or w.device != F.device
+            or not bool(torch.isfinite(w).all()) or bool((w < 0).any())
+            or abs(float(w.sum())-1) > 1e-12):
+        raise ValueError("initial_weights must be a matching probability vector")
+    local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
+    t, iteration, reason = 1., 0, None
+    def objective(M):
+        L = torch.linalg.cholesky(M)
+        value = 2*L.diagonal(dim1=-2, dim2=-1).log().sum(-1) if criterion == "D" else (
+            -torch.cholesky_inverse(L).diagonal(dim1=-2, dim2=-1).sum(-1)
+            if criterion == "A" else -(B*torch.cholesky_inverse(L)).sum((-2, -1)))
+        return (value-local)/p if criterion == "D" else value/local
+    while True:
+        M = weighted_information(F, w.expand(K, -1))
+        z = objective(M)
+        logsum = torch.logsumexp(-z/t, 0)
+        lam = (-z/t-logsum).exp()
+        sensitivity, certificate = _maximin_evaluate(F, w, criterion, B, lam, local, bounds)
+        if reason is None:
+            reason = "certified" if certificate['ratio_bound'] >= 1-tol else (
+                "max_iter" if iteration == max_iter else None)
+        if reason is not None:
+            return dict(weights=w.clone(), worst_efficiency_lower=certificate['worst_efficiency_lower'],
+                        ratio_bound=certificate['ratio_bound'], iterations=iteration,
+                        temperature=t, reason=reason)
+        g = (lam[:, None]*sensitivity/(p if criterion == "D" else local[:, None])).sum(0)
+        G = g.max()-w@g
+        if G <= t:
+            t /= 2
+            if t < 1e-300:
+                reason = "temperature"
+            continue
+        u = (g >= g.max()-1e-12*g.max().abs()).to(F.dtype)
+        u /= u.sum()
+        U = weighted_information(F, u.expand(K, -1))
+        for halving in range(61):
+            alpha = 2.**(-halving)
+            trial = (1-alpha)*M+alpha*U
+            if bool((torch.linalg.cholesky_ex(trial).info == 0).all()) and (
+                    -t*torch.logsumexp(-objective(trial)/t, 0) >= -t*logsum+alpha*G/4):
+                w = (1-alpha)*w+alpha*u
+                iteration += 1
+                break
+        else:
+            reason = "line_search"

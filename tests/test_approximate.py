@@ -306,3 +306,22 @@ def test_maximin_certificate_supplied_oracle(criterion, expected):
             other=maximin_certificate(F,F.new_tensor(w),'I',B=torch.eye(2,dtype=F.dtype).expand(2,2,2))
             for key in result:
                 torch.testing.assert_close(torch.as_tensor(result[key],dtype=torch.float64),torch.as_tensor(other[key],dtype=torch.float64),rtol=1e-12,atol=1e-12)
+
+
+@pytest.mark.parametrize("criterion,expected,target", [
+    ("D", [Q(3,8), Q(3,8), Q(1,8), Q(1,8)], 1/math.sqrt(2)),
+    ("A", [Q(7,16), Q(7,16), Q(1,16), Q(1,16)], (9/4)/(3/2+math.sqrt(2))),
+])
+def test_maximin_design_fraction_step_and_certificate(criterion, expected, target):
+    from torchoed import maximin_design
+    F = torch.tensor([[[1,0],[0,1],[2,0],[0,0]],
+                      [[1,0],[0,1],[0,0],[2,0]]], dtype=torch.float64)
+    start = F.new_tensor([.5, .5, 0, 0])
+    r = maximin_design(F, criterion, initial_weights=start, max_iter=1)
+    torch.testing.assert_close(r['weights'], F.new_tensor([float(x) for x in expected]), rtol=0, atol=1e-12)
+    assert r['reason'] == 'max_iter' and r['iterations'] == 1
+    torch.testing.assert_close(start, F.new_tensor([.5, .5, 0, 0]))
+    r = maximin_design(F, criterion, tol=1e-2)
+    assert r['reason'] == 'certified' and r['ratio_bound'] >= .99
+    assert r['ratio_bound']*target <= r['worst_efficiency_lower']*(1+1e-9)
+    assert r['worst_efficiency_lower'] <= target*(1+1e-9)

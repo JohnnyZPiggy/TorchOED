@@ -1,0 +1,1292 @@
+{
+  "status": "PASS",
+  "call": "design.bib(trt=1:9, k=3, seed=1, serie=2)",
+  "parameters": {
+    "design": "bib",
+    "trt": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "k": 3,
+    "serie": 2,
+    "seed": 1,
+    "kinds": "Super-Duper",
+    "balance": "exact",
+    "r.max": {}
+  },
+  "statistics": [
+    {
+      "lambda": 7,
+      "treatmeans": 9,
+      "blockSize": 3,
+      "blocks": 84,
+      "r": 28,
+      "Efficiency": 0.75,
+      "lambda.media": 7,
+      "par.min": 7,
+      "par.max": 7,
+      "balance.exact": true,
+      "_row": "values"
+    }
+  ],
+  "book": [
+    {
+      "plots": 101,
+      "block": "1",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 102,
+      "block": "1",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 103,
+      "block": "1",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 201,
+      "block": "2",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 202,
+      "block": "2",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 203,
+      "block": "2",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 301,
+      "block": "3",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 302,
+      "block": "3",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 303,
+      "block": "3",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 401,
+      "block": "4",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 402,
+      "block": "4",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 403,
+      "block": "4",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 501,
+      "block": "5",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 502,
+      "block": "5",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 503,
+      "block": "5",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 601,
+      "block": "6",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 602,
+      "block": "6",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 603,
+      "block": "6",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 701,
+      "block": "7",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 702,
+      "block": "7",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 703,
+      "block": "7",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 801,
+      "block": "8",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 802,
+      "block": "8",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 803,
+      "block": "8",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 901,
+      "block": "9",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 902,
+      "block": "9",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 903,
+      "block": "9",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 1001,
+      "block": "10",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 1002,
+      "block": "10",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 1003,
+      "block": "10",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 1101,
+      "block": "11",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 1102,
+      "block": "11",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 1103,
+      "block": "11",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 1201,
+      "block": "12",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 1202,
+      "block": "12",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 1203,
+      "block": "12",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 1301,
+      "block": "13",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 1302,
+      "block": "13",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 1303,
+      "block": "13",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 1401,
+      "block": "14",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 1402,
+      "block": "14",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 1403,
+      "block": "14",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 1501,
+      "block": "15",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 1502,
+      "block": "15",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 1503,
+      "block": "15",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 1601,
+      "block": "16",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 1602,
+      "block": "16",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 1603,
+      "block": "16",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 1701,
+      "block": "17",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 1702,
+      "block": "17",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 1703,
+      "block": "17",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 1801,
+      "block": "18",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 1802,
+      "block": "18",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 1803,
+      "block": "18",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 1901,
+      "block": "19",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 1902,
+      "block": "19",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 1903,
+      "block": "19",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 2001,
+      "block": "20",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 2002,
+      "block": "20",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 2003,
+      "block": "20",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 2101,
+      "block": "21",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 2102,
+      "block": "21",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 2103,
+      "block": "21",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 2201,
+      "block": "22",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 2202,
+      "block": "22",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 2203,
+      "block": "22",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 2301,
+      "block": "23",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 2302,
+      "block": "23",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 2303,
+      "block": "23",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 2401,
+      "block": "24",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 2402,
+      "block": "24",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 2403,
+      "block": "24",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 2501,
+      "block": "25",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 2502,
+      "block": "25",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 2503,
+      "block": "25",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 2601,
+      "block": "26",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 2602,
+      "block": "26",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 2603,
+      "block": "26",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 2701,
+      "block": "27",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 2702,
+      "block": "27",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 2703,
+      "block": "27",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 2801,
+      "block": "28",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 2802,
+      "block": "28",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 2803,
+      "block": "28",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 2901,
+      "block": "29",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 2902,
+      "block": "29",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 2903,
+      "block": "29",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 3001,
+      "block": "30",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 3002,
+      "block": "30",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 3003,
+      "block": "30",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 3101,
+      "block": "31",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 3102,
+      "block": "31",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 3103,
+      "block": "31",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 3201,
+      "block": "32",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 3202,
+      "block": "32",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 3203,
+      "block": "32",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 3301,
+      "block": "33",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 3302,
+      "block": "33",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 3303,
+      "block": "33",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 3401,
+      "block": "34",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 3402,
+      "block": "34",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 3403,
+      "block": "34",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 3501,
+      "block": "35",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 3502,
+      "block": "35",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 3503,
+      "block": "35",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 3601,
+      "block": "36",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 3602,
+      "block": "36",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 3603,
+      "block": "36",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 3701,
+      "block": "37",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 3702,
+      "block": "37",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 3703,
+      "block": "37",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 3801,
+      "block": "38",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 3802,
+      "block": "38",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 3803,
+      "block": "38",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 3901,
+      "block": "39",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 3902,
+      "block": "39",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 3903,
+      "block": "39",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 4001,
+      "block": "40",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 4002,
+      "block": "40",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 4003,
+      "block": "40",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 4101,
+      "block": "41",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 4102,
+      "block": "41",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 4103,
+      "block": "41",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 4201,
+      "block": "42",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 4202,
+      "block": "42",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 4203,
+      "block": "42",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 4301,
+      "block": "43",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 4302,
+      "block": "43",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 4303,
+      "block": "43",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 4401,
+      "block": "44",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 4402,
+      "block": "44",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 4403,
+      "block": "44",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 4501,
+      "block": "45",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 4502,
+      "block": "45",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 4503,
+      "block": "45",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 4601,
+      "block": "46",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 4602,
+      "block": "46",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 4603,
+      "block": "46",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 4701,
+      "block": "47",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 4702,
+      "block": "47",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 4703,
+      "block": "47",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 4801,
+      "block": "48",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 4802,
+      "block": "48",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 4803,
+      "block": "48",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 4901,
+      "block": "49",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 4902,
+      "block": "49",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 4903,
+      "block": "49",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 5001,
+      "block": "50",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 5002,
+      "block": "50",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 5003,
+      "block": "50",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 5101,
+      "block": "51",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 5102,
+      "block": "51",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 5103,
+      "block": "51",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 5201,
+      "block": "52",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 5202,
+      "block": "52",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 5203,
+      "block": "52",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 5301,
+      "block": "53",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 5302,
+      "block": "53",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 5303,
+      "block": "53",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 5401,
+      "block": "54",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 5402,
+      "block": "54",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 5403,
+      "block": "54",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 5501,
+      "block": "55",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 5502,
+      "block": "55",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 5503,
+      "block": "55",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 5601,
+      "block": "56",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 5602,
+      "block": "56",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 5603,
+      "block": "56",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 5701,
+      "block": "57",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 5702,
+      "block": "57",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 5703,
+      "block": "57",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 5801,
+      "block": "58",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 5802,
+      "block": "58",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 5803,
+      "block": "58",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 5901,
+      "block": "59",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 5902,
+      "block": "59",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 5903,
+      "block": "59",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 6001,
+      "block": "60",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 6002,
+      "block": "60",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 6003,
+      "block": "60",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6101,
+      "block": "61",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 6102,
+      "block": "61",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 6103,
+      "block": "61",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6201,
+      "block": "62",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 6202,
+      "block": "62",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6203,
+      "block": "62",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 6301,
+      "block": "63",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 6302,
+      "block": "63",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 6303,
+      "block": "63",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 6401,
+      "block": "64",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 6402,
+      "block": "64",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 6403,
+      "block": "64",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 6501,
+      "block": "65",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 6502,
+      "block": "65",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 6503,
+      "block": "65",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 6601,
+      "block": "66",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 6602,
+      "block": "66",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 6603,
+      "block": "66",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6701,
+      "block": "67",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 6702,
+      "block": "67",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6703,
+      "block": "67",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 6801,
+      "block": "68",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 6802,
+      "block": "68",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 6803,
+      "block": "68",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 6901,
+      "block": "69",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 6902,
+      "block": "69",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 6903,
+      "block": "69",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 7001,
+      "block": "70",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 7002,
+      "block": "70",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 7003,
+      "block": "70",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 7101,
+      "block": "71",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 7102,
+      "block": "71",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 7103,
+      "block": "71",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 7201,
+      "block": "72",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 7202,
+      "block": "72",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7203,
+      "block": "72",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 7301,
+      "block": "73",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 7302,
+      "block": "73",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7303,
+      "block": "73",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 7401,
+      "block": "74",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 7402,
+      "block": "74",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 7403,
+      "block": "74",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7501,
+      "block": "75",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 7502,
+      "block": "75",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7503,
+      "block": "75",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 7601,
+      "block": "76",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 7602,
+      "block": "76",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 7603,
+      "block": "76",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 7701,
+      "block": "77",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7702,
+      "block": "77",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 7703,
+      "block": "77",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 7801,
+      "block": "78",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 7802,
+      "block": "78",
+      "seq_len(v)": "2"
+    },
+    {
+      "plots": 7803,
+      "block": "78",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 7901,
+      "block": "79",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 7902,
+      "block": "79",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 7903,
+      "block": "79",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 8001,
+      "block": "80",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 8002,
+      "block": "80",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 8003,
+      "block": "80",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 8101,
+      "block": "81",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 8102,
+      "block": "81",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 8103,
+      "block": "81",
+      "seq_len(v)": "5"
+    },
+    {
+      "plots": 8201,
+      "block": "82",
+      "seq_len(v)": "4"
+    },
+    {
+      "plots": 8202,
+      "block": "82",
+      "seq_len(v)": "6"
+    },
+    {
+      "plots": 8203,
+      "block": "82",
+      "seq_len(v)": "1"
+    },
+    {
+      "plots": 8301,
+      "block": "83",
+      "seq_len(v)": "8"
+    },
+    {
+      "plots": 8302,
+      "block": "83",
+      "seq_len(v)": "3"
+    },
+    {
+      "plots": 8303,
+      "block": "83",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 8401,
+      "block": "84",
+      "seq_len(v)": "9"
+    },
+    {
+      "plots": 8402,
+      "block": "84",
+      "seq_len(v)": "7"
+    },
+    {
+      "plots": 8403,
+      "block": "84",
+      "seq_len(v)": "3"
+    }
+  ],
+  "agricolae": "1.3.8"
+}

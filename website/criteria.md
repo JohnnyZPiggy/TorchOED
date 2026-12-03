@@ -161,3 +161,20 @@ print("independent evaluation mean logdet, MCSE:", float(mean_value), float(mcse
 ```
 
 Parameter order is (intercept,slope); the prior is a standard-normal intercept and an independent uniform slope on [0.5,1.5]. Seed2208 records the evaluation sample. The weights were selected before these draws. Under independent iid evaluation and finite second moments, MCSE squared estimates the conditional variance of the sample mean; the logistic variance envelope proves that moment condition for this fixed two-point support. MCSE is neither an efficiency certificate nor a confidence interval. Reusing optimization draws would not establish this interpretation. The same calculation can evaluate a future shared-prior design after it is selected. For A/I, use per-draw trace scores and the same sample-standard-error calculation; maximization-oriented negative scores leave MCSE unchanged.
+
+### A and I costs on the same independent scenarios
+
+The same selected weights and evaluation draws can also estimate A/I costs. For I, freeze each scenario's prediction moment using uniform weights over the three candidate points; do not use the selected design weights to define that moment.
+
+```python
+from torchoed import a_optimality, i_optimality
+
+prediction_weights = torch.full_like(weights.expand(count, -1), 1/x.numel())
+prediction = weighted_information(features, prediction_weights)
+for label, cost in (("A", -a_optimality(information)),
+                    ("I", -i_optimality(information, prediction))):
+    print(label, "independent evaluation mean cost, MCSE:",
+          float(cost.mean()), float(cost.std(correction=1)/count**.5))
+```
+
+These positive costs reverse the library's maximization-oriented signs; MCSE is unchanged. With this fixed two-point design, Gaussian intercept and bounded slope, both costs have finite second moments: inverse-information bounds grow at most as exp(abs(intercept)), whose square has finite Gaussian expectation. Sharing the same evaluation sample across criteria does not make it an optimization sample. These are fixed-design value estimates, not prior-optimality certificates or confidence intervals.

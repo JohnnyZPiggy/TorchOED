@@ -36,7 +36,7 @@ result = optimal_design(F, 7, criterion="D", generator=torch.Generator().manual_
 print(result["ids"].tolist(), result["objective"], result["efficiency_lower_bound"])
 ```
 
-`ids` indexes rows of F; `objective` is the maximized log determinant for D. The efficiency field is a certified lower bound, not achieved efficiency or a global-optimality certificate. Search uses seeded feasible restarts; recreate the generator to repeat a call.
+`ids` indexes rows of F; `objective` is the log determinant for D. `efficiency_lower_bound` is a proved floor: the design is at least this efficient. Recreate the generator with the same seed to repeat a call.
 
 Read [criteria](criteria.md), [augmentation and constraints](augmentation.md), [space-filling designs](space_filling.md), the [PyDOE comparison](pydoe.md), and the [API reference](api.md).
 
@@ -49,4 +49,4 @@ pip install -e . -e studio
 torchoed-studio --port 8000
 ```
 
-Open <http://127.0.0.1:8000>; the server binds to 127.0.0.1 only. Studio calls public `torchoed` functions only; there is no hosted server.
+Then open <http://127.0.0.1:8000>. Studio runs entirely on your machine and calls the public `torchoed` API.

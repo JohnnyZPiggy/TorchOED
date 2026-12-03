@@ -38,7 +38,7 @@ result = optimal_design(F, 7, criterion="D", generator=torch.Generator().manual_
 print(result["ids"].tolist(), result["objective"], result["efficiency_lower_bound"])
 ```
 
-`ids` enthält die Indizes der ausgewählten Zeilen von F; beim D-Kriterium ist `objective` die durch die Suche erzielte Log-Determinante. `efficiency_lower_bound` ist eine zertifizierte untere Schranke, nicht die tatsächlich erreichte Effizienz und kein Beweis globaler Optimalität. Die Suche verwendet zulässige Neustarts mit festgelegtem Zufallsstartwert. Erstellen Sie den Zufallsgenerator mit demselben Startwert neu, um den Aufruf zu reproduzieren.
+`ids` enthält die Indizes der ausgewählten Zeilen von F; beim D-Kriterium ist `objective` die Log-Determinante. `efficiency_lower_bound` ist eine bewiesene untere Schranke: Der Plan ist mindestens so effizient. Mit demselben Startwert des Zufallsgenerators reproduzieren Sie das Ergebnis.
 
 ## Weiterführende Dokumentation
 
@@ -66,4 +66,4 @@ pip install -e . -e studio
 torchoed-studio --port 8000
 ```
 
-Öffnen Sie <http://127.0.0.1:8000>. Der Server ist ausschliesslich an 127.0.0.1 gebunden. Studio verwendet nur öffentliche Funktionen von `torchoed`; es gibt keinen gehosteten Server.
+Öffnen Sie dann <http://127.0.0.1:8000>. Studio läuft vollständig auf Ihrem Rechner und nutzt die öffentliche `torchoed`-API.

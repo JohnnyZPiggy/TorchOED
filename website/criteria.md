@@ -19,7 +19,7 @@ D/A/I use 1-/2-swap search. A local numerical certificate describes only the che
 ## Approximate designs and efficient rounding
 
 `approximate_design` returns weights and `efficiency_bound` β, a lower bound on their efficiency relative to the approximate optimum.
-`efficient_rounding` converts the weights into counts and repeated candidate IDs for n runs, with efficiency relative to the weights at least `epsilon` ε ≥ 1 − ℓ/n, where ℓ is the support size.
+`efficient_rounding` converts the weights into counts and repeated candidate IDs for n runs, with efficiency relative to the weights at least `epsilon` ε ≥ 1 − (ℓ − 1)/n, where ℓ is the support size.
 The product ε·β bounds the rounded design's efficiency relative to the approximate optimum and every exact n-run design.
 Both bounds are float64 evaluations, not interval certificates; see `docs/P3_GATE.md` §149–§151.
 

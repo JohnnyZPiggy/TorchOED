@@ -98,6 +98,7 @@ def mixture_process_features(S: torch.Tensor, P: torch.Tensor, *, max_elements: 
 
 
 def effects_coding(codes: torch.Tensor, levels: int) -> torch.Tensor:
+    """Effects-code int64 level codes 0..levels-1 as float64 rows of length levels-1; the last level is all -1."""
     integer(levels, 'levels', 2)
     if codes.dtype != torch.int64 or bool(((codes<0)|(codes>=levels)).any()):
         raise ValueError('codes must be int64 in 0..levels-1')
@@ -105,6 +106,7 @@ def effects_coding(codes: torch.Tensor, levels: int) -> torch.Tensor:
 
 
 def feasible_candidates(C: torch.Tensor, *, A: torch.Tensor | None = None, b: torch.Tensor | None = None, disallowed: list[dict[int, float]] | tuple[dict[int, float], ...] = ()) -> torch.Tensor:
+    """Return a boolean mask of candidate rows with C @ A.T <= b and matching no {column: value} rule in ``disallowed``."""
     mask = torch.ones(len(C),dtype=torch.bool,device=C.device)
     if A is not None:
         mask &= (C@A.mT <= b).all(dim=-1)

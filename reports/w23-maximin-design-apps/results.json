@@ -1,0 +1,275 @@
+{
+  "source_sha": "8119c68b9a53ab47c70895d801f9f4840d2969e1",
+  "cpu": "AMD Ryzen 7 4800H",
+  "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "rows": [
+    {
+      "instance": "mm",
+      "criterion": "D",
+      "weights": [
+        {
+          "index": 28,
+          "x": 0.28,
+          "weight": 0.35676212530581486
+        },
+        {
+          "index": 29,
+          "x": 0.29,
+          "weight": 0.011430717613519402
+        },
+        {
+          "index": 30,
+          "x": 0.3,
+          "weight": 0.11238310377523977
+        },
+        {
+          "index": 31,
+          "x": 0.31,
+          "weight": 0.0196313092136657
+        },
+        {
+          "index": 100,
+          "x": 1.0,
+          "weight": 0.49979274409176344
+        }
+      ],
+      "worst_efficiency_lower": 0.8888752665810797,
+      "ratio_bound": 0.9994845535646694,
+      "reason": "max_iter",
+      "iterations": 10000,
+      "temperature": 6.103515625e-05,
+      "wall_time_s": 53.8285060999915,
+      "best_g1_local_design": "local_D_K0.5",
+      "best_g1_local_worst_efficiency_lower": 0.830517069776594,
+      "dense_d_efficiencies": [
+        0.8888776809287611,
+        0.9912847935295231,
+        0.9872930320889094,
+        0.9372618829864757,
+        0.8888752666170919
+      ],
+      "dense_d_min": 0.8888752666170919,
+      "dense_d_check": "PASS"
+    },
+    {
+      "instance": "mm",
+      "criterion": "A",
+      "weights": [
+        {
+          "index": 23,
+          "x": 0.23,
+          "weight": 0.4645301668181421
+        },
+        {
+          "index": 24,
+          "x": 0.24,
+          "weight": 0.003424055283671808
+        },
+        {
+          "index": 25,
+          "x": 0.25,
+          "weight": 0.003424055283671808
+        },
+        {
+          "index": 26,
+          "x": 0.26,
+          "weight": 0.006807275451140647
+        },
+        {
+          "index": 27,
+          "x": 0.27,
+          "weight": 0.04605214231499166
+        },
+        {
+          "index": 28,
+          "x": 0.28,
+          "weight": 0.014330085489795301
+        },
+        {
+          "index": 29,
+          "x": 0.29,
+          "weight": 0.006104268086719291
+        },
+        {
+          "index": 30,
+          "x": 0.3,
+          "weight": 0.0037848348540701353
+        },
+        {
+          "index": 31,
+          "x": 0.31,
+          "weight": 0.05589252647049819
+        },
+        {
+          "index": 100,
+          "x": 1.0,
+          "weight": 0.3956505899472981
+        }
+      ],
+      "worst_efficiency_lower": 0.7587415313254914,
+      "ratio_bound": 0.9978814049559703,
+      "reason": "max_iter",
+      "iterations": 10000,
+      "temperature": 0.0009765625,
+      "wall_time_s": 58.765926699968986,
+      "best_g1_local_design": "local_D_K0.5",
+      "best_g1_local_worst_efficiency_lower": 0.6754233970267829,
+      "dense_d_efficiencies": [
+        0.9255289932295592,
+        0.9741589149818197,
+        0.9276571785513618,
+        0.8553065670147235,
+        0.7975620197333372
+      ],
+      "dense_d_min": 0.7975620197333372
+    },
+    {
+      "instance": "emax",
+      "criterion": "D",
+      "weights": [
+        {
+          "index": 0,
+          "x": 0.0,
+          "weight": 0.30234731568809114
+        },
+        {
+          "index": 5,
+          "x": 0.5,
+          "weight": 0.1814164078468763
+        },
+        {
+          "index": 6,
+          "x": 0.6,
+          "weight": 0.012993218599387684
+        },
+        {
+          "index": 24,
+          "x": 2.4,
+          "weight": 0.005959365150942528
+        },
+        {
+          "index": 25,
+          "x": 2.5,
+          "weight": 0.00655878410639569
+        },
+        {
+          "index": 26,
+          "x": 2.6,
+          "weight": 0.04395059356507094
+        },
+        {
+          "index": 27,
+          "x": 2.7,
+          "weight": 0.053400399881464056
+        },
+        {
+          "index": 28,
+          "x": 2.8,
+          "weight": 0.08310359528665039
+        },
+        {
+          "index": 29,
+          "x": 2.9,
+          "weight": 0.00809306464960141
+        },
+        {
+          "index": 100,
+          "x": 10.0,
+          "weight": 0.3021772552255245
+        }
+      ],
+      "worst_efficiency_lower": 0.890210673481594,
+      "ratio_bound": 0.9973626542007561,
+      "reason": "max_iter",
+      "iterations": 10000,
+      "temperature": 0.0009765625,
+      "wall_time_s": 51.99515849992167,
+      "best_g1_local_design": "local_D_ED502.0",
+      "best_g1_local_worst_efficiency_lower": 0.7899000793111719,
+      "dense_d_efficiencies": [
+        0.8902106738447382,
+        0.8940799075277486,
+        0.8906825937824894,
+        0.9021652922947176,
+        0.8903100195921512
+      ],
+      "dense_d_min": 0.8902106738447382,
+      "dense_d_check": "PASS"
+    },
+    {
+      "instance": "emax",
+      "criterion": "A",
+      "weights": [
+        {
+          "index": 0,
+          "x": 0.0,
+          "weight": 0.2448763170205422
+        },
+        {
+          "index": 5,
+          "x": 0.5,
+          "weight": 0.03497951280499519
+        },
+        {
+          "index": 6,
+          "x": 0.6,
+          "weight": 0.20424744156636276
+        },
+        {
+          "index": 24,
+          "x": 2.4,
+          "weight": 0.031183171939531577
+        },
+        {
+          "index": 25,
+          "x": 2.5,
+          "weight": 0.06344594330724868
+        },
+        {
+          "index": 26,
+          "x": 2.6,
+          "weight": 0.08938636456735877
+        },
+        {
+          "index": 27,
+          "x": 2.7,
+          "weight": 0.04141130422781037
+        },
+        {
+          "index": 28,
+          "x": 2.8,
+          "weight": 0.03840669945887765
+        },
+        {
+          "index": 29,
+          "x": 2.9,
+          "weight": 0.027678736174910838
+        },
+        {
+          "index": 100,
+          "x": 10.0,
+          "weight": 0.22438450893236125
+        }
+      ],
+      "worst_efficiency_lower": 0.7001577304964121,
+      "ratio_bound": 0.9945277460478239,
+      "reason": "max_iter",
+      "iterations": 10000,
+      "temperature": 0.001953125,
+      "wall_time_s": 57.36601250001695,
+      "best_g1_local_design": "local_D_ED502.0",
+      "best_g1_local_worst_efficiency_lower": 0.5113936198641549,
+      "dense_d_efficiencies": [
+        0.8460598555711368,
+        0.8643565602003574,
+        0.8675836312860022,
+        0.880303425084702,
+        0.8687020164837069
+      ],
+      "dense_d_min": 0.8460598555711368
+    }
+  ]
+}

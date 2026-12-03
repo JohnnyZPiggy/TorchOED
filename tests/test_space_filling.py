@@ -158,3 +158,18 @@ def test_filling_errors():
     with pytest.raises(ValueError, match="too few feasible"):
         fast_flexible_filling(6, 2, A=torch.tensor([[1., 1.]], dtype=torch.float64),
                               b=torch.tensor([-1.], dtype=torch.float64), n_candidates=256)
+
+
+def test_wd2_fraction_oracle():
+    ranks = [[0, 3, 1], [1, 5, 4], [2, 0, 5], [3, 2, 0], [4, 1, 3], [5, 4, 2]]
+    x = [[Q(2 * r + 1, 12) for r in row] for row in ranks]
+    n, d = len(x), len(x[0])
+    total = sum(
+        math.prod(Q(3, 2) - abs(a - b) * (1 - abs(a - b)) for a, b in zip(xi, xj))
+        for xi in x for xj in x
+    )
+    expected = total / (n * n) - Q(4, 3) ** d
+    got = space_filling_diagnostics(torch.tensor(x, dtype=torch.float64))["wd2"].square()
+    torch.testing.assert_close(got, torch.tensor(float(expected), dtype=torch.float64), rtol=1e-14, atol=0)
+    one_d = space_filling_diagnostics(torch.tensor([[0.0], [0.5]], dtype=torch.float64))["wd2"].square()
+    torch.testing.assert_close(one_d, torch.tensor(1 / 24, dtype=torch.float64), rtol=1e-14, atol=0)

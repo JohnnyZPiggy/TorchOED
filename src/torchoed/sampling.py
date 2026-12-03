@@ -196,15 +196,18 @@ def _cd2_swap_deltas(x, cache, column):
 
 
 def space_filling_diagnostics(X: torch.Tensor, *, p: float = 15) -> dict[str, torch.Tensor]:
-    """Distance, Morris–Mitchell, MaxPro and centred L2 discrepancy on a box."""
+    """Distance, Morris–Mitchell, MaxPro, centred and wrap-around L2 discrepancy on a box."""
     floating(X.dtype)
     n, k = X.shape
     a, b = torch.triu_indices(n, n, 1, device=X.device)
     squared = (X[a] - X[b]).square()
     distance = squared.sum(-1).sqrt()
+    diff = (X[:, None, :] - X[None, :, :]).abs()
+    wd2_sq = (1.5 - diff * (1.0 - diff)).prod(-1).mean() - (4.0 / 3.0) ** k
     return {"min_distance": distance.min(), "phi_p": distance.pow(-p).sum().pow(1 / p),
             "maxpro": squared.prod(-1).reciprocal().mean().pow(1 / k),
-            "cd2": _cd2_squared(X).clamp_min(0).sqrt()}
+            "cd2": _cd2_squared(X).clamp_min(0).sqrt(),
+            "wd2": wd2_sq.clamp_min(0).sqrt()}
 
 
 def sobol(n: int, d: int, *, scramble: bool = False, seed: int | None = None, skip: int = 0, balance: str = "exact",

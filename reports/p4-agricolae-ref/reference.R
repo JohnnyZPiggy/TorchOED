@@ -1,0 +1,8 @@
+if (!requireNamespace("agricolae", quietly = TRUE)) install.packages("agricolae", repos = "https://cloud.r-project.org")
+library(agricolae)
+out <- Sys.getenv("R_ORACLE_OUT")
+save <- function(name, x) jsonlite::write_json(x, file.path(out, name), digits = NA, auto_unbox = TRUE, pretty = TRUE)
+run <- function(expr) tryCatch(expr, error = function(e) list(status = "NOT_RUN", error = conditionMessage(e)))
+for (v in c(7, 9)) save(sprintf("bib_%d_3.json", v), run({ d <- design.bib(trt = seq_len(v), k = 3, seed = 1, serie = 2); list(status = "PASS", call = sprintf("design.bib(trt=1:%d, k=3, seed=1, serie=2)", v), parameters = d$parameters, statistics = d$statistics, book = d$book, agricolae = as.character(packageVersion("agricolae"))) }))
+for (vk in list(c(12, 4), c(20, 5))) save(sprintf("alpha_%d_%d_2.json", vk[1], vk[2]), run({ d <- design.alpha(trt = seq_len(vk[1]), k = vk[2], r = 2, seed = 1, serie = 2); list(status = "PASS", call = sprintf("design.alpha(trt=1:%d, k=%d, r=2, seed=1, serie=2)", vk[1], vk[2]), parameters = d$parameters, statistics = d$statistics, book = d$book, agricolae = as.character(packageVersion("agricolae"))) }))
+capture.output(sessionInfo(), file = file.path(out, "sessionInfo.txt"))

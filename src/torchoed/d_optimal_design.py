@@ -62,7 +62,7 @@ def _dual_floor(F, M, n, criterion, current):
             return _dual_floor(F, M, n, next(iter(active)), current)
         m, p = F.shape
         w = F.new_full((m,), 1/m)
-        moments = {k: torch.eye(p, dtype=F.dtype) if k == "A" else F.T@F/m
+        moments = {k: torch.eye(p, dtype=F.dtype, device=F.device) if k == "A" else F.T@F/m
                    for k in active if k != "D"}
         def value(matrix):
             return sum(v * (torch.linalg.slogdet(matrix).logabsdet/p if k == "D" else
@@ -408,7 +408,7 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
     if screened:
         capacity = screened_capacity
         diagonal = T.square().sum(0) if criterion=='A' else (Z*T).sum(0)
-        B = torch.eye(p,dtype=F.dtype) if criterion=='A' else F.mT@F/m
+        B = torch.eye(p,dtype=F.dtype,device=F.device) if criterion=='A' else F.mT@F/m
         phi = torch.trace(torch.cholesky_solve(B,L)).item()
         pool = torch.tensor(incoming)
 
@@ -478,7 +478,7 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
             screened,removal,sliced,hoisted = True,True,True,False
             capacity,rescore_capacity = ecapacity,erescore
             diagonal = T.square().sum(0) if criterion=='A' else (Z*T).sum(0)
-            B = torch.eye(p,dtype=F.dtype) if criterion=='A' else F.mT@F/m
+            B = torch.eye(p,dtype=F.dtype,device=F.device) if criterion=='A' else F.mT@F/m
             phi = torch.trace(torch.cholesky_solve(B,L)).item()
             pool = torch.tensor(incoming)
             prefix = pool,-diagonal[pool].topk(2).values.sum().reshape(1),None
@@ -754,11 +754,11 @@ def _covariate_design(F, n, Z, criterion, fixed_ids, restarts, generator, max_it
     if info != 0 or (L.diagonal().square() <= 64*len(gram)*torch.finfo(F.dtype).eps*gram.abs().amax()).any():
         raise ValueError("[1 covariates] must have full column rank")
     U = torch.linalg.qr(X, mode="reduced").Q
-    Q = torch.eye(n, dtype=F.dtype) - U @ U.mT
+    Q = torch.eye(n, dtype=F.dtype, device=F.device) - U @ U.mT
     fixed, pool = (None, None) if fixed_ids is None else _fixed_pool(fixed_ids, m, n)
     n_fixed = 0 if fixed is None else len(fixed)
     centered = F - F.mean(0)
-    B = None if criterion == "D" else torch.eye(p, dtype=F.dtype) if criterion == "A" else centered.mT @ centered / m
+    B = None if criterion == "D" else torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else centered.mT @ centered / m
 
     def draw():
         if not n_fixed:
@@ -808,7 +808,7 @@ def _compound_design(F, n, weights, fixed_ids, restarts, generator, max_iter, ma
     _plot_workspace(F, restarts, max_iter, max_elements, 16*n, "compound")
     fixed, pool = _fixed_pool([] if fixed_ids is None else fixed_ids, m, n)
     active = {k: v for k, v in weights.items() if v}
-    moments = {k: torch.eye(p, dtype=F.dtype) if k == "A" else F.T@F/m
+    moments = {k: torch.eye(p, dtype=F.dtype, device=F.device) if k == "A" else F.T@F/m
                for k in active if k != "D"}
     cross = None
     def information(ids):
@@ -900,7 +900,7 @@ def _blocked_design(F, n, blocks, criterion, fixed_ids, restarts, generator, max
     centered = F - F.mean(0)
     B = None
     if criterion == "A":
-        B = torch.eye(p, dtype=F.dtype)
+        B = torch.eye(p, dtype=F.dtype, device=F.device)
     elif criterion == "I":
         B = centered.mT @ centered / m
     return _plot_restarts(
@@ -947,7 +947,7 @@ def _split_ratios(incoming, outgoing, total, c):
     gram = torch.stack((jj, jo, js, jo, oo.expand_as(jj), os.expand_as(jj),
                         js, os.expand_as(jj), ss.expand_as(jj)), dim=1).reshape(-1, 3, 3)
     kernel = incoming.new_tensor([[1-c, c, -c], [c, -1-c, c], [-c, c, 0]])
-    return torch.linalg.det(torch.eye(3, dtype=incoming.dtype) + kernel @ gram)
+    return torch.linalg.det(torch.eye(3, dtype=incoming.dtype, device=incoming.device) + kernel @ gram)
 
 
 def _split_draw(hard, labels, sizes, generator, fixed, fixed_plots):
@@ -1112,7 +1112,7 @@ def _split_design(F, n, sizes, hard, eta, criterion, fixed_ids, restarts, genera
         c = eta_sub / (1 + eta_sub * F.new_tensor(subplots))
         a = 1 / (1 + eta_sub * F.new_tensor(subplots))
         d = eta / (1 + eta * F.new_zeros(len(sizes)).index_add(0, owner, F.new_tensor(subplots)*a))
-        B = None if criterion == "D" else torch.eye(p, dtype=F.dtype) if criterion == "A" else F.T@F/m
+        B = None if criterion == "D" else torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else F.T@F/m
         def information(ids):
             return _nested_information(F, ids, groups, owner, a, c, d)
         def draw():
@@ -1211,7 +1211,7 @@ def _split_design(F, n, sizes, hard, eta, criterion, fixed_ids, restarts, genera
     G = F if blocks is None else F - F.mean(0)
     B = None
     if criterion == "A":
-        B = torch.eye(p, dtype=F.dtype)
+        B = torch.eye(p, dtype=F.dtype, device=F.device)
     elif criterion == "I":
         B = G.mT @ G / m
 
@@ -1261,7 +1261,7 @@ def _strip_design(F, n, strip, hard, col_hard, eta_row, eta_col, criterion, rest
     ar, ac = eta_row/(1+eta_row*c), eta_col/(1+eta_col*r)
     b = (1-1/(1+eta_row*c)-1/(1+eta_col*r)+1/(1+eta_row*c+eta_col*r))/n
     v = 1-ar-ac+b
-    B = None if criterion == "D" else torch.eye(p, dtype=F.dtype) if criterion == "A" else F.T@F/m
+    B = None if criterion == "D" else torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else F.T@F/m
     def information(ids):
         return _strip_information(F, ids, strip, ar, ac, b)
     def draw():
@@ -1442,7 +1442,7 @@ def _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max
         # Conservative simultaneous solve, gather and n-by-m score workspace; no m-by-m matrices.
         if 8*m*p+16*n*m+8*p*p > max_elements:
             raise ValueError('insufficient max_elements for linear-criterion workspace')
-        B = torch.eye(p,dtype=F.dtype) if criterion=="A" else F.mT@F/m
+        B = torch.eye(p,dtype=F.dtype,device=F.device) if criterion=="A" else F.mT@F/m
 
     def attempt():
         if fixed is None:

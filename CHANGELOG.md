@@ -20,6 +20,11 @@
 - `approximate_design` accepts a three-dimensional `F` of shape (scenarios, candidates, parameters) and returns one shared weight vector for the mean D, A or I criterion over finite prior scenarios, with a finite-scenario certificate and `prior_batch_size` scenario batching (§158–§159, #837).
 - Add `maximin_certificate`, the §161 (D) and §162 (A/I) standardized maximin certificates of a common design over finite scenarios (#866).
 - Add single-scenario closed-form oracle tests for `maximin_certificate` (#889).
+- Add `torchoed.blocks` with `block_design_diagnostics` (incidence, concurrence, information matrix, canonical efficiency factors, A/D/E efficiencies, BIBD check) and `cyclic_block_design` (#936).
+- Add `torchoed.crossover` with `williams_design` and `carryover_counts` (#938).
+- Add `intrablock_analysis`: block-adjusted treatment effects and intrablock ANOVA for incomplete block designs (#939).
+- Add the runnable `examples/maximin_certificate.py`, tested in CI (#876).
+- Add a test that every public name has a docstring (#917).
 
 ### Fixed
 
@@ -29,6 +34,8 @@
 
 ### Evidence
 
+- Record ICAOD 1.0.2 `locally` Michaelis–Menten designs (K = 0.5, 2) and the `minimax` retry with them: NOT_RUN, efficiency value above one (#941).
+- Record the agricolae 1.3-8 `design.alpha` error probe: all five calls fail (#913).
 - Record standardized maximin certificates of the W22 production shared-prior designs (#885).
 - Record blocked `optimal_design` BIBD and alpha-size reuse checks: NOT_RUN, the exact-ID path cannot replicate treatments (#886, #887).
 - Freeze agricolae 1.3-8 `design.bib`/`design.alpha` references and the ICAOD 1.0.2 `minimax` documentation probe (#890, #875).
@@ -55,6 +62,7 @@
 
 ### Docs
 
+- Update the homepage version to 0.10.0 in four languages (#922).
 - Commit the §163 smoothed Frank–Wolfe maximin optimizer gate and freeze H64/H65 (#883).
 - Add the Week 22 technical-report section and record #860/#861 in the matrix and reports index (#873, #867).
 - Record W21–W22 changes in CHANGELOG (#872).

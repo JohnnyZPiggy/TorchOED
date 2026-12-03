@@ -1,0 +1,189 @@
+{
+  "run_id": "47004498276",
+  "r_source_sha": "4916df98f11c7b048bb0f5e6c03c00ff38e3edb8",
+  "r_wall_seconds": 11.314,
+  "R_version": "R version 4.5.2 (2025-10-31)",
+  "ICAOD_version": "1.0.2",
+  "python_version": "3.14.6",
+  "torch_version": "2.15.0+cpu",
+  "cpu_model": "AMD Ryzen 7 4800H",
+  "cpu_threads": 1,
+  "rseed": 1,
+  "iter": 150,
+  "criteria": {
+    "D": {
+      "status": "PASS",
+      "verdict": "PASS",
+      "r_weights_check": {
+        "sum": 1.0000000000000002,
+        "min": 1.89379498554623e-16,
+        "nonnegative": true,
+        "ok": true
+      },
+      "r_scored": {
+        "scenario_scores": [
+          -8.670427881429234,
+          -8.426383802094861,
+          -11.127980880799353,
+          -10.972405684816913
+        ],
+        "mean_objective": -9.79929956228509,
+        "equivalent_r_cost": 9.79929956228509
+      },
+      "uniform_scored": {
+        "scenario_scores": [
+          -9.463175457616138,
+          -9.237283145238386,
+          -11.932194275835133,
+          -11.783334369830445
+        ],
+        "mean_objective": -10.603996812130026,
+        "equivalent_r_cost": 10.603996812130026
+      },
+      "r_reported_cost": 9.799299562281,
+      "abs_diff": 4.0891734442993766e-12,
+      "rel_diff": 4.172924215970731e-13,
+      "cost_match_1e_10": true,
+      "raw": {
+        "status": "PASS",
+        "x": [
+          -3,
+          0,
+          3
+        ],
+        "weights": [
+          1.89379498554623e-16,
+          0.499999984101266,
+          0.500000015898734
+        ],
+        "cost": 9.799299562281,
+        "iterations": 150,
+        "algorithm": {
+          "nfeval": 6221,
+          "nlocal": 20,
+          "nrevol": 49,
+          "nimprove": 1567,
+          "convergence": "Maximum_Iteration"
+        },
+        "criterion": "D",
+        "call": "robust fixed-x logistic;iter150;rseed1"
+      }
+    },
+    "A": {
+      "status": "PASS",
+      "verdict": "PASS",
+      "r_weights_check": {
+        "sum": 1.0,
+        "min": 1.80435669858007e-15,
+        "nonnegative": true,
+        "ok": true
+      },
+      "r_scored": {
+        "scenario_scores": [
+          2730.421863292717,
+          670.189268452047,
+          32886.97081053961,
+          2859.253894831142
+        ],
+        "mean_objective": 9786.70895927888,
+        "equivalent_r_cost": 9786.70895927888
+      },
+      "uniform_scored": {
+        "scenario_scores": [
+          7327.617084849345,
+          308.2890692291156,
+          89742.07405052391,
+          1315.2962101923642
+        ],
+        "mean_objective": 24673.319103698683,
+        "equivalent_r_cost": 24673.319103698683
+      },
+      "r_reported_cost": 9786.70895917258,
+      "abs_diff": 1.062999217538163e-07,
+      "rel_diff": 1.086166168803731e-11,
+      "cost_match_1e_10": true,
+      "raw": {
+        "status": "PASS",
+        "x": [
+          -3,
+          0,
+          3
+        ],
+        "weights": [
+          1.80435669858007e-15,
+          0.0836696771638911,
+          0.916330322836107
+        ],
+        "cost": 9786.70895917258,
+        "iterations": 150,
+        "algorithm": {
+          "nfeval": 6253,
+          "nlocal": 40,
+          "nrevol": 57,
+          "nimprove": 1679,
+          "convergence": "Maximum_Iteration"
+        },
+        "criterion": "A",
+        "call": "robust fixed-x logistic;iter150;rseed1"
+      }
+    },
+    "I": {
+      "status": "PASS",
+      "verdict": "PASS",
+      "r_weights_check": {
+        "sum": 1.0,
+        "min": 1.50476558759463e-17,
+        "nonnegative": true,
+        "ok": true
+      },
+      "r_scored": {
+        "scenario_scores": [
+          1.345550242799385,
+          1.3333571703532874,
+          1.3378225368347807,
+          1.3333375904592009
+        ],
+        "mean_objective": 1.3375168851116634,
+        "equivalent_r_cost": 1.3375168851116634
+      },
+      "uniform_scored": {
+        "scenario_scores": [
+          2.0,
+          2.0,
+          2.0000000000000613,
+          2.0
+        ],
+        "mean_objective": 2.000000000000015,
+        "equivalent_r_cost": 2.000000000000015
+      },
+      "r_reported_cost": 1.337516885112,
+      "abs_diff": 3.3661962106634746e-13,
+      "rel_diff": 2.516750441159177e-13,
+      "cost_match_1e_10": true,
+      "raw": {
+        "status": "PASS",
+        "x": [
+          -3,
+          0,
+          3
+        ],
+        "weights": [
+          1.50476558759463e-17,
+          0.499221135584769,
+          0.500778864415231
+        ],
+        "cost": 1.337516885112,
+        "iterations": 150,
+        "algorithm": {
+          "nfeval": 6267,
+          "nlocal": 43,
+          "nrevol": 39,
+          "nimprove": 1615,
+          "convergence": "Maximum_Iteration"
+        },
+        "criterion": "I",
+        "call": "robust fixed-x logistic;iter150;rseed1"
+      }
+    }
+  }
+}

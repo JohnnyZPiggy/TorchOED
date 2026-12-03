@@ -1,0 +1,50 @@
+{
+  "D": {
+    "status": "PASS",
+    "x": [-3, 0, 3],
+    "weights": [1.89379498554623e-16, 0.499999984101266, 0.500000015898734],
+    "cost": 9.799299562281,
+    "iterations": 150,
+    "algorithm": {
+      "nfeval": 6221,
+      "nlocal": 20,
+      "nrevol": 49,
+      "nimprove": 1567,
+      "convergence": "Maximum_Iteration"
+    },
+    "criterion": "D",
+    "call": "robust fixed-x logistic;iter150;rseed1"
+  },
+  "A": {
+    "status": "PASS",
+    "x": [-3, 0, 3],
+    "weights": [1.80435669858007e-15, 0.0836696771638911, 0.916330322836107],
+    "cost": 9786.70895917258,
+    "iterations": 150,
+    "algorithm": {
+      "nfeval": 6253,
+      "nlocal": 40,
+      "nrevol": 57,
+      "nimprove": 1679,
+      "convergence": "Maximum_Iteration"
+    },
+    "criterion": "A",
+    "call": "robust fixed-x logistic;iter150;rseed1"
+  },
+  "I": {
+    "status": "PASS",
+    "x": [-3, 0, 3],
+    "weights": [1.50476558759463e-17, 0.499221135584769, 0.500778864415231],
+    "cost": 1.337516885112,
+    "iterations": 150,
+    "algorithm": {
+      "nfeval": 6267,
+      "nlocal": 43,
+      "nrevol": 39,
+      "nimprove": 1615,
+      "convergence": "Maximum_Iteration"
+    },
+    "criterion": "I",
+    "call": "robust fixed-x logistic;iter150;rseed1"
+  }
+}

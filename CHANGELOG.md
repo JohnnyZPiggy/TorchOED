@@ -5,6 +5,7 @@
 - Fix deep-tail F/t p-values with the direct incomplete-beta tail and shared continued fraction (§154).
 - Speed up F/t p-values by evaluating only the continued-fraction branch each entry uses (#719).
 - `approximate_design` solves for the leverages with a right-side triangular solve, removing the CUDA slowdown above about 4·10⁵ candidates (#709).
+- Cache float64 CUDA A/I sensitivity updates in `approximate_design` (§157, #821).
 
 ### Added
 
@@ -14,13 +15,25 @@
 - Add cubic D-optimal closed-form test with exact Fraction certificate (#756).
 - Add efficient-rounding epsilon comparison tests against frozen R references (#691).
 - Add optional `initial_weights` to `approximate_design` for related D/A/I solves, preserving the caller's weights and computing a fresh efficiency certificate (#777).
+- Compose replicated D rounding and exchange polishing in `round_and_polish` (§155, #745).
+- Add `distinct_d_efficiency_bound`, a post-hoc top-n leverage bound on the D-efficiency of distinct-ID exact designs (§156, #794).
+- `approximate_design` accepts a three-dimensional `F` of shape (scenarios, candidates, parameters) and returns one shared weight vector for the mean D, A or I criterion over finite prior scenarios, with a finite-scenario certificate and `prior_batch_size` scenario batching (§158–§159, #837).
 
 ### Fixed
 
 - Stop quantile bisection at float64 fixed points to speed up F/t quantiles (#759).
+- Restore two UTF-8 docstring lines in `approximate.py` (#855).
 
 ### Evidence
 
+- Record Tesla T4 same-host shared-prior D CPU/CUDA curve; CUDA slower at both measured sizes (#838).
+- Record production shared-prior D/A/I versus frozen ICAOD 1.0.2: 3/3 MATCH (#840).
+- Freeze ICAOD 1.0.2 discrete-prior logistic D/A/I reference outputs (#833).
+- Record frozen W21 held-out H57–H59 versus R `od_REX`: 3/3 MATCH (#689).
+- Record CUDA A/I full calls at equal partial quality (#822).
+- Record published ICAOD logistic local-design comparison (#805).
+- Record Michaelis–Menten local-design comparison with R `OptimalDesign` (#796).
+- Record bounded partial warm/cold replicated D evidence (#746).
 - Record independent CPU reproduction after the `approximate_design` solve change (#758).
 - Record frozen F and t deep-tail comparison against R (#722).
 - Record independent CPU reproduction of W21 approximate-design and rounding reports (#716).
@@ -35,6 +48,12 @@
 
 ### Docs
 
+- Add Simplified Chinese, French and German homepages (#858).
+- Commit verified standardized maximin D/A/I certificates (§161–§162, #852).
+- Commit finite-prior solver and Monte Carlo evaluation gate (§158–§160, #836).
+- Add the fixed-design prior uncertainty example and A/I Monte Carlo errors (#839, #844).
+- Expose exact Emax/exponential and verified logistic local-design examples (#825, #817).
+- Document replicated D polishing (#790).
 - Record W21 changes in CHANGELOG and index `w21-repro-ag` (#757).
 - Record W21 CUDA triangular-solve finding in the capability matrix (#723).
 - Index three W21 GPU report directories in `reports/README.md` (#717).

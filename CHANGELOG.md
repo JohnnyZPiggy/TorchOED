@@ -18,14 +18,21 @@
 - Compose replicated D rounding and exchange polishing in `round_and_polish` (§155, #745).
 - Add `distinct_d_efficiency_bound`, a post-hoc top-n leverage bound on the D-efficiency of distinct-ID exact designs (§156, #794).
 - `approximate_design` accepts a three-dimensional `F` of shape (scenarios, candidates, parameters) and returns one shared weight vector for the mean D, A or I criterion over finite prior scenarios, with a finite-scenario certificate and `prior_batch_size` scenario batching (§158–§159, #837).
+- Add `maximin_certificate`, the §161 (D) and §162 (A/I) standardized maximin certificates of a common design over finite scenarios (#866).
+- Add single-scenario closed-form oracle tests for `maximin_certificate` (#889).
 
 ### Fixed
 
 - Stop quantile bisection at float64 fixed points to speed up F/t quantiles (#759).
 - Restore two UTF-8 docstring lines in `approximate.py` (#855).
+- Place exact-design floating identities on the operand device (#878).
 
 ### Evidence
 
+- Record standardized maximin certificates of the W22 production shared-prior designs (#885).
+- Record blocked `optimal_design` BIBD and alpha-size reuse checks: NOT_RUN, the exact-ID path cannot replicate treatments (#886, #887).
+- Freeze agricolae 1.3-8 `design.bib`/`design.alpha` references and the ICAOD 1.0.2 `minimax` documentation probe (#890, #875).
+- Record frozen W22 held-out H60–H62: 3/3 MATCH (#864).
 - Record Tesla T4 same-host shared-prior D CPU/CUDA curve; CUDA slower at both measured sizes (#838).
 - Record production shared-prior D/A/I versus frozen ICAOD 1.0.2: 3/3 MATCH (#840).
 - Freeze ICAOD 1.0.2 discrete-prior logistic D/A/I reference outputs (#833).
@@ -48,6 +55,11 @@
 
 ### Docs
 
+- Commit the §163 smoothed Frank–Wolfe maximin optimizer gate and freeze H64/H65 (#883).
+- Add the Week 22 technical-report section and record #860/#861 in the matrix and reports index (#873, #867).
+- Record W21–W22 changes in CHANGELOG (#872).
+- Expose the shared-prior API guide (#850).
+- Commit the Week 23 goal (#863).
 - Add Simplified Chinese, French and German homepages (#858).
 - Commit verified standardized maximin D/A/I certificates (§161–§162, #852).
 - Commit finite-prior solver and Monte Carlo evaluation gate (§158–§160, #836).

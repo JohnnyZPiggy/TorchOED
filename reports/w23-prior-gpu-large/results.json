@@ -1,1 +1,169 @@
-{"status":"NOT_RUN"}
+{
+  "status": "NOT_RUN",
+  "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n",
+  "source_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "adapter_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
+  "rows": [
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 10000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 0,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 1,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 2,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 3,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "m": 100000,
+      "N": 1024,
+      "seed": 4,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    }
+  ],
+  "comparisons": []
+}

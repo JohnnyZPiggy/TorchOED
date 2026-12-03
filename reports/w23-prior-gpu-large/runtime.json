@@ -1,1 +1,82 @@
-{"status":"NOT_RUN"}
+{
+  "controller": {
+    "status": "FAIL",
+    "error": "ALLOCATION_FAILED",
+    "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
+    "run_id": "large865-h100",
+    "created": false,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "H100",
+    "device_observed": null,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 291.97,
+    "balance_after": 291.97,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 40.50336198299999
+  },
+  "allocation_attempts": [
+    {
+      "device": "H100",
+      "exit_code": 1,
+      "stderr_redacted": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    }
+  ],
+  "preflight": {
+    "status": "PREFLIGHT_PASS",
+    "error": null,
+    "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
+    "run_id": "large865-h100",
+    "created": false,
+    "cleanup_confirmed": false,
+    "commands": [],
+    "device_requested": "H100",
+    "device_observed": null,
+    "assignments_before": null,
+    "assignments_after": null,
+    "balance_before": null,
+    "balance_after": null,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 33.91501038999996
+  },
+  "controller_host": {
+    "method": "hidden Windows controller host,existing WSL bounded runner",
+    "started_at_utc": "2026-12-03T15:34:58.1751032Z",
+    "windows_pid": 32972
+  },
+  "cli_version": "0.7.4",
+  "device_observed": null,
+  "torch": "NOT_RUN",
+  "cuda": "NOT_RUN",
+  "deadline_utc": "2026-12-03T17:30:00Z",
+  "bounds": {
+    "science_seconds": 3600,
+    "allocation_seconds": 7200,
+    "task_cu": 10
+  },
+  "launch_note": "Initial detached shell launch ended before clone/controller start,without any allocation. Completed local clone synchronously,then launched the unchanged bounded runner under a hidden Windows WSL host. One H100 request,zero created assignments."
+}

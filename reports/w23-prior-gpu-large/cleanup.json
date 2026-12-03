@@ -1,1 +1,16 @@
-{"status":"NOT_RUN"}
+{
+  "runtime_released": true,
+  "explicit_stop": true,
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 291.97 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "readback_utc": "2026-12-03T15:38:13.954391+00:00",
+  "active_assignments": 0,
+  "cu_per_hour": 0,
+  "balance_before": 291.97,
+  "balance_after": 291.97,
+  "task_cu": 0,
+  "month_conservative": 3.2,
+  "month_displayed": 2.92,
+  "month_hard_stop": 185,
+  "month_budget": 200
+}

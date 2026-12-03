@@ -200,6 +200,10 @@ Returns int64 `counts`, ascending repeated candidate `ids` and the rounding effi
 
 Returns `worst_efficiency_lower`, `ratio_bound`, `scenario_values`, `local_values`, `local_bounds` and `lam`. By §161–§162, `ratio_bound` lower-bounds the ratio to the standardized maximin optimum over the supplied finite scenarios only. No shared maximin optimizer is run; local `approximate_design` solves supply the normalizer enclosures.
 
+`maximin_design(F, criterion="D", *, B=None, tol=1e-6, max_iter=10_000, initial_weights=None, local_tol=1e-9, local_max_iter=100_000)`
+
+Returns fresh `weights`, `worst_efficiency_lower`, `ratio_bound`, `iterations`, `temperature` and `reason` using §163 smoothed Frank–Wolfe with enclosed local normalizers. Certification concerns the supplied finite scenarios only; `max_iter`, `temperature` and `line_search` stops do not claim convergence, a rate or true-prior robustness.
+
 ## Exchange and restarted design
 
 `glm_power(X, beta, family, *, alpha=0.05, nsim=1000, groups=None, generator=None, max_elements=10_000_000)` returns Monte Carlo Wald power and standard errors from batched float64 binomial or Poisson IRLS, with nonconverged and separated fit counts (P2 gate §111–§113).

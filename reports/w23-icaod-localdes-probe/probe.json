@@ -1,0 +1,23 @@
+{
+  "locally_args": ["formula", "predvars", "parvars", "family", "lx", "ux", "iter", "k", "inipars", "fimfunc", "ICA.control", "sens.control", "initial", "npar", "plot_3d", "x", "crtfunc", "sensfunc"],
+  "locally": [
+    {
+      "status": "PASS",
+      "K": 0.5,
+      "x": [0.250000003178271, 1],
+      "weights": [0.500000002262296, 0.499999997737704],
+      "min_cost": 5.205379370889
+    },
+    {
+      "status": "PASS",
+      "K": 2,
+      "x": [0.39999998964365, 1],
+      "weights": [0.499999988918054, 0.500000011081945],
+      "min_cost": 12.136851176488
+    }
+  ],
+  "minimax": {
+    "status": "NOT_RUN",
+    "error": "Efficiency value 1.05333023537509 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+  }
+}

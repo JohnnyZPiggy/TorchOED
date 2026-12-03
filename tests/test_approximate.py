@@ -305,4 +305,4 @@ def test_maximin_certificate_supplied_oracle(criterion, expected):
         if criterion=='A':
             other=maximin_certificate(F,F.new_tensor(w),'I',B=torch.eye(2,dtype=F.dtype).expand(2,2,2))
             for key in result:
-                torch.testing.assert_close(torch.as_tensor(result[key]),torch.as_tensor(other[key]),rtol=1e-12,atol=1e-12)
+                torch.testing.assert_close(torch.as_tensor(result[key],dtype=torch.float64),torch.as_tensor(other[key],dtype=torch.float64),rtol=1e-12,atol=1e-12)

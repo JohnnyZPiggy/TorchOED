@@ -11,10 +11,10 @@ data=dict(status='RUNNING',source_sha=source,adapter_sha=os.environ['SAE_CANDIDA
  threads=t.get_num_threads(),interop_threads=t.get_num_interop_threads(),OMP=os.getenv('OMP_NUM_THREADS'),MKL=os.getenv('MKL_NUM_THREADS'),
  cpu=next(l.split(':',1)[1].strip() for l in pathlib.Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name'))))
 def save():p.write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')
-def timeout(*_):raise TimeoutError('3600s science budget, with shutdown reserve')
+def timeout(*_):raise TimeoutError('7200s science budget, with shutdown reserve')
 def sync(device):
  if device=='cuda':t.cuda.synchronize()
-save();current=None;signal.signal(signal.SIGALRM,timeout);signal.setitimer(signal.ITIMER_REAL,3590)
+save();current=None;signal.signal(signal.SIGALRM,timeout);signal.setitimer(signal.ITIMER_REAL,6880)
 try:
  repo=pathlib.Path('/content/torchoed865')
  subprocess.run(['git','clone','--filter=blob:none','--no-checkout','-q','https://github.com/JohnnyZPiggy/TorchOED.git',str(repo)],check=True,timeout=120)

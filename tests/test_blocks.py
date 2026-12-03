@@ -7,7 +7,7 @@ import math
 import pytest
 import torch
 
-from torchoed.blocks import block_design_diagnostics, cyclic_block_design
+from torchoed.blocks import block_design, block_design_diagnostics, cyclic_block_design
 
 
 def test_cyclic_bibd_oracles() -> None:
@@ -75,3 +75,22 @@ def test_complete_disconnected_and_validation() -> None:
 
     with pytest.raises(ValueError):
         block_design_diagnostics(torch.tensor([[0, 4], [1, 2]], dtype=torch.int64), 4)
+
+
+def test_block_design_bibd_oracles() -> None:
+    res7 = block_design(7, 7, 3, generator=torch.Generator().manual_seed(0))
+    design7 = res7["design"]
+    diag7 = res7["diagnostics"]
+    assert isinstance(design7, torch.Tensor) and design7.shape == (7, 3)
+    assert isinstance(diag7, dict) and diag7["is_bibd"] is True
+    assert math.isclose(float(diag7["A_efficiency"]), 7 / 9, abs_tol=1e-12)
+
+    res9 = block_design(9, 12, 3, generator=torch.Generator().manual_seed(0))
+    diag9 = res9["diagnostics"]
+    assert isinstance(diag9, dict) and diag9["is_bibd"] is True
+    assert math.isclose(float(diag9["A_efficiency"]), 3 / 4, abs_tol=1e-12)
+
+    with pytest.raises(ValueError):
+        block_design(4, 2, 1)
+    with pytest.raises(ValueError):
+        block_design(4, 0, 2)

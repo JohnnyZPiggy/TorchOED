@@ -3,6 +3,9 @@
 import torch
 import torch.nn.functional as F
 
+from .d_optimal_design import optimal_design
+from .features import effects_coding
+
 
 def block_design_diagnostics(
     design: torch.Tensor, v: int
@@ -68,3 +71,16 @@ def cyclic_block_design(v: int, initial_blocks: list[list[int]]) -> torch.Tensor
             raise ValueError("initial block entries must be integers in 0..v-1")
     shifts = torch.arange(v, dtype=torch.int64)[:, None]
     return torch.cat([(torch.tensor(b, dtype=torch.int64)[None, :] + shifts) % v for b in initial_blocks], dim=0)
+
+
+def block_design(
+    v: int, b: int, k: int, criterion: str = "D", *, generator: torch.Generator | None = None
+) -> dict[str, object]:
+    """Construct a block design by reusing blocked optimal_design on a pool where each treatment
+    is repeated b times; the returned design is not guaranteed to be a BIBD."""
+    if not (2 <= k <= v) or b < 1:
+        raise ValueError("require 2 <= k <= v and b >= 1")
+    codes = torch.arange(v).repeat_interleave(b)
+    result = optimal_design(effects_coding(codes, v), b * k, criterion=criterion, blocks=[k] * b, generator=generator)
+    design = (result["ids"] // b).reshape(b, k)
+    return {"design": design, "diagnostics": block_design_diagnostics(design, v), "objective": result["objective"]}

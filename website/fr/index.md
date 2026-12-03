@@ -9,12 +9,12 @@
 TorchOED aide à choisir les expériences à réaliser : plans D-, A- et I-optimaux, plans en blocs, parcelles divisées (split-plot), mélanges, criblage et surfaces de réponse, remplissage de l’espace, puissance statistique et diagnostics. Une API tensorielle unique permet également de travailler avec des modèles PyTorch. Chaque plan optimal est accompagné d’une borne inférieure démontrée de son efficacité.
 
 !!! info "État du projet"
-    La version 0.8.0 est une préversion disponible sur [TestPyPI](https://test.pypi.org/project/torchoed/). L’API peut encore évoluer avant la version 1.0. Python 3.11 et PyTorch 2.2 au minimum sont nécessaires.
+    La version 0.10.0 est une préversion disponible sur [TestPyPI](https://test.pypi.org/project/torchoed/). L’API peut encore évoluer avant la version 1.0. Python 3.11 et PyTorch 2.2 au minimum sont nécessaires.
 
 ## Installation
 
 ```sh
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 ```
 
 Ou depuis le code source :

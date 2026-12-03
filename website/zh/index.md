@@ -9,12 +9,12 @@
 TorchOED 帮助你决定应该开展哪些实验。它通过统一的张量 API 支持 D-、A-、I-最优设计、区组设计、裂区设计、混料设计、筛选与响应面设计、空间填充设计、功效分析及设计诊断，并可与 PyTorch 模型结合。每个最优设计都附有经过数学证明的效率下界。
 
 !!! info "项目状态"
-    0.8.0 是 [TestPyPI](https://test.pypi.org/project/torchoed/) 上的预发行版本；1.0 发布前 API 仍可能调整。要求 Python 3.11 或更高版本及 PyTorch 2.2 或更高版本。
+    0.10.0 是 [TestPyPI](https://test.pypi.org/project/torchoed/) 上的预发行版本；1.0 发布前 API 仍可能调整。要求 Python 3.11 或更高版本及 PyTorch 2.2 或更高版本。
 
 ## 安装
 
 ```sh
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 ```
 
 或者从源码安装：

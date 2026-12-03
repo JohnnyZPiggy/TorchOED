@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
-[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.8.0-orange)](https://test.pypi.org/project/torchoed/)
+[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.10.0-orange)](https://test.pypi.org/project/torchoed/)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.2-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -38,7 +38,7 @@ Runtime dependency: `torch>=2.2` only. Python ≥ 3.11. Tested on Linux, Windows
 
 ```sh
 # Pre-release from TestPyPI
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 
 # or from source
 git clone https://github.com/JohnnyZPiggy/TorchOED.git
@@ -111,7 +111,7 @@ TorchOED is developed by one PhD researcher with an AI agent team: an architect 
 
 ## Status and roadmap
 
-Pre-1.0 (0.8.0 on TestPyPI): the API may still change. Next: space-filling designs, Bayesian I/D designs, power by simulation for GLMs, then analysis (least squares and REML) with a lightweight TorchOED Studio app, Bayesian and minimax designs on GPU, and 1.0 on PyPI. See the [roadmap](docs/VISION.md).
+Pre-1.0 (0.10.0 on TestPyPI): the API may still change. Next: space-filling designs, Bayesian I/D designs, power by simulation for GLMs, then analysis (least squares and REML) with a lightweight TorchOED Studio app, Bayesian and minimax designs on GPU, and 1.0 on PyPI. See the [roadmap](docs/VISION.md).
 
 ## License
 

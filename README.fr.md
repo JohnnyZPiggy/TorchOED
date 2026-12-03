@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
-[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.8.0-orange)](https://test.pypi.org/project/torchoed/)
+[![TestPyPI](https://img.shields.io/badge/TestPyPI-0.10.0-orange)](https://test.pypi.org/project/torchoed/)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.2-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -38,7 +38,7 @@ Seule dépendance à l’exécution : `torch>=2.2`. Python ≥ 3.11. Testé sous
 
 ```sh
 # Pre-release from TestPyPI
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.8.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
 
 # or from source
 git clone https://github.com/JohnnyZPiggy/TorchOED.git
@@ -109,7 +109,7 @@ Lorsque les deux outils ont terminé, TorchOED a obtenu un log-déterminant au m
 
 TorchOED est développé par un doctorant avec une équipe d’agents IA : un agent architecte rédige les spécifications mathématiques et relit chaque pull request à un commit précis ; des agents ingénieurs implémentent, testent et mesurent. Chaque fusion exige une CI verte sous Linux, Windows et macOS ; chaque nouvelle identité est vérifiée par des oracles rationnels exacts ou exhaustifs ; des cas réservés figés sont exécutés chaque semaine et publiés tels quels. Tout le processus est public dans les Issues et les pull requests.
 
-Le projet est en phase pré-1.0 (0.8.0 sur TestPyPI) ; l’API peut encore évoluer. La feuille de route couvre les plans à remplissage de l’espace, les plans bayésiens I/D, la puissance par simulation pour les modèles linéaires généralisés, l’analyse par moindres carrés et REML, TorchOED Studio, les plans bayésiens et minimax sur GPU, puis la version 1.0 sur PyPI. Détails dans la [feuille de route](docs/VISION.md).
+Le projet est en phase pré-1.0 (0.10.0 sur TestPyPI) ; l’API peut encore évoluer. La feuille de route couvre les plans à remplissage de l’espace, les plans bayésiens I/D, la puissance par simulation pour les modèles linéaires généralisés, l’analyse par moindres carrés et REML, TorchOED Studio, les plans bayésiens et minimax sur GPU, puis la version 1.0 sur PyPI. Détails dans la [feuille de route](docs/VISION.md).
 
 [Démo de TorchOED Studio](https://johnnyzpiggy.github.io/TorchOED/studio/?replay)
 

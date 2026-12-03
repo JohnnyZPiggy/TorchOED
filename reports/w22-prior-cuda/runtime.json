@@ -1,1 +1,95 @@
-{"status":"NOT_RUN"}
+{
+  "guard_recovery": {
+    "status": "BLOCKED",
+    "error": "LOCAL_CONTROLLER_DISAPPEARED",
+    "original_controller_report_present": false,
+    "cleanup_confirmed": true,
+    "total_seconds": 515.515312,
+    "duration_scope": "Conservative upper interval from runner file mtime before process launch to post-stop readback; not a measured controller duration.",
+    "interval_start_utc": "2026-12-03T11:48:55.292210+00:00",
+    "interval_end_utc": "2026-12-03T11:57:30.807522+00:00",
+    "allocation_completed_utc": "2026-12-03T11:50:10.262936+00:00",
+    "remote_driver_exit": "0",
+    "recovery": "After process283/session63016 disappeared, downloaded final20-call PASS artifact and exit0, explicitly stopped assignment and read back authenticated zero sessions/assignments/rate. No science rerun.",
+    "last_local_checkpoint_pass_calls": 16
+  },
+  "source_sha": "f5028eba76af68a8fffe9bb25462b8cc7678174b",
+  "checkout_sha": "f5028eba76af68a8fffe9bb25462b8cc7678174b",
+  "executed_adapter_sha": "4c84330b485f9c20fc51783f856e1a09697066d4",
+  "cli_version": "0.7.4",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "interop_threads": 1,
+    "OMP": "1",
+    "MKL": "1",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "science_seconds": 299.30755859299995,
+  "rate_cu_per_hour": 1.32,
+  "deadline_utc": "2026-12-03T12:30:00Z",
+  "bounds": {
+    "science_seconds": 1500,
+    "allocation_seconds": 1800,
+    "task_cu": 2
+  },
+  "local_preflight_failure": {
+    "status": "FAIL",
+    "error": "LOCAL_PREFLIGHT_FAILED",
+    "source_sha": "4c84330b485f9c20fc51783f856e1a09697066d4",
+    "run_id": "prior838-t4",
+    "created": false,
+    "cleanup_confirmed": false,
+    "commands": [],
+    "device_requested": "T4",
+    "device_observed": null,
+    "assignments_before": null,
+    "assignments_after": null,
+    "balance_before": null,
+    "balance_after": null,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 3.360848245999989
+  },
+  "environment_repair": "Created the missing task-owned D:/sae-scratch/.sae-838-20261203/temp directory before any allocation; local-only preflight then passed. No source/science change.",
+  "repaired_preflight": {
+    "status": "PREFLIGHT_PASS",
+    "error": null,
+    "source_sha": "4c84330b485f9c20fc51783f856e1a09697066d4",
+    "run_id": "prior838-t4",
+    "created": false,
+    "cleanup_confirmed": false,
+    "commands": [],
+    "device_requested": "T4",
+    "device_observed": null,
+    "assignments_before": null,
+    "assignments_after": null,
+    "balance_before": null,
+    "balance_after": null,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 30.496066723
+  },
+  "transport_recovery": null
+}

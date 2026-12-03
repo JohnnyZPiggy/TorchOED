@@ -1,5 +1,7 @@
 # TorchOED
 
+**English** · [简体中文](zh/index.md) · [Français](fr/index.md) · [Deutsch](de/index.md)
+
 ![TorchOED](assets/torchoed-banner.png)
 
 **Optimal experimental design in PyTorch — with a certificate on every design.**

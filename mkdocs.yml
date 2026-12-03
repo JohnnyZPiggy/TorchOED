@@ -39,6 +39,9 @@ markdown_extensions:
   - pymdownx.superfences
 nav:
   - Quick start: index.md
+  - 简体中文: zh/index.md
+  - Français: fr/index.md
+  - Deutsch: de/index.md
   - Criteria: criteria.md
   - Augmentation and constraints: augmentation.md
   - PyTorch model → experiments: closed_loop.md

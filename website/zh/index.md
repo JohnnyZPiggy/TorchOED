@@ -38,7 +38,7 @@ result = optimal_design(F, 7, criterion="D", generator=torch.Generator().manual_
 print(result["ids"].tolist(), result["objective"], result["efficiency_lower_bound"])
 ```
 
-其中 `ids` 是所选实验在特征矩阵 F 中的行索引；对于 D-准则，`objective` 是搜索所获得的对数行列式目标值。`efficiency_lower_bound` 是经过证明的效率下界，而非实际达到的效率，也不代表已经证明全局最优。搜索使用带随机种子的可行初始设计进行多次重启；若需复现结果，请重新创建相同种子的随机数生成器。
+`ids` 是所选实验在特征矩阵 F 中的行号；对 D-准则，`objective` 是对数行列式。`efficiency_lower_bound` 是经过证明的效率下界：这个设计的效率至少有这么高。用相同种子重新创建随机数生成器即可复现结果。
 
 ## 进一步了解
 
@@ -66,4 +66,4 @@ pip install -e . -e studio
 torchoed-studio --port 8000
 ```
 
-打开 <http://127.0.0.1:8000>。服务仅绑定 127.0.0.1；Studio 只调用公开的 `torchoed` 函数，没有托管的在线后端服务。
+然后打开 <http://127.0.0.1:8000>。Studio 完全在本机运行，调用公开的 `torchoed` API。

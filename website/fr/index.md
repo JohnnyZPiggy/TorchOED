@@ -38,7 +38,7 @@ result = optimal_design(F, 7, criterion="D", generator=torch.Generator().manual_
 print(result["ids"].tolist(), result["objective"], result["efficiency_lower_bound"])
 ```
 
-`ids` contient les indices des lignes de F sélectionnées ; pour le critère D, `objective` est la valeur du log-déterminant obtenue par la recherche. `efficiency_lower_bound` est une borne inférieure certifiée, et non l’efficacité atteinte ni une preuve d’optimalité globale. La recherche utilise des redémarrages admissibles avec une graine aléatoire ; recréez le générateur avec la même graine pour reproduire l’appel.
+`ids` contient les indices des lignes de F sélectionnées ; pour le critère D, `objective` est le log-déterminant. `efficiency_lower_bound` est une borne inférieure démontrée : le plan est au moins aussi efficace. Recréez le générateur avec la même graine pour reproduire le résultat.
 
 ## Pour aller plus loin
 
@@ -66,4 +66,4 @@ pip install -e . -e studio
 torchoed-studio --port 8000
 ```
 
-Ouvrez <http://127.0.0.1:8000>. Le serveur écoute uniquement sur 127.0.0.1. Studio utilise exclusivement les fonctions publiques de `torchoed` ; aucun serveur distant n’est hébergé.
+Puis ouvrez <http://127.0.0.1:8000>. Studio tourne entièrement sur votre machine et appelle l’API publique de `torchoed`.

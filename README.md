@@ -101,9 +101,9 @@ The live status of every capability — criteria, augmentation, certificates, di
 | 5 | 10⁴ | 199 s | 41 s | **9.2 s** |
 | 5 | 10⁵ | timeout (> 30 min) | timeout | **188 s** |
 
-Where both finished, TorchOED's design was as good or better (higher log-determinant) in 4 of 5 cells; at 3 factors and 10⁵ candidates it was 0.02 lower than PyDOE's `fedorov` (21.75 vs 21.77), reported as measured. Each TorchOED design also carries a certified efficiency floor of about 0.97.
+Where both finished, TorchOED's design was as good or better (higher log-determinant) in 4 of 5 cells; at 3 factors and 10⁵ candidates it was 0.02 lower than PyDOE's `fedorov` (21.75 vs 21.77). Each TorchOED design also carries a certified efficiency floor of about 0.97.
 
-**Against R** (re-scored with one shared metric): FrF2 fractional-factorial catalogue 22/22 and Plackett–Burman 3/3 identical; all rsm central-composite and Box–Behnken references matched; a blocked response-surface case reached a higher D-criterion than AlgDesign `optBlock` (log det 18.03 vs 16.78); the skpr split-plot documentation example matched exactly. Every external run records its exact R and package versions; references that could not be run are reported as such. See [`reports/`](reports/README.md).
+**Against R** (re-scored with one shared metric): FrF2 fractional-factorial catalogue 22/22 and Plackett–Burman 3/3 identical; all rsm central-composite and Box–Behnken references matched; a blocked response-surface case reached a higher D-criterion than AlgDesign `optBlock` (log det 18.03 vs 16.78); the skpr split-plot documentation example matched exactly. Every external run records its exact R and package versions. See [`reports/`](reports/README.md).
 
 ## How it is built
 

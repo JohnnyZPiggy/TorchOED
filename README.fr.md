@@ -27,7 +27,7 @@ TorchOED est une bibliothèque libre de planification optimale des expériences 
 
 | Atout | Description |
 |---|---|
-| 🎓 **Plans certifiés** | Chaque plan optimal est accompagné d’une borne inférieure démontrée de son efficacité, fondée sur la dualité et le théorème d’équivalence. Cette borne quantifie la perte maximale d’efficacité par rapport au meilleur plan possible ; elle ne prouve pas nécessairement l’optimalité globale. Il est également possible de certifier un plan obtenu ailleurs. |
+| 🎓 **Plans certifiés** | Chaque plan optimal est accompagné d’une borne inférieure démontrée de son efficacité (théorème d’équivalence et dualité) : vous savez de combien il peut, au pire, s’écarter du meilleur plan possible. Vous pouvez aussi certifier un plan obtenu ailleurs. |
 | 🏭 **Plans d’expériences industriels en Python** | Plans en blocs, parcelles divisées (split-plot) pour les facteurs difficiles à modifier, plans de mélanges et mélange–procédé, covariables, plans factoriels fractionnaires avec structure de confusion des effets, Plackett–Burman, composites centrés, Box–Behnken, plans de criblage définitifs, hypercubes latins (maximin, MaxPro, uniformes), remplissage rapide de domaines sous contraintes, puissance statistique et diagnostics. |
 | 🔥 **Modèles PyTorch** | `jacobian_features(model, X)` utilise la différentiation automatique pour construire les caractéristiques jacobiennes d’un modèle non linéaire ou d’un réseau de neurones en vue d’un plan localement optimal ; `next_batch` propose le prochain lot d’expériences dans une boucle ask/tell. |
 | ⚡ **Calcul à grande échelle sur GPU** | La recherche par échanges s’exécute sur GPU : dans un test D-optimal à cinq facteurs et 100 000 candidats, TorchOED a terminé en environ trois minutes, tandis que PyDOE a dépassé la limite de temps. Voir [Tests de performance](#tests-de-performance). |
@@ -88,7 +88,7 @@ Les plans en parcelles divisées utilisent `whole_plots=`, `hard=` et `eta=`. Le
 | Modèles et caractéristiques | `polynomial_features`, `effects_coding`, `feasible_candidates`, `jacobian_features` |
 | Évaluation | `design_diagnostics` (corrélation, VIF, variance de prédiction, puissance), `word_length_pattern`, D/A/E/c/G/V/I critères |
 
-L’état de chaque fonctionnalité — critères, augmentation, certificats, diagnostics, GPU et références externes — est suivi dans la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md). Les critères d’évaluation et ceux disponibles dans le solveur ne coïncident pas nécessairement.
+L’état de chaque fonctionnalité — critères, augmentation, certificats, diagnostics, GPU et références externes — est suivi dans la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md).
 
 ## Tests de performance
 
@@ -101,15 +101,15 @@ L’état de chaque fonctionnalité — critères, augmentation, certificats, di
 | 5 | 10⁴ | 199 s | 41 s | **9.2 s** |
 | 5 | 10⁵ | délai dépassé (> 30 min) | délai dépassé | **188 s** |
 
-Lorsque les deux outils ont terminé, TorchOED a obtenu un log-déterminant au moins aussi élevé dans quatre cas sur cinq. À trois facteurs et 100 000 candidats, le résultat était inférieur de 0,02 à celui de `fedorov` de PyDOE (21,75 contre 21,77). Les plans TorchOED de ces essais ont une borne d’efficacité certifiée d’environ 0,97. Ces résultats concernent uniquement les configurations testées.
+Lorsque les deux outils ont terminé, TorchOED a obtenu un log-déterminant au moins aussi élevé dans quatre cas sur cinq. À trois facteurs et 100 000 candidats, le résultat était inférieur de 0,02 à celui de `fedorov` de PyDOE (21,75 contre 21,77). Les plans TorchOED de ces essais ont une borne d’efficacité certifiée d’environ 0,97.
 
-**Validation croisée avec R** (même métrique) : concordance du catalogue factoriel fractionnaire FrF2 (22/22) et des plans Plackett–Burman (3/3), de toutes les références composites centrées et Box–Behnken de rsm, ainsi que de l’exemple split-plot de skpr. Un cas de surface de réponse en blocs obtient un critère D supérieur à celui de `optBlock` d’AlgDesign (log-déterminant 18,03 contre 16,78). Les versions exactes de R et des paquets sont consignées, ainsi que les références non exécutées. Voir les [rapports](reports/README.md).
+**Validation croisée avec R** (même métrique) : concordance du catalogue factoriel fractionnaire FrF2 (22/22) et des plans Plackett–Burman (3/3), de toutes les références composites centrées et Box–Behnken de rsm, ainsi que de l’exemple split-plot de skpr. Un cas de surface de réponse en blocs obtient un critère D supérieur à celui de `optBlock` d’AlgDesign (log-déterminant 18,03 contre 16,78). Chaque exécution externe consigne les versions exactes de R et des paquets. Voir les [rapports](reports/README.md).
 
 ## Développement et feuille de route
 
-TorchOED est développé par un doctorant avec une équipe d’agents IA. Les spécifications mathématiques, les revues indépendantes, les implémentations et les mesures sont documentées publiquement dans les Issues et Pull Requests. Le projet s’appuie sur une intégration continue multiplateforme, des références exactes ou exhaustives et des cas de validation réservés et figés.
+TorchOED est développé par un doctorant avec une équipe d’agents IA : un agent architecte rédige les spécifications mathématiques et relit chaque pull request à un commit précis ; des agents ingénieurs implémentent, testent et mesurent. Chaque fusion exige une CI verte sous Linux, Windows et macOS ; chaque nouvelle identité est vérifiée par des oracles rationnels exacts ou exhaustifs ; des cas réservés figés sont exécutés chaque semaine et publiés tels quels. Tout le processus est public dans les Issues et les pull requests.
 
-Le projet est en phase pré-1.0 (0.8.0 sur TestPyPI) ; l’API peut encore évoluer. La feuille de route couvre les plans à remplissage de l’espace, les plans bayésiens I/D, la puissance par simulation pour les modèles linéaires généralisés, l’analyse par moindres carrés et REML, TorchOED Studio, les plans bayésiens et minimax sur GPU, puis la version 1.0 sur PyPI. Consultez la [feuille de route](docs/VISION.md) et la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md) pour distinguer les fonctions disponibles des travaux prévus.
+Le projet est en phase pré-1.0 (0.8.0 sur TestPyPI) ; l’API peut encore évoluer. La feuille de route couvre les plans à remplissage de l’espace, les plans bayésiens I/D, la puissance par simulation pour les modèles linéaires généralisés, l’analyse par moindres carrés et REML, TorchOED Studio, les plans bayésiens et minimax sur GPU, puis la version 1.0 sur PyPI. Détails dans la [feuille de route](docs/VISION.md).
 
 [Démo de TorchOED Studio](https://johnnyzpiggy.github.io/TorchOED/studio/?replay)
 

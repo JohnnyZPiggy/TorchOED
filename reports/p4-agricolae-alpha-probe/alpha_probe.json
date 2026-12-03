@@ -1,0 +1,37 @@
+[
+  {
+    "name": "default_12_4",
+    "call": "design.alpha(trt = 1:12, k = 4, r = 2)",
+    "status": "ERROR",
+    "error": "object of type 'closure' is not subsettable",
+    "where": "d$statistics"
+  },
+  {
+    "name": "seed_12_4",
+    "call": "design.alpha(trt = 1:12, k = 4, r = 2, seed = 1)",
+    "status": "ERROR",
+    "error": "object of type 'closure' is not subsettable",
+    "where": "d$statistics"
+  },
+  {
+    "name": "frozen_12_4",
+    "call": "design.alpha(trt = seq_len(12), k = 4, r = 2, seed = 1, serie = 2)",
+    "status": "ERROR",
+    "error": "object of type 'closure' is not subsettable",
+    "where": "d$statistics"
+  },
+  {
+    "name": "letters_12_4",
+    "call": "design.alpha(trt = LETTERS[1:12], k = 4, r = 2, seed = 1, serie = 2)",
+    "status": "ERROR",
+    "error": "object of type 'closure' is not subsettable",
+    "where": "d$statistics"
+  },
+  {
+    "name": "frozen_20_5",
+    "call": "design.alpha(trt = seq_len(20), k = 5, r = 2, seed = 1, serie = 2)",
+    "status": "ERROR",
+    "error": "object of type 'closure' is not subsettable",
+    "where": "d$statistics"
+  }
+]

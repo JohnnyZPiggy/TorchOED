@@ -228,3 +228,64 @@ def test_cubic_d_closed_form_and_fraction_certificate():
     d = lambda x: sum(inverse[i][j]*x**(i+j) for i in range(4) for j in range(4))
     assert max(d(Q(-1) + Q(k, 50)) for k in range(101)) == d(Q(1)) == 4
     assert sum(inverse[i][j]*Q(1, 5)**((i+j)//2) for i in range(4) for j in range(4)) == 4
+
+@pytest.mark.parametrize('criterion', ['D', 'A', 'I'])
+def test_shared_prior_exact_dense_and_tiles(criterion):
+    F = torch.tensor([[[1, 0], [0, 1], [1, 1]],
+                      [[2, 0], [0, 1], [1, 1]]], dtype=torch.float64)
+    w = F.new_full((3,), 1/3)
+    for n, indices, expected, beta in [
+            (2, [0, 1], {'D': .5*math.log(1/3), 'A': -19/6, 'I': -2},
+             {'D': 6/7, 'A': 57/71, 'I': 6/7}),
+            (3, [0, 1, 0], {'D': 2/3*math.log(1/3), 'A': -31/9, 'I': -2},
+             {'D': 9/10, 'A': 93/116, 'I': 9/10})]:
+        X = F[indices]; B = X.mT @ (w[None, :, None] * X)
+        kwargs = {'B': B} if criterion == 'I' else {}
+        for cap in (0, 1, 100_000):
+            results = [approximate_design(X, criterion, max_iter=cap, initial_weights=w,
+                                          prior_batch_size=k, **kwargs) for k in (1, 2)]
+            for result in results:
+                M = X.mT @ (result['weights'][None, :, None] * X)
+                H = torch.linalg.inv(M)
+                C = B if criterion == 'I' else torch.eye(2, dtype=X.dtype).expand(n, 2, 2)
+                R = X @ H
+                value = torch.linalg.slogdet(M).logabsdet.mean() if criterion == 'D' else -(C*H).sum((-2, -1)).mean()
+                s = (X*R).sum(-1).mean(0) if criterion == 'D' else (R*(R@C)).sum(-1).mean(0)
+                bound = (2 if criterion == 'D' else -value)/s.max()
+                torch.testing.assert_close(result['value'], value, rtol=1e-10, atol=1e-10)
+                assert abs(result['efficiency_bound'] - float(bound)) <= 1e-10
+                assert bool((result['weights'] >= 0).all())
+                if cap == 0:
+                    assert abs(float(value) - expected[criterion]) <= 1e-10
+                    assert abs(float(bound) - beta[criterion]) <= 1e-10
+                elif cap == 100_000:
+                    assert result['efficiency_bound'] >= 1-1e-9
+            for key in ('weights', 'value'):
+                torch.testing.assert_close(results[0][key], results[1][key], rtol=1e-10, atol=1e-10)
+            assert abs(results[0]['efficiency_bound']-results[1]['efficiency_bound']) <= 1e-10
+    single_B = F[0].T @ (w[:, None]*F[0])
+    kwargs = {'B': single_B} if criterion == 'I' else {}
+    local = approximate_design(F[0], criterion, initial_weights=w, **kwargs)
+    prior = approximate_design(F[:1], criterion, **({'B': single_B[None]} if criterion == 'I' else {}))
+    torch.testing.assert_close(local['weights'], prior['weights'], rtol=0, atol=0)
+    torch.testing.assert_close(w, F.new_full((3,), 1/3), rtol=0, atol=0)
+
+
+def test_shared_prior_anti_averaging():
+    F = torch.tensor([[[1, 0], [0, 1], [2, 0], [0, 2]],
+                      [[1, 0], [0, 1], [1, 0], [0, 1]]], dtype=torch.float64)
+    w = F.new_tensor([.5, .5, 0, 0])
+    result = approximate_design(F, initial_weights=w, max_iter=0, prior_batch_size=1)
+    assert abs(result['efficiency_bound']-2/5) <= 1e-10
+    optimum = approximate_design(F)
+    assert optimum['efficiency_bound'] >= 1-1e-9
+    assert abs(float(((result['value']-optimum['value'])/2).exp())-.5) <= 1e-10
+
+
+@pytest.mark.parametrize('change', ['batch', 'B', 'weights', 'finite', 'empty'])
+def test_shared_prior_boundaries(change):
+    F = torch.tensor([[[1, 0], [0, 1]], [[1, 0], [0, 1]]], dtype=torch.float64)
+    kwargs = {'prior_batch_size': 0} if change == 'batch' else {'B': torch.eye(2)} if change == 'B' else {'initial_weights': F.new_tensor([1., 1.])} if change == 'weights' else {}
+    if change == 'finite': F[0, 0, 0] = float('nan')
+    if change == 'empty': F = F[:0]
+    with pytest.raises(ValueError): approximate_design(F, **kwargs)

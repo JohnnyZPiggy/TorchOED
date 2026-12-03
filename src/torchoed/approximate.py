@@ -5,7 +5,7 @@ from .criteria import a_optimality, d_optimality, i_optimality
 
 
 def efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]:
-    """Round weights by §151; epsilon times the input certificate bounds efficiency."""
+    """Round weights by Â§151; epsilon times the input certificate bounds efficiency."""
     if (not isinstance(w, torch.Tensor) or w.dtype != torch.float64 or w.ndim != 1
             or not bool(torch.isfinite(w).all()) or bool((w < 0).any())):
         raise ValueError("w must be finite nonnegative float64 (m,)")
@@ -52,20 +52,25 @@ def _ai_rank_update(F, B, state, receiver, donor, alpha):
 def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        B: torch.Tensor | None = None, tol: float = 1e-9,
                        max_iter: int = 100_000,
-                       initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int]:
+                       initial_weights: torch.Tensor | None = None,
+                       prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
-    Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
+    Uses P3_GATE Â§150 pairwise Frankâ€“Wolfe and exact line searches. At
     max_iter the current design and its certificate are returned as-is.
+    3D F(N,m,p) uses common weights and mean scenario criteria (§158–§159);
+    its certificate concerns only the supplied finite scenarios.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64
-            or F.ndim != 2 or F.shape[1] < 2 or F.shape[0] < F.shape[1]
-            or not bool(torch.isfinite(F).all())):
+            or F.ndim not in (2, 3) or F.shape[-1] < 2 or F.shape[-2] < F.shape[-1]
+            or (F.ndim == 2 and not bool(torch.isfinite(F).all()))):
         raise ValueError("F must be finite float64 (m,p), m >= p >= 2")
     if criterion not in ("D", "A", "I") or not 0 <= tol < 1:
         raise ValueError("criterion must be D/A/I and 0 <= tol < 1")
     if type(max_iter) is not int or max_iter < 0:
         raise ValueError("max_iter must be a nonnegative integer")
+    if F.ndim == 3:
+        return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
@@ -174,3 +179,87 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             H, R, s, tau = _ai_rank_update(F, C if criterion == "A" else B,
                                           (H, R, s, tau), a, b, alpha)
         iteration += 1
+
+
+def _prior_design(F, criterion, B, tol, max_iter, initial_weights, batch_size):
+    N, m, p = F.shape
+    if N == 0 or type(batch_size) is not int or batch_size < 1:
+        raise ValueError("3D F needs scenarios and a positive integer prior_batch_size")
+    if any(not bool(torch.isfinite(chunk).all()) for chunk in F.split(batch_size)):
+        raise ValueError("F must be finite float64 (N,m,p)")
+    if criterion == "I":
+        if (B is None or B.dtype != F.dtype or B.device != F.device
+                or B.shape != (N, p, p) or not torch.allclose(B, B.mT)):
+            raise ValueError("3D I requires symmetric float64 B(N,p,p) matching F")
+        torch.linalg.cholesky(B)
+    elif B is not None:
+        raise ValueError("B is only used for I")
+    if initial_weights is None:
+        w = F.new_full((m,), 1 / m)
+    else:
+        if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+                or initial_weights.device != F.device or initial_weights.shape != (m,)
+                or not bool(torch.isfinite(initial_weights).all()) or bool((initial_weights < 0).any())
+                or abs(float(initial_weights.sum()) - 1) > 1e-12):
+            raise ValueError("initial_weights must match F and be a probability vector (m,)")
+        w = initial_weights.clone()
+    if N == 1:
+        return approximate_design(F[0], criterion, B=B[0] if B is not None else None,
+                                  tol=tol, max_iter=max_iter, initial_weights=w)
+    moments = B if B is not None else torch.eye(p, dtype=F.dtype, device=F.device).expand(N, p, p)
+    for iteration in range(max_iter + 1):
+        sensitivity, total = F.new_zeros(m), F.new_zeros(())
+        inverses, matrices = [], []
+        for start in range(0, N, batch_size):
+            X, C = F[start:start + batch_size], moments[start:start + batch_size]
+            M = X.mT @ (w[None, :, None] * X)
+            L = torch.linalg.cholesky(M)
+            H = torch.cholesky_inverse(L)
+            if criterion == "D":
+                W = torch.linalg.solve_triangular(L.mT, X, upper=True, left=False)
+                sensitivity += W.square().sum(-1).sum(0)
+                total += 2 * L.diagonal(dim1=-2, dim2=-1).log().sum()
+            else:
+                R = X @ H
+                sensitivity += (R * (R @ C)).sum(-1).sum(0)
+                total += (C * H).sum()
+            inverses.append(H); matrices.append(M)
+        sensitivity, total = sensitivity / N, total / N
+        tau = F.new_tensor(p) if criterion == "D" else total
+        beta = float(tau / sensitivity.max())
+        if beta >= 1 - tol or iteration == max_iter:
+            return dict(weights=w, value=total if criterion == "D" else -total,
+                        efficiency_bound=beta, iterations=iteration)
+        support = (w > 0).nonzero().flatten()
+        a, b = torch.stack((sensitivity.argmax(), support[sensitivity[support].argmin()])).tolist()
+        H, M = torch.cat(inverses), torch.cat(matrices)
+        fa, fb = F[:, a], F[:, b]
+        va, vb = (H @ fa[..., None]).squeeze(-1), (H @ fb[..., None]).squeeze(-1)
+        da, db, c = (fa * va).sum(-1), (fb * vb).sum(-1), (fa * vb).sum(-1)
+        e, h = da - db, (da * db - c.square()).clamp_min(0)
+        if criterion != "D":
+            Ba, Bb = (moments @ va[..., None]).squeeze(-1), (moments @ vb[..., None]).squeeze(-1)
+            sa, sb, z = (va * Ba).sum(-1), (vb * Bb).sum(-1), (va * Bb).sum(-1)
+            q, r = sb - sa, sa * db + sb * da - 2 * c * z
+
+        def derivative(alpha):
+            t = 1 + e * alpha - h * alpha**2
+            if bool((t <= 0).any()):
+                return -float("inf")
+            return float(((e - 2*h*alpha)/t).mean() if criterion == "D" else
+                         -((q + 2*r*alpha + (q*h + r*e)*alpha**2)/t.square()).mean())
+
+        lo, hi = 0., float(w[b])
+        endpoint = M + hi * (fa[..., None] * fa[:, None, :] - fb[..., None] * fb[:, None, :])
+        _, info = torch.linalg.cholesky_ex(endpoint)
+        if bool((info == 0).all()) and derivative(hi) >= 0:
+            lo = hi
+        else:
+            for _ in range(53):
+                mid = (lo + hi) / 2
+                if derivative(mid) > 0:
+                    lo = mid
+                else:
+                    hi = mid
+        w[a] += lo
+        w[b] -= lo

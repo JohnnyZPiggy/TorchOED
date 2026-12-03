@@ -289,3 +289,20 @@ def test_shared_prior_boundaries(change):
     if change == 'finite': F[0, 0, 0] = float('nan')
     if change == 'empty': F = F[:0]
     with pytest.raises(ValueError): approximate_design(F, **kwargs)
+
+@pytest.mark.parametrize('criterion,expected', [
+    ('D', [(.5,.5),(2**-.5,1.)]), ('A', [(9/16,.5),(.75,.75)])])
+def test_maximin_certificate_supplied_oracle(criterion, expected):
+    from torchoed import maximin_certificate
+    F=torch.tensor([[[1,0],[0,1],[2,0],[0,0]],
+                    [[1,0],[0,1],[0,0],[2,0]]],dtype=torch.float64)
+    for w,oracle in zip([[.5,.5,0,0],[0,.5,.25,.25]],expected):
+        result=maximin_certificate(F,F.new_tensor(w),criterion)
+        for name,value in zip(['worst_efficiency_lower','ratio_bound'],oracle):
+            assert math.isclose(result[name],value,rel_tol=1e-7,abs_tol=0)
+            assert result[name]<=value+1e-12
+        torch.testing.assert_close(result['local_values'],F.new_full((2,),0 if criterion=='D' else 9/4),rtol=1e-7,atol=1e-12)
+        if criterion=='A':
+            other=maximin_certificate(F,F.new_tensor(w),'I',B=torch.eye(2,dtype=F.dtype).expand(2,2,2))
+            for key in result:
+                torch.testing.assert_close(torch.as_tensor(result[key],dtype=torch.float64),torch.as_tensor(other[key],dtype=torch.float64),rtol=1e-12,atol=1e-12)

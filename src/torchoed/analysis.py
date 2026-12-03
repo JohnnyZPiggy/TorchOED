@@ -404,3 +404,36 @@ def maximize_desirability(overall: object, lower: torch.Tensor, upper: torch.Ten
     best = all_values.argmax()
     return dict(x=torch.stack(points)[best], value=all_values[best], values=all_values,
                 iterations=torch.tensor(iterations, dtype=torch.int64))
+
+
+def intrablock_analysis(y: torch.Tensor, design: torch.Tensor, v: int) -> dict[str, torch.Tensor | int]:
+    """Compute intrablock ANOVA and block-adjusted treatment effects (John & Williams 1995 §2.2)."""
+    if isinstance(v, bool) or not isinstance(v, int) or v < 2:
+        raise ValueError("v must be an integer >= 2")
+    if y.dtype != torch.float64 or design.dtype != torch.int64 or y.ndim != 2 or y.shape != design.shape:
+        raise ValueError("y (float64) and design (int64) must be 2-D tensors with matching shapes")
+    b, k = design.shape
+    if b < 1 or k < 2 or bool((design < 0).any()) or bool((design >= v).any()):
+        raise ValueError("design must have b >= 1, k >= 2, and entries in 0..v-1")
+    N = torch.nn.functional.one_hot(design, num_classes=v).sum(dim=1).T.to(torch.float64)
+    r = N.sum(dim=1)
+    if bool((r == 0).any()):
+        raise ValueError("every treatment must occur at least once")
+    C = torch.diag(r) - (N @ N.T) / float(k)
+    if torch.linalg.eigvalsh(C)[1].item() <= 1e-10:
+        raise ValueError("design must be connected")
+    T = torch.zeros(v, dtype=torch.float64, device=y.device).scatter_add_(0, design.reshape(-1), y.reshape(-1))
+    B, G, n = y.sum(dim=1), y.sum(), b * k
+    Q = T - (N @ B) / float(k)
+    effects = torch.linalg.pinv(C) @ Q
+    ss_treatments = effects @ Q
+    ss_blocks = B.square().sum() / float(k) - G.square() / float(n)
+    ss_error = ((y - y.mean()).square().sum() - ss_blocks - ss_treatments).clamp_min(0.0)
+    df_treatments, df_blocks, df_error = v - 1, b - 1, n - b - v + 1
+    F = (ss_treatments / df_treatments) / (ss_error / df_error)
+    return {
+        "effects": effects, "adjusted_totals": Q, "C": C,
+        "ss_treatments": ss_treatments, "ss_blocks": ss_blocks, "ss_error": ss_error,
+        "df_treatments": df_treatments, "df_blocks": df_blocks, "df_error": df_error,
+        "F": F, "p_value": _f_survival(F, df_treatments, df_error),
+    }

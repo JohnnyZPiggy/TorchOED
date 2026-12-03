@@ -20,7 +20,7 @@ for name,w in designs.items():
         rows.append(row)
 out=dict(source_sha='a10b24f067c7137cb3d0da6b93689e79e48272a2',python=platform.python_version(),torch=torch.__version__,cpu=platform.processor(),threads=1,parameters=parameters,continuous_D_upper=upper,rows=rows)
 (p/'results.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
-lines=['# Emax finite-scenario certificates (#909)',f"Source{out['source_sha']};Python{out['python']},torch{out['torch']},CPU{out['cpu']},one thread.",'Frozen x=k/10,k0–100,V1,K.25/.5/1/2/4;uniform and five default localD designs;default D/A certificates.','Continuous D upper bound: equal weights at0,10*ED50/(2*ED50+10),10;all30 per-scenario local-value checks '+('PASS' if all(q['status']=='PASS' for r in rows for q in r.get('continuous_D_upper_checks',[])) else 'FAIL')+'.']
+lines=['# Emax finite-scenario certificates (#909)',f"Source{out['source_sha']};Python{out['python']},torch{out['torch']},CPU{out['cpu']},one thread.",'Frozen x=k/10,k0–100,E0=0,Emax1,ED50.5/1/2/4/8;uniform and five default localD designs;default D/A certificates.','Continuous D upper bound: equal weights at0,10*ED50/(2*ED50+10),10;all30 per-scenario local-value checks '+('PASS' if all(q['status']=='PASS' for r in rows for q in r.get('continuous_D_upper_checks',[])) else 'FAIL')+'.']
 lines += [f"{r['design']},{r['criterion']}: worst={r['worst_efficiency_lower']:.15g},ratio={r['ratio_bound']:.15g}" for r in rows]
 lines+=['Finite supplied scenarios only;no common optimizer,R,GPU or tuning.']
 (p/'summary.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')

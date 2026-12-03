@@ -1,6 +1,6 @@
 # Emax finite-scenario certificates (#909)
 Sourcea10b24f067c7137cb3d0da6b93689e79e48272a2;Python3.14.6,torch2.15.0+cpu,CPUAMD64 Family 23 Model 96 Stepping 1, AuthenticAMD,one thread.
-Frozen x=k/10,k0–100,V1,K.25/.5/1/2/4;uniform and five default localD designs;default D/A certificates.
+Frozen x=k/10,k0–100,E0=0,Emax1,ED50.5/1/2/4/8;uniform and five default localD designs;default D/A certificates.
 Continuous D upper bound: equal weights at0,10*ED50/(2*ED50+10),10;all30 per-scenario local-value checks PASS.
 uniform,D: worst=0.329276011553217,ratio=0.0632072967154047
 uniform,A: worst=0.131899978175187,ratio=0.0196258691750418

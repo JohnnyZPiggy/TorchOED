@@ -1,0 +1,257 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "a10b24f067c7137cb3d0da6b93689e79e48272a2",
+  "adapter_sha": "c54602124960d1ca30b279d8762bbbece696e2f0",
+  "rows": [
+    {
+      "case": "U",
+      "m": 1000,
+      "criterion": "A",
+      "path": "cpu",
+      "status": "PASS",
+      "seconds": 9.343801406999972,
+      "objective": -2.510823127661869,
+      "efficiency_floor": 0.9322530096215504,
+      "ids": [
+        952,
+        11,
+        82,
+        223,
+        277,
+        51,
+        854,
+        579,
+        97,
+        649,
+        133,
+        241,
+        454,
+        400,
+        181,
+        890,
+        114,
+        938,
+        442,
+        779,
+        917,
+        210,
+        620,
+        956,
+        572,
+        673,
+        681,
+        169,
+        426,
+        652,
+        215,
+        775,
+        368,
+        337,
+        912,
+        584,
+        658,
+        532,
+        654,
+        246,
+        66,
+        96
+      ],
+      "shared_cpu_score": -2.510823127661869,
+      "returned_vs_shared_difference": 0.0,
+      "returned_vs_shared_pass": true,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "case": "U",
+      "m": 1000,
+      "criterion": "A",
+      "path": "cuda",
+      "status": "BLOCKED",
+      "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 37, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator(device=d).manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1431, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1469, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1449, in attempt\n    ids = torch.randperm(m, generator=generator)[:n].sort().values\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cpu' device type for generator but found 'cuda'\n"
+    },
+    {
+      "case": "U",
+      "m": 1000,
+      "criterion": "I",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 1000,
+      "criterion": "I",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 10000,
+      "criterion": "A",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 10000,
+      "criterion": "A",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 10000,
+      "criterion": "I",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 10000,
+      "criterion": "I",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "A",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "A",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "I",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "I",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "D",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "D",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "A",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "A",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "I",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "B4",
+      "m": 81,
+      "criterion": "I",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "D",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "D",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "A",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "A",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "I",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "S4",
+      "m": 81,
+      "criterion": "I",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    }
+  ],
+  "comparisons": [],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "checkout_sha": "a10b24f067c7137cb3d0da6b93689e79e48272a2",
+  "error": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 37, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator(device=d).manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1431, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1469, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed879/src/torchoed/d_optimal_design.py\", line 1449, in attempt\n    ids = torch.randperm(m, generator=generator)[:n].sort().values\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cpu' device type for generator but found 'cuda'\n",
+  "science_seconds": 11.97523976299999
+}

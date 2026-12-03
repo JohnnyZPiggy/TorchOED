@@ -24,7 +24,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 
 ## 2. Rules for every post-P2.5 phase
 
-1. **Phase entry.** A Mentor landscape review comes first: what exists, what is validated against what, and which reference implementations can serve as oracles. Then a gate document goes through independent math review. Then matrix rows are added. No feature code starts before its gate.
+1. **Phase entry.** The Architect makes the landscape/reuse decision: what exists, what is validated against what, and which reference implementations can serve as oracles. The Scientific Mentor helps solve mathematical/scientific problems and does not review,approve or gate development (Scientist decision2026-12-03,Issue#548). A gate document still goes through independent mathematical verification. Then matrix rows are added. No feature code starts before its gate; a pending Mentor answer is not an approval prerequisite.
 2. **Packaging.** Each new direction lives behind an optional extra (`torchoed[cuda]`, `torchoed[bayes]`, `torchoed[inverse]`, `torchoed[platform]`) or a separate package (`torchoed-studio`, `torchoed-mcp`, the R package). The core library's runtime dependency stays torch only.
 3. **Evidence.** Every numerical claim needs an exact small oracle (closed form, Fraction or enumeration). Every capability needs an external published reference where one exists (R via `r-oracle.yml`; otherwise NOT_RUN, recorded). Each week adds 2–4 frozen held-out cases. GPU numbers are same-host only.
 4. **Signature.** Each phase exit shows at least one of the four signatures on a published example: certificate, measured GPU speed-up at equal quality, autograd/neural model, or grid-free differentiable design.
@@ -46,7 +46,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 - **Exit.** Every P4 row is complete. 1.0 is released. Report v1 is public.
 
 ### P5: cuOED (weeks 29–31)
-- **Entry (Scientist decision 2026-12-01: "不完全自研，就是跟踪检索当前所有开源的cuda算子或者triton算子等算法库，能直接调用就调用，不要重复造轮子").** A Mentor landscape survey comes first: maintained open-source CUDA and Triton kernels, batched dense linear algebra, reductions and top-k primitives, GPU LP/conic solvers, and what `torch.compile` already generates. For each need (batched exchange scoring, low-rank updates, certificate evaluation, first-order solvers) the survey records candidate libraries with licence, maintenance status, install burden and a measured same-host trial. Survey entries are claims to verify, not facts.
+- **Entry (Scientist decision 2026-12-01: "不完全自研，就是跟踪检索当前所有开源的cuda算子或者triton算子等算法库，能直接调用就调用，不要重复造轮子").** An Architect landscape/reuse survey comes first: maintained open-source CUDA and Triton kernels, batched dense linear algebra, reductions and top-k primitives, GPU LP/conic solvers, and what `torch.compile` already generates. For each need (batched exchange scoring, low-rank updates, certificate evaluation, first-order solvers) the survey records candidate libraries with licence, maintenance status, install burden and a measured same-host trial. Survey entries are claims to verify, not facts.
 - **Decision rule per need:** call an existing library through a thin optional adapter when it meets the exit tolerances; write an own Triton kernel only for a gap the survey and a profile both show; write raw CUDA only where Triton is measured to be the limit. Every adapter and kernel records the library name and exact version, and the report states which parts are reused and which are new.
 - GPU first-order solvers for approximate designs: Frank–Wolfe with away steps, and mirror descent on the simplex. Where the problem is an LP or conic program (e.g. discretized minimax, E-optimality), use PDHG-type solvers in the style of cuPDLP / CuClarabel, through thin optional adapters if a maintained package exists (Reuse before build).
 - FP32/TF32 search; every reported certificate re-verified in float64.
@@ -59,7 +59,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 - **Exit.** The catalogue covers ≥ 100 problems with certificates. MCP and R bridge run the published Studio examples end to end.
 
 ### P9: robust and game-theoretic design (weeks 37–39 and 41–43)
-- **Entry.** A Mentor landscape review covering minimax and maximin-efficiency OED, model-robust designs, distributionally robust OED, and minimax-regret designs, with a novelty check for each item below.
+- **Entry.** An Architect landscape/reuse assessment covering minimax and maximin-efficiency OED, model-robust designs, distributionally robust OED, and minimax-regret designs, with a novelty check for each item below.
 - **Capabilities.**
   - Maximin efficiency over parameter boxes and finite model sets, with general-equivalence-theorem certificates for minimax criteria (statement fixed in the gate).
   - Model-robust compound and maximin designs across candidate models.
@@ -67,7 +67,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
   - Distributionally robust Bayesian designs: worst-case expected efficiency or EIG over prior ambiguity sets (moment, φ-divergence, Wasserstein).
   - **Game view**: design vs nature as a zero-sum game. Nature's mixed strategy is the least favourable prior. Saddle points are computed by GPU first-order methods (extragradient / PDHG), with duality-gap certificates.
 - **Oracles.** Closed-form minimax designs from the literature, `ICAOD` minimax examples, and exact small cases by LP or enumeration.
-- **Exit.** Published minimax designs reproduced, with certificates. If the Mentor review confirms novelty, a methods-paper draft goes to the Scientist, who decides whether to write it.
+- **Exit.** Published minimax designs reproduced, with certificates. If the Architect's evidence-based assessment supports novelty, a methods-paper draft goes to the Scientist, who decides whether to write it.
 
 ### P7: Bayesian and adaptive design with neural estimators (weeks 45–47 and 49–51)
 - **Entry.** Reuse check of Pyro's `contrib.oed` and other maintained EIG libraries (adapter vs build).
@@ -114,7 +114,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 | W28 | PyPI token for 1.0; arXiv submission of technical report v1 |
 | I3 | CRAN submission or r-universe only |
 | P9 exit | whether to write a methods paper |
-| P7 entry | Pyro adapter vs own implementation (after the Mentor reuse check) |
+| P7 entry | Pyro adapter vs own implementation (after the Architect reuse decision) |
 | P6 | app-store accounts and fees |
 | any time | declaring the project complete; choosing a no-fee venue |
 

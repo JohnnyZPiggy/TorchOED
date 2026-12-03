@@ -8,6 +8,8 @@
   "torch_version": "2.15.0+cpu",
   "cpu_model": "AMD Ryzen 7 4800H",
   "cpu_threads": 1,
+  "solver_source_sha": "428881e62e72584ea462305455ae83b33a75dd23",
+  "solver_accepted_source_sha": "f5028eba76af68a8fffe9bb25462b8cc7678174b",
   "rseed": 1,
   "iter": 150,
   "criteria": {
@@ -28,7 +30,8 @@
           -10.972405684816913
         ],
         "mean_objective": -9.79929956228509,
-        "equivalent_r_cost": 9.79929956228509
+        "equivalent_r_cost": 9.79929956228509,
+        "fresh_bound": 0.9999999682025155
       },
       "uniform_scored": {
         "scenario_scores": [
@@ -38,7 +41,8 @@
           -11.783334369830445
         ],
         "mean_objective": -10.603996812130026,
-        "equivalent_r_cost": 10.603996812130026
+        "equivalent_r_cost": 10.603996812130026,
+        "fresh_bound": 0.6666764092327293
       },
       "r_reported_cost": 9.799299562281,
       "abs_diff": 4.0891734442993766e-12,
@@ -67,7 +71,42 @@
         },
         "criterion": "D",
         "call": "robust fixed-x logistic;iter150;rseed1"
-      }
+      },
+      "solver": {
+        "status": "PASS",
+        "weights": [
+          0.0,
+          0.499999999999997,
+          0.5000000000000029
+        ],
+        "value": -9.799299562285027,
+        "bound": 0.999999999999994,
+        "iterations": 2,
+        "wall_seconds": 0.03835480002453551
+      },
+      "solver_scored": {
+        "scenario_scores": [
+          -8.670427881429246,
+          -8.42638380209486,
+          -11.127980880799093,
+          -10.972405684816911
+        ],
+        "mean_objective": -9.799299562285027,
+        "equivalent_r_cost": 9.799299562285027,
+        "fresh_bound": 0.9999999999999862
+      },
+      "relative_efficiency": 1.000000000000031,
+      "solver_verdict": "MATCH",
+      "checks": {
+        "value": true,
+        "bound": true,
+        "weights": true
+      },
+      "solver_weight_sum": 0.9999999999999999,
+      "solver_weight_min": 0.0,
+      "value_abs_error": 0.0,
+      "bound_abs_error": 7.771561172376096e-15,
+      "certificate_target_met": true
     },
     "A": {
       "status": "PASS",
@@ -86,7 +125,8 @@
           2859.253894831142
         ],
         "mean_objective": 9786.70895927888,
-        "equivalent_r_cost": 9786.70895927888
+        "equivalent_r_cost": 9786.70895927888,
+        "fresh_bound": 0.9999999319060225
       },
       "uniform_scored": {
         "scenario_scores": [
@@ -96,7 +136,8 @@
           1315.2962101923642
         ],
         "mean_objective": 24673.319103698683,
-        "equivalent_r_cost": 24673.319103698683
+        "equivalent_r_cost": 24673.319103698683,
+        "fresh_bound": 0.3386675228541691
       },
       "r_reported_cost": 9786.70895917258,
       "abs_diff": 1.062999217538163e-07,
@@ -125,7 +166,42 @@
         },
         "criterion": "A",
         "call": "robust fixed-x logistic;iter150;rseed1"
-      }
+      },
+      "solver": {
+        "status": "PASS",
+        "weights": [
+          0.0,
+          0.08366968001259678,
+          0.9163303199874031
+        ],
+        "value": -9786.70895927872,
+        "bound": 0.9999999999999885,
+        "iterations": 2,
+        "wall_seconds": 0.007200299995020032
+      },
+      "solver_scored": {
+        "scenario_scores": [
+          2730.421871127575,
+          670.1892477175784,
+          32886.97091189884,
+          2859.2538063708907
+        ],
+        "mean_objective": 9786.708959278722,
+        "equivalent_r_cost": 9786.708959278722,
+        "fresh_bound": 1.0000000000000013
+      },
+      "relative_efficiency": 1.0000000000000162,
+      "solver_verdict": "MATCH",
+      "checks": {
+        "value": true,
+        "bound": true,
+        "weights": true
+      },
+      "solver_weight_sum": 0.9999999999999999,
+      "solver_weight_min": 0.0,
+      "value_abs_error": 1.8189894035458565e-12,
+      "bound_abs_error": 1.2878587085651816e-14,
+      "certificate_target_met": true
     },
     "I": {
       "status": "PASS",
@@ -144,7 +220,8 @@
           1.3333375904592009
         ],
         "mean_objective": 1.3375168851116634,
-        "equivalent_r_cost": 1.3375168851116634
+        "equivalent_r_cost": 1.3375168851116634,
+        "fresh_bound": 0.9999998942108772
       },
       "uniform_scored": {
         "scenario_scores": [
@@ -154,7 +231,8 @@
           2.0
         ],
         "mean_objective": 2.000000000000015,
-        "equivalent_r_cost": 2.000000000000015
+        "equivalent_r_cost": 2.000000000000015,
+        "fresh_bound": 0.666676409232712
       },
       "r_reported_cost": 1.337516885112,
       "abs_diff": 3.3661962106634746e-13,
@@ -183,7 +261,42 @@
         },
         "criterion": "I",
         "call": "robust fixed-x logistic;iter150;rseed1"
-      }
+      },
+      "solver": {
+        "status": "PASS",
+        "weights": [
+          0.0,
+          0.4992211090962806,
+          0.5007788909037194
+        ],
+        "value": -1.3375168851116683,
+        "bound": 0.9999999999999666,
+        "iterations": 2,
+        "wall_seconds": 0.007679700036533177
+      },
+      "solver_scored": {
+        "scenario_scores": [
+          1.3455502423756869,
+          1.3333571705740135,
+          1.337822536817693,
+          1.3333375906793021
+        ],
+        "mean_objective": 1.3375168851116739,
+        "equivalent_r_cost": 1.3375168851116739,
+        "fresh_bound": 1.0000000000000155
+      },
+      "relative_efficiency": 0.9999999999999922,
+      "solver_verdict": "MATCH",
+      "checks": {
+        "value": true,
+        "bound": true,
+        "weights": true
+      },
+      "solver_weight_sum": 1.0,
+      "solver_weight_min": 0.0,
+      "value_abs_error": 5.551115123125783e-15,
+      "bound_abs_error": 4.8960835385969403e-14,
+      "certificate_target_met": true
     }
   }
 }

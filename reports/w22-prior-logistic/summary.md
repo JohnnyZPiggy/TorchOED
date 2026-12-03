@@ -1,28 +1,11 @@
-# W22 frozen ICAOD 1.0.2 discrete-prior logistic D/A/I reference
+# W22 production common-prior comparison
 
-- **Issue:** #833 (W22 G2; frozen external reference before the new shared-prior solver; no TorchOED prior-optimal parity claimed).
-- **Primary source:** ICAOD 1.0.2 manual robust example `res1.1` (fixed `x = (-3, 0, 3)`, 4 equally weighted `(a, b)` scenarios `{(0.5, 4), (1.5, 4), (0.5, 5), (1.5, 5)}`, `iter = 150`, `rseed = 1`).
-- **Criteria scope:** D is the published fixed-x recipe (mean logdet); A uses the manual's user-criterion trace-inverse mechanism; I is a development extension with fixed uniform integration moments `B_j = M_j(w_unif)` (not a verbatim published I result). Continuous-domain ELB is not a finite-pool certificate.
-- **R oracle run:** GitHub Actions `r-oracle.yml` run `47004498276` (single dispatch), R source SHA `4916df98f11c7b048bb0f5e6c03c00ff38e3edb8`, R version 4.5.2 (2025-10-31), ICAOD 1.0.2, R wall time `11.314s`.
-- **Local rescore environment:** AMD Ryzen 7 4800H, Python 3.14.6, torch 2.15.0+cpu, `float64`, 1 CPU thread, `rseed = 1`, machine CPU load `12%`, `compare.py` wall time `0.019260s` (repeat `0.018220s`). Local timings are not compared across hosts.
-
-| Criterion | Status | R weights (`x = -3, 0, 3`) | Weight check | Shared mean (R) | R cost | Abs / Rel diff | Uniform baseline | Verdict |
-|---|---|---|---|---|---|---|---|---|
-| D | PASS | `[1.89e-16, 0.500000, 0.500000]` | sum `1.0`, min `>= 0` (PASS) | `-9.79929956228509` | `9.799299562281` | `4.09e-12` / `4.17e-13` | `-10.603996812130026` | **PASS** |
-| A | PASS | `[1.80e-15, 0.083670, 0.916330]` | sum `1.0`, min `>= 0` (PASS) | `9786.70895927888` | `9786.70895917258` | `1.06e-07` / `1.09e-11` | `24673.319103698683` | **PASS** |
-| I | PASS | `[1.50e-17, 0.499221, 0.500779]` | sum `1.0`, min `>= 0` (PASS) | `1.3375168851116634` | `1.337516885112` | `3.37e-13` / `2.52e-13` | `2.000000000000015` | **PASS** |
-
-## Scenario scores (TorchOED `weighted_information` + `d_optimality` / `-a_optimality` / `-i_optimality`)
-
-- **D (R):** `[-8.670427881429234, -8.426383802094861, -11.127980880799353, -10.972405684816913]`
-- **D (uniform):** `[-9.463175457616138, -9.237283145238386, -11.932194275835133, -11.783334369830445]`
-- **A (R):** `[2730.421863292717, 670.189268452047, 32886.97081053961, 2859.253894831142]`
-- **A (uniform):** `[7327.617084849345, 308.2890692291156, 89742.07405052391, 1315.2962101923642]`
-- **I (R):** `[1.345550242799385, 1.3333571703532874, 1.3378225368347807, 1.3333375904592009]`
-- **I (uniform):** `[2.0, 2.0, 2.0000000000000613, 2.0]`
-
-## Verification and scope notes
-
-- All 3 criteria agree with R's reported `cost` within `rtol = atol = 1e-10` (3/3 PASS); uniform weights are a non-optimal reference baseline only.
-- Deterministic reproduction: running `.venv\Scripts\python.exe reports/w22-prior-logistic/compare.py` twice produced byte-identical `results.json` (SHA256 `385B59E13531E8C246CE236FF805AAD7D3083D92F4519D9274D402A3E6BF8125`).
-- Combined R/Python lines: `31 + 68 = 99 <= 100`; 8 files in `reports/w22-prior-logistic/` plus 1 appended row in `reports/README.md`. No source/test/workflow/docs edits.
+Source 428881e62e72584ea462305455ae83b33a75dd23; accepted production f5028eba76af68a8fffe9bb25462b8cc7678174b; R run 47004498276, R source 4916df98f11c7b048bb0f5e6c03c00ff38e3edb8.
+Python 3.14.6, torch 2.15.0+cpu, CPU AMD Ryzen7 4800H, one thread; R R version 4.5.2 (2025-10-31), ICAOD 1.0.2.
+Frozen four equally weighted scenarios and three candidate IDs; default tol1e-9/max_iter100000/uniform initialization, prior_batch_size32. Exactly one --solve stage, no retuning/R rerun.
+Shared CPU float64 objective and independent dense inverse sensitivities; equality rtol=atol1e-10. MATCH iff finite-prior relative efficiency >=1-1e-6; certificate target recorded separately.
+D: {"solver": {"status": "PASS", "weights": [0.0, 0.499999999999997, 0.5000000000000029], "value": -9.799299562285027, "bound": 0.999999999999994, "iterations": 2, "wall_seconds": 0.03835480002453551}, "solver_scored": {"scenario_scores": [-8.670427881429246, -8.42638380209486, -11.127980880799093, -10.972405684816911], "mean_objective": -9.799299562285027, "equivalent_r_cost": 9.799299562285027, "fresh_bound": 0.9999999999999862}, "relative_efficiency": 1.000000000000031, "solver_verdict": "MATCH", "checks": {"value": true, "bound": true, "weights": true}, "value_abs_error": 0.0, "bound_abs_error": 7.771561172376096e-15, "certificate_target_met": true}
+A: {"solver": {"status": "PASS", "weights": [0.0, 0.08366968001259678, 0.9163303199874031], "value": -9786.70895927872, "bound": 0.9999999999999885, "iterations": 2, "wall_seconds": 0.007200299995020032}, "solver_scored": {"scenario_scores": [2730.421871127575, 670.1892477175784, 32886.97091189884, 2859.2538063708907], "mean_objective": 9786.708959278722, "equivalent_r_cost": 9786.708959278722, "fresh_bound": 1.0000000000000013}, "relative_efficiency": 1.0000000000000162, "solver_verdict": "MATCH", "checks": {"value": true, "bound": true, "weights": true}, "value_abs_error": 1.8189894035458565e-12, "bound_abs_error": 1.2878587085651816e-14, "certificate_target_met": true}
+I: {"solver": {"status": "PASS", "weights": [0.0, 0.4992211090962806, 0.5007788909037194], "value": -1.3375168851116683, "bound": 0.9999999999999666, "iterations": 2, "wall_seconds": 0.007679700036533177}, "solver_scored": {"scenario_scores": [1.3455502423756869, 1.3333571705740135, 1.337822536817693, 1.3333375906793021], "mean_objective": 1.3375168851116739, "equivalent_r_cost": 1.3375168851116739, "fresh_bound": 1.0000000000000155}, "relative_efficiency": 0.9999999999999922, "solver_verdict": "MATCH", "checks": {"value": true, "bound": true, "weights": true}, "value_abs_error": 5.551115123125783e-15, "bound_abs_error": 4.8960835385969403e-14, "certificate_target_met": true}
+R I moments are fixed uniform candidate moments, independent of design weights. R Maximum_Iteration outcomes retained; no continuous-domain/true-prior certificate.
+Default compare.py rescored recorded weights only; no optimization call. Solve wall times are provenance, not cross-host speed claims.

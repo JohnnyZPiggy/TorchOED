@@ -5,7 +5,7 @@ from .criteria import a_optimality, d_optimality, i_optimality
 
 
 def efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]:
-    """Round weights by Â§151; epsilon times the input certificate bounds efficiency."""
+    """Round weights by §151; epsilon times the input certificate bounds efficiency."""
     if (not isinstance(w, torch.Tensor) or w.dtype != torch.float64 or w.ndim != 1
             or not bool(torch.isfinite(w).all()) or bool((w < 0).any())):
         raise ValueError("w must be finite nonnegative float64 (m,)")
@@ -56,7 +56,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
-    Uses P3_GATE Â§150 pairwise Frankâ€“Wolfe and exact line searches. At
+    Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
     max_iter the current design and its certificate are returned as-is.
     3D F(N,m,p) uses common weights and mean scenario criteria (§158–§159);
     its certificate concerns only the supplied finite scenarios.

@@ -155,3 +155,42 @@ For the guide's Bernoulli-logistic example, x_i in[-3,3], evaluation intercept a
 For A/I in the same bounded-slope logistic setting, put u_i=(1,x_i), G_w=sum_i w_i u_i u_i^T and G_0=m^-1 sum_i u_i u_i^T. A fixed selected design with two distinct positive-weight points has G_w positive definite. The logistic envelope gives M(a,b)>=exp(-|a|-9/2)*G_w/4 and 0<=B(a,b)=m^-1 sum_i lambda_i u_i u_i^T<=G_0/4. Inverse Loewner order and PSD trace monotonicity yield tr(M^-1)<=4 exp(9/2) tr(G_w^-1) exp(|a|) and tr(B M^-1)<=exp(9/2) tr(G_0 G_w^-1) exp(|a|). Since a is standard normal, E exp(2|a|)<infinity, so both A/I costs have finite second moments conditional on fixed w. For x=(1,2,3),w=(1/2,0,1/2), G_w=((1,2),(2,5)), G_w^-1=((5,-2),(-2,1)), tr(G_w^-1)=6 and tr(G_0 G_w^-1)=5/3. Reuse the already generated iid evaluation scenarios across D/A/I; dependence between criteria does not invalidate each criterion's conditional sample-mean/MCSE interpretation. The per-scenario I moment B uses uniform candidate weights and remains independent of trial design weights. These bounds apply to this stated prior and fixed design, not arbitrary priors or true-prior optimality.
 
 Exact development oracles: scores(-1,0,2) give bar z=1/3, v_hat=7/9, MCSE=sqrt(7)/3. For E=3 iid scores taking values0 or2 with probability1/2, enumeration of all8 samples gives E[bar z]=1, Var(bar z)=1/3 and E[v_hat]=1/3. Translation leaves v_hat unchanged; multiplication by c multiplies v_hat by c^2 and MCSE by |c|. These tiny exact checks and the existing conditional-sampling derivation are sufficient; do not request a new random Engineer suite or a Monte Carlo coverage study.
+
+## §161 — Finite-scenario standardized maximin D certificate (PROVED; W23 preparation)
+
+Let K finite scenarios share m candidate IDs and p parameters. Fixed rows f_{j,i} define M_j(w)=sum_i w_i f_{j,i}f_{j,i}^T for a common probability vector w. Assume each scenario feature matrix has full column rank and every current M_j(w) is positive definite. A strictly positive w is then a common admissible design.
+
+Let c_j be the exact local finite-candidate D-optimal logdet value for scenario j. Define l_j(w)=(logdet M_j(w)-c_j)/p, L(w)=min_j l_j(w), tau*=sup_v min_j l_j(v), R(w)=exp L(w), and R*=exp tau*. Thus R is the worst-scenario standardized D efficiency; R(w)/R* measures its efficiency relative to the best common maximin design. Singular comparison scenarios give minimum minus infinity and cannot improve this objective.
+
+For any lambda_j>=0 summing to1, evaluate fresh d_{j,i}=f_{j,i}^T M_j(w)^-1 f_{j,i} and h_i=p^-1 sum_j lambda_j d_{j,i}. Then sum_i w_i h_i=1, so max_i h_i>=1.
+
+For every admissible comparison v, eigenvalue AM-GM and scalar Jensen imply:
+min_j l_j(v)
+<=sum_j lambda_j l_j(v)
+<=sum_j lambda_j l_j(w)+sum_j lambda_j log(sum_i v_i d_{j,i}/p)
+<=sum_j lambda_j l_j(w)+log(sum_i v_i h_i)
+<=U(w,lambda)=sum_j lambda_j l_j(w)+log(max_i h_i).
+
+Therefore tau*<=U and beta=exp(L-U) in(0,1] lower-bounds R(w)/R*. This needs current scenario information/sensitivities and any simplex lambda, not an inner weighted-prior solve. If lambda is supported on scenarios attaining L, then U-L=log(max h); max h=1 certifies maximin optimality. Other lambda remain valid, possibly loose. No method for choosing/updating lambda or convergence claim is specified here.
+
+Exact local optima are unnecessary when the existing local D solver supplies valid positive certificates. For each scenario choose an admissible local q_j with a_j=logdet M_j(q_j) and beta_j>0 satisfying beta_j<=exp((a_j-c_j)/p). Existing §149 gives such beta_j=p/max_i d_{j,i}(q_j). Then a_j<=c_j<=b_j=a_j-p log beta_j. Set L_lo=min_j[(logdet M_j(w)-b_j)/p] and U_hi=sum_j lambda_j[(logdet M_j(w)-a_j)/p]+log(max h_i). Since L_lo<=L(w)<=tau*<=U_hi, exp(L_lo-U_hi) in(0,1] lower-bounds R(w)/R*. Reuse both local values AND their certificates; unqualified approximate local scores are not exact normalizers.
+
+Exact scalar development oracle, mathematical only: K=m=2,p=1,F1 rows2,1,F2 rows1,2. Each local information maximum is4,c_j=log4. At w=(1/4,3/4), M=(7/4,13/4), R=7/16; the common optimum w*=(1/2,1/2) gives R*=5/8, hence achieved ratio7/10. With lambda=(1/2,1/2), h=(118/91,82/91), exp U=59/(8sqrt91), beta=7sqrt91/118 (approximately0.565896)<=7/10. At w*, h=(1,1),exp U=R*=5/8,beta=1. This scalar oracle does not change the current public solver's p>=2 input boundary.
+
+Enclosed-normalizer oracle on the same scalar inputs: q1=(3/4,1/4),q2=(1/4,3/4) give a1=a2=log(13/4),beta_j=13/16,b1=b2=log4. At common w* and equal lambda, exp L_lo=5/8,exp U_hi=10/13,certified ratio13/16 versus actual1.
+
+Dense evaluation costs O(Kmp^2+Kp^3), with the existing scenario chunk/reduction arithmetic reusable. These are finite-scenario, finite-candidate exact-arithmetic statements. Float64 values are not interval certificates. They do not certify a continuum parameter set, true prior, A/I maximin, minimax regret, solver convergence, rate or GPU speedup. W23 algorithm and numerical/API choices remain pending. This verified certificate prepares the approved next milestone; it does not activate W23 or START feature implementation. The Architect owns reuse and engineering acceptance; the Mentor has no review or approval role. No new wrapper or alternative optimizer follows.
+
+## §162 — Standardized maximin A/I via existing inverse-trace certificates (PROVED; W23 preparation)
+
+K finite scenarios share m candidate IDs and p parameters. Each F_j has full column rank, and every current M_j(w)=sum_i w_i f_{j,i}f_{j,i}^T is positive definite for the common probability vector w. Fixed B_j is positive definite (A uses I); C_j(w)=tr(B_j M_j(w)^-1)>0. Let c_j*=min_v C_j(v)>0 be the exact local finite-candidate optimum. Define T(w)=max_j C_j(w)/c_j*,T*=min_v T(v),R(w)=1/T(w),R*=1/T*. Thus the achieved standardized worst-efficiency ratio is R(w)/R*=T*/T(w).
+
+For any simplex lambda define C_lambda(w)=sum_j lambda_j C_j(w)/c_j*,s_{j,i}=f_{j,i}^T M_j(w)^-1 B_j M_j(w)^-1 f_{j,i},S_i=sum_j lambda_j s_{j,i}/c_j*. The identity sum_i w_i S_i=C_lambda(w) holds. Convexity and degree-minus-one homogeneity give C_lambda(v)>=C_lambda(w)^2/(sum_i v_i S_i)>=C_lambda(w)^2/max_i S_i. For example,the tangent bound at w applied to tv is C_lambda(v)/t>=2C_lambda(w)−t*sum_i v_i S_i; optimize the resulting quadratic lower bound in t>0.
+
+Since T(v)>=C_lambda(v),T*>=L=C_lambda(w)^2/max S. Hence beta=L/T(w) in(0,1] lower-bounds R(w)/R*. If lambda is supported on currently worst scenarios and max S=C_lambda(w),beta=1 certifies common maximin optimality. General lambda remain valid and may be loose; no lambda-update or solver algorithm is specified.
+
+Reuse qualified local solves instead of exact normalizers. For an admissible local q_j,value a_j=C_j(q_j) and existing positive local certificate beta_j<=c_j*/a_j,let ell_j=beta_j*a_j. Then ell_j<=c_j*<=a_j. Define C_lo(w)=sum_j lambda_j C_j(w)/a_j,S_lo_i=sum_j lambda_j s_{j,i}/a_j,T_hi(w)=max_j C_j(w)/ell_j. For all v,T(v)>=C_lo(v),so T*>=L_lo=C_lo(w)^2/max S_lo. Also T(w)<=T_hi; therefore beta_enclosed=L_lo/T_hi in(0,1] lower-bounds the actual ratio T*/T(w). Unqualified approximate normalizers are not exact local optima.
+
+Exact scalar mathematical oracle: K=m=2,p=1,F1 rows2,1,F2 rows1,2,B1=B2=1,c_j*=1/4. At w=(1/4,3/4),M=(7/4,13/4),T=16/7. Common optimum w*=(1/2,1/2) has T*=8/5,achieved ratio7/10. Equal lambda gives C_lambda=160/91,S=(23200/8281,11680/8281),L=32/29,beta14/29. At w*,C_lambda=max S=T=8/5,beta1. Enclosed example q1=(3/4,1/4),q2=(1/4,3/4) gives a_j=4/13,beta_j=13/16,ell_j=1/4; at w*,C_lo=max S_lo=13/10,T_hi=8/5,certified ratio13/16 versus actual1.
+
+These are exact-arithmetic finite-scenario/candidate results,not interval or continuum-parameter/true-prior certificates. The scalar oracle does not change the existing public p>=2 input boundary. Evaluation reuses scenario inverse-trace/sensitivity arithmetic in O(Kmp^2+Kp^3). No new optimizer,normalizer retuning,API,backend,dependency,production tolerance,global rate or source START follows. The future W23 algorithm/numerical contract,week-goal activation and Architect acceptance remain required. This certificate commit is not a feature START; the Mentor has no review or approval role.

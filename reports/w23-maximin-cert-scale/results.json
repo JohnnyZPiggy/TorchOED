@@ -1,0 +1,1764 @@
+{
+  "source_sha": "a10b24f067c7137cb3d0da6b93689e79e48272a2",
+  "started_utc": "2026-12-03T18:00:00.178468+00:00",
+  "isolation": "Only this local timing job from18:00UTC through completion19:50:22UTC;no local tests or other benchmarks;remote CI independent.",
+  "rows": [
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 0.16275799996219575,
+      "worst_efficiency_lower": 0.7505765812939219,
+      "ratio_bound": 0.785314357221907,
+      "D_dense_checks": [
+        {
+          "value": -3.4933240379188684,
+          "dense": -3.4933240379188684,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.120275280256802,
+          "dense": -4.120275280256803,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 25.04637780005578,
+      "worst_efficiency_lower": 0.8500933377842561,
+      "ratio_bound": 0.6395861229685805,
+      "D_dense_checks": [
+        {
+          "value": -2.7004342613454457,
+          "dense": -2.700434261345446,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.494731507765458,
+          "dense": -2.494731507765458,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "D",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 4.092401799978688,
+      "worst_efficiency_lower": 0.8637015388141843,
+      "ratio_bound": 0.8546617937805274,
+      "D_dense_checks": [
+        {
+          "value": -3.665647257175027,
+          "dense": -3.665647257175027,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2785595742402944,
+          "dense": -3.278559574240295,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 1.1320090999361128,
+      "worst_efficiency_lower": 0.7656644033204386,
+      "ratio_bound": 0.7116405560535265,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "A",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 46.82539180002641,
+      "worst_efficiency_lower": 0.9306076995408131,
+      "ratio_bound": 0.8155442478503151,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "A",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 3.6541429000208154,
+      "worst_efficiency_lower": 0.8533305989737374,
+      "ratio_bound": 0.799428524524276,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 12.224278599955142,
+      "worst_efficiency_lower": 0.7487996283034515,
+      "ratio_bound": 0.7756803594666853,
+      "D_dense_checks": [
+        {
+          "value": -3.4980590627354964,
+          "dense": -3.4980590627354964,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.111054807265903,
+          "dense": -4.111054807265903,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 44.164743799949065,
+      "worst_efficiency_lower": 0.8478369907594875,
+      "ratio_bound": 0.6343443572249468,
+      "D_dense_checks": [
+        {
+          "value": -2.705695643742443,
+          "dense": -2.7056956437424433,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5005151741978264,
+          "dense": -2.5005151741978264,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 87.05032929999288,
+      "worst_efficiency_lower": 0.8661963870400822,
+      "ratio_bound": 0.8562148269362853,
+      "D_dense_checks": [
+        {
+          "value": -3.6598202175570957,
+          "dense": -3.6598202175570957,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2756930428640025,
+          "dense": -3.2756930428640025,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 30.220338999992236,
+      "worst_efficiency_lower": 0.7673404605766415,
+      "ratio_bound": 0.7171271652925435,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 75.3438662000699,
+      "worst_efficiency_lower": 0.9311847662438271,
+      "ratio_bound": 0.8162596883143226,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 75.13637549988925,
+      "worst_efficiency_lower": 0.8566453258649562,
+      "ratio_bound": 0.806162087573376,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 36.278486300027,
+      "worst_efficiency_lower": 0.7486184867307625,
+      "ratio_bound": 0.7747153961087844,
+      "D_dense_checks": [
+        {
+          "value": -3.4985416659378252,
+          "dense": -3.4985416659378252,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.110143358740762,
+          "dense": -4.110143358740762,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 59.51972169999499,
+      "worst_efficiency_lower": 0.8476110048145833,
+      "ratio_bound": 0.6338188227267852,
+      "D_dense_checks": [
+        {
+          "value": -2.7062283867680965,
+          "dense": -2.7062283867680965,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5010995334344437,
+          "dense": -2.5010995334344432,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 119.80323159997351,
+      "worst_efficiency_lower": 0.8664464443585197,
+      "ratio_bound": 0.8563760340228592,
+      "D_dense_checks": [
+        {
+          "value": -3.6592474612043517,
+          "dense": -3.6592474612043517,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.275415453604452,
+          "dense": -3.2754154536044515,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 78.78805209998973,
+      "worst_efficiency_lower": 0.7675053063179249,
+      "ratio_bound": 0.7176718842237455,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 155.5169524999801,
+      "worst_efficiency_lower": 0.9312435728451822,
+      "ratio_bound": 0.8163279368445919,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 184.97544549999293,
+      "worst_efficiency_lower": 0.8569804904530933,
+      "ratio_bound": 0.8068304616646174,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 17.00513730000239,
+      "worst_efficiency_lower": 0.6524937306936286,
+      "ratio_bound": 0.6254281634621158,
+      "D_dense_checks": [
+        {
+          "value": -3.690009236499075,
+          "dense": -3.6900092364990744,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7296683269068245,
+          "dense": -2.729668326906824,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.92545568194528,
+          "dense": -3.92545568194528,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5605572052570444,
+          "dense": -2.5605572052570444,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.0911641885557177,
+          "dense": -3.0911641885557177,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.702283738017111,
+          "dense": -3.702283738017111,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.16535898514892,
+          "dense": -3.16535898514892,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1670099106240643,
+          "dense": -3.1670099106240643,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 17.2474685999332,
+      "worst_efficiency_lower": 0.7233936185089602,
+      "ratio_bound": 0.7427618288112843,
+      "D_dense_checks": [
+        {
+          "value": -3.4179320811829936,
+          "dense": -3.417932081182993,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1841530128896554,
+          "dense": -3.184153012889656,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2048096961448587,
+          "dense": -3.204809696144859,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.879901974931089,
+          "dense": -2.879901974931089,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.6915118879990585,
+          "dense": -3.6915118879990585,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.927337885037682,
+          "dense": -2.9273378850376823,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.999919644078106,
+          "dense": -2.9999196440781057,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.398061937733712,
+          "dense": -2.3980619377337113,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "D",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 7.326105099986307,
+      "worst_efficiency_lower": 0.8087777703052694,
+      "ratio_bound": 0.8725112677131843,
+      "D_dense_checks": [
+        {
+          "value": -3.630489996744487,
+          "dense": -3.630489996744487,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.104058804163257,
+          "dense": -3.104058804163257,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.3184655865105546,
+          "dense": -2.318465586510554,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.7539948960811778,
+          "dense": -3.7539948960811778,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.5856427833253055,
+          "dense": -3.5856427833253055,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.9037308496124,
+          "dense": -3.9037308496124004,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.735760301137109,
+          "dense": -3.735760301137109,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.93815419249341,
+          "dense": -2.9381541924934096,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 50.58898250001948,
+      "worst_efficiency_lower": 0.7014448258112669,
+      "ratio_bound": 0.6438356744287183,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "A",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 67.48071100004017,
+      "worst_efficiency_lower": 0.8467223699435373,
+      "ratio_bound": 0.8407623222453047,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "A",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 53.625806999974884,
+      "worst_efficiency_lower": 0.7705709773723253,
+      "ratio_bound": 0.7136595490204782,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 211.93295899999794,
+      "worst_efficiency_lower": 0.6490422511829443,
+      "ratio_bound": 0.6174314505915413,
+      "D_dense_checks": [
+        {
+          "value": -3.6919079979249654,
+          "dense": -3.691907997924966,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.732658249462865,
+          "dense": -2.7326582494628653,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.9360489665927547,
+          "dense": -3.9360489665927547,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5669860039605155,
+          "dense": -2.5669860039605155,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.0953453959920756,
+          "dense": -3.0953453959920756,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.70226342652742,
+          "dense": -3.70226342652742,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1640080730508275,
+          "dense": -3.1640080730508275,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1679499866681233,
+          "dense": -3.1679499866681233,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 259.5779534999747,
+      "worst_efficiency_lower": 0.7187888327639893,
+      "ratio_bound": 0.7360299099088327,
+      "D_dense_checks": [
+        {
+          "value": -3.4151857259137444,
+          "dense": -3.4151857259137444,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1822533412258576,
+          "dense": -3.182253341225857,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2024520107407732,
+          "dense": -3.2024520107407737,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.8826627506249376,
+          "dense": -2.8826627506249376,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.6856271394171483,
+          "dense": -3.6856271394171483,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.9278434319513,
+          "dense": -2.9278434319513,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.012644687478933,
+          "dense": -3.012644687478933,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.405579389496018,
+          "dense": -2.4055793894960185,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 311.2024911000626,
+      "worst_efficiency_lower": 0.7024710524687812,
+      "ratio_bound": 0.6491961038617142,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 350.7178072000388,
+      "worst_efficiency_lower": 0.6486953313232037,
+      "ratio_bound": 0.6166304035461233,
+      "D_dense_checks": [
+        {
+          "value": -3.6921079096345575,
+          "dense": -3.692107909634558,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.732964361470324,
+          "dense": -2.7329643614703243,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.937118114589188,
+          "dense": -3.937118114589187,
+          "difference": -8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.567634871074331,
+          "dense": -2.5676348710743313,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.0957713957007864,
+          "dense": -3.0957713957007864,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.702271515197107,
+          "dense": -3.7022715151971073,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1638816900708613,
+          "dense": -3.1638816900708617,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.16805251125042,
+          "dense": -3.1680525112504196,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "D",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 18.653486600029282,
+      "worst_efficiency_lower": 0.6571552040035034,
+      "ratio_bound": 0.6924809552148128,
+      "D_dense_checks": [
+        {
+          "value": -3.9105412231507115,
+          "dense": -3.9105412231507124,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.464450061791596,
+          "dense": -2.4644500617915965,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.3185246938779676,
+          "dense": -3.318524693877968,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -4.177751947495647,
+          "dense": -4.177751947495647,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4479994203322084,
+          "dense": -3.4479994203322084,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4001419362480747,
+          "dense": -3.4001419362480747,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.8771956754504955,
+          "dense": -3.8771956754504955,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.030388096012163,
+          "dense": -3.030388096012163,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.061551410174315,
+          "dense": -3.0615514101743146,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.9543354132014086,
+          "dense": -2.9543354132014086,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.748622893331268,
+          "dense": -3.748622893331268,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.6886290009804874,
+          "dense": -3.6886290009804883,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4533199301952813,
+          "dense": -3.4533199301952813,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.3535965245348804,
+          "dense": -3.353596524534881,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.991169288243989,
+          "dense": -3.991169288243989,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.247461944449492,
+          "dense": -2.247461944449492,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.278536980083762,
+          "dense": -4.278536980083762,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.055651259007117,
+          "dense": -4.055651259007117,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.923314104919587,
+          "dense": -3.9233141049195877,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7640844633881265,
+          "dense": -2.7640844633881265,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5018764481683102,
+          "dense": -2.5018764481683102,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.259759142038661,
+          "dense": -4.259759142038661,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.809882195534877,
+          "dense": -3.809882195534877,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.006403181396726,
+          "dense": -3.006403181396726,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4687838740143517,
+          "dense": -3.4687838740143517,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.7277472423117253,
+          "dense": -3.727747242311725,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.347499682869938,
+          "dense": -2.3474996828699384,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.7184332052855824,
+          "dense": -3.7184332052855824,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4010084678707213,
+          "dense": -3.401008467870721,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.9270686376500885,
+          "dense": -2.9270686376500885,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.501317314852008,
+          "dense": -2.501317314852008,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.327551111743167,
+          "dense": -4.327551111743167,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "D",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 36.28086430008989,
+      "worst_efficiency_lower": 0.4655896134939355,
+      "ratio_bound": 0.5220969533466795,
+      "D_dense_checks": [
+        {
+          "value": -3.767823121335219,
+          "dense": -3.767823121335219,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.153090346438161,
+          "dense": -4.153090346438161,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.241122660070771,
+          "dense": -4.241122660070772,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.4973621835124353,
+          "dense": -2.4973621835124353,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.189357486187333,
+          "dense": -4.189357486187333,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7926887677120504,
+          "dense": -2.7926887677120504,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2250625136191555,
+          "dense": -3.2250625136191555,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.023615073030062,
+          "dense": -3.0236150730300615,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.5049501487465924,
+          "dense": -2.5049501487465924,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.6143788895924747,
+          "dense": -2.6143788895924747,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.844740145207683,
+          "dense": -2.8447401452076835,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1054035016206196,
+          "dense": -3.1054035016206196,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2578301521521844,
+          "dense": -3.2578301521521844,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.728287388703276,
+          "dense": -2.7282873887032766,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.890236091393027,
+          "dense": -3.890236091393027,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.018143013912762,
+          "dense": -3.0181430139127614,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.0017453091228736,
+          "dense": -3.0017453091228736,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.763197965857613,
+          "dense": -2.763197965857613,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.585677577263768,
+          "dense": -3.585677577263768,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2252871568387036,
+          "dense": -3.225287156838703,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.1245333295769253,
+          "dense": -3.1245333295769253,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -5.47714454888405,
+          "dense": -5.47714454888405,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.068868748587506,
+          "dense": -4.068868748587506,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.482777059998981,
+          "dense": -3.4827770599989814,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.962764870837632,
+          "dense": -3.962764870837632,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2262153121543897,
+          "dense": -3.22621531215439,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -4.146136769254346,
+          "dense": -4.146136769254346,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.3390203178215048,
+          "dense": -2.3390203178215048,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.997931047543262,
+          "dense": -3.997931047543263,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -4.415826744818881,
+          "dense": -4.41582674481888,
+          "difference": -8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7169820230843307,
+          "dense": -2.716982023084331,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7952512187756957,
+          "dense": -2.7952512187756957,
+          "difference": 0.0,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "D",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 52.28034920000937,
+      "worst_efficiency_lower": 0.6651764397656352,
+      "ratio_bound": 0.7239258670750401,
+      "D_dense_checks": [
+        {
+          "value": -3.3856801582162555,
+          "dense": -3.385680158216255,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.834802649951872,
+          "dense": -2.8348026499518726,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.880065535885678,
+          "dense": -3.8800655358856777,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.910048852746333,
+          "dense": -2.9100488527463324,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.4065670934439174,
+          "dense": -3.4065670934439174,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.9731598480449115,
+          "dense": -3.9731598480449115,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.9295143447985135,
+          "dense": -2.9295143447985135,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.479582748391834,
+          "dense": -2.479582748391834,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.8051360776191174,
+          "dense": -3.8051360776191174,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.170969750313989,
+          "dense": -2.170969750313989,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.7718415326032204,
+          "dense": -3.7718415326032195,
+          "difference": -8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.6216060227608997,
+          "dense": -3.6216060227609006,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.560092333936584,
+          "dense": -3.560092333936585,
+          "difference": 8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.6018678500347034,
+          "dense": -3.6018678500347034,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.128603286598649,
+          "dense": -3.128603286598649,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.0046125009399915,
+          "dense": -3.0046125009399915,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.456216864516199,
+          "dense": -4.456216864516198,
+          "difference": -8.881784197001252e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7029546477977275,
+          "dense": -2.7029546477977275,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.466236967546652,
+          "dense": -3.4662369675466516,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.448473040271103,
+          "dense": -2.448473040271103,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -2.7614671259488697,
+          "dense": -2.7614671259488697,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.592255481741046,
+          "dense": -3.592255481741046,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.193557322304552,
+          "dense": -3.193557322304552,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.710363784950907,
+          "dense": -3.7103637849509075,
+          "difference": 4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -2.863606783181319,
+          "dense": -2.863606783181319,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.243393098702211,
+          "dense": -3.243393098702211,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.242892047709092,
+          "dense": -3.242892047709092,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.7388146631010137,
+          "dense": -3.7388146631010137,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -4.298771287204732,
+          "dense": -4.298771287204732,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.2712137084785042,
+          "dense": -3.271213708478504,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        },
+        {
+          "value": -3.503069749740515,
+          "dense": -3.503069749740515,
+          "difference": 0.0,
+          "status": "PASS"
+        },
+        {
+          "value": -3.5977724997685807,
+          "dense": -3.5977724997685803,
+          "difference": -4.440892098500626e-16,
+          "status": "PASS"
+        }
+      ],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "A",
+      "seed": 0,
+      "status": "PASS",
+      "seconds": 139.24668180011213,
+      "worst_efficiency_lower": 0.7313093362665029,
+      "ratio_bound": 0.6770437608961861,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "A",
+      "seed": 1,
+      "status": "PASS",
+      "seconds": 74.252297500032,
+      "worst_efficiency_lower": 0.5060565675141508,
+      "ratio_bound": 0.46583316804147296,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "A",
+      "seed": 2,
+      "status": "PASS",
+      "seconds": 133.6387366000563,
+      "worst_efficiency_lower": 0.609947488426067,
+      "ratio_bound": 0.5556429433149334,
+      "D_dense_checks": [],
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 1
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 1000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 0,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "D",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 0,
+      "status": "TIMEOUT",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    },
+    {
+      "K": 32,
+      "m": 10000,
+      "criterion": "A",
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "600s cell budget exhausted"
+    }
+  ],
+  "wall_seconds": 6622.659816900035,
+  "medians": [
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "D",
+      "seconds": 4.092401799978688,
+      "completed_samples": 3
+    },
+    {
+      "K": 2,
+      "m": 100,
+      "criterion": "A",
+      "seconds": 3.6541429000208154,
+      "completed_samples": 3
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "D",
+      "seconds": 44.164743799949065,
+      "completed_samples": 3
+    },
+    {
+      "K": 2,
+      "m": 1000,
+      "criterion": "A",
+      "seconds": 75.13637549988925,
+      "completed_samples": 3
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "D",
+      "seconds": 59.51972169999499,
+      "completed_samples": 3
+    },
+    {
+      "K": 2,
+      "m": 10000,
+      "criterion": "A",
+      "seconds": 155.5169524999801,
+      "completed_samples": 3
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "D",
+      "seconds": 17.00513730000239,
+      "completed_samples": 3
+    },
+    {
+      "K": 8,
+      "m": 100,
+      "criterion": "A",
+      "seconds": 53.625806999974884,
+      "completed_samples": 3
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "D",
+      "seconds": 235.7554562499863,
+      "completed_samples": 2
+    },
+    {
+      "K": 8,
+      "m": 1000,
+      "criterion": "A",
+      "seconds": 311.2024911000626,
+      "completed_samples": 1
+    },
+    {
+      "K": 8,
+      "m": 10000,
+      "criterion": "D",
+      "seconds": 350.7178072000388,
+      "completed_samples": 1
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "D",
+      "seconds": 36.28086430008989,
+      "completed_samples": 3
+    },
+    {
+      "K": 32,
+      "m": 100,
+      "criterion": "A",
+      "seconds": 133.6387366000563,
+      "completed_samples": 3
+    }
+  ],
+  "status": "PARTIAL",
+  "executed_driver_sha": "c49e94e9a0758e8001b2f4f26864ce02da225de9",
+  "process_cleanup": "Launcher,benchmark parent/cells and timeout-tree observer exited;no task Python process remained. Observer performed no orphan kill."
+}

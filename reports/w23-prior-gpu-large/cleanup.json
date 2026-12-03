@@ -1,16 +1,20 @@
 {
   "runtime_released": true,
   "explicit_stop": true,
+  "readback_utc": "2026-12-03T17:26:20.283432+00:00",
   "sessions_output": "[colab] No active sessions found on server.\n",
-  "usage_output": "Current balance: 291.97 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
-  "readback_utc": "2026-12-03T15:38:13.954391+00:00",
+  "usage_output": "Current balance: 291.07 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
   "active_assignments": 0,
-  "cu_per_hour": 0,
+  "cu_per_hour": 0.0,
   "balance_before": 291.97,
-  "balance_after": 291.97,
-  "task_cu": 0,
-  "month_conservative": 3.2,
-  "month_displayed": 2.92,
+  "balance_after": 291.07,
+  "task_cu_displayed": 0.9,
+  "task_cu_conservative": 1.04,
+  "month_displayed_before": 2.92,
+  "month_conservative_before": 3.2,
+  "month_displayed": 3.82,
+  "month_conservative": 4.24,
   "month_hard_stop": 185,
-  "month_budget": 200
+  "month_budget": 200,
+  "accounting": "Displayed balance delta may settle later;conservative cost rounds full allocated T4 controller duration at observed rate upward to0.01CU. Rejected requests created no runtime."
 }

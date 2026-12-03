@@ -1,10 +1,10 @@
 {
   "controller": {
-    "status": "FAIL",
-    "error": "ALLOCATION_FAILED",
-    "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
-    "run_id": "large865-h100",
-    "created": false,
+    "status": "PASS",
+    "error": null,
+    "source_sha": "94480b3a1f4a4158ef0ee4b16f9207d5166223f8",
+    "run_id": "large865r2-t4",
+    "created": true,
     "cleanup_confirmed": true,
     "commands": [
       {
@@ -14,8 +14,33 @@
       },
       {
         "operation": "new",
-        "status": "FAIL",
-        "exit_code": 1
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
       },
       {
         "operation": "stop",
@@ -28,55 +53,182 @@
         "exit_code": 0
       }
     ],
-    "device_requested": "H100",
-    "device_observed": null,
+    "device_requested": "T4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
     "assignments_before": 0,
     "assignments_after": 0,
     "balance_before": 291.97,
-    "balance_after": 291.97,
-    "artifact_sha256": {},
+    "balance_after": 291.07,
+    "artifact_sha256": {
+      "g1-crossover.json": "ad915e631652d159d95e9b5942e189c8b754160fecf013f1f2bc338c0d781871"
+    },
     "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-    "total_seconds": 40.50336198299999
+    "work_exit_code": 0,
+    "artifact_status": "PASS",
+    "driver_exit": "0",
+    "driver_log_tail": "\n",
+    "total_seconds": 2828.680807868
   },
-  "allocation_attempts": [
+  "prior_H100_not_run": {
+    "controller": {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
+      "run_id": "large865-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 291.97,
+      "balance_after": 291.97,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 40.50336198299999
+    },
+    "allocation_attempts": [
+      {
+        "device": "H100",
+        "exit_code": 1,
+        "stderr_redacted": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+      }
+    ],
+    "preflight": {
+      "status": "PREFLIGHT_PASS",
+      "error": null,
+      "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
+      "run_id": "large865-h100",
+      "created": false,
+      "cleanup_confirmed": false,
+      "commands": [],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": null,
+      "assignments_after": null,
+      "balance_before": null,
+      "balance_after": null,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 33.91501038999996
+    },
+    "controller_host": {
+      "method": "hidden Windows controller host,existing WSL bounded runner",
+      "started_at_utc": "2026-12-03T15:34:58.1751032Z",
+      "windows_pid": 32972
+    },
+    "cli_version": "0.7.4",
+    "device_observed": null,
+    "torch": "NOT_RUN",
+    "cuda": "NOT_RUN",
+    "deadline_utc": "2026-12-03T17:30:00Z",
+    "bounds": {
+      "science_seconds": 3600,
+      "allocation_seconds": 7200,
+      "task_cu": 10
+    },
+    "launch_note": "Initial detached shell launch ended before clone/controller start,without any allocation. Completed local clone synchronously,then launched the unchanged bounded runner under a hidden Windows WSL host. One H100 request,zero created assignments."
+  },
+  "allocation_pass": [
     {
-      "device": "H100",
+      "device": "A100",
       "exit_code": 1,
-      "stderr_redacted": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+      "reason": "Service Unavailable"
+    },
+    {
+      "device": "L4",
+      "exit_code": 1,
+      "reason": "Service Unavailable"
+    },
+    {
+      "device": "T4",
+      "exit_code": 0,
+      "reason": ""
     }
   ],
-  "preflight": {
-    "status": "PREFLIGHT_PASS",
-    "error": null,
-    "source_sha": "3712666bde1711778fba466e483cd0a5a8c00cbb",
-    "run_id": "large865-h100",
-    "created": false,
-    "cleanup_confirmed": false,
-    "commands": [],
-    "device_requested": "H100",
-    "device_observed": null,
-    "assignments_before": null,
-    "assignments_after": null,
-    "balance_before": null,
-    "balance_after": null,
-    "artifact_sha256": {},
-    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-    "total_seconds": 33.91501038999996
+  "source_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "checkout_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "executed_adapter_sha": "94480b3a1f4a4158ef0ee4b16f9207d5166223f8",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
   },
-  "controller_host": {
-    "method": "hidden Windows controller host,existing WSL bounded runner",
-    "started_at_utc": "2026-12-03T15:34:58.1751032Z",
-    "windows_pid": 32972
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 1,
+    "interop_threads": 1,
+    "OMP": "1",
+    "MKL": "1",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
   },
   "cli_version": "0.7.4",
-  "device_observed": null,
-  "torch": "NOT_RUN",
-  "cuda": "NOT_RUN",
-  "deadline_utc": "2026-12-03T17:30:00Z",
+  "science_seconds": 2633.640404619,
+  "rate_cu_per_hour": 1.32,
+  "deadline_utc": "2026-12-03T19:00:00Z",
   "bounds": {
-    "science_seconds": 3600,
+    "science_seconds_allowed": 7200,
+    "work_timeout": 6900,
+    "remote_alarm": 6880,
     "allocation_seconds": 7200,
-    "task_cu": 10
+    "task_cu": 30
   },
-  "launch_note": "Initial detached shell launch ended before clone/controller start,without any allocation. Completed local clone synchronously,then launched the unchanged bounded runner under a hidden Windows WSL host. One H100 request,zero created assignments."
+  "local_environment_repair": "Before allocation,the Linux bundle clone in Dropbox failed to update HEAD. Recovered exact commit with git init/fetch/checkout outside Dropbox on task-owned D: storage;verified SHA. Existing bounded controller then ran via hidden Windows WSL host. No science/input/source change.",
+  "transport_recovery": null
 }

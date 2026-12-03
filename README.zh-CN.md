@@ -11,7 +11,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.2-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 [中文快速入门](https://johnnyzpiggy.github.io/TorchOED/zh/) ·
 [工业实验设计指南](https://johnnyzpiggy.github.io/TorchOED/industrial/) ·

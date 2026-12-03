@@ -1,0 +1,15 @@
+{
+  "minimax_args": ["formula", "predvars", "parvars", "family", "lx", "ux", "lp", "up", "iter", "k", "n.grid", "fimfunc", "ICA.control", "sens.control", "sens.minimax.control", "crt.minimax.control", "standardized", "initial", "localdes", "npar", "plot_3d", "x", "crtfunc", "sensfunc"],
+  "free": [
+    {
+      "status": "NOT_RUN",
+      "k": 2,
+      "error": "Efficiency value 1.09874710837296 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+    },
+    {
+      "status": "NOT_RUN",
+      "k": 3,
+      "error": "Efficiency value 1.00788040338058 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+    }
+  ]
+}

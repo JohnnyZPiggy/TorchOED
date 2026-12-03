@@ -133,3 +133,31 @@ for name, model, X in cases:
 At nominal parameters all equal to 1, Emax places weights 1/3 at x=0,1/3,1 on its 301-point grid; its normalized information determinant is 1/27648. The amplitude-exponential model places weights 1/2 at x=0,1 on its five-point grid; its determinant is exp(-2)/4. Both finite-pool D certificates are 1 in exact arithmetic. Parameter order follows each model's theta vector.
 
 The exact development oracles and independent reviews are recorded in [Emax](https://github.com/JohnnyZPiggy/TorchOED/issues/703#issuecomment-7356141655) and [amplitude exponential](https://github.com/JohnnyZPiggy/TorchOED/issues/703#issuecomment-7356080831). These are fixed-nominal finite-pool examples, not published external comparisons, prior-optimal designs or claims that W22 acceptance is complete.
+
+## Evaluate a selected design under prior uncertainty
+
+A fixed design can be evaluated without implementing another optimizer. Here we reuse weights (1/2,0,1/2) on x=(1,2,3) from the accepted local logistic example above, then evaluate that selected design under a stated prior. This is an evaluation of its mean log determinant, not a claim that it is optimal for this prior.
+
+```python
+import torch
+from torchoed import weighted_information, d_optimality
+
+torch.set_num_threads(1)
+x = torch.tensor([1., 2., 3.], dtype=torch.float64)
+weights = x.new_tensor([.5, 0., .5])
+generator = torch.Generator().manual_seed(2208)
+count = 128
+intercept = torch.randn((count, 1), generator=generator, dtype=torch.float64)
+slope = .5 + torch.rand((count, 1), generator=generator, dtype=torch.float64)
+probability = torch.sigmoid(intercept + slope*x[None, :])
+basis = torch.stack((torch.ones_like(probability), x.expand_as(probability)), -1)
+features = (probability*(1-probability)).sqrt()[..., None]*basis
+information = weighted_information(features, weights.expand(count, -1))
+per_draw = d_optimality(information)
+mean_value = per_draw.mean()
+mcse = per_draw.std(correction=1)/count**.5
+print("selected points and weights:", x, weights)
+print("independent evaluation mean logdet, MCSE:", float(mean_value), float(mcse))
+```
+
+Parameter order is (intercept,slope); the prior is a standard-normal intercept and an independent uniform slope on [0.5,1.5]. Seed2208 records the evaluation sample. The weights were selected before these draws. Under independent iid evaluation and finite second moments, MCSE squared estimates the conditional variance of the sample mean; the logistic variance envelope proves that moment condition for this fixed two-point support. MCSE is neither an efficiency certificate nor a confidence interval. Reusing optimization draws would not establish this interpretation. The same calculation can evaluate a future shared-prior design after it is selected. For A/I, use per-draw trace scores and the same sample-standard-error calculation; maximization-oriented negative scores leave MCSE unchanged.

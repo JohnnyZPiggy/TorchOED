@@ -325,3 +325,23 @@ def test_maximin_design_fraction_step_and_certificate(criterion, expected, targe
     assert r['reason'] == 'certified' and r['ratio_bound'] >= .99
     assert r['ratio_bound']*target <= r['worst_efficiency_lower']*(1+1e-9)
     assert r['worst_efficiency_lower'] <= target*(1+1e-9)
+
+
+@pytest.mark.parametrize("criterion,step2,max_steps,opt_w,target", [
+    ("D", [Q(0), Q(3,5), Q(1,5), Q(1,5)], 8, [0.0, 0.5, 0.25, 0.25], 1/math.sqrt(2)),
+    ("A", [Q(7,32), Q(175,288), Q(25,288), Q(25,288)], 15,
+     [0.0, 2-math.sqrt(2), (math.sqrt(2)-1)/2, (math.sqrt(2)-1)/2], (9/4)/(3/2+math.sqrt(2))),
+])
+def test_maximin_design_away_steps_856(criterion, step2, max_steps, opt_w, target):
+    from torchoed import maximin_design
+    F = torch.tensor([[[1,0],[0,1],[2,0],[0,0]],
+                      [[1,0],[0,1],[0,0],[2,0]]], dtype=torch.float64)
+    start = F.new_tensor([.5, .5, 0, 0])
+    r = maximin_design(F, criterion, initial_weights=start, max_iter=2)
+    torch.testing.assert_close(r['weights'], F.new_tensor([float(x) for x in step2]), rtol=0, atol=1e-12)
+    assert r['reason'] == 'max_iter' and r['iterations'] == 2
+    r = maximin_design(F, criterion, initial_weights=start, tol=1e-6)
+    assert r['reason'] == 'certified' and r['iterations'] <= max_steps
+    assert r['ratio_bound']*target <= r['worst_efficiency_lower']*(1+1e-9)
+    assert r['worst_efficiency_lower'] <= target*(1+1e-9)
+    torch.testing.assert_close(r['weights'], F.new_tensor(opt_w), rtol=0, atol=1e-3)

@@ -333,7 +333,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                    tol: float = 1e-6, max_iter: int = 10_000,
                    initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9,
                    local_max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int | str]:
-    """Optimize finite-scenario common weights by §163 smoothed Frank–Wolfe.
+    """Optimize finite-scenario common weights by §163–§164 smoothed away-step Frank–Wolfe.
 
     Returns the original enclosed certificate, not a continuum or true-prior bound.
     Caps and numerical stops do not imply convergence or a rate.
@@ -382,12 +382,30 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         u = (g >= g.max()-1e-12*g.max().abs()).to(F.dtype)
         u /= u.sum()
         U = weighted_information(F, u.expand(K, -1))
+        active = w > 0
+        gmin = g[active].min()
+        v = (active & (g <= gmin+1e-12*gmin.abs())).to(F.dtype)
+        v /= v.sum()
+        A = w@g-v@g
+        fw = bool(G >= A)
+        if fw:
+            V, d, alpha_max, slope, drop = M, u-w, w.new_tensor(1.), G, active
+        else:
+            V = weighted_information(F, v.expand(K, -1))
+            d = w-v
+            neg = d < 0
+            alpha_max = (-w[neg]/d[neg]).min()
+            slope, drop = A, neg & (-w/d == alpha_max)
         for halving in range(61):
-            alpha = 2.**(-halving)
-            trial = (1-alpha)*M+alpha*U
+            alpha = alpha_max*2.**(-halving)
+            trial = (1-alpha)*M+alpha*U if fw else M+alpha*(M-V)
             if bool((torch.linalg.cholesky_ex(trial).info == 0).all()) and (
-                    -t*torch.logsumexp(-objective(trial)/t, 0) >= -t*logsum+alpha*G/4):
-                w = (1-alpha)*w+alpha*u
+                    -t*torch.logsumexp(-objective(trial)/t, 0) >= -t*logsum+alpha*slope/4):
+                w = (1-alpha)*w+alpha*u if fw else w+alpha*d
+                if not fw:
+                    if alpha == alpha_max:
+                        w[drop] = 0.
+                    w.clamp_(min=0)
                 iteration += 1
                 break
         else:

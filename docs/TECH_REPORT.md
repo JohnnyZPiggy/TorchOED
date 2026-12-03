@@ -232,6 +232,28 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - At m = 10⁶ the later right-side-solve run reached convergence for 5/5 CUDA and 4/5 CPU calls on one L4 host; CPU seed 3 reached the unchanged 300 s cap (#767, [w21-approx-gpu-2](../reports/w21-approx-gpu-2/summary.md), source 6222fd8). The full five-pair speedup remains NOT_RUN. The older failures in the table remain historical results. At m = 10⁷ the recorded status remains NOT_RUN.
 - Exclusions in [§153](P3_GATE.md#153-not-in-149152) (E/c/G criteria, constrained/structured/nonlinear/Bayesian approximate designs, `n < |S|` rounding) and [§154](P2_GATE.md#154-tail-accurate-f-and-t-survival-amends-124-item-6-and-146-item-4-scientist-decision-2026-11-30-0159-cet-669) (log-scale p-values, noncentral F/t, claims beyond `d₁ + d₂ = 10⁴`) remain unimplemented or out of scope. D-only rank-two updates are now merged (#768), with full-refresh certificates and the existing P1/P2/random equivalence checks; CUDA performance of that implementation is assigned separately in #748.
 
+## Nonlinear local and pseudo-Bayesian designs (Week 22)
+
+### Method
+
+- A nonlinear model's local design uses `jacobian_features` rows, scaled by the model's Fisher weight, as candidate features for `approximate_design`. The certificate concerns the linearized problem on the supplied candidates.
+- A three-dimensional `F` of shape (scenarios, candidates, parameters) gives one shared weight vector for finite prior scenarios: D maximizes the mean log determinant; A and I minimize the mean inverse-trace cost ([P3 gate §158–§159](P3_GATE.md)). The certificate concerns only the supplied finite scenarios, not a continuous or true prior.
+- Fixed-design prior uncertainty uses the conditional Monte Carlo mean and standard error of §160. It estimates a design's value, not prior optimality.
+
+### Reference comparisons
+
+- Michaelis–Menten (V = K = 1, x ∈ {0, 1/3, 2/3, 1}), R `OptimalDesign` 1.0.1: identical weights (0, 1/2, 0, 1/2), D-efficiency 1.0, certificate 1.0000000000000016 ([w22-local-mm](../reports/w22-local-mm/summary.md), #796).
+- Published ICAOD 1.0.2 logistic local D design (x ∈ {1, 2, 3}, β = (−4, 1.3333)): TorchOED weights (1/2, 0, 1/2) equal the closed form, log determinant −4.187341584495736; R's weights rescored with TorchOED give −4.18734158450123 ([w22-local-logistic](../reports/w22-local-logistic/summary.md), #805).
+- Shared finite-prior D/A/I versus frozen ICAOD 1.0.2 on four equally weighted logistic scenarios: 3/3 MATCH, relative efficiencies 1.000000000000031 (D), 1.0000000000000162 (A) and 0.9999999999999922 (I) ([w22-prior-logistic](../reports/w22-prior-logistic/summary.md), #840).
+
+### CPU/CUDA measurement
+
+- Tesla T4, one host, five seeds, 50 moves per call: shared-prior D 20/20 calls and 10/10 fresh CPU/CUDA comparisons PASS at 1e-10. Paired CPU/CUDA time ratios were 0.409612 (m = 10⁴, N = 32) and 0.954587 (m = 10⁵, N = 129), so CUDA was slower at both sizes. The designs are partial, with certificates 0.850939–0.926301 ([w22-prior-cuda](../reports/w22-prior-cuda/summary.md), #838).
+
+### Limitations
+
+- Certificates are finite-scenario surrogates. There is no true-prior optimality, coverage or GPU speed-up claim. Standardized maximin certificates (§161–§162) are committed for Week 23.
+
 ## How to cite
 
 Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

@@ -1,6 +1,6 @@
 # TorchOED
 
-**English** · [简体中文](zh/index.md)
+**English** · [简体中文](zh/index.md) · [Français](fr/index.md) · [Deutsch](de/index.md)
 
 ![TorchOED](assets/torchoed-banner.png)
 

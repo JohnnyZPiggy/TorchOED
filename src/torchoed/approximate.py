@@ -329,8 +329,10 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds):
                 scenario_values=values, local_values=local, local_bounds=bounds, lam=lam)
 
 
-def maximin_design(F, criterion="D", *, B=None, tol=1e-6, max_iter=10_000,
-                   initial_weights=None, local_tol=1e-9, local_max_iter=100_000):
+def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None,
+                   tol: float = 1e-6, max_iter: int = 10_000,
+                   initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9,
+                   local_max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int | str]:
     """Optimize finite-scenario common weights by §163 smoothed Frank–Wolfe.
 
     Returns the original enclosed certificate, not a continuum or true-prior bound.

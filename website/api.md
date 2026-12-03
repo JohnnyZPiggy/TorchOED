@@ -186,7 +186,7 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 ## Approximate designs
 
-`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int]`
+`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]`
 
 `initial_weights` reuses a previous approximate design as the starting point for a related solve. Supply a finite nonnegative float64 tensor of shape `(m,)` on the same device as `F`, with weights summing to one within `1e-12`. Candidate rows must retain the meaning and order of the supplied weights. The solver preserves the caller's tensor and returns a fresh criterion value and efficiency certificate for the current `F`. An omitted starting point uses the existing initialization. A singular starting information matrix raises through the existing Cholesky factorization. See #777 for the recorded cold/warm example.
 
@@ -195,6 +195,10 @@ Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate 
 `efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]`
 
 Returns int64 `counts`, ascending repeated candidate `ids` and the rounding efficiency bound `epsilon` by `docs/P3_GATE.md` §151, for float64 weights and `n` at least the support size. Multiplying `epsilon` by the approximate design certificate bounds efficiency relative to the approximate optimum and the best exact design.
+
+`maximin_certificate(F: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, lam: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000) -> dict[str, torch.Tensor | float]`
+
+Returns `worst_efficiency_lower`, `ratio_bound`, `scenario_values`, `local_values`, `local_bounds` and `lam`. By §161–§162, `ratio_bound` lower-bounds the ratio to the standardized maximin optimum over the supplied finite scenarios only. No shared maximin optimizer is run; local `approximate_design` solves supply the normalizer enclosures.
 
 ## Exchange and restarted design
 

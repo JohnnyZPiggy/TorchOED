@@ -1,0 +1,157 @@
+{
+  "source_sha": "fc545c87995495374ea394ee9f4dd1ee4edeee5d",
+  "run_id": "47139667301",
+  "r_source_sha": "bdf760fb9ae3d7e3772c54bcf9322de2282ed622",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "OptimalDesign": "1.0.1",
+  "Python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "cases": {
+    "H60": {
+      "metric": 1.0,
+      "verdict": "MATCH",
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "value": -3.2169236529220893,
+      "efficiency_bound": 1.0000000000000002,
+      "iterations": 0,
+      "weight_checks": {
+        "torch": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "nonnegative": true,
+          "check": true
+        },
+        "R": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "nonnegative": true,
+          "check": true
+        }
+      },
+      "reference": "od_REX(Fx, crit=\"D\")"
+    },
+    "H61": {
+      "metric": 0.9999999999999998,
+      "verdict": "MATCH",
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.4999999999999999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "value": -2.783035671488808,
+      "efficiency_bound": 0.9999999999999998,
+      "iterations": 141,
+      "weight_checks": {
+        "torch": {
+          "sum": 0.9999999999999999,
+          "minimum": 0.0,
+          "nonnegative": true,
+          "check": true
+        },
+        "R": {
+          "sum": 1.0,
+          "minimum": 0.0,
+          "nonnegative": true,
+          "check": true
+        }
+      },
+      "reference": "od_REX(Fx, crit=\"D\")"
+    },
+    "H62": {
+      "metric": 1.0,
+      "verdict": "MATCH",
+      "weights": [
+        0.3333333333333333,
+        0.6666666666666667
+      ],
+      "value": -5.625,
+      "efficiency_bound": 0.9999999999999997,
+      "iterations": 1,
+      "weight_checks": {
+        "torch": {
+          "sum": 1.0,
+          "minimum": 0.3333333333333333,
+          "nonnegative": true,
+          "check": true
+        },
+        "exact": {
+          "sum": 1.0,
+          "minimum": 0.3333333333333333,
+          "nonnegative": true,
+          "check": true
+        }
+      },
+      "reference": "exact C*=45/8"
+    }
+  }
+}

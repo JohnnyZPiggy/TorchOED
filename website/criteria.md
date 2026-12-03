@@ -207,3 +207,22 @@ for criterion in ("D", "A", "I"):
 This reuses the exact two-scenario development inputs in §158; the I moments are fixed before optimization. `prior_batch_size` controls scenario chunks for three-dimensional input; raw scenario sums/counts are combined before the candidate maximum. Existing two-dimensional local-design calls keep their behavior,and a single scenario delegates to that path. A capped result reports its actual finite-surrogate value,certificate and iteration count; do not infer convergence merely from this example's cap.
 
 These deterministic scenarios are a frozen finite surrogate,not iid prior Monte Carlo draws. The certificate concerns its optimum. To estimate a selected design's true-prior criterion,apply the independent fixed-design evaluation recipe above to fresh iid draws under its stated moment assumptions; optimization-sample reuse does not supply that interpretation. Actual ICAOD reference and production comparisons are recorded in [the reference task](https://github.com/JohnnyZPiggy/TorchOED/issues/833) and [the production comparison](https://github.com/JohnnyZPiggy/TorchOED/issues/840),including negative or partial outcomes.
+
+## Certify a common design in the worst scenario
+
+`maximin_certificate` takes a three-dimensional feature tensor (scenario, candidate, parameter) and one common weight vector. It solves each scenario's local design with `approximate_design`, then returns `worst_efficiency_lower` (a lower bound on the worst scenario's standardized efficiency) and `ratio_bound` (a lower bound on the ratio to the best common maximin design over the same finite scenarios, §161 for D and §162 for A/I). It does not optimize.
+
+```python
+import torch
+from torchoed import maximin_certificate
+
+F = torch.tensor([
+    [[1., 0.], [0., 1.], [2., 0.], [0., 0.]],
+    [[1., 0.], [0., 1.], [0., 0.], [2., 0.]],
+], dtype=torch.float64)
+for w in ([.5, .5, 0., 0.], [0., .5, .25, .25]):
+    result = maximin_certificate(F, F.new_tensor(w), "D")
+    print(w, round(result["worst_efficiency_lower"], 6), round(result["ratio_bound"], 6))
+```
+
+The first design is locally reasonable in each scenario but certified only at one half; the second is the exact common maximin design (worst standardized efficiency 1/√2, certificate 1). Certificates concern the supplied finite scenarios and candidates only.

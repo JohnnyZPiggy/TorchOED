@@ -1,0 +1,504 @@
+{
+  "source": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+  "executed_adapter": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+  "checkout_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+  "cli_version": "0.7.4",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "controllers": [
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+      "run_id": "d946r1-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 287.99,
+      "balance_after": 287.99,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 35.005421357
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+      "run_id": "d946r1-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 287.99,
+      "balance_after": 287.99,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 67.07855174900001
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+      "run_id": "d946r1-l4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 287.99,
+      "balance_after": 287.99,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 66.96859728200002
+    },
+    {
+      "status": "CLEANUP_FAILED",
+      "error": "WORK_EXEC_FAILED",
+      "source_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+      "run_id": "d946r1-t4",
+      "created": true,
+      "cleanup_confirmed": false,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "download",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "download",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "exec",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "stop",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "stop",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        }
+      ],
+      "device_requested": "T4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "Tesla T4",
+            "memory_total_mib": 15360,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "Tesla T4",
+          "capability": [
+            7,
+            5
+          ]
+        }
+      },
+      "assignments_before": 0,
+      "assignments_after": null,
+      "balance_before": 287.99,
+      "balance_after": null,
+      "artifact_sha256": {
+        "g1-crossover.json": "32c3fa18c112d00d0346008adf72386712502ba32756cf56618cd330a50dc42e"
+      },
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "work_exit_code": 1,
+      "artifact_status": "RUNNING",
+      "driver_exit": "DOWNLOAD_FAILED",
+      "driver_log_tail": "",
+      "total_seconds": 6321.6315245569995
+    }
+  ],
+  "raw_latest_checkpoint": {
+    "status": "RUNNING",
+    "source_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+    "adapter_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+    "rows": [
+      {
+        "m": 1000000,
+        "seed": 0,
+        "path": "cpu",
+        "status": "RUNNING",
+        "started_utc": "2026-12-04T00:56:34.068062+00:00"
+      },
+      {
+        "m": 1000000,
+        "seed": 0,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 1,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 1,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 2,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 2,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 0,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 0,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 1,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 1,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 2,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 2,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      }
+    ],
+    "comparisons": [],
+    "max_elements": 1073741824,
+    "science_limit_seconds": 21540,
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
+    "environment": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 2,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+    },
+    "checkout_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734"
+  },
+  "raw_controller_checkpoint": {
+    "status": "RUNNING",
+    "source_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+    "adapter_sha": "e0caf1a5854b6821dcc5e2c9c68cd75b32a9962a",
+    "rows": [
+      {
+        "m": 1000000,
+        "seed": 0,
+        "path": "cpu",
+        "status": "RUNNING",
+        "started_utc": "2026-12-04T00:56:34.068062+00:00"
+      },
+      {
+        "m": 1000000,
+        "seed": 0,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 1,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 1,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 2,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 1000000,
+        "seed": 2,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 0,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 0,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 1,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 1,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 2,
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "m": 10000000,
+        "seed": 2,
+        "path": "cuda",
+        "status": "NOT_RUN"
+      }
+    ],
+    "comparisons": [],
+    "max_elements": 1073741824,
+    "science_limit_seconds": 21540,
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
+    "environment": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 2,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+    },
+    "checkout_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734"
+  },
+  "failure": {
+    "reason": "Controller ended after authenticated usage failed during a transient WSL DNS-resolution failure; no completed scientific result. Runtime explicitly stopped after connectivity recovered.",
+    "dns_error": "NameResolutionError: Failed to resolve colab.research.google.com ([Errno -3] Temporary failure in name resolution)",
+    "controller_present_after_wait": false,
+    "assignment_last_verified": 1,
+    "driver_exit": "NOT_VERIFIED",
+    "recovery": "Windows DNS/TCP and WSL getent recovered; downloaded latest checkpoint, explicitly stopped, authenticated zero readback. No allocation/science retry."
+  },
+  "allocation_attempts": [
+    {
+      "device": "H100",
+      "error": "Backend rejected accelerator H100; quota or entitlement"
+    },
+    {
+      "device": "A100",
+      "error": "ColabRequestError: Service Unavailable"
+    },
+    {
+      "device": "L4",
+      "error": "ColabRequestError: Service Unavailable"
+    },
+    {
+      "device": "T4",
+      "status": "ALLOCATED"
+    }
+  ],
+  "bounds": {
+    "deadline_utc": "2026-12-04T07:30:00Z",
+    "allowed_science_seconds": 21600,
+    "driver_seconds": 21540,
+    "call_seconds": 7200,
+    "task_cu": 50,
+    "max_elements": 1073741824
+  },
+  "resource_ceiling_reason": "Requested m1e7,p21 F has210million elements,larger than predecessor2**27. Same fixed2**30 ceiling for all cells; no numerical tuning."
+}

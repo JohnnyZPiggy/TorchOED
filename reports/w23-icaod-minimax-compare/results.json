@@ -1,0 +1,81 @@
+{
+  "source_sha": "28500d14a0badf12ebd18fde06a080a6617c0523",
+  "cpu": "AMD Ryzen 7 4800H",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "instance": {
+    "candidates": [
+      0.1,
+      0.25,
+      0.4,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "K": [
+      0.5,
+      2.0
+    ],
+    "V": 1.0
+  },
+  "torchoed": {
+    "weights": [
+      0.0,
+      0.2408645012471161,
+      0.26345636904112874,
+      0.0,
+      0.0,
+      0.495679129711755
+    ],
+    "ratio_bound": 0.9999990244273085,
+    "worst_efficiency_lower": 0.9501731983857011,
+    "reason": "certified",
+    "iterations": 3433,
+    "R_w_T_dense_det": 0.9501731983856982,
+    "scenario_efficiencies_dense_det": [
+      0.9501732104836804,
+      0.9501731983856982
+    ],
+    "fresh_cert_ratio_bound_with_lam": "NOT_RUN",
+    "g2_target_ge_1_minus_1e6": "PASS"
+  },
+  "icaod": {
+    "status": "NOT_RUN",
+    "R_w_R_dense_det": "NOT_RUN",
+    "maximin_certificate_w_R": "NOT_RUN",
+    "attempts": [
+      {
+        "file": "reports/w23-icaod-minimax-mm/r.json",
+        "status": "NOT_RUN",
+        "error": "Efficiency value 1.05333023608651 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+      },
+      {
+        "file": "reports/w23-icaod-localdes-probe/probe.json",
+        "status": "NOT_RUN",
+        "error": "Efficiency value 1.05333023537509 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+      },
+      {
+        "file": "reports/w23-icaod-minimax-free/probe.json",
+        "status": "NOT_RUN",
+        "free": [
+          {
+            "status": "NOT_RUN",
+            "k": 2,
+            "error": "Efficiency value 1.09874710837296 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+          },
+          {
+            "status": "NOT_RUN",
+            "k": 3,
+            "error": "Efficiency value 1.00788040338058 is greater than one for for iniparam = c(1,0.5).\n  Probably 'localdes' does not return the true locally optimal design for te given iniparam."
+          }
+        ]
+      }
+    ],
+    "locally_crosscheck": {
+      "max_abs_dx": 1.0356349999796066e-08,
+      "max_abs_dw": 1.1081946027502454e-08
+    }
+  },
+  "match_verdict": "NOT_RUN"
+}

@@ -24,6 +24,11 @@
 - Add `torchoed.crossover` with `williams_design` and `carryover_counts` (#938).
 - Add `intrablock_analysis`: block-adjusted treatment effects and intrablock ANOVA for incomplete block designs (#939).
 - Add the runnable `examples/maximin_certificate.py`, tested in CI (#876).
+- Add `maximin_design`, a common-weight standardized maximin D/A/I optimizer over finite scenarios (smoothed Frank–Wolfe, §163), returning the §161/§162 certificate (#884).
+- Add away steps to `maximin_design` (§164, #966).
+- Add the runnable `examples/maximin_design.py`, tested in CI (#918).
+- Add `block_design`, reusing blocked `optimal_design` (#937).
+- Add the wrap-around L2 discrepancy `wd2` to `space_filling_diagnostics` (#940).
 - Add a test that every public name has a docstring (#917).
 
 ### Fixed
@@ -31,9 +36,17 @@
 - Stop quantile bisection at float64 fixed points to speed up F/t quantiles (#759).
 - Restore two UTF-8 docstring lines in `approximate.py` (#855).
 - Place exact-design floating identities on the operand device (#878).
+- Renormalize `maximin_design` weights after every step and return the certificate multipliers `lam` (#973).
+- Move CPU-drawn unstructured exact-design starts to the feature device, fixing A/I on CUDA (#974).
 
 ### Evidence
 
+- Record `maximin_design` versus ICAOD 1.0.2 `minimax` on Michaelis–Menten: certificate 0.9999990 ≥ 1 − 1e-6; ICAOD side NOT_RUN in all three attempts (#916).
+- Record the partial CPU `maximin_design` scaling curve: 14/54 calls in 30 min, one weight-sum error fixed by #973 (#888).
+- Record `maximin_design` on Michaelis–Menten and Emax applications (#944).
+- Record exact-design CUDA device failures and bounded CPU evidence (#879).
+- Record the isolated CPU `maximin_certificate` cost curve (#910).
+- Record the ICAOD 1.0.2 `minimax` free-point probe: NOT_RUN (#957).
 - Record ICAOD 1.0.2 `locally` Michaelis–Menten designs (K = 0.5, 2) and the `minimax` retry with them: NOT_RUN, efficiency value above one (#941).
 - Record the agricolae 1.3-8 `design.alpha` error probe: all five calls fail (#913).
 - Record standardized maximin certificates of the W22 production shared-prior designs (#885).
@@ -63,6 +76,8 @@
 ### Docs
 
 - Update the homepage version to 0.10.0 in four languages (#922).
+- Commit the §165 n-run rounding gate (#970).
+- Note the CPU `torch.Generator` requirement for CUDA candidates (#943).
 - Commit the §163 smoothed Frank–Wolfe maximin optimizer gate and freeze H64/H65 (#883).
 - Add the Week 22 technical-report section and record #860/#861 in the matrix and reports index (#873, #867).
 - Record W21–W22 changes in CHANGELOG (#872).

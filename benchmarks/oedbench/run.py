@@ -28,15 +28,14 @@ def solve(problem):
     grid = axis[:, None] if k == 1 else torch.cartesian_prod(*[axis]*k)
     F = polynomial_features(grid, degree)
     B = moments(k) if criterion == "I" else None
-    r = approximate_design(F, criterion, B=B)
-    keep = r["weights"] > 1e-6
-    row = dict(id=problem["id"], status="PASS", value=float(r["value"]),
-                grid_efficiency_bound=r["efficiency_bound"], box_upper=None,
-                box_efficiency_bound=None, iterations=r["iterations"],
-                support=[dict(point=[round(v, 6) for v in point], weight=float(weight))
-                         for point, weight in zip(grid[keep].tolist(), r["weights"][keep])],
-                seconds=0.)
+    row = dict(id=problem["id"], status="PASS", box_upper=None, box_efficiency_bound=None)
     try:
+        r = approximate_design(F, criterion, B=B)
+        keep = r["weights"] > 1e-6
+        row.update(value=float(r["value"]), grid_efficiency_bound=r["efficiency_bound"],
+                   iterations=r["iterations"],
+                   support=[dict(point=[round(v, 6) for v in point], weight=float(weight))
+                            for point, weight in zip(grid[keep].tolist(), r["weights"][keep])])
         c = box_certificate(grid, r["weights"], criterion, B=B, depth=3,
                             max_elements=(5 * 2**3)**k)
         row.update(box_upper=c["upper"], box_efficiency_bound=c["efficiency_bound"])

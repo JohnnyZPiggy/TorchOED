@@ -11,6 +11,7 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     """Bernstein box bound for full quadratic designs on [-1,1]^k (P4_GATE §166).
 
     Float64 bounds, not interval certificates; memory is (5*2**depth)**k entries.
+    Only q=2 models are supported, using fixed n=4 sensitivity coefficients.
     I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
     """
     if (not isinstance(X, torch.Tensor) or X.dtype != torch.float64 or X.ndim != 2

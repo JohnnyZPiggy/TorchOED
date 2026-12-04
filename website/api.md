@@ -341,3 +341,4 @@ Intrablock analysis of a connected equal-block-size design: adjusted treatment t
 Certifies full quadratic designs on [-1, 1]^k by the Bernstein enclosure in P4_GATE §166, for D, A or I criteria.
 Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats.
 Memory is (5 · 2^depth)^k entries; float64 bounds are not interval certificates.
+Only full quadratic models (q=2, sensitivity coordinate degree n=4) are supported.

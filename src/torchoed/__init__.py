@@ -23,6 +23,6 @@ __all__ = ["maximin_design", "maximin_certificate", "efficient_rounding", "appro
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
            "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch",
-           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "mnl_information", "choice_error"]
-from .continuous import box_certificate
+           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "mnl_information", "choice_error", "continuous_design"]
+from .continuous import box_certificate, continuous_design
 from .choice import choice_error, mnl_information

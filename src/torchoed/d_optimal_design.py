@@ -763,8 +763,8 @@ def _covariate_design(F, n, Z, criterion, fixed_ids, restarts, generator, max_it
 
     def draw():
         if not n_fixed:
-            return torch.randperm(m, generator=generator)[:n]
-        return torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-n_fixed]]))
+            return torch.randperm(m, generator=generator)[:n].to(F.device)
+        return torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-n_fixed]])).to(F.device)
 
     def information(ids):
         R = Q @ F[ids]
@@ -867,7 +867,7 @@ def _compound_design(F, n, weights, fixed_ids, restarts, generator, max_iter, ma
             trial = ids.clone(); trial[i] = incoming[j]
             yield trial
     result = _plot_restarts([n], restarts,
-        lambda: torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-len(fixed)]])),
+        lambda: torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-len(fixed)]])).to(F.device),
         information, moves, max_iter, {}, "LOCAL_MODEL_ROBUST_EXCHANGE" if models is not None else
         "LOCAL_ALIAS_EXCHANGE" if alias is not None else "LOCAL_COMPOUND_EXCHANGE",
         G=F, criterion=(models, model_weights) if models is not None else "D" if alias is not None else weights, value=value)
@@ -895,8 +895,8 @@ def _blocked_design(F, n, blocks, criterion, fixed_ids, restarts, generator, max
 
     def draw():
         if not n_fixed:
-            return torch.randperm(m, generator=generator)[:n]
-        return torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-n_fixed]]))
+            return torch.randperm(m, generator=generator)[:n].to(F.device)
+        return torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-n_fixed]])).to(F.device)
 
     centered = F - F.mean(0)
     B = None
@@ -972,7 +972,7 @@ def _split_draw(hard, labels, sizes, generator, fixed, fixed_plots):
         plot = pool[torch.randperm(len(pool), generator=generator)[:size]]
         unused[plot] = False
         plots.append(plot)
-    return torch.cat(plots)
+    return torch.cat(plots).to(hard.device)
 
 
 def _split_ai_scores(d, q, dq, qq, c):
@@ -1133,7 +1133,7 @@ def _split_design(F, n, sizes, hard, eta, criterion, fixed_ids, restarts, genera
                     chosen = pool[torch.randperm(len(pool), generator=generator)[:count]]
                     used[chosen] = True
                     ids.append(torch.cat((prefix, chosen)))
-            return torch.cat(ids)
+            return torch.cat(ids).to(F.device)
         def state(ids, summaries, L):
             sums, totals = summaries
             q = torch.cat([F[ids[g]]-c[j]*sums[j]-d[owner[j]]*a[j]*totals[owner[j]]
@@ -1279,7 +1279,7 @@ def _strip_design(F, n, strip, hard, col_hard, eta_row, eta_col, criterion, rest
                 chosen = pool[torch.randint(len(pool), (1,), generator=generator).item()]
                 used[chosen] = True
                 ids.append(chosen)
-        return torch.stack(ids)
+        return torch.stack(ids).to(F.device)
     def state(ids, summaries, L):
         R, C, T = summaries
         q = (F[ids].reshape(r, c, p)-ar*R[:, None]-ac*C[None]+b*T).reshape(n, p)
@@ -1451,6 +1451,7 @@ def _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max
             ids = torch.randperm(m, generator=generator)[:n].sort().values
         else:
             ids = torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-len(fixed)]])).sort().values
+        ids = ids.to(F.device)
         if criterion == "D":
             if _verified_information(F,ids) is None:
                 return None
@@ -1460,7 +1461,7 @@ def _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max
                 d_optimality(M,max_elements=max_elements)
             except ValueError:
                 return None
-        free = None if fixed is None else ~torch.isin(ids,fixed)
+        free = None if fixed is None else ~torch.isin(ids,fixed.to(F.device))
         if criterion == "D":
             result = k2_exchange(F, ids, max_iter=max_iter, tile_size=tile_size,
                                  max_elements=max_elements, _free_positions=free)

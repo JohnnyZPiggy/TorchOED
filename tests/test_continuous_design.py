@@ -32,7 +32,10 @@ def test_line_search_dense_oracle(criterion):
     grid = torch.arange(100000, dtype=R.dtype)/100000
     matrices = (1-grid[:, None, None])*M+grid[:, None, None]*torch.outer(v, v)
     costs = (B@torch.linalg.inv(matrices)).diagonal(dim1=-2, dim2=-1).sum(-1)
-    assert abs(alpha-float(grid[costs.argmin()])) <= 1e-6
+    assert abs(alpha-float(grid[costs.argmin()])) <= 1e-5
+    M_alpha = (1-alpha)*M+alpha*torch.outer(v, v)
+    cost = float((B@torch.linalg.inv(M_alpha)).trace())
+    assert cost <= float(costs.min())+1e-12*abs(float(costs.min()))
 
 
 @pytest.mark.parametrize("k,criterion", [(1, "D"), (1, "A"), (2, "D"), (2, "A")])

@@ -26,3 +26,27 @@ Exact oracles (unscaled monomials; A uses B = I).
 - Observed float64 enclosure (Architect, NumPy reference of the linear-algebra form): for all four oracles U_0 = 9, 34.6667, 6.6667, 20.3468 and U_L equals the exact maximum (3, 8, 4, 6) to 1e-12 for every L ≥ 1.
 
 Verification. Mathematician: SymPy stationarity and Fraction Bernstein/dense-grid checks for k = 1, 2, 3 (#870). Architect (2026-12-04, fresh verifier): Bernstein identity exact in Fraction (k = 1, 2); enclosures for random rational designs with random rational support (k = 1 to depth 6 vs 20001 points, k = 2 to depth 4 vs 201²) all ≥ grid max and nonincreasing, de Casteljau leaves equal to direct leaf coefficients exactly; efficiency bounds on 200 random 1D designs; 1D oracles exact; 2D oracle max d = 6.000000000000001 on 401², no logdet increase under 2000 weight perturbations; gradients vs central differences (rel. 4.9e-9). PASS.
+
+## §167 — MNL discrete choice information, D/DB-error, gradient and exchange update (PROVED; [Math] #992)
+
+Setting. S choice sets, set s has J alternatives with attribute rows x_{sj} ∈ ℝ^p (X_s ∈ ℝ^{J×p}, coding fixed by the design). β ∈ ℝ^p. p_s = softmax(X_s β) (evaluate with a stable logsumexp). One independent categorical response per set.
+
+Information (PROVED). H_s = X_sᵀ (diag(p_s) − p_s p_sᵀ) X_s = Σ_j p_{sj} z_{sj} z_{sj}ᵀ with z_{sj} = x_{sj} − μ_s, μ_s = Σ_j p_{sj} x_{sj}; M(X, β) = Σ_s H_s (no division by S; a replicated set multiplies its term). A column constant within a set cancels. A no-choice alternative is an all-zero generic row plus its own alternative-specific constant (ASC) column; ASCs are identified relative to a reference alternative.
+
+Identifiability (PROVED). vᵀ M v = Σ_s Var_{p_s}(vᵀ x_{sj}); for finite β, M ≻ 0 iff the within-set contrasts x_{sj} − x_{s1} span ℝ^p (independent of β in exact arithmetic). S(J − 1) ≥ p is necessary, not sufficient. Code returns a singular status and criterion +∞ for a nonidentifiable design (no pseudo-determinant, no silent regularization).
+
+Criteria (PROVED contract). D-error = exp(−log det M / p). DB-error over equally weighted prior draws β_1..β_R = (1/R) Σ_r D-error(β_r) (mean of D-errors, NOT exp(−mean log det / p)); an infinite draw makes DB-error +∞ (draws are not dropped). A-error = tr(M⁻¹) (unnormalized; any 1/p scaling is stated explicitly). idefix conventions (A-error normalization, handling of non-finite draws, D(B)-error reported without the no-choice row) are NOT_VERIFIED and are settled only by `r-oracle.yml` runs.
+
+Gradient (PROVED). With G = M⁻¹, h_{sj} = z_{sj}ᵀ G z_{sj}, h̄_s = Σ_i p_{si} h_{si}:
+∂ log det M / ∂ x_{sj} = p_{sj} [ 2 G z_{sj} + (h_{sj} − h̄_s) β ].
+Probabilities change with x_{sj}; freezing them gives a wrong derivative. For one draw, ∂ D-error = −(D-error / p) ∂ log det M; DB averages draw gradients.
+
+Exchange update (PROVED). L_s = [√p_{sj} z_{sj}]_j (p × J), so H_s = L_s L_sᵀ. After changing set s (all of its probabilities change; recompute the softmax, never only the replaced row), let L'_s be the new factor, U = [L'_s, L_s], C = diag(I_J, −I_J). Then M' = M + U C Uᵀ, det M' / det M = det(I_{2J} + C Uᵀ G U), and if M' ≻ 0, G' = G − G U (C + Uᵀ G U)⁻¹ Uᵀ G. Cost O(p²J + pJ² + J³). No stability guarantee for repeated inverse updates: refresh G by Cholesky periodically and reject trials whose M' is not positive definite.
+
+Exact oracles (effects coding, p = 2, J = 2, S = 2, X_1 = [(1, 1), (−1, 1)], X_2 = [(1, 1), (1, −1)]).
+- β = (0, 0): M = I₂, det M = 1, D-error = 1.
+- β = (1/2, −1/2): M = 4e/(1 + e)² I₂ = 0.7864477329659274 I₂, det M = 16e²/(1 + e)⁴ = 0.6185000366872466, D-error = (1 + e)²/(4e) = 1.2715403174076219.
+- Exchange at β = 0: replacing row 2 of X_1 by (−1, −1) gives H'_1 = [[1, 1], [1, 1]], M' = [[1, 1], [1, 2]], det M' / det M = 1, M'⁻¹ = [[2, −1], [−1, 1]]; before the exchange the gradient for row 1 of X_1 is (1, 0).
+- idefix reference value: NOT_RUN; to be frozen from the documented `CEA` example via `r-oracle.yml` (lvls (3, 3, 3), dummy coding, alt.cte (0, 1), n.alts 2, n.sets 8, mu (1.2, 0.8, 0.2, −0.3, −1.2, 1.6, 2.2), Sigma I₇, set.seed(123), 10 MASS::mvrnorm draws).
+
+Verification. Architect (2026-12-04, float64): gradient vs fourth-order central differences on 200 random designs (p 2–5, J 2–4), max relative error 1.6e-9; signed rank update determinant ratio and Woodbury inverse vs direct recomputation, max relative error 2.1e-11; all four fixtures reproduced. idefix source/documentation claims in #992 not spot-checked (web unreachable from the Architect run) and not used as gate facts. PASS for the mathematics above.

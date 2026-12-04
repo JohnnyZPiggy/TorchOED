@@ -342,3 +342,13 @@ Certifies full quadratic designs on [-1, 1]^k by the Bernstein enclosure in P4_G
 Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats.
 Memory is (5 · 2^depth)^k entries; float64 bounds are not interval certificates.
 Only full quadratic models (q=2, sensitivity coordinate degree n=4) are supported.
+
+## Discrete choice designs
+
+`mnl_information(X: torch.Tensor, beta: torch.Tensor) -> torch.Tensor`
+
+`choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D") -> float`
+
+Computes the multinomial logit Fisher information matrix and local or Bayesian D-/A-error (DB-/AB-error) for float64 choice designs of shape `(S, J, p)` with `J >= 2`, following `docs/P4_GATE.md` §167.
+`mnl_information` accepts 1-D `(p,)` or 2-D `(R, p)` parameters and preserves autograd; `choice_error` returns `math.inf` if any draw has a non-positive-definite information matrix.
+`idefix` conventions (A-error scaling, non-finite draws, no-choice reporting) are not yet verified (§167).

@@ -345,3 +345,29 @@ def test_maximin_design_away_steps_856(criterion, step2, max_steps, opt_w, targe
     assert r['ratio_bound']*target <= r['worst_efficiency_lower']*(1+1e-9)
     assert r['worst_efficiency_lower'] <= target*(1+1e-9)
     torch.testing.assert_close(r['weights'], F.new_tensor(opt_w), rtol=0, atol=1e-3)
+
+
+@pytest.mark.parametrize("criterion", ["D", "A"])
+def test_maximin_design_lam_reproduces_certificate_973(criterion):
+    from torchoed import maximin_certificate, maximin_design
+    F = torch.tensor([[[1,0],[0,1],[2,0],[0,0]],
+                      [[1,0],[0,1],[0,0],[2,0]]], dtype=torch.float64)
+    for kwargs in (dict(initial_weights=F.new_tensor([.5, .5, 0, 0]), max_iter=2), {}):
+        r = maximin_design(F, criterion, **kwargs)
+        assert r['lam'].shape == (2,) and r['lam'].dtype == torch.float64 and r['lam'].device == F.device
+        assert bool((r['lam'] >= 0).all()) and abs(float(r['lam'].sum()) - 1) <= 1e-12
+        cert = maximin_certificate(F, r['weights'], criterion, lam=r['lam'])
+        assert math.isclose(cert['ratio_bound'], r['ratio_bound'], rel_tol=1e-12, abs_tol=0.0)
+        assert math.isclose(cert['worst_efficiency_lower'], r['worst_efficiency_lower'], rel_tol=1e-12, abs_tol=0.0)
+
+
+def test_maximin_design_weight_sum_regression_973():
+    from torchoed import maximin_design
+    gen = torch.Generator().manual_seed(2)
+    a = torch.randn(2, generator=gen, dtype=torch.float64)
+    b = 0.5 + torch.rand(2, generator=gen, dtype=torch.float64)
+    x = torch.linspace(-3, 3, 1000, dtype=torch.float64)
+    s = torch.sigmoid(a[:, None] + b[:, None] * x)
+    F = (s * (1 - s)).sqrt()[:, :, None] * torch.stack((torch.ones_like(x), x), -1)
+    r = maximin_design(F, "D")
+    assert abs(float(r['weights'].sum()) - 1) <= 64 * torch.finfo(torch.float64).eps

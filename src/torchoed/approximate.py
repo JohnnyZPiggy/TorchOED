@@ -337,6 +337,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
 
     Returns the original enclosed certificate, not a continuum or true-prior bound.
     Caps and numerical stops do not imply convergence or a rate.
+    `lam` reproduces the returned certificate via `maximin_certificate(F, weights, criterion, lam=lam)`.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
@@ -363,13 +364,14 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         M = weighted_information(F, w.expand(K, -1))
         z = objective(M)
         logsum = torch.logsumexp(-z/t, 0)
-        lam = (-z/t-logsum).exp()
+        lam = torch.softmax(-z/t, 0)
         sensitivity, certificate = _maximin_evaluate(F, w, criterion, B, lam, local, bounds)
         if reason is None:
             reason = "certified" if certificate['ratio_bound'] >= 1-tol else (
                 "max_iter" if iteration == max_iter else None)
         if reason is not None:
-            return dict(weights=w.clone(), worst_efficiency_lower=certificate['worst_efficiency_lower'],
+            return dict(weights=w.clone(), lam=lam.clone(),
+                        worst_efficiency_lower=certificate['worst_efficiency_lower'],
                         ratio_bound=certificate['ratio_bound'], iterations=iteration,
                         temperature=t, reason=reason)
         g = (lam[:, None]*sensitivity/(p if criterion == "D" else local[:, None])).sum(0)
@@ -406,6 +408,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                     if alpha == alpha_max:
                         w[drop] = 0.
                     w.clamp_(min=0)
+                w /= w.sum()
                 iteration += 1
                 break
         else:

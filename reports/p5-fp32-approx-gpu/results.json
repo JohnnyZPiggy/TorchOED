@@ -1,0 +1,375 @@
+{
+  "status": "RUNNING",
+  "source_sha": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "adapter_sha": "da6874f639cd276082821a74a48416eecb3596cf",
+  "rows": [
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:41:41.914797+00:00",
+      "search_seconds": 3.928682935999987,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990714149612,
+      "iterations": 1210,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 44533760
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:41:45.844802+00:00",
+      "search_seconds": 0.8932846579999989,
+      "reverification_seconds": 0.004345266000001402,
+      "warm_finish_seconds": 32.117439042,
+      "efficiency_bound": 0.9999826782950788,
+      "warm_efficiency_bound": 0.9999991516477217,
+      "iterations": 2000,
+      "extra_float64_iterations": 13266,
+      "total_over_fp64": 8.40249117522578,
+      "peak_gpu_bytes": 45411840
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:42:18.861172+00:00",
+      "search_seconds": 0.8743976620000069,
+      "reverification_seconds": 0.005557404999990467,
+      "warm_finish_seconds": 32.792899018000014,
+      "efficiency_bound": 0.9999826782950788,
+      "warm_efficiency_bound": 0.9999991516477217,
+      "iterations": 2000,
+      "extra_float64_iterations": 13266,
+      "total_over_fp64": 8.569614099293691,
+      "peak_gpu_bytes": 45761024
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:42:52.535385+00:00",
+      "search_seconds": 14.209799112000013,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999991298792688,
+      "iterations": 4336,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 78148096
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:43:06.746558+00:00",
+      "search_seconds": 0.895881973999991,
+      "reverification_seconds": 0.007293003000000908,
+      "warm_finish_seconds": 197.632172137,
+      "efficiency_bound": 0.9997317637555805,
+      "warm_efficiency_bound": 0.9999990289777205,
+      "iterations": 2000,
+      "extra_float64_iterations": 60577,
+      "total_over_fp64": 13.971207653691973,
+      "peak_gpu_bytes": 88496128
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:46:25.283182+00:00",
+      "search_seconds": 0.880483541999979,
+      "reverification_seconds": 0.007394917999988593,
+      "warm_finish_seconds": 197.22984333799997,
+      "efficiency_bound": 0.9997317637555805,
+      "warm_efficiency_bound": 0.9999990289777205,
+      "iterations": 2000,
+      "extra_float64_iterations": 60577,
+      "total_over_fp64": 13.94181052937603,
+      "peak_gpu_bytes": 88496128
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:49:43.435471+00:00",
+      "search_seconds": 2.4445179599999847,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990641718617,
+      "iterations": 1031,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 56990720
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:49:45.881411+00:00",
+      "search_seconds": 0.8811461469999813,
+      "reverification_seconds": 0.0039451269999517535,
+      "warm_finish_seconds": 29.901964899000063,
+      "efficiency_bound": 0.999990039762041,
+      "warm_efficiency_bound": 0.9999990051132793,
+      "iterations": 2000,
+      "extra_float64_iterations": 12263,
+      "total_over_fp64": 12.59271216236032,
+      "peak_gpu_bytes": 50143744
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:50:16.669754+00:00",
+      "search_seconds": 0.8657641170000261,
+      "reverification_seconds": 0.0037040539999679822,
+      "warm_finish_seconds": 30.028609018999987,
+      "efficiency_bound": 0.999990039762041,
+      "warm_efficiency_bound": 0.9999990051132793,
+      "iterations": 2000,
+      "extra_float64_iterations": 12263,
+      "total_over_fp64": 12.638227103064608,
+      "peak_gpu_bytes": 50143744
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:50:47.569220+00:00",
+      "search_seconds": 10.958575730999996,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990242203948,
+      "iterations": 3406,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 82599936
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:50:58.529080+00:00",
+      "search_seconds": 0.8865072879999616,
+      "reverification_seconds": 0.007399542000030124,
+      "warm_finish_seconds": 191.41985831399995,
+      "efficiency_bound": 0.9996906807864836,
+      "warm_efficiency_bound": 0.9999990030406333,
+      "iterations": 2000,
+      "extra_float64_iterations": 58772,
+      "total_over_fp64": 17.54848169347382,
+      "peak_gpu_bytes": 88483840
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:54:10.844237+00:00",
+      "search_seconds": 0.9021765649999907,
+      "reverification_seconds": 0.007546574999992117,
+      "warm_finish_seconds": 191.40797471400003,
+      "efficiency_bound": 0.9996906807864836,
+      "warm_efficiency_bound": 0.9999990030406333,
+      "iterations": 2000,
+      "extra_float64_iterations": 58772,
+      "total_over_fp64": 17.548827146851433,
+      "peak_gpu_bytes": 88483840
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:57:23.191637+00:00",
+      "search_seconds": 4.408035919999975,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990430145291,
+      "iterations": 1758,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 56990720
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:57:27.601342+00:00",
+      "search_seconds": 0.9239774080001553,
+      "reverification_seconds": 0.003761140000051455,
+      "warm_finish_seconds": 35.23810934700009,
+      "efficiency_bound": 0.9998767620334652,
+      "warm_efficiency_bound": 0.9999990407794574,
+      "iterations": 2000,
+      "extra_float64_iterations": 14461,
+      "total_over_fp64": 8.203673339168356,
+      "peak_gpu_bytes": 50317312
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:58:03.769061+00:00",
+      "search_seconds": 0.9991752509999969,
+      "reverification_seconds": 0.004708048000111376,
+      "warm_finish_seconds": 35.181015933000026,
+      "efficiency_bound": 0.9998767620334652,
+      "warm_efficiency_bound": 0.9999990407794574,
+      "iterations": 2000,
+      "extra_float64_iterations": 14461,
+      "total_over_fp64": 8.207780481062919,
+      "peak_gpu_bytes": 50317312
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:58:39.955476+00:00",
+      "search_seconds": 19.892452664000075,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990064054017,
+      "iterations": 6169,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 82600448
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-04T16:58:59.849316+00:00",
+      "search_seconds": 0.9063806579999891,
+      "reverification_seconds": 0.0077561059999879944,
+      "warm_finish_seconds": 211.1325252449999,
+      "efficiency_bound": 0.9999406692553173,
+      "warm_efficiency_bound": 0.9999990483758064,
+      "iterations": 2000,
+      "extra_float64_iterations": 64426,
+      "total_over_fp64": 10.659264067860903,
+      "peak_gpu_bytes": 88516608
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "RUNNING",
+      "started_utc": "2026-12-04T17:02:31.897438+00:00"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    }
+  ],
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "checkout_sha": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "tf32_hardware": false,
+  "tf32_note": "no TF32 hardware"
+}

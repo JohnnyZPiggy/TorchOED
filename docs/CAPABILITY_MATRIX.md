@@ -62,7 +62,7 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 | Capability | Status | Week |
 |---|---|---|
 | BoTorch/Ax adapter for sequential design | ❌ | W25 |
-| gradient-based continuous design | ❌ | W25–26 |
+| gradient-based continuous design | ◐ `box_certificate` Bernstein sensitivity bound for full quadratic D/A/I designs on [−1, 1]^k (§166, #1001); optimizer open (#1002) | W25–26; work-ahead W23 |
 | API freeze, semver, deprecation policy, 1.0 on PyPI | ❌ (TestPyPI 0.9.0) | W27–28 |
 | discrete choice designs (idefix-style) | ❌ | W26 |
 | living technical report (docs/TECH_REPORT.md); v1 on arXiv at 1.0 (Scientist decision 2026-11-28) | ◐ seed (#663) | W20 seed; W28 arXiv |
@@ -96,13 +96,13 @@ One row per capability a practitioner would look for in JMP or the named R packa
 | Minimax / robust designs | — | ICAOD | ◐ finite-scenario standardized maximin certificate `maximin_certificate` (#882) and optimizer `maximin_design` (#925/#967/#976), #856 example certified for D and A; ICAOD `minimax` reference NOT_RUN (#977) | certificate; links to robust optimisation | W23 |
 | Approximate designs and rounding | — | OptimalDesign (REX, KL) | ✅ `approximate_design` D/A/I weights and `efficient_rounding` (§149–§152,#676), actual OptimalDesign references and H57–H59; CUDA A/I implementation/full-call validation (#821/#822), with negative/partial outcomes preserved | GPU weights + equivalence certificate; rounding loss | W21 |
 | Discrete choice / MaxDiff designs | Choice Design, MaxDiff | `idefix` | ❌ | — | W26 |
-| Incomplete block (BIBD, alpha), crossover designs | — | agricolae, crossdes | ❌ | — | P4 W25+ (Scientist 2026-11-21) |
+| Incomplete block (BIBD, alpha), crossover designs | — | agricolae, crossdes | ◐ `cyclic_block_design`, `block_design_diagnostics`, `intrablock_analysis`, `williams_design`, `carryover_counts` exported (#945) with runnable examples (#955, #956); agricolae 1.3-8 `design.bib` reference tests (#954); blocked `optimal_design` finds BIBDs in 5/5 seeds for 5/9 classic sizes (#942); `design.alpha` fails in all five probe calls (#913); open: alpha designs, crossdes reference (#958) | exact efficiency factors | P4 W25+ (Scientist 2026-11-21); work-ahead W23 |
 | Fit Model: least squares, effect tests, lack of fit, residuals | Fit Model | `lm`, `rsm` | ✅ `fit_least_squares` (§123–§124, #554); R `lm`/`anova` 2/2 published examples MATCH at 1e-8 in R's term order (#562, #576, [w17-lm-published](../reports/w17-lm-published/)) | batched fits; autograd | W17 |
 | Mixed-model / REML analysis of split-plot and blocked experiments | Fit Model (REML) | `lme4`, `nlme` | ✅ `fit_reml` (§136–§138, #607); `predict_reml` population prediction/SE/df/CI (§146–§148, #640), exact 20-row Fraction oracle; exact Fraction EMS 81/81 at 1e-10; R lme4/lmerTest under W18 reference rule (#567, [w17-reml-check](../reports/w17-reml-check/)); Dev: CPU float64, no timing claim; HO: H49 MATCH (#610, [w18-heldout](../reports/w18-heldout/)) | — | W17–W18 |
 | Prediction profiler, desirability, multi-response optimisation | Prediction Profiler | `rsm`, `desirability` | ✅ prediction profiler (§139, #603); desirability and autograd box maximiser (§140–§142, #608), [w18-desirability](../reports/w18-desirability/) G3 2/2 PASS; Dev: CPU float64, no timing claim; HO: H51 MATCH (#610, [w18-heldout](../reports/w18-heldout/)) | gradient-based optimisation of the fitted model | W18 |
 | Interactive DOE workflow (design → evaluate → compare → analyse) | DOE platform GUI | — | ◐ TorchOED Studio 0.1.0: design workflow 10/10 (#622, #626), analysis 6/6 (#628, #645), REML prediction (§146–§148, #640, #645), replay demo (#629); open: live hosting (P4) | certificates and GPU shown in the UI | W19 |
 | Sequential / closed-loop design with a model | — | — | ✅ `next_batch` (linearized) | autograd + BoTorch adapter | done; adapter W25 |
-| Differentiable continuous design (no candidate grid) | — | — | ❌ | unique to TorchOED | W25–W26 |
+| Differentiable continuous design (no candidate grid) | — | — | ◐ `box_certificate` grid-free efficiency bound (§166, #1001); optimizer open (#1002) | unique to TorchOED | W25–W26 |
 | Measurement systems analysis (MSA) designs | MSA Design | — | ❌ | — | after 1.0 (Scientist 2026-11-21) |
 
 Weeks 12, 16, 20, 24 and 28 are consolidation weeks (refresh this matrix, published-example matches, release).

@@ -30,6 +30,13 @@
 - Add `block_design`, reusing blocked `optimal_design` (#937).
 - Add the wrap-around L2 discrepancy `wd2` to `space_filling_diagnostics` (#940).
 - Add a test that every public name has a docstring (#917).
+- Add `box_certificate`, the Bernstein sensitivity bound that certifies full quadratic D/A/I approximate designs on [−1, 1]^k without a candidate grid (§166, #1001).
+- Add `mnl_information` and `choice_error`: multinomial-logit choice-design information and local or Bayesian D-, DB- and A-errors (§167, #1011).
+- Add the runnable `examples/box_certificate.py`, `examples/block_designs.py` and `examples/crossover_williams.py`, tested in CI (#1010, #955, #956).
+- Add agricolae 1.3-8 `design.bib` reference tests (#954).
+- Freeze the public API signatures in a test and add `docs/API_POLICY.md` (#997).
+- Add the OEDBench seed: a frozen JSON suite of quadratic cube problems with a TorchOED runner (#1009).
+- Add the separate `torchoed-mcp` package: a stateless MCP server whose `generate`, `evaluate`, `compare`, `fit` and `profile` tools call only the public API (#1022).
 
 ### Fixed
 
@@ -72,6 +79,11 @@
 - Record D-optimal exchange scaling and scan-count benchmarks (#675).
 - Freeze R OptimalDesign D/A/I approximate-design reference outputs (#672).
 - Record frozen H55–H56 Studio comparison evidence (#668).
+- Record blocked `optimal_design` on nine classic BIBD sizes (#942).
+- Freeze crossdes `williams()` R references for t = 2..9 (#958).
+- Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
+- Record FP32/TF32 `approximate_design` GPU runs 1–3: run 1 partial and BLOCKED, runs 2–3 NOT_RUN with no TF32 GPU allocated (#741).
+- Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design (#1017, #1026).
 
 ### Docs
 

@@ -27,6 +27,7 @@ def test_direct_call_oracles_and_json(sample):
     expected_gen = torchoed.optimal_design(F, 9, criterion="D", generator=torch.Generator().manual_seed(0))
     assert r_gen == _json({**expected_gen, "runs": C[expected_gen["ids"]]})
     assert sorted(r_gen["runs"]) == sorted(runs)
+    assert sorted(runs) == [[a, b] for a in (-1.0, 0.0, 1.0) for b in (-1.0, 0.0, 1.0)]
 
     r_eval = evaluate(runs, MODEL)
     assert r_eval == _json(torchoed.design_diagnostics(F, torch.arange(len(runs))))

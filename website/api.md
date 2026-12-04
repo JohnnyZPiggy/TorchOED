@@ -333,3 +333,12 @@ Returns the (t, t) int64 counts of treatment c immediately following treatment a
 Intrablock analysis of a connected equal-block-size design: adjusted treatment totals, effects (summing to zero), block-adjusted treatment, block and error sums of squares with degrees of freedom, F and its p-value.
 
 `space_filling_diagnostics` also returns `wd2`, the wrap-around L2 discrepancy (square root of WD², Hickernell 1998).
+
+## Continuous designs
+
+`box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, depth: int = 3, max_elements: int = 10_000_000) -> dict[str, float]`
+
+Certifies full quadratic designs on [-1, 1]^k by the Bernstein enclosure in P4_GATE §166, for D, A or I criteria.
+Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats.
+Memory is (5 · 2^depth)^k entries; float64 bounds are not interval certificates.
+Only full quadratic models (q=2, sensitivity coordinate degree n=4) are supported.

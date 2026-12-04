@@ -21,6 +21,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 | 53–55, 56 C | **P6** | TorchOED Mobile |
 | 57–59, 60 C, 61–63, 64 C | **P8** | inverse problems and dynamical systems |
 | 65–67, 68 C, 69–71, 72 C | **P10** | experimentation platform and ML data selection |
+| after P10, then ongoing | **S** | state-of-the-art integration and long-term upkeep |
 
 ## 2. Rules for every post-P2.5 phase
 
@@ -106,6 +107,12 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
   - Evaluation-set selection that estimates a model's score from n items with a stated standard error.
 - **Oracles.** R `pwr` and `gsDesign` examples; exact enumeration on small selection problems; honest baselines (random, k-center), measured only.
 - **Exit.** The `pwr` and `gsDesign` examples are matched. A frozen data-selection benchmark is reported as-is. Package `torchoed[platform]`.
+
+### S: state-of-the-art integration (after P10, then ongoing; Scientist decision 2026-12-04 16:48 CET, Issue #548)
+- **Placement.** S is the last phase. Before P10 is complete, no S tasks are dispatched and no S landscape Issues are opened.
+- **Components.** Exact and exchange search; approximate design algorithms; certificates; nonlinear, Bayesian and robust design; GPU kernels and solvers; analysis and REML; sequential design; and the modules of the later phases (I, P9, P7, P6, P8, P10).
+- **Cycle per component.** (1) Review: a `[Math]` landscape Issue on the current academic theory and techniques, with open-source code, licences and what TorchOED lacks. (2) Verify: cited claims are spot-checked and any new mathematics is verified independently before use. (3) Integrate: verified improvements become ordinary tasks with exact oracles, held-out cases and same-host measurements. (4) Refresh: the review is repeated periodically as long-term maintenance.
+- **Exit.** None; S continues as maintenance. Each cycle reports what was adopted, what was rejected and why.
 
 ## 4. Scientist decision points (collected)
 

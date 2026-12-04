@@ -1,0 +1,184 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+  "adapter_sha": "8fef3b1e27249600d4869dba4160def1c3ff8bcd",
+  "rows": [
+    {
+      "m": 1000000,
+      "seed": 0,
+      "path": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-04T03:41:21.175796+00:00",
+      "reason": "Controller WORK_EXEC_FAILED before the first CPU call returned; exact transport cause and remote driver exit NOT_VERIFIED. Read-only health checks observed RemoteDisconnected and a timeout before recovery. Controller explicitly stopped the runtime.",
+      "interrupted": true
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "path": "cpu",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "path": "cuda",
+      "status": "NOT_RUN",
+      "reason": "Run ended before this call"
+    }
+  ],
+  "comparisons": [
+    {
+      "m": 1000000,
+      "seed": 0,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "status": "NOT_RUN",
+      "reason": "No completed designs"
+    }
+  ],
+  "max_elements": 1073741824,
+  "science_limit_seconds": 21540,
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "checkout_sha": "b4ba51baca6b281c3fe1841b74cdd36a1308f734",
+  "reason": "Controller WORK_EXEC_FAILED before the first CPU call returned; exact transport cause and remote driver exit NOT_VERIFIED. Read-only health checks observed RemoteDisconnected and a timeout before recovery. Controller explicitly stopped the runtime.",
+  "science_seconds": null,
+  "science_duration_status": "NOT_VERIFIED: remote finalization did not complete",
+  "medians": [
+    {
+      "m": 1000000,
+      "cpu_median": null,
+      "cpu_n": 0,
+      "cuda_median": null,
+      "cuda_n": 0,
+      "paired_cpu_over_cuda_median": null,
+      "paired_n": 0
+    },
+    {
+      "m": 10000000,
+      "cpu_median": null,
+      "cpu_n": 0,
+      "cuda_median": null,
+      "cuda_n": 0,
+      "paired_cpu_over_cuda_median": null,
+      "paired_n": 0
+    }
+  ],
+  "annotation": "Derived final task status from preserved raw checkpoint; no timings/scientific values inferred; no pooling with run1."
+}

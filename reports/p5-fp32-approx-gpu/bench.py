@@ -33,8 +33,7 @@ try:
                             M=F32.mT@(w[:,None]*F32);L=t.linalg.cholesky(M);H=t.cholesky_inverse(L)
                             if c=='D':score=(F32*(F32@H)).sum(1);w=w*score/10
                             else:
-                                Y=F32@H;score=Y.square().sum(1);C=H.trace();w=w*(score/C).sqrt()
-                            w=w/w.sum()
+                                Y=F32@H;score=Y.square().sum(1);C=H.trace();w=w*(score/C).sqrt();w=w/w.sum()
                         search=clock()-tick;tick=clock();w64=w.double();w64/=w64.sum()
                         verified=approximate_design(F,c,tol=1e-6,initial_weights=w64,max_iter=0);verify_seconds=clock()-tick;tick=clock()
                         final=approximate_design(F,c,tol=1e-6,initial_weights=w64);warm=clock()-tick

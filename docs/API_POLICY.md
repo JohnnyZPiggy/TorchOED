@@ -1,0 +1,30 @@
+# API stability policy
+
+This policy applies from 1.0. Until then the same rules apply to minor releases (0.x → 0.x+1), with one deprecation release as the minimum notice.
+
+## Public API
+
+The public API is every name in `torchoed.__all__`, its parameters (name, kind, order, default) and the documented keys of returned dicts. Names starting with `_`, private modules, and undocumented dict keys are not public.
+
+The names are frozen by `tests/test_public_api.py` and the signatures by `tests/test_api_signatures.py` with `tests/api_signatures.json`. Regenerating the JSON is a deliberate API change and must be justified in the pull request.
+
+## Versioning
+
+TorchOED follows Semantic Versioning 2.0.0.
+
+- **Patch** (1.0.x): bug fixes and documentation. No public API change.
+- **Minor** (1.x.0): new names, new keyword parameters with defaults, new returned keys. Existing calls keep working.
+- **Major** (x.0.0): removals and incompatible changes, each deprecated first.
+
+A numerical result that changes because of a bug fix is a fix, not a break; the CHANGELOG states the old and new behaviour.
+
+## Deprecation
+
+1. A deprecated name, parameter or key keeps working for at least two minor releases and at least 90 days.
+2. It warns on use with `warnings.warn("<name> is deprecated since <version> and will be removed in <version>; use <replacement>", FutureWarning, stacklevel=2)`.
+3. The CHANGELOG lists it under **Deprecated** in the release that adds the warning and under **Removed** in the release that removes it.
+4. `website/api.md` marks it "deprecated since <version>" and names the replacement.
+
+## Supported versions
+
+The CI matrix (`.github/workflows/ci.yml`) defines the supported Python, PyTorch and operating systems. Dropping a Python version is a minor-release change announced in the CHANGELOG.

@@ -1,0 +1,20 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-04T15:15:45.335235+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 270.57 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "final_stop_output": "[colab] Stopping session 'sae-exact991-l4'...\n[colab] Session terminated.\n",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 280.42,
+  "balance_after": 270.57,
+  "task_cu_displayed": 9.85,
+  "task_cu_conservative": 10.02,
+  "month_displayed": 24.32,
+  "month_conservative": 25.96,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "elapsed_seconds_for_upper": 13206.83845,
+  "accounting": "Entire allocation attempt start (11:35:38Z) through post-release readback (15:15:45Z) at 2.73 CU/hr (L4 rate), rounded upward; includes H100/A100 rejections, setup, benchmark, download, push, and cleanup.",
+  "explicit_stop": "Verified remote/local SHA-256 match and pushed results.json (cb5a223) before colab stop --session sae-exact991-l4; authenticated zero readback."
+}

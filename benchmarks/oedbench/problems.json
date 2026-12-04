@@ -1,0 +1,18 @@
+{"suite": "oedbench-seed", "version": 1, "region": "cube [-1, 1]^k", "model": "polynomial_features(X, degree)",
+ "I_moments": "uniform on the cube", "problems": [
+  {"id": "cube-k1-quad-D", "k": 1, "degree": 2, "criterion": "D", "levels": 5},
+  {"id": "cube-k1-quad-A", "k": 1, "degree": 2, "criterion": "A", "levels": 5},
+  {"id": "cube-k1-quad-I", "k": 1, "degree": 2, "criterion": "I", "levels": 5},
+  {"id": "cube-k2-quad-D", "k": 2, "degree": 2, "criterion": "D", "levels": 5},
+  {"id": "cube-k2-quad-A", "k": 2, "degree": 2, "criterion": "A", "levels": 5},
+  {"id": "cube-k2-quad-I", "k": 2, "degree": 2, "criterion": "I", "levels": 5},
+  {"id": "cube-k3-quad-D", "k": 3, "degree": 2, "criterion": "D", "levels": 5},
+  {"id": "cube-k3-quad-A", "k": 3, "degree": 2, "criterion": "A", "levels": 5},
+  {"id": "cube-k3-quad-I", "k": 3, "degree": 2, "criterion": "I", "levels": 5},
+  {"id": "cube-k4-quad-D", "k": 4, "degree": 2, "criterion": "D", "levels": 5},
+  {"id": "cube-k4-quad-A", "k": 4, "degree": 2, "criterion": "A", "levels": 5},
+  {"id": "cube-k4-quad-I", "k": 4, "degree": 2, "criterion": "I", "levels": 5},
+  {"id": "cube-k5-quad-D", "k": 5, "degree": 2, "criterion": "D", "levels": 3},
+  {"id": "cube-k5-quad-A", "k": 5, "degree": 2, "criterion": "A", "levels": 3},
+  {"id": "cube-k5-quad-I", "k": 5, "degree": 2, "criterion": "I", "levels": 3}
+]}

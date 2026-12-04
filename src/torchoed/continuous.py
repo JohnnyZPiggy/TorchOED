@@ -1,6 +1,4 @@
 """Continuous quadratic-design certificates from P4_GATE §166."""
-import math
-
 import torch
 
 from ._validation import budget, integer
@@ -52,13 +50,14 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     indices = (sums * unit.new_tensor([5**i for i in range(k-1, -1, -1)])).sum(-1)
     power = X.new_zeros((5,) * k)
     power.view(-1).scatter_add_(0, indices.flatten(), Q.flatten())
-    T = X.new_tensor([[math.comb(a, b)*2**b*(-1)**(a-b) if b<=a else 0
+    choose = ((1,), (1, 1), (1, 2, 1), (1, 3, 3, 1), (1, 4, 6, 4, 1))
+    T = X.new_tensor([[choose[a][b]*2**b*(-1)**(a-b) if b<=a else 0
                        for a in range(5)] for b in range(5)])
-    A = X.new_tensor([[math.comb(j, a)/math.comb(4, a) if a<=j else 0
+    A = X.new_tensor([[choose[j][a]/choose[4][a] if a<=j else 0
                        for a in range(5)] for j in range(5)])
-    left = X.new_tensor([[math.comb(j, i)/2**j if i<=j else 0
+    left = X.new_tensor([[choose[j][i]/2**j if i<=j else 0
                           for i in range(5)] for j in range(5)])
-    right = X.new_tensor([[math.comb(4-j, i-j)/2**(4-j) if i>=j else 0
+    right = X.new_tensor([[choose[4-j][i-j]/2**(4-j) if i>=j else 0
                            for i in range(5)] for j in range(5)])
     leaves = [torch.eye(5, dtype=X.dtype, device=X.device)]
     for _ in range(depth):

@@ -5,7 +5,6 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-import traceback
 
 import torch
 from torchoed import approximate_design, box_certificate, polynomial_features
@@ -30,14 +29,23 @@ def solve(problem):
     F = polynomial_features(grid, degree)
     B = moments(k) if criterion == "I" else None
     r = approximate_design(F, criterion, B=B)
-    c = box_certificate(grid, r["weights"], criterion, B=B, depth=3)
     keep = r["weights"] > 1e-6
-    return dict(id=problem["id"], status="PASS", value=float(r["value"]),
-                grid_efficiency_bound=r["efficiency_bound"], box_upper=c["upper"],
-                box_efficiency_bound=c["efficiency_bound"], iterations=r["iterations"],
+    row = dict(id=problem["id"], status="PASS", value=float(r["value"]),
+                grid_efficiency_bound=r["efficiency_bound"], box_upper=None,
+                box_efficiency_bound=None, iterations=r["iterations"],
                 support=[dict(point=[round(v, 6) for v in point], weight=float(weight))
                          for point, weight in zip(grid[keep].tolist(), r["weights"][keep])],
-                seconds=time.perf_counter()-tick)
+                seconds=0.)
+    try:
+        c = box_certificate(grid, r["weights"], criterion, B=B, depth=3,
+                            max_elements=(5 * 2**3)**k)
+        row.update(box_upper=c["upper"], box_efficiency_bound=c["efficiency_bound"])
+    except (MemoryError, ValueError) as error:
+        if k != 5:
+            raise
+        row.update(status="BLOCKED", error=type(error).__name__)
+    row["seconds"] = time.perf_counter()-tick
+    return row
 
 
 def main(out="reports/i1-oedbench-seed/results.json"):
@@ -55,10 +63,19 @@ def main(out="reports/i1-oedbench-seed/results.json"):
         if time.perf_counter()-started >= 1800:
             row = dict(id=problem["id"], status="NOT_RUN", reason="1800s wall budget exhausted")
         else:
-            try:
+            if problem["k"] == 5:
+                tick = time.perf_counter()
+                try:
+                    child = subprocess.run([sys.executable, __file__, "--problem", json.dumps(problem)],
+                        capture_output=True, text=True, check=True,
+                        timeout=min(600, 1800-(time.perf_counter()-started)))
+                    row = json.loads(child.stdout)
+                except subprocess.TimeoutExpired:
+                    row = dict(id=problem["id"], status="BLOCKED", box_upper=None,
+                               box_efficiency_bound=None, error="time",
+                               seconds=time.perf_counter()-tick)
+            else:
                 row = solve(problem)
-            except Exception:
-                row = dict(id=problem["id"], status="BLOCKED", exception=traceback.format_exc())
         data["results"].append(row)
         data["total_seconds"] = time.perf_counter()-started
         path.write_text(json.dumps(data, indent=2, allow_nan=False)+"\n", encoding="utf-8")
@@ -67,4 +84,7 @@ def main(out="reports/i1-oedbench-seed/results.json"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "reports/i1-oedbench-seed/results.json")
+    if len(sys.argv) > 1 and sys.argv[1] == "--problem":
+        print(json.dumps(solve(json.loads(sys.argv[2])), allow_nan=False))
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else "reports/i1-oedbench-seed/results.json")

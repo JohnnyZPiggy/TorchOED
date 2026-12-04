@@ -38,7 +38,7 @@ def test_exact_design_oracles(small_results):
     square = small_results["cube-k2-quad-D"]
     assert square["value"] == pytest.approx(math.log(u*u*v*(u-v)*(u+v-2*u*u)), abs=1e-8)
     assert square["box_efficiency_bound"] >= 1-1e-6
-    assert A["value"] == pytest.approx(8., rel=1e-8)  # Required #1009 oracle; sign ruling pending.
+    assert A["value"] == pytest.approx(-8., rel=1e-8)  # Architect ruling7421647093: public maximization sign.
 
 
 def test_box_contains_grid(small_results):

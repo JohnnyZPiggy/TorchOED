@@ -1451,6 +1451,7 @@ def _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max
             ids = torch.randperm(m, generator=generator)[:n].sort().values
         else:
             ids = torch.cat((fixed, pool[torch.randperm(len(pool), generator=generator)[:n-len(fixed)]])).sort().values
+        ids = ids.to(F.device)
         if criterion == "D":
             if _verified_information(F,ids) is None:
                 return None
@@ -1460,7 +1461,7 @@ def _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max
                 d_optimality(M,max_elements=max_elements)
             except ValueError:
                 return None
-        free = None if fixed is None else ~torch.isin(ids,fixed)
+        free = None if fixed is None else ~torch.isin(ids,fixed.to(F.device))
         if criterion == "D":
             result = k2_exchange(F, ids, max_iter=max_iter, tile_size=tile_size,
                                  max_elements=max_elements, _free_positions=free)

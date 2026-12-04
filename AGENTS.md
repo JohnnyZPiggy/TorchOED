@@ -1,11 +1,11 @@
 # TorchOED — SAE V3.4 project entrypoint
 
-SAE pin: `4129001fffcb336f5203e4b0d6765d7a0ea3150c` (V3.4 + one-page-per-concept cleanup and Performance Patch workflow, SAE-Framework PRs #74–#76; adopted 2026-11-03; Colab controller and Simplicity Contract unchanged since `5fb26304`). Configuration: [sae.yaml](sae.yaml).
-Read the actual [pinned constitution](https://github.com/JohnnyZPiggy/SAE-Framework/blob/4129001fffcb336f5203e4b0d6765d7a0ea3150c/AGENTS.md), assigned role and task-relevant workflows via [.sae/README.md](.sae/README.md); do not silently upgrade or assume links were read.
+SAE pin: `711f4a113b0b9c8cd0ffc96b74c809d0130626b2` (V3.5: kernel research and opt-in scheduled agents with role cards, SAE-Framework PRs #78–#79; adopted 2026-12-04, previous pin `4129001f` from 2026-11-03; Colab controller and Simplicity Contract unchanged since `5fb26304`). Configuration: [sae.yaml](sae.yaml).
+Read the actual [pinned constitution](https://github.com/JohnnyZPiggy/SAE-Framework/blob/711f4a113b0b9c8cd0ffc96b74c809d0130626b2/AGENTS.md), assigned role and task-relevant workflows via [.sae/README.md](.sae/README.md); do not silently upgrade or assume links were read.
 
 ## Simplicity first (Engineer: read before writing code)
 
-The [Simplicity Contract](https://github.com/JohnnyZPiggy/SAE-Framework/blob/4129001fffcb336f5203e4b0d6765d7a0ea3150c/governance/SIMPLICITY_CONTRACT.md) overrides any older rule or habit that asks for more. The smallest change that meets the Issue's Definition of Done is the correct change.
+The [Simplicity Contract](https://github.com/JohnnyZPiggy/SAE-Framework/blob/711f4a113b0b9c8cd0ffc96b74c809d0130626b2/governance/SIMPLICITY_CONTRACT.md) overrides any older rule or habit that asks for more. The smallest change that meets the Issue's Definition of Done is the correct change.
 
 1. **Validate only at trust boundaries** (CLI args, files, provider output), only the fields you use. Trust internal code: no re-checking shapes/dtypes/types your own code produced. Let torch and Python raise.
 2. **Catch an exception only if you then do something different.** No catch-and-rename, no custom error-code taxonomies.

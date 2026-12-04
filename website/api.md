@@ -343,6 +343,11 @@ Returns the sensitivity upper bound, efficiency bound and criterion value as Pyt
 Memory is (5 · 2^depth)^k entries; float64 bounds are not interval certificates.
 Only full quadratic models (q=2, sensitivity coordinate degree n=4) are supported.
 
+`continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = None, X0: torch.Tensor | None = None, tol: float = 1e-6, max_iter: int = 200, depth: int = 3, max_depth: int = 6, max_elements: int = 10_000_000) -> dict`
+
+Vertex-direction optimization uses Bernstein point selection and fresh whole-cube float64 bounds (§168); I requires positive-definite B.
+Returns support, weights, value, upper bound, efficiency bound, depth, iterations and stopping reason, including unmet targets at caps.
+
 ## Discrete choice designs
 
 `mnl_information(X: torch.Tensor, beta: torch.Tensor) -> torch.Tensor`

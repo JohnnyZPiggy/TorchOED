@@ -1,0 +1,18 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-04T17:04:51.334745+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "balance_before": 270.57,
+  "balance_after": 270.1,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "task_cu_displayed": 0.47,
+  "task_cu_conservative": 0.6,
+  "month_displayed": 24.79,
+  "month_conservative": 26.56,
+  "month_hard_stop": 185,
+  "month_budget": 200,
+  "cost_scope": "Full controller-launch-to-post-release elapsed at observed rate rounded up;includes rejected requests/idle/cleanup. Displayed baseline24.32 derived from11.03 atbalance283.86 plus13.29 tobalance270.57;may settle later.",
+  "custody_pushed_before_stop": false
+}

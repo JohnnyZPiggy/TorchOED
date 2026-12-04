@@ -1,0 +1,19 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-03T23:12:27.075392+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 287.99 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 291.07,
+  "balance_after": 287.99,
+  "resume_cu_displayed": 3.08,
+  "resume_cu_conservative": 3.39,
+  "task_cu_displayed": 3.08,
+  "task_cu_conservative": 3.42,
+  "month_displayed": 6.9,
+  "month_conservative": 7.66,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "accounting": "Displayed balance delta may settle later;conservative full allocated-controller duration at observed rate rounded upward to0.01CU. Prior0.03 already in month4.27;added once to task total."
+}

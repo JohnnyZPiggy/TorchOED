@@ -1,0 +1,456 @@
+{
+  "scientific_status": "BLOCKED",
+  "library": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "executed_adapter": "da6874f639cd276082821a74a48416eecb3596cf",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "tf32_hardware": false,
+  "tf32_note": "no TF32 hardware",
+  "cli_version": "0.7.4",
+  "controllers": [
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "da6874f639cd276082821a74a48416eecb3596cf",
+      "run_id": "fp741-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.57,
+      "balance_after": 270.57,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 38.373833950000005
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "da6874f639cd276082821a74a48416eecb3596cf",
+      "run_id": "fp741-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.57,
+      "balance_after": 270.57,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 73.54241862800001
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "da6874f639cd276082821a74a48416eecb3596cf",
+      "run_id": "fp741-l4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.57,
+      "balance_after": 270.57,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 72.27884751099998
+    },
+    {
+      "status": "CLEANUP_FAILED",
+      "error": "WORK_EXEC_FAILED",
+      "source_sha": "da6874f639cd276082821a74a48416eecb3596cf",
+      "run_id": "fp741-t4",
+      "created": true,
+      "cleanup_confirmed": false,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "download",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "download",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "stop",
+          "status": "EXECUTABLE_FAILED",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "stop",
+          "status": "EXECUTABLE_FAILED",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "T4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "Tesla T4",
+            "memory_total_mib": 15360,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "Tesla T4",
+          "capability": [
+            7,
+            5
+          ]
+        }
+      },
+      "assignments_before": 0,
+      "assignments_after": null,
+      "balance_before": 270.57,
+      "balance_after": null,
+      "artifact_sha256": {
+        "g1-crossover.json": "7296a2065d887192ce0198f15e786401d4b4503d38d30c08e3670116aa173467"
+      },
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "work_exit_code": 1,
+      "artifact_status": "RUNNING",
+      "driver_exit": "DOWNLOAD_FAILED",
+      "driver_log_tail": "\n",
+      "total_seconds": 1428.1383113979998
+    }
+  ],
+  "allocation_attempts": [
+    {
+      "device": "H100",
+      "exit_code": 1,
+      "error": "quota/entitlement"
+    },
+    {
+      "device": "A100",
+      "exit_code": 1,
+      "error": "Service Unavailable"
+    },
+    {
+      "device": "L4",
+      "exit_code": 1,
+      "error": "Service Unavailable"
+    },
+    {
+      "device": "T4",
+      "exit_code": 0,
+      "error": null
+    }
+  ],
+  "connectivity_preflight": [
+    {
+      "utc": "2026-12-04T16:35:53.360098+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "216.239.32.180\n216.239.36.180\n216.239.38.180\n216.239.34.180\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 270.57 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T16:36:07.107531+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "216.239.36.180\n216.239.38.180\n216.239.34.180\n216.239.32.180\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 270.57 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T16:36:14.448369+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "216.239.32.180\n216.239.36.180\n216.239.38.180\n216.239.34.180\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 270.57 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    }
+  ],
+  "custody": {
+    "utc": "2026-12-04T17:04:51.304029+00:00",
+    "pushed_before_stop": false,
+    "hash_equal": true,
+    "local_sha256": "1e376c0a7df7f6d3747e28bbfa9e85b7b69698c58b1af771a667afc1a07d996f",
+    "remote_sha256": "1e376c0a7df7f6d3747e28bbfa9e85b7b69698c58b1af771a667afc1a07d996f",
+    "custody_sha": "c12767856320218ee30ee84ff5aae482c28ca4a3",
+    "commit_timing": "AFTER authenticated runtime disappearance;required pre-stop push NOT_DONE",
+    "failure": "Scratch custody hook assumed /mnt/c/Program Files/Git/cmd/git.exe,which does not exist;OSError prevented commit/push and original stop hook. Actual Git is on D:;verified corrected binary2.56.0.windows.1. Runtime independently read back0assignments before manual stop,which returned session not found;exact disappearance cause NOT_VERIFIED.",
+    "git_binary_repaired_to": "/mnt/d/Program Files (x86)/Git/cmd/git.exe"
+  },
+  "results_sha256": "1e376c0a7df7f6d3747e28bbfa9e85b7b69698c58b1af771a667afc1a07d996f",
+  "float64_target_checks": [
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp64",
+      "bound": 0.9999990714149612,
+      "pass_target": true
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp32",
+      "bound": 0.9999991516477217,
+      "pass_target": true
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "tf32",
+      "bound": 0.9999991516477217,
+      "pass_target": true
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp64",
+      "bound": 0.9999991298792688,
+      "pass_target": true
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp32",
+      "bound": 0.9999990289777205,
+      "pass_target": true
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "tf32",
+      "bound": 0.9999990289777205,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp64",
+      "bound": 0.9999990641718617,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp32",
+      "bound": 0.9999990051132793,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "tf32",
+      "bound": 0.9999990051132793,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp64",
+      "bound": 0.9999990242203948,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp32",
+      "bound": 0.9999990030406333,
+      "pass_target": true
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "tf32",
+      "bound": 0.9999990030406333,
+      "pass_target": true
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp64",
+      "bound": 0.9999990430145291,
+      "pass_target": true
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp32",
+      "bound": 0.9999990407794574,
+      "pass_target": true
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "tf32",
+      "bound": 0.9999990407794574,
+      "pass_target": true
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp64",
+      "bound": 0.9999990064054017,
+      "pass_target": true
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp32",
+      "bound": 0.9999990483758064,
+      "pass_target": true
+    }
+  ],
+  "deadline_utc": "2026-12-04T20:00:00Z",
+  "bounds": {
+    "science_seconds": 7200,
+    "cell_seconds": 7200,
+    "task_cu": 20
+  },
+  "timing_scope": "Synchronized per-path timings. FP32 search includes F.float/uniform setup;verification includes conversion+normalization. Measured ratio=(search+warm finish)/fp64 excludes verification,as specified.",
+  "memory_scope": "PyTorch allocator peak reset per path;includes live persistent F and any prior-path buffers,excludes CUDA context/non-PyTorch allocations.",
+  "raw_results_unchanged_after_custody": true
+}

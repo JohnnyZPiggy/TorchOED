@@ -1,0 +1,1156 @@
+{
+  "library": "d48270774fb54d556665f2ccdbd65c16115dd534",
+  "checkout_sha": "d48270774fb54d556665f2ccdbd65c16115dd534",
+  "executed_adapter": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+  "baseline_driver_blob": "d1c186a76021deaba99b91ecc6aa248eaa9d9cc7",
+  "executed_driver_blob": "4fac423f4d3aa7988a6783235a4198785549e4e7",
+  "driver_diff": "diff --git a/reports/w23-exact-gpu/bench.py b/reports/w23-exact-gpu-run2/bench.py\nindex d1c186a..4fac423 100644\n--- a/reports/w23-exact-gpu/bench.py\n+++ b/reports/w23-exact-gpu-run2/bench.py\n@@ -1,11 +1,10 @@\n \"\"\"#879 frozen exact A/I and structured CPU/CUDA cells, no repeats.\"\"\"\n import json, os, pathlib, platform, signal, subprocess, sys, time, traceback\n import torch as t\n-t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover.json')\n-source='a10b24f067c7137cb3d0da6b93689e79e48272a2'\n-cells=[(kind,m,c) for kind,m,cs in [('U',1000,'AI'),('U',10000,'AI'),('U',100000,'AI'),('B4',81,'DAI'),('S4',81,'DAI')] for c in cs]\n+t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover-run2.json')\n+source='d48270774fb54d556665f2ccdbd65c16115dd534'\n+cells=[(kind,m,c) for kind,m,cs in [('B4',81,'DAI'),('S4',81,'DAI'),('U',1000,'AI'),('U',10000,'AI'),('U',100000,'AI')] for c in cs]\n rows=[dict(case=kind,m=m,criterion=c,path=d,status='NOT_RUN') for kind,m,c in cells for d in ['cpu','cuda']]\n-rows[0]={'case': 'U', 'm': 1000, 'criterion': 'A', 'path': 'cpu', 'status': 'PASS', 'seconds': 9.343801406999972, 'objective': -2.510823127661869, 'efficiency_floor': 0.9322530096215504, 'ids': [952, 11, 82, 223, 277, 51, 854, 579, 97, 649, 133, 241, 454, 400, 181, 890, 114, 938, 442, 779, 917, 210, 620, 956, 572, 673, 681, 169, 426, 652, 215, 775, 368, 337, 912, 584, 658, 532, 654, 246, 66, 96], 'shared_cpu_score': -2.510823127661869, 'returned_vs_shared_difference': 0.0, 'returned_vs_shared_pass': True, 'peak_gpu_bytes': 0, 'adapter_sha': 'c54602124960d1ca30b279d8762bbbece696e2f0', 'origin': 'previous allocation per Architect ruling;never rerun'}\n data=dict(status='RUNNING',source_sha=source,adapter_sha=os.environ['SAE_CANDIDATE_SHA'],rows=rows,comparisons=[],device_observed=json.loads(os.environ['SAE_DEVICE_OBSERVED']),environment=dict(python=platform.python_version(),torch=t.__version__,cuda=t.version.cuda,threads=t.get_num_threads(),cpu=next(l.split(':',1)[1].strip() for l in pathlib.Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name'))))\n def save():p.write_text(json.dumps(data,indent=2,allow_nan=False)+'\\n')\n def timeout(*_):raise TimeoutError('first of7200s pair/18000s science budget reached')\n@@ -13,7 +12,7 @@ def sync(d):\n     if d=='cuda':t.cuda.synchronize()\n signal.signal(signal.SIGALRM,timeout);current=None;save()\n try:\n-    repo=pathlib.Path('/content/torchoed879')\n+    repo=pathlib.Path('/content/torchoed986')\n     subprocess.run(['git','clone','--filter=blob:none','--no-checkout','-q','https://github.com/JohnnyZPiggy/TorchOED.git',str(repo)],check=True,timeout=120)\n     subprocess.run(['git','checkout','--detach','-q',source],cwd=repo,check=True,timeout=90)\n     data['checkout_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip();sys.path.insert(0,str(repo/'src'))\n@@ -56,7 +55,7 @@ try:\n         if cpu['status']!='PASS' or gpu['status']!='PASS':\n             data['comparisons'].append(dict(case=kind,m=m,criterion=c,status='NOT_RUN',reason='one path failed'));save();continue\n         difference=cpu['shared_cpu_score']-gpu['shared_cpu_score'];passed=abs(difference)<=1e-10*abs(cpu['shared_cpu_score'])\n-        data['comparisons'].append(dict(case=kind,m=m,criterion=c,ids_equal=cpu['ids']==gpu['ids'],ids_multiset_equal=sorted(cpu['ids'])==sorted(gpu['ids']),objective_difference=difference,status='PASS' if passed else 'FAIL',cpu_over_cuda=cpu['seconds']/gpu['seconds'] if index else None,timing_comparable=bool(index),timing_reason='same current allocation' if index else 'CPU preserved from prior allocation;ratio NOT_RUN'));save()\n+        data['comparisons'].append(dict(case=kind,m=m,criterion=c,ids_equal=cpu['ids']==gpu['ids'],ids_multiset_equal=sorted(cpu['ids'])==sorted(gpu['ids']),objective_difference=difference,status='PASS' if passed else 'FAIL',cpu_over_cuda=cpu['seconds']/gpu['seconds'],timing_comparable=True,timing_reason='same current allocation'));save()\n     data['status']='PASS' if all(r['status']=='PASS' and r.get('returned_vs_shared_pass',True) and r.get('W12_pass',True) for r in rows) and all(r['status']=='PASS' for r in data['comparisons']) else 'BLOCKED'\n except Exception:\n     data.update(status='BLOCKED',error=traceback.format_exc())\n",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "cli_version": "0.7.4",
+  "connectivity_preflight": [
+    {
+      "utc": "2026-12-04T05:32:27.341238+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "74.125.29.139\n74.125.29.102\n74.125.29.113\n74.125.29.100\n74.125.29.138\n74.125.29.101\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 284.62 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T05:32:41.893951+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "74.125.29.139\n74.125.29.102\n74.125.29.113\n74.125.29.100\n74.125.29.138\n74.125.29.101\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 284.62 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T05:32:49.186569+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "216.239.32.180\n216.239.34.180\n216.239.38.180\n216.239.36.180\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 284.62 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    }
+  ],
+  "controllers": [
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+      "run_id": "exact986-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 284.62,
+      "balance_after": 284.62,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 42.92037169700001
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+      "run_id": "exact986-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 284.62,
+      "balance_after": 284.62,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 75.95320805
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+      "run_id": "exact986-l4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 284.62,
+      "balance_after": 284.62,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 66.40736260600002
+    },
+    {
+      "status": "CLEANUP_FAILED",
+      "error": "DOWNLOAD_FAILED",
+      "source_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+      "run_id": "exact986-t4",
+      "created": true,
+      "cleanup_confirmed": false,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "exec",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "download",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "download",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "exec",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "exec",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "stop",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "stop",
+          "status": "TIMEOUT",
+          "exit_code": -1
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "T4",
+      "device_observed": {
+        "nvidia_smi": [
+          {
+            "name": "Tesla T4",
+            "memory_total_mib": 15360,
+            "driver_version": "580.82.07"
+          }
+        ],
+        "torch": {
+          "status": "AVAILABLE",
+          "version": "2.14.1+cu130",
+          "cuda": "13.0",
+          "name": "Tesla T4",
+          "capability": [
+            7,
+            5
+          ]
+        }
+      },
+      "assignments_before": 0,
+      "assignments_after": null,
+      "balance_before": 284.62,
+      "balance_after": null,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "work_exit_code": 1,
+      "driver_exit": "DOWNLOAD_FAILED",
+      "driver_log_tail": "",
+      "content_listing": "",
+      "total_seconds": 1462.962636825
+    }
+  ],
+  "allocation_attempts": [
+    {
+      "device": "H100",
+      "exit_code": 1,
+      "error": "Backend rejected H100: quota/entitlement"
+    },
+    {
+      "device": "A100",
+      "exit_code": 1,
+      "error": "Service Unavailable"
+    },
+    {
+      "device": "L4",
+      "exit_code": 1,
+      "error": "Service Unavailable"
+    },
+    {
+      "device": "T4",
+      "exit_code": 0,
+      "error": ""
+    }
+  ],
+  "transport_events": [
+    {
+      "utc": "2026-12-04T05:56:54.463205+00:00",
+      "operation": "usage",
+      "attempt": 1,
+      "error": "TimeoutExpired"
+    },
+    {
+      "utc": "2026-12-04T05:57:15.191817+00:00",
+      "operation": "usage",
+      "attempt": 2,
+      "exit_code": 1,
+      "error": "readback failed"
+    }
+  ],
+  "external_health_events": [
+    {
+      "failed": {
+        "linuxAlive": true,
+        "checksFailed": 0,
+        "hostAlive": true,
+        "counts": {
+          "RUNNING": 1,
+          "NOT_RUN": 4,
+          "PASS": 9,
+          "BLOCKED": 10
+        },
+        "active": [
+          {
+            "case": "U",
+            "m": 10000,
+            "criterion": "I",
+            "path": "cpu"
+          }
+        ],
+        "science": "RUNNING",
+        "utc": "2026-12-04T05:57:07.0116252Z",
+        "usage": "",
+        "usageExit": 124
+      },
+      "retry": {
+        "usage": "",
+        "checksFailed": 0,
+        "utc": "2026-12-04T05:57:29.3037956Z",
+        "usageExit": 1,
+        "counts": {
+          "RUNNING": 1,
+          "BLOCKED": 10,
+          "NOT_RUN": 4,
+          "PASS": 9
+        },
+        "hostAlive": true,
+        "linuxAlive": true,
+        "active": [
+          {
+            "case": "U",
+            "m": 10000,
+            "criterion": "I",
+            "path": "cpu"
+          }
+        ],
+        "science": "RUNNING"
+      }
+    }
+  ],
+  "recovery_initial_liveness": {
+    "utc": "2026-12-04T06:07:20.575851+00:00",
+    "driver_alive": true,
+    "driver_pids": [
+      "1303"
+    ],
+    "inspected_pid_count": 12,
+    "method": "Read-only CLI download of /proc children and cmdline;exact /content/g1_driver.py argv match,not queued kernel execution."
+  },
+  "replacement_monitor": {
+    "status": "REMOTE_DRIVER_NOT_VERIFIED_ALIVE",
+    "remote_pid": 1303,
+    "science_reexecuted": false,
+    "reallocated": false,
+    "started_utc": "2026-12-04T06:08:02.939577+00:00",
+    "original_controller": "CLEANUP_FAILED/DOWNLOAD_FAILED retained",
+    "health_errors": [],
+    "last_verified_utc": "2026-12-04T06:11:29.920328+00:00",
+    "remote_driver_alive": true,
+    "stop": {
+      "exit_code": 0,
+      "stdout": "[colab] Stopping session 'sae-exact986-t4'...\n[colab] Session terminated.\n",
+      "error": null
+    },
+    "sessions": {
+      "exit_code": 0,
+      "stdout": "[colab] No active sessions found on server.\n",
+      "error": null
+    },
+    "usage": {
+      "exit_code": 0,
+      "stdout": "Current balance: 283.96 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+      "error": null
+    },
+    "released": true,
+    "ended_utc": "2026-12-04T06:12:26.822941+00:00"
+  },
+  "raw_checkpoint": {
+    "status": "RUNNING",
+    "source_sha": "d48270774fb54d556665f2ccdbd65c16115dd534",
+    "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+    "rows": [
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "D",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 2.006829227999958,
+        "objective": 32.95803107277601,
+        "efficiency_floor": 0.8910042544570045,
+        "ids": [
+          5,
+          20,
+          24,
+          27,
+          62,
+          64,
+          74,
+          78,
+          0,
+          8,
+          11,
+          42,
+          49,
+          56,
+          57,
+          80,
+          1,
+          6,
+          18,
+          26,
+          29,
+          61,
+          68,
+          72
+        ],
+        "shared_cpu_score": 32.95803107277601,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": 32.95803107277601,
+        "W12_difference": 0.0,
+        "W12_pass": true
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "D",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1426, in optimal_design\n    return _blocked_design(F,n,blocks,criterion,fixed_ids,restarts,generator,max_iter,max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 891, in _blocked_design\n    raise ValueError(\"blocked search requires CPU float64 features\")\nValueError: blocked search requires CPU float64 features\n"
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "A",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 4.344101026999965,
+        "objective": -1.6387385605965425,
+        "efficiency_floor": 0.930435359688778,
+        "ids": [
+          8,
+          12,
+          25,
+          29,
+          40,
+          60,
+          63,
+          80,
+          4,
+          11,
+          18,
+          30,
+          44,
+          51,
+          55,
+          74,
+          1,
+          15,
+          23,
+          27,
+          46,
+          59,
+          70,
+          75
+        ],
+        "shared_cpu_score": -1.6387385605965425,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": -1.6387385605965425,
+        "W12_difference": 0.0,
+        "W12_pass": true
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "A",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1426, in optimal_design\n    return _blocked_design(F,n,blocks,criterion,fixed_ids,restarts,generator,max_iter,max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 891, in _blocked_design\n    raise ValueError(\"blocked search requires CPU float64 features\")\nValueError: blocked search requires CPU float64 features\n"
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "I",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 3.4985416490000034,
+        "objective": -0.5895762572514831,
+        "efficiency_floor": 0.8836851617191598,
+        "ids": [
+          6,
+          11,
+          43,
+          49,
+          56,
+          57,
+          72,
+          80,
+          8,
+          12,
+          22,
+          27,
+          47,
+          61,
+          71,
+          78,
+          1,
+          18,
+          26,
+          32,
+          51,
+          60,
+          64,
+          77
+        ],
+        "shared_cpu_score": -0.5895762572514831,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": -0.5895762572514831,
+        "W12_difference": 0.0,
+        "W12_pass": true
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "I",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1426, in optimal_design\n    return _blocked_design(F,n,blocks,criterion,fixed_ids,restarts,generator,max_iter,max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 891, in _blocked_design\n    raise ValueError(\"blocked search requires CPU float64 features\")\nValueError: blocked search requires CPU float64 features\n"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "D",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 4.1439825219999875,
+        "objective": 31.02750714031874,
+        "efficiency_floor": 0.6747751931301009,
+        "ids": [
+          2,
+          6,
+          18,
+          26,
+          54,
+          69,
+          74,
+          76,
+          0,
+          8,
+          20,
+          24,
+          57,
+          62,
+          64,
+          80,
+          29,
+          33,
+          44,
+          49,
+          61,
+          68,
+          72,
+          78
+        ],
+        "shared_cpu_score": 31.027507140318743,
+        "returned_vs_shared_difference": -3.552713678800501e-15,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": 31.02750714031874,
+        "W12_difference": 3.552713678800501e-15,
+        "W12_pass": true
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "D",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1424, in optimal_design\n    return _split_design(F, n, whole_plots, hard, eta, criterion, fixed_ids, restarts, generator, max_iter, max_elements, blocks, subplots, subplot_hard, eta_sub)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1069, in _split_design\n    raise ValueError(f\"split-plot {criterion} search requires CPU float64 features\")\nValueError: split-plot D search requires CPU float64 features\n"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "A",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 3.742621654000004,
+        "objective": -3.5924357857244535,
+        "efficiency_floor": 0.5082189996903189,
+        "ids": [
+          31,
+          39,
+          43,
+          47,
+          27,
+          37,
+          41,
+          51,
+          8,
+          11,
+          15,
+          22,
+          0,
+          13,
+          18,
+          26,
+          60,
+          63,
+          77,
+          79,
+          56,
+          71,
+          73,
+          75
+        ],
+        "shared_cpu_score": -3.5924357857244518,
+        "returned_vs_shared_difference": -1.7763568394002505e-15,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": -3.592435785724454,
+        "W12_difference": 2.220446049250313e-15,
+        "W12_pass": true
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "A",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1424, in optimal_design\n    return _split_design(F, n, whole_plots, hard, eta, criterion, fixed_ids, restarts, generator, max_iter, max_elements, blocks, subplots, subplot_hard, eta_sub)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1069, in _split_design\n    raise ValueError(f\"split-plot {criterion} search requires CPU float64 features\")\nValueError: split-plot A search requires CPU float64 features\n"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "I",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 5.025569574999963,
+        "objective": -1.179998371305559,
+        "efficiency_floor": 0.4979594918513858,
+        "ids": [
+          28,
+          30,
+          35,
+          41,
+          56,
+          62,
+          67,
+          78,
+          60,
+          70,
+          72,
+          77,
+          7,
+          11,
+          21,
+          26,
+          0,
+          5,
+          15,
+          19,
+          31,
+          36,
+          47,
+          51
+        ],
+        "shared_cpu_score": -1.179998371305559,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0,
+        "W12_reference": -1.1799983713055593,
+        "W12_difference": 2.220446049250313e-16,
+        "W12_pass": true
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "I",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1424, in optimal_design\n    return _split_design(F, n, whole_plots, hard, eta, criterion, fixed_ids, restarts, generator, max_iter, max_elements, blocks, subplots, subplot_hard, eta_sub)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1069, in _split_design\n    raise ValueError(f\"split-plot {criterion} search requires CPU float64 features\")\nValueError: split-plot I search requires CPU float64 features\n"
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "A",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 10.413298262000012,
+        "objective": -2.510823127661869,
+        "efficiency_floor": 0.9322530096215504,
+        "ids": [
+          952,
+          11,
+          82,
+          223,
+          277,
+          51,
+          854,
+          579,
+          97,
+          649,
+          133,
+          241,
+          454,
+          400,
+          181,
+          890,
+          114,
+          938,
+          442,
+          779,
+          917,
+          210,
+          620,
+          956,
+          572,
+          673,
+          681,
+          169,
+          426,
+          652,
+          215,
+          775,
+          368,
+          337,
+          912,
+          584,
+          658,
+          532,
+          654,
+          246,
+          66,
+          96
+        ],
+        "shared_cpu_score": -2.510823127661869,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "A",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1433, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1472, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1469, in attempt\n    result = _linear_exchange(F, ids, B, criterion, max_iter, _free_positions=free, max_elements=max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 560, in _linear_exchange\n    for positions,incoming_ids in candidates:\n                                  ^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 514, in _linear_pair_moves\n    for pairs,gains in _linear_pair_scores(F,ids,criterion,max_elements,free_positions,\n                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                         tolerance=tolerance,cutoff=cutoff):\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 492, in _linear_pair_scores\n    for pairs,flat in tiles:\n                      ^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 346, in _linear_removal_tiles\n    lengths = (upper-positions-1).clamp_min(0)\n               ~~~~~^~~~~~~~~~\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n"
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "I",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 28.445141976000002,
+        "objective": -0.33066399307415156,
+        "efficiency_floor": 0.9422175849514747,
+        "ids": [
+          890,
+          529,
+          584,
+          96,
+          97,
+          51,
+          849,
+          562,
+          501,
+          649,
+          53,
+          258,
+          210,
+          293,
+          962,
+          748,
+          695,
+          938,
+          442,
+          142,
+          83,
+          155,
+          795,
+          917,
+          159,
+          645,
+          169,
+          600,
+          95,
+          198,
+          233,
+          775,
+          77,
+          922,
+          188,
+          301,
+          586,
+          958,
+          736,
+          833,
+          532,
+          246
+        ],
+        "shared_cpu_score": -0.33066399307415156,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "I",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1433, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1472, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1469, in attempt\n    result = _linear_exchange(F, ids, B, criterion, max_iter, _free_positions=free, max_elements=max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 560, in _linear_exchange\n    for positions,incoming_ids in candidates:\n                                  ^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 514, in _linear_pair_moves\n    for pairs,gains in _linear_pair_scores(F,ids,criterion,max_elements,free_positions,\n                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                         tolerance=tolerance,cutoff=cutoff):\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 492, in _linear_pair_scores\n    for pairs,flat in tiles:\n                      ^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 346, in _linear_removal_tiles\n    lengths = (upper-positions-1).clamp_min(0)\n               ~~~~~^~~~~~~~~~\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n"
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "A",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 886.3043807490001,
+        "objective": -1.9963002074025682,
+        "efficiency_floor": 0.9386200843839706,
+        "ids": [
+          9757,
+          9098,
+          6662,
+          3103,
+          9093,
+          53,
+          5939,
+          3021,
+          4431,
+          958,
+          8751,
+          4275,
+          3004,
+          4166,
+          8327,
+          1614,
+          1906,
+          2379,
+          4456,
+          7589,
+          4583,
+          3495,
+          7750,
+          3388,
+          775,
+          77,
+          1029,
+          9676,
+          5957,
+          8221,
+          4167,
+          4618,
+          3684,
+          9656,
+          6505,
+          5622,
+          9803,
+          854,
+          8939,
+          5221,
+          4728,
+          7640
+        ],
+        "shared_cpu_score": -1.9963002074025682,
+        "returned_vs_shared_difference": 0.0,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "A",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1433, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1472, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1469, in attempt\n    result = _linear_exchange(F, ids, B, criterion, max_iter, _free_positions=free, max_elements=max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 560, in _linear_exchange\n    for positions,incoming_ids in candidates:\n                                  ^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 514, in _linear_pair_moves\n    for pairs,gains in _linear_pair_scores(F,ids,criterion,max_elements,free_positions,\n                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                         tolerance=tolerance,cutoff=cutoff):\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 492, in _linear_pair_scores\n    for pairs,flat in tiles:\n                      ^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 346, in _linear_removal_tiles\n    lengths = (upper-positions-1).clamp_min(0)\n               ~~~~~^~~~~~~~~~\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n"
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "I",
+        "path": "cpu",
+        "status": "PASS",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "seconds": 530.392632652,
+        "objective": -0.28630084525852045,
+        "efficiency_floor": 0.9338838935194711,
+        "ids": [
+          8969,
+          7003,
+          6662,
+          3554,
+          3004,
+          4041,
+          5996,
+          9877,
+          7933,
+          8834,
+          8751,
+          8221,
+          4618,
+          5939,
+          5085,
+          7311,
+          1752,
+          8337,
+          1058,
+          6790,
+          4583,
+          3511,
+          400,
+          902,
+          1708,
+          938,
+          2170,
+          7237,
+          958,
+          5221,
+          4166,
+          9803,
+          8043,
+          7143,
+          8783,
+          4643,
+          7864,
+          854,
+          6388,
+          5915,
+          9830,
+          4586
+        ],
+        "shared_cpu_score": -0.2863008452585204,
+        "returned_vs_shared_difference": -5.551115123125783e-17,
+        "returned_vs_shared_pass": true,
+        "peak_gpu_bytes": 0
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "I",
+        "path": "cuda",
+        "status": "BLOCKED",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd",
+        "exception": "Traceback (most recent call last):\n  File \"/content/g1_driver.py\", line 40, in <module>\n    r=optimal_design(F.to(d),n,criterion=c,generator=t.Generator().manual_seed(0),**args);sync(d);seconds=time.perf_counter()-tick\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1433, in optimal_design\n    return _exact_design(F, n, criterion, fixed_ids, restarts, generator, max_iter, max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1472, in _exact_design\n    best, best_restart, starts, objectives = _restarts(restarts, attempt)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 26, in _restarts\n    while (trial := attempt()) is None:\n                    ~~~~~~~^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 1469, in attempt\n    result = _linear_exchange(F, ids, B, criterion, max_iter, _free_positions=free, max_elements=max_elements)\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 560, in _linear_exchange\n    for positions,incoming_ids in candidates:\n                                  ^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 514, in _linear_pair_moves\n    for pairs,gains in _linear_pair_scores(F,ids,criterion,max_elements,free_positions,\n                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                         tolerance=tolerance,cutoff=cutoff):\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 492, in _linear_pair_scores\n    for pairs,flat in tiles:\n                      ^^^^^\n  File \"/content/torchoed986/src/torchoed/d_optimal_design.py\", line 346, in _linear_removal_tiles\n    lengths = (upper-positions-1).clamp_min(0)\n               ~~~~~^~~~~~~~~~\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n"
+      },
+      {
+        "case": "U",
+        "m": 100000,
+        "criterion": "A",
+        "path": "cpu",
+        "status": "RUNNING",
+        "adapter_sha": "94b8f5766632498879b420c7e25aabfff6fd4ccd"
+      },
+      {
+        "case": "U",
+        "m": 100000,
+        "criterion": "A",
+        "path": "cuda",
+        "status": "NOT_RUN"
+      },
+      {
+        "case": "U",
+        "m": 100000,
+        "criterion": "I",
+        "path": "cpu",
+        "status": "NOT_RUN"
+      },
+      {
+        "case": "U",
+        "m": 100000,
+        "criterion": "I",
+        "path": "cuda",
+        "status": "NOT_RUN"
+      }
+    ],
+    "comparisons": [
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "D",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "A",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "B4",
+        "m": 81,
+        "criterion": "I",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "D",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "A",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "S4",
+        "m": 81,
+        "criterion": "I",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "A",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "U",
+        "m": 1000,
+        "criterion": "I",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "A",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      },
+      {
+        "case": "U",
+        "m": 10000,
+        "criterion": "I",
+        "status": "NOT_RUN",
+        "reason": "one path failed"
+      }
+    ],
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
+    "environment": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 2,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+    },
+    "checkout_sha": "d48270774fb54d556665f2ccdbd65c16115dd534"
+  },
+  "failure": "Original controller lost transport;existing remote driver recovered and verified alive,then replacement monitor could not verify /proc liveness and explicitly stopped runtime. Exact remote state at failed liveness read NOT_VERIFIED.",
+  "bounds": {
+    "deadline_utc": "2026-12-04T12:00:00Z",
+    "science_seconds": 18000,
+    "pair_seconds": 7200,
+    "task_cu": 40
+  },
+  "timing_scope": "CUDA synchronized;includes input transfer/search,excludes candidate generation/shared CPU scoring. No warmups/repeats. Singleton CPU medians explicitly n1;all paired ratios NOT_RUN.",
+  "memory_scope": "PyTorch allocator peak;CPU peak_gpu_bytes0 denotes CPU path,no CUDA memory measurements returned. RSS not collected by frozen adapter.",
+  "science_reexecuted": false,
+  "reallocated": false
+}

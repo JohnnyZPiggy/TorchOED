@@ -1,0 +1,20 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-04T06:14:43.576094+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 283.86 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "final_stop_output": "[colab] Session 'sae-exact986-t4' not found.\n",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 284.62,
+  "balance_after": 283.86,
+  "task_cu_displayed": 0.76,
+  "task_cu_conservative": 0.91,
+  "month_displayed": 11.03,
+  "month_conservative": 12.27,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "elapsed_seconds_for_upper": 2469.183361,
+  "accounting": "Entire initial controller launch through post-release at1.32CU/hr,rounded upward;includes allocation rejections/idle/cleanup. Balance may settle later.",
+  "explicit_stop": "Replacement monitor stop PASS;independent final stop reports session not found;authenticated zero readback."
+}

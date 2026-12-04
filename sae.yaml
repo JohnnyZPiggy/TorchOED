@@ -6,7 +6,7 @@ project:
   scientific_goal: "PyTorch-native DOE/OED with explicit numerical contracts"
 framework:
   repository: "JohnnyZPiggy/SAE-Framework"
-  commit_sha: "4129001fffcb336f5203e4b0d6765d7a0ea3150c"
+  commit_sha: "711f4a113b0b9c8cd0ffc96b74c809d0130626b2"
   adoption: "minimal_reference"
   entrypoint: ".sae/README.md"
 roles:

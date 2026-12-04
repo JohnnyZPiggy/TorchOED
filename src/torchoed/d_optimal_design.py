@@ -130,7 +130,7 @@ def _linear_scores(F, ids, B, criterion):
         HZ = (Z@Z.mT/len(F))@Z
         Qs, diagonal = Z[:,ids].mT@HZ, (Z*HZ).sum(dim=0)
     Gs, gd = Z[:,ids].mT@Z, Z.square().sum(dim=0)
-    incoming = torch.tensor(sorted(set(range(len(F)))-set(ids.tolist())), dtype=torch.int64)
+    incoming = torch.tensor(sorted(set(range(len(F)))-set(ids.tolist())), dtype=torch.int64, device=F.device)
     u, v, c = Gs[:,ids].diagonal()[:,None], gd[incoming], Gs[:,incoming]
     alpha, beta, gamma = Qs[:,ids].diagonal()[:,None], diagonal[incoming], Qs[:,incoming]
     ratio = (1-u)*(1+v)+c.square()
@@ -243,11 +243,11 @@ def _linear_prefix_tiles(n, prefix, selected_scores, phi, tolerance, width, get_
     if -negative[-1]>=selected_scores.topk(2).values.sum()+phi-tolerance:
         offset = 0
         for pairs in _pair_tiles(n,pool.tolist(),width):
-            yield pairs,torch.arange(offset,offset+len(pairs))
+            yield pairs.to(pool.device),torch.arange(offset,offset+len(pairs),device=pool.device)
             offset += len(pairs)
         return
-    ends = torch.arange(q).flip(0)[:-1].cumsum(0)
-    i,k = torch.triu_indices(n,n,offset=1)
+    ends = torch.arange(q,device=pool.device).flip(0)[:-1].cumsum(0)
+    i,k = torch.triu_indices(n,n,offset=1,device=pool.device)
     outgoing = selected_scores[i]+selected_scores[k]
     start, previous = torch.zeros_like(i), None
     while True:
@@ -260,7 +260,7 @@ def _linear_prefix_tiles(n, prefix, selected_scores, phi, tolerance, width, get_
         total = boundaries[-1].item()
         if not total:
             return
-        flat = torch.arange(min(width,total))
+        flat = torch.arange(min(width,total),device=pool.device)
         out = torch.searchsorted(boundaries,flat,right=True)
         rank = flat-(boundaries[out]-remaining[out])+start[out]
         local = order[rank].long()
@@ -322,8 +322,8 @@ def _linear_removal_tiles(prefix, selected, diagonal, G, Q, phi, tolerance, widt
     pool,negative,order = prefix
     q = len(pool)
     count = q*(q-1)//2
-    i,k = torch.triu_indices(len(selected),len(selected),offset=1)
-    positions = torch.arange(q)
+    i,k = torch.triu_indices(len(selected),len(selected),offset=1,device=diagonal.device)
+    positions = torch.arange(q,device=diagonal.device)
     for offset in range(0,len(i),block_size):
         oi,ok = i[offset:offset+block_size],k[offset:offset+block_size]
         chosen = torch.stack((selected[oi],selected[ok]))
@@ -352,7 +352,7 @@ def _linear_removal_tiles(prefix, selected, diagonal, G, Q, phi, tolerance, widt
         total = boundaries[-1].item()
         del chosen,t,values,upper,unpruned
         for start in range(0,total,width):
-            rank = torch.arange(start,min(start+width,total))
+            rank = torch.arange(start,min(start+width,total),device=diagonal.device)
             run = torch.searchsorted(boundaries,rank,right=True)
             out,left = run//q,run%q
             right = left+1+rank-(boundaries[run]-lengths[run])
@@ -369,7 +369,7 @@ def _linear_removal_tiles(prefix, selected, diagonal, G, Q, phi, tolerance, widt
 
 def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *, tolerance=None, cutoff=None):
     m, p = F.shape
-    free = torch.arange(len(ids)) if free_positions is None else free_positions.nonzero().flatten()
+    free = torch.arange(len(ids),device=F.device) if free_positions is None else free_positions.nonzero().flatten()
     incoming = sorted(set(range(m))-set(ids.tolist()))
     if len(free)<2 or len(incoming)<2:
         return
@@ -411,10 +411,10 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
         diagonal = T.square().sum(0) if criterion=='A' else (Z*T).sum(0)
         B = torch.eye(p,dtype=F.dtype,device=F.device) if criterion=='A' else F.mT@F/m
         phi = torch.trace(torch.cholesky_solve(B,L)).item()
-        pool = torch.tensor(incoming)
+        pool = torch.tensor(incoming,device=F.device)
 
         def pair_prefix():
-            a,b = torch.triu_indices(len(pool),len(pool),offset=1)
+            a,b = torch.triu_indices(len(pool),len(pool),offset=1,device=F.device)
             values, order = (diagonal[pool[a]]+diagonal[pool[b]]).sort(descending=True,stable=True)
             return pool,-values,order.to(torch.int32) if compact else order
 
@@ -433,7 +433,7 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
             square = QS@QS.mT
             del QS
         if len(ids)>p+1:
-            i,k = torch.triu_indices(len(free),len(free),offset=1)
+            i,k = torch.triu_indices(len(free),len(free),offset=1,device=F.device)
             chosen = ids[free]
             r = free if sliced else chosen
             rho = (1-G[r[i],chosen[i]])*(1-G[r[k],chosen[k]])-G[r[i],chosen[k]]**2
@@ -459,7 +459,7 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
             sliced = not hoisted
             G,Q,gd = _linear_products(Z,T,ids,criterion,sliced)
         if hoisted:
-            c,d = torch.combinations(torch.tensor(incoming),r=2).mT
+            c,d = torch.combinations(torch.tensor(incoming,device=F.device),r=2).mT
             u,v,w = 1+G[c,c],1+G[d,d],G[c,d]
             pi = u*v-w*w
             qcc,qcd,qdd = Q[c,c],Q[c,d],Q[d,d]
@@ -481,12 +481,12 @@ def _linear_pair_scores(F, ids, criterion, max_elements, free_positions=None, *,
             diagonal = T.square().sum(0) if criterion=='A' else (Z*T).sum(0)
             B = torch.eye(p,dtype=F.dtype,device=F.device) if criterion=='A' else F.mT@F/m
             phi = torch.trace(torch.cholesky_solve(B,L)).item()
-            pool = torch.tensor(incoming)
+            pool = torch.tensor(incoming,device=F.device)
             prefix = pool,-diagonal[pool].topk(2).values.sum().reshape(1),None
             G,Q,gd = _linear_products(Z,T,ids,criterion,True)
     best = -float('inf')
     tiles = (_linear_prefix_tiles(len(free),prefix,diagonal[ids[free]],phi,tolerance,capacity,lambda:best)
-             if screened else ((pairs,None) for pairs in _pair_tiles(len(free),incoming,capacity)))
+             if screened else ((pairs.to(F.device),None) for pairs in _pair_tiles(len(free),incoming,capacity)))
     if screened and removal:
         tiles = _linear_removal_tiles(prefix,ids[free],diagonal,G,Q,phi,tolerance,capacity,lambda:best,block_size,square,free if sliced else None)
     for pairs,flat in tiles:

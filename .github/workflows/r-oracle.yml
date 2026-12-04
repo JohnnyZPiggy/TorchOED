@@ -24,7 +24,7 @@ jobs:
         with:
           r-version: "4.5.2"
           use-public-rspm: true
-      - run: sudo apt-get update && sudo apt-get install -y libgmp-dev libglpk-dev
+      - run: sudo apt-get update && sudo apt-get install -y libgmp-dev libglpk-dev libjpeg-dev libpng-dev
       - name: Install frozen oracle packages
         shell: Rscript {0}
         run: |

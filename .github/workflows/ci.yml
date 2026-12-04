@@ -48,6 +48,8 @@ jobs:
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: python -m pip install -e studio && pytest -q studio/tests
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: python -m pip install -e torchoed-mcp && pytest -q torchoed-mcp/tests
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: |
           python -m pip install pyright==1.1.407
           pyright --verifytypes torchoed --ignoreexternal

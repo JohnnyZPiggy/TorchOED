@@ -309,3 +309,27 @@ CPU float64 box maximisation: `overall` maps `(m, k)` factor settings to `(m,)` 
 `distinct_d_efficiency_bound(F: torch.Tensor, ids: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor`
 
 Returns a post-hoc D-efficiency lower bound against the best design using n distinct candidate IDs from F. It sums the n largest candidate leverages instead of n times the maximum leverage. Inputs follow exact_information's distinct-ID and matched-batch conventions; the information must meet the existing numerical-SPD policy. Output is a scalar tensor, or one value per batch. Float64 values are not interval certificates. This bound does not apply to unrestricted approximate weights or repeated observation events. No search or stopping rule is changed.
+
+## Block and crossover designs
+
+`block_design_diagnostics(design: torch.Tensor, v: int) -> dict[str, torch.Tensor | float | bool]`
+
+Takes an int64 (b, k) array of treatment labels 0..v−1 and returns the incidence, replications, concurrences, the information matrix C = diag(r) − N Nᵀ/k, the canonical efficiency factors, the A-, D- and E-efficiency factors, `connected` and `is_bibd`. For a BIBD every efficiency factor equals v(k−1)/(k(v−1)).
+
+`cyclic_block_design(v: int, initial_blocks: list[list[int]]) -> torch.Tensor`
+
+Develops each initial block cyclically mod v and returns the int64 (b, k) design; a perfect difference set such as (7, [[0, 1, 3]]) gives a BIBD.
+
+`williams_design(t: int) -> torch.Tensor`
+
+Returns the Williams crossover design for t treatments: t sequences for even t, 2t for odd t, columns are periods; every treatment is preceded by every other treatment equally often.
+
+`carryover_counts(design: torch.Tensor, t: int) -> torch.Tensor`
+
+Returns the (t, t) int64 counts of treatment c immediately following treatment a within a sequence.
+
+`intrablock_analysis(y: torch.Tensor, design: torch.Tensor, v: int) -> dict[str, torch.Tensor | int]`
+
+Intrablock analysis of a connected equal-block-size design: adjusted treatment totals, effects (summing to zero), block-adjusted treatment, block and error sums of squares with degrees of freedom, F and its p-value.
+
+`space_filling_diagnostics` also returns `wd2`, the wrap-around L2 discrepancy (square root of WD², Hickernell 1998).

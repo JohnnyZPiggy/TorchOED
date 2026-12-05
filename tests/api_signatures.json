@@ -46,6 +46,11 @@
    "prior_batch_size",
    "KEYWORD_ONLY",
    "32"
+  ],
+  [
+   "method",
+   "KEYWORD_ONLY",
+   "'pairwise'"
   ]
  ],
  "box_behnken": [

@@ -1,6 +1,5 @@
 """Finite-candidate pairwise weight exchange with equivalence certificates."""
 import torch
-from math import sqrt
 
 from .criteria import a_optimality, d_optimality, i_optimality
 from .information import weighted_information
@@ -62,7 +61,7 @@ def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float,
             return lo
         if U == 0:
             return hi
-        R = sqrt(U/(V*(d-1)))
+        R = (U/(V*(d-1)))**0.5
         t = (1-R)/(1+R*(d-1))
     return min(hi, max(lo, t))
 

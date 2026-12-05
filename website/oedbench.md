@@ -26,3 +26,111 @@ Continuous D-, A- and I-optimal designs for the full quadratic model on the cube
 `value` is log det M for D and −tr(B M⁻¹) for A and I (B = uniform cube moments for I). Bounds are float64 Bernstein bounds, not interval certificates. Rows marked reused are copied from an earlier committed run with its git SHA.
 
 Catalogue run: source `790ca6963c28`, AMD Ryzen 7 4800H with Radeon Graphics, Python 3.14.6, torch 2.15.0+cpu, threads 1, 553 s. Supports, weights and provenance: [reports/i1-catalogue/catalogue.json](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue/catalogue.json).
+
+## Finite-candidate catalogue v1
+
+D-, A- and I-optimal approximate designs on finite candidate sets: 3-level grids {−1, 0, 1}^k (linear, interaction and quadratic models) and {q, 4} simplex lattices (Scheffé linear and quadratic models). Each design carries the equivalence-theorem lower bound on its efficiency relative to the best design on the same candidate set, rounded down to 9 decimals.
+
+| id | m | p | criterion | value | efficiency ≥ | support points |
+|---|---:|---:|---|---:|---:|---:|
+| grid3-k2-linear-D | 9 | 3 | D | -4.440892099e-16 | 0.999999999 | 4 |
+| grid3-k2-linear-A | 9 | 3 | A | -3 | 0.999999999 | 4 |
+| grid3-k2-linear-I | 9 | 3 | I | -2.333333333 | 0.999999247 | 4 |
+| grid3-k2-interaction-D | 9 | 4 | D | 0 | 1.000000000 | 4 |
+| grid3-k2-interaction-A | 9 | 4 | A | -4 | 1.000000000 | 4 |
+| grid3-k2-interaction-I | 9 | 4 | I | -2.777777778 | 1.000000000 | 4 |
+| grid3-k2-quadratic-D | 9 | 6 | D | -4.471776419 | 0.999999084 | 9 |
+| grid3-k2-quadratic-A | 9 | 6 | A | -17.89217184 | 0.999999490 | 9 |
+| grid3-k2-quadratic-I | 9 | 6 | I | -5.920315194 | 0.999999561 | 9 |
+| grid3-k3-linear-D | 27 | 4 | D | 0 | 1.000000000 | 4 |
+| grid3-k3-linear-A | 27 | 4 | A | -4 | 1.000000000 | 4 |
+| grid3-k3-linear-I | 27 | 4 | I | -3 | 1.000000000 | 4 |
+| grid3-k3-interaction-D | 27 | 7 | D | 0 | 1.000000000 | 8 |
+| grid3-k3-interaction-A | 27 | 7 | A | -7 | 1.000000000 | 8 |
+| grid3-k3-interaction-I | 27 | 7 | I | -4.333333333 | 0.999999278 | 8 |
+| grid3-k3-quadratic-D | 27 | 10 | D | -7.455395909 | 0.999999105 | 26 |
+| grid3-k3-quadratic-A | 27 | 10 | A | -29.9254755 | 0.999999034 | 15 |
+| grid3-k3-quadratic-I | 27 | 10 | I | -9.645097358 | 0.999999123 | 26 |
+| grid3-k4-linear-D | 81 | 5 | D | -3.114841718e-12 | 0.999999154 | 15 |
+| grid3-k4-linear-A | 81 | 5 | A | -5 | 0.999999136 | 15 |
+| grid3-k4-linear-I | 81 | 5 | I | -3.666666667 | 0.999999109 | 15 |
+| grid3-k4-interaction-D | 81 | 11 | D | -1.658007065e-12 | 0.999999113 | 16 |
+| grid3-k4-interaction-A | 81 | 11 | A | -11 | 0.999999023 | 16 |
+| grid3-k4-interaction-I | 81 | 11 | I | -6.333333333 | 0.999999255 | 16 |
+| grid3-k4-quadratic-D | 81 | 15 | D | -10.74409872 | 0.999999012 | 69 |
+| grid3-k4-quadratic-A | 81 | 15 | A | -43.84194451 | 0.999999031 | 70 |
+| grid3-k4-quadratic-I | 81 | 15 | I | -14.112571 | 0.999999050 | 68 |
+| grid3-k5-linear-D | 243 | 6 | D | -3.658184866e-12 | 0.999999257 | 21 |
+| grid3-k5-linear-A | 243 | 6 | A | -6 | 0.999999259 | 8 |
+| grid3-k5-linear-I | 243 | 6 | I | -4.333333333 | 0.999999561 | 8 |
+| grid3-k5-interaction-D | 243 | 16 | D | 0 | 1.000000000 | 16 |
+| grid3-k5-interaction-A | 243 | 16 | A | -16 | 1.000000000 | 16 |
+| grid3-k5-interaction-I | 243 | 16 | I | -8.777777778 | 1.000000000 | 16 |
+| grid3-k5-quadratic-D | 243 | 21 | D | -14.26998258 | 0.999999002 | 157 |
+| grid3-k5-quadratic-A | 243 | 21 | A | -59.50470735 | 0.999999098 | 163 |
+| grid3-k5-quadratic-I | 243 | 21 | I | -19.28283768 | 0.999999069 | 163 |
+| grid3-k6-linear-D | 729 | 7 | D | -7.569500582e-12 | 0.999999043 | 42 |
+| grid3-k6-linear-A | 729 | 7 | A | -7 | 0.999999187 | 42 |
+| grid3-k6-linear-I | 729 | 7 | I | -5 | 0.999999048 | 42 |
+| grid3-k6-interaction-D | 729 | 22 | D | -2.428146573e-11 | 0.999999041 | 62 |
+| grid3-k6-interaction-A | 729 | 22 | A | -22 | 0.999999001 | 63 |
+| grid3-k6-interaction-I | 729 | 22 | I | -11.66666667 | 0.999999025 | 63 |
+| grid3-k6-quadratic-D | 729 | 28 | D | -17.98913992 | 0.999999038 | 326 |
+| grid3-k6-quadratic-A | 729 | 28 | A | -76.8272289 | 0.999999034 | 375 |
+| grid3-k6-quadratic-I | 729 | 28 | I | -25.1273588 | 0.999999030 | 352 |
+| grid3-k7-linear-D | 2187 | 8 | D | 0 | 1.000000000 | 8 |
+| grid3-k7-linear-A | 2187 | 8 | A | -8 | 1.000000000 | 8 |
+| grid3-k7-linear-I | 2187 | 8 | I | -5.666666667 | 1.000000000 | 8 |
+| grid3-k7-interaction-D | 2187 | 29 | D | -4.650813068e-11 | 0.999999079 | 122 |
+| grid3-k7-interaction-A | 2187 | 29 | A | -29 | 0.999999053 | 122 |
+| grid3-k7-interaction-I | 2187 | 29 | I | -15 | 0.999999030 | 121 |
+| grid3-k7-quadratic-D | 2187 | 36 | D | -21.87106256 | 0.999999000 | 605 |
+| grid3-k7-quadratic-A | 2187 | 36 | A | -95.74873917 | 0.999999006 | 718 |
+| grid3-k7-quadratic-I | 2187 | 36 | I | -31.62449027 | 0.999999018 | 671 |
+| grid3-k8-linear-D | 6561 | 9 | D | -1.011812856e-11 | 0.999999050 | 114 |
+| grid3-k8-linear-A | 6561 | 9 | A | -9 | 0.999999039 | 120 |
+| grid3-k8-linear-I | 6561 | 9 | I | -6.333333333 | 0.999999159 | 132 |
+| grid3-k8-interaction-D | 6561 | 37 | D | -6.948464026e-11 | 0.999999012 | 223 |
+| grid3-k8-interaction-A | 6561 | 37 | A | -37 | 0.999999014 | 229 |
+| grid3-k8-interaction-I | 6561 | 37 | I | -18.77777778 | 0.999999041 | 227 |
+| grid3-k8-quadratic-D | 6561 | 45 | D | -25.89340713 | 0.999999037 | 1098 |
+| grid3-k8-quadratic-A | 6561 | 45 | A | -116.2235064 | 0.999999020 | 1306 |
+| grid3-k8-quadratic-I | 6561 | 45 | I | -38.75719523 | 0.999999020 | 1240 |
+| simplex4-q3-scheffe-linear-D | 15 | 3 | D | -3.295836866 | 0.999999999 | 3 |
+| simplex4-q3-scheffe-linear-A | 15 | 3 | A | -9 | 0.999999999 | 3 |
+| simplex4-q3-scheffe-linear-I | 15 | 3 | I | -1.875 | 0.999999999 | 3 |
+| simplex4-q3-scheffe-quadratic-D | 15 | 6 | D | -19.06832298 | 0.999999999 | 6 |
+| simplex4-q3-scheffe-quadratic-A | 15 | 6 | A | -441 | 0.999999999 | 6 |
+| simplex4-q3-scheffe-quadratic-I | 15 | 6 | I | -4.699169369 | 0.999999999 | 6 |
+| simplex4-q4-scheffe-linear-D | 35 | 4 | D | -5.545177444 | 1.000000000 | 4 |
+| simplex4-q4-scheffe-linear-A | 35 | 4 | A | -16 | 1.000000000 | 4 |
+| simplex4-q4-scheffe-linear-I | 35 | 4 | I | -2.2 | 1.000000000 | 4 |
+| simplex4-q4-scheffe-quadratic-D | 35 | 10 | D | -39.66138326 | 0.999999999 | 10 |
+| simplex4-q4-scheffe-quadratic-A | 35 | 10 | A | -1476.265845 | 0.999999499 | 10 |
+| simplex4-q4-scheffe-quadratic-I | 35 | 10 | I | -7.264179953 | 0.999999213 | 10 |
+| simplex4-q5-scheffe-linear-D | 70 | 5 | D | -8.047189562 | 0.999999999 | 5 |
+| simplex4-q5-scheffe-linear-A | 70 | 5 | A | -25 | 0.999999999 | 5 |
+| simplex4-q5-scheffe-linear-I | 70 | 5 | I | -2.5 | 0.999999999 | 5 |
+| simplex4-q5-scheffe-quadratic-D | 70 | 15 | D | -68.34664024 | 0.999999999 | 15 |
+| simplex4-q5-scheffe-quadratic-A | 70 | 15 | A | -3674.24225 | 0.999999584 | 15 |
+| simplex4-q5-scheffe-quadratic-I | 70 | 15 | I | -10.29623255 | 0.999999537 | 15 |
+| simplex4-q6-scheffe-linear-D | 126 | 6 | D | -10.75055682 | 1.000000000 | 6 |
+| simplex4-q6-scheffe-linear-A | 126 | 6 | A | -36 | 1.000000000 | 6 |
+| simplex4-q6-scheffe-linear-I | 126 | 6 | I | -2.785714286 | 0.999999999 | 6 |
+| simplex4-q6-scheffe-quadratic-D | 126 | 21 | D | -105.523802 | 0.999999999 | 21 |
+| simplex4-q6-scheffe-quadratic-A | 126 | 21 | A | -7655.4545 | 0.999999066 | 21 |
+| simplex4-q6-scheffe-quadratic-I | 126 | 21 | I | -13.79524887 | 0.999999241 | 21 |
+| simplex4-q7-scheffe-linear-D | 210 | 7 | D | -13.62137104 | 0.999999999 | 7 |
+| simplex4-q7-scheffe-linear-A | 210 | 7 | A | -49 | 0.999999999 | 7 |
+| simplex4-q7-scheffe-linear-I | 210 | 7 | I | -3.0625 | 0.999999999 | 7 |
+| simplex4-q7-scheffe-quadratic-D | 210 | 28 | D | -151.5260895 | 0.999999999 | 28 |
+| simplex4-q7-scheffe-quadratic-A | 210 | 28 | A | -14161 | 0.999999941 | 28 |
+| simplex4-q7-scheffe-quadratic-I | 210 | 28 | I | -17.75999566 | 0.999999036 | 28 |
+| simplex4-q8-scheffe-linear-D | 330 | 8 | D | -16.63553233 | 1.000000000 | 8 |
+| simplex4-q8-scheffe-linear-A | 330 | 8 | A | -64 | 1.000000000 | 8 |
+| simplex4-q8-scheffe-linear-I | 330 | 8 | I | -3.333333333 | 0.999999999 | 8 |
+| simplex4-q8-scheffe-quadratic-D | 330 | 36 | D | -206.639166 | 0.999999999 | 36 |
+| simplex4-q8-scheffe-quadratic-A | 330 | 36 | A | -24050.21533 | 0.999999014 | 36 |
+| simplex4-q8-scheffe-quadratic-I | 330 | 36 | I | -22.18756459 | 0.999999042 | 36 |
+
+Catalogue v1 run: source `9e599f1e9934`, AMD Ryzen 7 4800H with Radeon Graphics, Python 3.14.6, torch 2.15.0+cpu, threads 8, 55 s. Certificates hold on the finite candidate set, not on the continuous region. Supports and weights: [reports/i1-catalogue-grid/catalogue.json](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-grid/catalogue.json).

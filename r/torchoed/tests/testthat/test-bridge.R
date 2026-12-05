@@ -37,3 +37,24 @@ test_that("evaluate fit compare and profile match Python", {
 test_that("Python errors propagate", {
   expect_error(toe_generate(c(3L, 3L), "cubic", 9L), "model must be one of")
 })
+
+test_that("studio replays the published Studio examples", {
+  path <- file.path(dirname(reticulate::import("torchoed_studio")$`__file__`),
+                    "static", "replay.json")
+  entries <- jsonlite::read_json(path, simplifyVector = FALSE)
+  expect_length(entries, 14L)
+  .sorted <- function(x) {
+    if (!is.list(x)) return(x)
+    if (!is.null(names(x))) x <- x[order(names(x))]
+    lapply(x, .sorted)
+  }
+  for (key in names(entries)) {
+    endpoint <- sub(".* /api/", "", key)
+    request <- entries[[key]]$request
+    result <- toe_studio(endpoint, request)
+    expect_identical(result, py$studio(endpoint, request))
+    expect_equal(.sorted(result), .sorted(entries[[key]]$response),
+                 tolerance = 1e-10)
+  }
+  expect_error(toe_studio("delete", list()), "endpoint must be one of")
+})

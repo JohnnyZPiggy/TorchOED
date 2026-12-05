@@ -165,8 +165,8 @@ def test_ai_away_identity():
 @pytest.mark.parametrize('seed,m,p', [(0, 50, 4), (1, 50, 4), (2, 50, 4), (3, 2000, 6)])
 def test_updated_ai_solver(criterion, seed, m, p):
     F = torch.randn(m, p, generator=torch.Generator().manual_seed(seed), dtype=torch.float64)
-    G = torch.randn(p, 2, generator=torch.Generator().manual_seed(100), dtype=F.dtype)
-    B = G@G.T if criterion == 'I' else torch.eye(p, dtype=F.dtype)
+    G = torch.randn(p, p, generator=torch.Generator().manual_seed(100), dtype=F.dtype)
+    B = G@G.T/p if criterion == 'I' else torch.eye(p, dtype=F.dtype)
     kwargs = dict(B=B) if criterion == 'I' else {}
     out = approximate_design(F, criterion, method='away', **kwargs)
     pair = approximate_design(F, criterion, **kwargs)

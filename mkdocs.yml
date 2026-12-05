@@ -49,4 +49,5 @@ nav:
   - Space filling: space_filling.md
   - PyDOE comparison: pydoe.md
   - Benchmarks and validation: benchmarks.md
+  - OEDBench catalogue: oedbench.md
   - API reference: api.md

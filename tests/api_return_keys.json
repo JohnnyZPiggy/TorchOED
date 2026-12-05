@@ -319,6 +319,9 @@
  "lhs": {
   "type": "tensor"
  },
+ "maxdiff_information": {
+  "type": "tensor"
+ },
  "maximin_certificate": {
   "keys": [
    "lam",

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import math
 from typing import Any
 
 import torch
+from torchoed_studio.server import handle
 from torchoed import (
     compare_designs,
     design_diagnostics,
@@ -18,6 +20,14 @@ from torchoed import (
 
 _MODELS = {"linear": 1, "quadratic": 2}
 _CRITERIA = {"D", "A", "I"}
+STUDIO_ENDPOINTS = ("generate", "evaluate", "compare", "export", "import", "fit", "profile")
+
+
+def studio(endpoint: str, body: dict[str, Any]) -> dict[str, Any] | str:
+    """Run one TorchOED Studio step (same JSON as the Studio HTTP API /api/<endpoint>)."""
+    if endpoint not in STUDIO_ENDPOINTS:
+        raise ValueError(f"endpoint must be one of {STUDIO_ENDPOINTS}, got {endpoint!r}")
+    return handle("/api/" + endpoint, json.loads(json.dumps(body)))
 
 
 def _f64(data: Any) -> torch.Tensor:

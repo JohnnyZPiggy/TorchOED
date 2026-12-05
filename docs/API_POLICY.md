@@ -28,3 +28,7 @@ A numerical result that changes because of a bug fix is a fix, not a break; the 
 ## Supported versions
 
 The CI matrix (`.github/workflows/ci.yml`) defines the supported Python, PyTorch and operating systems. Dropping a Python version is a minor-release change announced in the CHANGELOG.
+
+## Migration
+
+Code written for 0.x: see [MIGRATION.md](MIGRATION.md).

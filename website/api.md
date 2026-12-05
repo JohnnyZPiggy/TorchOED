@@ -324,6 +324,10 @@ Takes an int64 (b, k) array of treatment labels 0..v−1 and returns the inciden
 
 Develops each initial block cyclically mod v and returns the int64 (b, k) design; a perfect difference set such as (7, [[0, 1, 3]]) gives a BIBD.
 
+`alpha_design(v: int, k: int, r: int, *, alpha: torch.Tensor | None = None, restarts: int = 8, max_iter: int = 100, generator: torch.Generator | None = None) -> dict[str, object]`
+
+Constructs a resolvable α-design for `v = s * k` treatments in `r` replicates of `s` blocks of size `k` from a generating array `alpha`, evaluating its DFT efficiency spectrum and universal A-efficiency bound `U = v(k - 1) / (k(v - 1))` (P4_GATE §170). When `alpha` is omitted, runs multi-start single-entry exchange over normalized generating arrays and returns `blocks`, `replicate`, `alpha`, `efficiency_factors`, `A_efficiency`, `upper_bound`, `ratio` and `iterations`.
+
 `williams_design(t: int) -> torch.Tensor`
 
 Returns the Williams crossover design for t treatments: t sequences for even t, 2t for odd t, columns are periods; every treatment is preceded by every other treatment equally often.

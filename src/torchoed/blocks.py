@@ -84,3 +84,104 @@ def block_design(
     result = optimal_design(effects_coding(codes, v), b * k, criterion=criterion, blocks=[k] * b, generator=generator)
     design = (result["ids"] // b).reshape(b, k)
     return {"design": design, "diagnostics": block_design_diagnostics(design, v), "objective": result["objective"]}
+
+
+def _alpha_efficiency_factors(alpha: torch.Tensor, s: int) -> torch.Tensor:
+    """DFT efficiency spectrum of a generating array alpha (k, r) over Z_s (P4_GATE §170)."""
+    k, r = alpha.shape
+    freqs = torch.arange(s, dtype=torch.float64)[:, None, None]
+    angles = (-2.0 * torch.pi / s) * freqs * alpha.to(torch.float64)
+    V = torch.polar(torch.ones_like(angles), angles)
+    E = torch.eye(k, dtype=torch.complex128) - (V @ V.mH) / float(r * k)
+    return torch.linalg.eigvalsh(E).reshape(-1).sort().values[1:]
+
+
+def alpha_design(
+    v: int,
+    k: int,
+    r: int,
+    *,
+    alpha: torch.Tensor | None = None,
+    restarts: int = 8,
+    max_iter: int = 100,
+    generator: torch.Generator | None = None,
+) -> dict[str, object]:
+    """Resolvable alpha-design (P4_GATE §170): v = s*k treatments in r replicates of s blocks of size k."""
+    if any(isinstance(x, bool) or not isinstance(x, int) for x in (v, k, r)):
+        raise ValueError("v, k, r must be integers")
+    if k < 2 or v % k != 0 or v // k < 2 or r < 2:
+        raise ValueError("require k >= 2, v % k == 0, v // k >= 2, and r >= 2")
+    s = v // k
+    upper_bound = float(v * (k - 1)) / float(k * (v - 1))
+
+    def _eval(arr: torch.Tensor) -> tuple[torch.Tensor, float]:
+        eigs = _alpha_efficiency_factors(arr, s)
+        a_eff = float((v - 1) / (1.0 / eigs).sum().item()) if float(eigs[0].item()) > 1e-10 else 0.0
+        return eigs, a_eff
+
+    if alpha is not None:
+        if (
+            not isinstance(alpha, torch.Tensor)
+            or alpha.dtype != torch.int64
+            or alpha.shape != (k, r)
+            or bool((alpha < 0).any())
+            or bool((alpha >= s).any())
+        ):
+            raise ValueError("alpha must be an int64 tensor of shape (k, r) with entries in 0..s-1")
+        best_alpha = alpha.to(device="cpu").clone()
+        best_eigs, best_eff = _eval(best_alpha)
+        iterations = 0
+    else:
+        best_alpha = None
+        best_eigs = None
+        best_eff = -1.0
+        iterations = 0
+        for restart in range(restarts):
+            cur = torch.zeros((k, r), dtype=torch.int64)
+            if restart > 0:
+                cur[1:, 1:] = torch.randint(0, s, (k - 1, r - 1), dtype=torch.int64, generator=generator)
+            cur_eigs, cur_eff = _eval(cur)
+            for _ in range(max_iter):
+                iterations += 1
+                improved = False
+                for i in range(1, k):
+                    for j in range(1, r):
+                        orig_val = int(cur[i, j].item())
+                        best_val = orig_val
+                        cand_eff = cur_eff
+                        cand_eigs = cur_eigs
+                        for val in range(s):
+                            if val == orig_val:
+                                continue
+                            cur[i, j] = val
+                            eigs, eff = _eval(cur)
+                            if eff > cand_eff + 1e-12:
+                                cand_eff = eff
+                                cand_eigs = eigs
+                                best_val = val
+                        cur[i, j] = best_val
+                        if best_val != orig_val:
+                            cur_eff = cand_eff
+                            cur_eigs = cand_eigs
+                            improved = True
+                if not improved:
+                    break
+            if best_alpha is None or cur_eff > best_eff:
+                best_alpha = cur.clone()
+                best_eigs = cur_eigs
+                best_eff = cur_eff
+
+    shifts = torch.arange(s, dtype=torch.int64)[None, :, None]
+    offsets = torch.arange(k, dtype=torch.int64)[None, None, :] * s
+    blocks = (offsets + (best_alpha.T[:, None, :] + shifts) % s).reshape(r * s, k)
+    replicate = torch.arange(r, dtype=torch.int64).repeat_interleave(s)
+    return dict(
+        blocks=blocks,
+        replicate=replicate,
+        alpha=best_alpha,
+        efficiency_factors=best_eigs,
+        A_efficiency=best_eff,
+        upper_bound=upper_bound,
+        ratio=best_eff / upper_bound,
+        iterations=iterations,
+    )

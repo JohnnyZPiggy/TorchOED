@@ -89,3 +89,32 @@ Landscape (OBSERVED by the Mathematician 2026-12-04; Architect spot-check 2026-1
 Adapter boundary. TorchOED takes a latent covariance K (from any GP library) and returns k distinct candidate IDs with their IG; GP fitting, hyperparameters, acquisition choice, Ax trial attachment/completion and outcome handling stay outside TorchOED and add no dependency.
 
 Verification. Architect (2026-12-04/05, exact Fraction): finite-rank identity on 300 random cases with repeats and rank-deficient Φ_A, whitened and full-GP forms (#995, Q1 PASS); ridge identity det(I_r + F_BᵀF_B) = det(I_k + K_BB/σ²) and the n-normalization on 300 random cases with repeated rows, 0 mismatches; pseudo-row counterexample 2 vs 5/4; batch oracle by enumeration. PASS.
+
+## §170 — Resolvable α-designs from generating arrays: construction, concurrences, DFT efficiency factors, A-efficiency bound (PROVED; [Math] #1012)
+
+Notation. v = s·k treatments, block size k, s = v/k blocks per replicate, r replicates. Generating array α ∈ Z_s^{k×r}. Treatment (i, u), 0 ≤ i < k, u ∈ Z_s, has label i·s + u. Efficiency factors e_1..e_{v−1} are the nonzero eigenvalues of C/r with C = rI − NNᵀ/k (N the v × rs incidence); E_A = (v − 1)/Σ 1/e_i, and E_A = 0 for a disconnected design.
+
+Construction (PROVED). For replicate j and shift t ∈ Z_s, block B[j, t] = {i·s + ((α[i, j] + t) mod s) : i = 0..k−1}. Each block has k distinct treatments (one per row group i); for fixed j each treatment (i, u) lies in exactly one block, t = u − α[i, j] mod s. Hence r replicates, rs blocks, each replicate a partition of the v treatments. Integer tensor form: labels[j, t, i] = i·s + (α[i, j] + t) mod s.
+
+Concurrences (PROVED). (NNᵀ)[(i,u),(h,w)] = Σ_j 1{u − w ≡ α[i, j] − α[h, j] (mod s)}; the diagonal is r and distinct treatments in the same row group never concur. All off-diagonal concurrences are ≤ 1 (an α(0,1) design) iff for every i ≠ h the r differences α[i, j] − α[h, j] are distinct mod s (so r ≤ s).
+
+DFT spectrum (PROVED). C is a k × k array of s × s circulant blocks. With ω = exp(2πi/s) and V_l[i, j] = ω^(−l·α[i, j]) (k × r), the efficiency spectrum is the union over l = 0..s−1 of the eigenvalues of E_l = I_k − V_l V_lᴴ/(r·k), with exactly one structural zero removed at l = 0 (E_0 = I − 11ᵀ/k has eigenvalues 1 (k−1 times) and 0). Any further zero means the design is disconnected and E_A = 0 (not a harmonic mean over the positive eigenvalues). Cost O(s·k²·r + s·k³); conjugate frequencies l and s − l have identical spectra.
+
+Bound (PROVED). tr(C/r) = v − s = v(k−1)/k. For a connected design Cauchy–Schwarz gives (Σ e)(Σ 1/e) ≥ (v − 1)², hence E_A ≤ U = v(k−1)/(k(v−1)); a disconnected design has E_A = 0 ≤ U. Equality iff all v − 1 efficiency factors are equal (balanced concurrences). U is a universal bound for every resolvable (indeed every equireplicate proper) block design with these (v, k); it is not the sharper published α-design bound. E_A/U is a certified ratio.
+
+Normalization and search (PROVED). Adding a constant to row i of α relabels treatments within group i; adding a constant to column j relabels the blocks of replicate j. Both preserve the spectrum, so the first row and first column may be fixed to 0, leaving s^((k−1)(r−1)) arrays; exhaustive enumeration of these finds the best array in the α-array family (not necessarily the best resolvable design). Strict-improvement single-entry exchange terminates at a single-entry local optimum only. No claim of matching published tables (John & Williams 1995, Table 4.x) is made.
+
+Exact oracles (PROVED; Architect Fraction recomputation of construction → dense C → E_A and eigenvalue multiplicities, 2026-12-05).
+| case | α rows (i = 0..k−1) | efficiency factors (multiplicity) | E_A | U |
+|---|---|---|---|---|
+| a: v = 6, k = 3, r = 2, s = 2 | (0,0), (0,0), (0,1) | 1 (3), 1/3 (1), 2/3 (1) | 2/3 | 4/5 |
+| b: v = 12, k = 4, r = 3, s = 3 | (0,0,0), (0,0,1), (0,1,0), (0,2,2) | 1 (5), 1/2 (2), 3/4 (4) | 33/43 | 9/11 |
+| c: v = 20, k = 4, r = 2, s = 5 | (0,0), (0,1), (0,2), (0,3) | 1 (11), 3/8 (4), 5/8 (4) | 285/421 | 15/19 |
+
+Blocks by replicate (zero-based labels, t = 0..s−1):
+a: [[0,2,4],[1,3,5]]; [[0,2,5],[1,3,4]].
+b: [[0,3,6,9],[1,4,7,10],[2,5,8,11]]; [[0,3,7,11],[1,4,8,9],[2,5,6,10]]; [[0,4,6,11],[1,5,7,9],[2,3,8,10]].
+c: [[0,5,10,15],[1,6,11,16],[2,7,12,17],[3,8,13,18],[4,9,14,19]]; [[0,6,12,18],[1,7,13,19],[2,8,14,15],[3,9,10,16],[4,5,11,17]].
+Case (a): over all 2⁶ = 64 arrays the maximum E_A is 2/3 ≤ U = 4/5. Case (c) is α(0,1); (a) and (b) are not.
+
+Reference: Patterson, H. D. and Williams, E. R. (1976), A new class of resolvable incomplete block designs, Biometrika 63(1), 83–92, doi:10.1093/biomet/63.1.83. John, J. A. and Williams, E. R. (1995), Cyclic and Computer Generated Designs, 2nd ed., Chapman & Hall.

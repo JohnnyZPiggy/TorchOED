@@ -4,7 +4,7 @@ __version__ = "0.10.0"
 
 from .approximate import approximate_design, efficient_rounding, maximin_certificate, maximin_design
 from .analysis import residual_bootstrap, fit_least_squares_batched, d_max, d_min, d_target, d_overall, maximize_desirability, fit_least_squares, fit_reml, predict_reml, predict_least_squares, prediction_trace, intrablock_analysis
-from .blocks import block_design_diagnostics, cyclic_block_design
+from .blocks import alpha_design, block_design_diagnostics, cyclic_block_design
 from .crossover import williams_design, carryover_counts
 from .factorial import (
     covering_array, orthogonal_array, box_behnken, central_composite, definitive_screening, ff2n, fold_over, fractional_factorial,
@@ -23,6 +23,6 @@ __all__ = ["maximin_design", "maximin_certificate", "efficient_rounding", "appro
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
            "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch",
-           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "mnl_information", "choice_error", "continuous_design", "choice_design", "information_batch"]
+           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "mnl_information", "choice_error", "continuous_design", "choice_design", "information_batch", "alpha_design"]
 from .continuous import box_certificate, continuous_design
 from .choice import choice_design, choice_error, mnl_information

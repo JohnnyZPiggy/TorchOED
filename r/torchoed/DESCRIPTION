@@ -1,0 +1,11 @@
+Package: torchoed
+Version: 0.0.1
+Title: R Interface to TorchOED Design Tools
+Authors@R: person("Johnny is piggy", role = c("aut", "cre"),
+    email = "158853624+JohnnyZPiggy@users.noreply.github.com")
+Description: Thin data frame wrappers for the Python TorchOED design tools through reticulate.
+License: MIT + file LICENSE
+Imports: reticulate
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8

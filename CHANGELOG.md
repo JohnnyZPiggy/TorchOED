@@ -37,6 +37,7 @@
 - Freeze the public API signatures in a test and add `docs/API_POLICY.md` (#997).
 - Add the OEDBench seed: a frozen JSON suite of quadratic cube problems with a TorchOED runner (#1009).
 - Add the separate `torchoed-mcp` package: a stateless MCP server whose `generate`, `evaluate`, `compare`, `fit` and `profile` tools call only the public API (#1022).
+- Add `continuous_design`: a grid-free vertex-direction optimizer for full quadratic D/A/I designs on [−1, 1]^k with Bernstein point selection and a fresh whole-cube efficiency bound at every stop (§168, #1016).
 
 ### Fixed
 
@@ -82,8 +83,8 @@
 - Record blocked `optimal_design` on nine classic BIBD sizes (#942).
 - Freeze crossdes `williams()` R references for t = 2..9 (#958).
 - Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
-- Record FP32/TF32 `approximate_design` GPU runs 1–3: run 1 partial and BLOCKED, runs 2–3 NOT_RUN with no TF32 GPU allocated (#741).
-- Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design (#1017, #1026).
+- Record FP32/TF32 `approximate_design` GPU runs 1–4: run 1 partial and BLOCKED, runs 2–4 NOT_RUN with no TF32 GPU allocated (#741).
+- Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
 
 ### Docs
 

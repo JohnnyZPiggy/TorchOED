@@ -132,6 +132,10 @@ new_ids = next_batch(F, result["ids"], 1, generator=torch.Generator().manual_see
 `next_batch(F: torch.Tensor, run_ids: list[int] | tuple[int, ...] | torch.Tensor, k: int, *, criterion: str = "D", restarts: int = 10, generator: torch.Generator | None = None, **kwargs: int) -> torch.Tensor` returns sorted new int64 IDs, forwarding kwargs to `optimal_design`.
 Certificates describe the full augmented design conditional on `run_ids`, for the current linearization only.
 
+`information_batch(K: torch.Tensor, noise_variance: float, k: int, *, restarts: int = 10, generator: torch.Generator | None = None) -> dict[str, object]`
+Takes a latent (noise-free) GP posterior covariance and returns sorted distinct candidate `ids` and their recomputed information `gain` (§169).
+The ridge D-exchange search is heuristic; GP fitting and Ax trial handling stay outside TorchOED.
+
 ## Information
 
 `exact_information(F: torch.Tensor, ids: torch.Tensor, *, normalized: bool = False, allow_repeats: bool = False, max_elements: int = 1_000_000) -> torch.Tensor`

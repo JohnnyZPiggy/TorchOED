@@ -1497,6 +1497,32 @@ def next_batch(F: torch.Tensor, run_ids: list[int] | tuple[int, ...] | torch.Ten
     return ids[~torch.isin(ids, torch.as_tensor(run_ids, dtype=torch.int64))].sort().values
 
 
+def information_batch(K: torch.Tensor, noise_variance: float, k: int, *, restarts: int = 10,
+                      generator: torch.Generator | None = None) -> dict[str, object]:
+    """Select distinct IDs by heuristic D exchange (P4_GATE §169).
+
+    K is the latent (noise-free) posterior covariance. The returned information
+    gain is recomputed directly; exchange does not guarantee a global optimum.
+    """
+    if (not isinstance(K, torch.Tensor) or K.ndim != 2 or K.shape[0] != K.shape[1]
+            or K.dtype != torch.float64 or not torch.isfinite(K).all()
+            or not torch.allclose(K, K.mT)):
+        raise ValueError("K must be finite symmetric square float64")
+    m = len(K)
+    if (type(noise_variance) not in (int, float) or not 0 < noise_variance < float("inf")
+            or type(k) is not int or not 1 <= k <= m):
+        raise ValueError("require finite noise_variance>0 and integer 1<=k<=m")
+    lam, V = torch.linalg.eigh(K)
+    F = V*lam.clamp_min(0).sqrt()/noise_variance**0.5
+    augmented = torch.cat((F, torch.eye(m, dtype=F.dtype, device=F.device)))
+    result = _exact_design(augmented, k+m, "D", list(range(m, 2*m)),
+                           restarts, generator, 100, 1_000_000, 64)
+    ids = result["ids"][result["ids"] < m].sort().values
+    gain = 0.5*torch.linalg.slogdet(torch.eye(k, dtype=K.dtype, device=K.device)
+                                   +K[ids][:, ids]/noise_variance).logabsdet
+    return dict(ids=ids, gain=float(gain))
+
+
 def _bayesian_design(F, n, potential, tau, criterion, fixed_ids, restarts, generator, max_iter, max_elements):
     if not isinstance(F, torch.Tensor) or F.ndim != 2 or F.dtype != torch.float64 or F.device.type != "cpu":
         raise ValueError("if_possible requires CPU float64 features")

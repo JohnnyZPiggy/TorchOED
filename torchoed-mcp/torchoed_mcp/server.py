@@ -2,10 +2,10 @@
 
 from mcp.server.fastmcp import FastMCP
 
-from .tools import compare, evaluate, fit, generate, profile
+from .tools import compare, evaluate, fit, generate, profile, studio
 
 mcp = FastMCP("torchoed")
-for _fn in (generate, evaluate, compare, fit, profile):
+for _fn in (generate, evaluate, compare, fit, profile, studio):
     mcp.tool()(_fn)
 
 

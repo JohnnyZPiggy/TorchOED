@@ -45,8 +45,13 @@ def save():
                                    both_bounds_met=r['efficiency_bound'] >= 1-1e-6 and match['efficiency_bound'] >= 1-1e-6))
     data.update(device_agreements=devices, method_agreements=methods)
     raw = (json.dumps(data, indent=2, allow_nan=False)+'\n').encode()
-    out.write_bytes(raw)
-    out.with_suffix('.sha256').write_text(hashlib.sha256(raw).hexdigest())
+    temporary = out.with_suffix('.json.tmp')
+    temporary.write_bytes(raw)
+    os.replace(temporary, out)
+    sidecar = out.with_suffix('.sha256')
+    temporary = sidecar.with_suffix('.sha256.tmp')
+    temporary.write_text(hashlib.sha256(raw).hexdigest())
+    os.replace(temporary, sidecar)
 
 
 signal.signal(signal.SIGALRM, timeout)

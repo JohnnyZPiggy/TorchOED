@@ -21,7 +21,7 @@ def solve(problem: dict) -> dict:
     tick = time.perf_counter()
     r = continuous_design(k, criterion, B=moments(k) if criterion == "I" else None,
                           depth=3, max_depth=3, max_elements=40**k)
-    value = float(r["value"]) if criterion == "D" else -float(r["value"])
+    value = float(r["value"])
     return dict(
         id=problem["id"], status="PASS", value=value, reason=r["reason"],
         efficiency_bound=float(r["efficiency_bound"]), upper=float(r["upper"]),

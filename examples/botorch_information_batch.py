@@ -11,8 +11,9 @@ def main():
     X = torch.linspace(0, 1, 6, dtype=torch.float64)[:, None]
     Y = torch.sin(6 * X)
     model = SingleTaskGP(X, Y, covar_module=RBFKernel(), outcome_transform=None)
-    model.covar_module.lengthscale = 0.2
-    model.likelihood.noise = 0.01
+    # Python scalar setters otherwise round through the default float32 dtype.
+    model.covar_module.lengthscale = X.new_tensor(0.2)
+    model.likelihood.noise = X.new_tensor(0.01)
     model.eval()
     Xc = torch.linspace(0, 1, 12, dtype=torch.float64)[:, None]
     K = model.posterior(Xc).mvn.covariance_matrix.detach()

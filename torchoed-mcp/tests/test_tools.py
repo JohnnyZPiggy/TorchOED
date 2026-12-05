@@ -1,12 +1,15 @@
 import asyncio
+import copy
 import json
+import math
+from pathlib import Path
 
 import pytest
 import torch
 import torchoed
 
 from torchoed_mcp import server
-from torchoed_mcp.tools import _features, _grid, _json, compare, evaluate, fit, generate, profile
+from torchoed_mcp.tools import _features, _grid, _json, compare, evaluate, fit, generate, profile, studio
 
 LEVELS = [3, 3]
 MODEL = "quadratic"
@@ -59,9 +62,39 @@ def test_direct_call_oracles_and_json(sample):
         json.dumps(result, allow_nan=False)
 
 
-def test_server_lists_five_tools():
+def test_server_lists_six_tools():
     tools = asyncio.run(server.mcp.list_tools())
-    assert {t.name for t in tools} == {"generate", "evaluate", "compare", "fit", "profile"}
+    assert {t.name for t in tools} == {"generate", "evaluate", "compare", "fit", "profile", "studio"}
+
+
+def test_studio_replays_published_examples():
+    from torchoed_studio.server import handle
+
+    def close(a, b):
+        if type(a) is float or type(b) is float:
+            assert isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-10)
+        elif isinstance(a, dict) and isinstance(b, dict):
+            assert a.keys() == b.keys()
+            for k in a: close(a[k], b[k])
+        elif isinstance(a, list) and isinstance(b, list):
+            assert len(a) == len(b)
+            for x, y in zip(a, b): close(x, y)
+        else:
+            assert type(a) is type(b) and a == b
+
+    entries = json.loads((Path(__file__).resolve().parents[2] / 'studio/torchoed_studio/static/replay.json').read_text())
+    assert len(entries) == 14
+    for key, entry in entries.items():
+        request = entry['request']
+        original = copy.deepcopy(request)
+        endpoint = key.split('/api/')[1]
+        result = studio(endpoint, request)
+        assert result == handle('/api/' + endpoint, copy.deepcopy(request))
+        close(result, entry['response'])
+        assert request == original
+        json.dumps(result)
+    with pytest.raises(ValueError, match='generate.*profile'):
+        studio('delete', {})
 
 
 def test_boundary_validation(sample):

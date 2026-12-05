@@ -1,0 +1,372 @@
+{
+  "status": "CUSTODY_BEFORE_STOP",
+  "results_sha256": "33dba74f4dd7d662e5fcfa6aec0c2b1c326cdaf7b7318a15e33612642c9ba74b",
+  "remote_sha256": "33dba74f4dd7d662e5fcfa6aec0c2b1c326cdaf7b7318a15e33612642c9ba74b",
+  "hash_equal": true,
+  "recorded_utc": "2026-12-05T11:57:09.494664+00:00",
+  "failed_probes": [
+    {
+      "utc": "2026-12-05T11:35:57.093172+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:36:30.604030+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:37:03.793442+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:37:36.275462+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:38:10.193329+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:38:44.232096+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:39:18.840247+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:39:53.065316+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:40:26.630185+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:41:00.233694+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:41:33.532857+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:42:07.580273+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:42:41.499843+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:43:15.263847+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:43:48.295340+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:44:21.924564+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:44:55.466989+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:45:28.067579+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:46:01.510189+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:46:35.101991+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:47:07.988773+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:47:41.490428+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:48:15.345719+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:48:48.346847+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:49:22.104250+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:49:55.820663+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:50:28.475281+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:51:01.413312+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:51:35.042973+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:52:08.663298+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:52:42.511735+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:53:16.233353+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:53:49.307932+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:54:21.475121+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:54:54.787215+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:55:28.633251+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:56:02.408768+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:56:35.307141+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T11:57:06.130378+00:00",
+      "operation": "usage",
+      "exit_status": 0,
+      "reason": "assignment readback not exactly one",
+      "stdout_tail": "Current balance: 267.38 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+      "stderr_tail": ""
+    },
+    {
+      "utc": "2026-12-05T11:57:07.993714+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    }
+  ],
+  "guard_stop": {
+    "utc": "2026-12-05T11:57:06.141846+00:00",
+    "reason": "assignment readback not exactly one"
+  }
+}

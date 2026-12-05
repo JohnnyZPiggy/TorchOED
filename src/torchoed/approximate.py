@@ -291,6 +291,39 @@ def maximin_certificate(F: torch.Tensor, weights: torch.Tensor, criterion: str =
     return _maximin_evaluate(F, weights, criterion, B, lam, local, bounds)[1]
 
 
+def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: str = "D", *,
+                     B: torch.Tensor | None = None, lam: torch.Tensor | None = None,
+                     tol: float = 1e-9, max_iter: int = 100_000) -> dict[str, torch.Tensor | float]:
+    """Round common weights with the finite-scenario bound of P3_GATE section 165.
+
+    Bounds concern the approximate and best n-run optima, not float64 intervals.
+    """
+    if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
+            or F.shape[0] < 1 or criterion not in ("D", "A", "I")
+            or weights.shape != F.shape[1:2]):
+        raise ValueError("F must be float64 (K,m,p), weights (m,), criterion D/A/I")
+    K, _, p = F.shape
+    if criterion == "I" and (B is None or B.shape != (K, p, p)):
+        raise ValueError("I requires matched B(K,p,p)")
+    if lam is None:
+        lam = F.new_full((K,), 1/K)
+    if (lam.shape != (K,) or lam.dtype != F.dtype or lam.device != F.device
+            or not bool(torch.isfinite(lam).all()) or bool((lam < 0).any())
+            or abs(float(lam.sum())-1) > 1e-12):
+        raise ValueError("lam must be a matching probability vector (K,)")
+    rounded = efficient_rounding(weights, n)
+    x = rounded['counts'].to(dtype=F.dtype) / n
+    local, bounds = _maximin_locals(F, criterion, B, tol, max_iter)
+    before = _maximin_evaluate(F, weights, criterion, B, lam, local, bounds)[1]
+    after = _maximin_evaluate(F, x, criterion, B, lam, local, bounds)[1]
+    v, vx = before['scenario_values'], after['scenario_values']
+    r = float(((vx-v).min()/p).exp() if criterion == "D" else (v/vx).min())
+    return dict(counts=rounded['counts'], ids=rounded['ids'], epsilon=rounded['epsilon'], r=r,
+                ratio_bound_weights=before['ratio_bound'], ratio_bound_direct=after['ratio_bound'],
+                ratio_bound=max(after['ratio_bound'], min(1., r*before['ratio_bound'])),
+                worst_efficiency_lower=after['worst_efficiency_lower'])
+
+
 def _maximin_locals(F, criterion, B, tol, max_iter):
     local, bounds = [], []
     for j, X in enumerate(F):

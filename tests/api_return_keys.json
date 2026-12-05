@@ -342,6 +342,19 @@
   ],
   "type": "dict"
  },
+ "maximin_rounding": {
+  "keys": [
+   "counts",
+   "epsilon",
+   "ids",
+   "r",
+   "ratio_bound",
+   "ratio_bound_direct",
+   "ratio_bound_weights",
+   "worst_efficiency_lower"
+  ],
+  "type": "dict"
+ },
  "maximize_desirability": {
   "keys": [
    "iterations",

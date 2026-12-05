@@ -28,6 +28,7 @@ with torch.random.fork_rng():
 choice, beta = x[:4].reshape(2, 2, 1), torch.zeros(1, dtype=torch.float64)
 
 CALLS: dict[str, Callable[[], object]] = {
+    'maximin_rounding': lambda: t.maximin_rounding(F[None], w, 8, max_iter=10),
     'maximin_design': lambda: t.maximin_design(F[None], max_iter=1, local_max_iter=10),
     'maximin_certificate': lambda: t.maximin_certificate(F[None], w, max_iter=10),
     'efficient_rounding': lambda: t.efficient_rounding(w, 8),

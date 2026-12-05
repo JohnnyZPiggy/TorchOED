@@ -4,6 +4,7 @@ import pytest
 import torch
 
 from torchoed import box_certificate, polynomial_features
+from torchoed.continuous import _bernstein_max
 
 
 def oracles():
@@ -75,3 +76,22 @@ def test_moment_and_argument_boundaries():
         box_certificate(X.float(), w)
     with pytest.raises(ValueError):
         box_certificate(X*0, w)
+
+
+@pytest.mark.parametrize("case", range(4))
+def test_forced_tiling_oracles(case):
+    X, w, criterion, upper, bound = oracles()[case]
+    r = box_certificate(X, w, criterion, depth=3, max_elements=40)
+    assert r["upper"] == pytest.approx(upper, rel=1e-12)
+    assert r["efficiency_bound"] == pytest.approx(bound, rel=1e-12)
+
+
+def test_tiled_max_and_flat_index():
+    gen = torch.Generator().manual_seed(0)
+    X = 2*torch.rand(12, 3, dtype=torch.float64, generator=gen)-1
+    w = -torch.rand(12, dtype=X.dtype, generator=gen).log(); w /= w.sum()
+    F = polynomial_features(X, 2); H = torch.linalg.inv(F.mT@(w[:, None]*F))
+    tiled = _bernstein_max(H, 3, 3, X, 40)
+    untiled = _bernstein_max(H, 3, 3, X, 40**3)
+    assert tiled[0] == pytest.approx(untiled[0], rel=1e-12)
+    assert tiled[1] == untiled[1]

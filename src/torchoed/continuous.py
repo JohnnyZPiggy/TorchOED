@@ -1,5 +1,6 @@
 """Continuous quadratic-design certificates from P4_GATE §166."""
 import torch
+import itertools
 
 from ._validation import budget, integer
 from .features import polynomial_features
@@ -11,7 +12,8 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
                     max_elements: int = 10_000_000) -> dict[str, float]:
     """Bernstein box bound for full quadratic designs on [-1,1]^k (P4_GATE §166).
 
-    Float64 bounds, not interval certificates; memory is (5*2**depth)**k entries.
+    Float64 bounds, not interval certificates; memory is at most max_elements
+    coefficients per tile; work is (5*2**depth)**k.
     Only q=2 models are supported, using fixed n=4 sensitivity coefficients.
     I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
     `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
@@ -29,9 +31,9 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
         raise ValueError("criterion must be D/A/I; B is only used for I")
     integer(depth, "depth", 0)
     k = X.shape[1]
-    budget(((5 * 2**depth),) * k, max_elements)
-    F = polynomial_features(X, 2, max_elements=max_elements)
-    p = F.shape[1]
+    budget((5 * 2**depth,), max_elements)
+    p = 1+2*k+k*(k-1)//2
+    F = polynomial_features(X, 2, max_elements=len(X)*p)
     if criterion == "I":
         if (not isinstance(B, torch.Tensor) or B.dtype != X.dtype or B.device != X.device
                 or B.shape != (p, p) or not bool(torch.isfinite(B).all())
@@ -46,12 +48,12 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     Q = H if criterion == "D" else H @ H if criterion == "A" else H @ B @ H
     value = float(2 * L.diagonal().log().sum() if criterion == "D" else
                   H.trace() if criterion == "A" else (B @ H).trace())
-    upper = float(_bernstein(Q, k, depth, X).max())
+    upper, _ = _bernstein_max(Q, k, depth, X, max_elements)
     return dict(upper=upper, efficiency_bound=(p if criterion == "D" else value)/upper,
                 value=value if criterion == "D" else -value)
 
 
-def _bernstein(Q, k, depth, X):
+def _bernstein_max(Q, k, depth, X, max_elements) -> tuple[float, int]:
     unit = torch.eye(k, dtype=torch.int64, device=X.device)
     i, j = torch.triu_indices(k, k, offset=1, device=X.device)
     exponents = torch.cat((unit.new_zeros((1, k)), unit, 2 * unit, unit[i] + unit[j]))
@@ -72,9 +74,20 @@ def _bernstein(Q, k, depth, X):
     for _ in range(depth):
         leaves = [child @ parent for parent in leaves for child in (left, right)]
     transform = torch.cat(leaves) @ A @ T
-    for axis in range(k):
-        power = torch.tensordot(transform, power, dims=([1], [axis])).movedim(0, axis)
-    return power
+    side = 5*2**depth
+    a = next(i for i in range(k) if side**(k-i) <= max_elements)
+    best, flat = -float("inf"), 0
+    for prefix in itertools.product(range(side), repeat=a):
+        tile = power
+        for row in prefix:
+            tile = torch.tensordot(transform[row], tile, dims=([0], [0]))
+        for axis in range(k-a):
+            tile = torch.tensordot(transform, tile, dims=([1], [axis])).movedim(0, axis)
+        value, index = tile.reshape(-1).max(0)
+        if float(value) > best:
+            best = float(value)
+            flat = sum(row*side**(k-i-1) for i, row in enumerate(prefix))+int(index)
+    return best, flat
 
 
 def _vertex_alpha(d, h, p, C, criterion):
@@ -94,13 +107,14 @@ def continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = 
     """Full quadratic vertex-direction design on [-1,1]^k (P4_GATE §168).
 
     Float64 bounds, not interval certificates. I requires positive-definite B.
+    Memory is at most max_elements coefficients per tile; work is (5*2**depth)**k.
     `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
     integer(k, "k"); integer(max_iter, "max_iter", 0)
     integer(depth, "depth", 0); integer(max_depth, "max_depth", 0)
     if k > 6 or type(tol) not in (float, int) or not 0 < tol < 1 or depth > max_depth:
         raise ValueError("require k<=6, 0<tol<1 and 0<=depth<=max_depth")
-    budget(((5*2**max_depth),)*k, max_elements)
+    budget((5*2**max_depth,), max_elements)
     p = 1+2*k+k*(k-1)//2
     if X0 is not None and (not isinstance(X0, torch.Tensor) or X0.ndim != 2
                            or X0.shape[1] != k or len(X0) < p):
@@ -115,19 +129,19 @@ def continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = 
     if criterion != "I":
         B = torch.eye(p, dtype=X.dtype, device=X.device)
     for it in range(max_iter+1):
-        F = polynomial_features(X, 2, max_elements=max_elements)
+        F = polynomial_features(X, 2, max_elements=len(X)*p)
         L = torch.linalg.cholesky(F.mT@(weights[:, None]*F))
         H = torch.cholesky_inverse(L)
         Q = H if criterion == "D" else H@H if criterion == "A" else H@B@H
         C = float(H.trace() if criterion == "A" else (B@H).trace())
         value = float(2*L.diagonal().log().sum()) if criterion == "D" else -C
         tau = p if criterion == "D" else C
-        coefficients = _bernstein(Q, k, depth, X)
-        upper = float(coefficients.max()); bound = tau/upper
+        upper, flat = _bernstein_max(Q, k, depth, X, max_elements)
+        bound = tau/upper
         reason = "target" if bound >= 1-tol else "max_iter" if it == max_iter else ""
         if reason:
             break
-        flat, side, h = int(coefficients.argmax()), 5*2**depth, 2/2**depth
+        side, h = 5*2**depth, 2/2**depth
         centre, greville = [], []
         for _ in range(k):
             row = flat % side; flat //= side
@@ -150,7 +164,7 @@ def continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = 
             weights[same.nonzero()[0, 0]] += alpha
         else:
             X = torch.cat((X, point[None])); weights = torch.cat((weights, weights.new_tensor([alpha])))
-        F = polynomial_features(X, 2, max_elements=max_elements)
+        F = polynomial_features(X, 2, max_elements=len(X)*p)
         L = torch.linalg.cholesky(F.mT@(weights[:, None]*F))
         before = float(2*L.diagonal().log().sum() if criterion == "D" else
                        -torch.cholesky_solve(B, L).trace())

@@ -6,7 +6,7 @@ This policy applies from 1.0. Until then the same rules apply to minor releases 
 
 The public API is every name in `torchoed.__all__`, its parameters (name, kind, order, default) and the documented keys of returned dicts. Names starting with `_`, private modules, and undocumented dict keys are not public.
 
-The names are frozen by `tests/test_public_api.py` and the signatures by `tests/test_api_signatures.py` with `tests/api_signatures.json`. Regenerating the JSON is a deliberate API change and must be justified in the pull request.
+The names are frozen by `tests/test_public_api.py`, the signatures by `tests/test_api_signatures.py` with `tests/api_signatures.json`, and the return kinds and dict keys of every public name by `tests/test_api_return_keys.py` with `tests/api_return_keys.json`: a committed key may not disappear, and a new name or key is added to the JSON in the pull request that adds it. Regenerating either JSON is a deliberate API change and must be justified in the pull request.
 
 ## Versioning
 

@@ -63,7 +63,7 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 |---|---|---|
 | BoTorch/Ax adapter for sequential design | ◐ `information_batch`: GP information-gain batches from any GP library's latent covariance by fixed-ridge D-exchange, exact-enumeration oracles (§169, #1036), example (#1059); open: BoTorch → K → Ax loop example | W25; work-ahead W23 |
 | gradient-based continuous design | ✅ `box_certificate` Bernstein sensitivity bound (§166, #1001) and grid-free optimizer `continuous_design` (§168, #1016) for full quadratic D/A/I designs on [−1, 1]^k; ball and simplex regions belong to I1 ([Math] #1039) | W25–26; work-ahead W23 |
-| API freeze, semver, deprecation policy, 1.0 on PyPI | ❌ (TestPyPI 0.9.0) | W27–28 |
+| API freeze, semver, deprecation policy, 1.0 on PyPI | ◐ semver and deprecation policy `docs/API_POLICY.md`; public names (#874), signatures (#997) and return keys (#1072) frozen by tests; open: migration notes, 1.0 on PyPI (TestPyPI 0.9.0) | W27–28 |
 | discrete choice designs (idefix-style) | ◐ `mnl_information`, `choice_error` (§167, #1011); idefix 1.1.0 `CEA` design re-scored: DB-error 2.01203500863872 equals `choice_error` (#1030); `choice_design` row-exchange optimizer reproduces four enumeration minima (#1023) | W26; work-ahead W23 |
 | living technical report (docs/TECH_REPORT.md); v1 on arXiv at 1.0 (Scientist decision 2026-11-28) | ◐ seed (#663) | W20 seed; W28 arXiv |
 

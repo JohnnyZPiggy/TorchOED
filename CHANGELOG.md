@@ -48,6 +48,7 @@
 - `box_certificate` and `continuous_design` compute the Bernstein enclosure in output tiles, so `max_elements` bounds memory per tile; the OEDBench grid-free column certifies all 15 problems including k = 5 (#1058).
 - Add the certified OEDBench catalogue v0: 18 full-quadratic cube D/A/I designs for k ≤ 6 with efficiency lower bounds ≥ 0.999999998, the k ≤ 5 rows reused from the committed grid-free run and k = 6 newly certified (`reports/i1-catalogue/`, #1067), and its generated website page `oedbench.md` (#1071).
 - Test `williams_design` against the frozen crossdes 1.1.2 `williams()` references: equal row for row for t = 2..9 (#1076).
+- Freeze the return kinds and dict keys of all 74 public names in `tests/api_return_keys.json` (#1072) and record the third freeze in `docs/API_POLICY.md`.
 
 ### Fixed
 

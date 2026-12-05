@@ -70,7 +70,7 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 ## I — infrastructure (weeks 33–35)
 | Capability | Status | Week |
 |---|---|---|
-| I1 OEDBench and certified design catalogue | ◐ seed: quadratic cube problems with a TorchOED runner (#1009); grid-free `continuous_design` column for k ≤ 5, 15/15 certified (#1045; tiled enclosure #1058); open: R runners, sphere/simplex regions, certificates, results page, Zenodo DOI | W33–35; work-ahead W23 |
+| I1 OEDBench and certified design catalogue | ◐ seed: quadratic cube problems with a TorchOED runner (#1009); grid-free `continuous_design` column for k ≤ 5, 15/15 certified (#1045; tiled enclosure #1058); certified catalogue v0, 18 quadratic cube D/A/I designs k ≤ 6 (#1067), results page `oedbench.md` (#1071); open: R runners, sphere/simplex regions, factorial models and k = 7–8, ≥ 100 problems, Zenodo DOI | W33–35; work-ahead W23 |
 | I2 MCP server `torchoed-mcp` | ◐ stateless `generate`, `evaluate`, `compare`, `fit`, `profile` over the public API, tested against direct calls in CI (#1022); open: Studio examples end to end | W33–35; work-ahead W23 |
 | I3 R bridge via `reticulate` | ◐ R package `r/torchoed` wrapping the five `torchoed-mcp` tools, tested against direct calls under strict `R CMD check` in CI (#1037); open: r-universe, Studio examples | W33–35 |
 

@@ -46,6 +46,7 @@
 - Add the runnable `examples/choice_design.py` and `examples/information_batch.py`, tested in CI (#1046, #1059).
 - Add `alpha_design`: resolvable α-designs from generating arrays with exact DFT efficiency factors, the universal A-efficiency bound and a normalized single-entry exchange search (§170, #1051), with the runnable `examples/alpha_design.py` (#1065).
 - `box_certificate` and `continuous_design` compute the Bernstein enclosure in output tiles, so `max_elements` bounds memory per tile; the OEDBench grid-free column certifies all 15 problems including k = 5 (#1058).
+- Add the certified OEDBench catalogue v0: 18 full-quadratic cube D/A/I designs for k ≤ 6 with efficiency lower bounds ≥ 0.999999998, the k ≤ 5 rows reused from the committed grid-free run and k = 6 newly certified (`reports/i1-catalogue/`, #1067), and its generated website page `oedbench.md` (#1071).
 
 ### Fixed
 

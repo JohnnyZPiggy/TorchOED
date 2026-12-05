@@ -118,3 +118,33 @@ c: [[0,5,10,15],[1,6,11,16],[2,7,12,17],[3,8,13,18],[4,9,14,19]]; [[0,6,12,18],[
 Case (a): over all 2⁶ = 64 arrays the maximum E_A is 2/3 ≤ U = 4/5. Case (c) is α(0,1); (a) and (b) are not.
 
 Reference: Patterson, H. D. and Williams, E. R. (1976), A new class of resolvable incomplete block designs, Biometrika 63(1), 83–92, doi:10.1093/biomet/63.1.83. John, J. A. and Williams, E. R. (1995), Cyclic and Computer Generated Designs, 2nd ed., Chapman & Hall.
+
+## §171 — MaxDiff (best–worst) choice information: sequential and paired models, identifiability, gradient and exchange update (PROVED; [Math] #1093)
+
+Setting. §167 notation: S sets, X_s ∈ ℝ^{J×p} with J ≥ 3, β ∈ ℝ^p, u_{sj} = x_{sj}ᵀβ. One best–worst response (b, w), b ≠ w, per set; responses are independent across sets. For a softmax block with rows z_i and probabilities q_i ∝ exp(ε z_iᵀβ), ε = ±1, write m = Σ_i q_i z_i and Cov_q(z) = Σ_i q_i (z_i − m)(z_i − m)ᵀ; §167 is H_s = Cov_{p_s}(x_s).
+
+Sequential model (PROVED). P(b, w | s) = p_{sb} q^{(b)}_{sw} with p_s = softmax(X_s β) and q^{(b)}_s = softmax(−X_{s,−b} β) over the J − 1 rows other than b (best first, then worst among the rest). The score is (x_{sb} − μ_s) − (x_{sw} − μ_{sb}), μ_{sb} = Σ_{j≠b} q^{(b)}_{sj} x_{sj}; the second part has conditional mean zero given b, so the cross term vanishes and
+H_s^{seq} = H_s + Σ_b p_{sb} H_{s,b},  H_{s,b} = Cov_{q^{(b)}_s}(x_{s,−b}).
+In particular H_s^{seq} ⪰ H_s: a best–worst response is at least as informative as a best-only response. Factor: L_s^{seq} has the J columns √p_{sj} (x_{sj} − μ_s), then for each b = 1..J the J − 1 columns √(p_{sb} q^{(b)}_{sj}) (x_{sj} − μ_{sb}), j ≠ b; size p × J², H_s^{seq} = L_s^{seq} L_s^{seqᵀ}, rank ≤ min(p, J − 1).
+
+Paired model (PROVED). P(b, w | s) = exp(u_{sb} − u_{sw}) / Σ_{i≠j} exp(u_{si} − u_{sj}). It is the §167 MNL over the J(J − 1) ordered difference rows y_{s,bw} = x_{sb} − x_{sw} (order: b outer, w inner, w ≠ b): π_s = softmax(Y_s β), H_s^{pair} = Cov_{π_s}(y_s), factor L_s^{pair} = [√π_{s,bw} (y_{s,bw} − m(π_s))] of size p × J(J − 1), rank ≤ min(p, J − 1).
+
+Identifiability (PROVED). For finite β, M^{seq} = Σ_s H_s^{seq} ≻ 0 and M^{pair} = Σ_s H_s^{pair} ≻ 0 each hold iff the within-set contrasts x_{sj} − x_{s1} span ℝ^p — the same condition as best-only §167. A nonidentifiable design gets criterion +∞, as in §167.
+
+Criteria. D-, DB- and A-error exactly as §167, with M replaced by M^{seq} or M^{pair}.
+
+Gradient (PROVED). G = M⁻¹. For a softmax block (z, q, ε) let T = tr(G Cov_q(z)) and, for row i, Γ_i(q, ε) = 2 q_i G (z_i − m) + ε q_i [(z_i − m)ᵀ G (z_i − m) − T] β (with ε = +1 and z = x_s this is the §167 term). Sequential, row j of set s, with T_b = tr(G H_{s,b}):
+∂ log det M^{seq} / ∂ x_{sj} = Γ_j(p_s, +1) + Σ_{b≠j} p_{sb} Γ_j(q^{(b)}_s, −1) + p_{sj} [T_j − Σ_b p_{sb} T_b] β,
+where Γ_j(q^{(b)}_s, −1) is taken in the block of the J − 1 rows other than b. The last term differentiates the best-choice probabilities that weight the conditional blocks; omitting it or freezing any probability gives a wrong derivative. Paired: ∂ log det M^{pair} / ∂ x_{sj} = Σ_{w≠j} Γ_{(j,w)}(π_s, +1) − Σ_{b≠j} Γ_{(b,j)}(π_s, +1) with z = y_s. For one draw, ∂ D-error = −(D-error / p) ∂ log det M; DB averages draw gradients.
+
+Exchange update (PROVED). As §167 with L_s replaced by L_s^{seq} (or L_s^{pair}): after changing set s, U = [L'_s, L_s], C = diag(I, −I) of total width 2J² (paired 2J(J − 1)), det M' / det M = det(I + C Uᵀ G U), and if M' ≻ 0, G' = G − G U (C + Uᵀ G U)⁻¹ Uᵀ G. rank(M' − M) ≤ min(p, 2(J − 1)); a thin rank factor is optional. The §167 stability caveats apply.
+
+Exact oracles (effects coding, p = 2, J = 3, S = 1, X_1 = [(1, 0), (0, 1), (−1, −1)]).
+- β = (0, 0): H_1 = [[2/3, 1/3], [1/3, 2/3]], H_1^{seq} = [[7/6, 7/12], [7/12, 7/6]], H_1^{pair} = [[2, 1], [1, 2]].
+- β = (1/2, −1/2): with a = (√e, 1/√e, 1), Z = Σ_i a_i, D_{ij} = (x_i − x_j)(x_i − x_j)ᵀ: H_1 = Σ_{i<j} a_i a_j D_{ij} / Z²; H_1^{seq} = H_1 + Σ_b (a_b / Z) a_i a_j D_{ij} / (a_i + a_j)² with {i, j} the complement of b; H_1^{pair} = Σ_{i≠j} r_{ij} D_{ij} / R − v vᵀ / R² with r_{ij} = a_i / a_j, R = Σ_{i≠j} r_{ij}, v = Σ_{i≠j} r_{ij} (x_i − x_j). Numerically (symmetric):
+  H_1 = [[0.773961962706678, 0.331283834829879], [0.331283834829879, 0.478909529278696]];
+  H_1^{seq} = [[1.12853217825420, 0.596508535224317], [0.596508535224317, 1.05919376110451]];
+  H_1^{pair} = [[1.69117939849708, 0.980686087891214], [0.980686087891214, 1.69117939849708]].
+- External conventions (idefix, support.BWS, bwsTools): NOT_VERIFIED; no package value is used as a gate fact.
+
+Verification. Architect (2026-12-05): direct enumeration of all (b, w) outcomes as Σ P(b, w) g gᵀ with the score g, 300 random float64 cases (p 1–3, J 3–4, |β| up to ~6), max error 1.3e-15 against both closed forms and L Lᵀ; exact Fraction enumeration at β = 0 equals the closed forms on 30 random rational cases and the hand oracle; rank(H^{seq}) ≤ min(p, J − 1) and H^{seq} − H ⪰ 0 on 200 cases; both gradients vs central differences on 50 designs (p 2–3, J 3–4, S up to 6), max relative error 8.3e-10; exchange determinant ratio and Woodbury inverse vs direct recomputation on 50 cases, max relative error 1.5e-15, rank(M' − M) ≤ min(p, 2(J − 1)); the closed forms at β = (1/2, −1/2) reproduce the numbers above. PASS.

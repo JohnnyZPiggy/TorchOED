@@ -130,3 +130,49 @@ def test_updated_d_solver(seed, m, p):
     assert out['efficiency_bound'] >= 1-1e-9
     assert out['efficiency_bound'] == pytest.approx(bound, rel=0, abs=1e-12)
     assert float(out['value']) == pytest.approx(float(pair['value']), rel=1e-8, abs=0)
+
+
+def test_ai_away_identity():
+    from torchoed.approximate import _ai_away_update
+    g = torch.Generator().manual_seed(1118)
+    errors, drops = [0.]*4, 0
+    for seed in range(20):
+        p, m = 2+seed % 4, 8+seed % 23
+        F = torch.randn(m, p, generator=g, dtype=torch.float64)
+        w = torch.rand(m, generator=g, dtype=F.dtype)+.1
+        w /= w.sum()
+        M = F.T@(w[:, None]*F)
+        H = torch.linalg.inv(M)
+        G = torch.randn(p, 2, generator=g, dtype=F.dtype)
+        for B in (torch.eye(p, dtype=F.dtype), G@G.T):
+            R = F@H
+            s, tau = (R@B*R).sum(1), (H*B).sum()
+            for k, away in ((int(s.argmax()), False), (int(s.argmin()), True)):
+                lo, hi = (-float(w[k]/(1-w[k])), 0.) if away else (0., 1.)
+                t = lo if away and seed < 3 else _exact_step('I', float(F[k]@H@F[k]), float(s[k]), float(tau), p, lo, hi)
+                drops += int(away and t == lo)
+                actual = _ai_away_update(F, B, (H, R, s, tau), k, t)
+                h = torch.linalg.inv((1-t)*M+t*torch.outer(F[k], F[k]))
+                r = F@h
+                for j, (value, ref) in enumerate(zip(actual, (h, r, (r@B*r).sum(1), (h*B).sum()))):
+                    torch.testing.assert_close(value, ref, rtol=1e-10, atol=0)
+                    errors[j] = max(errors[j], float(((value-ref).abs()/ref.abs()).max()))
+    assert drops >= 3
+    print('AI maximum relative errors H,R,s,tau', errors, 'drop steps', drops)
+
+
+@pytest.mark.parametrize('criterion', ['A', 'I'])
+@pytest.mark.parametrize('seed,m,p', [(0, 50, 4), (1, 50, 4), (2, 50, 4), (3, 2000, 6)])
+def test_updated_ai_solver(criterion, seed, m, p):
+    F = torch.randn(m, p, generator=torch.Generator().manual_seed(seed), dtype=torch.float64)
+    G = torch.randn(p, p, generator=torch.Generator().manual_seed(100), dtype=F.dtype)
+    B = G@G.T/p if criterion == 'I' else torch.eye(p, dtype=F.dtype)
+    kwargs = dict(B=B) if criterion == 'I' else {}
+    out = approximate_design(F, criterion, method='away', **kwargs)
+    pair = approximate_design(F, criterion, **kwargs)
+    H = torch.linalg.inv(F.T@(out['weights'][:, None]*F))
+    R = F@H
+    bound = float((H*B).sum()/(R@B*R).sum(1).max())
+    assert out['efficiency_bound'] >= 1-1e-9
+    assert out['efficiency_bound'] == pytest.approx(bound, rel=0, abs=1e-12)
+    assert float(out['value']) == pytest.approx(float(pair['value']), rel=1e-8, abs=0)

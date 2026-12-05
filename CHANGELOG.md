@@ -44,6 +44,8 @@
 - Add the R package `r/torchoed`: thin `reticulate` wrappers over the `torchoed-mcp` tools returning data frames, checked by a strict `R CMD check` CI job (#1037).
 - Add `information_batch`: GP information-gain batches from a latent covariance by fixed-ridge D-exchange, the BoTorch/Ax adapter boundary with no new dependency (§169, #1036).
 - Add the runnable `examples/choice_design.py` and `examples/information_batch.py`, tested in CI (#1046, #1059).
+- Add `alpha_design`: resolvable α-designs from generating arrays with exact DFT efficiency factors, the universal A-efficiency bound and a normalized single-entry exchange search (§170, #1051), with the runnable `examples/alpha_design.py` (#1065).
+- `box_certificate` and `continuous_design` compute the Bernstein enclosure in output tiles, so `max_elements` bounds memory per tile; the OEDBench grid-free column certifies all 15 problems including k = 5 (#1058).
 
 ### Fixed
 

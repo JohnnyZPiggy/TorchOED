@@ -1516,7 +1516,7 @@ def information_batch(K: torch.Tensor, noise_variance: float, k: int, *, restart
     F = V*lam.clamp_min(0).sqrt()/noise_variance**0.5
     augmented = torch.cat((F, torch.eye(m, dtype=F.dtype, device=F.device)))
     result = _exact_design(augmented, k+m, "D", list(range(m, 2*m)),
-                           restarts, generator, 100, 1_000_000)
+                           restarts, generator, 100, 1_000_000, 64)
     ids = result["ids"][result["ids"] < m].sort().values
     gain = 0.5*torch.linalg.slogdet(torch.eye(k, dtype=K.dtype, device=K.device)
                                    +K[ids][:, ids]/noise_variance).logabsdet

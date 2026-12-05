@@ -6,6 +6,7 @@
 - Speed up F/t p-values by evaluating only the continued-fraction branch each entry uses (#719).
 - `approximate_design` solves for the leverages with a right-side triangular solve, removing the CUDA slowdown above about 4·10⁵ candidates (#709).
 - Cache float64 CUDA A/I sensitivity updates in `approximate_design` (§157, #821).
+- `box_certificate` and `continuous_design` report A/I `value` with the `approximate_design` sign, −tr(B M⁻¹); certificates and committed reports are unchanged (#1049).
 
 ### Added
 
@@ -41,6 +42,8 @@
 - Add `choice_design`: a multi-start single-row exchange optimizer for local or Bayesian D-/A-error MNL choice designs (§167, #1023).
 - Add the OEDBench grid-free column: `continuous_design` on the k ≤ 4 quadratic cube problems, 12/12 certified with gains within ±1e-9 of the 3-level grid optima (#1045).
 - Add the R package `r/torchoed`: thin `reticulate` wrappers over the `torchoed-mcp` tools returning data frames, checked by a strict `R CMD check` CI job (#1037).
+- Add `information_batch`: GP information-gain batches from a latent covariance by fixed-ridge D-exchange, the BoTorch/Ax adapter boundary with no new dependency (§169, #1036).
+- Add the runnable `examples/choice_design.py` and `examples/information_batch.py`, tested in CI (#1046, #1059).
 
 ### Fixed
 
@@ -86,7 +89,7 @@
 - Record blocked `optimal_design` on nine classic BIBD sizes (#942).
 - Freeze crossdes `williams()` R references for t = 2..9 (#958).
 - Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
-- Record FP32/TF32 `approximate_design` GPU runs 1–6: run 1 partial and BLOCKED, runs 2–6 NOT_RUN with no TF32 GPU allocated (#741).
+- Record FP32/TF32 `approximate_design` GPU runs 1–7: runs 1 and 7 partial and BLOCKED, runs 2–6 NOT_RUN with no TF32 GPU allocated (#741).
 - Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
 
 ### Docs

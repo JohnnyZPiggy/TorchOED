@@ -30,7 +30,7 @@ def features(family: str, k: int, model: str, points: torch.Tensor | None = None
         if model == "interaction":
             F = torch.cat((F[:, :1 + k], F[:, 1 + 2 * k:]), dim=1)
         return X, F
-    X = simplex_lattice(k, 4) if points is None else points
+    X = simplex_lattice(k, 4, max_elements=4_000_000) if points is None else points
     return X, scheffe_features(X, model)
 
 

@@ -1,4 +1,4 @@
-"""MNL discrete choice information and D/DB/A-error (docs/P4_GATE.md §167)."""
+"""MNL and MaxDiff discrete choice information and D/DB/A-error (docs/P4_GATE.md §167, §171)."""
 
 import torch
 
@@ -31,8 +31,36 @@ def mnl_information(X: torch.Tensor, beta: torch.Tensor) -> torch.Tensor:
     return M[0] if beta.ndim == 1 else M
 
 
-def choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D") -> float:
-    """Return local or Bayesian (DB/AB) D- or A-error per P4_GATE §167.
+def maxdiff_information(X: torch.Tensor, beta: torch.Tensor, model: str = "sequential") -> torch.Tensor:
+    """Return the MaxDiff Fisher information matrix per docs/P4_GATE.md §171.
+
+    Accepts X of shape (S, J, p) with J >= 3 and beta of shape (p,) or (R, p),
+    returning (p, p) or (R, p, p) while preserving autograd.
+    """
+    _validate(X, beta)
+    J = X.shape[1]
+    if J < 3:
+        raise ValueError("X must have J >= 3 alternatives for MaxDiff")
+    if model not in ("sequential", "paired"):
+        raise ValueError(f"model must be 'sequential' or 'paired', got {model!r}")
+    mask = ~torch.eye(J, dtype=torch.bool, device=X.device)
+    if model == "paired":
+        Y = (X.unsqueeze(2) - X.unsqueeze(1))[:, mask]
+        return mnl_information(Y, beta)
+    b = beta.unsqueeze(0) if beta.ndim == 1 else beta
+    u = torch.einsum("sjp,rp->rsj", X, b)
+    P = torch.softmax(u, dim=-1)
+    idx = torch.arange(J, device=X.device).expand(J, J)[mask].reshape(J, J - 1)
+    X_nb = X[:, idx]
+    Q = torch.softmax(-u[:, :, idx], dim=-1)
+    mu_b = torch.einsum("rsbk,sbkp->rsbp", Q, X_nb)
+    Z_b = X_nb.unsqueeze(0) - mu_b.unsqueeze(3)
+    M_cond = torch.einsum("rsbk,rsbkp,rsbkq->rpq", P.unsqueeze(-1) * Q, Z_b, Z_b)
+    return mnl_information(X, beta) + (M_cond[0] if beta.ndim == 1 else M_cond)
+
+
+def choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D", *, model: str = "mnl") -> float:
+    """Return local or Bayesian (DB/AB) D- or A-error per docs/P4_GATE.md §167, §171.
 
     Returns math.inf if any draw's information matrix is not positive definite.
     idefix conventions (A-error scaling, non-finite draws, no-choice reporting)
@@ -40,7 +68,12 @@ def choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D") -> f
     """
     if criterion not in ("D", "A"):
         raise ValueError(f"criterion must be 'D' or 'A', got {criterion!r}")
-    M = mnl_information(X, beta)
+    if model == "mnl":
+        M = mnl_information(X, beta)
+    elif model in ("sequential", "paired"):
+        M = maxdiff_information(X, beta, model)
+    else:
+        raise ValueError(f"model must be 'mnl', 'sequential', or 'paired', got {model!r}")
     if M.ndim == 2:
         M = M.unsqueeze(0)
     L, info = torch.linalg.cholesky_ex(M)
@@ -54,13 +87,17 @@ def choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D") -> f
 
 
 def choice_design(candidates: torch.Tensor, n_sets: int, n_alts: int, beta: torch.Tensor, criterion: str = "D", *,
-                  restarts: int = 5, max_iter: int = 50, generator: torch.Generator | None = None) -> dict[str, object]:
+                  restarts: int = 5, max_iter: int = 50, generator: torch.Generator | None = None,
+                  model: str = "mnl") -> dict[str, object]:
     """Find a discrete choice design by multi-start single-row exchange.
 
-    Minimizes local or Bayesian D-/A-error (docs/P4_GATE.md §167) over distinct
+    Minimizes local or Bayesian D-/A-error (docs/P4_GATE.md §167, §171) over distinct
     alternatives per choice set; results are locally optimal for single-row exchanges only.
     """
-    for name, val, lo in (("n_sets", n_sets, 1), ("n_alts", n_alts, 2), ("restarts", restarts, 1), ("max_iter", max_iter, 1)):
+    if model not in ("mnl", "sequential", "paired"):
+        raise ValueError(f"model must be 'mnl', 'sequential', or 'paired', got {model!r}")
+    min_alts = 2 if model == "mnl" else 3
+    for name, val, lo in (("n_sets", n_sets, 1), ("n_alts", n_alts, min_alts), ("restarts", restarts, 1), ("max_iter", max_iter, 1)):
         if isinstance(val, bool) or not isinstance(val, int) or val < lo:
             raise ValueError(f"{name} must be an int >= {lo}, got {val!r}")
     if criterion not in ("D", "A"):
@@ -75,7 +112,7 @@ def choice_design(candidates: torch.Tensor, n_sets: int, n_alts: int, beta: torc
 
     for _ in range(restarts):
         ids = torch.stack([torch.randperm(m, generator=generator)[:n_alts] for _ in range(n_sets)])
-        err = choice_error(candidates[ids], beta, criterion)
+        err = choice_error(candidates[ids], beta, criterion, model=model)
         converged = False
         iters = 0
         for iters in range(1, max_iter + 1):
@@ -90,7 +127,7 @@ def choice_design(candidates: torch.Tensor, n_sets: int, n_alts: int, beta: torc
                         if c in in_set:
                             continue
                         ids[s, j] = c
-                        e = choice_error(candidates[ids], beta, criterion)
+                        e = choice_error(candidates[ids], beta, criterion, model=model)
                         if e < best_err:
                             best_err = e
                             best_c = c

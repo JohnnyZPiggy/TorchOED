@@ -14,6 +14,7 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     Float64 bounds, not interval certificates; memory is (5*2**depth)**k entries.
     Only q=2 models are supported, using fixed n=4 sensitivity coefficients.
     I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
+    `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
     if (not isinstance(X, torch.Tensor) or X.dtype != torch.float64 or X.ndim != 2
             or not 1 <= X.shape[1] <= 6 or not bool(torch.isfinite(X).all())
@@ -47,7 +48,7 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
                   H.trace() if criterion == "A" else (B @ H).trace())
     upper = float(_bernstein(Q, k, depth, X).max())
     return dict(upper=upper, efficiency_bound=(p if criterion == "D" else value)/upper,
-                value=value)
+                value=value if criterion == "D" else -value)
 
 
 def _bernstein(Q, k, depth, X):
@@ -93,6 +94,7 @@ def continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = 
     """Full quadratic vertex-direction design on [-1,1]^k (P4_GATE §168).
 
     Float64 bounds, not interval certificates. I requires positive-definite B.
+    `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
     integer(k, "k"); integer(max_iter, "max_iter", 0)
     integer(depth, "depth", 0); integer(max_depth, "max_depth", 0)
@@ -118,7 +120,7 @@ def continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = 
         H = torch.cholesky_inverse(L)
         Q = H if criterion == "D" else H@H if criterion == "A" else H@B@H
         C = float(H.trace() if criterion == "A" else (B@H).trace())
-        value = float(2*L.diagonal().log().sum()) if criterion == "D" else C
+        value = float(2*L.diagonal().log().sum()) if criterion == "D" else -C
         tau = p if criterion == "D" else C
         coefficients = _bernstein(Q, k, depth, X)
         upper = float(coefficients.max()); bound = tau/upper

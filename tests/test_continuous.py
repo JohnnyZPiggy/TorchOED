@@ -29,6 +29,13 @@ def test_exact_oracles(case):
         assert result["efficiency_bound"] == pytest.approx(bound, rel=1e-12)
     if case == 0:
         assert box_certificate(X, w, depth=0)["upper"] == pytest.approx(9., rel=1e-12)
+    if case in (0, 1):
+        F = polynomial_features(X, 2)
+        M = F.mT @ (w[:, None]*F)
+        value = torch.linalg.slogdet(M).logabsdet if case == 0 else -torch.linalg.inv(M).trace()
+        assert result["value"] == pytest.approx(float(value), rel=1e-12)
+        if case == 1:
+            assert result["value"] == pytest.approx(-8., rel=1e-12)
 
 
 @pytest.mark.parametrize("k", (1, 2))

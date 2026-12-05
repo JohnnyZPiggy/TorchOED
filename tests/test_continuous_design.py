@@ -44,7 +44,7 @@ def test_convergence_and_certificate(k, criterion):
     tick = time.perf_counter(); result = continuous_design(k, criterion, X0=X0)
     print(k, criterion, result["iterations"], result["depth"], time.perf_counter()-tick)
     assert result["reason"] == "target"
-    expected = math.log(4/27) if (k, criterion) == (1, "D") else 8. if (k, criterion) == (1, "A") else -4.47177641934328
+    expected = math.log(4/27) if (k, criterion) == (1, "D") else -8. if (k, criterion) == (1, "A") else -4.47177641934328
     if criterion == "D" or k == 1:
         assert result["value"] == pytest.approx(expected, rel=1e-5 if criterion == "A" else 0, abs=1e-6)
     if (k, criterion) == (1, "D"):

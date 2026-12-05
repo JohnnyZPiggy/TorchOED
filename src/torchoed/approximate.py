@@ -36,6 +36,13 @@ def _d_rank_update(F, H, d, a, b, alpha):
     return H, d
 
 
+def _d_away_update(F, H, d, k, t):
+    a, q = 1-t, 1+(d[k]-1)*t
+    u = H @ F[k]
+    g = F @ u
+    return (H-(t/q)*torch.outer(u, u))/a, (d-(t/q)*g.square())/a
+
+
 def _ai_rank_update(F, B, state, receiver, donor, alpha):
     H, R, s, tau = state
     for u, delta in ((F[receiver], alpha), (F[donor], -alpha)):
@@ -124,7 +131,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         w = initial_weights.clone()
     iteration = 0
     H = None
-    rank_updates = criterion == "D" and method == "pairwise"
+    rank_updates = criterion == "D"
     ai_updates = criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise"
     while True:
         support = (w > 0).nonzero().flatten()
@@ -189,6 +196,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             w[k] += t
             if away and t == lo:
                 w[k] = 0.
+            if rank_updates:
+                H, d = _d_away_update(F, H, d, k, t)
             iteration += 1
             continue
         if ai_updates:

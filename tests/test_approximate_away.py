@@ -93,3 +93,40 @@ def test_rejected_methods(method, prior):
     F = torch.eye(3, dtype=torch.float64)
     with pytest.raises(ValueError):
         approximate_design(F[None] if prior else F, method=method)
+
+
+def test_rank_one_update_identity():
+    from torchoed.approximate import _d_away_update
+    g = torch.Generator().manual_seed(1112)
+    errors, drops = [0., 0.], 0
+    for seed in range(20):
+        p, m = 2+seed % 4, 8+seed % 23
+        F = torch.randn(m, p, generator=g, dtype=torch.float64)
+        w = torch.rand(m, generator=g, dtype=F.dtype)+.1
+        w /= w.sum()
+        M = F.T@(w[:, None]*F)
+        H = torch.linalg.inv(M)
+        d = (F@H*F).sum(1)
+        for k, away in ((int(d.argmax()), False), (int(d.argmin()), True)):
+            lo, hi = (-float(w[k]/(1-w[k])), 0.) if away else (0., 1.)
+            t = lo if away and seed < 3 else _exact_step('D', float(d[k]), 0., 0., p, lo, hi)
+            drops += int(away and t == lo)
+            updated = _d_away_update(F, H, d, k, t)
+            inverse = torch.linalg.inv((1-t)*M+t*torch.outer(F[k], F[k]))
+            for j, (actual, ref) in enumerate(zip(updated, (inverse, (F@inverse*F).sum(1)))):
+                torch.testing.assert_close(actual, ref, rtol=1e-10, atol=0)
+                errors[j] = max(errors[j], float(((actual-ref).abs()/ref.abs()).max()))
+    assert drops >= 3
+    print('update maximum relative errors H,d', errors, 'drop steps', drops)
+
+
+@pytest.mark.parametrize('seed,m,p', [(0, 50, 4), (1, 50, 4), (2, 50, 4), (3, 2000, 6)])
+def test_updated_d_solver(seed, m, p):
+    F = torch.randn(m, p, generator=torch.Generator().manual_seed(seed), dtype=torch.float64)
+    out = approximate_design(F, method='away')
+    pair = approximate_design(F)
+    H = torch.linalg.inv(F.T@(out['weights'][:, None]*F))
+    bound = float(p/(F@H*F).sum(1).max())
+    assert out['efficiency_bound'] >= 1-1e-9
+    assert out['efficiency_bound'] == pytest.approx(bound, rel=0, abs=1e-12)
+    assert float(out['value']) == pytest.approx(float(pair['value']), rel=1e-8, abs=0)

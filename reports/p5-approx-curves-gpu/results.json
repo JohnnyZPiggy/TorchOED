@@ -1,0 +1,1179 @@
+{
+  "status": "RUNNING",
+  "source_sha": "d0fe995ddacb42b381ce79f790961eb9cf15d048",
+  "driver_commit": "ce11535b2aae1f5ea463a4758b19a96c29542d5e",
+  "rows": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:25.811968+00:00",
+      "seconds": 2.6822697280000227,
+      "iterations": 653,
+      "efficiency_bound": 0.9999992358597913,
+      "value": 10.682949901028898,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:28.495865+00:00",
+      "seconds": 2.1034123389999877,
+      "iterations": 653,
+      "efficiency_bound": 0.9999992358597914,
+      "value": 10.682949901028898,
+      "peak_gpu_bytes": 12134912
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:30.602065+00:00",
+      "seconds": 1.0104848000000004,
+      "iterations": 1137,
+      "efficiency_bound": 0.9999991260032346,
+      "value": 10.682949900982214,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:31.614154+00:00",
+      "seconds": 1.7796519040000192,
+      "iterations": 1137,
+      "efficiency_bound": 0.9999991260032343,
+      "value": 10.68294990098219,
+      "peak_gpu_bytes": 12133376
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:33.395636+00:00",
+      "seconds": 9.866154104000003,
+      "iterations": 4589,
+      "efficiency_bound": 0.9999990505078025,
+      "value": -3.520041231510263,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:43.263348+00:00",
+      "seconds": 8.984515355000013,
+      "iterations": 4589,
+      "efficiency_bound": 0.9999990505078022,
+      "value": -3.5200412315102625,
+      "peak_gpu_bytes": 14705664
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:46:52.250148+00:00",
+      "seconds": 16.480966336999984,
+      "iterations": 9131,
+      "efficiency_bound": 0.999999016561148,
+      "value": -3.520041231499794,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:47:08.733021+00:00",
+      "seconds": 9.623871489999999,
+      "iterations": 9131,
+      "efficiency_bound": 0.9999990165611475,
+      "value": -3.520041231499793,
+      "peak_gpu_bytes": 12934144
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:47:18.364338+00:00",
+      "seconds": 2.417408148000021,
+      "iterations": 637,
+      "efficiency_bound": 0.9999991176611495,
+      "value": 10.406928968507616,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:47:20.783759+00:00",
+      "seconds": 1.1763491080000108,
+      "iterations": 637,
+      "efficiency_bound": 0.9999991176611491,
+      "value": 10.406928968507618,
+      "peak_gpu_bytes": 12135424
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:47:21.962223+00:00",
+      "seconds": 1.0328173320000076,
+      "iterations": 1155,
+      "efficiency_bound": 0.9999990398859508,
+      "value": 10.406928968465799,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-05T12:47:22.996683+00:00",
+      "seconds": 1.537777890000001,
+      "iterations": 1155,
+      "efficiency_bound": 0.9999990398859527,
+      "value": 10.40692896846585,
+      "peak_gpu_bytes": 12133888
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "RUNNING",
+      "started_utc": "2026-12-05T12:47:24.536344+00:00"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 0.0,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.1616350470837712e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.2616022956626775e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.523204591332859e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.7068982067386833e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.950004799562071e-15,
+      "both_bounds_met": true
+    }
+  ],
+  "method_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 4.369994667089256e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.3721563021363306e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 2.974101251795196e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.9742274120247626e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 4.0182090684835345e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.013429753504665e-12,
+      "both_bounds_met": true
+    }
+  ],
+  "checkout_sha": "d0fe995ddacb42b381ce79f790961eb9cf15d048"
+}

@@ -208,6 +208,10 @@ Returns `worst_efficiency_lower`, `ratio_bound`, `scenario_values`, `local_value
 
 Returns fresh `weights`, `worst_efficiency_lower`, `ratio_bound`, `iterations`, `temperature` and `reason` using §163 smoothed Frank–Wolfe with enclosed local normalizers. Certification concerns the supplied finite scenarios only; `max_iter`, `temperature` and `line_search` stops do not claim convergence, a rate or true-prior robustness.
 
+`maximin_rounding(F, weights, n, criterion="D", *, B=None, lam=None, tol=1e-9, max_iter=100_000)`
+
+Returns `counts`, repeated candidate `ids`, `epsilon`, sharper factor `r`, `ratio_bound_weights`, `ratio_bound_direct`, combined `ratio_bound` and `worst_efficiency_lower`. Section 165 combines direct and transferred certificates using shared local normalizers. Finite scenarios only; relative to the approximate and the best n-run optimum; float64, not interval certificates. Requires `n` at least the positive support size; I requires matched `B(K,p,p)`.
+
 ## Exchange and restarted design
 
 `glm_power(X, beta, family, *, alpha=0.05, nsim=1000, groups=None, generator=None, max_elements=10_000_000)` returns Monte Carlo Wald power and standard errors from batched float64 binomial or Poisson IRLS, with nonconverged and separated fit counts (P2 gate §111–§113).

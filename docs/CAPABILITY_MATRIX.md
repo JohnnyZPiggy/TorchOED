@@ -70,7 +70,7 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 ## P5 — cuOED (weeks 29–31)
 | Capability | Status | Week |
 |---|---|---|
-| GPU first-order solvers for approximate designs (Frank–Wolfe with away steps, mirror descent, PDHG) | ◐ `approximate_design(method="away")`: away-step Frank–Wolfe with exact D/A/I line search and drop steps (§172, #1105); rank-one D inverse updates, 3.2–3.4× less CPU time at m = 10⁵, p = 10 with identical iterations (#1112); example with the classical quadratic D/A optima (#1111); open: mirror ascent ([Math] #1108), E-optimal PDHG ([Math] #1101), CPU vs GPU curves to 10⁶ | W29–31; work-ahead W23 |
+| GPU first-order solvers for approximate designs (Frank–Wolfe with away steps, mirror descent, PDHG) | ◐ `approximate_design(method="away")`: away-step Frank–Wolfe with exact D/A/I line search and drop steps (§172, #1105); rank-one D inverse updates, 3.2–3.4× less CPU time at m = 10⁵, p = 10 with identical iterations (#1112); rank-one A/I updates, 1.85–2.06× less CPU time at m = 10⁵, p = 10 with identical iterations (#1118); example with the classical quadratic D/A optima (#1111); open: mirror ascent ([Math] #1108), E-optimal PDHG ([Math] #1101), CPU vs GPU curves to 10⁶ | W29–31; work-ahead W23 |
 | FP32/TF32 search, certificates re-verified in float64 | ◐ run 16 on NVIDIA A100 (#741): 28/30 paths reach the float64 target; FP32/TF32 multiplicative search plus float64 warm finish takes 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 NOT_RUN | W29–31; work-ahead W23 |
 
 ## I — infrastructure (weeks 33–35)

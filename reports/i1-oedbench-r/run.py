@@ -42,7 +42,7 @@ for prob in probs:
     M = weighted_information(F, w_r)
     inv, p = torch.linalg.inv(M), F.shape[1]
     B = moments(k) if crit == "I" else torch.eye(p, dtype=torch.float64)
-    v_r = float(d_optimality(M) if crit == "D" else -a_optimality(M) if crit == "A" else -i_optimality(M, B))
+    v_r = float(d_optimality(M) if crit == "D" else a_optimality(M) if crit == "A" else i_optimality(M, B))
     v_seed = seed[pid]["value"]
     eff = math.exp((v_r - v_seed) / p) if crit == "D" else v_seed / v_r
     g = (F @ inv * F).sum(1) if crit == "D" else (F @ (inv @ B @ inv) * F).sum(1)

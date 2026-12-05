@@ -1,0 +1,209 @@
+{
+  "status": "NOT_RUN",
+  "reason": "One L4/A100/H100 allocation pass failed (exit 1 each). Sanitized provider errors preserved verbatim in allocation_attempts. No T4.",
+  "adapter_commit": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+  "library_pin": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "driver_sha256": "e14c044a12998aa0558eb4326af5e66d2df709ebfa14021e13b6ad5cfb74f75f",
+  "driver_unchanged": true,
+  "cli_version": "0.7.4",
+  "remote_gpu_and_versions": "NOT_RUN:no runtime allocated",
+  "controllers": [
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+      "run_id": "fp741r5-l4",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "L4",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.1,
+      "balance_after": 270.1,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 77.78590780000002
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+      "run_id": "fp741r5-a100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "A100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.1,
+      "balance_after": 270.1,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 74.08736105800003
+    },
+    {
+      "status": "FAIL",
+      "error": "ALLOCATION_FAILED",
+      "source_sha": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+      "run_id": "fp741r5-h100",
+      "created": false,
+      "cleanup_confirmed": true,
+      "commands": [
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "new",
+          "status": "FAIL",
+          "exit_code": 1
+        },
+        {
+          "operation": "stop",
+          "status": "PASS",
+          "exit_code": 0
+        },
+        {
+          "operation": "usage",
+          "status": "PASS",
+          "exit_code": 0
+        }
+      ],
+      "device_requested": "H100",
+      "device_observed": null,
+      "assignments_before": 0,
+      "assignments_after": 0,
+      "balance_before": 270.1,
+      "balance_after": 270.1,
+      "artifact_sha256": {},
+      "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+      "total_seconds": 40.59674279999999
+    }
+  ],
+  "allocation_attempts": [
+    {
+      "device": "L4",
+      "exit_code": 1,
+      "provider_error_sanitized": "ColabRequestError: Service Unavailable"
+    },
+    {
+      "device": "A100",
+      "exit_code": 1,
+      "provider_error_sanitized": "ColabRequestError: Service Unavailable"
+    },
+    {
+      "device": "H100",
+      "exit_code": 1,
+      "provider_error_sanitized": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime."
+    }
+  ],
+  "connectivity_preflight": [
+    {
+      "utc": "2026-12-04T23:32:30.573074+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "192.178.170.138\n192.178.170.102\n192.178.170.113\n192.178.170.139\n192.178.170.100\n192.178.170.101\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T23:32:45.830065+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "172.217.208.102\n172.217.208.138\n172.217.208.100\n172.217.208.113\n172.217.208.101\n172.217.208.139\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2a00:1450:400a:1009::8a colab.research.google.com\n2a00:1450:400a:1009::65 colab.research.google.com\n2a00:1450:400a:1009::64 colab.research.google.com\n2a00:1450:400a:1009::8b colab.research.google.com\nCurrent balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    },
+    {
+      "utc": "2026-12-04T23:32:53.996994+00:00",
+      "windows_dns": {
+        "exit_code": 0,
+        "output": "172.217.208.139\n172.217.208.102\n172.217.208.101\n172.217.208.138\n172.217.208.100\n172.217.208.113\n",
+        "error": ""
+      },
+      "wsl_dns_and_auth": {
+        "exit_code": 0,
+        "output": "2001:4860:4802:38::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:34::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:32::180 colab-alv.research.google.com colab.research.google.com\n2001:4860:4802:36::180 colab-alv.research.google.com colab.research.google.com\nCurrent balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+        "error": ""
+      }
+    }
+  ],
+  "controller": {
+    "started_utc": "2026-12-04T23:33:30.0305980Z",
+    "deadline": "2026-12-05T02:00:00Z",
+    "source": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+    "pid": 2236
+  },
+  "readback_utc": "2026-12-04T23:37:41.591536+00:00",
+  "runtime_released": true,
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "task_cu": 0.0,
+  "month_displayed": 24.79,
+  "month_conservative": 26.56,
+  "balance_before": 270.1,
+  "balance_after": 270.1,
+  "month_hard_stop": 185,
+  "month_budget": 200,
+  "results_artifact": null,
+  "custody": "NOT_RUN:no allocated runtime/artifact; no synthetic results.json",
+  "git_executable_verified": "/mnt/d/Program Files (x86)/Git/cmd/git.exe (2.56.0.windows.1)"
+}

@@ -42,7 +42,5 @@ def test_report_shape_and_gains():
     rows = REPORT["results"]
     assert [r["id"] for r in rows] == [p["id"] for p in PROBLEMS]
     for p, row in zip(PROBLEMS, rows):
-        if p["k"] == 5:
-            assert row["status"] == "NOT_RUN"
-        elif row["status"] == "PASS":
+        if row["status"] == "PASS":
             assert row["gain"] == pytest.approx(row["value"] - row["grid_value"], abs=1e-15)

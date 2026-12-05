@@ -1,4 +1,4 @@
-"""OEDBench grid-free column: continuous_design on the k <= 4 quadratic cube problems."""
+"""OEDBench grid-free column: continuous_design on the k <= 5 quadratic cube problems."""
 import json
 from pathlib import Path
 import platform
@@ -15,12 +15,9 @@ moments = runpy.run_path(str(Path(__file__).with_name("run.py")))["moments"]
 
 def solve(problem: dict) -> dict:
     k, criterion = problem["k"], problem["criterion"]
-    if k == 5:
-        return dict(id=problem["id"], status="NOT_RUN",
-                    reason="k=5 not run: 40**5 Bernstein entries exceed the 10**7 default memory budget")
     tick = time.perf_counter()
     r = continuous_design(k, criterion, B=moments(k) if criterion == "I" else None,
-                          depth=3, max_depth=3, max_elements=40**k)
+                          depth=3, max_depth=3)
     value = float(r["value"])
     return dict(
         id=problem["id"], status="PASS", value=value, reason=r["reason"],
@@ -34,7 +31,7 @@ def solve(problem: dict) -> dict:
 
 def _summary(data: dict) -> str:
     lines = [
-        "# OEDBench grid-free column (continuous_design, k <= 4)",
+        "# OEDBench grid-free column (continuous_design, k <= 5)",
         f"CPU: {data['cpu']}; Python: {data['python']}; torch: {data['torch']}; "
         f"threads: {data['threads']}; source: {data['git_sha']}; total: {data['total_seconds']:.6f}s.",
         "| problem | grid value | grid-free value | gain | efficiency bound | reason | iterations | support size | seconds |",

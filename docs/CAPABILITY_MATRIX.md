@@ -64,15 +64,15 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 | BoTorch/Ax adapter for sequential design | ❌ | W25 |
 | gradient-based continuous design | ✅ `box_certificate` Bernstein sensitivity bound (§166, #1001) and grid-free optimizer `continuous_design` (§168, #1016) for full quadratic D/A/I designs on [−1, 1]^k; ball and simplex regions belong to I1 ([Math] #1039) | W25–26; work-ahead W23 |
 | API freeze, semver, deprecation policy, 1.0 on PyPI | ❌ (TestPyPI 0.9.0) | W27–28 |
-| discrete choice designs (idefix-style) | ◐ `mnl_information`, `choice_error` (§167, #1011); idefix 1.1.0 `CEA` design re-scored: DB-error 2.01203500863872 equals `choice_error` (#1030); open: `choice_design` optimizer (#1023) | W26; work-ahead W23 |
+| discrete choice designs (idefix-style) | ◐ `mnl_information`, `choice_error` (§167, #1011); idefix 1.1.0 `CEA` design re-scored: DB-error 2.01203500863872 equals `choice_error` (#1030); `choice_design` row-exchange optimizer reproduces four enumeration minima (#1023) | W26; work-ahead W23 |
 | living technical report (docs/TECH_REPORT.md); v1 on arXiv at 1.0 (Scientist decision 2026-11-28) | ◐ seed (#663) | W20 seed; W28 arXiv |
 
 ## I — infrastructure (weeks 33–35)
 | Capability | Status | Week |
 |---|---|---|
-| I1 OEDBench and certified design catalogue | ◐ seed: quadratic cube problems with a TorchOED runner (#1009); open: R runners, sphere/simplex regions, certificates, results page, Zenodo DOI | W33–35; work-ahead W23 |
+| I1 OEDBench and certified design catalogue | ◐ seed: quadratic cube problems with a TorchOED runner (#1009); grid-free `continuous_design` column for k ≤ 4, 12/12 certified (#1045); open: R runners, sphere/simplex regions, certificates, results page, Zenodo DOI | W33–35; work-ahead W23 |
 | I2 MCP server `torchoed-mcp` | ◐ stateless `generate`, `evaluate`, `compare`, `fit`, `profile` over the public API, tested against direct calls in CI (#1022); open: Studio examples end to end | W33–35; work-ahead W23 |
-| I3 R bridge via `reticulate` | ❌ | W33–35 |
+| I3 R bridge via `reticulate` | ◐ R package `r/torchoed` wrapping the five `torchoed-mcp` tools, tested against direct calls under strict `R CMD check` in CI (#1037); open: r-universe, Studio examples | W33–35 |
 
 ## Parity checklist vs JMP 18 DOE and R (Scientist 2026-11-16)
 One row per capability a practitioner would look for in JMP or the named R packages. "Advantage" names the TorchOED signature to demonstrate on that row where one applies.

@@ -36,7 +36,7 @@ toe_profile <- function(runs, y, model, factor, at, grid) {
   result <- .tools$profile(.rows(runs), as.list(as.numeric(y)), model,
                            as.integer(factor), as.list(at), as.list(grid))
   result <- lapply(result, function(value) {
-    if (is.list(value) && is.list(value[[1L]]))
+    if (is.list(value) && length(value[[1L]]) > 1L)
       I(do.call(rbind, lapply(value, unlist))) else unlist(value)
   })
   data.frame(x = grid, result, check.names = FALSE)

@@ -51,3 +51,61 @@ def choice_error(X: torch.Tensor, beta: torch.Tensor, criterion: str = "D") -> f
         return float(torch.exp(-logdet / X.shape[2]).mean().item())
     inv = torch.cholesky_inverse(L)
     return float(torch.diagonal(inv, dim1=-2, dim2=-1).sum(dim=-1).mean().item())
+
+
+def choice_design(candidates: torch.Tensor, n_sets: int, n_alts: int, beta: torch.Tensor, criterion: str = "D", *,
+                  restarts: int = 5, max_iter: int = 50, generator: torch.Generator | None = None) -> dict[str, object]:
+    """Find a discrete choice design by multi-start single-row exchange.
+
+    Minimizes local or Bayesian D-/A-error (docs/P4_GATE.md §167) over distinct
+    alternatives per choice set; results are locally optimal for single-row exchanges only.
+    """
+    for name, val, lo in (("n_sets", n_sets, 1), ("n_alts", n_alts, 2), ("restarts", restarts, 1), ("max_iter", max_iter, 1)):
+        if isinstance(val, bool) or not isinstance(val, int) or val < lo:
+            raise ValueError(f"{name} must be an int >= {lo}, got {val!r}")
+    if criterion not in ("D", "A"):
+        raise ValueError(f"criterion must be 'D' or 'A', got {criterion!r}")
+    if candidates.ndim != 2 or candidates.shape[0] < n_alts or candidates.shape[1] < 1:
+        raise ValueError("candidates must have shape (m, p) with m >= n_alts and p >= 1")
+    _validate(candidates.unsqueeze(0), beta)
+
+    m = candidates.shape[0]
+    best: dict[str, object] | None = None
+    best_overall = float("inf")
+
+    for _ in range(restarts):
+        ids = torch.stack([torch.randperm(m, generator=generator)[:n_alts] for _ in range(n_sets)])
+        err = choice_error(candidates[ids], beta, criterion)
+        converged = False
+        iters = 0
+        for iters in range(1, max_iter + 1):
+            improved = False
+            for s in range(n_sets):
+                for j in range(n_alts):
+                    in_set = set(ids[s].tolist())
+                    old_c = int(ids[s, j].item())
+                    best_c = -1
+                    best_err = float("inf")
+                    for c in range(m):
+                        if c in in_set:
+                            continue
+                        ids[s, j] = c
+                        e = choice_error(candidates[ids], beta, criterion)
+                        if e < best_err:
+                            best_err = e
+                            best_c = c
+                    if best_c >= 0 and best_err < float("inf") and (err == float("inf") or best_err < err * (1.0 - 1e-12)):
+                        ids[s, j] = best_c
+                        err = best_err
+                        improved = True
+                    else:
+                        ids[s, j] = old_c
+            if not improved:
+                converged = True
+                break
+        if best is None or err < best_overall:
+            best_overall = err
+            best = {"ids": ids, "X": candidates[ids], "error": float(err), "iterations": iters, "converged": converged}
+
+    assert best is not None
+    return best

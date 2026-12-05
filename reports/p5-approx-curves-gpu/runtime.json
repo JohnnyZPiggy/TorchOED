@@ -1,16 +1,1480 @@
 {
-  "status": "BLOCKED_RECOVERY_BEFORE_MANUAL_STOP",
-  "results_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
-  "remote_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
-  "hash_equal": true,
-  "checkpoint_download_utc": "2026-12-05T15:59:18.505892+00:00",
+  "run": 3,
+  "scientific_status": "BLOCKED",
+  "reason": "Assignment readback became zero; automatic custody then raised NameError before commit/stop.",
+  "evidence_integrity": "VERIFIED_DOWNLOADED_CHECKPOINT",
+  "raw_status": "RUNNING",
+  "row_counts": {
+    "PASS": 74,
+    "RUNNING": 1,
+    "NOT_RUN": 45
+  },
+  "library_pin": "d0fe995ddacb42b381ce79f790961eb9cf15d048",
+  "checkout_sha": "d0fe995ddacb42b381ce79f790961eb9cf15d048",
+  "driver_commit": "6af0ca6769c55c75cb573aa6770ea7d03cf40c83",
+  "driver_blob_sha": "afd37d4160a621d459fa44d121c62f7412326950",
+  "driver_pushed_before_allocation": true,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "cli_version": "0.7.4",
+  "start": {
+    "started_at": "2026-12-05T15:38:30.064535+00:00",
+    "balance": 267.34,
+    "rate": 1.32,
+    "session": "sae-p51119r3-t4"
+  },
+  "controller_process": {
+    "pid": 3752,
+    "started_utc": "2026-12-05T15:34:22.6742283Z",
+    "driver_commit": "6af0ca6769c55c75cb573aa6770ea7d03cf40c83",
+    "driver_blob_sha": "afd37d4160a621d459fa44d121c62f7412326950",
+    "deadline": "2026-12-05T18:30:00Z"
+  },
+  "controller_final_report": "NOT_WRITTEN: NameError in finally/custody before final report serialization",
+  "automatic_cleanup_confirmed": false,
+  "automatic_custody_error": "NameError: name 'local' is not defined (remote also unbound in the same expression)",
+  "local_repair": "Rebound local/remote from the verified record; isolated custody serialization/commit-sequencing self-check PASS after run ended. No reallocation/scientific retry.",
   "guard_stop": {
     "utc": "2026-12-05T15:59:12.389568+00:00",
     "reason": "assignment readback not exactly one"
   },
+  "failed_probes": [
+    {
+      "utc": "2026-12-05T15:38:40.702018+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:39:14.634244+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:39:48.535246+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:40:24.072362+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:40:58.921242+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:41:35.354047+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:42:11.010576+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:42:44.811385+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:43:18.531150+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:43:51.733193+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:44:24.978517+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:44:59.441987+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:45:33.492020+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:46:07.079095+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:46:40.854119+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:47:14.517691+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:47:52.705849+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:48:24.899787+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:48:59.213545+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:49:33.380280+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:50:06.556795+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:50:40.915563+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:51:15.616432+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:51:49.616708+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:52:23.684546+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:52:57.059774+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:53:30.977692+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:54:08.916289+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:54:43.257869+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:55:17.214341+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:55:49.946126+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:56:25.661183+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:56:58.741421+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:57:31.670130+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:58:04.400258+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:58:37.982117+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-05T15:59:12.375874+00:00",
+      "operation": "usage",
+      "exit_status": 0,
+      "reason": "assignment readback not exactly one",
+      "stdout_tail": "Current balance: 266.91 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+      "stderr_tail": ""
+    },
+    {
+      "utc": "2026-12-05T15:59:14.801182+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    }
+  ],
+  "checkpoint_attempts": [
+    {
+      "utc": "2026-12-05T15:38:36.717330+00:00",
+      "attempt": 1,
+      "local_sha256": "30e18bd6f8fa9d2892534398dc880b212d058ac8bdef97cd1146d95c703fc782",
+      "remote_sha256": "9b0690a70c9e8423200780c02db6b9d99aac183f7bf32a3eb2ad383252696722",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:38:37.487570+00:00",
+      "attempt": 2,
+      "local_sha256": "b4aea30e6fdf3e64d6071746d382cd2a75ad5225b7959de4f6fe7608d8e0d34c",
+      "remote_sha256": "30e18bd6f8fa9d2892534398dc880b212d058ac8bdef97cd1146d95c703fc782",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:38:39.711552+00:00",
+      "attempt": 3,
+      "local_sha256": "46a4b9989c7c83383595d0aeacd5f5d0da74d2347e17c323e50575b096fb50e0",
+      "remote_sha256": "b4aea30e6fdf3e64d6071746d382cd2a75ad5225b7959de4f6fe7608d8e0d34c",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:39:13.399236+00:00",
+      "attempt": 1,
+      "local_sha256": "9ebf08760530b1dc9588cabf092913a02b0f1bff79633c5b401d2f1019b634d8",
+      "remote_sha256": "9ebf08760530b1dc9588cabf092913a02b0f1bff79633c5b401d2f1019b634d8",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:39:47.631900+00:00",
+      "attempt": 1,
+      "local_sha256": "cd56dd266857156464334f46d0b4a7c599ad9184c1013fc5bf222714c658c757",
+      "remote_sha256": "cd56dd266857156464334f46d0b4a7c599ad9184c1013fc5bf222714c658c757",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:40:22.718925+00:00",
+      "attempt": 1,
+      "local_sha256": "f9fbb22179f0b30e54fe679368344d4dc8b80b02e7a21321b67dea8f98737a57",
+      "remote_sha256": "f9fbb22179f0b30e54fe679368344d4dc8b80b02e7a21321b67dea8f98737a57",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:40:57.633858+00:00",
+      "attempt": 1,
+      "local_sha256": "55293b630a4da794a78cc6c022d16c5f52428eb0c334cae5da68d38d05b4c74b",
+      "remote_sha256": "55293b630a4da794a78cc6c022d16c5f52428eb0c334cae5da68d38d05b4c74b",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:41:32.304097+00:00",
+      "attempt": 1,
+      "local_sha256": "023c8789ba90efa519da23ddc1e49a6255d25cd10fb592476ce266da86ea9ae2",
+      "remote_sha256": "8c733e2a5a0a7757ce57ab5fa766c3bebf8ecf31cc607ddf0093900ff1402364",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:41:34.132274+00:00",
+      "attempt": 2,
+      "local_sha256": "023c8789ba90efa519da23ddc1e49a6255d25cd10fb592476ce266da86ea9ae2",
+      "remote_sha256": "023c8789ba90efa519da23ddc1e49a6255d25cd10fb592476ce266da86ea9ae2",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:42:08.262538+00:00",
+      "attempt": 1,
+      "local_sha256": "7eba3c0ec80cc2738acedca71b6f20fbc1c6b7c55ad1544d833f7706823bfba5",
+      "remote_sha256": "09715c1f0183c90d4242fed6dc6d25e06f7f26178ff98d8af59f8e7e9f769e0b",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:42:10.083730+00:00",
+      "attempt": 2,
+      "local_sha256": "7eba3c0ec80cc2738acedca71b6f20fbc1c6b7c55ad1544d833f7706823bfba5",
+      "remote_sha256": "7eba3c0ec80cc2738acedca71b6f20fbc1c6b7c55ad1544d833f7706823bfba5",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:42:43.903745+00:00",
+      "attempt": 1,
+      "local_sha256": "80a7a52f5b33f5f8dd66302977d621e74c8b341060de285bb4146cd7ba0cb3be",
+      "remote_sha256": "80a7a52f5b33f5f8dd66302977d621e74c8b341060de285bb4146cd7ba0cb3be",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:43:17.608616+00:00",
+      "attempt": 1,
+      "local_sha256": "80a7a52f5b33f5f8dd66302977d621e74c8b341060de285bb4146cd7ba0cb3be",
+      "remote_sha256": "80a7a52f5b33f5f8dd66302977d621e74c8b341060de285bb4146cd7ba0cb3be",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:43:50.827167+00:00",
+      "attempt": 1,
+      "local_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "remote_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:44:23.835822+00:00",
+      "attempt": 1,
+      "local_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "remote_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:44:58.290222+00:00",
+      "attempt": 1,
+      "local_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "remote_sha256": "94cdb2fc7b6a8d0ceddf73e891b73b0853e414313b0a7373143e2948cf5c2048",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:45:32.703430+00:00",
+      "attempt": 1,
+      "local_sha256": "b40a0c1cc486c7b831953ae480abf1e8d30651c6f4754fdffddc18768363f5f0",
+      "remote_sha256": "b40a0c1cc486c7b831953ae480abf1e8d30651c6f4754fdffddc18768363f5f0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:46:06.285877+00:00",
+      "attempt": 1,
+      "local_sha256": "2ae2f1ad2c2ed59ab337769fa4b08f8594bc6a6ba085fc50d38ef0118ce015ab",
+      "remote_sha256": "2ae2f1ad2c2ed59ab337769fa4b08f8594bc6a6ba085fc50d38ef0118ce015ab",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:46:40.026927+00:00",
+      "attempt": 1,
+      "local_sha256": "e89f01849ea904d619234b362befb4ce8cc9022df99cd6a226534e5f05026649",
+      "remote_sha256": "e89f01849ea904d619234b362befb4ce8cc9022df99cd6a226534e5f05026649",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:47:13.384384+00:00",
+      "attempt": 1,
+      "local_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "remote_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:47:47.373446+00:00",
+      "attempt": 1,
+      "local_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "remote_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:48:25.470953+00:00",
+      "attempt": 1,
+      "local_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "remote_sha256": "c84f1b211e3023f7790ce9915d9932a3cb96be689c1db1a706fa76aaa7fdcf4c",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:48:58.111022+00:00",
+      "attempt": 1,
+      "local_sha256": "b0a0a855e1fbf82e7cf2f085c5783b79a0a4ab9a25a5f8256d687bf9ef5eff2e",
+      "remote_sha256": "b0a0a855e1fbf82e7cf2f085c5783b79a0a4ab9a25a5f8256d687bf9ef5eff2e",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:49:32.540310+00:00",
+      "attempt": 1,
+      "local_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "remote_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:50:05.417217+00:00",
+      "attempt": 1,
+      "local_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "remote_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:50:39.741652+00:00",
+      "attempt": 1,
+      "local_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "remote_sha256": "184b26eec2f1405877e2368ed4cfefc042ae494bcc5ff4f2d2a4371858008bbd",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:51:14.445559+00:00",
+      "attempt": 1,
+      "local_sha256": "74bb720fe235d86086105e456a73387ad4a3cac6d4df7eafe9aff00f434b84fd",
+      "remote_sha256": "74bb720fe235d86086105e456a73387ad4a3cac6d4df7eafe9aff00f434b84fd",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:51:48.828369+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:52:22.545293+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:52:56.217418+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:53:29.874189+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:54:03.168515+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:54:42.402070+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:55:16.356961+00:00",
+      "attempt": 1,
+      "local_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "remote_sha256": "8ef56c09b231c4354854e1c840d94a43cf62b8be6959d310795ae592428646b0",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:55:49.150446+00:00",
+      "attempt": 1,
+      "local_sha256": "a99b67bd7bd9bd5eada00996976583f179c87500b9a51e8f7863763acde5274d",
+      "remote_sha256": "a99b67bd7bd9bd5eada00996976583f179c87500b9a51e8f7863763acde5274d",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:56:22.717961+00:00",
+      "attempt": 1,
+      "local_sha256": "826ba10c4ca7fa048e73f5ddd01566051d76d1de4ac34a6da06a7013673d06bf",
+      "remote_sha256": "d42b514df03d9bf88079a3b09161e0b117040211751ebb7e7eb83f5c136cc3d0",
+      "hash_equal": false,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:56:24.838911+00:00",
+      "attempt": 2,
+      "local_sha256": "826ba10c4ca7fa048e73f5ddd01566051d76d1de4ac34a6da06a7013673d06bf",
+      "remote_sha256": "826ba10c4ca7fa048e73f5ddd01566051d76d1de4ac34a6da06a7013673d06bf",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:56:57.594269+00:00",
+      "attempt": 1,
+      "local_sha256": "165a2e67a0ad297796e98464d78b4478b5e14493d1c60e1cfd5a58564a7f2bf2",
+      "remote_sha256": "165a2e67a0ad297796e98464d78b4478b5e14493d1c60e1cfd5a58564a7f2bf2",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:57:30.876582+00:00",
+      "attempt": 1,
+      "local_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "remote_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:58:03.599596+00:00",
+      "attempt": 1,
+      "local_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "remote_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:58:37.134755+00:00",
+      "attempt": 1,
+      "local_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "remote_sha256": "e5b5113f7b2456fdfdeba3e048adaea20687586c8481832df74f0e369134f1cc",
+      "hash_equal": true,
+      "target": "scratch/run3/progress.json"
+    },
+    {
+      "utc": "2026-12-05T15:59:18.505892+00:00",
+      "attempt": 1,
+      "local_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+      "remote_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+      "hash_equal": true,
+      "target": "reports/p5-approx-curves-gpu/results.json"
+    }
+  ],
+  "results_bytes": 50760,
+  "results_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+  "remote_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+  "checkpoint_download_utc": "2026-12-05T15:59:18.505892+00:00",
+  "recovery_custody": {
+    "status": "BLOCKED_RECOVERY_BEFORE_MANUAL_STOP",
+    "results_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+    "remote_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+    "hash_equal": true,
+    "checkpoint_download_utc": "2026-12-05T15:59:18.505892+00:00",
+    "guard_stop": {
+      "utc": "2026-12-05T15:59:12.389568+00:00",
+      "reason": "assignment readback not exactly one"
+    },
+    "driver_exit_verified": false,
+    "automatic_custody": "FAIL: NameError local/remote in runtime serialization after checkpoint verification",
+    "assignment_readback_was_zero_before_custody": true,
+    "committed_before_assignment_loss": false,
+    "recorded_utc": "2026-12-05T16:00:49.381480+00:00",
+    "pushed_before_manual_stop": true,
+    "custody_sha": "74c6d74129ed60cecfdb37663446f31b67595fde",
+    "git_exit_codes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "pre_stop_protocol_check": "FAIL",
   "driver_exit_verified": false,
-  "automatic_custody": "FAIL: NameError local/remote in runtime serialization after checkpoint verification",
-  "assignment_readback_was_zero_before_custody": true,
-  "committed_before_assignment_loss": false,
-  "recorded_utc": "2026-12-05T16:00:49.381480+00:00"
+  "results_committed_before_manual_stop": true,
+  "results_committed_before_assignment_readback_zero": false,
+  "pre_stop_protocol_limit": "Verified checkpoint recovered and committed before manual stop, after assignment readback zero; no completed driver exit marker. Automatic pre-stop path failed.",
+  "manual_stop": {
+    "exit_code": 0,
+    "output": "[colab] Session 'sae-p51119r3-t4' not found.",
+    "stop_success_not_verified": true
+  },
+  "provider_root_cause": "NOT_VERIFIED",
+  "last_process_cmdline": "/usr/bin/python3\u0000-u\u0000/content/g1_driver.py\u0000",
+  "device_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 0.0,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.1616350470837712e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.2616022956626775e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.523204591332859e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.7068982067386833e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.950004799562071e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.228737950266789e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 7.372427701592912e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 8.430404553855262e-13,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.8349405813803068e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 2.3731267843063545e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.1865633921377905e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 5.479139445803967e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.4133463218308614e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 2.3536924111595587e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 7.06107723345374e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.5741534520977808e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.942668996868899e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 0.0,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.6003947517385424e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 0.0,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.1439509734821527e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 0.0,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.7208214201740764e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 3.2923459895139137e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.5637996024697334e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.5248866120576628e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.5248866120634494e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 3.461417114965961e-13,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 6.9810093074700784e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.483634277154397e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.8189051266192987e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 2.15788973926221e-13,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.3193619329743064e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 1.472444613967629e-16,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.711822764657019e-15,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "relative_value_difference": 3.5932357578953058e-12,
+      "both_bounds_met": true
+    }
+  ],
+  "method_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 4.369994667089256e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.3721563021363306e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 2.974101251795196e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.9742274120247626e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 4.0182090684835345e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 4.013429753504665e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 1.0610152200553723e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.0535199185587447e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 2.897309274162279e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 2.05143387819711e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 1.2967476687485213e-11,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.2966052811414626e-11,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 7.261445175231855e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.7857190757399596e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 3.531480093703802e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.531950832186033e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 5.1254696959298314e-14,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.629350818056513e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 1.1788753955869396e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000,
+      "seed": 4,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.177275000835203e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 1.3244092395507162e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.3255531905242e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 3.0084727069937535e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.005751885573571e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 2.742980708027642e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 5.51929081086931e-13,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 3.794680334105495e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.794375356783083e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 3.480324015173758e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 3.833446735979175e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 9.203725238327302e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 9.206692506881608e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 1.1276146653807691e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 9.13145053387718e-13,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cpu",
+      "relative_value_difference": 8.360835007030991e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 100000,
+      "seed": 3,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 8.356270428727693e-12,
+      "both_bounds_met": true
+    }
+  ],
+  "run_cu_displayed": 0.43,
+  "run_cu_conservative": 0.59,
+  "task_cu_displayed": 0.47,
+  "task_cu_conservative": 0.64,
+  "month_displayed": 27.98,
+  "month_conservative": 31.13,
+  "balance_before": 267.34,
+  "balance_after": 266.91,
+  "cost_upper_bound_wall_seconds": 1608.1266,
+  "cost_method": "max(displayed debit, entire run3 host-controller launch through final manual readback times observed T4 CU/hr rounded up); conservatively includes failed allocations/preflight/recovery; billing may lag",
+  "science_budget_seconds": 7200,
+  "row_budget_seconds": 1200,
+  "task_budget_cu": 20,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "runtime_released_by_readback": true,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 266.91 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "readback_utc": "2026-12-05T16:01:10.800828+00:00",
+  "run1": {
+    "status": "BLOCKED",
+    "custody": "FAIL",
+    "commit": "633a03604d33e3aaa6d888fa0937b43e0af55aa2",
+    "local_sha256": "153c1a16734b42745c03bb00f840692f25c051688545ebfcf6d15b28e73593e4",
+    "remote_sha256": "1e4544eb50a2eb80ac86bef449f5ee4ed61d216fa3beef3e8b4bff9bc79b18d7",
+    "conservative_cu": 0.05
+  },
+  "run2": {
+    "status": "NOT_RUN",
+    "comment": 7439737275,
+    "cu": 0
+  }
 }

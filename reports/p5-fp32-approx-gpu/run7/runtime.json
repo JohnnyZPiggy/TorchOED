@@ -1,0 +1,187 @@
+{
+  "scientific_status": "BLOCKED",
+  "reason": "Controller remote driver/readback guard ended work early; exact failed probe/provider cause NOT_VERIFIED",
+  "raw_status": "RUNNING",
+  "row_counts": {
+    "PASS": 4,
+    "RUNNING": 1,
+    "NOT_RUN": 25
+  },
+  "final_target_checks": {
+    "passed": 4,
+    "returned": 4
+  },
+  "library_pin": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "executed_adapter": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+  "checkout_sha": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "tf32_hardware": true,
+  "cli_version": "0.7.4",
+  "controller": {
+    "status": "FAIL",
+    "error": "WORK_EXEC_FAILED",
+    "source_sha": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+    "run_id": "fp741r7-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "L4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "NVIDIA L4",
+          "memory_total_mib": 23034,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 270.1,
+    "balance_after": 270.1,
+    "artifact_sha256": {
+      "g1-crossover.json": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2"
+    },
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 1,
+    "artifact_status": "RUNNING",
+    "driver_exit": "DOWNLOAD_FAILED",
+    "driver_log_tail": "\n",
+    "total_seconds": 275.481399463
+  },
+  "controller_process": {
+    "deadline": "2026-12-05T04:00:00Z",
+    "started_utc": "2026-12-05T01:31:29.7424389Z",
+    "source": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+    "pid": 36212
+  },
+  "start": {
+    "started_at": "2026-12-05T01:32:36.115350+00:00",
+    "balance": 270.1,
+    "rate": 2.73,
+    "session": "sae-fp741r7-l4"
+  },
+  "results_sha256": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2",
+  "results_bytes": 5399,
+  "custody": {
+    "utc": "2026-12-05T01:35:52.079886+00:00",
+    "pushed_before_stop": true,
+    "local_sha256": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2",
+    "remote_sha256": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2",
+    "hash_equal": true,
+    "git_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "custody_sha": "630292d5a77554376a1f317f66ec07a7fe70e8f0"
+  },
+  "last_successful_remote_process": {
+    "pid": 604,
+    "utc": "2026-12-05T01:34:58Z",
+    "argv": [
+      "/usr/bin/python3",
+      "-u",
+      "/content/g1_driver.py"
+    ]
+  },
+  "driver_exit_verified": false,
+  "science_seconds": null,
+  "science_budget_seconds": 7200,
+  "task_cu_displayed": 0,
+  "task_cu_conservative": 0.21,
+  "cost_method": "full controller wall seconds times 2.73 CU/hr, rounded up; displayed billing may lag",
+  "month_displayed": 24.79,
+  "month_conservative": 26.77,
+  "balance_before": 270.1,
+  "balance_after": 270.1,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "runtime_released": true,
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 270.10 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "readback_utc": "2026-12-05T01:40:48.201285+00:00"
+}

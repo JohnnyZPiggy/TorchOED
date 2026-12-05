@@ -357,3 +357,8 @@ Returns support, weights, value, upper bound, efficiency bound, depth, iteration
 Computes the multinomial logit Fisher information matrix and local or Bayesian D-/A-error (DB-/AB-error) for float64 choice designs of shape `(S, J, p)` with `J >= 2`, following `docs/P4_GATE.md` §167.
 `mnl_information` accepts 1-D `(p,)` or 2-D `(R, p)` parameters and preserves autograd; `choice_error` returns `math.inf` if any draw has a non-positive-definite information matrix.
 `idefix` conventions (A-error scaling, non-finite draws, no-choice reporting) are not yet verified (§167).
+
+`choice_design(candidates: torch.Tensor, n_sets: int, n_alts: int, beta: torch.Tensor, criterion: str = "D", *, restarts: int = 5, max_iter: int = 50, generator: torch.Generator | None = None) -> dict[str, object]`
+
+Multi-start single-row exchange search over float64 candidate rows `(m, p)` minimizing local or Bayesian D-/A-error (`docs/P4_GATE.md` §167) with distinct alternatives per choice set.
+Returns `ids`, `X`, `error`, `iterations` and `converged` for the best restart; results are locally optimal for single-row exchanges only.

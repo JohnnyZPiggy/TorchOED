@@ -51,6 +51,8 @@
 - Freeze the return kinds and dict keys of all 74 public names in `tests/api_return_keys.json` (#1072) and record the third freeze in `docs/API_POLICY.md`.
 - Add `maximin_rounding`: rounds common standardized maximin weights to n runs with the §165 finite-scenario certificate, the larger of the direct and the transferred bound (#1081), with a runnable example (#1087).
 - Add the OEDBench R runner: OptimalDesign 1.0.1 `od_REX` on the 15 seed problems through `r-oracle.yml`, re-scored by TorchOED, 15/15 MATCH (#1082, `reports/i1-oedbench-r/`).
+- Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
+- Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 
 ### Fixed
 

@@ -54,6 +54,8 @@
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).
+- Add `maxdiff_information`: sequential and paired best–worst (MaxDiff) information, and `model=` in `choice_error` and `choice_design` (§171, #1099).
+- Add `approximate_design(method="away")`: away-step Frank–Wolfe with exact line search and drop steps (§172, #1105), rank-one D inverse updates between fresh refreshes (#1112), and the runnable `examples/away_step_design.py` (#1111).
 
 ### Fixed
 
@@ -99,7 +101,7 @@
 - Record blocked `optimal_design` on nine classic BIBD sizes (#942).
 - Freeze crossdes `williams()` R references for t = 2..9 (#958).
 - Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
-- Record FP32/TF32 `approximate_design` GPU runs 1–7: runs 1 and 7 partial and BLOCKED, runs 2–6 NOT_RUN with no TF32 GPU allocated (#741).
+- Record FP32/TF32 `approximate_design` GPU runs 1–16: runs 1, 7 and 16 partial and BLOCKED, the others NOT_RUN with no suitable GPU allocated; run 16 on NVIDIA A100 completed 28 of 30 paths, all at the float64 target, and FP32/TF32 search plus the float64 warm finish took 8.8× (D) and 15.6× (A) the float64 time (#741).
 - Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
 
 ### Docs

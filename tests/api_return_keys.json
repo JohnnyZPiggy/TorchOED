@@ -1,0 +1,528 @@
+{
+ "a_optimality": {
+  "type": "tensor"
+ },
+ "alpha_design": {
+  "keys": [
+   "A_efficiency",
+   "alpha",
+   "blocks",
+   "efficiency_factors",
+   "iterations",
+   "ratio",
+   "replicate",
+   "upper_bound"
+  ],
+  "type": "dict"
+ },
+ "approximate_design": {
+  "keys": [
+   "efficiency_bound",
+   "iterations",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "block_design_diagnostics": {
+  "keys": [
+   "A_efficiency",
+   "C",
+   "D_efficiency",
+   "E_efficiency",
+   "concurrence",
+   "connected",
+   "efficiency_factors",
+   "incidence",
+   "is_bibd",
+   "replications"
+  ],
+  "type": "dict"
+ },
+ "box_behnken": {
+  "type": "tensor"
+ },
+ "box_certificate": {
+  "keys": [
+   "efficiency_bound",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
+ "c_optimality": {
+  "type": "tensor"
+ },
+ "carryover_counts": {
+  "type": "tensor"
+ },
+ "central_composite": {
+  "type": "tensor"
+ },
+ "choice_design": {
+  "keys": [
+   "X",
+   "converged",
+   "error",
+   "ids",
+   "iterations"
+  ],
+  "type": "dict"
+ },
+ "choice_error": {
+  "type": "float"
+ },
+ "compare_designs": {
+  "keys": [
+   "efficiency",
+   "efficiency.A",
+   "efficiency.D",
+   "efficiency.G",
+   "efficiency.I",
+   "fds",
+   "fds_quantiles",
+   "ids",
+   "n",
+   "power"
+  ],
+  "type": "dict"
+ },
+ "continuous_design": {
+  "keys": [
+   "X",
+   "depth",
+   "efficiency_bound",
+   "iterations",
+   "reason",
+   "upper",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "covering_array": {
+  "type": "tensor"
+ },
+ "cyclic_block_design": {
+  "type": "tensor"
+ },
+ "d_max": {
+  "type": "tensor"
+ },
+ "d_min": {
+  "type": "tensor"
+ },
+ "d_optimal_design": {
+  "keys": [
+   "best_restart",
+   "certificate",
+   "d_efficiency_lower_bound",
+   "efficiency_gap_bound",
+   "ids",
+   "objective",
+   "restart_objectives",
+   "starts",
+   "stop_reason"
+  ],
+  "type": "dict"
+ },
+ "d_optimality": {
+  "type": "tensor"
+ },
+ "d_overall": {
+  "type": "tensor"
+ },
+ "d_target": {
+  "type": "tensor"
+ },
+ "definitive_screening": {
+  "type": "tensor"
+ },
+ "design_diagnostics": {
+  "keys": [
+   "columns",
+   "correlation",
+   "fds",
+   "spv",
+   "vif"
+  ],
+  "type": "dict"
+ },
+ "distinct_d_efficiency_bound": {
+  "type": "tensor"
+ },
+ "e_optimality": {
+  "type": "tensor"
+ },
+ "effects_coding": {
+  "type": "tensor"
+ },
+ "efficient_rounding": {
+  "keys": [
+   "counts",
+   "epsilon",
+   "ids"
+  ],
+  "type": "dict"
+ },
+ "exact_information": {
+  "type": "tensor"
+ },
+ "fast_flexible_filling": {
+  "type": "tensor"
+ },
+ "feasible_candidates": {
+  "type": "tensor"
+ },
+ "fedorov_exchange": {
+  "keys": [
+   "accepted_swaps",
+   "certificate",
+   "direct_trial_evaluations",
+   "effective_tile_size",
+   "evaluated_candidates",
+   "final_objective",
+   "full_neighborhood_checked",
+   "ids",
+   "initial_objective",
+   "objective_history",
+   "scans",
+   "stop_reason",
+   "swap_history",
+   "workspace_element_estimate"
+  ],
+  "type": "dict"
+ },
+ "ff2n": {
+  "type": "tensor"
+ },
+ "fit_least_squares": {
+  "keys": [
+   "anova",
+   "anova.df",
+   "anova.f",
+   "anova.p",
+   "anova.ss",
+   "anova.ss_resid",
+   "coef",
+   "cooks",
+   "df_resid",
+   "lack_of_fit",
+   "leverage",
+   "p_t",
+   "qr_r",
+   "residuals",
+   "se",
+   "sigma2",
+   "studentized",
+   "t"
+  ],
+  "type": "dict"
+ },
+ "fit_least_squares_batched": {
+  "keys": [
+   "coef",
+   "se"
+  ],
+  "type": "dict"
+ },
+ "fit_reml": {
+  "keys": [
+   "coef",
+   "cov",
+   "cov_grad",
+   "df",
+   "iterations",
+   "loglik",
+   "se",
+   "t",
+   "variance",
+   "variance_cov"
+  ],
+  "type": "dict"
+ },
+ "fold_over": {
+  "type": "tensor"
+ },
+ "fractional_factorial": {
+  "type": "tensor"
+ },
+ "fractional_factorial_generators": {
+  "type": "list"
+ },
+ "full_factorial": {
+  "type": "tensor"
+ },
+ "g_optimality": {
+  "type": "tensor"
+ },
+ "glm_power": {
+  "keys": [
+   "alpha",
+   "family",
+   "mc_se",
+   "nonconverged",
+   "nsim",
+   "power",
+   "separated"
+  ],
+  "type": "dict"
+ },
+ "i_optimality": {
+  "type": "tensor"
+ },
+ "information_batch": {
+  "keys": [
+   "gain",
+   "ids"
+  ],
+  "type": "dict"
+ },
+ "intrablock_analysis": {
+  "keys": [
+   "C",
+   "F",
+   "adjusted_totals",
+   "df_blocks",
+   "df_error",
+   "df_treatments",
+   "effects",
+   "p_value",
+   "ss_blocks",
+   "ss_error",
+   "ss_treatments"
+  ],
+  "type": "dict"
+ },
+ "jacobian_features": {
+  "type": "tensor"
+ },
+ "k2_exchange": {
+  "keys": [
+   "accepted_swaps",
+   "certificate",
+   "efficiency_gap_bound",
+   "final_objective",
+   "full_neighborhood_checked",
+   "ids",
+   "initial_objective",
+   "objective_history",
+   "scanned_pairs",
+   "scanned_pairs.k1",
+   "scanned_pairs.k2",
+   "stop_reason",
+   "swap_history",
+   "verification_attempts"
+  ],
+  "type": "dict"
+ },
+ "lhs": {
+  "type": "tensor"
+ },
+ "maximin_certificate": {
+  "keys": [
+   "lam",
+   "local_bounds",
+   "local_values",
+   "ratio_bound",
+   "scenario_values",
+   "worst_efficiency_lower"
+  ],
+  "type": "dict"
+ },
+ "maximin_design": {
+  "keys": [
+   "iterations",
+   "lam",
+   "ratio_bound",
+   "reason",
+   "temperature",
+   "weights",
+   "worst_efficiency_lower"
+  ],
+  "type": "dict"
+ },
+ "maximize_desirability": {
+  "keys": [
+   "iterations",
+   "value",
+   "values",
+   "x"
+  ],
+  "type": "dict"
+ },
+ "minimum_aberration": {
+  "keys": [
+   "block",
+   "block_confounded",
+   "block_generators",
+   "design",
+   "generators",
+   "wlp"
+  ],
+  "type": "dict"
+ },
+ "mixture_process_features": {
+  "type": "tensor"
+ },
+ "mixture_vertices": {
+  "type": "tensor"
+ },
+ "mnl_information": {
+  "type": "tensor"
+ },
+ "next_batch": {
+  "type": "tensor"
+ },
+ "optimal_design": {
+  "keys": [
+   "best_restart",
+   "certificate",
+   "criterion",
+   "d_efficiency_lower_bound",
+   "efficiency_gap_bound",
+   "efficiency_lower_bound",
+   "ids",
+   "objective",
+   "restart_objectives",
+   "starts",
+   "stop_reason"
+  ],
+  "type": "dict"
+ },
+ "orthogonal_array": {
+  "type": "tensor"
+ },
+ "plackett_burman": {
+  "type": "tensor"
+ },
+ "polynomial_features": {
+  "type": "tensor"
+ },
+ "predict_least_squares": {
+  "keys": [
+   "ci",
+   "fit",
+   "pi",
+   "se",
+   "t"
+  ],
+  "type": "dict"
+ },
+ "predict_reml": {
+  "keys": [
+   "ci",
+   "df",
+   "fit",
+   "se",
+   "t"
+  ],
+  "type": "dict"
+ },
+ "prediction_trace": {
+  "keys": [
+   "ci",
+   "fit",
+   "pi",
+   "se",
+   "t"
+  ],
+  "type": "dict"
+ },
+ "residual_bootstrap": {
+  "keys": [
+   "coef",
+   "indices",
+   "lower",
+   "upper"
+  ],
+  "type": "dict"
+ },
+ "round_and_polish": {
+  "keys": [
+   "counts",
+   "efficiency_bound",
+   "epsilon",
+   "ids",
+   "input_efficiency_bound",
+   "search",
+   "search.accepted_swaps",
+   "search.certificate",
+   "search.direct_trial_evaluations",
+   "search.effective_tile_size",
+   "search.evaluated_candidates",
+   "search.final_objective",
+   "search.full_neighborhood_checked",
+   "search.ids",
+   "search.initial_objective",
+   "search.objective_history",
+   "search.scans",
+   "search.stop_reason",
+   "search.swap_history",
+   "search.workspace_element_estimate"
+  ],
+  "type": "dict"
+ },
+ "scheffe_features": {
+  "type": "tensor"
+ },
+ "score_two_swaps": {
+  "keys": [
+   "certificate",
+   "counts",
+   "counts.INVALID",
+   "counts.NUMERICAL_INCONCLUSIVE",
+   "counts.VALID",
+   "direct_scores",
+   "effective_tile_size",
+   "evaluated_pairs",
+   "gains",
+   "incoming_ids",
+   "initial_ids",
+   "initial_objective",
+   "log_ratio_errors",
+   "outgoing_positions",
+   "ratios",
+   "reasons",
+   "status",
+   "status_names",
+   "status_names.0",
+   "status_names.1",
+   "status_names.2",
+   "tolerances",
+   "workspace_element_estimate"
+  ],
+  "type": "dict"
+ },
+ "simplex_centroid": {
+  "type": "tensor"
+ },
+ "simplex_lattice": {
+  "type": "tensor"
+ },
+ "sobol": {
+  "type": "tensor"
+ },
+ "space_filling_diagnostics": {
+  "keys": [
+   "cd2",
+   "maxpro",
+   "min_distance",
+   "phi_p",
+   "wd2"
+  ],
+  "type": "dict"
+ },
+ "v_optimality": {
+  "type": "tensor"
+ },
+ "weighted_information": {
+  "type": "tensor"
+ },
+ "williams_design": {
+  "type": "tensor"
+ },
+ "word_length_pattern": {
+  "type": "tensor"
+ }
+}

@@ -1,0 +1,146 @@
+import json
+import time
+from pathlib import Path
+from typing import Callable
+
+import pytest
+import torch
+import torchoed as t
+
+def rng():
+    return torch.Generator().manual_seed(17)
+
+
+x = torch.linspace(-1, 1, 8, dtype=torch.float64)[:, None]
+F = t.polynomial_features(x, 2)
+y = x[:, 0].sin() + .1 * torch.randn(8, generator=rng(), dtype=torch.float64)
+ids, w = torch.arange(5), torch.full((8,), 1 / 8, dtype=torch.float64)
+M, eye = F[ids].T @ F[ids], torch.eye(3, dtype=torch.float64)
+fit = t.fit_least_squares(F, y)
+groups = (torch.arange(4).repeat_interleave(2),)
+ry = y + torch.tensor([0., 0., 2., 2., -2., -2., 1., 1.], dtype=torch.float64)
+blocks = t.cyclic_block_design(4, [[0, 1]])
+# Initialize torch's lazy transform machinery outside the timed public calls.
+torch.func.jacrev(lambda z: z)(x[:1])
+with torch.random.fork_rng():
+    torch.manual_seed(17)
+    model = torch.nn.Linear(1, 1, dtype=torch.float64).eval()
+choice, beta = x[:4].reshape(2, 2, 1), torch.zeros(1, dtype=torch.float64)
+
+CALLS: dict[str, Callable[[], object]] = {
+    'maximin_design': lambda: t.maximin_design(F[None], max_iter=1, local_max_iter=10),
+    'maximin_certificate': lambda: t.maximin_certificate(F[None], w, max_iter=10),
+    'efficient_rounding': lambda: t.efficient_rounding(w, 8),
+    'approximate_design': lambda: t.approximate_design(F, max_iter=1),
+    'residual_bootstrap': lambda: t.residual_bootstrap(F, y, B=2, generator=rng()),
+    'fit_least_squares_batched': lambda: t.fit_least_squares_batched(F[None], y[None]),
+    'd_max': lambda: t.d_max(y, -1, 1),
+    'd_min': lambda: t.d_min(y, -1, 1),
+    'd_target': lambda: t.d_target(y, -1, 0, 1),
+    'd_overall': lambda: t.d_overall(y.abs(), y.abs()),
+    'maximize_desirability': lambda: t.maximize_desirability(lambda z: 1 - z.square().sum(-1), x[0], x[-1]),
+    'predict_least_squares': lambda: t.predict_least_squares(fit, F[:2]),
+    'prediction_trace': lambda: t.prediction_trace(fit, lambda z: z, F[0], 1, x[:2, 0]),
+    'fit_reml': lambda: t.fit_reml(F, ry, groups),
+    'predict_reml': lambda: t.predict_reml(t.fit_reml(F, ry, groups), F[:2]),
+    'covering_array': lambda: t.covering_array(3, 2),
+    'orthogonal_array': lambda: t.orthogonal_array([2, 2]),
+    'fit_least_squares': lambda: t.fit_least_squares(F, y),
+    'full_factorial': lambda: t.full_factorial([2, 2]),
+    'ff2n': lambda: t.ff2n(2),
+    'definitive_screening': lambda: t.definitive_screening(3),
+    'plackett_burman': lambda: t.plackett_burman(4),
+    'central_composite': lambda: t.central_composite(2),
+    'box_behnken': lambda: t.box_behnken(3),
+    'simplex_lattice': lambda: t.simplex_lattice(3, 2),
+    'simplex_centroid': lambda: t.simplex_centroid(3),
+    'mixture_vertices': lambda: t.mixture_vertices([0., 0., 0.], [1., 1., 1.]),
+    'lhs': lambda: t.lhs(4, 2, generator=rng()),
+    'sobol': lambda: t.sobol(4, 2, seed=17),
+    'space_filling_diagnostics': lambda: t.space_filling_diagnostics(x),
+    'fast_flexible_filling': lambda: t.fast_flexible_filling(3, 1, n_candidates=8, max_iter=1, seed=17),
+    'polynomial_features': lambda: t.polynomial_features(x, 2),
+    'scheffe_features': lambda: t.scheffe_features(t.simplex_lattice(3, 2)),
+    'mixture_process_features': lambda: t.mixture_process_features(t.simplex_lattice(3, 2), x[:6]),
+    'effects_coding': lambda: t.effects_coding(torch.tensor([0, 1]), 2),
+    'feasible_candidates': lambda: t.feasible_candidates(x),
+    'jacobian_features': lambda: t.jacobian_features(model, x),
+    'minimum_aberration': lambda: t.minimum_aberration(4, 8),
+    'fractional_factorial': lambda: t.fractional_factorial(2, [[0, 1]]),
+    'fractional_factorial_generators': lambda: t.fractional_factorial_generators(4, 8),
+    'fold_over': lambda: t.fold_over(t.ff2n(2)),
+    'word_length_pattern': lambda: t.word_length_pattern(t.ff2n(2)),
+    'design_diagnostics': lambda: t.design_diagnostics(F, ids),
+    'compare_designs': lambda: t.compare_designs(F, [ids, torch.arange(3, 8)]),
+    'glm_power': lambda: t.glm_power(F, torch.zeros(3, dtype=torch.float64), 'poisson', nsim=2, generator=rng()),
+    'exact_information': lambda: t.exact_information(F, ids),
+    'weighted_information': lambda: t.weighted_information(F, w),
+    'd_optimality': lambda: t.d_optimality(M),
+    'distinct_d_efficiency_bound': lambda: t.distinct_d_efficiency_bound(F, ids),
+    'a_optimality': lambda: t.a_optimality(M),
+    'e_optimality': lambda: t.e_optimality(M),
+    'c_optimality': lambda: t.c_optimality(M, eye[0]),
+    'g_optimality': lambda: t.g_optimality(M, F),
+    'v_optimality': lambda: t.v_optimality(M, F),
+    'i_optimality': lambda: t.i_optimality(M, eye),
+    'fedorov_exchange': lambda: t.fedorov_exchange(F, ids, max_iter=1),
+    'round_and_polish': lambda: t.round_and_polish(F, w, 8, max_iter=1),
+    'score_two_swaps': lambda: t.score_two_swaps(F, ids),
+    'k2_exchange': lambda: t.k2_exchange(F, ids, max_iter=1),
+    'd_optimal_design': lambda: t.d_optimal_design(F, 5, restarts=1, max_iter=1, generator=rng()),
+    'optimal_design': lambda: t.optimal_design(F, 5, restarts=1, max_iter=1, generator=rng()),
+    'next_batch': lambda: t.next_batch(F, ids, 1, restarts=1, max_iter=1, generator=rng()),
+    'block_design_diagnostics': lambda: t.block_design_diagnostics(blocks, 4),
+    'cyclic_block_design': lambda: t.cyclic_block_design(4, [[0, 1]]),
+    'williams_design': lambda: t.williams_design(3),
+    'carryover_counts': lambda: t.carryover_counts(t.williams_design(3), 3),
+    'intrablock_analysis': lambda: t.intrablock_analysis(y.reshape(4, 2), blocks, 4),
+    'box_certificate': lambda: t.box_certificate(x, w),
+    'mnl_information': lambda: t.mnl_information(choice, beta),
+    'choice_error': lambda: t.choice_error(choice, beta),
+    'continuous_design': lambda: t.continuous_design(1, max_iter=1),
+    'choice_design': lambda: t.choice_design(x[:4], 2, 2, beta, restarts=1, max_iter=1, generator=rng()),
+    'information_batch': lambda: t.information_batch(eye, .1, 1, restarts=1, generator=rng()),
+    'alpha_design': lambda: t.alpha_design(6, 3, 2, alpha=torch.tensor([[0, 0], [0, 0], [0, 1]])),
+}
+
+def kind(obj):
+    if isinstance(obj, dict):
+        return {'type': 'dict', 'keys': sorted(list(obj) + [f'{k}.{s}' for k, v in obj.items() if isinstance(v, dict) for s in v])}
+    if isinstance(obj, torch.Tensor):
+        return {'type': 'tensor'}
+    if isinstance(obj, tuple):
+        return {'type': 'tuple[' + ','.join(kind(v)['type'] for v in obj) + ']'}
+    return {'type': type(obj).__name__}
+
+def snapshot():
+    result, times = {}, {}
+    for name, call in CALLS.items():
+        start = time.perf_counter()
+        result[name] = kind(call())
+        times[name] = time.perf_counter() - start
+    return result, times
+
+@pytest.fixture(scope='module')
+def current():
+    return snapshot()
+
+def test_completeness():
+    assert set(CALLS) == set(t.__all__)
+
+def test_no_removal(current):
+    for name, frozen in json.loads(Path(__file__).with_name('api_return_keys.json').read_text(encoding='utf-8')).items():
+        actual = current[0][name]
+        assert frozen['type'] == actual['type']
+        if frozen['type'] == 'dict':
+            assert set(frozen['keys']) <= set(actual['keys'])
+
+def test_snapshot_is_current(current, capsys):
+    with capsys.disabled():
+        print('API return calls seconds:', sum(current[1].values()), 'calls >0.2s:', {k: v for k, v in current[1].items() if v > .2})
+    assert current[0] == json.loads(Path(__file__).with_name('api_return_keys.json').read_text(encoding='utf-8'))
+
+if __name__ == '__main__':
+    result, times = snapshot()
+    print('seconds:', sum(times.values()), 'calls >0.2s:', {k: v for k, v in times.items() if v > .2})
+    Path(__file__).with_name('api_return_keys.json').write_text(json.dumps(result, sort_keys=True, indent=1) + '\n', encoding='utf-8')

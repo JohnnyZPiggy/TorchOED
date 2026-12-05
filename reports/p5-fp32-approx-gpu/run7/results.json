@@ -1,0 +1,253 @@
+{
+  "status": "RUNNING",
+  "source_sha": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "adapter_sha": "399666419e1a1675c97a4a9cd20cfe536c891f6f",
+  "rows": [
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-05T01:32:44.284920+00:00",
+      "search_seconds": 3.3502377129999843,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999990714149609,
+      "iterations": 1210,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 44533760
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-12-05T01:32:47.636523+00:00",
+      "search_seconds": 0.8783198120000009,
+      "reverification_seconds": 0.004424284000009493,
+      "warm_finish_seconds": 28.3310539,
+      "efficiency_bound": 0.9999826959549545,
+      "warm_efficiency_bound": 0.999999028298004,
+      "iterations": 2000,
+      "extra_float64_iterations": 13275,
+      "total_over_fp64": 8.718597369571231,
+      "peak_gpu_bytes": 45411840
+    },
+    {
+      "seed": 0,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "PASS",
+      "started_utc": "2026-12-05T01:33:16.851456+00:00",
+      "search_seconds": 0.7838481290000061,
+      "reverification_seconds": 0.0026621780000084527,
+      "warm_finish_seconds": 28.347453188999992,
+      "efficiency_bound": 0.999879038097375,
+      "warm_efficiency_bound": 0.9999990781809879,
+      "iterations": 2000,
+      "extra_float64_iterations": 13248,
+      "total_over_fp64": 8.695293830930657,
+      "peak_gpu_bytes": 45760512
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "PASS",
+      "started_utc": "2026-12-05T01:33:45.986552+00:00",
+      "search_seconds": 10.903741432999993,
+      "reverification_seconds": 0.0,
+      "warm_finish_seconds": 0.0,
+      "efficiency_bound": 0.9999991298792685,
+      "iterations": 4336,
+      "total_over_fp64": 1.0,
+      "peak_gpu_bytes": 78148096
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "RUNNING",
+      "started_utc": "2026-12-05T01:33:56.891352+00:00"
+    },
+    {
+      "seed": 0,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 1,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 2,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 3,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "D",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "fp64",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "fp32",
+      "status": "NOT_RUN"
+    },
+    {
+      "seed": 4,
+      "criterion": "A",
+      "path": "tf32",
+      "status": "NOT_RUN"
+    }
+  ],
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "checkout_sha": "0047dd42f2568a080030b283b0567316c8201a0f",
+  "tf32_hardware": true,
+  "tf32_note": "supported"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "CUSTODY_BEFORE_STOP",
+  "results_sha256": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2",
+  "remote_sha256": "acd3a5dc2b50a945a96b23d0e2bb34438b9bfcde07f424d43db52eee6871f6a2",
+  "hash_equal": true,
+  "recorded_utc": "2026-12-05T01:35:52.079886+00:00"
+}

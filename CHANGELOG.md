@@ -55,6 +55,7 @@
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).
 - Add `maxdiff_information`: sequential and paired best–worst (MaxDiff) information, and `model=` in `choice_error` and `choice_design` (§171, #1099).
+- Add the runnable `examples/maxdiff_choice_design.py`: MNL, sequential and paired D-optimal choice designs, checked against a score-enumeration oracle (#1107).
 - Add `approximate_design(method="away")`: away-step Frank–Wolfe with exact line search and drop steps (§172, #1105), rank-one D inverse updates between fresh refreshes (#1112), and the runnable `examples/away_step_design.py` (#1111).
 
 ### Fixed

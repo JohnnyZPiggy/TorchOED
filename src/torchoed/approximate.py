@@ -50,17 +50,35 @@ def _ai_rank_update(F, B, state, receiver, donor, alpha):
     return H, R, s, tau
 
 
+def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float, hi: float) -> float:
+    if d <= 1:
+        return lo
+    if criterion == "D":
+        t = (d-p)/(p*(d-1))
+    else:
+        V, U = h/d, max(0., C-h/d)
+        if V == 0:
+            return lo
+        if U == 0:
+            return hi
+        R = (U/(V*(d-1)))**0.5
+        t = (1-R)/(1+R*(d-1))
+    return min(hi, max(lo, t))
+
+
 def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        B: torch.Tensor | None = None, tol: float = 1e-9,
                        max_iter: int = 100_000,
                        initial_weights: torch.Tensor | None = None,
-                       prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]:
+                       prior_batch_size: int = 32,
+                       method: str = "pairwise") -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
     Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
     max_iter the current design and its certificate are returned as-is.
     3D F(N,m,p) uses common weights and mean scenario criteria (§158–§159);
     its certificate concerns only the supplied finite scenarios.
+    method="away" uses docs/P5_GATE.md section 172 exact away/toward steps (2D only).
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64
             or F.ndim not in (2, 3) or F.shape[-1] < 2 or F.shape[-2] < F.shape[-1]
@@ -70,6 +88,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("criterion must be D/A/I and 0 <= tol < 1")
     if type(max_iter) is not int or max_iter < 0:
         raise ValueError("max_iter must be a nonnegative integer")
+    if method not in ("pairwise", "away") or (method == "away" and F.ndim == 3):
+        raise ValueError("method must be pairwise, or away with 2D F")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     p = F.shape[1]
@@ -104,8 +124,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         w = initial_weights.clone()
     iteration = 0
     H = None
-    rank_updates = criterion == "D"
-    ai_updates = criterion in ("A", "I") and F.device.type == "cuda"
+    rank_updates = criterion == "D" and method == "pairwise"
+    ai_updates = criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise"
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
@@ -156,6 +176,21 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
+        if method == "away":
+            away = len(support) > 1 and bool(tau-s[b] > s[a]-tau)
+            k = b if away else a
+            lo = -float(w[k]/(1-w[k])) if away else 0.
+            hi = 0. if away else 1.
+            t = _exact_step(criterion, float(d[k]), float(s[k]), float(tau), p, lo, hi)
+            if criterion != "D" and 1+(float(d[k])-1)*t <= 0:
+                k, away = a, False
+                t = _exact_step(criterion, float(d[k]), float(s[k]), float(tau), p, 0., 1.)
+            w *= 1-t
+            w[k] += t
+            if away and t == lo:
+                w[k] = 0.
+            iteration += 1
+            continue
         if ai_updates:
             da, db, dab = F[a] @ R[a], F[b] @ R[b], F[a] @ R[b]
             z = R[a] @ R[b] if criterion == "A" else R[a] @ (B @ R[b])

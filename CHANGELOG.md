@@ -53,6 +53,7 @@
 - Add the OEDBench R runner: OptimalDesign 1.0.1 `od_REX` on the 15 seed problems through `r-oracle.yml`, re-scored by TorchOED, 15/15 MATCH (#1082, `reports/i1-oedbench-r/`).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
+- Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).
 
 ### Fixed
 

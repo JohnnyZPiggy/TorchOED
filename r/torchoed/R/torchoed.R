@@ -41,3 +41,7 @@ toe_profile <- function(runs, y, model, factor, at, grid) {
   })
   data.frame(x = grid, result, check.names = FALSE)
 }
+
+# endpoint: one of "generate", "evaluate", "compare", "export", "import", "fit", "profile".
+# body: the Studio HTTP API JSON request as a named R list (e.g. from jsonlite::read_json(simplifyVector = FALSE)).
+toe_studio <- function(endpoint, body) .tools$studio(endpoint, body)

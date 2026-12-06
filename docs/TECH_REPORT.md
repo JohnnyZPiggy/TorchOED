@@ -287,6 +287,40 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - Continuous-design bounds cover `[−1, 1]^k` only; ball and simplex bounds remain open ([Math] #1039). No GPU timing is measured for these P4 work-ahead routines.
 
+## First-order solvers (P5 work-ahead)
+
+### Method
+
+- `approximate_design(method="away")` ([P5 gate §172](P5_GATE.md), #1105) implements away-step Frank–Wolfe with exact D/A/I line search and drop steps on finite candidate sets.
+- Rank-one D inverse updates (#1112) and rank-one A/I updates (#1118) maintain the inverse information matrix across steps with identical iteration sequences.
+
+### Measurements
+
+- Rank-one D updates take 3.2–3.4× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1112, [capability matrix](CAPABILITY_MATRIX.md)); rank-one A/I updates take 1.85–2.06× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1118, [capability matrix](CAPABILITY_MATRIX.md)).
+- FP32/TF32 multiplicative search plus float64 warm finish on NVIDIA A100 (run 16, #741, [capability matrix](CAPABILITY_MATRIX.md)): 28/30 paths reach the float64 target, taking 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 is NOT_RUN.
+
+### Limitations
+
+- Monotone multiplicative / mirror ascent ([Math] #1108), E-optimal PDHG ([Math] #1101), and same-host CPU vs GPU curves to `m = 10⁶` remain open.
+
+## Infrastructure: OEDBench, MCP server and R bridge (work-ahead)
+
+### Method
+
+- OEDBench certified catalogue v0 covers 18 quadratic cube D/A/I designs for `k ≤ 6` ([i1-catalogue](../reports/i1-catalogue/catalogue.json), #1067); catalogue v1 covers 99 finite-candidate cube-grid and simplex-lattice D/A/I problems ([i1-catalogue-grid](../reports/i1-catalogue-grid/catalogue.json), #1123).
+- `torchoed-mcp` exposes five stateless tools (`generate`, `evaluate`, `compare`, `fit`, `profile`) over the public API (#1022) plus the `studio` tool replaying the 14 published Studio steps (ChemReact, Oats) to `1e-10` (#1134).
+- The R package `r/torchoed` wraps the five `torchoed-mcp` tools under strict `R CMD check` (#1037), and `toe_studio` replays the 14 published Studio steps under strict `R CMD check` (#1135).
+
+### Reference comparisons
+
+- R `OptimalDesign` 1.0.1 `od_REX` on all 99 catalogue v1 problems: 93 MATCH, 6 NO MATCH, 0 CERT_VIOLATED ([i1-catalogue-grid-r](../reports/i1-catalogue-grid-r/summary.md), #1133).
+- R `AlgDesign` 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems: 52 MATCH, 47 NO MATCH (all 33 A, 7 D, 7 I), 0 CERT_VIOLATED ([i1-catalogue-grid-algdesign](../reports/i1-catalogue-grid-algdesign/summary.md), #1141).
+- P7 entry reuse check for Pyro 1.9.2 `nmc_eig` (#1140/#1144, [p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md)): runs on torch 2.15 (45/45 rows); NMC mean − exact linear-Gaussian EIG exceeds 3 MC SE in 7/9 groups.
+
+### Limitations
+
+- Whole-region certificates beyond `[−1, 1]^k` ([Math] #1039), Ax runner, sphere region, and r-universe publication remain open.
+
 ## How to cite
 
 Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

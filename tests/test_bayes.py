@@ -2,8 +2,9 @@ from itertools import product
 import math
 from pathlib import Path
 import runpy
+import statistics
 import torch
-from torchoed import greedy_eig_design, linear_gaussian_eig
+from torchoed import greedy_eig_design, linear_gaussian_eig, nmc_eig
 
 
 def test_closed_forms():
@@ -72,3 +73,47 @@ def test_greedy_eig_example():
     assert hand["ids"].tolist() == [0, 1]
     assert torch.allclose(hand["eig"], torch.tensor(math.log(2.0), dtype=torch.float64), atol=1e-12, rtol=0)
     assert len(grid["ids"]) == 4 and float(grid["eig"]) > 0.0
+
+
+def _scalar_gauss_ll(y, th):
+    return -0.5 * ((y[:, None, :] - th) ** 2 + math.log(2.0 * math.pi)).sum(-1)
+
+
+def test_nmc_eig_hand_oracle():
+    theta = torch.tensor([[0.0], [1.0]], dtype=torch.float64)
+    y = torch.tensor([[0.5], [-0.2]], dtype=torch.float64)
+    theta_inner = torch.tensor([[-1.0], [0.0], [2.0]], dtype=torch.float64)
+    got = nmc_eig(_scalar_gauss_ll, theta, y, theta_inner)
+    c = -0.5 * math.log(2.0 * math.pi)
+    terms = []
+    for n in range(2):
+        yn, tn = float(y[n, 0]), float(theta[n, 0])
+        outer = c - 0.5 * (yn - tn) ** 2
+        inner_vals = [c - 0.5 * (yn - float(theta_inner[m, 0])) ** 2 for m in range(3)]
+        m_max = max(inner_vals)
+        lse = m_max + math.log(sum(math.exp(v - m_max) for v in inner_vals))
+        terms.append(outer - (lse - math.log(3)))
+    assert torch.allclose(got["eig"], torch.tensor(sum(terms) / 2, dtype=torch.float64), atol=1e-12, rtol=0)
+    assert torch.allclose(got["se"], torch.tensor(statistics.stdev(terms) / math.sqrt(2), dtype=torch.float64), atol=1e-12, rtol=0)
+
+
+def test_nmc_eig_linear_gaussian_oracle():
+    X = torch.tensor([[1.0, -1.0], [1.0, 1.0]], dtype=torch.float64)
+    g = torch.Generator().manual_seed(0)
+    theta = torch.randn(5000, 2, generator=g, dtype=torch.float64)
+    y = theta @ X.T + torch.randn(5000, 2, generator=g, dtype=torch.float64)
+    theta_inner = torch.randn(1000, 2, generator=g, dtype=torch.float64)
+    ll = lambda y_, th: -0.5 * ((y_[:, None, :] - th @ X.T) ** 2 + math.log(2.0 * math.pi)).sum(-1)
+    got = nmc_eig(ll, theta, y, theta_inner)
+    exact = float(linear_gaussian_eig(X, torch.eye(2, dtype=torch.float64)))
+    assert abs(float(got["eig"]) - exact) <= 4 * float(got["se"]) and float(got["se"]) < 0.03
+
+
+def test_nmc_eig_inner_shapes():
+    theta = torch.tensor([[0.0], [1.0]], dtype=torch.float64)
+    y = torch.tensor([[0.5], [-0.2]], dtype=torch.float64)
+    theta_inner = torch.tensor([[-1.0], [0.0], [2.0]], dtype=torch.float64)
+    shared = nmc_eig(_scalar_gauss_ll, theta, y, theta_inner)
+    per_n = nmc_eig(_scalar_gauss_ll, theta, y, theta_inner.expand(2, 3, 1))
+    assert torch.allclose(shared["eig"], per_n["eig"], atol=1e-12, rtol=0)
+    assert torch.allclose(shared["se"], per_n["se"], atol=1e-12, rtol=0)

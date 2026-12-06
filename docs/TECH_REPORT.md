@@ -254,6 +254,39 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - Certificates are finite-scenario surrogates. There is no true-prior optimality, coverage or GPU speed-up claim. Standardized maximin certificates (§161–§162) are committed for Week 23.
 
+## Standardized maximin designs (Week 23)
+
+### Method
+
+- `maximin_certificate` ([P3 gate §161](P3_GATE.md) D, [§162](P3_GATE.md) A/I; #866/#882) evaluates enclosed standardized maximin efficiency certificates for any common design over finite scenarios.
+- `maximin_design` ([P3 gate §163](P3_GATE.md) smoothed Frank–Wolfe, [§164](P3_GATE.md) away steps; #884/#925, #966/#967, #973/#976) optimizes finite-scenario standardized maximin designs and returns dual scenario weights `lam`; `maximin_rounding` ([§165](P3_GATE.md), #1081) rounds to n runs with a chained certificate.
+
+### Reference comparisons
+
+- On the #856 example, `maximin_design` reaches certificates `0.99999980` (D) and `0.99999955` (A), both ≥ `1 − 1e-6`, and `maximin_rounding` matches the exact #856 rounding table for D and A (#973/#976, #1081).
+- On the Michaelis–Menten ICAOD instance, TorchOED reaches `ratio_bound` `0.9999990244273085`, while ICAOD 1.0.2 `minimax` is NOT_RUN in all three attempts (efficiency check > 1), so MATCH is NOT_RUN ([w23-icaod-minimax-compare](../reports/w23-icaod-minimax-compare/summary.md), #916/#977).
+
+### Limitations
+
+- Certificates cover the supplied finite scenarios only, with no continuum or true-prior claim. Defaults often stop at `max_iter` below `1 − 1e-6` (#944, #978/#981). Held-out H63–H65 are frozen (#877) and not yet run.
+
+## Ecosystem: continuous, choice and sequential designs (P4 work-ahead)
+
+### Method
+
+- Continuous designs on `[−1, 1]^k`: `box_certificate` ([P4 gate §166](P4_GATE.md), #1001) gives a Bernstein sensitivity bound and `continuous_design` ([§168](P4_GATE.md), #1016) optimizes full quadratic D/A/I designs without a candidate grid.
+- Discrete choice and MaxDiff: `mnl_information` and `choice_error` ([P4 gate §167](P4_GATE.md), #1011) evaluate local/Bayesian D- and A-error; `choice_design` (#1023) optimizes by row exchange; `maxdiff_information` ([§171](P4_GATE.md), #1099) covers sequential and paired MaxDiff models.
+- Sequential and crossover designs: `information_batch` ([P4 gate §169](P4_GATE.md), #1036) selects GP information-gain batches by fixed-ridge D-exchange (with BoTorch #1088 and Ax #1100 examples); `williams_design` (#945) constructs Williams crossover designs.
+
+### Reference comparisons
+
+- `idefix` 1.1.0 `CEA` design re-scored: DB-error `2.01203500863872` equals `choice_error` ([p4-idefix-cea/run3](../reports/p4-idefix-cea/run3/summary.md), #1030); `choice_design` reproduces four enumeration minima (#1023); MaxDiff matches score-enumeration oracles (#1099).
+- `williams_design` equals `crossdes` 1.1.2 `williams()` for `t = 2..9` ([p4-crossdes-williams](../reports/p4-crossdes-williams/summary.md), #958, #1076).
+
+### Limitations
+
+- Continuous-design bounds cover `[−1, 1]^k` only; ball and simplex bounds remain open ([Math] #1039). No GPU timing is measured for these P4 work-ahead routines.
+
 ## How to cite
 
 Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

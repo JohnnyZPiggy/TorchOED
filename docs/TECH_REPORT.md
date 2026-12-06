@@ -310,16 +310,34 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - OEDBench certified catalogue v0 covers 18 quadratic cube D/A/I designs for `k ≤ 6` ([i1-catalogue](../reports/i1-catalogue/catalogue.json), #1067); catalogue v1 covers 99 finite-candidate cube-grid and simplex-lattice D/A/I problems ([i1-catalogue-grid](../reports/i1-catalogue-grid/catalogue.json), #1123).
 - `torchoed-mcp` exposes five stateless tools (`generate`, `evaluate`, `compare`, `fit`, `profile`) over the public API (#1022) plus the `studio` tool replaying the 14 published Studio steps (ChemReact, Oats) to `1e-10` (#1134).
 - The R package `r/torchoed` wraps the five `torchoed-mcp` tools under strict `R CMD check` (#1037), and `toe_studio` replays the 14 published Studio steps under strict `R CMD check` (#1135).
+- The website page [`r_bridge.md`](../website/r_bridge.md) documents install, the six wrappers and an example (#1155).
 
 ### Reference comparisons
 
 - R `OptimalDesign` 1.0.1 `od_REX` on all 99 catalogue v1 problems: 93 MATCH, 6 NO MATCH, 0 CERT_VIOLATED ([i1-catalogue-grid-r](../reports/i1-catalogue-grid-r/summary.md), #1133).
+- R `OptimalDesign` 1.0.1 `od_REX` with `t.max = 60` on the 6 NO MATCH problems: MATCH 6, NO MATCH 0, CERT_VIOLATED 0, total R time 152.5 s ([i1-catalogue-grid-r-tmax60](../reports/i1-catalogue-grid-r-tmax60/summary.md), #1154).
 - R `AlgDesign` 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems: 52 MATCH, 47 NO MATCH (all 33 A, 7 D, 7 I), 0 CERT_VIOLATED ([i1-catalogue-grid-algdesign](../reports/i1-catalogue-grid-algdesign/summary.md), #1141).
 - P7 entry reuse check for Pyro 1.9.2 `nmc_eig` (#1140/#1144, [p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md)): runs on torch 2.15 (45/45 rows); NMC mean − exact linear-Gaussian EIG exceeds 3 MC SE in 7/9 groups.
 
 ### Limitations
 
 - Whole-region certificates beyond `[−1, 1]^k` ([Math] #1039), Ax runner, sphere region, and r-universe publication remain open.
+
+## Bayesian design (P7 work-ahead)
+
+### Method
+
+- `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)` gives the closed-form linear-Gaussian EIG `½·log det(I + σ⁻² Σ^{1/2} XᵀX Σ^{1/2})` in nats, batched over designs ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1148).
+- `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
+
+### Reference comparisons
+
+- `linear_gaussian_eig` is checked against the `n × n` Sylvester form ([`tests/test_bayes.py`](../tests/test_bayes.py), #1148); `greedy_eig_design` is checked against brute-force `linear_gaussian_eig` at every step to `1e-12` ([`tests/test_bayes.py`](../tests/test_bayes.py), #1156).
+- For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
+
+### Limitations
+
+- Own nested Monte Carlo estimator (#1163), PCE/variational estimators, gradient-based Bayesian designs, the Architect reuse decision on Pyro, and the published adaptive benchmark remain open.
 
 ## How to cite
 

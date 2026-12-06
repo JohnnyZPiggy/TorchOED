@@ -50,4 +50,5 @@ nav:
   - PyDOE comparison: pydoe.md
   - Benchmarks and validation: benchmarks.md
   - OEDBench catalogue: oedbench.md
+  - R bridge: r_bridge.md
   - API reference: api.md

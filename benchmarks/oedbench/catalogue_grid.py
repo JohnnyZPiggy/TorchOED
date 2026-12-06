@@ -23,9 +23,21 @@ def problems() -> list[dict]:
     return items
 
 
+def ball_problems() -> list[dict]:
+    return [dict(id=f"ball5-k{k}-{m}-{c}", family="ball-grid5", k=k, model=m, criterion=c)
+            for k in range(2, 7) for m in ("linear", "interaction", "quadratic") for c in ("D", "A", "I")]
+
+
 def features(family: str, k: int, model: str, points: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
-    if family == "cube-grid3":
-        X = full_factorial([3] * k).to(torch.float64) - 1 if points is None else points
+    if family in ("cube-grid3", "ball-grid5"):
+        if points is None:
+            if family == "cube-grid3":
+                X = full_factorial([3] * k).to(torch.float64) - 1
+            else:
+                X = (full_factorial([5] * k).to(torch.float64) - 2) / 2
+                X = X[(X ** 2).sum(1) <= 1 + 1e-12]
+        else:
+            X = points
         F = polynomial_features(X, 1 if model == "linear" else 2)
         if model == "interaction":
             F = torch.cat((F[:, :1 + k], F[:, 1 + 2 * k:]), dim=1)
@@ -50,7 +62,7 @@ def solve(problem: dict, tol: float = 1e-6) -> dict:
                 iterations=int(res["iterations"]), seconds=sec, support=support, certificate=CERT)
 
 
-def main() -> dict:
+def main(items: list[dict] | None = None, out: str = OUT) -> dict:
     started = time.monotonic()
     cpu = (subprocess.check_output(["powershell", "-NoProfile", "-Command",
            "(Get-CimInstance Win32_Processor).Name"], text=True).strip()
@@ -58,9 +70,9 @@ def main() -> dict:
     data = dict(git_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 cpu=cpu, python=platform.python_version(), torch=torch.__version__,
                 threads=torch.get_num_threads(), tol=1e-6, total_seconds=0., entries=[])
-    path = ROOT / OUT
+    path = ROOT / out
     path.parent.mkdir(parents=True, exist_ok=True)
-    for prob in problems():
+    for prob in problems() if items is None else items:
         if time.monotonic() - started >= 1500:
             _, F = features(prob["family"], prob["k"], prob["model"])
             entry = dict(prob, m=int(F.shape[0]), p=int(F.shape[1]), status="NOT_RUN",
@@ -86,4 +98,7 @@ def main() -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "ball":
+        main(ball_problems(), "reports/i1-catalogue-ball/catalogue.json")
+    else:
+        main()

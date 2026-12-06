@@ -57,3 +57,21 @@ def test_committed_catalogue():
                 B = torch.eye(M.shape[0], dtype=torch.float64)
             val = float(-(B @ torch.linalg.inv(M)).trace())
         assert val == pytest.approx(r["value"], rel=1e-9, abs=1e-12)
+
+
+@pytest.mark.parametrize(("k", "m_expected"), [(2, 13), (3, 33)])
+def test_ball_closed_form(k, m_expected):
+    d = MOD["solve"](dict(id="", family="ball-grid5", k=k, model="linear", criterion="D"), tol=1e-10)
+    a = MOD["solve"](dict(id="", family="ball-grid5", k=k, model="linear", criterion="A"), tol=1e-10)
+    assert d["m"] == m_expected and a["m"] == m_expected
+    assert d["value"] == pytest.approx(-k * math.log(k), abs=1e-8)
+    assert a["value"] == pytest.approx(-(1 + k ** 2), abs=1e-8)
+
+
+def test_committed_ball_catalogue():
+    cat = json.loads((ROOT / "reports/i1-catalogue-ball/catalogue.json").read_text(encoding="utf-8"))
+    entries = cat["entries"]
+    expected_ids = [p["id"] for p in MOD["ball_problems"]()]
+    assert len(entries) == 45 and len({r["id"] for r in entries}) == 45
+    assert [r["id"] for r in entries] == expected_ids
+    assert all(r["status"] == "PASS" and r["efficiency_bound"] >= 1 - 1e-6 for r in entries)

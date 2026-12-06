@@ -54,6 +54,9 @@
 - Add the OEDBench R runner: OptimalDesign 1.0.1 `od_REX` on the 15 seed problems through `r-oracle.yml`, re-scored by TorchOED, 15/15 MATCH (#1082, `reports/i1-oedbench-r/`).
 - Add the OEDBench catalogue v1 R runner: OptimalDesign 1.0.1 `od_REX` on all 99 catalogue v1 problems through `r-oracle.yml`, re-scored by TorchOED: 0 certificate violations, 93 MATCH, 6 NO MATCH where `od_REX` stopped at its 6 s limit below the TorchOED value (#1133, `reports/i1-catalogue-grid-r/`).
 - Add the `torchoed-mcp` `studio` tool, forwarding one Studio step to `torchoed_studio.server.handle`; the 14 published Studio steps (ChemReact, Oats) replay through it to 1e-10 (#1134).
+- Add the R wrapper `toe_studio(endpoint, body)` in `r/torchoed`; the 14 published Studio steps replay through it under strict `R CMD check` (#1135).
+- Add the OEDBench catalogue v1 AlgDesign runner: AlgDesign 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems through `r-oracle.yml`, re-scored by TorchOED: 0 certificate violations, 52 MATCH, 47 NO MATCH (all 33 A problems, 7 D, 7 I) (#1141, `reports/i1-catalogue-grid-algdesign/`).
+- Add the P7 entry reuse report: Pyro 1.9.2 `nmc_eig` runs on torch 2.15 (45/45 rows); its NMC mean exceeds the exact linear-Gaussian EIG by more than 3 MC SE in 7/9 groups, with the excess falling as M grows (#1140, `reports/p7-pyro-oed-reuse/`).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

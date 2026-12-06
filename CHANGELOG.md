@@ -61,6 +61,9 @@
 - Add the external R runner table (OptimalDesign `od_REX`, AlgDesign `optFederov`) to the OEDBench results page, generated from the committed runner results (#1150).
 - Add exact A/I CPU vs CUDA evidence on NVIDIA L4 (run 4): 5/5 completed pairs with equal ids up to m = 10⁵; CPU/CUDA 11.55× (A) and 12.22× (I) at m = 10⁴, 5.08× (A) at m = 10⁵; I on CPU at m = 10⁵ reached the 2 h pair limit (#991/#996, `reports/w23-exact-gpu-run4/`).
 - Add exact A/I CPU vs CUDA evidence on Tesla T4 (run 5, partial): 4/4 completed pairs with equal ids at m = 10³ and 10⁴, CPU/CUDA 2.42×–32.90× on a 2-thread host; m = 10⁵ not reached before Colab ended the session (#1145, `reports/w23-exact-gpu-run5/`).
+- Add `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)`: greedy sequential linear-Gaussian EIG selection with rank-one posterior covariance updates, checked against brute-force `linear_gaussian_eig` at every step (#1156).
+- Add the OEDBench catalogue v1 `od_REX` time-limit check: with `t.max = 60` the 6 problems that were NO MATCH at `t.max = 6` all MATCH, 0 certificate violations, 152.5 s total R time (#1154, `reports/i1-catalogue-grid-r-tmax60/`).
+- Add the website page `r_bridge.md` for the R package `r/torchoed`: install, the six wrappers and an example (#1155).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

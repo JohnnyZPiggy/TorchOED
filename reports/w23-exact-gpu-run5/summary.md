@@ -1,6 +1,6 @@
 # W23 exact GPU run5 (#1145): 14/24 PASS, 6/24 BLOCKED, 1/24 RUNNING, 3/24 NOT_RUN (Tesla T4, partial)
 Library `70994ad4bb3ff233e997b0ae5c264c44c4708f2d`; adapter `f8bf943ec51f09590097f6ef7338a1cf23b37174`; session terminated by Colab between `03:27:38Z` and `03:53:04Z` (~2 h after allocation) during `U/100000/A/cpu`.
-Driver `bench.py` (64 lines, blob `e5aa80723210b3058d354f2f729269409335c5c8`): exact 2-line diff from run4 blob `eb7d6b4694e6c592a8b8e6a1272488f2d7247cf1` (lines 4 and 15); frozen cells/seeds/scoring/tolerances.
+Driver `bench.py` (64 lines, blob `e5aa807f94b6fba86af3c3532c4614c9723ae8ec`): exact 2-line diff from run4 blob `eb7d6b4694e6c592a8b8e6a1272488f2d7247cf1` (lines 4 and 15); frozen cells/seeds/scoring/tolerances.
 Hardware: Tesla T4 (`15360 MiB`, cc `7.5`, driver `580.82.07`); Python `3.13.16`, torch `2.14.1+cu130`, CUDA `13.0`; Colab CLI `0.7.4`; Intel Xeon `2.00 GHz`, `2` threads.
 Unstructured exact A/I CUDA completed: **4/4 PASS** (`U/1000` and `U/10000` A/I, zero CUDA exceptions). Paired CPU vs CUDA: **4/4 completed pairs PASS** (`ids_equal=true`, `objective_difference=0.0` at rtol `1e-10`).
 Shared CPU rescoring: **14/14 PASS**, max abs diff `3.55e-15`. W12 CPU reproduction (B4/S4 D/A/I): **6/6 PASS**, max abs diff `3.55e-15`. No pooling with run4 (#991) or #879.

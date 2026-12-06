@@ -319,6 +319,9 @@
  "lhs": {
   "type": "tensor"
  },
+ "linear_gaussian_eig": {
+  "type": "tensor"
+ },
  "maxdiff_information": {
   "type": "tensor"
  },

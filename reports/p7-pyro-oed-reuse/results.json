@@ -1,0 +1,552 @@
+{
+  "environment": {
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "pyro_ppl": "1.9.2",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "threads": 1,
+    "license": "Apache-2.0",
+    "latest_release": "1.9.2",
+    "latest_release_date": "2026-10-03T18:23:45.434433Z",
+    "previous_minor": "1.8.6",
+    "installed_dependencies": [
+      "numpy>=1.7",
+      "opt_einsum>=2.3.2",
+      "pyro-api>=0.1.1",
+      "torch>=2.0",
+      "tqdm>=4.36"
+    ],
+    "installed_distributions": {
+      "colorama": "0.4.6",
+      "filelock": "4.2.4",
+      "fsspec": "2026.9.0",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.3",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "opt_einsum": "3.4.0",
+      "pip": "26.1.2",
+      "pyro-api": "0.1.2",
+      "pyro-ppl": "1.9.2",
+      "setuptools": "78.1.0",
+      "sympy": "1.14.0",
+      "torch": "2.15.0+cpu",
+      "tqdm": "4.70.1",
+      "typing_extensions": "4.16.0"
+    },
+    "verdict": "PASS",
+    "metadata_source": "https://pypi.org/pypi/pyro-ppl/json",
+    "api_source": "https://docs.pyro.ai/en/stable/contrib.oed.html#pyro.contrib.oed.eig.nmc_eig"
+  },
+  "exact_eig": {
+    "D1": 1.0986122886681098,
+    "D2": 1.6094379124341003,
+    "D3": 2.4141568686511503
+  },
+  "exact_check": "PASS",
+  "attempts": [],
+  "rows": [
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 1.218275103903044,
+      "seconds": 0.004845299990847707
+    },
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 1.7716553323733109,
+      "seconds": 0.0023680999875068665
+    },
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 1.2767865663840356,
+      "seconds": 0.0023605000460520387
+    },
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 1.750182899607861,
+      "seconds": 0.002879900042898953
+    },
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 1.397019066639627,
+      "seconds": 0.0022917999885976315
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 1.1771958537099536,
+      "seconds": 0.0052127999952062964
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 1.151777524184495,
+      "seconds": 0.005484400084242225
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 1.1177715940242183,
+      "seconds": 0.005811300012283027
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 1.2204951102522832,
+      "seconds": 0.006372200092300773
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 1.1123462346986437,
+      "seconds": 0.00552350003272295
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 1.144133663549755,
+      "seconds": 0.0927193999523297
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 1.0968858817506342,
+      "seconds": 0.09078700002282858
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 1.1074128167527006,
+      "seconds": 0.09109599993098527
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 1.1300702859671987,
+      "seconds": 0.0961214000126347
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 1.1571849519177568,
+      "seconds": 0.09158329991623759
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 2.1569427277789686,
+      "seconds": 0.0025254000211134553
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 2.4973675414378316,
+      "seconds": 0.002329500042833388
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 2.9802246096991056,
+      "seconds": 0.0023410000139847398
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 2.0112330259170714,
+      "seconds": 0.0022993000457063317
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 2.237566129143606,
+      "seconds": 0.0023189999628812075
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 1.7328945845941883,
+      "seconds": 0.005873000016435981
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 1.8866632734785302,
+      "seconds": 0.005666599958203733
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 1.9624283022121756,
+      "seconds": 0.006480299984104931
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 1.7059256833066496,
+      "seconds": 0.005586399929597974
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 1.765504559110529,
+      "seconds": 0.008213400025852025
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 1.716774923952597,
+      "seconds": 0.11531030002515763
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 1.6678148033382494,
+      "seconds": 0.11719850008375943
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 1.6334741670172988,
+      "seconds": 0.12338609993457794
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 1.699680863178668,
+      "seconds": 0.12950329994782805
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 1.7026529600377436,
+      "seconds": 0.12009650003165007
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 3.8249636497723594,
+      "seconds": 0.0026757000014185905
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 3.4900205232141808,
+      "seconds": 0.0026082999538630247
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 2.965153920537726,
+      "seconds": 0.0026926000136882067
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 4.322437876843,
+      "seconds": 0.0026226999470964074
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 4.1377086912470205,
+      "seconds": 0.0026710000820457935
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 2.942759188359897,
+      "seconds": 0.005943199968896806
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 2.7723286170413264,
+      "seconds": 0.005684399977326393
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 2.980777797582989,
+      "seconds": 0.005595599999651313
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 2.8866565635377337,
+      "seconds": 0.005777899990789592
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 3.0268600677397286,
+      "seconds": 0.005675300024449825
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "seed": 0,
+      "status": "PASS",
+      "estimate": 2.6246808102376296,
+      "seconds": 0.1178150000050664
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "seed": 1,
+      "status": "PASS",
+      "estimate": 2.611735135809625,
+      "seconds": 0.1177525999955833
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "seed": 2,
+      "status": "PASS",
+      "estimate": 2.574784589998901,
+      "seconds": 0.12192730000242591
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "seed": 3,
+      "status": "PASS",
+      "estimate": 2.598186137418211,
+      "seconds": 0.11769960005767643
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "seed": 4,
+      "status": "PASS",
+      "estimate": 2.5973800740604966,
+      "seconds": 0.13368299999274313
+    }
+  ],
+  "model": "known_covariance_linear_model",
+  "first_call_passed": true,
+  "aggregates": [
+    {
+      "design": "D1",
+      "N": 100,
+      "M": 10,
+      "mean": 1.4827837937815758,
+      "mc_se": 0.11719734227863643,
+      "mean_minus_exact": 0.384171505113466,
+      "seeds_within_3se": 3,
+      "median_seconds": 0.0023680999875068665
+    },
+    {
+      "design": "D1",
+      "N": 1000,
+      "M": 31,
+      "mean": 1.1559172633739188,
+      "mc_se": 0.01999217444983042,
+      "mean_minus_exact": 0.057304974705808975,
+      "seeds_within_3se": 3,
+      "median_seconds": 0.00552350003272295
+    },
+    {
+      "design": "D1",
+      "N": 10000,
+      "M": 100,
+      "mean": 1.127137519987609,
+      "mc_se": 0.011190495323262023,
+      "mean_minus_exact": 0.028525231319499245,
+      "seeds_within_3se": 3,
+      "median_seconds": 0.09158329991623759
+    },
+    {
+      "design": "D2",
+      "N": 100,
+      "M": 10,
+      "mean": 2.3766668067953165,
+      "mc_se": 0.17029683003787952,
+      "mean_minus_exact": 0.7672288943612162,
+      "seeds_within_3se": 1,
+      "median_seconds": 0.002329500042833388
+    },
+    {
+      "design": "D2",
+      "N": 1000,
+      "M": 31,
+      "mean": 1.8106832805404145,
+      "mc_se": 0.048921295564551784,
+      "mean_minus_exact": 0.20124536810631422,
+      "seeds_within_3se": 2,
+      "median_seconds": 0.005873000016435981
+    },
+    {
+      "design": "D2",
+      "N": 10000,
+      "M": 100,
+      "mean": 1.6840795435049114,
+      "mc_se": 0.01497131721330119,
+      "mean_minus_exact": 0.07464163107081112,
+      "seeds_within_3se": 1,
+      "median_seconds": 0.12009650003165007
+    },
+    {
+      "design": "D3",
+      "N": 100,
+      "M": 10,
+      "mean": 3.748056932322857,
+      "mc_se": 0.24157571485326626,
+      "mean_minus_exact": 1.3339000636717069,
+      "seeds_within_3se": 1,
+      "median_seconds": 0.0026710000820457935
+    },
+    {
+      "design": "D3",
+      "N": 1000,
+      "M": 31,
+      "mean": 2.921876446852335,
+      "mc_se": 0.04389305881758055,
+      "mean_minus_exact": 0.5077195782011845,
+      "seeds_within_3se": 0,
+      "median_seconds": 0.005684399977326393
+    },
+    {
+      "design": "D3",
+      "N": 10000,
+      "M": 100,
+      "mean": 2.6013533495049725,
+      "mc_se": 0.008317659054568141,
+      "mean_minus_exact": 0.18719648085382223,
+      "seeds_within_3se": 0,
+      "median_seconds": 0.1178150000050664
+    }
+  ],
+  "wall_seconds": 9.41713910002727,
+  "worker_exitcode": 0
+}

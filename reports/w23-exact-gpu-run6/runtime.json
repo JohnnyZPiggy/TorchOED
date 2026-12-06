@@ -1,0 +1,898 @@
+{
+  "library": "70994ad4bb3ff233e997b0ae5c264c44c4708f2d",
+  "checkout_sha": "70994ad4bb3ff233e997b0ae5c264c44c4708f2d",
+  "executed_adapter": "f8bf943ec51f09590097f6ef7338a1cf23b37174",
+  "baseline_driver_blob": "e5aa807f94b6fba86af3c3532c4614c9723ae8ec",
+  "executed_driver_blob": "ad8b32697e3a6481860a29fb94c3d3b8ccf4b139",
+  "driver_diff": "diff --git a/reports/w23-exact-gpu-run5/bench.py b/reports/w23-exact-gpu-run6/bench.py\nindex e5aa807..ad8b326 100755\n--- a/reports/w23-exact-gpu-run5/bench.py\n+++ b/reports/w23-exact-gpu-run6/bench.py\n@@ -1,7 +1,7 @@\n \"\"\"#879 frozen exact A/I and structured CPU/CUDA cells, no repeats.\"\"\"\n import json, os, pathlib, platform, signal, subprocess, sys, time, traceback\n import torch as t\n-t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover-run5.json')\n+t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover-run6.json')\n source='70994ad4bb3ff233e997b0ae5c264c44c4708f2d'\n cells=[(kind,m,c) for kind,m,cs in [('B4',81,'DAI'),('S4',81,'DAI'),('U',1000,'AI'),('U',10000,'AI'),('U',100000,'AI')] for c in cs]\n rows=[dict(case=kind,m=m,criterion=c,path=d,status='NOT_RUN') for kind,m,c in cells for d in ['cpu','cuda']]\n@@ -12,7 +12,7 @@ def sync(d):\n     if d=='cuda':t.cuda.synchronize()\n signal.signal(signal.SIGALRM,timeout);current=None;save()\n try:\n-    repo=pathlib.Path('/content/torchoed-run5')\n+    repo=pathlib.Path('/content/torchoed-run6')\n     subprocess.run(['git','clone','--filter=blob:none','--no-checkout','-q','https://github.com/JohnnyZPiggy/TorchOED.git',str(repo)],check=True,timeout=120)\n     subprocess.run(['git','checkout','--detach','-q',source],cwd=repo,check=True,timeout=90)\n     data['checkout_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip();sys.path.insert(0,str(repo/'src'))\n",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA A100-SXM4-40GB",
+        "memory_total_mib": 40960,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA A100-SXM4-40GB",
+      "capability": [
+        8,
+        0
+      ]
+    }
+  },
+  "cli_version": "Version: 0.7.4",
+  "started_utc": "2026-12-06T05:53:43+00:00",
+  "launched_utc": "2026-12-06T06:02:20+00:00",
+  "science_deadline_utc": "2026-12-06T10:35:00+00:00",
+  "allocated_session": "sae-exact1165-a100",
+  "allocated_gpu": "A100",
+  "remote_pid": 2450,
+  "allocation_attempts": [
+    {
+      "gpu": "A100",
+      "session": "sae-exact1165-a100",
+      "created": true,
+      "exit_code": 0,
+      "utc": "2026-12-06T05:53:47+00:00",
+      "stderr_head": "Allocated on first attempt (sae-exact1165-a100)."
+    }
+  ],
+  "poll_count": 36,
+  "polls_summary": [
+    {
+      "utc": "2026-12-06T06:03:15.186721+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 18919,
+      "res_sha": "f02c08b593a005f6ae56a74b7d4628904285a69fc50e3db763666b051a54da7c",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 10,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 7
+        },
+        "running": [
+          "U/10000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 8
+      },
+      "usage": "Current balance: 263.43 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T06:13:46.103971+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 261.03 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T06:29:39.260378+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 258.63 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T06:32:18.115268+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 258.63 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T06:47:46.144599+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 256.22 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T06:50:06.844172+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 255.44 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:03:15.634250+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 253.05 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:10:36.716166+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 252.24 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:18:41.091333+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 23390,
+      "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 250.64 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:31:02.774144+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 24391,
+      "res_sha": "e3c9fbfcd27d76b69097b2fa84fa11c5c845cd2dccbac1b8e72a5b9d08963e44",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 15,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 2
+        },
+        "running": [
+          "U/100000/A/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 249.06 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:34:04.867347+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 248.26 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:37:34.927952+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 248.26 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:41:28.619792+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 247.47 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:53:03.496466+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 245.85 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T07:56:56.789941+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 245.04 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:10:51.413955+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 25720,
+      "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 16,
+          "BLOCKED": 6,
+          "NOT_RUN": 1,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cuda"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 242.64 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:17:24.138503+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 241.85 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:26:16.228361+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 240.24 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:31:31.164408+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 239.44 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:35:26.351446+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 238.63 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:41:38.630152+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 237.84 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:41:38.631088+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 237.84 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:42:52.389987+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 237.84 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:49:42.436601+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 236.27 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:56:40.422473+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 235.47 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T08:57:05.846953+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 235.47 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:04:00.848980+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 233.87 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:08:31.365867+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 233.05 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:12:34.844400+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 233.05 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:12:36.315175+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 233.05 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:18:20.425412+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 231.45 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:22:02.413159+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 231.45 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:25:21.470200+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 230.65 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:29:04.929073+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 229.86 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:32:16.388849+00:00",
+      "alive": true,
+      "rc": null,
+      "res_size": 26738,
+      "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 6,
+          "RUNNING": 1
+        },
+        "running": [
+          "U/100000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 229.86 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T09:34:51.992307+00:00",
+      "alive": false,
+      "rc": "0",
+      "res_size": 32965,
+      "res_sha": "a71a120a0b69b12aa97a6366f41e08f22024561b653cc3d3e59a14b9d3831ef1",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "BLOCKED",
+        "science_seconds": 12635.166249236001,
+        "counts": {
+          "PASS": 17,
+          "BLOCKED": 7
+        },
+        "running": [],
+        "blocked_count": 7,
+        "comparisons_count": 11
+      },
+      "usage": "Current balance: 229.06 compute units\nUsage rate: 9.59/hr\nActive assignments: 1"
+    }
+  ],
+  "final_results_bytes": 32965,
+  "final_results_sha256": "a71a120a0b69b12aa97a6366f41e08f22024561b653cc3d3e59a14b9d3831ef1",
+  "termination_note": "Driver exited cleanly (rc=0) at 12635.17s science_seconds after U/100000/I/cpu reached the frozen 7200s per-pair SIGALRM budget (U/100000/I/cuda had completed in 2475.10s). Final results.json was verified remote-vs-repo SHA-256 equal and committed/pushed before colab stop."
+}

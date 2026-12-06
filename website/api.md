@@ -377,3 +377,12 @@ Computes the multinomial logit Fisher information matrix and local or Bayesian D
 
 Multi-start single-row exchange search over float64 candidate rows `(m, p)` minimizing local or Bayesian D-/A-error (`docs/P4_GATE.md` §167) with distinct alternatives per choice set.
 Returns `ids`, `X`, `error`, `iterations` and `converged` for the best restart; results are locally optimal for single-row exchanges only.
+
+## Bayesian design
+
+```python
+linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)
+```
+
+Closed-form expected information gain (in nats) for the linear-Gaussian model `y = X θ + ε` with `θ ~ N(μ, Σ)` and `ε ~ N(0, noise_sd² I)`.
+Accepts a single design `X` of shape `(n, p)` or batched designs `(..., n, p)` with SPD `(p, p)` `prior_covariance`, returning a tensor of shape `X.shape[:-2]`.

@@ -1,0 +1,298 @@
+{
+  "library": "70994ad4bb3ff233e997b0ae5c264c44c4708f2d",
+  "checkout_sha": "70994ad4bb3ff233e997b0ae5c264c44c4708f2d",
+  "executed_adapter": "f8bf943ec51f09590097f6ef7338a1cf23b37174",
+  "baseline_driver_blob": "eb7d6b4694e6c592a8b8e6a1272488f2d7247cf1",
+  "executed_driver_blob": "e5aa807f94b6fba86af3c3532c4614c9723ae8ec",
+  "driver_diff": "diff --git a/reports/w23-exact-gpu-run4/bench.py b/reports/w23-exact-gpu-run5/bench.py\nindex eb7d6b4..e5aa807 100755\n--- a/reports/w23-exact-gpu-run4/bench.py\n+++ b/reports/w23-exact-gpu-run5/bench.py\n@@ -1,7 +1,7 @@\n \"\"\"#879 frozen exact A/I and structured CPU/CUDA cells, no repeats.\"\"\"\n import json, os, pathlib, platform, signal, subprocess, sys, time, traceback\n import torch as t\n-t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover-run4.json')\n+t.set_num_threads(os.cpu_count());started=time.monotonic();p=pathlib.Path('/content/g1-crossover-run5.json')\n source='70994ad4bb3ff233e997b0ae5c264c44c4708f2d'\n cells=[(kind,m,c) for kind,m,cs in [('B4',81,'DAI'),('S4',81,'DAI'),('U',1000,'AI'),('U',10000,'AI'),('U',100000,'AI')] for c in cs]\n rows=[dict(case=kind,m=m,criterion=c,path=d,status='NOT_RUN') for kind,m,c in cells for d in ['cpu','cuda']]\n@@ -12,7 +12,7 @@ def sync(d):\n     if d=='cuda':t.cuda.synchronize()\n signal.signal(signal.SIGALRM,timeout);current=None;save()\n try:\n-    repo=pathlib.Path('/content/torchoed-run4')\n+    repo=pathlib.Path('/content/torchoed-run5')\n     subprocess.run(['git','clone','--filter=blob:none','--no-checkout','-q','https://github.com/JohnnyZPiggy/TorchOED.git',str(repo)],check=True,timeout=120)\n     subprocess.run(['git','checkout','--detach','-q',source],cwd=repo,check=True,timeout=90)\n     data['checkout_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip();sys.path.insert(0,str(repo/'src'))\n",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "cli_version": "Version: 0.7.4",
+  "started_utc": "2026-12-06T01:54:32.240652+00:00",
+  "launched_utc": "2026-12-06T01:55:24.027813+00:00",
+  "allocated_session": "sae-exact1145-t4",
+  "allocated_gpu": "T4",
+  "remote_pid": 779,
+  "allocation_attempts": [
+    {
+      "gpu": "A100",
+      "session": "sae-exact1145-a100",
+      "created": false,
+      "exit_code": 1,
+      "utc": "2026-12-06T01:55:08.027453+00:00",
+      "stderr_head": "\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Traceback (most recent call last) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e\n\u2502 /home/zhangru/.local/share/uv/tools/google-colab-cli/lib/python3.15/site-pac \u2502\n\u2502 kages/colab_cli/commands/session.py:141 in new                               \u2502\n\u2502                                                                              \u2502\n\u2502   138 \u2502                                                                      \u2502\n\u2502   139 \u2502   typer.echo(f\"[colab] Creating session '{name}'...\")                \u2502\n\u2502   140 \u2502   tr"
+    },
+    {
+      "gpu": "H100",
+      "session": "sae-exact1145-h100",
+      "created": false,
+      "exit_code": 1,
+      "utc": "2026-12-06T01:55:09.564783+00:00",
+      "stderr_head": "[colab] Backend rejected accelerator 'H100'. You may not have quota or entitlement for this accelerator on your account. Try a different one (e.g. --gpu T4) or omit --gpu/--tpu for a CPU runtime.\n"
+    },
+    {
+      "gpu": "T4",
+      "session": "sae-exact1145-t4",
+      "created": true,
+      "exit_code": 0,
+      "utc": "2026-12-06T01:55:13.760205+00:00",
+      "stderr_head": "[colab] Creating session 'sae-exact1145-t4'...\n[colab] Session READY.\n"
+    }
+  ],
+  "poll_count": 10,
+  "polls_summary": [
+    {
+      "utc": "2026-12-06T01:55:44.654412+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 14595,
+      "res_sha": "5fcceef41a3b676be5e205921ea91bddb899e8d87a247e37a2311caf916737aa",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 6,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 11
+        },
+        "running": [
+          "U/1000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 6
+      },
+      "usage": "Current balance: 266.52 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T02:11:13.740307+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 22064,
+      "res_sha": "0aa0a097c0eb7943f37dddf765f724c2419cd7231cdea530fcda0ca031d3e0e7",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 13,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 4
+        },
+        "running": [
+          "U/10000/I/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 9
+      },
+      "usage": "Current balance: 266.24 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T02:31:35.393298+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.80 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T02:36:40.454803+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.69 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T02:53:58.071243+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.25 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T03:01:52.971581+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.14 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T03:02:07.233397+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.14 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T03:07:27.930281+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 265.03 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T03:27:38.204357+00:00",
+      "alive": false,
+      "rc": null,
+      "res_size": 23348,
+      "res_sha": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+      "sha_match_remote_vs_repo": true,
+      "progress": {
+        "overall_status": "RUNNING",
+        "science_seconds": null,
+        "counts": {
+          "PASS": 14,
+          "BLOCKED": 6,
+          "RUNNING": 1,
+          "NOT_RUN": 3
+        },
+        "running": [
+          "U/100000/A/cpu"
+        ],
+        "blocked_count": 6,
+        "comparisons_count": 10
+      },
+      "usage": "Current balance: 264.59 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    },
+    {
+      "utc": "2026-12-06T03:53:04.069014+00:00",
+      "alive": null,
+      "rc": null,
+      "res_size": null,
+      "res_sha": null,
+      "sha_match_remote_vs_repo": null,
+      "progress": null,
+      "usage": "Current balance: 264.04 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
+    }
+  ],
+  "final_results_bytes": 23348,
+  "final_results_sha256": "693c7b55c2acd27d09003e4f9122103e8f73190b20d6107f05ece5d3cede9a4f",
+  "termination_note": "Colab terminated session sae-exact1145-t4 between 2026-12-06T03:27:38Z and 2026-12-06T03:53:04Z while U/100000/A/cpu was running (~2h after allocation). Last active poll snapshot (2026-12-06T03:27:38Z) was already verified remote-vs-repo SHA-256 equal."
+}

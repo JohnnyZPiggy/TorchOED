@@ -1,0 +1,19 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-06T03:54:19.791522+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 264.04 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "final_stop_output": "Session sae-exact1145-t4 was terminated by Colab server prior to 2026-12-06T03:53:04Z; pruned stale local session and confirmed 0 active sessions / 0 assignments / 0.00/hr.",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 266.52,
+  "balance_after": 264.04,
+  "task_cu_displayed": 2.48,
+  "task_cu_conservative": 2.61,
+  "month_displayed": 30.85,
+  "month_conservative": 34.13,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "elapsed_seconds_for_upper": 7111.828362,
+  "accounting": "Entire allocation attempt start (2026-12-06T01:54:32.240652+00:00) through termination readback (2026-12-06T03:53:04.069014+00:00) at 1.32 CU/hr (T4 rate), rounded upward."
+}

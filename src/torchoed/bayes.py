@@ -34,8 +34,8 @@ def greedy_eig_design(
 
 
 def nmc_eig(
-    log_likelihood, theta: torch.Tensor, y: torch.Tensor, theta_inner: torch.Tensor
-) -> dict:
+    log_likelihood: object, theta: torch.Tensor, y: torch.Tensor, theta_inner: torch.Tensor
+) -> dict[str, torch.Tensor]:
     """Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018).
 
     For finite M the expectation is >= true EIG (upward bias decreasing in M);

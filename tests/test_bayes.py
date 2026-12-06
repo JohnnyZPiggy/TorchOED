@@ -1,6 +1,9 @@
 from itertools import product
+import math
+from pathlib import Path
+import runpy
 import torch
-from torchoed import linear_gaussian_eig
+from torchoed import greedy_eig_design, linear_gaussian_eig
 
 
 def test_closed_forms():
@@ -38,3 +41,34 @@ def test_batched_designs():
     assert got.shape == (2,)
     expected = torch.stack([linear_gaussian_eig(X[0], sigma, noise_sd=0.7), linear_gaussian_eig(X[1], sigma, noise_sd=0.7)])
     assert torch.allclose(got, expected, atol=1e-12, rtol=0)
+
+
+def test_greedy_eig_hand_case():
+    eye = torch.eye(2, dtype=torch.float64)
+    res = greedy_eig_design(eye, eye, 2, noise_sd=1.0)
+    assert res["ids"].tolist() == [0, 1]
+    assert torch.allclose(res["gains"], torch.full((2,), math.log(2.0) / 2, dtype=torch.float64), atol=1e-12, rtol=0)
+    assert torch.allclose(res["eig"], torch.tensor(math.log(2.0), dtype=torch.float64), atol=1e-12, rtol=0)
+
+
+def test_greedy_eig_bruteforce_oracle():
+    g = torch.Generator().manual_seed(0)
+    F = torch.randn(6, 3, generator=g, dtype=torch.float64)
+    A = torch.randn(3, 3, generator=g, dtype=torch.float64)
+    sigma = A.T @ A + torch.eye(3, dtype=torch.float64)
+    res = greedy_eig_design(F, sigma, 5, noise_sd=0.7)
+    ids = res["ids"].tolist()
+    assert torch.allclose(res["eig"], linear_gaussian_eig(F[res["ids"]], sigma, 0.7), atol=1e-12, rtol=0)
+    for t in range(5):
+        prefix = ids[:t]
+        scores = torch.stack([linear_gaussian_eig(F[prefix + [i]], sigma, 0.7) for i in range(len(F))])
+        chosen = linear_gaussian_eig(F[prefix + [ids[t]]], sigma, 0.7)
+        assert torch.allclose(chosen, scores.max(), atol=1e-12, rtol=0)
+
+
+def test_greedy_eig_example():
+    example = runpy.run_path(str(Path(__file__).resolve().parents[1] / "examples/greedy_eig_design.py"), run_name="example")
+    hand, grid = example["main"]()
+    assert hand["ids"].tolist() == [0, 1]
+    assert torch.allclose(hand["eig"], torch.tensor(math.log(2.0), dtype=torch.float64), atol=1e-12, rtol=0)
+    assert len(grid["ids"]) == 4 and float(grid["eig"]) > 0.0

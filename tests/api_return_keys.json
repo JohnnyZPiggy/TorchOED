@@ -401,6 +401,13 @@
  "next_batch": {
   "type": "tensor"
  },
+ "nmc_eig": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
+ },
  "optimal_design": {
   "keys": [
    "best_restart",

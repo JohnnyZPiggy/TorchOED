@@ -389,3 +389,8 @@ Accepts a single design `X` of shape `(n, p)` or batched designs `(..., n, p)` w
 
 Greedy sequential selection of `n` candidate rows (repeats allowed) from `F` of shape `(m, p)` maximizing linear-Gaussian EIG under `θ ~ N(μ, Σ)` and `ε ~ N(0, noise_sd² I)`.
 Returns `{"ids": LongTensor (n,), "gains": tensor (n,), "eig": scalar}` using the rank-one Sherman–Morrison posterior covariance update.
+
+`nmc_eig(log_likelihood, theta, y, theta_inner)`
+
+Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018) from outer prior draws `theta` `(N, p)`, simulated outcomes `y` `(N, ...)`, and inner draws `theta_inner` `(M, p)` or `(N, M, p)`.
+Returns `{"eig": scalar, "se": scalar}` where `eig` has upward bias decreasing in `M` and `se` is the outer-sample Monte Carlo standard error.

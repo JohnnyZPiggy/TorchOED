@@ -43,18 +43,21 @@ test_that("studio replays the published Studio examples", {
                     "static", "replay.json")
   entries <- jsonlite::read_json(path, simplifyVector = FALSE)
   expect_length(entries, 14L)
-  .sorted <- function(x) {
+  .norm <- function(x) {
     if (!is.list(x)) return(x)
-    if (!is.null(names(x))) x <- x[order(names(x))]
-    lapply(x, .sorted)
+    if (!is.null(names(x))) return(lapply(x[order(names(x))], .norm))
+    if (length(x) > 0L &&
+        all(vapply(x, function(e) is.atomic(e) && length(e) == 1L, logical(1))))
+      return(unlist(x))
+    lapply(x, .norm)
   }
   for (key in names(entries)) {
     endpoint <- sub(".* /api/", "", key)
     request <- entries[[key]]$request
     result <- toe_studio(endpoint, request)
     expect_identical(result, py$studio(endpoint, request))
-    expect_equal(.sorted(result), .sorted(entries[[key]]$response),
-                 tolerance = 1e-10)
+    expect_equal(.norm(result), .norm(entries[[key]]$response),
+                 tolerance = 1e-10, info = key)
   }
   expect_error(toe_studio("delete", list()), "endpoint must be one of")
 })

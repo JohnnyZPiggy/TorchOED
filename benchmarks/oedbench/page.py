@@ -6,6 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "reports/i1-catalogue/catalogue.json"
 GRID = "reports/i1-catalogue-grid/catalogue.json"
+R_RUNNERS = (
+    ("od_REX", "OptimalDesign", "reports/i1-catalogue-grid-r/results.json", "reports/i1-catalogue-grid-r/summary.md"),
+    ("optFederov approximate", "AlgDesign", "reports/i1-catalogue-grid-algdesign/results.json", "reports/i1-catalogue-grid-algdesign/summary.md"),
+)
 PAGE = "website/oedbench.md"
 BLOB = "https://github.com/JohnnyZPiggy/TorchOED/blob/main/"
 
@@ -48,6 +52,17 @@ def main() -> str:
               f"torch {g['torch']}, threads {g['threads']}, {g['total_seconds']:.0f} s. "
               "Certificates hold on the finite candidate set, not on the continuous region. "
               f"Supports and weights: [{GRID}]({BLOB}{GRID})."]
+    lines += ["", "## External R runners on catalogue v1", "",
+              "| runner | package | R | run id | source | MATCH | NO MATCH | CERT_VIOLATED | R_ERROR |",
+              "|---|---|---|---|---|---:|---:|---:|---:|"]
+    for label, pkg, path, _ in R_RUNNERS:
+        r = json.loads((ROOT/path).read_text(encoding="utf-8"))
+        c = r["counts"]
+        lines.append(f"| {label} | {pkg} {r[pkg]} | {r['R_version']} | {r['run_id']} | `{r['source_sha'][:12]}` | "
+                     f"{c.get('MATCH', 0)} | {c.get('NO MATCH', 0)} | {c.get('CERT_VIOLATED', 0)} | {c.get('R_ERROR', 0)} |")
+    summaries = " · ".join(f"[{label} summary]({BLOB}{summary})" for label, _, _, summary in R_RUNNERS)
+    lines += ["", "MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; "
+              f"CERT_VIOLATED: the R design exceeds the certified bound beyond 1e-9 relative. {summaries}."]
     text = "\n".join(lines)+"\n"
     (ROOT/PAGE).write_text(text, encoding="utf-8", newline="\n")
     return text

@@ -34,7 +34,6 @@
   "cli_version": "Version: 0.7.4",
   "started_utc": "2026-12-06T05:53:43+00:00",
   "launched_utc": "2026-12-06T06:02:20+00:00",
-  "science_deadline_utc": "2026-12-06T10:35:00+00:00",
   "allocated_session": "sae-exact1165-a100",
   "allocated_gpu": "A100",
   "remote_pid": 2450,
@@ -56,7 +55,7 @@
       "rc": null,
       "res_size": 18919,
       "res_sha": "f02c08b593a005f6ae56a74b7d4628904285a69fc50e3db763666b051a54da7c",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -80,7 +79,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -104,7 +103,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -128,7 +127,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -152,7 +151,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -176,7 +175,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -200,7 +199,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -224,7 +223,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -248,7 +247,7 @@
       "rc": null,
       "res_size": 23390,
       "res_sha": "172f92f7d5b50442ea32eb5d7b064a4513a933c0fdb2b7da0cb5a45851cb0cc5",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -272,7 +271,7 @@
       "rc": null,
       "res_size": 24391,
       "res_sha": "e3c9fbfcd27d76b69097b2fa84fa11c5c845cd2dccbac1b8e72a5b9d08963e44",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -296,7 +295,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -320,7 +319,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -344,7 +343,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -368,7 +367,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -392,7 +391,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -416,7 +415,7 @@
       "rc": null,
       "res_size": 25720,
       "res_sha": "d176422550e864ee4fc4d51ccbd78c53e2ed1b23b564677be1564560192e2038",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -440,7 +439,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -463,7 +462,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -486,7 +485,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -509,7 +508,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -532,7 +531,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -555,7 +554,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -578,7 +577,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -601,7 +600,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -624,7 +623,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -647,7 +646,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -670,7 +669,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -693,7 +692,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -716,7 +715,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -739,7 +738,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -762,7 +761,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -785,7 +784,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -808,7 +807,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -831,7 +830,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -854,7 +853,7 @@
       "rc": null,
       "res_size": 26738,
       "res_sha": "5fab7a327a76cc25f2554247cf1341e77229847abbe8c42c5a5141b8d7297fed",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "RUNNING",
         "science_seconds": null,
@@ -877,7 +876,7 @@
       "rc": "0",
       "res_size": 32965,
       "res_sha": "a71a120a0b69b12aa97a6366f41e08f22024561b653cc3d3e59a14b9d3831ef1",
-      "sha_match_remote_vs_repo": true,
+      "sha_match_remote_vs_repo": null,
       "progress": {
         "overall_status": "BLOCKED",
         "science_seconds": 12635.166249236001,
@@ -894,5 +893,6 @@
   ],
   "final_results_bytes": 32965,
   "final_results_sha256": "a71a120a0b69b12aa97a6366f41e08f22024561b653cc3d3e59a14b9d3831ef1",
-  "termination_note": "Driver exited cleanly (rc=0) at 12635.17s science_seconds after U/100000/I/cpu reached the frozen 7200s per-pair SIGALRM budget (U/100000/I/cuda had completed in 2475.10s). Final results.json was verified remote-vs-repo SHA-256 equal and committed/pushed before colab stop."
+  "science_seconds": 12635.166249236001,
+  "completion_note": "bench.py finished cleanly at the frozen 7200s pair timeout on U/100000/I/cpu (science_seconds=12635.17s); final results.json (32965 B) was downloaded at 2026-12-06T09:34Z before Colab released the finished session."
 }

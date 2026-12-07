@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "reports/i1-catalogue/catalogue.json"
 GRID = "reports/i1-catalogue-grid/catalogue.json"
+BALL = "reports/i1-catalogue-ball/catalogue.json"
 R_RUNNERS = (
     ("od_REX", "OptimalDesign", "reports/i1-catalogue-grid-r/results.json", "reports/i1-catalogue-grid-r/summary.md"),
     ("optFederov approximate", "AlgDesign", "reports/i1-catalogue-grid-algdesign/results.json", "reports/i1-catalogue-grid-algdesign/summary.md"),
@@ -34,24 +35,32 @@ def main() -> str:
               f"Catalogue run: source `{data['git_sha'][:12]}`, {data['cpu']}, Python {data['python']}, "
               f"torch {data['torch']}, threads {data['threads']}, {data['total_seconds']:.0f} s. "
               f"Supports, weights and provenance: [{SOURCE}]({BLOB}{SOURCE})."]
-    g = json.loads((ROOT/GRID).read_text(encoding="utf-8"))
-    lines += ["", "## Finite-candidate catalogue v1", "",
-              "D-, A- and I-optimal approximate designs on finite candidate sets: 3-level grids {−1, 0, 1}^k "
-              "(linear, interaction and quadratic models) and {q, 4} simplex lattices (Scheffé linear and "
-              "quadratic models). Each design carries the equivalence-theorem lower bound on its efficiency "
-              "relative to the best design on the same candidate set, rounded down to 9 decimals.", "",
-              "| id | m | p | criterion | value | efficiency ≥ | support points |",
-              "|---|---:|---:|---|---:|---:|---:|"]
-    for e in g["entries"]:
-        done = e["status"] == "PASS"
-        value = f"{e['value']:.10g}" if done else "NOT_RUN"
-        bound = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if done else "—"
-        lines.append(f"| {e['id']} | {e['m']} | {e['p']} | {e['criterion']} | {value} | {bound} | "
-                     f"{len(e.get('support', []))} |")
-    lines += ["", f"Catalogue v1 run: source `{g['git_sha'][:12]}`, {g['cpu']}, Python {g['python']}, "
-              f"torch {g['torch']}, threads {g['threads']}, {g['total_seconds']:.0f} s. "
-              "Certificates hold on the finite candidate set, not on the continuous region. "
-              f"Supports and weights: [{GRID}]({BLOB}{GRID})."]
+    for heading, intro, path, label in (
+        ("## Finite-candidate catalogue v1",
+         "D-, A- and I-optimal approximate designs on finite candidate sets: 3-level grids {−1, 0, 1}^k "
+         "(linear, interaction and quadratic models) and {q, 4} simplex lattices (Scheffé linear and "
+         "quadratic models). Each design carries the equivalence-theorem lower bound on its efficiency "
+         "relative to the best design on the same candidate set, rounded down to 9 decimals.",
+         GRID, "Catalogue v1"),
+        ("## Catalogue v2: ball grid",
+         "D-, A- and I-optimal approximate designs on 5-level grid points inside the unit ball, "
+         "k = 2–6, linear / interaction / quadratic models.",
+         BALL, "Catalogue v2"),
+    ):
+        g = json.loads((ROOT/path).read_text(encoding="utf-8"))
+        lines += ["", heading, "", intro, "",
+                  "| id | m | p | criterion | value | efficiency ≥ | support points |",
+                  "|---|---:|---:|---|---:|---:|---:|"]
+        for e in g["entries"]:
+            done = e["status"] == "PASS"
+            value = f"{e['value']:.10g}" if done else "NOT_RUN"
+            bound = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if done else "—"
+            lines.append(f"| {e['id']} | {e['m']} | {e['p']} | {e['criterion']} | {value} | {bound} | "
+                         f"{len(e.get('support', []))} |")
+        lines += ["", f"{label} run: source `{g['git_sha'][:12]}`, {g['cpu']}, Python {g['python']}, "
+                  f"torch {g['torch']}, threads {g['threads']}, {g['total_seconds']:.0f} s. "
+                  "Certificates hold on the finite candidate set, not on the continuous region. "
+                  f"Supports and weights: [{path}]({BLOB}{path})."]
     lines += ["", "## External R runners on catalogue v1", "",
               "| runner | package | R | run id | source | MATCH | NO MATCH | CERT_VIOLATED | R_ERROR |",
               "|---|---|---|---|---|---:|---:|---:|---:|"]

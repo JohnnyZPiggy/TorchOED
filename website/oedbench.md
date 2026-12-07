@@ -135,6 +135,60 @@ D-, A- and I-optimal approximate designs on finite candidate sets: 3-level grids
 
 Catalogue v1 run: source `9e599f1e9934`, AMD Ryzen 7 4800H with Radeon Graphics, Python 3.14.6, torch 2.15.0+cpu, threads 8, 55 s. Certificates hold on the finite candidate set, not on the continuous region. Supports and weights: [reports/i1-catalogue-grid/catalogue.json](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-grid/catalogue.json).
 
+## Catalogue v2: ball grid
+
+D-, A- and I-optimal approximate designs on 5-level grid points inside the unit ball, k = 2–6, linear / interaction / quadratic models.
+
+| id | m | p | criterion | value | efficiency ≥ | support points |
+|---|---:|---:|---|---:|---:|---:|
+| ball5-k2-linear-D | 13 | 3 | D | -1.386294361 | 0.999999999 | 4 |
+| ball5-k2-linear-A | 13 | 3 | A | -5 | 0.999999475 | 4 |
+| ball5-k2-linear-I | 13 | 3 | I | -2.076923077 | 0.999999638 | 4 |
+| ball5-k2-interaction-D | 13 | 4 | D | -5.375278408 | 0.999999083 | 8 |
+| ball5-k2-interaction-A | 13 | 4 | A | -25 | 1.000000000 | 4 |
+| ball5-k2-interaction-I | 13 | 4 | I | -3.044846557 | 0.999999265 | 8 |
+| ball5-k2-quadratic-D | 13 | 6 | D | -10.01695386 | 0.999999096 | 9 |
+| ball5-k2-quadratic-A | 13 | 6 | A | -65.40767648 | 0.999999439 | 9 |
+| ball5-k2-quadratic-I | 13 | 6 | I | -5.124399372 | 0.999999608 | 9 |
+| ball5-k3-linear-D | 33 | 4 | D | -3.295836866 | 0.999999331 | 6 |
+| ball5-k3-linear-A | 33 | 4 | A | -10 | 0.999999330 | 6 |
+| ball5-k3-linear-I | 33 | 4 | I | -2.772727273 | 0.999999104 | 6 |
+| ball5-k3-interaction-D | 33 | 7 | D | -12.47664925 | 1.000000000 | 8 |
+| ball5-k3-interaction-A | 33 | 7 | A | -61 | 0.999999185 | 8 |
+| ball5-k3-interaction-I | 33 | 7 | I | -4.454545455 | 0.999999084 | 8 |
+| ball5-k3-quadratic-D | 33 | 10 | D | -22.08085734 | 0.999999393 | 15 |
+| ball5-k3-quadratic-A | 33 | 10 | A | -153.2156872 | 0.999999247 | 15 |
+| ball5-k3-quadratic-I | 33 | 10 | I | -7.702825483 | 0.999999571 | 15 |
+| ball5-k4-linear-D | 89 | 5 | D | -5.545177444 | 0.999999236 | 21 |
+| ball5-k4-linear-A | 89 | 5 | A | -17 | 0.999999174 | 21 |
+| ball5-k4-linear-I | 89 | 5 | I | -3.786516854 | 0.999999150 | 21 |
+| ball5-k4-interaction-D | 89 | 11 | D | -22.18070978 | 0.999999179 | 16 |
+| ball5-k4-interaction-A | 89 | 11 | A | -113 | 0.999999365 | 16 |
+| ball5-k4-interaction-I | 89 | 11 | I | -6.213483146 | 0.999999324 | 16 |
+| ball5-k4-quadratic-D | 89 | 15 | D | -37.12846514 | 0.999999148 | 25 |
+| ball5-k4-quadratic-A | 89 | 15 | A | -263.4733448 | 0.999999054 | 25 |
+| ball5-k4-quadratic-I | 89 | 15 | I | -10.58477197 | 0.999999290 | 25 |
+| ball5-k5-linear-D | 221 | 6 | D | -8.047189562 | 0.999999076 | 54 |
+| ball5-k5-linear-A | 221 | 6 | A | -26 | 0.999999036 | 46 |
+| ball5-k5-linear-I | 221 | 6 | I | -4.902714932 | 0.999999018 | 48 |
+| ball5-k5-interaction-D | 221 | 16 | D | -40.88133302 | 0.999999009 | 79 |
+| ball5-k5-interaction-A | 221 | 16 | A | -292.6666667 | 0.999999069 | 79 |
+| ball5-k5-interaction-I | 221 | 16 | I | -10.63423831 | 0.999999030 | 76 |
+| ball5-k5-quadratic-D | 221 | 21 | D | -60.67923733 | 0.999999014 | 90 |
+| ball5-k5-quadratic-A | 221 | 21 | A | -550.3490617 | 0.999999007 | 90 |
+| ball5-k5-quadratic-I | 221 | 21 | I | -16.06444671 | 0.999999102 | 90 |
+| ball5-k6-linear-D | 485 | 7 | D | -10.75055682 | 0.999999251 | 94 |
+| ball5-k6-linear-A | 485 | 7 | A | -37 | 0.999999090 | 115 |
+| ball5-k6-linear-I | 485 | 7 | I | -6.010309278 | 0.999999158 | 107 |
+| ball5-k6-interaction-D | 485 | 22 | D | -66.08374863 | 0.999999015 | 206 |
+| ball5-k6-interaction-A | 485 | 22 | A | -637 | 0.999999010 | 215 |
+| ball5-k6-interaction-I | 485 | 22 | I | -16.21649485 | 0.999999042 | 209 |
+| ball5-k6-quadratic-D | 485 | 28 | D | -90.8147315 | 0.999999002 | 220 |
+| ball5-k6-quadratic-A | 485 | 28 | A | -1029.326334 | 0.999999020 | 215 |
+| ball5-k6-quadratic-I | 485 | 28 | I | -22.76919961 | 0.999999009 | 218 |
+
+Catalogue v2 run: source `2b82644f9bd1`, AMD Ryzen 7 4800H with Radeon Graphics, Python 3.14.6, torch 2.15.0+cpu, threads 8, 16 s. Certificates hold on the finite candidate set, not on the continuous region. Supports and weights: [reports/i1-catalogue-ball/catalogue.json](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball/catalogue.json).
+
 ## External R runners on catalogue v1
 
 | runner | package | R | run id | source | MATCH | NO MATCH | CERT_VIOLATED | R_ERROR |

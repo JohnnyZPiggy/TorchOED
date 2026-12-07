@@ -43,6 +43,16 @@ def _d_away_update(F, H, d, k, t):
     return (H-(t/q)*torch.outer(u, u))/a, (d-(t/q)*g.square())/a
 
 
+def _ai_away_update(F, B, state, k, t):
+    H, R, s, tau = state
+    u = H @ F[k]
+    a, q = 1-t, 1+(F[k]@u-1)*t
+    c = t/q
+    g, b, gamma = R@F[k], R@(B@u), u@(B@u)
+    return ((H-c*torch.outer(u, u))/a, (R-c*torch.outer(g, u))/a,
+            (s-2*c*g*b+c*c*gamma*g.square())/a**2, (tau-c*gamma)/a)
+
+
 def _ai_rank_update(F, B, state, receiver, donor, alpha):
     H, R, s, tau = state
     for u, delta in ((F[receiver], alpha), (F[donor], -alpha)):
@@ -132,7 +142,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     iteration = 0
     H = None
     rank_updates = criterion == "D"
-    ai_updates = criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise"
+    ai_away = criterion in ("A", "I") and method == "away"
+    ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
@@ -167,7 +178,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                     w.copy_(initial_weights)
                 H = None
                 continue
-        if criterion == "D" and not refresh:
+        if (criterion == "D" or ai_away) and not refresh:
             # Resolve competing candidates using the original Cholesky arithmetic.
             gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
             if ((s >= s.max() - gap).sum() > 1 or
@@ -188,16 +199,20 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             k = b if away else a
             lo = -float(w[k]/(1-w[k])) if away else 0.
             hi = 0. if away else 1.
-            t = _exact_step(criterion, float(d[k]), float(s[k]), float(tau), p, lo, hi)
-            if criterion != "D" and 1+(float(d[k])-1)*t <= 0:
+            dk = float(F[k]@(H@F[k])) if ai_away else float(d[k])
+            t = _exact_step(criterion, dk, float(s[k]), float(tau), p, lo, hi)
+            if criterion != "D" and 1+(dk-1)*t <= 0:
                 k, away = a, False
-                t = _exact_step(criterion, float(d[k]), float(s[k]), float(tau), p, 0., 1.)
+                dk = float(F[k]@(H@F[k])) if ai_away else float(d[k])
+                t = _exact_step(criterion, dk, float(s[k]), float(tau), p, 0., 1.)
             w *= 1-t
             w[k] += t
             if away and t == lo:
                 w[k] = 0.
             if rank_updates:
                 H, d = _d_away_update(F, H, d, k, t)
+            elif ai_away:
+                H, R, s, tau = _ai_away_update(F, C if criterion == "A" else B, (H, R, s, tau), k, t)
             iteration += 1
             continue
         if ai_updates:

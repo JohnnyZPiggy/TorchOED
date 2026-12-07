@@ -254,6 +254,91 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - Certificates are finite-scenario surrogates. There is no true-prior optimality, coverage or GPU speed-up claim. Standardized maximin certificates (§161–§162) are committed for Week 23.
 
+## Standardized maximin designs (Week 23)
+
+### Method
+
+- `maximin_certificate` ([P3 gate §161](P3_GATE.md) D, [§162](P3_GATE.md) A/I; #866/#882) evaluates enclosed standardized maximin efficiency certificates for any common design over finite scenarios.
+- `maximin_design` ([P3 gate §163](P3_GATE.md) smoothed Frank–Wolfe, [§164](P3_GATE.md) away steps; #884/#925, #966/#967, #973/#976) optimizes finite-scenario standardized maximin designs and returns dual scenario weights `lam`; `maximin_rounding` ([§165](P3_GATE.md), #1081) rounds to n runs with a chained certificate.
+
+### Reference comparisons
+
+- On the #856 example, `maximin_design` reaches certificates `0.99999980` (D) and `0.99999955` (A), both ≥ `1 − 1e-6`, and `maximin_rounding` matches the exact #856 rounding table for D and A (#973/#976, #1081).
+- On the Michaelis–Menten ICAOD instance, TorchOED reaches `ratio_bound` `0.9999990244273085`, while ICAOD 1.0.2 `minimax` is NOT_RUN in all three attempts (efficiency check > 1), so MATCH is NOT_RUN ([w23-icaod-minimax-compare](../reports/w23-icaod-minimax-compare/summary.md), #916/#977).
+
+### Limitations
+
+- Certificates cover the supplied finite scenarios only, with no continuum or true-prior claim. Defaults often stop at `max_iter` below `1 − 1e-6` (#944, #978/#981). Held-out H63–H65 are frozen (#877) and not yet run.
+
+## Ecosystem: continuous, choice and sequential designs (P4 work-ahead)
+
+### Method
+
+- Continuous designs on `[−1, 1]^k`: `box_certificate` ([P4 gate §166](P4_GATE.md), #1001) gives a Bernstein sensitivity bound and `continuous_design` ([§168](P4_GATE.md), #1016) optimizes full quadratic D/A/I designs without a candidate grid.
+- Discrete choice and MaxDiff: `mnl_information` and `choice_error` ([P4 gate §167](P4_GATE.md), #1011) evaluate local/Bayesian D- and A-error; `choice_design` (#1023) optimizes by row exchange; `maxdiff_information` ([§171](P4_GATE.md), #1099) covers sequential and paired MaxDiff models.
+- Sequential and crossover designs: `information_batch` ([P4 gate §169](P4_GATE.md), #1036) selects GP information-gain batches by fixed-ridge D-exchange (with BoTorch #1088 and Ax #1100 examples); `williams_design` (#945) constructs Williams crossover designs.
+
+### Reference comparisons
+
+- `idefix` 1.1.0 `CEA` design re-scored: DB-error `2.01203500863872` equals `choice_error` ([p4-idefix-cea/run3](../reports/p4-idefix-cea/run3/summary.md), #1030); `choice_design` reproduces four enumeration minima (#1023); MaxDiff matches score-enumeration oracles (#1099).
+- `williams_design` equals `crossdes` 1.1.2 `williams()` for `t = 2..9` ([p4-crossdes-williams](../reports/p4-crossdes-williams/summary.md), #958, #1076).
+
+### Limitations
+
+- Continuous-design bounds cover `[−1, 1]^k` only; ball and simplex bounds remain open ([Math] #1039). No GPU timing is measured for these P4 work-ahead routines.
+
+## First-order solvers (P5 work-ahead)
+
+### Method
+
+- `approximate_design(method="away")` ([P5 gate §172](P5_GATE.md), #1105) implements away-step Frank–Wolfe with exact D/A/I line search and drop steps on finite candidate sets.
+- Rank-one D inverse updates (#1112) and rank-one A/I updates (#1118) maintain the inverse information matrix across steps with identical iteration sequences.
+
+### Measurements
+
+- Rank-one D updates take 3.2–3.4× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1112, [capability matrix](CAPABILITY_MATRIX.md)); rank-one A/I updates take 1.85–2.06× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1118, [capability matrix](CAPABILITY_MATRIX.md)).
+- FP32/TF32 multiplicative search plus float64 warm finish on NVIDIA A100 (run 16, #741, [capability matrix](CAPABILITY_MATRIX.md)): 28/30 paths reach the float64 target, taking 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 is NOT_RUN.
+
+### Limitations
+
+- Monotone multiplicative / mirror ascent ([Math] #1108), E-optimal PDHG ([Math] #1101), and same-host CPU vs GPU curves to `m = 10⁶` remain open.
+
+## Infrastructure: OEDBench, MCP server and R bridge (work-ahead)
+
+### Method
+
+- OEDBench certified catalogue v0 covers 18 quadratic cube D/A/I designs for `k ≤ 6` ([i1-catalogue](../reports/i1-catalogue/catalogue.json), #1067); catalogue v1 covers 99 finite-candidate cube-grid and simplex-lattice D/A/I problems ([i1-catalogue-grid](../reports/i1-catalogue-grid/catalogue.json), #1123).
+- `torchoed-mcp` exposes five stateless tools (`generate`, `evaluate`, `compare`, `fit`, `profile`) over the public API (#1022) plus the `studio` tool replaying the 14 published Studio steps (ChemReact, Oats) to `1e-10` (#1134).
+- The R package `r/torchoed` wraps the five `torchoed-mcp` tools under strict `R CMD check` (#1037), and `toe_studio` replays the 14 published Studio steps under strict `R CMD check` (#1135).
+- The website page [`r_bridge.md`](../website/r_bridge.md) documents install, the six wrappers and an example (#1155).
+
+### Reference comparisons
+
+- R `OptimalDesign` 1.0.1 `od_REX` on all 99 catalogue v1 problems: 93 MATCH, 6 NO MATCH, 0 CERT_VIOLATED ([i1-catalogue-grid-r](../reports/i1-catalogue-grid-r/summary.md), #1133).
+- R `OptimalDesign` 1.0.1 `od_REX` with `t.max = 60` on the 6 NO MATCH problems: MATCH 6, NO MATCH 0, CERT_VIOLATED 0, total R time 152.5 s ([i1-catalogue-grid-r-tmax60](../reports/i1-catalogue-grid-r-tmax60/summary.md), #1154).
+- R `AlgDesign` 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems: 52 MATCH, 47 NO MATCH (all 33 A, 7 D, 7 I), 0 CERT_VIOLATED ([i1-catalogue-grid-algdesign](../reports/i1-catalogue-grid-algdesign/summary.md), #1141).
+- P7 entry reuse check for Pyro 1.9.2 `nmc_eig` (#1140/#1144, [p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md)): runs on torch 2.15 (45/45 rows); NMC mean − exact linear-Gaussian EIG exceeds 3 MC SE in 7/9 groups.
+
+### Limitations
+
+- Whole-region certificates beyond `[−1, 1]^k` ([Math] #1039), Ax runner, sphere region, and r-universe publication remain open.
+
+## Bayesian design (P7 work-ahead)
+
+### Method
+
+- `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)` gives the closed-form linear-Gaussian EIG `½·log det(I + σ⁻² Σ^{1/2} XᵀX Σ^{1/2})` in nats, batched over designs ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1148).
+- `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
+
+### Reference comparisons
+
+- `linear_gaussian_eig` is checked against the `n × n` Sylvester form ([`tests/test_bayes.py`](../tests/test_bayes.py), #1148); `greedy_eig_design` is checked against brute-force `linear_gaussian_eig` at every step to `1e-12` ([`tests/test_bayes.py`](../tests/test_bayes.py), #1156).
+- For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
+
+### Limitations
+
+- Own nested Monte Carlo estimator (#1163), PCE/variational estimators, gradient-based Bayesian designs, the Architect reuse decision on Pyro, and the published adaptive benchmark remain open.
+
 ## How to cite
 
 Cite [TorchOED, repository and version history](https://github.com/JohnnyZPiggy/TorchOED), version **0.10.0** (tag `v0.10.0`), with the commit SHA used for the experiment.

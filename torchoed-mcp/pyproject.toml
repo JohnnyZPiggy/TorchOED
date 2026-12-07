@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "torchoed-mcp"
 version = "0.1.0"
-dependencies = ["torchoed", "mcp>=1.2,<2"]
+dependencies = ["torchoed", "torchoed-studio", "mcp>=1.2,<2"]
 
 [project.scripts]
 torchoed-mcp = "torchoed_mcp.server:main"

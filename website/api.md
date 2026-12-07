@@ -377,3 +377,20 @@ Computes the multinomial logit Fisher information matrix and local or Bayesian D
 
 Multi-start single-row exchange search over float64 candidate rows `(m, p)` minimizing local or Bayesian D-/A-error (`docs/P4_GATE.md` §167) with distinct alternatives per choice set.
 Returns `ids`, `X`, `error`, `iterations` and `converged` for the best restart; results are locally optimal for single-row exchanges only.
+
+## Bayesian design
+
+`linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)`
+
+Closed-form expected information gain (in nats) for the linear-Gaussian model `y = X θ + ε` with `θ ~ N(μ, Σ)` and `ε ~ N(0, noise_sd² I)`.
+Accepts a single design `X` of shape `(n, p)` or batched designs `(..., n, p)` with SPD `(p, p)` `prior_covariance`, returning a tensor of shape `X.shape[:-2]`.
+
+`greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)`
+
+Greedy sequential selection of `n` candidate rows (repeats allowed) from `F` of shape `(m, p)` maximizing linear-Gaussian EIG under `θ ~ N(μ, Σ)` and `ε ~ N(0, noise_sd² I)`.
+Returns `{"ids": LongTensor (n,), "gains": tensor (n,), "eig": scalar}` using the rank-one Sherman–Morrison posterior covariance update.
+
+`nmc_eig(log_likelihood, theta, y, theta_inner)`
+
+Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018) from outer prior draws `theta` `(N, p)`, simulated outcomes `y` `(N, ...)`, and inner draws `theta_inner` `(M, p)` or `(N, M, p)`.
+Returns `{"eig": scalar, "se": scalar}` where `eig` has upward bias decreasing in `M` and `se` is the outer-sample Monte Carlo standard error.

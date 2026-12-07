@@ -104,6 +104,9 @@ CALLS: dict[str, Callable[[], object]] = {
     'choice_design': lambda: t.choice_design(x[:4], 2, 2, beta, restarts=1, max_iter=1, generator=rng()),
     'information_batch': lambda: t.information_batch(eye, .1, 1, restarts=1, generator=rng()),
     'alpha_design': lambda: t.alpha_design(6, 3, 2, alpha=torch.tensor([[0, 0], [0, 0], [0, 1]])),
+    'linear_gaussian_eig': lambda: t.linear_gaussian_eig(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64)),
+    'greedy_eig_design': lambda: t.greedy_eig_design(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64), 2),
+    'nmc_eig': lambda: t.nmc_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
 }
 
 def kind(obj):

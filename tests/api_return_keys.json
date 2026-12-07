@@ -268,6 +268,14 @@
   ],
   "type": "dict"
  },
+ "greedy_eig_design": {
+  "keys": [
+   "eig",
+   "gains",
+   "ids"
+  ],
+  "type": "dict"
+ },
  "i_optimality": {
   "type": "tensor"
  },
@@ -317,6 +325,9 @@
   "type": "dict"
  },
  "lhs": {
+  "type": "tensor"
+ },
+ "linear_gaussian_eig": {
   "type": "tensor"
  },
  "maxdiff_information": {
@@ -389,6 +400,13 @@
  },
  "next_batch": {
   "type": "tensor"
+ },
+ "nmc_eig": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
  },
  "optimal_design": {
   "keys": [

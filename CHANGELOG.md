@@ -47,13 +47,29 @@
 - Add `alpha_design`: resolvable α-designs from generating arrays with exact DFT efficiency factors, the universal A-efficiency bound and a normalized single-entry exchange search (§170, #1051), with the runnable `examples/alpha_design.py` (#1065).
 - `box_certificate` and `continuous_design` compute the Bernstein enclosure in output tiles, so `max_elements` bounds memory per tile; the OEDBench grid-free column certifies all 15 problems including k = 5 (#1058).
 - Add the certified OEDBench catalogue v0: 18 full-quadratic cube D/A/I designs for k ≤ 6 with efficiency lower bounds ≥ 0.999999998, the k ≤ 5 rows reused from the committed grid-free run and k = 6 newly certified (`reports/i1-catalogue/`, #1067), and its generated website page `oedbench.md` (#1071).
+- Add OEDBench catalogue v1: 99 finite-candidate D/A/I problems (3-level cube grids for k = 2–8 with linear, interaction and quadratic models; {q, 4} simplex lattices for q = 3–8 with Scheffé linear and quadratic models), each with an equivalence-theorem efficiency bound ≥ 0.999999 on its candidate set, for 117 catalogue problems in total (`reports/i1-catalogue-grid/`, #1123).
 - Test `williams_design` against the frozen crossdes 1.1.2 `williams()` references: equal row for row for t = 2..9 (#1076).
 - Freeze the return kinds and dict keys of all 74 public names in `tests/api_return_keys.json` (#1072) and record the third freeze in `docs/API_POLICY.md`.
 - Add `maximin_rounding`: rounds common standardized maximin weights to n runs with the §165 finite-scenario certificate, the larger of the direct and the transferred bound (#1081), with a runnable example (#1087).
 - Add the OEDBench R runner: OptimalDesign 1.0.1 `od_REX` on the 15 seed problems through `r-oracle.yml`, re-scored by TorchOED, 15/15 MATCH (#1082, `reports/i1-oedbench-r/`).
+- Add the OEDBench catalogue v1 R runner: OptimalDesign 1.0.1 `od_REX` on all 99 catalogue v1 problems through `r-oracle.yml`, re-scored by TorchOED: 0 certificate violations, 93 MATCH, 6 NO MATCH where `od_REX` stopped at its 6 s limit below the TorchOED value (#1133, `reports/i1-catalogue-grid-r/`).
+- Add the `torchoed-mcp` `studio` tool, forwarding one Studio step to `torchoed_studio.server.handle`; the 14 published Studio steps (ChemReact, Oats) replay through it to 1e-10 (#1134).
+- Add the R wrapper `toe_studio(endpoint, body)` in `r/torchoed`; the 14 published Studio steps replay through it under strict `R CMD check` (#1135).
+- Add the OEDBench catalogue v1 AlgDesign runner: AlgDesign 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems through `r-oracle.yml`, re-scored by TorchOED: 0 certificate violations, 52 MATCH, 47 NO MATCH (all 33 A problems, 7 D, 7 I) (#1141, `reports/i1-catalogue-grid-algdesign/`).
+- Add the P7 entry reuse report: Pyro 1.9.2 `nmc_eig` runs on torch 2.15 (45/45 rows); its NMC mean exceeds the exact linear-Gaussian EIG by more than 3 MC SE in 7/9 groups, with the excess falling as M grows (#1140, `reports/p7-pyro-oed-reuse/`).
+- Add `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)`: closed-form expected information gain of the linear-Gaussian model in nats, batched over designs, checked against the n×n Sylvester form (#1148).
+- Add the external R runner table (OptimalDesign `od_REX`, AlgDesign `optFederov`) to the OEDBench results page, generated from the committed runner results (#1150).
+- Add exact A/I CPU vs CUDA evidence on NVIDIA L4 (run 4): 5/5 completed pairs with equal ids up to m = 10⁵; CPU/CUDA 11.55× (A) and 12.22× (I) at m = 10⁴, 5.08× (A) at m = 10⁵; I on CPU at m = 10⁵ reached the 2 h pair limit (#991/#996, `reports/w23-exact-gpu-run4/`).
+- Add exact A/I CPU vs CUDA evidence on Tesla T4 (run 5, partial): 4/4 completed pairs with equal ids at m = 10³ and 10⁴, CPU/CUDA 2.42×–32.90× on a 2-thread host; m = 10⁵ not reached before Colab ended the session (#1145, `reports/w23-exact-gpu-run5/`).
+- Add `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)`: greedy sequential linear-Gaussian EIG selection with rank-one posterior covariance updates, checked against brute-force `linear_gaussian_eig` at every step (#1156).
+- Add the OEDBench catalogue v1 `od_REX` time-limit check: with `t.max = 60` the 6 problems that were NO MATCH at `t.max = 6` all MATCH, 0 certificate violations, 152.5 s total R time (#1154, `reports/i1-catalogue-grid-r-tmax60/`).
+- Add the website page `r_bridge.md` for the R package `r/torchoed`: install, the six wrappers and an example (#1155).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).
+- Add `maxdiff_information`: sequential and paired best–worst (MaxDiff) information, and `model=` in `choice_error` and `choice_design` (§171, #1099).
+- Add the runnable `examples/maxdiff_choice_design.py`: MNL, sequential and paired D-optimal choice designs, checked against a score-enumeration oracle (#1107).
+- Add `approximate_design(method="away")`: away-step Frank–Wolfe with exact line search and drop steps (§172, #1105), rank-one D inverse updates between fresh refreshes (#1112), rank-one A/I inverse and sensitivity updates between fresh refreshes (#1118), and the runnable `examples/away_step_design.py` (#1111).
 
 ### Fixed
 
@@ -99,7 +115,7 @@
 - Record blocked `optimal_design` on nine classic BIBD sizes (#942).
 - Freeze crossdes `williams()` R references for t = 2..9 (#958).
 - Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
-- Record FP32/TF32 `approximate_design` GPU runs 1–7: runs 1 and 7 partial and BLOCKED, runs 2–6 NOT_RUN with no TF32 GPU allocated (#741).
+- Record FP32/TF32 `approximate_design` GPU runs 1–16: runs 1, 7 and 16 partial and BLOCKED, the others NOT_RUN with no suitable GPU allocated; run 16 on NVIDIA A100 completed 28 of 30 paths, all at the float64 target, and FP32/TF32 search plus the float64 warm finish took 8.8× (D) and 15.6× (A) the float64 time (#741).
 - Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
 
 ### Docs

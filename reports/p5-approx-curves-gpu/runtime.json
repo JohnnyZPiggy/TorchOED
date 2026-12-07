@@ -1,0 +1,149 @@
+{
+  "run": 5,
+  "scientific_status": "PASS",
+  "raw_status": "PASS",
+  "row_counts": {
+    "PASS": 120
+  },
+  "library_pin": "d0fe995ddacb42b381ce79f790961eb9cf15d048",
+  "checkout_sha": "d0fe995ddacb42b381ce79f790961eb9cf15d048",
+  "driver_commit": "a3454e080a3ccfdb1db8e803b77600285e5a4306",
+  "driver_blob_sha": "afd37d4160a621d459fa44d121c62f7412326950",
+  "driver_pushed_before_allocation": true,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA A100-SXM4-40GB",
+        "memory_total_mib": 40960,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA A100-SXM4-40GB",
+      "capability": [
+        8,
+        0
+      ]
+    }
+  },
+  "cli_version": "0.7.4",
+  "session": "sae-p51119r5-a100",
+  "remote_pid": 427,
+  "started_utc": "2026-12-07T19:32:27.116395+00:00",
+  "allocated_utc": "2026-12-07T19:32:34.174394+00:00",
+  "launched_utc": "2026-12-07T19:32:45.317692+00:00",
+  "deadline_utc": "2026-12-07T22:02:34.174394+00:00",
+  "completed_poll_utc": "2026-12-07T20:50:27.826535+00:00",
+  "stopped_utc": "2026-12-07T20:51:41.634208+00:00",
+  "readback_utc": "2026-12-07T20:51:46.599203+00:00",
+  "science_seconds": 4195.812932697,
+  "wall_seconds_alloc_to_stop": 4747.46,
+  "driver_exit_code": 0,
+  "results_bytes": 71132,
+  "results_sha256": "2b1164cfac8b886c8c88d085c700e498d8a40967d7df356bd7267e14b4e2df96",
+  "remote_sha256": "2b1164cfac8b886c8c88d085c700e498d8a40967d7df356bd7267e14b4e2df96",
+  "hash_equal": true,
+  "custody_commit_before_stop": "9b62f272c2811079cb7ec44143e77ceb5ba93390",
+  "pushed_before_stop": true,
+  "stop_exit_code": 0,
+  "runtime_released_by_readback": true,
+  "active_assignments": 0,
+  "cu_per_hour_allocated": 9.59,
+  "cu_per_hour_after_stop": 0.0,
+  "balance_before": 229.06,
+  "balance_after": 216.92,
+  "run_cu_displayed": 12.14,
+  "run_cu_conservative": 12.65,
+  "month_before_displayed": 65.83,
+  "month_before_conservative": 69.69,
+  "month_displayed": 77.97,
+  "month_conservative": 82.34,
+  "task_budget_cu": 30.0,
+  "month_budget": 200.0,
+  "month_hard_stop": 185.0,
+  "sessions_output": "[colab] No active sessions found on server.",
+  "usage_output": "Current balance: 216.92 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+  "runs": [
+    {
+      "run": 1,
+      "engineer": "Codex",
+      "status": "BLOCKED",
+      "custody": "FAIL",
+      "commit": "633a03604d33e3aaa6d888fa0937b43e0af55aa2",
+      "local_sha256": "153c1a16734b42745c03bb00f840692f25c051688545ebfcf6d15b28e73593e4",
+      "remote_sha256": "1e4544eb50a2eb80ac86bef449f5ee4ed61d216fa3beef3e8b4bff9bc79b18d7",
+      "run_cu_conservative": 0.05
+    },
+    {
+      "run": 2,
+      "engineer": "Codex",
+      "status": "NOT_RUN",
+      "comment": 7439737275,
+      "run_cu_displayed": 0.0,
+      "run_cu_conservative": 0.0
+    },
+    {
+      "run": 3,
+      "engineer": "Codex",
+      "gpu": "Tesla T4",
+      "status": "BLOCKED",
+      "row_counts": {
+        "PASS": 74,
+        "RUNNING": 1,
+        "NOT_RUN": 45
+      },
+      "commit": "f1fd1a7",
+      "results_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+      "remote_sha256": "2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1",
+      "run_cu_displayed": 0.43,
+      "run_cu_conservative": 0.59
+    },
+    {
+      "run": 4,
+      "engineer": "Codex",
+      "gpu": "Tesla T4",
+      "status": "RUNNING",
+      "custody_status": "CUSTODY_BEFORE_STOP",
+      "row_counts": {
+        "PASS": 82,
+        "RUNNING": 1,
+        "NOT_RUN": 37
+      },
+      "commit": "d1eeb49",
+      "recorded_utc": "2026-12-05T16:57:13.363682+00:00",
+      "results_sha256": "1f2952c32a65b7c33bd175877510d7b634a58c8121079fa263e0a9b50c12dec1",
+      "remote_sha256": "1f2952c32a65b7c33bd175877510d7b634a58c8121079fa263e0a9b50c12dec1",
+      "hash_equal": true,
+      "guard_stop": {
+        "utc": "2026-12-05T16:57:08.755524+00:00",
+        "reason": "assignment readback not exactly one"
+      }
+    },
+    {
+      "run": 5,
+      "engineer": "Antigravity",
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "status": "PASS",
+      "row_counts": {
+        "PASS": 120
+      },
+      "custody_commit": "9b62f272c2811079cb7ec44143e77ceb5ba93390",
+      "results_sha256": "2b1164cfac8b886c8c88d085c700e498d8a40967d7df356bd7267e14b4e2df96",
+      "remote_sha256": "2b1164cfac8b886c8c88d085c700e498d8a40967d7df356bd7267e14b4e2df96",
+      "hash_equal": true,
+      "science_seconds": 4195.812932697,
+      "run_cu_displayed": 12.14,
+      "run_cu_conservative": 12.65
+    }
+  ]
+}

@@ -108,6 +108,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'linear_gaussian_eig': lambda: t.linear_gaussian_eig(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64)),
     'greedy_eig_design': lambda: t.greedy_eig_design(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64), 2),
     'nmc_eig': lambda: t.nmc_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
+    'pce_eig': lambda: t.pce_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
 }
 
 def kind(obj):

@@ -400,3 +400,8 @@ Returns `{"ids": LongTensor (n,), "gains": tensor (n,), "eig": scalar}` using th
 
 Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018) from outer prior draws `theta` `(N, p)`, simulated outcomes `y` `(N, ...)`, and inner draws `theta_inner` `(M, p)` or `(N, M, p)`.
 Returns `{"eig": scalar, "se": scalar}` where `eig` has upward bias decreasing in `M` and `se` is the outer-sample Monte Carlo standard error.
+
+`pce_eig(log_likelihood, theta, y, theta_contrast)`
+
+Prior contrastive EIG lower bound in nats (Foster et al. 2019, 2020) with outer prior draws `theta` `(N, p)`, outcomes `y` `(N, ...)`, and contrastive draws `theta_contrast` `(L, p)` or `(N, L, p)`.
+Returns `{"eig": scalar, "se": scalar}` with downward bias decreasing in `L`, every term bounded above by `log(L + 1)`, and outer-sample MC standard error `se`.

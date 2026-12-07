@@ -1,0 +1,19 @@
+{
+  "runtime_released": true,
+  "readback_utc": "2026-12-06T09:37:44.054653+00:00",
+  "sessions_output": "[colab] No active sessions found on server.\n",
+  "usage_output": "Current balance: 229.06 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "final_stop_output": "Session sae-exact1165-a100 ended after bench.py finished at ~09:34Z; fresh authenticated readback confirmed 0 active sessions / 0 assignments / 0.00/hr.",
+  "active_assignments": 0,
+  "cu_per_hour": 0.0,
+  "balance_before": 264.04,
+  "balance_after": 229.06,
+  "task_cu_displayed": 34.98,
+  "task_cu_conservative": 35.56,
+  "month_displayed": 65.83,
+  "month_conservative": 69.69,
+  "month_budget": 200,
+  "month_hard_stop": 185,
+  "elapsed_seconds_for_upper": 13348.0,
+  "accounting": "Entire allocation attempt start (2026-12-06T05:53:43+00:00) through zero-assignment readback (2026-12-06T09:36:11+00:00) at 9.59 CU/hr (A100 rate), rounded upward."
+}

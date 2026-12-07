@@ -3,7 +3,7 @@ import math
 import pytest
 import torch
 
-from torchoed import box_certificate, polynomial_features
+from torchoed import ball_certificate, box_certificate, polynomial_features
 from torchoed.continuous import _bernstein_max
 
 
@@ -95,3 +95,47 @@ def test_tiled_max_and_flat_index():
     untiled = _bernstein_max(H, 3, 3, X, 40**3)
     assert tiled[0] == pytest.approx(untiled[0], rel=1e-12)
     assert tiled[1] == untiled[1]
+
+
+def _pentagon_ball(q):
+    ang = 2 * math.pi * torch.arange(5, dtype=torch.float64) / 5
+    X = torch.cat((torch.zeros(1, 2, dtype=torch.float64), torch.stack((ang.cos(), ang.sin()), 1)))
+    w = torch.tensor([1 - q] + [q / 5] * 5, dtype=torch.float64)
+    return X, w
+
+
+def test_ball_certificate_oracles():
+    X, w = _pentagon_ball(5 / 6)
+    vals = [ball_certificate(X, w, "D", depth=d) for d in range(6)]
+    assert vals[5]["value"] == pytest.approx(math.log(3125 / 11943936), abs=1e-12)
+    assert vals[4]["upper"] == pytest.approx(10.18359375, abs=1e-9)
+    assert vals[5]["upper"] == pytest.approx(7.734375, abs=1e-9)
+    assert all(r["upper"] >= 6 - 1e-12 and r["efficiency_bound"] == pytest.approx(6 / r["upper"], rel=1e-12) for r in vals)
+    assert all(b["upper"] <= a["upper"] + 1e-12 for a, b in zip(vals, vals[1:]))
+
+    q = 0.5
+    r = ball_certificate(*_pentagon_ball(q), "D", depth=6)
+    assert r["upper"] == pytest.approx(11.383247375488285, abs=1e-9)
+    true_eff = math.exp((math.log(q**5 * (1 - q) / 256) - math.log(3125 / 11943936)) / 6)
+    assert r["efficiency_bound"] <= 0.6 and r["efficiency_bound"] <= true_eff
+    with pytest.raises(ValueError):
+        ball_certificate(torch.cat((X, X.new_tensor([[1.0, 1.0]]))), torch.full((7,), 1 / 7, dtype=torch.float64))
+
+
+def test_ball_certificate_dense_oracle_k3():
+    gen = torch.Generator().manual_seed(0)
+    def sample_ball(n):
+        u = torch.randn(n, 3, dtype=torch.float64, generator=gen)
+        u /= u.norm(dim=1, keepdim=True)
+        return u * torch.rand(n, 1, dtype=torch.float64, generator=gen).pow(1 / 3)
+    X = sample_ball(12)
+    w = -torch.rand(12, dtype=torch.float64, generator=gen).log(); w /= w.sum()
+    F = polynomial_features(X, 2)
+    H = torch.linalg.inv(F.mT @ (w[:, None] * F))
+    G = polynomial_features(sample_ball(100_000), 2)
+    for criterion, Q in (("D", H), ("A", H @ H)):
+        sample_max = float((G * (G @ Q)).sum(1).max())
+        ball_u = ball_certificate(X, w, criterion, depth=3)["upper"]
+        box_u = box_certificate(X, w, criterion, depth=3)["upper"]
+        assert ball_u >= sample_max - 1e-12
+        assert ball_u <= box_u + 1e-12

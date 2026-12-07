@@ -355,6 +355,12 @@ Returns the sensitivity upper bound, efficiency bound and criterion value as Pyt
 Memory is (5 · 2^depth)^k entries; float64 bounds are not interval certificates.
 Only full quadratic models (q=2, sensitivity coordinate degree n=4) are supported.
 
+`ball_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, depth: int = 3, max_elements: int = 10_000_000) -> dict[str, float]`
+
+Certifies full quadratic designs on the closed unit ball {‖x‖ ≤ 1} by the dyadic-box Bernstein enclosure in P4_GATE §173, for D, A or I criteria.
+Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats; convergence is O(2^-depth) (slower than on the cube).
+Float64 bounds are not interval certificates; memory is at most `max_elements` coefficients per tile.
+
 `continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = None, X0: torch.Tensor | None = None, tol: float = 1e-6, max_iter: int = 200, depth: int = 3, max_depth: int = 6, max_elements: int = 10_000_000) -> dict`
 
 Vertex-direction optimization uses Bernstein point selection and fresh whole-cube float64 bounds (§168); I requires positive-definite B.

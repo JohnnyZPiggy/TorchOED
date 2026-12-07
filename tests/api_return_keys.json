@@ -24,6 +24,14 @@
   ],
   "type": "dict"
  },
+ "ball_certificate": {
+  "keys": [
+   "efficiency_bound",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
  "block_design_diagnostics": {
   "keys": [
    "A_efficiency",

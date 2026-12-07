@@ -1,4 +1,4 @@
-"""Continuous quadratic-design certificates from P4_GATE §166."""
+"""Continuous quadratic-design certificates from P4_GATE §166 and §173."""
 import torch
 import itertools
 
@@ -7,21 +7,14 @@ from .features import polynomial_features
 from .approximate import approximate_design
 
 
-def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
-                    B: torch.Tensor | None = None, depth: int = 3,
-                    max_elements: int = 10_000_000) -> dict[str, float]:
-    """Bernstein box bound for full quadratic designs on [-1,1]^k (P4_GATE §166).
-
-    Float64 bounds, not interval certificates; memory is at most max_elements
-    coefficients per tile; work is (5*2**depth)**k.
-    Only q=2 models are supported, using fixed n=4 sensitivity coefficients.
-    I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
-    `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
-    """
+def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
+                 B: torch.Tensor | None, depth: int, max_elements: int,
+                 ball: bool) -> dict[str, float]:
     if (not isinstance(X, torch.Tensor) or X.dtype != torch.float64 or X.ndim != 2
             or not 1 <= X.shape[1] <= 6 or not bool(torch.isfinite(X).all())
-            or bool((X.abs() > 1).any())):
-        raise ValueError("X must be finite float64 (s,k), 1<=k<=6, inside [-1,1]")
+            or bool(((X.square().sum(1) > 1 + 1e-12) if ball else (X.abs() > 1)).any())):
+        raise ValueError("X must be finite float64 (s,k), 1<=k<=6, inside "
+                         + ("the unit ball" if ball else "[-1,1]"))
     if (not isinstance(weights, torch.Tensor) or weights.dtype != X.dtype
             or weights.device != X.device or weights.shape != (len(X),)
             or not bool(torch.isfinite(weights).all()) or bool((weights < 0).any())
@@ -48,12 +41,39 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     Q = H if criterion == "D" else H @ H if criterion == "A" else H @ B @ H
     value = float(2 * L.diagonal().log().sum() if criterion == "D" else
                   H.trace() if criterion == "A" else (B @ H).trace())
-    upper, _ = _bernstein_max(Q, k, depth, X, max_elements)
+    upper, _ = _bernstein_max(Q, k, depth, X, max_elements, ball=ball)
     return dict(upper=upper, efficiency_bound=(p if criterion == "D" else value)/upper,
                 value=value if criterion == "D" else -value)
 
 
-def _bernstein_max(Q, k, depth, X, max_elements) -> tuple[float, int]:
+def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
+                    B: torch.Tensor | None = None, depth: int = 3,
+                    max_elements: int = 10_000_000) -> dict[str, float]:
+    """Bernstein box bound for full quadratic designs on [-1,1]^k (P4_GATE §166).
+
+    Float64 bounds, not interval certificates; memory is at most max_elements
+    coefficients per tile; work is (5*2**depth)**k.
+    Only q=2 models are supported, using fixed n=4 sensitivity coefficients.
+    I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
+    `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
+    """
+    return _certificate(X, weights, criterion, B, depth, max_elements, False)
+
+
+def ball_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
+                     B: torch.Tensor | None = None, depth: int = 3,
+                     max_elements: int = 10_000_000) -> dict[str, float]:
+    """Bernstein ball bound for full quadratic designs on {||x||<=1} (P4_GATE §173).
+
+    Float64 bounds, not interval certificates; convergence is O(2**-depth)
+    (slower than on the cube). Memory is at most max_elements coefficients per tile.
+    Only q=2 models are supported; I requires a nonzero symmetric PSD moment matrix.
+    `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
+    """
+    return _certificate(X, weights, criterion, B, depth, max_elements, True)
+
+
+def _bernstein_max(Q, k, depth, X, max_elements, ball: bool = False) -> tuple[float, int]:
     unit = torch.eye(k, dtype=torch.int64, device=X.device)
     i, j = torch.triu_indices(k, k, offset=1, device=X.device)
     exponents = torch.cat((unit.new_zeros((1, k)), unit, 2 * unit, unit[i] + unit[j]))
@@ -76,13 +96,26 @@ def _bernstein_max(Q, k, depth, X, max_elements) -> tuple[float, int]:
     transform = torch.cat(leaves) @ A @ T
     side = 5*2**depth
     a = next(i for i in range(k) if side**(k-i) <= max_elements)
+    d2 = tail_d2 = None
+    if ball:
+        s = 2 / 2**depth
+        lo = -1 + torch.arange(2**depth, dtype=X.dtype, device=X.device) * s
+        d2 = torch.maximum(lo, -(lo + s)).clamp_min(0).square().repeat_interleave(5)
+        tail_d2 = d2.new_zeros((1,) * (k - a))
+        for axis in range(k - a):
+            tail_d2 = tail_d2 + d2.reshape((1,) * axis + (side,) + (1,) * (k - a - 1 - axis))
     best, flat = -float("inf"), 0
     for prefix in itertools.product(range(side), repeat=a):
+        prefix_d2 = sum(float(d2[row]) for row in prefix) if d2 is not None else 0.0
+        if prefix_d2 > 1:
+            continue
         tile = power
         for row in prefix:
             tile = torch.tensordot(transform[row], tile, dims=([0], [0]))
         for axis in range(k-a):
             tile = torch.tensordot(transform, tile, dims=([1], [axis])).movedim(0, axis)
+        if tail_d2 is not None:
+            tile.masked_fill_(tail_d2 + prefix_d2 > 1, -float("inf"))
         value, index = tile.reshape(-1).max(0)
         if float(value) > best:
             best = float(value)

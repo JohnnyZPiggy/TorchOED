@@ -97,6 +97,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'carryover_counts': lambda: t.carryover_counts(t.williams_design(3), 3),
     'intrablock_analysis': lambda: t.intrablock_analysis(y.reshape(4, 2), blocks, 4),
     'box_certificate': lambda: t.box_certificate(x, w),
+    'ball_certificate': lambda: t.ball_certificate(x, w),
     'mnl_information': lambda: t.mnl_information(choice, beta),
     'maxdiff_information': lambda: t.maxdiff_information(x[:6].reshape(2, 3, 1), beta),
     'choice_error': lambda: t.choice_error(choice, beta),

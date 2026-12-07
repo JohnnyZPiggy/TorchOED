@@ -64,6 +64,9 @@
 - Add `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)`: greedy sequential linear-Gaussian EIG selection with rank-one posterior covariance updates, checked against brute-force `linear_gaussian_eig` at every step (#1156).
 - Add the OEDBench catalogue v1 `od_REX` time-limit check: with `t.max = 60` the 6 problems that were NO MATCH at `t.max = 6` all MATCH, 0 certificate violations, 152.5 s total R time (#1154, `reports/i1-catalogue-grid-r-tmax60/`).
 - Add the website page `r_bridge.md` for the R package `r/torchoed`: install, the six wrappers and an example (#1155).
+- Add the OEDBench ball-grid catalogue: 45 D/A/I approximate designs on 5-level grid points inside the unit ball (k = 2–6, linear / interaction / quadratic), 45/45 PASS with candidate-set efficiency bounds ≥ 0.999999 (#1162, `reports/i1-catalogue-ball/`).
+- Add `nmc_eig(log_likelihood, theta, y, theta_inner)`: nested Monte Carlo EIG estimator in nats with its outer-sample MC standard error, checked against a hand-computed case and the closed-form linear-Gaussian EIG (#1163).
+- Add exact A/I CPU vs CUDA evidence on NVIDIA A100-SXM4-40GB (run 6): 5/5 completed pairs with equal ids up to m = 10⁵; CPU/CUDA 12.19× (A) and 13.53× (I) at m = 10⁴, 5.15× (A) at m = 10⁵; I on CPU at m = 10⁵ reached the 2 h pair limit (#1165, `reports/w23-exact-gpu-run6/`).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

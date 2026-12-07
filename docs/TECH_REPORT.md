@@ -194,6 +194,8 @@ Times below are seconds, CPU/CUDA measured on the same host within each row. Sin
 
 The earlier [S1 Blackwell measurement](../reports/s1-gpu/) used a historical CPU baseline from another machine; it is excluded from same-host speed comparisons. Failed transports and allocations in [G1](../reports/g1-crossover/) establish no timing result. The measured [P2.5 bootstrap](../reports/w19-bootstrap-gpu/) is slower on CUDA; its CPU default is retained.
 
+- Exact A/I same-host CPU vs CUDA (`k = 5` quadratic, `n = 42`, not pooled across hosts): NVIDIA L4 run 4 recorded 5/5 pairs with equal ids to `m = 10⁵`, CPU/CUDA `11.55×` (A) / `12.22×` (I) at `10⁴` and `5.08×` (A) at `10⁵`, with I on CPU at `10⁵` over the 2 h limit ([w23-exact-gpu-run4](../reports/w23-exact-gpu-run4/summary.md), #996). Tesla T4 run 5 recorded 4/4 pairs to `10⁴`, `32.90×` (A) / `31.69×` (I) at `10⁴` on a 2-thread host, with `10⁵` NOT_RUN ([w23-exact-gpu-run5](../reports/w23-exact-gpu-run5/summary.md), #1145). NVIDIA A100 run 6 recorded 5/5 completed pairs with equal ids to `m = 10⁵`, CPU/CUDA `12.19×` (A) / `13.53×` (I) at `m = 10⁴` and `5.15×` (A) at `10⁵`, with I on CPU at `10⁵` over the 2 h pair limit ([w23-exact-gpu-run6](../reports/w23-exact-gpu-run6/summary.md), #1165).
+
 ## Approximate designs and efficient rounding (Week 21)
 
 ### Method
@@ -308,6 +310,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 ### Method
 
 - OEDBench certified catalogue v0 covers 18 quadratic cube D/A/I designs for `k ≤ 6` ([i1-catalogue](../reports/i1-catalogue/catalogue.json), #1067); catalogue v1 covers 99 finite-candidate cube-grid and simplex-lattice D/A/I problems ([i1-catalogue-grid](../reports/i1-catalogue-grid/catalogue.json), #1123).
+- OEDBench ball-grid catalogue covers 45 D/A/I problems on 5-level grid points inside the unit ball (`k = 2–6`, linear / interaction / quadratic): 45/45 PASS, min efficiency bound `0.9999990021298232`, total time `16.28710499999579` s ([i1-catalogue-ball](../reports/i1-catalogue-ball/catalogue.json), #1162).
 - `torchoed-mcp` exposes five stateless tools (`generate`, `evaluate`, `compare`, `fit`, `profile`) over the public API (#1022) plus the `studio` tool replaying the 14 published Studio steps (ChemReact, Oats) to `1e-10` (#1134).
 - The R package `r/torchoed` wraps the five `torchoed-mcp` tools under strict `R CMD check` (#1037), and `toe_studio` replays the 14 published Studio steps under strict `R CMD check` (#1135).
 - The website page [`r_bridge.md`](../website/r_bridge.md) documents install, the six wrappers and an example (#1155).
@@ -316,6 +319,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - R `OptimalDesign` 1.0.1 `od_REX` on all 99 catalogue v1 problems: 93 MATCH, 6 NO MATCH, 0 CERT_VIOLATED ([i1-catalogue-grid-r](../reports/i1-catalogue-grid-r/summary.md), #1133).
 - R `OptimalDesign` 1.0.1 `od_REX` with `t.max = 60` on the 6 NO MATCH problems: MATCH 6, NO MATCH 0, CERT_VIOLATED 0, total R time 152.5 s ([i1-catalogue-grid-r-tmax60](../reports/i1-catalogue-grid-r-tmax60/summary.md), #1154).
+- R `OptimalDesign` 1.0.1 `od_REX` (`t.max = 60`) on the 45 ball-grid catalogue problems: MATCH 45, NO MATCH 0, CERT_VIOLATED 0, total R time `22.6600` s ([i1-catalogue-ball-r](../reports/i1-catalogue-ball-r/summary.md), #1172).
 - R `AlgDesign` 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems: 52 MATCH, 47 NO MATCH (all 33 A, 7 D, 7 I), 0 CERT_VIOLATED ([i1-catalogue-grid-algdesign](../reports/i1-catalogue-grid-algdesign/summary.md), #1141).
 - P7 entry reuse check for Pyro 1.9.2 `nmc_eig` (#1140/#1144, [p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md)): runs on torch 2.15 (45/45 rows); NMC mean − exact linear-Gaussian EIG exceeds 3 MC SE in 7/9 groups.
 
@@ -329,15 +333,18 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)` gives the closed-form linear-Gaussian EIG `½·log det(I + σ⁻² Σ^{1/2} XᵀX Σ^{1/2})` in nats, batched over designs ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1148).
 - `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
+- `nmc_eig` (#1163) and `pce_eig` (#1173) estimate EIG in nats with outer-sample MC SE ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py)): NMC is biased upward, while PCE is a lower bound (each term `≤ log(L + 1)`).
 
 ### Reference comparisons
 
 - `linear_gaussian_eig` is checked against the `n × n` Sylvester form ([`tests/test_bayes.py`](../tests/test_bayes.py), #1148); `greedy_eig_design` is checked against brute-force `linear_gaussian_eig` at every step to `1e-12` ([`tests/test_bayes.py`](../tests/test_bayes.py), #1156).
+- `nmc_eig` and `pce_eig` are both checked against hand-computed loops (`1e-12`) and against the closed-form linear-Gaussian EIG `log 3` within 4 SE ([`tests/test_bayes.py`](../tests/test_bayes.py), #1163/#1173).
 - For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
 
 ### Limitations
 
 - Own nested Monte Carlo estimator (#1163), PCE/variational estimators, gradient-based Bayesian designs, the Architect reuse decision on Pyro, and the published adaptive benchmark remain open.
+- Variational estimators, gradient-based Bayesian designs and the Pyro reuse decision remain open.
 
 ## How to cite
 

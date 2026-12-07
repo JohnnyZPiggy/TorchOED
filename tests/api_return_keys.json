@@ -427,6 +427,13 @@
  "orthogonal_array": {
   "type": "tensor"
  },
+ "pce_eig": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
+ },
  "plackett_burman": {
   "type": "tensor"
  },

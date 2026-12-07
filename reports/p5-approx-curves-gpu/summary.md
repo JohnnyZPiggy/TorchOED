@@ -1,28 +1,25 @@
-# #1119 run3 CPU/CUDA curves: BLOCKED, verified partial checkpoint
-Raw RUNNING;counts{'PASS': 74, 'RUNNING': 1, 'NOT_RUN': 45};no completed curve;driver exit/pre-stop protocol FAIL;no extrapolation.
-Libraryd0fe995ddacb42b381ce79f790961eb9cf15d048;driver6af0ca6769c55c75cb573aa6770ea7d03cf40c83;blobafd37d4160a621d459fa44d121c62f7412326950 (pushed before allocation).
-Tesla T4,capability[7, 5],driver580.82.07;Python3.13.16,torch2.14.1+cu130,CUDA13.0;CLI0.7.4.
-CPUIntel(R) Xeon(R) CPU @ 2.00GHz,all2threads;p10,float64,tol1e-6,seeds0-4;generation/transfer excluded;CUDA synchronized.
-|m|criterion|method|CPU median [min,max] seconds;n|CUDA median [min,max] seconds;n|CUDA/CPU speed|
-|---:|---|---|---|---|---:|
-|10000|D|pairwise|1.909605 [0.681535,4.022786];5|2.459030 [1.044805,3.503239];5|0.680591|
-|10000|D|away|2.852241 [0.982277,3.155214];5|3.184360 [1.443577,4.838864];5|0.717116|
-|10000|A|pairwise|4.990218 [2.901386,10.446615];5|4.385193 [4.081258,10.528199];5|0.992251|
-|10000|A|away|7.995500 [6.011213,18.180461];5|4.572371 [4.098848,12.886307];5|1.515026|
-|100000|D|pairwise|6.902505 [3.794231,8.196002];5|2.984958 [2.706536,4.276835];5|2.072825|
-|100000|D|away|7.629381 [6.979090,8.907447];4|3.969410 [3.742543,4.610180];4|2.029166|
-|100000|A|pairwise|58.492680 [40.947258,92.622063];4|12.514699 [8.740436,20.045729];4|4.670638|
-|100000|A|away|101.673143 [84.424405,238.648294];4|21.592106 [17.227423,50.282100];4|4.755731|
-|1000000|D|pairwise|NOT_RUN;0|NOT_RUN;0|NOT_RUN|
-|1000000|D|away|NOT_RUN;0|NOT_RUN;0|NOT_RUN|
-|1000000|A|pairwise|NOT_RUN;0|NOT_RUN;0|NOT_RUN|
-|1000000|A|away|NOT_RUN;0|NOT_RUN;0|NOT_RUN|
-Bounds met74/74;max CPU/CUDA relative value difference5.479139445803967e-12;max away/pairwise1.2967476687485213e-11.
-CUDA/CPU speed=median paired CPU seconds/CUDA seconds;only observed PASS rows tabulated;no m1000000 evidence.
-Guard15:59:12.389568UTC:assignment readback0;root cause NOT_VERIFIED. Local automatic custody then NameError;no exit marker;remaining rows interrupted/NOT_RUN.
-Verified raw SHA256/remote2c92d151e7c81c446a312cade22d8ece5022f7020f434439a47e7aa4aea606b1,50760bytes;download15:59:18.505892UTC,after assignment-zero readback;raw bytes unchanged.
-Recovery commit74c6d74129ed60cecfdb37663446f31b67595fde pushed BEFORE manual stop but AFTER assignment-zero readback;automatic pre-stop protocol FAIL;isolated custody variable repair self-check PASS,no rerun.
-Run3CU0.43/0.59displayed/conservative;task(total)0.47/0.64;December27.98/31.13;balance266.91;task20/month200/hard185;billing may lag.
-Colab runtime released:yes by authenticated0sessions/0assignments/0.00CU/hr;manual stop exit0 says session not found (no stop-success claim);controller ended.
-Run1 BLOCKED custodyFAIL:local153c1a16734b42745c03bb00f840692f25c051688545ebfcf6d15b28e73593e4 vs remote1e4544eb50a2eb80ac86bef449f5ee4ed61d216fa3beef3e8b4bff9bc79b18d7;history633a0360. Run2NOT_RUN0CU.
-Next change to try: verify the assignment-zero transition and the repaired custody failure path before an Architect-authorized follow-up.
+# #1119 run 5 CPU/CUDA curves: PASS (120/120)
+Library `d0fe995ddacb42b381ce79f790961eb9cf15d048`; driver commit `a3454e080a3ccfdb1db8e803b77600285e5a4306`; blob `afd37d4160a621d459fa44d121c62f7412326950` (unchanged).
+GPU: NVIDIA A100-SXM4-40GB (40960 MiB), capability `[8, 0]`, driver `580.82.07`; Python 3.13.16, torch 2.14.1+cu130, CUDA 13.0; Colab CLI 0.7.4.
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz, 12 threads; p=10, float64, tol=1e-6, seeds 0-4; generation/transfer excluded; CUDA synchronized; science 4195.8 s.
+| m | criterion | method | CPU median [min, max] s (n) | CUDA median [min, max] s (n) | CUDA/CPU speed |
+|---:|---|---|---|---:|---:|
+| 10000 | D | pairwise | 1.469 [0.588, 1.676] (5) | 1.885 [1.051, 2.951] (5) | 0.56x |
+| 10000 | D | away | 2.660 [0.852, 3.973] (5) | 2.949 [1.422, 4.539] (5) | 0.61x |
+| 10000 | A | pairwise | 4.434 [1.960, 5.929] (5) | 4.401 [3.616, 10.023] (5) | 0.58x |
+| 10000 | A | away | 5.378 [3.421, 12.250] (5) | 4.469 [3.990, 12.197] (5) | 0.87x |
+| 100000 | D | pairwise | 3.742 [2.772, 4.961] (5) | 2.030 [1.738, 2.946] (5) | 1.84x |
+| 100000 | D | away | 4.053 [3.172, 5.687] (5) | 3.023 [2.677, 3.809] (5) | 1.32x |
+| 100000 | A | pairwise | 18.189 [6.682, 31.012] (5) | 6.131 [2.714, 11.114] (5) | 2.79x |
+| 100000 | A | away | 33.435 [16.769, 81.565] (5) | 6.331 [2.955, 15.422] (5) | 5.28x |
+| 1000000 | D | pairwise | 16.336 [14.710, 20.894] (5) | 1.802 [1.551, 2.424] (5) | 8.62x |
+| 1000000 | D | away | 23.848 [17.586, 29.867] (5) | 2.606 [2.006, 3.142] (5) | 9.13x |
+| 1000000 | A | pairwise | 168.632 [135.499, 435.479] (5) | 5.227 [3.894, 13.461] (5) | 32.35x |
+| 1000000 | A | away | 325.811 [211.221, 768.199] (5) | 10.414 [6.766, 24.608] (5) | 31.28x |
+CUDA/CPU speed = median paired CPU_s / CUDA_s over n=5 seeds; peak GPU memory 624.5 MB (m=1000000, A, pairwise).
+Agreement: bounds >= 1-1e-6 met 120/120 (min 0.999999000391); max |CUDA-CPU|/|CPU| = 5.479e-12; max |away-pairwise|/|pairwise| = 1.297e-11.
+Results SHA-256 (remote = local): `2b1164cfac8b886c8c88d085c700e498d8a40967d7df356bd7267e14b4e2df96` (71132 bytes); custody commit `9b62f272` pushed before stop.
+Cleanup: session `sae-p51119r5-a100` stopped 2026-12-07T20:51:41Z; readback 0 sessions, 0 active assignments, 0.00 CU/hr, balance 216.92 CU.
+CU: run 5 = 12.14 displayed / 12.65 conservative (cap 30); December = 77.97 displayed / 82.34 conservative of 200 (hard stop 185).
+Runs 1-4 (Codex, T4): run 1 BLOCKED custody FAIL (`633a0360`), run 2 NOT_RUN, run 3 BLOCKED 74/120 PASS (`2c92d151`), run 4 RUNNING 82/120 PASS (`1f2952c3`).
+Next change to try: re-run on post-#1118 main (rank-one A/I away updates) to cut A/away cost (currently ~2x pairwise at m=10^6), then probe m=10^7 on A100.

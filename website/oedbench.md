@@ -197,3 +197,12 @@ Catalogue v2 run: source `2b82644f9bd1`, AMD Ryzen 7 4800H with Radeon Graphics,
 | optFederov approximate | AlgDesign 1.2.1.2 | R version 4.5.2 (2025-10-31) | 47593645734 | `1ce5308d45a6` | 52 | 47 | 0 | 0 |
 
 MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; CERT_VIOLATED: the R design exceeds the certified bound beyond 1e-9 relative. [od_REX summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-grid-r/summary.md) · [optFederov approximate summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-grid-algdesign/summary.md).
+
+## External R runners on catalogue v2 (ball grid)
+
+| runner | package | R | run id | source | MATCH | NO MATCH | CERT_VIOLATED | R_ERROR |
+|---|---|---|---|---|---:|---:|---:|---:|
+| od_REX t.max = 60 | OptimalDesign 1.0.1 | R version 4.5.2 (2025-10-31) | 47882100764 | `58218ec93811` | 45 | 0 | 0 | 0 |
+| optFederov approximate (ball) | AlgDesign 1.2.1.2 | R version 4.5.2 (2025-10-31) | 47912573559 | `50cbf549f54a` | 23 | 22 | 0 | 0 |
+
+MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; CERT_VIOLATED: the R design exceeds the certified bound beyond 1e-9 relative. [od_REX t.max = 60 summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-r/summary.md) · [optFederov approximate (ball) summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-algdesign/summary.md).

@@ -1,4 +1,4 @@
-"""Closed-form Bayesian experimental design utilities."""
+"""Bayesian experimental design utilities."""
 import torch
 
 
@@ -31,3 +31,19 @@ def greedy_eig_design(
         S = S - torch.outer(sf, sf) / (var + qt)
         S = 0.5 * (S + S.mT)
     return {"ids": ids, "gains": gains, "eig": gains.sum()}
+
+
+def nmc_eig(
+    log_likelihood: object, theta: torch.Tensor, y: torch.Tensor, theta_inner: torch.Tensor
+) -> dict[str, torch.Tensor]:
+    """Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018).
+
+    For finite M the expectation is >= true EIG (upward bias decreasing in M);
+    `se` is the outer-sample Monte Carlo standard error only.
+    """
+    N, p = theta.shape
+    M = theta_inner.shape[-2]
+    outer = log_likelihood(y, theta[:, None, :])[:, 0]
+    inner = log_likelihood(y, theta_inner.expand(N, M, p))
+    terms = outer - (torch.logsumexp(inner, dim=1) - inner.new_tensor(M).log())
+    return {"eig": terms.mean(), "se": terms.std() / (N**0.5)}

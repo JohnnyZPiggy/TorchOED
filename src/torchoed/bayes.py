@@ -1,4 +1,5 @@
 """Bayesian experimental design utilities."""
+from collections.abc import Callable
 import torch
 
 
@@ -33,8 +34,11 @@ def greedy_eig_design(
     return {"ids": ids, "gains": gains, "eig": gains.sum()}
 
 
+_LL = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
+
+
 def nmc_eig(
-    log_likelihood: object, theta: torch.Tensor, y: torch.Tensor, theta_inner: torch.Tensor
+    log_likelihood: _LL, theta: torch.Tensor, y: torch.Tensor, theta_inner: torch.Tensor
 ) -> dict[str, torch.Tensor]:
     """Nested Monte Carlo EIG estimator in nats (Ryan 2003; Rainforth et al. 2018).
 
@@ -46,4 +50,20 @@ def nmc_eig(
     outer = log_likelihood(y, theta[:, None, :])[:, 0]
     inner = log_likelihood(y, theta_inner.expand(N, M, p))
     terms = outer - (torch.logsumexp(inner, dim=1) - inner.new_tensor(M).log())
+    return {"eig": terms.mean(), "se": terms.std() / (N**0.5)}
+
+
+def pce_eig(
+    log_likelihood: _LL, theta: torch.Tensor, y: torch.Tensor, theta_contrast: torch.Tensor
+) -> dict[str, torch.Tensor]:
+    """Prior contrastive EIG lower bound in nats (Foster et al. 2019, 2020).
+
+    The expectation is <= true EIG (downward bias decreasing in L) and every
+    term is <= log(L + 1); `se` is the outer-sample MC standard error only.
+    """
+    N, p = theta.shape
+    L = theta_contrast.shape[-2]
+    outer = log_likelihood(y, theta[:, None, :])[:, 0]
+    inner = log_likelihood(y, theta_contrast.expand(N, L, p))
+    terms = outer - (torch.logsumexp(torch.cat([outer[:, None], inner], dim=1), dim=1) - inner.new_tensor(L + 1).log())
     return {"eig": terms.mean(), "se": terms.std() / (N**0.5)}

@@ -110,6 +110,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'greedy_eig_design': lambda: t.greedy_eig_design(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64), 2),
     'nmc_eig': lambda: t.nmc_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
     'pce_eig': lambda: t.pce_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
+    'box_lower_bound': lambda: t.box_lower_bound(torch.tensor([[1.0], [2.0]], dtype=torch.float64), torch.tensor([[[1.0]], [[0.0]]], dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), b0=1.3862943611198906),
 }
 
 def kind(obj):

@@ -419,3 +419,13 @@ Returns `{"eig": scalar, "se": scalar}` where `eig` has upward bias decreasing i
 
 Prior contrastive EIG lower bound in nats (Foster et al. 2019, 2020) with outer prior draws `theta` `(N, p)`, outcomes `y` `(N, ...)`, and contrastive draws `theta_contrast` `(L, p)` or `(N, L, p)`.
 Returns `{"eig": scalar, "se": scalar}` with downward bias decreasing in `L`, every term bounded above by `log(L + 1)`, and outer-sample MC standard error `se`.
+
+`posterior_eig_bound(log_q, log_prior, theta, y)`
+
+Variational posterior (Barber–Agakov) EIG lower bound in nats (`docs/P7_GATE.md` §179) from joint prior-predictive draws `theta` `(N, d)` and `y` `(N, n)`.
+Returns `{"eig": scalar, "se": scalar}` with `E[eig] <= EIG` for `log_q` fixed independently of the evaluation samples (same-sample fitting can reverse the bias); `se` is the MC standard error of the bound.
+
+`marginal_eig_bound(log_likelihood, log_q, theta, y)`
+
+Variational marginal EIG upper bound in nats (`docs/P7_GATE.md` §179) from joint prior-predictive draws `theta` `(N, d)` and `y` `(N, n)`, with `log_likelihood(y, theta[:, None, :])[:, 0]` and marginal `log_q(y)`.
+Returns `{"eig": scalar, "se": scalar}` with `E[eig] >= EIG` for `log_q` fixed independently of the evaluation samples (same-sample fitting can reverse the bias); `se` is the MC standard error of the bound.

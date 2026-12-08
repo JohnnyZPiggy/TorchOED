@@ -26,6 +26,11 @@ with torch.random.fork_rng():
     torch.manual_seed(17)
     model = torch.nn.Linear(1, 1, dtype=torch.float64).eval()
 choice, beta = x[:4].reshape(2, 2, 1), torch.zeros(1, dtype=torch.float64)
+_vX = torch.tensor([[1.0, -1.0], [1.0, 1.0]], dtype=torch.float64)
+_vth = torch.randn((1000, 2), generator=rng(), dtype=torch.float64)
+_vy = _vth @ _vX.T + torch.randn((1000, 2), generator=rng(), dtype=torch.float64)
+_vI = torch.eye(2, dtype=torch.float64)
+_v0 = torch.zeros(2, dtype=torch.float64)
 
 CALLS: dict[str, Callable[[], object]] = {
     'maximin_rounding': lambda: t.maximin_rounding(F[None], w, 8, max_iter=10),
@@ -110,6 +115,8 @@ CALLS: dict[str, Callable[[], object]] = {
     'greedy_eig_design': lambda: t.greedy_eig_design(torch.eye(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64), 2),
     'nmc_eig': lambda: t.nmc_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
     'pce_eig': lambda: t.pce_eig(lambda y, th: -(y[:, None, :] - th).pow(2).sum(-1), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(2, 1, dtype=torch.float64), torch.zeros(3, 1, dtype=torch.float64)),
+    'posterior_eig_bound': lambda: t.posterior_eig_bound(lambda th, yy: torch.distributions.MultivariateNormal(yy @ (_vX.T / 3.0).T, _vI).log_prob(th), torch.distributions.MultivariateNormal(_v0, _vI).log_prob, _vth, _vy),
+    'marginal_eig_bound': lambda: t.marginal_eig_bound(lambda yy, th: -0.5 * ((yy[:, None, :] - th @ _vX.T) ** 2).sum(-1), torch.distributions.MultivariateNormal(_v0, 2.0 * _vI).log_prob, _vth, _vy),
     'box_lower_bound': lambda: t.box_lower_bound(torch.tensor([[1.0], [2.0]], dtype=torch.float64), torch.tensor([[[1.0]], [[0.0]]], dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), b0=1.3862943611198906),
     'e_optimal_design': lambda: t.e_optimal_design(t.polynomial_features(torch.linspace(-1, 1, 5, dtype=torch.float64)[:, None], 2), max_iter=10),
 }

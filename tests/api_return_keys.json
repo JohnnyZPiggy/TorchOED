@@ -58,6 +58,17 @@
   ],
   "type": "dict"
  },
+ "box_lower_bound": {
+  "keys": [
+   "absolute",
+   "b0",
+   "epsilon",
+   "kappa",
+   "lower",
+   "relative"
+  ],
+  "type": "dict"
+ },
  "c_optimality": {
   "type": "tensor"
  },

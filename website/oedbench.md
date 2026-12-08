@@ -206,3 +206,25 @@ MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; CE
 | optFederov approximate (ball) | AlgDesign 1.2.1.2 | R version 4.5.2 (2025-10-31) | 47912573559 | `50cbf549f54a` | 23 | 22 | 0 | 0 |
 
 MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; CERT_VIOLATED: the R design exceeds the certified bound beyond 1e-9 relative. [od_REX t.max = 60 summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-r/summary.md) · [optFederov approximate (ball) summary](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-algdesign/summary.md).
+
+## Grid-free certificates on the continuous unit ball (catalogue v2, quadratic)
+
+| id | criterion | depth | value | grid efficiency bound | continuous-ball efficiency bound | seconds |
+|---|---|---:|---:|---:|---:|---:|
+| `ball5-k2-quadratic-D` | D | 3 | -10.01695386 | 0.999999096 | 0.151257497 | 0.00531 |
+| `ball5-k2-quadratic-A` | A | 3 | -65.40767648 | 0.999999439 | 0.092643679 | 0.00402 |
+| `ball5-k2-quadratic-I` | I | 3 | -5.124399372 | 0.999999608 | 0.164615832 | 0.00317 |
+| `ball5-k3-quadratic-D` | D | 3 | -22.08085734 | 0.999999393 | 0.179600077 | 0.00561 |
+| `ball5-k3-quadratic-A` | A | 3 | -153.2156872 | 0.999999247 | 0.132308604 | 0.00485 |
+| `ball5-k3-quadratic-I` | I | 3 | -7.702825483 | 0.999999571 | 0.205624900 | 0.00302 |
+| `ball5-k4-quadratic-D` | D | 3 | -37.12846514 | 0.999999148 | 0.171779049 | 0.0278 |
+| `ball5-k4-quadratic-A` | A | 3 | -263.4733448 | 0.999999054 | 0.140563402 | 0.0319 |
+| `ball5-k4-quadratic-I` | I | 3 | -10.58477197 | 0.999999290 | 0.203890970 | 0.026 |
+| `ball5-k5-quadratic-D` | D | 3 | -60.67923733 | 0.999999014 | 0.158440084 | 0.779 |
+| `ball5-k5-quadratic-A` | A | 3 | -550.3490617 | 0.999999007 | 0.133543624 | 0.762 |
+| `ball5-k5-quadratic-I` | I | 3 | -16.06444671 | 0.999999102 | 0.179719908 | 0.774 |
+| `ball5-k6-quadratic-D` | D | 2 | -90.8147315 | 0.999999002 | 0.034482733 | 0.468 |
+| `ball5-k6-quadratic-A` | A | 2 | -1029.326334 | 0.999999020 | 0.029177995 | 0.493 |
+| `ball5-k6-quadratic-I` | I | 2 | -22.76919961 | 0.999999009 | 0.038452511 | 0.484 |
+
+Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certificates; run: source `642f60133850`, AMD Ryzen 7 4800H with Radeon Graphics, torch 2.15.0+cpu, threads 8, 51 s. [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-cert/summary.md).

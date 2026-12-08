@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "reports/i1-catalogue/catalogue.json"
 GRID = "reports/i1-catalogue-grid/catalogue.json"
 BALL = "reports/i1-catalogue-ball/catalogue.json"
+BALL_CERT = "reports/i1-catalogue-ball-cert/results.json"
 R_RUNNERS = (
     ("od_REX", "OptimalDesign", "reports/i1-catalogue-grid-r/results.json", "reports/i1-catalogue-grid-r/summary.md"),
     ("optFederov approximate", "AlgDesign", "reports/i1-catalogue-grid-algdesign/results.json", "reports/i1-catalogue-grid-algdesign/summary.md"),
@@ -80,6 +81,21 @@ def main() -> str:
         summaries = " · ".join(f"[{label} summary]({BLOB}{summary})" for label, _, _, summary in runners)
         lines += ["", "MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; "
                   f"CERT_VIOLATED: the R design exceeds the certified bound beyond 1e-9 relative. {summaries}."]
+    bc = json.loads((ROOT/BALL_CERT).read_text(encoding="utf-8"))
+    lines += ["", "## Grid-free certificates on the continuous unit ball (catalogue v2, quadratic)", "",
+              "| id | criterion | depth | value | grid efficiency bound | continuous-ball efficiency bound | seconds |",
+              "|---|---|---:|---:|---:|---:|---:|"]
+    for e in bc["entries"]:
+        done = e["status"] == "PASS"
+        val = f"{e['value']:.10g}" if done else "NOT_RUN"
+        gb = f"{math.floor(e['catalogue_efficiency_bound']*1e9)/1e9:.9f}" if done else "NOT_RUN"
+        bb = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if done else "NOT_RUN"
+        sec = f"{e['seconds']:.3g}" if done else "NOT_RUN"
+        lines.append(f"| `{e['id']}` | {e['criterion']} | {e['depth']} | {val} | {gb} | {bb} | {sec} |")
+    bc_sum = "reports/i1-catalogue-ball-cert/summary.md"
+    lines += ["", f"Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certificates; "
+              f"run: source `{bc['git_sha'][:12]}`, {bc['cpu']}, torch {bc['torch']}, "
+              f"threads {bc['threads']}, {bc['total_seconds']:.0f} s. [summary.md]({BLOB}{bc_sum})."]
     text = "\n".join(lines)+"\n"
     (ROOT/PAGE).write_text(text, encoding="utf-8", newline="\n")
     return text

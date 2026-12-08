@@ -1,5 +1,5 @@
 site_name: TorchOED
-site_description: Optimal experimental design in PyTorch, with a certificate on every design.
+site_description: Certified optimal experimental design at scale — PyTorch-native scientific computing.
 site_url: https://johnnyzpiggy.github.io/TorchOED/
 repo_url: https://github.com/JohnnyZPiggy/TorchOED
 repo_name: JohnnyZPiggy/TorchOED
@@ -38,7 +38,7 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.superfences
 nav:
-  - Quick start: index.md
+  - Home: index.md
   - 简体中文: zh/index.md
   - Français: fr/index.md
   - Deutsch: de/index.md

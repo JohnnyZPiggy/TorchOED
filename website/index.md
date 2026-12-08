@@ -11,7 +11,7 @@ TorchOED is a PyTorch-native scientific computing framework for optimal experime
 !!! info "Project status"
     TestPyPI pre-release **0.10.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. The research highlights describe `main`.
 
-## Research highlights
+## 🔬 Research highlights
 
 | **10,000,000** | **32.35×** | **99.9999%** | **162** |
 |:---:|:---:|:---:|:---:|
@@ -19,7 +19,7 @@ TorchOED is a PyTorch-native scientific computing framework for optimal experime
 
 Research results from the main development branch · 8 December 2026.
 
-## cuOED · GPU-accelerated optimization
+## ⚡ cuOED · GPU-accelerated optimization
 
 ![GPU speedup](assets/gpu-speedup.svg)
 
@@ -27,28 +27,28 @@ At one million candidates, A-optimal pairwise median solve time is **5.23 s on A
 
 ¹ A-optimal pairwise solver, 1 million candidates, p = 10, float64, median of five paired CPU/GPU ratios on the same A100-SXM4-40GB / 12-thread Xeon host. ² D/A, pairwise/away-step, 120/120 runs at 10⁴–10⁶ candidates and 12/12 CUDA runs at 10⁷ across L4 and T4 sessions. Target: efficiency bound ≥ 1 − 10⁻⁶.
 
-## Research ecosystem
+## 🌐 Research ecosystem
 
 ![TorchOED research ecosystem](assets/research-ecosystem.svg)
 
 | Module | What's inside |
 |---|---|
-| **TorchOED Core** | Exact, approximate and industrial DOE: D/A/I/E, constrained designs, blocks, split-plots, mixtures, screening, model-driven sequential design. |
-| **cuOED** | GPU pairwise and away-step Frank–Wolfe, multiplicative optimization, low-rank updates and exact line searches. |
-| **Robust OED** | Finite-scenario standardized maximin design, inexact local-normalizer bounds, rounding and parameter-box lower bounds. |
-| **Bayesian OED** | Analytic linear-Gaussian EIG, greedy selection, NMC, PCE, variational posterior and marginal bounds. |
-| **Continuous OED** | Grid-free sensitivity enclosures on boxes, balls and simplices; 10/10 tested continuous-simplex D/I cases achieve efficiency ≥ 0.999999. |
-| **TorchOED Studio** | Interactive design, evaluation, comparison, export, least squares, REML and prediction profiler. |
-| **OEDBench** | 162 catalogue problems: 18 continuous cube, 99 finite cube/simplex and 45 ball-grid. R OptimalDesign matches all 144 finite problems across the original runs and extended-time reruns, with zero certificate violations. |
-| **MCP Server & R Bridge** | Stateless MCP tools for design and analysis; R integration via reticulate. Both replay 14 published Studio workflow steps. |
+| 🎯 **TorchOED Core** | Exact, approximate and industrial DOE: D/A/I/E, constrained designs, blocks, split-plots, mixtures, screening, model-driven sequential design. |
+| ⚡ **cuOED** | GPU pairwise and away-step Frank–Wolfe, multiplicative optimization, low-rank updates and exact line searches. |
+| 🛡️ **Robust OED** | Finite-scenario standardized maximin design, inexact local-normalizer bounds, rounding and parameter-box lower bounds. |
+| 🧠 **Bayesian OED** | Analytic linear-Gaussian EIG, greedy selection, NMC, PCE, variational posterior and marginal bounds. |
+| 📐 **Continuous OED** | Grid-free sensitivity enclosures on boxes, balls and simplices; 10/10 tested continuous-simplex D/I cases achieve efficiency ≥ 0.999999. |
+| 🖥️ **TorchOED Studio** | Interactive design, evaluation, comparison, export, least squares, REML and prediction profiler. |
+| 📊 **OEDBench** | 162 catalogue problems: 18 continuous cube, 99 finite cube/simplex and 45 ball-grid. R OptimalDesign matches all 144 finite problems across the original runs and extended-time reruns, with zero certificate violations. |
+| 🤖 **MCP Server & R Bridge** | Stateless MCP tools for design and analysis; R integration via reticulate. Both replay 14 published Studio workflow steps. |
 
-[Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [API](https://johnnyzpiggy.github.io/TorchOED/api/) · [R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
+[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
 
-## Research evidence
+## 📊 Research evidence
 
-[A100 scale curves](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [L4 ten-million probe](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 run 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 run 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Technical report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md)
+[A100 scale curves](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [L4 ten-million probe](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 run 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 run 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Technical report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md)
 
-## Install
+## 📦 Install
 
 ```sh
 pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple torchoed==0.10.0
@@ -62,7 +62,7 @@ cd TorchOED
 python -m pip install -e .
 ```
 
-## Choose a D-optimal design
+## 🚀 Choose a D-optimal design
 
 ```python
 import torch

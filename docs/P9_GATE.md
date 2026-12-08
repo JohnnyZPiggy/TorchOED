@@ -40,3 +40,27 @@ Michaelis–Menten, b ∈ Θ_b = [β₁, β₂] (a cancels, §175). Two-point de
 Uniform design on X = {0.1, 0.2, …, 1.0}, Θ_b = [1/10, 1] (OBSERVED, 10⁶-point b grid): with the continuum normalizer 1/(64 b²(b + 1)⁶), R_Θ = 0.6503512198 at b = 1/10; with the finite-X normalizer (D-optimum on X by the multiplicative algorithm), R_Θ = 0.6569204241 at b = 1/10. The finite D-optimum on X is the best equal-weight pair (x_i, 1) at b = 0.1, 0.4, 0.7, 1.0 but not near b ≈ 0.19–0.21 and 0.47–0.51 (e.g. b = 0.2: weights (0.2525, 0.2525, 0.4949) on {0.1, 0.2, 1}, log det 0.01005 above the best pair).
 
 Verification. Architect (2026-12-08, fresh verifier, sympy / numpy / scipy): t_i, ‖E‖ ≤ ε_w and ≤ 2s + s², GGᵀ = I, M(v, θ) ⪯ M(v, θ₀) + κQ and L_box ≤ the grid minimum of l on 150 + 150 random sub-boxes of Michaelis–Menten (p = 2), Emax (p = 3) and a p = 4 feature model (worst margins −1.0e-5, −6.5e-3, −3.9e-3, −1.35e-7, −0.0164); relative bound tighter than the §175 bound on 86/86 usable boxes (78 with D_lo = −∞), ε_w ≥ 1 on 64/150; derivative identities by sympy; Michaelis–Menten numbers reproduced to all printed digits. PASS for all claims marked PROVED; OBSERVED values recomputed.
+
+## §178 — Michaelis–Menten standardized maximin D-optimal design for b ∈ [1/10, 1]: three-point optimum, stationarity system, polynomial sign certificate (PROVED conditional / OBSERVED; [Math] #1052)
+
+Notation as §175–§176, a = 1 (a cancels), f(t, b) = (t/(b + t), −t/(b + t)²), t ∈ [0, 1], c(b) = log(1/(64 b²(b + 1)⁶)), l(w, b) = (log det M(w, b) − c(b))/2, R_Θ(w) = exp min_{b∈[1/10,1]} l(w, b).
+
+Stationarity system (PROVED). Support (x, y, 1), weights (u, v, 1 − u − v), endpoint measure λ = (λ_{1/10}, λ_1). With M_b = M(w, b) and H(t) = Σ_{b∈{1/10,1}} λ_b f(t, b)ᵀ M_b⁻¹ f(t, b)/2, solve
+l(w, 1/10) = l(w, 1), H(x) = 1, H(y) = 1, H′(x) = 0, H′(y) = 0.
+H(1) = 1 then follows from Σ_i w_i H(t_i) = Σ_b λ_b tr(I₂)/2 = 1 and 1 − u − v > 0.
+
+Sign certificate (PROVED, conditional on an exact root). With D(t) = (t + 1/10)⁴(t + 1)⁴, P(t) = D(t)(1 − H(t)) has degree ≤ 8 and, at an exact root, P = (1 − t)(t − x)²(t − y)² Q(t), deg Q ≤ 3; if Q has positive coefficients then H ≤ 1 on [0, 1] with equality exactly at {x, y, 1}. Parameter side: R_b² = N_b/D_b (two-column Cauchy–Binet), D_b = Π_i (b + t_i)⁴, N_b = 64 b²(b + 1)⁶ Σ_{i<j} w_i w_j t_i² t_j² (t_i − t_j)² (b + t_k)⁴ (k the remaining index); at an exact endpoint-equalizing root N_b − R² D_b = (b − 1/10)(1 − b) Q_b(b), deg Q_b ≤ 10; if Q_b has positive coefficients, R_b > R for every interior b, so the active set is exactly {1/10, 1}. Then for any design ν: min_b l(ν, b) ≤ Σ_b λ_b l(ν, b) ≤ log R + ∫H dν − 1 ≤ log R (§175 tangent inequality, log z ≤ z − 1): the three-point design is globally optimal, with upper support point exactly 1.
+Status (CONJECTURE, numerically certain). Existence of the exact root and the coefficient signs at it are not interval-certified; at the 65-digit numerical root Q = (58.32596757957729, 31.667397431573846, 5.436251635341761, 0.08068174812137308) and Q_b's 11 coefficients (smallest 1.0820071807075919e-5, largest 5.031355785997423) are all positive, with division remainders ≤ 4.6e-64 and root errors ≈ 1e-36.
+
+Oracle (OBSERVED, mpmath at 65–70 digits; residual ≤ 1e-60).
+x = 0.1370488840391002655890
+y = 0.2568838767596009772494
+upper support = 1
+u = 0.2948475972278507908483
+v = 0.2143090472459955315307
+1 − u − v = 0.4908433555261536776210
+λ_{1/10} = 0.4957642087062017236479, λ_1 = 0.5042357912937982763521
+R*_Θ = 0.8392481081545344667712
+The best two-point design (§176: R = 0.8382915988) is 0.11 % below.
+
+Verification. Architect (2026-12-08, fresh verifier, numpy / scipy / mpmath / sympy): on a 10⁵-point b grid min l − log R* = −6.1e-16 (at b = 1), l(w*, 1/10) − l(w*, 1) = 6.9e-16, min over b ∈ [0.101, 0.999] exceeds log R* by 1.68e-4 (active set = endpoints); on a 10⁶-point t grid max H = 0.9999999999999996 (at t = 1), H − 1 at the support ≤ 1.3e-15; an independent 4-point SLSQP maximin solve (2001-point b grid, 30 starts) returned R = 0.8392481081545351 (|ΔR| 6.7e-16), collapsing to the same 3 points (fourth weight 2e-23); mpmath (70 digits) reproduced all printed digits (agreement ≤ 2.3e-36); P of degree 8, Q and all 11 Q_b coefficients reproduced and positive; Cauchy–Binet R_b² = N_b/D_b exact at b = 1/10, 3/10, 7/10, 1. PASS for every claim marked PROVED; OBSERVED values reproduced; global optimality is CONJECTURE only for want of an interval enclosure.

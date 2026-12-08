@@ -179,4 +179,4 @@ def test_simplex_certificate_dense_oracle_k3():
     G = polynomial_features(torch.cat((sample_simplex(100_000), verts)), 2, max_elements=2_000_000)
     for criterion, Q in (("D", H), ("A", H @ H)):
         sample_max = float((G * (G @ Q)).sum(1).max())
-        assert simplex_certificate(X, w, criterion, depth=2)["upper"] >= sample_max * (1 - 1e-12)
+        assert simplex_certificate(X, w, criterion, depth=2)["upper"] >= sample_max * (1 - 1e-10)

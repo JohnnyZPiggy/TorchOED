@@ -8,6 +8,7 @@ SOURCE = "reports/i1-catalogue/catalogue.json"
 GRID = "reports/i1-catalogue-grid/catalogue.json"
 BALL = "reports/i1-catalogue-ball/catalogue.json"
 BALL_CERT = "reports/i1-catalogue-ball-cert/results.json"
+SIMPLEX_CERT = "reports/i1-catalogue-simplex-cert/results.json"
 R_RUNNERS = (
     ("od_REX", "OptimalDesign", "reports/i1-catalogue-grid-r/results.json", "reports/i1-catalogue-grid-r/summary.md"),
     ("optFederov approximate", "AlgDesign", "reports/i1-catalogue-grid-algdesign/results.json", "reports/i1-catalogue-grid-algdesign/summary.md"),
@@ -96,6 +97,24 @@ def main() -> str:
     lines += ["", f"Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certificates; "
               f"run: source `{bc['git_sha'][:12]}`, {bc['cpu']}, torch {bc['torch']}, "
               f"threads {bc['threads']}, {bc['total_seconds']:.0f} s. [summary.md]({BLOB}{bc_sum})."]
+    sc = json.loads((ROOT/SIMPLEX_CERT).read_text(encoding="utf-8"))
+    lines += ["", "## Grid-free certificates on the continuous simplex (catalogue v1, Scheffé quadratic)", "",
+              "| id | criterion | q | depth | value | lattice efficiency bound | continuous-simplex efficiency bound | seconds | note |",
+              "|---|---|---:|---:|---:|---:|---:|---:|---|"]
+    for e in sc["entries"]:
+        done = e["status"] == "PASS"
+        depth = str(e["depth"]) if done else "NOT_RUN"
+        val = f"{e['value']:.10g}" if done else "NOT_RUN"
+        lb = f"{math.floor(e['catalogue_efficiency_bound']*1e9)/1e9:.9f}"
+        sb = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if done else "NOT_RUN"
+        sec = f"{e['seconds']:.3g}" if done else "NOT_RUN"
+        note = "" if done else e["reason"]
+        lines.append(f"| `{e['id']}` | {e['criterion']} | {e['q']} | {depth} | {val} | {lb} | {sb} | {sec} | {note} |")
+    sc_sum = "reports/i1-catalogue-simplex-cert/summary.md"
+    lines += ["", f"Float64 Bernstein bounds on the standard simplex (P4 gate §173), not interval certificates; "
+              f"the A criterion is basis-dependent and is not run; "
+              f"run: source `{sc['git_sha'][:12]}`, {sc['cpu']}, torch {sc['torch']}, "
+              f"threads {sc['threads']}, {sc['total_seconds']:.0f} s. [summary.md]({BLOB}{sc_sum})."]
     text = "\n".join(lines)+"\n"
     (ROOT/PAGE).write_text(text, encoding="utf-8", newline="\n")
     return text

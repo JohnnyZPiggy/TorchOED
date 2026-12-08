@@ -3,7 +3,7 @@ import math
 import pytest
 import torch
 
-from torchoed import ball_certificate, box_certificate, polynomial_features
+from torchoed import ball_certificate, box_certificate, polynomial_features, simplex_certificate
 from torchoed.continuous import _bernstein_max
 
 
@@ -139,3 +139,44 @@ def test_ball_certificate_dense_oracle_k3():
         box_u = box_certificate(X, w, criterion, depth=3)["upper"]
         assert ball_u >= sample_max - 1e-12
         assert ball_u <= box_u + 1e-12
+
+
+def test_simplex_certificate_oracles():
+    nodes = torch.tensor([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.5, 0.0], [0.0, 0.5], [0.5, 0.5]], dtype=torch.float64)
+    l1, l2 = nodes[:, 0], nodes[:, 1]
+    l3 = 1.0 - l1 - l2
+    F_s = torch.stack((l1, l2, l3, l1 * l2, l1 * l3, l2 * l3), dim=1)
+    T = torch.linalg.solve(polynomial_features(nodes, 2), F_s)
+    log_det_t = float(torch.linalg.slogdet(T).logabsdet)
+    w_eq = torch.full((6,), 1 / 6, dtype=torch.float64)
+    u_eq = []
+    for d in range(5):
+        r = simplex_certificate(nodes, w_eq, "D", depth=d)
+        u_eq.append(r["upper"])
+        assert r["upper"] >= 6.0 - 1e-12
+        assert r["efficiency_bound"] == pytest.approx(6.0 / r["upper"], rel=0, abs=1e-15)
+        assert r["value"] == pytest.approx(-math.log(4096 * 6**6) - 2 * log_det_t, rel=0, abs=1e-12)
+    assert all(a >= b - 1e-12 for a, b in zip(u_eq, u_eq[1:]))
+    assert u_eq[-1] <= 6.0 + 1e-3
+
+    w_skew = torch.tensor([1 / 12, 1 / 12, 1 / 12, 1 / 4, 1 / 4, 1 / 4], dtype=torch.float64)
+    u_sk = [simplex_certificate(nodes, w_skew, "D", depth=d)["upper"] for d in range(5)]
+    assert all(u >= 12.0 - 1e-12 for u in u_sk)
+    assert u_sk[-1] <= 12.0 + 1e-2
+    print("simplex_oracle_eq:", u_eq, "simplex_oracle_skew:", u_sk)
+
+
+def test_simplex_certificate_dense_oracle_k3():
+    gen = torch.Generator().manual_seed(0)
+    def sample_simplex(n):
+        e = -torch.rand(n, 4, dtype=torch.float64, generator=gen).log()
+        return (e / e.sum(1, keepdim=True))[:, :3]
+    X = sample_simplex(12)
+    w = -torch.rand(12, dtype=torch.float64, generator=gen).log(); w /= w.sum()
+    F = polynomial_features(X, 2)
+    H = torch.linalg.inv(F.mT @ (w[:, None] * F))
+    verts = torch.cat((torch.zeros(1, 3, dtype=torch.float64), torch.eye(3, dtype=torch.float64)))
+    G = polynomial_features(torch.cat((sample_simplex(100_000), verts)), 2, max_elements=2_000_000)
+    for criterion, Q in (("D", H), ("A", H @ H)):
+        sample_max = float((G * (G @ Q)).sum(1).max())
+        assert simplex_certificate(X, w, criterion, depth=2)["upper"] >= sample_max * (1 - 1e-12)

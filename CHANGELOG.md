@@ -80,6 +80,12 @@
 - Add `examples/michaelis_menten_local.py`, the Michaelis–Menten local D-optimum against the §175 closed form (#1215), and P9 gate §176 (relative box bound, Michaelis–Menten maximin over b, [Math] #1052, #1217).
 - Add grid-free `ball_certificate` bounds for the 15 quadratic ball-catalogue designs: 15/15 run, D median 0.158 at depth 3, bounds loose at these depths (#1210, `reports/i1-catalogue-ball-cert/`).
 - Add CPU vs CUDA A curves after the rank-one A/I away updates on NVIDIA L4 and an m = 10⁷ CUDA probe: 43/52 PASS before the Colab VM was reclaimed, CUDA/CPU 6.09× (A pairwise) and 9.02× (A away) at m = 10⁶, m = 10⁷ D pairwise 78.8 s (#1202, `reports/p5-approx-curves-gpu-run2/`).
+- Add `box_lower_bound` in the new module `torchoed.robust`: §175 absolute and §176 relative lower bounds on the standardized D-efficiency over a parameter box (P9, #1230).
+- Add `examples/michaelis_menten_maximin.py`, the Michaelis–Menten standardized maximin D-optimal design for b ∈ [1/2, 2]: continuum R = 0.9705556 against 12√2 − 16 = 0.9705627 (§176, #1231).
+- Add P5 gate §177 (E-optimal equivalence theorem and extragradient certificate, [Math] #1101), P9 gate §178 (Michaelis–Menten maximin over b ∈ [1/10, 1], [Math] #1052) and the new `docs/P7_GATE.md` with §179 (variational EIG bounds, [Math] #1194) (#1233).
+- Add grid-free `simplex_certificate` bounds for the simplex-lattice catalogue: the 10 D and I designs for q = 3–7 keep efficiency ≥ 0.999999 on the continuous simplex; A (basis-dependent) and q = 8 are NOT_RUN (#1235, `reports/i1-catalogue-simplex-cert/`).
+- Add the grid-free ball-certificate section to the OEDBench website page (#1232).
+- Add CUDA m = 10⁷ run 3 on Tesla T4: 6/9 rows PASS, 3 A rows over the 1200 s row limit; D 115–287 s, A 597–662 s, peak 6.25 GB (#1236, `reports/p5-approx-curves-gpu-run3/`).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

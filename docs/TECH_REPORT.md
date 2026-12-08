@@ -295,15 +295,18 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - `approximate_design(method="away")` ([P5 gate §172](P5_GATE.md), #1105) implements away-step Frank–Wolfe with exact D/A/I line search and drop steps on finite candidate sets.
 - Rank-one D inverse updates (#1112) and rank-one A/I updates (#1118) maintain the inverse information matrix across steps with identical iteration sequences.
+- `approximate_design(method="multiplicative")` ([P5 gate §174](P5_GATE.md), #1214) implements monotone multiplicative D/A/I updates; the E-optimality equivalence theorem and Euclidean extragradient duality-gap certificate are verified in [P5 gate §177](P5_GATE.md) (#1233; solver not yet in code).
 
 ### Measurements
 
 - Rank-one D updates take 3.2–3.4× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1112, [capability matrix](CAPABILITY_MATRIX.md)); rank-one A/I updates take 1.85–2.06× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1118, [capability matrix](CAPABILITY_MATRIX.md)).
 - FP32/TF32 multiplicative search plus float64 warm finish on NVIDIA A100 (run 16, #741, [capability matrix](CAPABILITY_MATRIX.md)): 28/30 paths reach the float64 target, taking 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 is NOT_RUN.
+- NVIDIA L4 run 2 ([p5-approx-curves-gpu-run2](../reports/p5-approx-curves-gpu-run2/summary.md), #1220): 43/52 PASS (part (a) A curves 40/40 PASS with CUDA/CPU 2.27×–9.02×; part (b) `m = 10⁷` 3/12 PASS, 1 RUNNING, 8 NOT_RUN when reclaimed: D pairwise 78.833 s / 3616.5 MB, D away 90.659 s / 3688.5 MB, A pairwise 809.877 s / 6248.5 MB). Tesla T4 run 3 at `m = 10⁷` ([p5-approx-curves-gpu-run3](../reports/p5-approx-curves-gpu-run3/summary.md), #1236): 6/9 PASS, 3/9 RowTimeout at 1200 s; D pairwise 124.412–286.582 s, D away 115.035–285.184 s, A pairwise 597.177 s, A away 662.115 s, peak GPU memory 6248.5 MB (different GPUs, not a same-host curve).
 
 ### Limitations
 
 - Monotone multiplicative / mirror ascent ([Math] #1108), E-optimal PDHG ([Math] #1101), and same-host CPU vs GPU curves to `m = 10⁶` remain open.
+- At `m = 10⁷` on Tesla T4 (run 3, #1236), 3 A rows (seed 1 pairwise, seeds 0 and 1 away) exceeded the 1200 s per-row limit.
 
 ## Infrastructure: OEDBench, MCP server and R bridge (work-ahead)
 
@@ -322,6 +325,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - R `OptimalDesign` 1.0.1 `od_REX` (`t.max = 60`) on the 45 ball-grid catalogue problems: MATCH 45, NO MATCH 0, CERT_VIOLATED 0, total R time `22.6600` s ([i1-catalogue-ball-r](../reports/i1-catalogue-ball-r/summary.md), #1172).
 - R `AlgDesign` 1.2.1.2 `optFederov` (approximate) on all 99 catalogue v1 problems: 52 MATCH, 47 NO MATCH (all 33 A, 7 D, 7 I), 0 CERT_VIOLATED ([i1-catalogue-grid-algdesign](../reports/i1-catalogue-grid-algdesign/summary.md), #1141).
 - P7 entry reuse check for Pyro 1.9.2 `nmc_eig` (#1140/#1144, [p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md)): runs on torch 2.15 (45/45 rows); NMC mean − exact linear-Gaussian EIG exceeds 3 MC SE in 7/9 groups.
+- Grid-free `ball_certificate` bounds on the 15 quadratic ball-grid catalogue designs ([i1-catalogue-ball-cert](../reports/i1-catalogue-ball-cert/summary.md), #1219): 15/15 PASS, continuous-ball efficiency bounds 0.029178–0.205625 at depths 2–3. Grid-free `simplex_certificate` bounds on the 18 Scheffé quadratic simplex-lattice designs ([i1-catalogue-simplex-cert](../reports/i1-catalogue-simplex-cert/summary.md), #1235): 10/10 D/I designs for `q = 3–7` PASS with continuous-simplex efficiency ≥ 0.999999; A (basis-dependent) and `q = 8` (`k = 7` exceeds `simplex_certificate`'s `k ≤ 6`) are NOT_RUN. Together, the two runs show that lattice-optimal simplex designs stay near-optimal on the continuous simplex, whereas the ball bounds are loose at the depths run.
 
 ### Limitations
 
@@ -334,6 +338,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)` gives the closed-form linear-Gaussian EIG `½·log det(I + σ⁻² Σ^{1/2} XᵀX Σ^{1/2})` in nats, batched over designs ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1148).
 - `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
 - `nmc_eig` (#1163) and `pce_eig` (#1173) estimate EIG in nats with outer-sample MC SE ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py)): NMC is biased upward, while PCE is a lower bound (each term `≤ log(L + 1)`).
+- Variational posterior and marginal EIG bounds with fixed-q Monte Carlo standard errors are verified as [P7 gate §179](P7_GATE.md) (#1233) and are not yet in code.
 
 ### Reference comparisons
 
@@ -344,6 +349,24 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 ### Limitations
 
 - Variational estimators, gradient-based Bayesian designs and the Pyro reuse decision remain open.
+
+## Robust and game-theoretic design (P9 work-ahead)
+
+### Method
+
+- `box_lower_bound` (`src/torchoed/robust.py`, #1230) implements the [P9 gate §175](P9_GATE.md) absolute box lower bound and [§176](P9_GATE.md) relative box lower bound on standardized D-efficiency over a parameter box, paired with the §175 continuum upper bound.
+- [P9 gate §175](P9_GATE.md) establishes the Michaelis–Menten local D-optimum, and [§178](P9_GATE.md) (#1233) records the three-point standardized maximin design over `b ∈ [1/10, 1]`.
+
+### Reference comparisons
+
+- Michaelis–Menten local D-optimum example (#1215) reproduces the §175 closed-form support and determinant.
+- Michaelis–Menten standardized maximin example for `b ∈ [1/2, 2]` (`examples/michaelis_menten_maximin.py`, #1231): support `0.3203800` vs `(3√2 − 2)/7` and continuum `R = 0.970555628` vs `12√2 − 16 = 0.970562748` (§176).
+- `box_lower_bound` (#1230 handoff): the §176 relative bound strictly exceeds the §175 absolute bound on 19/20 tested boxes.
+
+### Limitations
+
+- Bounds are float64 bounds, not interval certificates, and Hessian operator-norm bounds `H` are supplied by the caller.
+- The game-view restricted mirror-prox worst-case step from §180 is not yet practical, and no published continuum minimax design has been matched yet.
 
 ## How to cite
 

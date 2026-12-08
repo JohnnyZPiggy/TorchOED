@@ -86,6 +86,10 @@
 - Add grid-free `simplex_certificate` bounds for the simplex-lattice catalogue: the 10 D and I designs for q = 3–7 keep efficiency ≥ 0.999999 on the continuous simplex; A (basis-dependent) and q = 8 are NOT_RUN (#1235, `reports/i1-catalogue-simplex-cert/`).
 - Add the grid-free ball-certificate section to the OEDBench website page (#1232).
 - Add CUDA m = 10⁷ run 3 on Tesla T4: 6/9 rows PASS, 3 A rows over the 1200 s row limit; D 115–287 s, A 597–662 s, peak 6.25 GB (#1236, `reports/p5-approx-curves-gpu-run3/`).
+- Add `e_optimal_design`: E-optimal approximate designs by Euclidean extragradient with a duality-gap certificate, value ≤ V ≤ upper (P5 gate §177, #1246).
+- Add P9 gate §180: game view for finite-scenario standardized maximin D-designs, restricted entropic mirror-prox and the three-candidate Michaelis–Menten oracle ([Math] #1193, #1247).
+- Add grid-free simplex certificates to the OEDBench website page (#1249).
+- Update the technical report: P5 runs 2–3, grid-free simplex bounds, a new robust and game-theoretic design section, P7 gate §179 (#1250).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

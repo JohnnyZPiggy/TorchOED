@@ -1,0 +1,77 @@
+{
+  "run": 1,
+  "scientific_status": "BLOCKED",
+  "raw_status": "RUNNING",
+  "block_reason": "Colab L4 session reclaimed by server (~95 min wall time, after 01:45Z snapshot) before remaining 9 m=10^7 rows finished; partial evidence (43/52 PASS) verified with remote==local SHA-256.",
+  "row_counts": {
+    "PASS": 43,
+    "RUNNING": 1,
+    "NOT_RUN": 8
+  },
+  "library_pin": "71f32e37e86231273071950228c583cd7e22c007",
+  "checkout_sha": "71f32e37e86231273071950228c583cd7e22c007",
+  "driver_commit": "865173643b4a32149d8e5ca854beabd17997e407",
+  "driver_blob_sha": "fe1260f4bfc4e4cd1e06045300691f5ace4b30c8",
+  "driver_diff_vs_run1": "+17 / -13 lines",
+  "driver_pushed_before_allocation": true,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "gpu_fallback_order": ["A100", "L4", "H100", "T4"],
+  "gpu_allocation_attempt": {
+    "A100": "Service Unavailable",
+    "L4": "ALLOCATED"
+  },
+  "session": "sae-p51202-l4",
+  "remote_pid": 723,
+  "started_utc": "2026-12-08T00:16:56.051558+00:00",
+  "allocated_utc": "2026-12-08T00:17:56.339083+00:00",
+  "launched_utc": "2026-12-08T00:18:13.925342+00:00",
+  "deadline_utc": "2026-12-08T02:46:00+00:00",
+  "last_verified_download_utc": "2026-12-08T01:45:00+00:00",
+  "readback_utc": "2026-12-08T01:55:30.773701+00:00",
+  "results_bytes": 27036,
+  "results_sha256": "5dcb9dad04cfc627cf469dc843a8b43124b85d8644ace9a26c30ac7110dd85b5",
+  "remote_sha256": "5dcb9dad04cfc627cf469dc843a8b43124b85d8644ace9a26c30ac7110dd85b5",
+  "hash_equal": true,
+  "runtime_released_by_readback": true,
+  "active_assignments": 0,
+  "cu_per_hour_allocated": 2.73,
+  "cu_per_hour_after_stop": 0.0,
+  "balance_before": 216.92,
+  "balance_after": 212.55,
+  "run_cu_displayed": 4.37,
+  "run_cu_conservative": 4.45,
+  "month_before_displayed": 77.97,
+  "month_before_conservative": 82.34,
+  "month_displayed": 82.34,
+  "month_conservative": 86.79,
+  "task_budget_cu": 30.0,
+  "month_budget": 200.0,
+  "month_hard_stop": 185.0,
+  "sessions_output": "[colab] No active sessions found on server.",
+  "usage_output": "Current balance: 212.55 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
+}

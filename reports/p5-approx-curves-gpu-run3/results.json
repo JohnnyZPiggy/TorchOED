@@ -1,0 +1,185 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "71f32e37e86231273071950228c583cd7e22c007",
+  "driver_commit": "d967e43984f404bdf5d03a4eab1eab1e7eb4c5eb",
+  "rows": [
+    {
+      "m": 10000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-08T03:00:44.617034+00:00",
+      "seconds": 1199.681514505,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 90, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1227/src/torchoed/approximate.py\", line 148, in approximate_design\n    support = (w > 0).nonzero().flatten()\n              ~~~~~~~~~~~~~~~^^\n  File \"/content/bench.py\", line 31, in timeout\n    raise RowTimeout('1200s row budget reached')\nRowTimeout: 1200s row budget reached\n"
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T03:20:48.248243+00:00",
+      "seconds": 286.58208330799994,
+      "iterations": 3200,
+      "efficiency_bound": 0.999999059662961,
+      "value": 14.944745145004074,
+      "peak_gpu_bytes": 3608532992
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T03:25:35.009792+00:00",
+      "seconds": 285.183679904,
+      "iterations": 5570,
+      "efficiency_bound": 0.9999990011349501,
+      "value": 14.944745145003287,
+      "peak_gpu_bytes": 3688532480
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-08T03:30:20.194891+00:00",
+      "seconds": 1200.048786053,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 90, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1227/src/torchoed/approximate.py\", line 148, in approximate_design\n    support = (w > 0).nonzero().flatten()\n              ~~~~~~~~~~~~~~~^^\n  File \"/content/bench.py\", line 31, in timeout\n    raise RowTimeout('1200s row budget reached')\nRowTimeout: 1200s row budget reached\n"
+    },
+    {
+      "m": 10000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-08T03:50:20.246616+00:00",
+      "seconds": 1200.0033703930003,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 90, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1227/src/torchoed/approximate.py\", line 148, in approximate_design\n    support = (w > 0).nonzero().flatten()\n              ~~~~~~~~~~~~~~~^^\n  File \"/content/bench.py\", line 31, in timeout\n    raise RowTimeout('1200s row budget reached')\nRowTimeout: 1200s row budget reached\n"
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T04:10:23.320136+00:00",
+      "seconds": 124.41183153299971,
+      "iterations": 1379,
+      "efficiency_bound": 0.999999057961225,
+      "value": 15.19585986763491,
+      "peak_gpu_bytes": 3688533504
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T04:12:27.907814+00:00",
+      "seconds": 115.0350846780002,
+      "iterations": 2237,
+      "efficiency_bound": 0.9999990247243699,
+      "value": 15.195859867728274,
+      "peak_gpu_bytes": 3688531456
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "pairwise",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T04:14:22.944498+00:00",
+      "seconds": 597.177318473,
+      "iterations": 2696,
+      "efficiency_bound": 0.9999990756512981,
+      "value": -2.2055000590652405,
+      "peak_gpu_bytes": 6248542208
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-08T04:24:20.123722+00:00",
+      "seconds": 662.1148489090001,
+      "iterations": 5157,
+      "efficiency_bound": 0.999999001556774,
+      "value": -2.2055000590693266,
+      "peak_gpu_bytes": 5368536576
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_agreements": [],
+  "method_agreements": [
+    {
+      "m": 10000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 5.265570421034413e-14,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 6.144011588372781e-12,
+      "both_bounds_met": true
+    },
+    {
+      "m": 10000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "device": "cuda",
+      "relative_value_difference": 1.8526704649294944e-12,
+      "both_bounds_met": true
+    }
+  ],
+  "checkout_sha": "71f32e37e86231273071950228c583cd7e22c007",
+  "science_seconds": 5683.276606722
+}

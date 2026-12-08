@@ -14,11 +14,13 @@ def test_page_matches_catalogue(monkeypatch, tmp_path):
     (tmp_path/"reports/i1-catalogue-grid").mkdir(parents=True)
     (tmp_path/"reports/i1-catalogue-ball").mkdir(parents=True)
     (tmp_path/"reports/i1-catalogue-ball-cert").mkdir(parents=True)
+    (tmp_path/"reports/i1-catalogue-simplex-cert").mkdir(parents=True)
     (tmp_path/"website").mkdir()
     (tmp_path/page["SOURCE"]).write_bytes((ROOT/page["SOURCE"]).read_bytes())
     (tmp_path/page["GRID"]).write_bytes((ROOT/page["GRID"]).read_bytes())
     (tmp_path/page["BALL"]).write_bytes((ROOT/page["BALL"]).read_bytes())
     (tmp_path/page["BALL_CERT"]).write_bytes((ROOT/page["BALL_CERT"]).read_bytes())
+    (tmp_path/page["SIMPLEX_CERT"]).write_bytes((ROOT/page["SIMPLEX_CERT"]).read_bytes())
     for _, _, rel, _ in page["R_RUNNERS"] + page["R_RUNNERS_BALL"]:
         (tmp_path/rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path/rel).write_bytes((ROOT/rel).read_bytes())
@@ -96,3 +98,20 @@ def test_page_ball_certificate_rows():
         assert cols[0] == f"`{e['id']}`"
         expected = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if e["status"] == "PASS" else "NOT_RUN"
         assert cols[5] == expected
+
+
+def test_page_simplex_certificate_rows():
+    page = runpy.run_path(str(ROOT/"benchmarks/oedbench/page.py"))
+    committed = (ROOT/"website/oedbench.md").read_text(encoding="utf-8")
+    sec = committed.split("## Grid-free certificates on the continuous simplex (catalogue v1, Scheffé quadratic)", 1)[1]
+    entries = json.loads((ROOT/page["SIMPLEX_CERT"]).read_text(encoding="utf-8"))["entries"]
+    rows = [line for line in sec.splitlines() if line.startswith("| `simplex4-")]
+    assert len(rows) == len(entries) == 18
+    passed = 0
+    for row, e in zip(rows, entries):
+        cols = [c.strip() for c in row.strip("|").split("|")]
+        assert cols[0] == f"`{e['id']}`"
+        expected = f"{math.floor(e['efficiency_bound']*1e9)/1e9:.9f}" if e["status"] == "PASS" else "NOT_RUN"
+        assert cols[6] == expected
+        passed += cols[6] != "NOT_RUN"
+    assert passed == 10

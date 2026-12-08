@@ -228,3 +228,28 @@ MATCH: efficiency ratio ≥ 1 − 1e-6 against the certified TorchOED design; CE
 | `ball5-k6-quadratic-I` | I | 2 | -22.76919961 | 0.999999009 | 0.038452511 | 0.484 |
 
 Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certificates; run: source `642f60133850`, AMD Ryzen 7 4800H with Radeon Graphics, torch 2.15.0+cpu, threads 8, 51 s. [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-ball-cert/summary.md).
+
+## Grid-free certificates on the continuous simplex (catalogue v1, Scheffé quadratic)
+
+| id | criterion | q | depth | value | lattice efficiency bound | continuous-simplex efficiency bound | seconds | note |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `simplex4-q3-scheffe-quadratic-D` | D | 3 | 4 | -19.06832298 | 0.999999999 | 0.999999999 | 0.00732 |  |
+| `simplex4-q3-scheffe-quadratic-A` | A | 3 | NOT_RUN | NOT_RUN | 0.999999999 | NOT_RUN | NOT_RUN | A-criterion is basis-dependent (Scheffé vs polynomial_features) |
+| `simplex4-q3-scheffe-quadratic-I` | I | 3 | 4 | -4.699169369 | 0.999999999 | 0.999999999 | 0.00541 |  |
+| `simplex4-q4-scheffe-quadratic-D` | D | 4 | 3 | -39.66138326 | 0.999999999 | 0.999999999 | 0.00942 |  |
+| `simplex4-q4-scheffe-quadratic-A` | A | 4 | NOT_RUN | NOT_RUN | 0.999999499 | NOT_RUN | NOT_RUN | A-criterion is basis-dependent (Scheffé vs polynomial_features) |
+| `simplex4-q4-scheffe-quadratic-I` | I | 4 | 3 | -7.264179953 | 0.999999213 | 0.999999213 | 0.00695 |  |
+| `simplex4-q5-scheffe-quadratic-D` | D | 5 | 2 | -68.34664024 | 0.999999999 | 0.999999999 | 0.011 |  |
+| `simplex4-q5-scheffe-quadratic-A` | A | 5 | NOT_RUN | NOT_RUN | 0.999999584 | NOT_RUN | NOT_RUN | A-criterion is basis-dependent (Scheffé vs polynomial_features) |
+| `simplex4-q5-scheffe-quadratic-I` | I | 5 | 2 | -10.29623255 | 0.999999537 | 0.999999536 | 0.00965 |  |
+| `simplex4-q6-scheffe-quadratic-D` | D | 6 | 2 | -105.523802 | 0.999999999 | 0.999999999 | 0.124 |  |
+| `simplex4-q6-scheffe-quadratic-A` | A | 6 | NOT_RUN | NOT_RUN | 0.999999066 | NOT_RUN | NOT_RUN | A-criterion is basis-dependent (Scheffé vs polynomial_features) |
+| `simplex4-q6-scheffe-quadratic-I` | I | 6 | 2 | -13.79524887 | 0.999999241 | 0.999999238 | 0.118 |  |
+| `simplex4-q7-scheffe-quadratic-D` | D | 7 | 2 | -151.5260895 | 0.999999999 | 0.999999999 | 0.413 |  |
+| `simplex4-q7-scheffe-quadratic-A` | A | 7 | NOT_RUN | NOT_RUN | 0.999999941 | NOT_RUN | NOT_RUN | A-criterion is basis-dependent (Scheffé vs polynomial_features) |
+| `simplex4-q7-scheffe-quadratic-I` | I | 7 | 2 | -17.75999566 | 0.999999036 | 0.999999036 | 0.384 |  |
+| `simplex4-q8-scheffe-quadratic-D` | D | 8 | NOT_RUN | NOT_RUN | 0.999999999 | NOT_RUN | NOT_RUN | k = 7 exceeds simplex_certificate's k ≤ 6 |
+| `simplex4-q8-scheffe-quadratic-A` | A | 8 | NOT_RUN | NOT_RUN | 0.999999014 | NOT_RUN | NOT_RUN | k = 7 exceeds simplex_certificate's k ≤ 6 |
+| `simplex4-q8-scheffe-quadratic-I` | I | 8 | NOT_RUN | NOT_RUN | 0.999999042 | NOT_RUN | NOT_RUN | k = 7 exceeds simplex_certificate's k ≤ 6 |
+
+Float64 Bernstein bounds on the standard simplex (P4 gate §173), not interval certificates; the A criterion is basis-dependent and is not run; run: source `ccd3de0bbe4a`, AMD Ryzen 7 4800H with Radeon Graphics, torch 2.15.0+cpu, threads 8, 33 s. [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-simplex-cert/summary.md).

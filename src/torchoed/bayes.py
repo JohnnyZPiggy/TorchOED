@@ -67,3 +67,29 @@ def pce_eig(
     inner = log_likelihood(y, theta_contrast.expand(N, L, p))
     terms = outer - (torch.logsumexp(torch.cat([outer[:, None], inner], dim=1), dim=1) - inner.new_tensor(L + 1).log())
     return {"eig": terms.mean(), "se": terms.std() / (N**0.5)}
+
+
+def posterior_eig_bound(
+    log_q: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    log_prior: Callable[[torch.Tensor], torch.Tensor],
+    theta: torch.Tensor, y: torch.Tensor,
+) -> dict[str, torch.Tensor]:
+    """Variational posterior EIG lower bound in nats (§179): E[eig] <= EIG for fixed q.
+
+    Same-sample fitting of q can reverse the bias (§179); `se` is the MC SE of the bound, not EIG.
+    """
+    terms = log_q(theta, y) - log_prior(theta)
+    return {"eig": terms.mean(), "se": terms.std() / (theta.shape[0] ** 0.5)}
+
+
+def marginal_eig_bound(
+    log_likelihood: _LL,
+    log_q: Callable[[torch.Tensor], torch.Tensor],
+    theta: torch.Tensor, y: torch.Tensor,
+) -> dict[str, torch.Tensor]:
+    """Variational marginal EIG upper bound in nats (§179): E[eig] >= EIG for fixed q.
+
+    Same-sample fitting of q can reverse the bias (§179); `se` is the MC SE of the bound, not EIG.
+    """
+    terms = log_likelihood(y, theta[:, None, :])[:, 0] - log_q(y)
+    return {"eig": terms.mean(), "se": terms.std() / (theta.shape[0] ** 0.5)}

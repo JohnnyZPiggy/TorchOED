@@ -360,6 +360,13 @@
  "linear_gaussian_eig": {
   "type": "tensor"
  },
+ "marginal_eig_bound": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
+ },
  "maxdiff_information": {
   "type": "tensor"
  },
@@ -469,6 +476,13 @@
  },
  "polynomial_features": {
   "type": "tensor"
+ },
+ "posterior_eig_bound": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
  },
  "predict_least_squares": {
   "keys": [

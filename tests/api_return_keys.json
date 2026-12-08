@@ -546,6 +546,14 @@
  "simplex_centroid": {
   "type": "tensor"
  },
+ "simplex_certificate": {
+  "keys": [
+   "efficiency_bound",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
  "simplex_lattice": {
   "type": "tensor"
  },

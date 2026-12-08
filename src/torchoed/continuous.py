@@ -1,6 +1,6 @@
 """Continuous quadratic-design certificates from P4_GATE §166 and §173."""
-import torch
 import itertools
+import torch
 
 from ._validation import budget, integer
 from .features import polynomial_features
@@ -9,12 +9,14 @@ from .approximate import approximate_design
 
 def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
                  B: torch.Tensor | None, depth: int, max_elements: int,
-                 ball: bool) -> dict[str, float]:
+                 region: str) -> dict[str, float]:
+    bad_x = ((X.square().sum(1) > 1 + 1e-12).any() if region == "ball" else
+             ((X < -1e-12).any() or (X.sum(1) > 1 + 1e-12).any()) if region == "simplex" else
+             (X.abs() > 1).any())
     if (not isinstance(X, torch.Tensor) or X.dtype != torch.float64 or X.ndim != 2
-            or not 1 <= X.shape[1] <= 6 or not bool(torch.isfinite(X).all())
-            or bool(((X.square().sum(1) > 1 + 1e-12) if ball else (X.abs() > 1)).any())):
-        raise ValueError("X must be finite float64 (s,k), 1<=k<=6, inside "
-                         + ("the unit ball" if ball else "[-1,1]"))
+            or not 1 <= X.shape[1] <= 6 or not bool(torch.isfinite(X).all()) or bool(bad_x)):
+        msg = "the unit ball" if region == "ball" else "the standard simplex" if region == "simplex" else "[-1,1]"
+        raise ValueError(f"X must be finite float64 (s,k), 1<=k<=6, inside {msg}")
     if (not isinstance(weights, torch.Tensor) or weights.dtype != X.dtype
             or weights.device != X.device or weights.shape != (len(X),)
             or not bool(torch.isfinite(weights).all()) or bool((weights < 0).any())
@@ -24,7 +26,8 @@ def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
         raise ValueError("criterion must be D/A/I; B is only used for I")
     integer(depth, "depth", 0)
     k = X.shape[1]
-    budget((5 * 2**depth,), max_elements)
+    if region != "simplex":
+        budget((5 * 2**depth,), max_elements)
     p = 1+2*k+k*(k-1)//2
     F = polynomial_features(X, 2, max_elements=len(X)*p)
     if criterion == "I":
@@ -41,7 +44,8 @@ def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
     Q = H if criterion == "D" else H @ H if criterion == "A" else H @ B @ H
     value = float(2 * L.diagonal().log().sum() if criterion == "D" else
                   H.trace() if criterion == "A" else (B @ H).trace())
-    upper, _ = _bernstein_max(Q, k, depth, X, max_elements, ball=ball)
+    upper = (_simplex_max(Q, k, depth, X, max_elements) if region == "simplex" else
+             _bernstein_max(Q, k, depth, X, max_elements, ball=(region == "ball"))[0])
     return dict(upper=upper, efficiency_bound=(p if criterion == "D" else value)/upper,
                 value=value if criterion == "D" else -value)
 
@@ -57,7 +61,7 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
     I requires a nonzero symmetric PSD moment matrix in polynomial_features order.
     `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
-    return _certificate(X, weights, criterion, B, depth, max_elements, False)
+    return _certificate(X, weights, criterion, B, depth, max_elements, "box")
 
 
 def ball_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
@@ -70,7 +74,62 @@ def ball_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D
     Only q=2 models are supported; I requires a nonzero symmetric PSD moment matrix.
     `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
-    return _certificate(X, weights, criterion, B, depth, max_elements, True)
+    return _certificate(X, weights, criterion, B, depth, max_elements, "ball")
+
+
+def simplex_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
+                        B: torch.Tensor | None = None, depth: int = 3,
+                        max_elements: int = 10_000_000) -> dict[str, float]:
+    """Bernstein simplex bound for full quadratic designs on {x>=0, sum x<=1} (P4_GATE §173).
+
+    Uses exact degree-4 principal-lattice Bernstein interpolation on the 2**(k*depth) Kuhn
+    child simplices. Float64 bounds, not interval certificates; convergence is O(4**-depth);
+    cost is O(2**(k*depth) * D**2) where D = comb(k + 4, 4).
+    """
+    return _certificate(X, weights, criterion, B, depth, max_elements, "simplex")
+
+
+def _simplex_max(Q, k, depth, X, max_elements) -> float:
+    p = 1 + 2 * k + k * (k - 1) // 2
+    betas = [[c.count(j) for j in range(k + 1)]
+             for c in itertools.combinations_with_replacement(range(k + 1), 4)]
+    D = len(betas)
+    budget((D, max(D, p)), max_elements)
+    fact = (1, 1, 2, 6, 24)
+    lam = X.new_tensor(betas) / 4.0
+    coeff = 24 / X.new_tensor([[fact[v] for v in b] for b in betas]).prod(1)
+    E = coeff[None, :] * (lam[:, None, :] ** X.new_tensor(betas)[None, :, :]).prod(-1)
+    C = torch.linalg.inv(E)
+    m, batch_limit = 2**depth, max(1, max_elements // (D * max(D, p)))
+    perms = [(pi, [pi.index(j) for j in range(k)]) for pi in itertools.permutations(range(k))]
+    best, batch = -float("inf"), []
+
+    def flush():
+        nonlocal best
+        Vy = X.new_tensor(batch)
+        Vx = Vy.clone()
+        Vx[..., 1:] -= Vy[..., :-1]
+        Vx /= m
+        Z = torch.einsum("dj,bjk->bdk", lam, Vx)
+        F = polynomial_features(Z.reshape(-1, k), 2, max_elements=len(batch) * D * p)
+        P = (F * (F @ Q)).sum(1).reshape(len(batch), D)
+        best = max(best, float((P @ C.mT).max()))
+        batch.clear()
+
+    for cell in itertools.combinations_with_replacement(range(m), k):
+        for pi, pos in perms:
+            if all(cell[j] < cell[j + 1] or pos[j + 1] < pos[j] for j in range(k - 1)):
+                v = list(cell)
+                verts = [v.copy()]
+                for idx in pi:
+                    v[idx] += 1
+                    verts.append(v.copy())
+                batch.append(verts)
+                if len(batch) >= batch_limit:
+                    flush()
+    if batch:
+        flush()
+    return best
 
 
 def _bernstein_max(Q, k, depth, X, max_elements, ball: bool = False) -> tuple[float, int]:

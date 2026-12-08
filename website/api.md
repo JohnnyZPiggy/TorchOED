@@ -361,6 +361,12 @@ Certifies full quadratic designs on the closed unit ball {‖x‖ ≤ 1} by the 
 Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats; convergence is O(2^-depth) (slower than on the cube).
 Float64 bounds are not interval certificates; memory is at most `max_elements` coefficients per tile.
 
+`simplex_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, depth: int = 3, max_elements: int = 10_000_000) -> dict[str, float]`
+
+Certifies full quadratic designs on the standard simplex {x ≥ 0, ∑ x_i ≤ 1} by the Kuhn-mesh degree-4 Bernstein enclosure in P4_GATE §173, for D, A or I criteria.
+Returns the sensitivity upper bound, efficiency bound and criterion value as Python floats; convergence is O(4^-depth) with cost O(2^(k·depth) D²), D = comb(k + 4, 4).
+Float64 bounds are not interval certificates; memory is bounded by `max_elements`.
+
 `continuous_design(k: int, criterion: str = "D", *, B: torch.Tensor | None = None, X0: torch.Tensor | None = None, tol: float = 1e-6, max_iter: int = 200, depth: int = 3, max_depth: int = 6, max_elements: int = 10_000_000) -> dict`
 
 Vertex-direction optimization uses Bernstein point selection and fresh whole-cube float64 bounds (§168); I requires positive-definite B.

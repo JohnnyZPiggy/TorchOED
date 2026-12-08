@@ -343,7 +343,6 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Limitations
 
-- Own nested Monte Carlo estimator (#1163), PCE/variational estimators, gradient-based Bayesian designs, the Architect reuse decision on Pyro, and the published adaptive benchmark remain open.
 - Variational estimators, gradient-based Bayesian designs and the Pyro reuse decision remain open.
 
 ## How to cite

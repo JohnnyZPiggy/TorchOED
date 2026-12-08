@@ -96,6 +96,9 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     3D F(N,m,p) uses common weights and mean scenario criteria (§158–§159);
     its certificate concerns only the supplied finite scenarios.
     method="away" uses docs/P5_GATE.md section 172 exact away/toward steps (2D only).
+    method="multiplicative" uses docs/P5_GATE.md §174 monotone updates (2D only;
+    uniform start unless initial_weights is given, zeros stay zero, no iteration
+    bound is proved, may need many iterations, returns as-is at max_iter).
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64
             or F.ndim not in (2, 3) or F.shape[-1] < 2 or F.shape[-2] < F.shape[-1]
@@ -105,10 +108,12 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("criterion must be D/A/I and 0 <= tol < 1")
     if type(max_iter) is not int or max_iter < 0:
         raise ValueError("max_iter must be a nonnegative integer")
-    if method not in ("pairwise", "away") or (method == "away" and F.ndim == 3):
-        raise ValueError("method must be pairwise, or away with 2D F")
+    if method not in ("pairwise", "away", "multiplicative") or (method != "pairwise" and F.ndim == 3):
+        raise ValueError("method must be pairwise, or away/multiplicative with 2D F")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
+    if method == "multiplicative":
+        return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
@@ -239,6 +244,53 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             H, R, s, tau = _ai_rank_update(F, C if criterion == "A" else B,
                                           (H, R, s, tau), a, b, alpha)
         iteration += 1
+
+
+def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights):
+    m, p = F.shape
+    if criterion == "I":
+        if (B is None or B.dtype != F.dtype or B.device != F.device
+                or B.shape != (p, p) or not torch.allclose(B, B.mT)):
+            raise ValueError("I requires symmetric float64 B matching F")
+    elif B is not None:
+        raise ValueError("B is only used for I")
+    if initial_weights is None:
+        w = F.new_full((m,), 1 / m)
+    else:
+        if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+                or initial_weights.device != F.device or initial_weights.shape != (m,)
+                or not bool(torch.isfinite(initial_weights).all())
+                or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
+            raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
+        w = initial_weights.clone()
+    eye = torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else None
+    for k in range(max_iter + 1):
+        M = F.mT @ (w[:, None] * F)
+        L = torch.linalg.cholesky(M)
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        d = W.square().sum(1)
+        if criterion == "D":
+            s, tau = d, F.new_tensor(p)
+        elif criterion == "A":
+            V = torch.linalg.solve_triangular(L, eye, upper=False)
+            s, tau = (W @ V).square().sum(1), V.square().sum()
+        else:
+            H = torch.cholesky_inverse(L)
+            R = F @ H
+            s, tau = (R * (R @ B)).sum(1).clamp_min(0), (B * H).sum()
+        beta = float(tau / s.max())
+        if beta >= 1 - tol or k == max_iter:
+            value = (d_optimality(M) if criterion == "D" else
+                     a_optimality(M) if criterion == "A" else i_optimality(M, B))
+            return dict(weights=w, value=value, efficiency_bound=beta, iterations=k)
+        if criterion == "D":
+            w = w * d / p
+        elif criterion == "A":
+            v = w * s.sqrt()
+            w = v / v.sum()
+        else:
+            v = w * s.sqrt()
+            w = (w + v / v.sum()) / 2
 
 
 def _prior_design(F, criterion, B, tol, max_iter, initial_weights, batch_size):

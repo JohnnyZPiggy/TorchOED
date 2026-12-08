@@ -75,6 +75,11 @@
 - Add `ball_certificate`: dyadic-box Bernstein upper bound for full quadratic D/A/I designs on the closed unit ball, the grid-free counterpart of `box_certificate` (P4 gate §173, #1186).
 - Add P5 gate §174 (monotone multiplicative D/A/I rules, [Math] #1108, #1195) and the new `docs/P9_GATE.md` with §175 (standardized maximin D-efficiency over a parameter box, [Math] #1052, #1196).
 - Add the ball-grid R runners section (`od_REX` 45/0/0, AlgDesign 23/22/0) to the OEDBench website page (#1198); the technical report records the ball catalogue, `nmc_eig`/`pce_eig` and exact A/I GPU run 6 (#1181).
+- Add `approximate_design(method="multiplicative")`: monotone multiplicative D/A/I updates from a uniform start (P5 gate §174, #1214).
+- Add `simplex_certificate`: Kuhn-mesh degree-4 Bernstein upper bound for full quadratic D/A/I designs on the standard simplex (P4 gate §173, #1216).
+- Add `examples/michaelis_menten_local.py`, the Michaelis–Menten local D-optimum against the §175 closed form (#1215), and P9 gate §176 (relative box bound, Michaelis–Menten maximin over b, [Math] #1052, #1217).
+- Add grid-free `ball_certificate` bounds for the 15 quadratic ball-catalogue designs: 15/15 run, D median 0.158 at depth 3, bounds loose at these depths (#1210, `reports/i1-catalogue-ball-cert/`).
+- Add CPU vs CUDA A curves after the rank-one A/I away updates on NVIDIA L4 and an m = 10⁷ CUDA probe: 43/52 PASS before the Colab VM was reclaimed, CUDA/CPU 6.09× (A pairwise) and 9.02× (A away) at m = 10⁶, m = 10⁷ D pairwise 78.8 s (#1202, `reports/p5-approx-curves-gpu-run2/`).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

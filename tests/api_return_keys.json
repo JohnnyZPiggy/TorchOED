@@ -170,6 +170,17 @@
  "distinct_d_efficiency_bound": {
   "type": "tensor"
  },
+ "e_optimal_design": {
+  "keys": [
+   "E",
+   "efficiency_bound",
+   "iterations",
+   "upper",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "e_optimality": {
   "type": "tensor"
  },

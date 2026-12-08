@@ -196,6 +196,10 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate D/A/I designs in CPU or CUDA float64, with the device following `F`. The bound β certifies efficiency relative to the approximate optimum; see `docs/P3_GATE.md` §149–§153. With `method="multiplicative"` (2D `F` only), uses `docs/P5_GATE.md` §174 monotone multiplicative updates (uniform start unless `initial_weights` is given; zeros stay zero; no iteration bound is proved).
 
+`e_optimal_design(F: torch.Tensor, *, tol: float = 1e-4, max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]`
+
+Returns `weights`, `value`, `upper`, `efficiency_bound`, `E` and `iterations` for E-optimal approximate designs in CPU or CUDA float64 by `docs/P5_GATE.md` §177 Euclidean extragradient. `value <= V <= upper` and `efficiency_bound = value / upper` lower-bounds E-efficiency when `V > 0`; ergodic rate `upper - value <= 2 L_bd / T` with no last-iterate guarantee; float64 bounds, not interval certificates.
+
 `efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]`
 
 Returns int64 `counts`, ascending repeated candidate `ids` and the rounding efficiency bound `epsilon` by `docs/P3_GATE.md` §151, for float64 weights and `n` at least the support size. Multiplying `epsilon` by the approximate design certificate bounds efficiency relative to the approximate optimum and the best exact design.

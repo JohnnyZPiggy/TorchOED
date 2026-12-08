@@ -4,12 +4,49 @@
 
 ![TorchOED](../assets/torchoed-banner.png)
 
-**Optimale Versuchsplanung mit PyTorch — ein Effizienzzertifikat für jeden optimalen Versuchsplan.**
+**Zertifizierte optimale Versuchsplanung im grossen Massstab.**
 
-TorchOED hilft bei der Auswahl der durchzuführenden Versuche: D-, A- und I-optimale Pläne, Block- und Spaltanlagenversuche (Split-Plot), Mischungsversuche, Screening- und Wirkungsflächenpläne, raumfüllende Pläne, Teststärke und Diagnostik. Eine einheitliche Tensor-API ermöglicht auch die Arbeit mit PyTorch-Modellen. Jeder optimale Versuchsplan besitzt eine mathematisch bewiesene Effizienzuntergrenze.
+TorchOED ist ein quelloffenes PyTorch-natives Framework für wissenschaftliches Rechnen, optimale Versuchsplanung, mathematische Optimierung und GPU-Computing. Eine einheitliche Tensor-API verbindet klassische und industrielle Versuchsplanung mit modellgestützten Experimenten, robuster Optimierung und bayesschem Informationsgewinn.
 
 !!! info "Projektstatus"
-    Version 0.10.0 ist eine Vorabversion auf [TestPyPI](https://test.pypi.org/project/torchoed/). Die API kann sich vor Version 1.0 noch ändern. Python ab 3.11 und PyTorch ab 2.2 sind erforderlich.
+    TestPyPI-Vorabversion **0.10.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. Die Forschungsergebnisse beziehen sich auf `main`.
+
+## Forschungsergebnisse
+
+| **10,000,000** | **32.35×** | **99.9999%** | **162** |
+|:---:|:---:|:---:|:---:|
+| Gelöste Kandidatenpunkte | A100-Beschleunigung¹ | Effizienzziel¹² | Benchmark-Probleme |
+
+Forschungsergebnisse des Entwicklungszweigs main · 8. Dezember 2026.
+
+## cuOED · GPU-beschleunigte Optimierung
+
+![GPU speedup](../assets/gpu-speedup.svg)
+
+Bei einer Million Kandidaten beträgt die mediane A-optimal-Pairwise-Lösungszeit **5,23 s auf A100** und **168,63 s auf der CPU**. Rangarme D/A/I-Sensitivitätsupdates reduzieren den dominanten Aufwand von O(mp²) auf O(mp + p²), mit periodischer Cholesky-Aktualisierung und Effizienzauswertung in float64. Die GPU-Engine verwendet PyTorch-CUDA-Primitive.
+
+¹ A-optimal pairwise, eine Million Kandidaten, p = 10, float64: Median der gepaarten CPU/GPU-Zeitverhältnisse über fünf Startwerte auf demselben A100-SXM4-40GB-/12-Thread-Xeon-Host. ² D/A, pairwise/away-step: 120/120 Läufe bei 10⁴–10⁶ Kandidaten und 12/12 CUDA-Läufe bei 10⁷ über mehrere L4- und T4-Sitzungen. Ziel der Effizienzuntergrenze ≥ 1 − 10⁻⁶.
+
+## Forschungsökosystem
+
+![TorchOED research ecosystem](../assets/research-ecosystem.svg)
+
+| Module | Kernfunktionen |
+|---|---|
+| **TorchOED Core** | Exakte, approximative und industrielle D/A/I/E-Versuchsplanung, Nebenbedingungen, Blöcke, Split-Plots, Mischungen, Screening und sequenzielle Experimente. |
+| **cuOED** | GPU-Pairwise- und Away-step-Frank–Wolfe, multiplikative Optimierung, rangarme Updates und analytische Schrittweiten. |
+| **Robust OED** | Standardisiertes Maximin bei endlichen Szenarien, lokale Normierungsschranken, Rundung und Parameterbox-Schranken. |
+| **Bayesian OED** | Analytischer linear-gaussscher EIG, Greedy-Auswahl, NMC, PCE sowie variationelle Posterior- und Marginalschranken. |
+| **Continuous OED** | Gitterfreie Sensitivitätsschranken auf Boxen, Kugeln und Simplizes; 10/10 getestete kontinuierliche D/I-Simplex-Fälle erreichen ≥ 0,999999. |
+| **TorchOED Studio** | Interaktive Planung, Bewertung, Vergleich, Export, kleinste Quadrate, REML und Vorhersageprofil. |
+| **OEDBench** | 162 Benchmark-Probleme: 18 kontinuierliche Würfel, 99 endliche Würfel-/Simplex-Gitter und 45 Kugelgitter. R OptimalDesign stimmt bei allen 144 endlichen Problemen nach Erstläufen und verlängerten Wiederholungsläufen überein, bei null Zertifikatsverletzungen. |
+| **MCP Server & R Bridge** | Zustandslose MCP-Werkzeuge und R-Schnittstelle via reticulate; beide reproduzieren 14 veröffentlichte Studio-Ablaufschritte. |
+
+[Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [API](https://johnnyzpiggy.github.io/TorchOED/api/) · [R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
+
+## Reproduzierbare Ergebnisse
+
+[A100-Kurven](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [L4-Zehn-Millionen-Test](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 Lauf 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 Lauf 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Technischer Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md)
 
 ## Installation
 

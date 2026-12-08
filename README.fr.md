@@ -2,7 +2,7 @@
 
 <img src="website/assets/torchoed-banner.png" alt="TorchOED — Plans d’expériences optimaux avec PyTorch" width="760">
 
-**Un certificat d’efficacité pour chaque plan optimal.**
+**Plans d’expériences optimaux certifiés à grande échelle.**
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
@@ -21,18 +21,40 @@
 
 </div>
 
-TorchOED est une bibliothèque libre de planification optimale des expériences (Optimal Experimental Design, OED) fondée sur PyTorch. Elle aide les chercheurs et les ingénieurs à choisir les conditions expérimentales sous un budget limité, afin de mieux estimer les paramètres d’un modèle ou d’améliorer la précision des prédictions. Elle réunit les plans classiques et industriels ainsi que les plans fondés sur des modèles PyTorch dans une API tensorielle unique.
+TorchOED est un cadre de calcul scientifique libre fondé sur PyTorch, réunissant la planification optimale des expériences, l’optimisation mathématique et le calcul GPU. Son API tensorielle unifie les plans classiques et industriels, les expériences guidées par un modèle, l’optimisation robuste et le gain d’information bayésien.
 
-## Pourquoi TorchOED ?
+## Résultats scientifiques
 
-| Atout | Description |
+| **10,000,000** | **32.35×** | **99.9999%** | **162** |
+|:---:|:---:|:---:|:---:|
+| Points candidats résolus | Accélération A100¹ | Objectif d’efficacité¹² | Problèmes de référence |
+
+Résultats de la branche de développement main · 8 décembre 2026.
+
+## cuOED · Optimisation accélérée sur GPU
+
+![GPU speedup](website/assets/gpu-speedup.svg)
+
+À un million de candidats, le temps médian A-optimal pairwise est de **5,23 s sur A100** et **168,63 s sur CPU**. Les mises à jour de sensibilité de faible rang D/A/I ramènent le coût dominant de O(mp²) à O(mp + p²), avec recalcul périodique de Cholesky et évaluation d’efficacité en float64. Le moteur GPU utilise les primitives CUDA de PyTorch.
+
+<sub>¹ A-optimal pairwise, un million de candidats, p = 10, float64 : médiane des rapports appariés sur cinq graines, A100-SXM4-40GB et Xeon à 12 threads sur le même hôte. ² D/A, pairwise/away-step : 120/120 essais de 10⁴ à 10⁶ candidats et 12/12 essais CUDA à 10⁷ sur plusieurs sessions L4 et T4. Borne d’efficacité cible ≥ 1 − 10⁻⁶.</sub>
+
+## Écosystème scientifique
+
+![TorchOED research ecosystem](website/assets/research-ecosystem.svg)
+
+| Module | Fonctionnalités |
 |---|---|
-| 🎓 **Plans certifiés** | Chaque plan optimal est accompagné d’une borne inférieure démontrée de son efficacité (théorème d’équivalence et dualité) : vous savez de combien il peut, au pire, s’écarter du meilleur plan possible. Vous pouvez aussi certifier un plan obtenu ailleurs. |
-| 🏭 **Plans d’expériences industriels en Python** | Plans en blocs, parcelles divisées (split-plot) pour les facteurs difficiles à modifier, plans de mélanges et mélange–procédé, covariables, plans factoriels fractionnaires avec structure de confusion des effets, Plackett–Burman, composites centrés, Box–Behnken, plans de criblage définitifs, hypercubes latins (maximin, MaxPro, uniformes), remplissage rapide de domaines sous contraintes, puissance statistique et diagnostics. |
-| 🔥 **Modèles PyTorch** | `jacobian_features(model, X)` utilise la différentiation automatique pour construire les caractéristiques jacobiennes d’un modèle non linéaire ou d’un réseau de neurones en vue d’un plan localement optimal ; `next_batch` propose le prochain lot d’expériences dans une boucle ask/tell. |
-| ⚡ **Calcul à grande échelle sur GPU** | La recherche par échanges s’exécute sur GPU : dans un test D-optimal à cinq facteurs et 100 000 candidats, TorchOED a terminé en environ trois minutes, tandis que PyDOE a dépassé la limite de temps. Voir [Tests de performance](#tests-de-performance). |
+| **TorchOED Core** | Plans exacts, approchés et industriels D/A/I/E, contraintes, blocs, parcelles divisées, mélanges, criblage et expériences séquentielles. |
+| **cuOED** | Frank–Wolfe pairwise et away-step sur GPU, optimisation multiplicative, mises à jour de faible rang et pas analytiques. |
+| **Robust OED** | Maximin standardisé à scénarios finis, bornes de normalisation locale, arrondi et bornes sur les boîtes de paramètres. |
+| **Bayesian OED** | EIG linéaire-gaussien analytique, sélection gloutonne, NMC, PCE et bornes variationnelles postérieure et marginale. |
+| **Continuous OED** | Enveloppes de sensibilité sur boîtes, boules et simplexes ; 10/10 cas D/I testés sur le simplexe continu atteignent une borne ≥ 0,999999. |
+| **TorchOED Studio** | Conception interactive, évaluation, comparaison, exportation, moindres carrés, REML et profilage des prédictions. |
+| **OEDBench** | 162 problèmes : 18 cubes continus, 99 grilles cube/simplexe et 45 grilles dans la boule. R OptimalDesign concorde sur les 144 problèmes finis après les essais initiaux et les reprises à durée prolongée, avec zéro violation de certificat. |
+| **MCP Server & R Bridge** | Outils MCP sans état et interface R via reticulate ; chacun reproduit les 14 étapes publiées des scénarios Studio. |
 
-Seule dépendance à l’exécution : `torch>=2.2`. Python ≥ 3.11. Testé sous Linux, Windows et macOS.
+[Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [API](https://johnnyzpiggy.github.io/TorchOED/api/) · [R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
 
 ## Installation
 
@@ -78,40 +100,17 @@ print(result["ids"].tolist())
 
 Les plans en parcelles divisées utilisent `whole_plots=`, `hard=` et `eta=`. Le [guide industriel (en anglais)](https://johnnyzpiggy.github.io/TorchOED/industrial/) propose des exemples de plans en parcelles divisées, de mélanges, de criblage et de puissance.
 
-## Fonctionnalités
+## Résultats reproductibles
 
-| Domaine | Fonctions |
-|---|---|
-| Plans optimaux | `optimal_design` (D, A, I, critères composites et pénalisation de la confusion ; blocs, parcelles principales, covariables, augmentation), `next_batch` |
-| Plans classiques | `full_factorial`, `ff2n`, `fractional_factorial`, `fold_over`, `plackett_burman`, `central_composite`, `box_behnken`, `definitive_screening`, `lhs`, `sobol` |
-| Mélanges | `simplex_lattice`, `simplex_centroid`, `mixture_vertices`, `scheffe_features`, `mixture_process_features` |
-| Modèles et caractéristiques | `polynomial_features`, `effects_coding`, `feasible_candidates`, `jacobian_features` |
-| Évaluation | `design_diagnostics` (corrélation, VIF, variance de prédiction, puissance), `word_length_pattern`, D/A/E/c/G/V/I critères |
+[Courbes A100](reports/p5-approx-curves-gpu/summary.md) · [Essai L4 à dix millions](reports/p5-approx-curves-gpu-run2/summary.md) · [T4 essai 3](reports/p5-approx-curves-gpu-run3/summary.md) · [T4 essai 4](reports/p5-approx-curves-gpu-run4/summary.md) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Rapport technique](docs/TECH_REPORT.md)
 
-L’état de chaque fonctionnalité — critères, augmentation, certificats, diagnostics, GPU et références externes — est suivi dans la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md).
+## Démarche scientifique
 
-## Tests de performance
+Une équipe d’agents IA dirigée par un chercheur développe TorchOED par dérivation mathématique, vérification indépendante, implémentation, oracles exacts et mesures reproductibles.
 
-**Comparaison avec PyDOE 1.6.0** : plans D-optimaux, modèle quadratique complet, candidats aléatoires, même machine Colab (Tesla T4), temps par redémarrage. [Rapport complet](reports/w5-crossover/run2-summary.md).
+## État du projet
 
-| Facteurs | Candidats | PyDOE (meilleur de 3) | TorchOED CPU | TorchOED GPU |
-|---|---|---|---|---|
-| 3 | 10³ | 4.5 s | **0.7 s** | 1.0 s |
-| 5 | 10³ | 7.3 s | **0.8 s** | 1.7 s |
-| 5 | 10⁴ | 199 s | 41 s | **9.2 s** |
-| 5 | 10⁵ | délai dépassé (> 30 min) | délai dépassé | **188 s** |
-
-Lorsque les deux outils ont terminé, TorchOED a obtenu un log-déterminant au moins aussi élevé dans quatre cas sur cinq. À trois facteurs et 100 000 candidats, le résultat était inférieur de 0,02 à celui de `fedorov` de PyDOE (21,75 contre 21,77). Les plans TorchOED de ces essais ont une borne d’efficacité certifiée d’environ 0,97.
-
-**Validation croisée avec R** (même métrique) : concordance du catalogue factoriel fractionnaire FrF2 (22/22) et des plans Plackett–Burman (3/3), de toutes les références composites centrées et Box–Behnken de rsm, ainsi que de l’exemple split-plot de skpr. Un cas de surface de réponse en blocs obtient un critère D supérieur à celui de `optBlock` d’AlgDesign (log-déterminant 18,03 contre 16,78). Chaque exécution externe consigne les versions exactes de R et des paquets. Voir les [rapports](reports/README.md).
-
-## Développement et feuille de route
-
-TorchOED est développé par un doctorant avec une équipe d’agents IA : un agent architecte rédige les spécifications mathématiques et relit chaque pull request à un commit précis ; des agents ingénieurs implémentent, testent et mesurent. Chaque fusion exige une CI verte sous Linux, Windows et macOS ; chaque nouvelle identité est vérifiée par des oracles rationnels exacts ou exhaustifs ; des cas réservés figés sont exécutés chaque semaine et publiés tels quels. Tout le processus est public dans les Issues et les pull requests.
-
-Le projet est en phase pré-1.0 (0.10.0 sur TestPyPI) ; l’API peut encore évoluer. La feuille de route couvre les plans à remplissage de l’espace, les plans bayésiens I/D, la puissance par simulation pour les modèles linéaires généralisés, l’analyse par moindres carrés et REML, TorchOED Studio, les plans bayésiens et minimax sur GPU, puis la version 1.0 sur PyPI. Détails dans la [feuille de route](docs/VISION.md).
-
-[Démo de TorchOED Studio](https://johnnyzpiggy.github.io/TorchOED/studio/?replay)
+Préversion TestPyPI : **0.10.0**. Les fonctionnalités et résultats de recherche actuels sont disponibles sur `main`. Voir la [feuille de route](docs/ROADMAP.md) et la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md).
 
 ## Licence
 

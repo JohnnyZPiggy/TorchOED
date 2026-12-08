@@ -4,12 +4,49 @@
 
 ![TorchOED](../assets/torchoed-banner.png)
 
-**基于 PyTorch 的最优实验设计——为每个最优设计提供效率证书。**
+**面向大规模计算的最优实验设计与数学效率证书。**
 
-TorchOED 帮助你决定应该开展哪些实验。它通过统一的张量 API 支持 D-、A-、I-最优设计、区组设计、裂区设计、混料设计、筛选与响应面设计、空间填充设计、功效分析及设计诊断，并可与 PyTorch 模型结合。每个最优设计都附有经过数学证明的效率下界。
+TorchOED 是基于 PyTorch 的开源科学计算框架，融合最优实验设计、数学优化与 GPU 高性能计算。统一张量 API 连接经典与工业 DOE、模型驱动实验、鲁棒优化和贝叶斯信息增益。
 
 !!! info "项目状态"
-    0.10.0 是 [TestPyPI](https://test.pypi.org/project/torchoed/) 上的预发行版本；1.0 发布前 API 仍可能调整。要求 Python 3.11 或更高版本及 PyTorch 2.2 或更高版本。
+    TestPyPI 预发行版 **0.10.0** · Python ≥ 3.11 · PyTorch ≥ 2.2。科研成果对应 `main` 开发分支。
+
+## 科研成果
+
+| **10,000,000** | **32.35×** | **99.9999%** | **162** |
+|:---:|:---:|:---:|:---:|
+| 已求解候选点规模 | A100 加速比¹ | 效率目标¹² | 标准基准问题 |
+
+main 开发分支科研成果 · 2026 年 12 月 8 日。
+
+## cuOED · GPU 高性能优化
+
+![GPU speedup](../assets/gpu-speedup.svg)
+
+百万候选点 A-optimal Pairwise 求解时间中位数：**A100 5.23 秒**，**CPU 168.63 秒**。D/A/I 低秩敏感度更新将主要更新复杂度从 O(mp²) 降至 O(mp + p²)，结合周期性 Cholesky 刷新与双精度效率计算。当前 GPU 引擎采用 PyTorch CUDA 算子。
+
+¹ A-optimal pairwise，100 万候选点，p = 10，Float64，同一 A100-SXM4-40GB / 12 线程 Xeon 主机上五个随机种子的配对加速比中位数。² D/A、Pairwise/Away-step：10⁴–10⁶ 规模 120/120 组通过；10⁷ 规模在 L4 与 T4 会话累计 12/12 组通过。效率下界目标 ≥ 1 − 10⁻⁶。
+
+## 科研生态
+
+![TorchOED research ecosystem](../assets/research-ecosystem.svg)
+
+| Module | 核心功能 |
+|---|---|
+| **TorchOED Core** | 精确与近似最优设计 D/A/I/E、约束、区组、裂区、混料、筛选及模型驱动序贯实验。 |
+| **cuOED** | GPU Pairwise/Away-step Frank–Wolfe、乘法优化、低秩更新与解析步长。 |
+| **Robust OED** | 有限情景标准化 Maximin、不精确局部归一化效率界、整数化与连续参数盒下界。 |
+| **Bayesian OED** | 解析线性高斯 EIG、贪婪选择、NMC、PCE、变分后验和边际信息增益界。 |
+| **Continuous OED** | 超立方体、球体、单纯形的连续区域敏感度界；已测 10/10 个连续单纯形 D/I 案例效率下界 ≥ 0.999999。 |
+| **TorchOED Studio** | 设计、评价、比较、导出、最小二乘、REML、预测分析。 |
+| **OEDBench** | 162 个基准问题：18 个连续立方体、99 个有限立方体/单纯形、45 个球体网格。R OptimalDesign 在初次运行与延长时限重测中匹配全部 144 个有限候选问题，证书违反数为 0。 |
+| **MCP Server & R Bridge** | 无状态 MCP 设计分析工具与 reticulate R 接口，均复现 14 个已公开 Studio 工作流步骤。 |
+
+[Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [API](https://johnnyzpiggy.github.io/TorchOED/api/) · [R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
+
+## 可复现科研证据
+
+[A100 性能曲线](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [L4 千万级实验](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 第三轮](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 第四轮](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [技术报告](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md)
 
 ## 安装
 

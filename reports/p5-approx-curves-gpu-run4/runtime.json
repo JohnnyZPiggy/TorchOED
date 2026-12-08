@@ -1,0 +1,78 @@
+{
+  "issue": 1241,
+  "run": 4,
+  "scientific_status": "PASS",
+  "raw_status": "PASS",
+  "row_counts": {
+    "PASS": 3,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "library_pin": "71f32e37e86231273071950228c583cd7e22c007",
+  "checkout_sha": "71f32e37e86231273071950228c583cd7e22c007",
+  "driver_commit": "3432c875a36d9ea85ee3c161d5d94583880508dc",
+  "driver_blob_sha": "1d49ebdfe0b2490735b5853ea97e57c4250a1431",
+  "driver_diff_vs_run3": "+10 / -11 lines",
+  "driver_pushed_before_allocation": true,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "cli_version": "0.7.4",
+  "session": "p5run4",
+  "gpu_order_tried": [
+    "A100 (unavailable)",
+    "H100 (unavailable)",
+    "L4 (unavailable)",
+    "T4 (allocated)"
+  ],
+  "first_row_started_utc": "2026-12-08T07:35:34.818818+00:00",
+  "deadline_utc": "2026-12-08T10:05:00+00:00",
+  "stopped_utc": "2026-12-08T09:09:03+00:00",
+  "readback_utc": "2026-12-08T09:09:03+00:00",
+  "science_seconds": 5010.995312913,
+  "results_bytes": 2192,
+  "results_sha256": "05c42ea41a44809bb5d6e2ce9ff43dd549275044f518b154cd8acf884b6a9814",
+  "remote_sha256": "05c42ea41a44809bb5d6e2ce9ff43dd549275044f518b154cd8acf884b6a9814",
+  "hash_equal": true,
+  "results_committed_and_pushed_before_stop": "8e22363",
+  "runtime_released_by_readback": true,
+  "active_assignments": 0,
+  "cu_per_hour_allocated": 1.32,
+  "cu_per_hour_after_stop": 0.0,
+  "balance_before": 210.49,
+  "balance_after": 208.43,
+  "run_cu_displayed": 2.06,
+  "run_cu_conservative": 2.08,
+  "month_before_displayed": 84.4,
+  "month_before_conservative": 89.19,
+  "month_displayed": 86.46,
+  "month_conservative": 91.27,
+  "task_budget_cu": 25.0,
+  "month_budget": 200.0,
+  "month_hard_stop": 185.0,
+  "sessions_output": "[colab] No active sessions found on server.",
+  "usage_output": "Current balance: 208.43 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
+}

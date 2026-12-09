@@ -208,9 +208,9 @@ Returns int64 `counts`, ascending repeated candidate `ids` and the rounding effi
 
 Returns `worst_efficiency_lower`, `ratio_bound`, `scenario_values`, `local_values`, `local_bounds` and `lam`. By §161–§162, `ratio_bound` lower-bounds the ratio to the standardized maximin optimum over the supplied finite scenarios only. No shared maximin optimizer is run; local `approximate_design` solves supply the normalizer enclosures.
 
-`maximin_design(F, criterion="D", *, B=None, tol=1e-6, max_iter=10_000, initial_weights=None, local_tol=1e-9, local_max_iter=100_000)`
+`maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-6, max_iter: int = 10_000, initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9, local_max_iter: int = 100_000, method: str = "frank_wolfe", delta: float = 0.5) -> dict[str, torch.Tensor | float | int | str]`
 
-Returns fresh `weights`, `worst_efficiency_lower`, `ratio_bound`, `iterations`, `temperature` and `reason` using §163 smoothed Frank–Wolfe with enclosed local normalizers. Certification concerns the supplied finite scenarios only; `max_iter`, `temperature` and `line_search` stops do not claim convergence, a rate or true-prior robustness.
+Returns fresh `weights`, `worst_efficiency_lower`, `ratio_bound`, `iterations`, `temperature` and `reason` using §163 smoothed Frank–Wolfe with enclosed local normalizers. Certification concerns the supplied finite scenarios only; `max_iter`, `temperature` and `line_search` stops do not claim convergence, a rate or true-prior robustness. `method="mirror_prox"` is the `docs/P9_GATE.md` §180–§181 restricted adaptive entropic mirror-prox for D (weights ≥ δ/m on every candidate; suits small interior problems). The returned certificate is always the §161 enclosure at the returned design.
 
 `box_lower_bound(F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor, half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None) -> dict[str, float]`
 

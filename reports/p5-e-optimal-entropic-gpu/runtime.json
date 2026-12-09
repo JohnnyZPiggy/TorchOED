@@ -1,0 +1,79 @@
+{
+  "issue": 1364,
+  "scientific_status": "PARTIAL",
+  "raw_status": "BLOCKED",
+  "row_counts": {
+    "PASS": 17,
+    "BLOCKED": 1,
+    "NOT_RUN": 2
+  },
+  "library_pin": "e26d9e6862a3efae61426c88bfeaf7f1f4f96ac1",
+  "checkout_sha": "e26d9e6862a3efae61426c88bfeaf7f1f4f96ac1",
+  "driver_commit": "47b945068e2f7b156377defb99ddc280e24845bb",
+  "driver_blob_sha": "c8e4092b920046ccbd87aa300bee3d846a0c7f4d",
+  "driver_pushed_before_allocation": true,
+  "methods": [
+    "entropic",
+    "adaptive"
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "cli_version": "0.7.4",
+  "session": "issue1364",
+  "gpu_order_tried": [
+    "A100 (unavailable)",
+    "H100 (unavailable)",
+    "L4 (allocated)"
+  ],
+  "first_row_started_utc": "2026-12-09T21:36:02.403492+00:00",
+  "deadline_utc": "2026-12-09T23:35:00Z",
+  "stopped_utc": "2026-12-09T23:14:32Z",
+  "readback_utc": "2026-12-09T23:14:36Z",
+  "science_seconds": 5400.03,
+  "results_bytes": 14030,
+  "results_sha256": "9d96ecd3e9337f87e681af0f7b35bf5d1feb1c0b64a299b4fbcb38d69dcd2cbd",
+  "remote_sha256": "9d96ecd3e9337f87e681af0f7b35bf5d1feb1c0b64a299b4fbcb38d69dcd2cbd",
+  "hash_equal": true,
+  "results_committed_and_pushed_before_stop": "40d276a0ada72f0515322fd641e0cb18706b745b",
+  "runtime_released_by_readback": true,
+  "active_assignments": 0,
+  "cu_per_hour_allocated": 2.73,
+  "cu_per_hour_after_stop": 0.0,
+  "balance_before": 200.26,
+  "balance_after": 195.81,
+  "run_cu_displayed": 4.45,
+  "run_cu_conservative": 4.51,
+  "month_before_displayed": 94.52,
+  "month_before_conservative": 99.85,
+  "month_displayed": 98.97,
+  "month_conservative": 104.36,
+  "task_budget_cu": 45.0,
+  "month_budget": 200.0,
+  "month_hard_stop": 185.0,
+  "sessions_output": "[colab] No active sessions found on server.",
+  "usage_output": "Current balance: 195.81 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
+}

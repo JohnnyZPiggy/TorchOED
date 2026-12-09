@@ -55,3 +55,41 @@ def box_lower_bound(
         "absolute": (D_lo - b0_val) / p - l1p(rd),
         "epsilon": eps, "kappa": kappa, "b0": b0_val,
     }
+
+
+def box_hessian_bounds(
+    model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor
+) -> torch.Tensor:
+    """Closed-form Hessian operator-norm bounds H_i over a parameter box (P9 gate §185); float64 bounds, not interval certificates."""
+    d = {"michaelis_menten": 2, "emax": 3, "exp_decay": 2, "logistic": 2}.get(model)
+    bad = (
+        d is None or x.ndim != 1 or x.shape[0] < 1 or x.dtype != torch.float64 or not torch.isfinite(x).all()
+        or lower.shape != (d,) or lower.dtype != torch.float64 or lower.device != x.device or not torch.isfinite(lower).all()
+        or upper.shape != (d,) or upper.dtype != torch.float64 or upper.device != x.device or not torch.isfinite(upper).all()
+        or (lower > upper).any().item()
+    )
+    if bad:
+        raise ValueError("invalid box_hessian_bounds inputs")
+    if model in ("michaelis_menten", "emax"):
+        k = 1 if model == "emax" else 0
+        if (x < 0.0).any().item() or lower[k + 1].item() <= 0.0:
+            raise ValueError("invalid box_hessian_bounds inputs")
+        bx = lower[k + 1] + x
+        C, D = 2.0 * x / (bx**3), 6.0 * x * torch.maximum(lower[k].abs(), upper[k].abs()) / (bx**4)
+        return torch.sqrt(3.0 * C * C + D * D)
+    if model == "exp_decay":
+        if (x < 0.0).any().item():
+            raise ValueError("invalid box_hessian_bounds inputs")
+        eb = torch.exp(-lower[1] * x)
+        C, D = (x * x) * eb, torch.maximum(lower[0].abs(), upper[0].abs()) * (x**3) * eb
+        return torch.sqrt(3.0 * C * C + D * D)
+    z_lo = lower[0] + torch.minimum(lower[1] * x, upper[1] * x)
+    z_hi = upper[0] + torch.maximum(lower[1] * x, upper[1] * x)
+    z_min = torch.where((z_lo <= 0.0) & (z_hi >= 0.0), torch.zeros_like(z_lo), torch.minimum(z_lo.abs(), z_hi.abs()))
+    z_max = torch.maximum(z_lo.abs(), z_hi.abs())
+    s_max, s_min = torch.exp(-0.5 * z_min) / (1.0 + torch.exp(-z_min)), torch.exp(-0.5 * z_max) / (1.0 + torch.exp(-z_max))
+    s2 = lambda s: (s * (1.0 - 8.0 * s * s)).abs() * 0.25
+    sc = 24.0**-0.5
+    best = torch.maximum(s2(s_min), s2(s_max))
+    best = torch.where((s_min <= sc) & (sc <= s_max), torch.maximum(best, torch.full_like(best, abs(sc * (1.0 - 8.0 * sc * sc)) * 0.25)), best)
+    return ((1.0 + x * x) ** 1.5) * best

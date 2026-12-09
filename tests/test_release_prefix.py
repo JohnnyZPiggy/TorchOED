@@ -1,6 +1,6 @@
 import importlib
 import torch
-s = importlib.import_module('torchoed.d_optimal_design')
+s = importlib.import_module('torchoed.solvers.exact')
 
 
 def test_release_prefix_capacity_and_winner_resume(monkeypatch):

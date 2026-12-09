@@ -5,7 +5,7 @@ import importlib
 import torch
 from oracle_exchange import determinant, linear_value
 
-search = importlib.import_module('torchoed.d_optimal_design')
+search = importlib.import_module('torchoed.solvers.exact')
 ROWS = [[1,0,0],[0,1,0],[0,0,1],[2,0,0],[0,2,0],[0,0,2],[2,2,2]]
 
 

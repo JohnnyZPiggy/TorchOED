@@ -200,6 +200,10 @@ Returns `weights`, `value`, `efficiency_bound` and `iterations` for approximate 
 
 Returns `weights`, `value`, `upper`, `efficiency_bound`, `E` and `iterations` for E-optimal approximate designs in CPU or CUDA float64 by `docs/P5_GATE.md` §177 Euclidean extragradient. `value <= V <= upper` and `efficiency_bound = value / upper` lower-bounds E-efficiency when `V > 0`; ergodic rate `upper - value <= 2 L_bd / T` with no last-iterate guarantee; float64 bounds, not interval certificates.
 
+`kiefer_certificate(F: torch.Tensor, weights: torch.Tensor, q: float, *, E: torch.Tensor | None = None) -> dict[str, torch.Tensor | float]`
+
+Returns `value`, `S`, `sensitivities`, `efficiency_bound`, `dual` and `upper` for Kiefer Φ_q optimality (`q <= 0`; `q = 0` D, `q = -1` A) by `docs/P5_GATE.md` §184; `value <= V <= upper` and `efficiency_bound <= value / V` for finite candidates.
+
 `efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]`
 
 Returns int64 `counts`, ascending repeated candidate `ids` and the rounding efficiency bound `epsilon` by `docs/P3_GATE.md` §151, for float64 weights and `n` at least the support size. Multiplying `epsilon` by the approximate design certificate bounds efficiency relative to the approximate optimum and the best exact design.

@@ -14,6 +14,7 @@ from .features import mixture_process_features, scheffe_features, polynomial_fea
 from .sampling import lhs, sobol, space_filling_diagnostics, fast_flexible_filling
 from .information import compare_designs, design_diagnostics, exact_information, weighted_information, glm_power
 from .criteria import distinct_d_efficiency_bound, d_optimality, a_optimality, e_optimality, c_optimality, g_optimality, v_optimality, i_optimality
+from .criteria.kiefer import kiefer_certificate
 from .exchange import fedorov_exchange, round_and_polish
 from .two_swap import score_two_swaps
 from .k2_exchange import k2_exchange
@@ -23,7 +24,7 @@ __all__ = ["maximin_rounding", "maximin_design", "maximin_certificate", "efficie
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
            "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch",
-           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "ball_certificate", "simplex_certificate", "mnl_information", "maxdiff_information", "choice_error", "continuous_design", "choice_design", "information_batch", "alpha_design", "linear_gaussian_eig", "greedy_eig_design", "nmc_eig", "pce_eig", "posterior_eig_bound", "marginal_eig_bound", "gradient_design", "box_lower_bound", "e_optimal_design"]
+           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "ball_certificate", "simplex_certificate", "mnl_information", "maxdiff_information", "choice_error", "continuous_design", "choice_design", "information_batch", "alpha_design", "linear_gaussian_eig", "greedy_eig_design", "nmc_eig", "pce_eig", "posterior_eig_bound", "marginal_eig_bound", "gradient_design", "box_lower_bound", "e_optimal_design", "kiefer_certificate"]
 from .continuous import ball_certificate, box_certificate, continuous_design, simplex_certificate
 from .choice import choice_design, choice_error, maxdiff_information, mnl_information
 from .bayes import linear_gaussian_eig, greedy_eig_design, nmc_eig, pce_eig, posterior_eig_bound, marginal_eig_bound, gradient_design

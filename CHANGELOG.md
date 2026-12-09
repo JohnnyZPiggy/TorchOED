@@ -106,6 +106,11 @@
 - `examples/gradient_pce_decay.py`: `gradient_design` on a common-random-number PCE-EIG objective for exponential decay, x = 0.9168 vs 501-grid argmax 0.92 (#1271, PR #1317).
 - Modular architecture slice M1a: information assembly moved to `torchoed/operators/information.py`, legacy imports unchanged; import-policy test recursive (#1289, PR #1313).
 - Gate text committed: I §182 (#1273, PR #1311), P5 §183 (#1275, PR #1310), P9 §185–§187 and §189 (#1303, PR #1315); website `maximin_design` entry documents `method="mirror_prox"` (#1269, PR #1314).
+- `e_optimal_design(method="adaptive")`: §183 (a) adaptive Euclidean extragradient; f = (1, x, x²), tol = 1e-3: 101 points 48 439 → 2 772 iterations; 1001 points certifies 0.999000 in 2 835 iterations where the fixed step stops at max_iter (0.998938) (#1276, PR #1331).
+- `torchoed.certificates.screening.screen_d`, `screen_maximin`: §189 safe candidate screening for D and finite-scenario maximin D designs; quadratic 201-grid screens 98.5 % at the optimum (#1319, PR #1332).
+- `torchoed.robust.box_hessian_bounds`: §185 closed-form Hessian bounds for `box_lower_bound` (Michaelis–Menten, Emax, exponential decay, logistic) (#1322, PR #1334).
+- Modular slice M4a: `torchoed.criteria` is a package (`criteria/optimality.py`), imports unchanged (#1294, PR #1330).
+- Gate text committed: P5 §184, §188, §190, §191 (#1293, PR #1329).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

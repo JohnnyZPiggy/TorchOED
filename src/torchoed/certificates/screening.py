@@ -69,3 +69,42 @@ def screen_maximin(
             hi = torch.where(cond, hi, mid)
         b = torch.maximum(b_exp, lo.exp())
     return (d < b[:, None] * (1.0 - 1e-9)).all(dim=0)
+
+
+def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Tensor:
+    """Return a bool mask of candidates certified zero in every Kiefer Phi_q-optimal design (§190 (a))."""
+    if isinstance(q, bool) or not isinstance(q, (int, float)) or q != q or abs(q) == float("inf") or q >= 0.0:
+        raise ValueError("screen_kiefer requires finite q < 0")
+    r, m = -float(q), F.shape[0]
+    lam, U = torch.linalg.eigh(weighted_information(F, weights))
+    if float(lam.min()) <= 0.0:
+        return torch.zeros(m, dtype=torch.bool, device=F.device)
+    S = (lam ** (-r)).sum()
+    d = ((F @ U).square() * (lam ** (-r - 1.0))).sum(dim=-1)
+    D, row_norms2 = d.max(), F.square().sum(dim=-1)
+    R = row_norms2.max()
+    m_spec = S ** (-1.0 / r)
+    c = r * (r + 1.0) * (R ** (-r - 2.0))
+    e = (2.0 * r * (D - S).clamp_min(0.0) / c).sqrt()
+    C = (r + 1.0) * (m_spec ** (-r - 2.0))
+    if not bool(torch.isfinite(S) and torch.isfinite(D) and torch.isfinite(e) and torch.isfinite(C)):
+        return torch.zeros(m, dtype=torch.bool, device=F.device)
+    return d + row_norms2 * C * e < S * ((D / S) ** (-r)) * (1.0 - 1e-9)
+
+
+def screen_e(F: torch.Tensor, weights: torch.Tensor, E: torch.Tensor) -> torch.Tensor:
+    """Return a bool mask of candidates certified zero in every E-optimal design (§190 (b), G = 0 rule)."""
+    M = weighted_information(F, weights)
+    m, p = F.shape
+    if (not isinstance(E, torch.Tensor) or E.shape != (p, p) or not bool(torch.isfinite(E).all())
+            or not torch.allclose(E, E.mT, atol=1e-12, rtol=1e-12) or abs(float(torch.trace(E)) - 1.0) > 1e-12):
+        raise ValueError("E must be a finite symmetric PSD (p, p) tensor with trace 1")
+    E_sym = 0.5 * (E + E.mT)
+    if float(torch.linalg.eigvalsh(E_sym)[0]) < -1e-12:
+        raise ValueError("E must be a finite symmetric PSD (p, p) tensor with trace 1")
+    L = float(torch.linalg.eigvalsh(M)[0])
+    a = ((F @ E_sym) * F).sum(dim=-1)
+    U = float(a.max())
+    if U - L <= 1e-12 * max(U, 1.0):
+        return a < U * (1.0 - 1e-9)
+    return torch.zeros(m, dtype=torch.bool, device=F.device)

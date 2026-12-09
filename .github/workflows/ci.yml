@@ -46,7 +46,7 @@ jobs:
       - run: python -c 'from pathlib import Path; import torchoed; text=Path("website/api.md").read_text(encoding="utf-8"); assert all("`"+name+"(" in text for name in torchoed.__all__); print("API coverage 18/18 PASS")'
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

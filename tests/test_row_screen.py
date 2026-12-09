@@ -1,6 +1,6 @@
 import importlib
 import torch
-s = importlib.import_module('torchoed.d_optimal_design')
+s = importlib.import_module('torchoed.solvers.exact')
 
 
 def test_row_screen_dense_entries_and_resume(monkeypatch):

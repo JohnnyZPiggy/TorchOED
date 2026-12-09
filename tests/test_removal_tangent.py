@@ -3,7 +3,7 @@ from itertools import combinations
 import importlib
 import torch
 from oracle_exchange import linear_value
-s = importlib.import_module('torchoed.d_optimal_design')
+s = importlib.import_module('torchoed.solvers.exact')
 ROWS = [[-2,0,-2],[1,-1,2],[-2,1,0],[0,1,-2],[1,-1,1],[-2,0,2],[-1,-1,2],[-2,0,-2]]  # randint seed 145
 
 

@@ -13,7 +13,7 @@ def screened_features():
 
 
 def test_cpu_screened_paths(monkeypatch, screened_features):
-    search = importlib.import_module('torchoed.d_optimal_design')
+    search = importlib.import_module('torchoed.solvers.exact')
     calls = set()
     for name in ('_linear_removal_tiles', '_linear_prefix_tiles'):
         original = getattr(search, name)

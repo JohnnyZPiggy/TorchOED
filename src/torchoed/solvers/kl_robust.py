@@ -1,5 +1,4 @@
 """KL-ambiguity distributionally robust D-optimal approximate design (§186)."""
-import math
 import torch
 
 from ..operators.information import weighted_information
@@ -17,39 +16,38 @@ def _scenario_stats(F: torch.Tensor, w: torch.Tensor, c: torch.Tensor) -> tuple[
 def _worst_prior(l: torch.Tensor, q: torch.Tensor, rho: float) -> tuple[torch.Tensor, float]:
     if rho == 0.0:
         return q.clone(), float((q * l).sum())
-    l_min = float(l.min())
-    span = float(l.max()) - l_min
-    if span <= 1e-12:
+    l_min = l.min()
+    span = l.max() - l_min
+    if float(span) <= 1e-12:
         return q.clone(), float((q * l).sum())
     S = l <= l_min + 1e-12
-    if rho >= -math.log(float(q[S].sum())):
+    if rho >= float(-q[S].sum().log()):
         pi = torch.where(S, q, torch.zeros_like(q))
-        return pi / pi.sum(), l_min
-    dl_l, lq_l = (l - l_min).tolist(), q.log().tolist()
+        return pi / pi.sum(), float(l_min)
+    log_q, dl = q.log(), l - l_min
 
-    def eval_a(la: float) -> tuple[list[float], float, float]:
-        a = math.exp(la)
-        zs = [-x / a + y for x, y in zip(dl_l, lq_l)]
-        mz = max(zs)
-        es = [math.exp(z - mz) for z in zs]
-        se = sum(es)
-        lse = mz + math.log(se)
-        ps = [e / se for e in es]
-        return ps, sum(p * (z - lse - y) for p, z, y in zip(ps, zs, lq_l)), l_min - a * lse - a * rho
+    def eval_a(la: torch.Tensor) -> tuple[torch.Tensor, float, float]:
+        a = la.exp()
+        z = -dl / a + log_q
+        lse = torch.logsumexp(z, dim=0)
+        log_pi = z - lse
+        pi = log_pi.exp()
+        return pi, float((pi * (log_pi - log_q)).sum()), float(l_min - a * lse - a * rho)
 
-    lo, hi = math.log(span) - 10.0, math.log(span) + 10.0
+    ls = span.log()
+    lo, hi = ls - 10.0, ls + 10.0
     while eval_a(lo)[1] <= rho:
-        lo -= 10.0
+        lo = lo - 10.0
     while eval_a(hi)[1] > rho:
-        hi += 10.0
+        hi = hi + 10.0
     for _ in range(100):
         mid = 0.5 * (lo + hi)
         if eval_a(mid)[1] > rho:
             lo = mid
         else:
             hi = mid
-    ps, _, dual = eval_a(hi)
-    return q.new_tensor(ps), dual
+    pi, _, dual = eval_a(hi)
+    return pi, dual
 
 
 def kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: torch.Tensor | None = None,
@@ -66,9 +64,9 @@ def kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: tor
             or prior.device != F.device or not bool(torch.isfinite(prior).all())
             or bool((prior <= 0).any()) or abs(float(prior.sum()) - 1.0) > 1e-12):
         raise ValueError("prior must be a strictly positive float64 probability vector (K,)")
-    if (isinstance(rho, bool) or not isinstance(rho, (int, float)) or not math.isfinite(rho) or rho < 0.0
-            or isinstance(delta, bool) or not isinstance(delta, (int, float)) or not (0.0 < delta < 1.0)
-            or type(steps) is not int or steps < 1):
+    if (isinstance(rho, bool) or not isinstance(rho, (int, float)) or rho != rho or abs(rho) == float("inf")
+            or rho < 0.0 or isinstance(delta, bool) or not isinstance(delta, (int, float))
+            or not (0.0 < delta < 1.0) or type(steps) is not int or steps < 1):
         raise ValueError("require finite rho >= 0, 0 < delta < 1, and int steps >= 1")
     c_vec = F.new_zeros((K,)) if c is None else c
     if (not isinstance(c_vec, torch.Tensor) or c_vec.shape != (K,) or c_vec.dtype != torch.float64

@@ -90,6 +90,12 @@
 - Add P9 gate §180: game view for finite-scenario standardized maximin D-designs, restricted entropic mirror-prox and the three-candidate Michaelis–Menten oracle ([Math] #1193, #1247).
 - Add grid-free simplex certificates to the OEDBench website page (#1249).
 - Update the technical report: P5 runs 2–3, grid-free simplex bounds, a new robust and game-theoretic design section, P7 gate §179 (#1250).
+- Add P9 gate §181: adaptive entropic mirror-prox backtracking rule with float64 slack (#1251, PR #1257).
+- Add `posterior_eig_bound` and `marginal_eig_bound`: variational posterior lower and marginal upper EIG bounds in nats (§179, #1226, PR #1260).
+- Add §180 three-candidate Michaelis–Menten oracle tests for `maximin_certificate` and `maximin_design` (#1242, PR #1261).
+- Add the runnable `examples/e_optimal_quadratic.py` checking `e_optimal_design` against the §177 quadratic oracle V = 1/5 (#1243, PR #1262).
+- Add the runnable `examples/variational_eig_bounds.py` comparing `nmc_eig`, `pce_eig`, `posterior_eig_bound` and `marginal_eig_bound` against closed-form linear-Gaussian EIG (#1255, PR #1263).
+- Add CUDA m = 10⁷ run 4 on Tesla T4: remaining 3 A rows 3/3 PASS within the 2400 s row limit, peak 6.17 GB (`reports/p5-approx-curves-gpu-run4/`, #1241, PR #1259).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

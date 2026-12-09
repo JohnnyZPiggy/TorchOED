@@ -96,6 +96,12 @@
 - Add the runnable `examples/e_optimal_quadratic.py` checking `e_optimal_design` against the §177 quadratic oracle V = 1/5 (#1243, PR #1262).
 - Add the runnable `examples/variational_eig_bounds.py` comparing `nmc_eig`, `pce_eig`, `posterior_eig_bound` and `marginal_eig_bound` against closed-form linear-Gaussian EIG (#1255, PR #1263).
 - Add CUDA m = 10⁷ run 4 on Tesla T4: remaining 3 A rows 3/3 PASS within the 2400 s row limit, peak 6.17 GB (`reports/p5-approx-curves-gpu-run4/`, #1241, PR #1259).
+- Add `e_optimal_design` CPU scaling evidence (§177, d = 2–4, N = 101–1001, `max_iter = 50_000`): only d = 2, N = 101 certifies (48 439 iterations, 32.1 s); larger N or d hit `max_iter` with `efficiency_bound` down to 0.931982 at d = 4, N = 1001 (`reports/p5-e-optimal-cpu/`, #1253, PR #1280).
+- Add `maximin_design(method="mirror_prox")`: adaptive entropic mirror-prox for standardized maximin D-designs (§180–§181, #1254, PR #1279).
+- Add `gradient_design`: projected Adam ascent over continuous designs on a box (#1265, PR #1281).
+- Add `e_optimal_design` same-host CPU vs CUDA on NVIDIA L4 to N ≈ 10⁶: 12/12 rows PASS, CUDA/CPU 9.24× (quadratic) and 10.71× (random p = 10) at N ≈ 10⁶ (#1268, PR #1285).
+- Add Week 23 frozen held-out H63–H65 run once as-is: 2/3 MATCH (#877, PR #1282).
+- Adopt Scientist decisions in docs: modular architecture (`docs/MODULAR_ARCHITECTURE.md`, PR #1286) and post-P10 phases P11–P17 (PR #1287).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

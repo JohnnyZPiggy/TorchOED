@@ -13,7 +13,7 @@ def test_installed_package_without_pydoe():
 
 
 def test_package_imports_only_torch():
-    for source in Path(torchoed.__file__).parent.glob("*.py"):
+    for source in Path(torchoed.__file__).parent.rglob("*.py"):
         tree = ast.parse(source.read_text(encoding="utf-8"))
         imports = {node.module.split(".")[0] for node in ast.walk(tree)
                    if isinstance(node, ast.ImportFrom) and not node.level}

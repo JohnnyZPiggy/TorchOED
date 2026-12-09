@@ -643,17 +643,23 @@ def _project_spectraplex(A: torch.Tensor) -> torch.Tensor:
     return (vecs * _project_simplex(vals)) @ vecs.T
 
 
-def e_optimal_design(F: torch.Tensor, *, tol: float = 1e-4, max_iter: int = 100_000) -> dict[str, torch.Tensor | float | int]:
-    """E-optimal approximate design by §177 Euclidean extragradient with a duality-gap certificate.
+def e_optimal_design(
+    F: torch.Tensor, *, tol: float = 1e-4, max_iter: int = 100_000, method: str = "extragradient"
+) -> dict[str, torch.Tensor | float | int]:
+    """E-optimal approximate design by §177 fixed-step or §183(a) adaptive Euclidean extragradient.
 
     Returns L = value <= V <= upper = U (V the E-optimal lambda_min); efficiency_bound = L / U
-    lower-bounds lambda_min(M(w_bar)) / V when V > 0. Ergodic rate U - L <= 2 L_bd / T with no
-    last-iterate guarantee. Float64 bounds, not interval certificates.
+    lower-bounds lambda_min(M(w_bar)) / V when V > 0. Ergodic rate U - L <= 2 L_bd / T (fixed)
+    or 4 L_bd / T (adaptive) with no last-iterate guarantee. Float64 bounds, not interval certificates.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
             or F.shape[1] < 1 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all())
-            or not (0.0 <= tol < 1.0) or type(max_iter) is not int or max_iter < 1):
-        raise ValueError("F must be finite float64 (N, p) with N >= p >= 1, 0 <= tol < 1, int max_iter >= 1")
+            or not (0.0 <= tol < 1.0) or type(max_iter) is not int or max_iter < 1
+            or method not in ("extragradient", "adaptive")):
+        raise ValueError(
+            "F must be finite float64 (N, p) with N >= p >= 1, 0 <= tol < 1, "
+            "int max_iter >= 1, method in ('extragradient', 'adaptive')"
+        )
     N, p = F.shape
     w = F.new_full((N,), 1.0 / N)
     E = torch.eye(p, dtype=F.dtype, device=F.device) / p
@@ -664,18 +670,48 @@ def e_optimal_design(F: torch.Tensor, *, tol: float = 1e-4, max_iter: int = 100_
     w_sum = torch.zeros_like(w)
     E_sum = torch.zeros_like(E)
     w_bar, E_bar, L, U, T = w, E, 0.0, 0.0, 0
-    for T in range(1, max_iter + 1):
-        wy = _project_simplex(w + eta * ((F @ E) * F).sum(dim=1))
-        Ey = _project_spectraplex(E - eta * ((F * w[:, None]).T @ F))
-        w = _project_simplex(w + eta * ((F @ Ey) * F).sum(dim=1))
-        E = _project_spectraplex(E - eta * ((F * wy[:, None]).T @ F))
-        w_sum += wy
-        E_sum += Ey
-        w_bar = w_sum / T
-        E_bar = E_sum / T
-        M_bar = (F * w_bar[:, None]).T @ F
-        L = float(torch.linalg.eigvalsh(M_bar)[0])
-        U = float(((F @ E_bar) * F).sum(dim=1).max())
-        if U > 0.0 and L >= (1.0 - tol) * U:
-            break
+    if method == "extragradient":
+        for T in range(1, max_iter + 1):
+            wy = _project_simplex(w + eta * ((F @ E) * F).sum(dim=1))
+            Ey = _project_spectraplex(E - eta * ((F * w[:, None]).T @ F))
+            w = _project_simplex(w + eta * ((F @ Ey) * F).sum(dim=1))
+            E = _project_spectraplex(E - eta * ((F * wy[:, None]).T @ F))
+            w_sum += wy
+            E_sum += Ey
+            w_bar = w_sum / T
+            E_bar = E_sum / T
+            M_bar = (F * w_bar[:, None]).T @ F
+            L = float(torch.linalg.eigvalsh(M_bar)[0])
+            U = float(((F @ E_bar) * F).sum(dim=1).max())
+            if U > 0.0 and L >= (1.0 - tol) * U:
+                break
+    else:
+        eta_sum = 0.0
+        for T in range(1, max_iter + 1):
+            gw = ((F @ E) * F).sum(dim=1)
+            Mw = (F * w[:, None]).T @ F
+            if T > 1:
+                eta *= 2.0
+            while True:
+                wy = _project_simplex(w + eta * gw)
+                Ey = _project_spectraplex(E - eta * Mw)
+                gwy = ((F @ Ey) * F).sum(dim=1)
+                Mwy = (F * wy[:, None]).T @ F
+                dF = float(((gwy - gw).square().sum() + (Mwy - Mw).square().sum()).sqrt())
+                dy = float(((wy - w).square().sum() + (Ey - E).square().sum()).sqrt())
+                if eta * dF <= dy + 1e-13 * eta:
+                    break
+                eta *= 0.5
+            w = _project_simplex(w + eta * gwy)
+            E = _project_spectraplex(E - eta * Mwy)
+            w_sum += eta * wy
+            E_sum += eta * Ey
+            eta_sum += eta
+            w_bar = w_sum / eta_sum
+            E_bar = E_sum / eta_sum
+            M_bar = (F * w_bar[:, None]).T @ F
+            L = float(torch.linalg.eigvalsh(M_bar)[0])
+            U = float(((F @ E_bar) * F).sum(dim=1).max())
+            if U > 0.0 and L >= (1.0 - tol) * U:
+                break
     return dict(weights=w_bar, value=L, upper=U, efficiency_bound=L / U if U > 0.0 else 0.0, E=E_bar, iterations=T)

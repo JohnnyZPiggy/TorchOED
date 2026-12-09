@@ -298,6 +298,14 @@
   ],
   "type": "dict"
  },
+ "gradient_design": {
+  "keys": [
+   "design",
+   "history",
+   "value"
+  ],
+  "type": "dict"
+ },
  "greedy_eig_design": {
   "keys": [
    "eig",

@@ -429,3 +429,8 @@ Returns `{"eig": scalar, "se": scalar}` with `E[eig] <= EIG` for `log_q` fixed i
 
 Variational marginal EIG upper bound in nats (`docs/P7_GATE.md` §179) from joint prior-predictive draws `theta` `(N, d)` and `y` `(N, n)`, with `log_likelihood(y, theta[:, None, :])[:, 0]` and marginal `log_q(y)`.
 Returns `{"eig": scalar, "se": scalar}` with `E[eig] >= EIG` for `log_q` fixed independently of the evaluation samples (same-sample fitting can reverse the bias); `se` is the MC standard error of the bound.
+
+`gradient_design(objective, X0, *, lower=-1.0, upper=1.0, steps=500, lr=0.05)`
+
+Maximizes a differentiable scalar `objective(X)` over the box `lower <= X <= upper` by projected Adam ascent (local method; use multiple starts for nonconcave objectives, or fixed Monte Carlo samples with reparameterized `y` for EIG bounds).
+Returns `{"design": best_X, "value": best_value, "history": tensor}` where `history` has length `steps + 1` starting from `X0`.

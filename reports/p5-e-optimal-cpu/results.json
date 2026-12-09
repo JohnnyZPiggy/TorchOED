@@ -1,0 +1,149 @@
+{
+  "git_sha": "65d812a9592c4cb89d27b394360945f20cbebf66",
+  "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "threads": 4,
+  "tol": 0.001,
+  "max_iter": 50000,
+  "total_seconds": 271.383,
+  "rows": [
+    {
+      "d": 2,
+      "p": 3,
+      "N": 101,
+      "iterations": 48439,
+      "seconds": 32.056,
+      "value": 0.19991211640150341,
+      "upper": 0.2001122280335941,
+      "efficiency_bound": 0.9990000029780435,
+      "reason": "certified",
+      "num_weights_gt_1e3": 7,
+      "support_x": [
+        -1.0,
+        -0.04,
+        -0.02,
+        0.0,
+        0.02,
+        0.04,
+        1.0
+      ],
+      "oracle": "PASS"
+    },
+    {
+      "d": 2,
+      "p": 3,
+      "N": 1001,
+      "iterations": 50000,
+      "seconds": 46.513,
+      "value": 0.19990842306959378,
+      "upper": 0.2003391380114806,
+      "efficiency_bound": 0.9978500709039582,
+      "reason": "max_iter",
+      "num_weights_gt_1e3": 27,
+      "support_x": [
+        -1.0,
+        -0.998,
+        -0.022,
+        -0.02,
+        -0.018,
+        -0.016,
+        -0.014,
+        -0.012
+      ],
+      "oracle": "PASS"
+    },
+    {
+      "d": 3,
+      "p": 4,
+      "N": 101,
+      "iterations": 50000,
+      "seconds": 34.055,
+      "value": 0.03991105783177058,
+      "upper": 0.040091215176986675,
+      "efficiency_bound": 0.995506313679424,
+      "reason": "max_iter",
+      "num_weights_gt_1e3": 12,
+      "support_x": [
+        -1.0,
+        -0.54,
+        -0.52,
+        -0.5,
+        -0.48,
+        -0.46,
+        0.46,
+        0.48
+      ],
+      "oracle": "value<=upper"
+    },
+    {
+      "d": 3,
+      "p": 4,
+      "N": 1001,
+      "iterations": 50000,
+      "seconds": 49.661,
+      "value": 0.039866640940315716,
+      "upper": 0.0403648377674688,
+      "efficiency_bound": 0.9876576531776725,
+      "reason": "max_iter",
+      "num_weights_gt_1e3": 46,
+      "support_x": [
+        -1.0,
+        -0.998,
+        -0.516,
+        -0.514,
+        -0.512,
+        -0.51,
+        -0.508,
+        -0.506
+      ],
+      "oracle": "value<=upper"
+    },
+    {
+      "d": 4,
+      "p": 5,
+      "N": 101,
+      "iterations": 50000,
+      "seconds": 41.921,
+      "value": 0.0076760054532065795,
+      "upper": 0.007850895816595371,
+      "efficiency_bound": 0.9777235149370973,
+      "reason": "max_iter",
+      "num_weights_gt_1e3": 19,
+      "support_x": [
+        -1.0,
+        -0.74,
+        -0.72,
+        -0.7,
+        -0.68,
+        -0.66,
+        -0.06,
+        -0.04
+      ],
+      "oracle": "value<=upper"
+    },
+    {
+      "d": 4,
+      "p": 5,
+      "N": 1001,
+      "iterations": 50000,
+      "seconds": 67.175,
+      "value": 0.007631380169140376,
+      "upper": 0.008188334100491641,
+      "efficiency_bound": 0.9319820216766894,
+      "reason": "max_iter",
+      "num_weights_gt_1e3": 77,
+      "support_x": [
+        -1.0,
+        -0.998,
+        -0.722,
+        -0.72,
+        -0.718,
+        -0.716,
+        -0.714,
+        -0.712
+      ],
+      "oracle": "value<=upper"
+    }
+  ]
+}

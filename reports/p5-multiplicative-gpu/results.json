@@ -1,0 +1,1458 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "c37c6290f1689373035f7ed2106eb461bf44577a",
+  "driver_commit": "ddc3059f0f4add5a9a6bb389610388675cd1fc72",
+  "rows": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T12:58:34.604345+00:00",
+      "seconds": 2.519275558000004,
+      "iterations": 2299,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990033334004,
+      "value": 10.6829498721832,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 11164160
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T12:58:37.125638+00:00",
+      "seconds": 2.923785993000024,
+      "iterations": 2299,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990033334004,
+      "value": 10.682949872183197,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T12:58:40.051894+00:00",
+      "seconds": 8.559229116999973,
+      "iterations": 8950,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990004592827,
+      "value": -3.5200412560251007,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12046848
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T12:58:48.614776+00:00",
+      "seconds": 77.30154577300004,
+      "iterations": 8950,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990004592825,
+      "value": -3.5200412560251007,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:00:05.917878+00:00",
+      "seconds": 0.0002996510000343733,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:00:05.921331+00:00",
+      "seconds": 0.0006345939999619077,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:05.924130+00:00",
+      "seconds": 1.5924299159999578,
+      "iterations": 1137,
+      "reason": "converged",
+      "efficiency_bound": 0.9999991260032343,
+      "value": 10.68294990098219,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12133376
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:07.518291+00:00",
+      "seconds": 0.9431707459999643,
+      "iterations": 1137,
+      "reason": "converged",
+      "efficiency_bound": 0.9999991260032346,
+      "value": 10.682949900982214,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:08.467567+00:00",
+      "seconds": 2.5513822039999923,
+      "iterations": 3110,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990005281167,
+      "value": 10.406928933923004,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 11164160
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:11.021435+00:00",
+      "seconds": 6.096451272000024,
+      "iterations": 3110,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990005281165,
+      "value": 10.406928933923004,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:17.119745+00:00",
+      "seconds": 6.966179733000047,
+      "iterations": 7471,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990000895996,
+      "value": -3.6141898121008715,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12046848
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:00:24.088334+00:00",
+      "seconds": 62.39520768700004,
+      "iterations": 7471,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990000895996,
+      "value": -3.6141898121008724,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:01:26.485636+00:00",
+      "seconds": 0.000356741000018701,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:01:26.488810+00:00",
+      "seconds": 0.0006859840000288386,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:01:26.491971+00:00",
+      "seconds": 1.6019308359999513,
+      "iterations": 1155,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990398859527,
+      "value": 10.40692896846585,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12133888
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:01:28.096426+00:00",
+      "seconds": 2.663249747000009,
+      "iterations": 1155,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990398859508,
+      "value": 10.406928968465799,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:01:30.766620+00:00",
+      "seconds": 7.468963379999991,
+      "iterations": 9587,
+      "reason": "converged",
+      "efficiency_bound": 0.999999000311465,
+      "value": 10.025504454366633,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 11164160
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:01:38.237746+00:00",
+      "seconds": 21.979929707999986,
+      "iterations": 9587,
+      "reason": "converged",
+      "efficiency_bound": 0.999999000311465,
+      "value": 10.025504454366633,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:02:00.219611+00:00",
+      "seconds": 14.201670566999951,
+      "iterations": 15342,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990002716947,
+      "value": -3.74265052142147,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12046848
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:02:14.423455+00:00",
+      "seconds": 139.32701338599998,
+      "iterations": 15342,
+      "reason": "converged",
+      "efficiency_bound": 0.999999000271695,
+      "value": -3.7426505214214694,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:04:33.752570+00:00",
+      "seconds": 0.00031550799997148715,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:04:33.755536+00:00",
+      "seconds": 0.0006273280000641535,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:04:33.758636+00:00",
+      "seconds": 4.500197319999984,
+      "iterations": 3559,
+      "reason": "converged",
+      "efficiency_bound": 0.999999026584014,
+      "value": 10.025504455746235,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 12133888
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:04:38.260950+00:00",
+      "seconds": 4.359843983000019,
+      "iterations": 3559,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990265840139,
+      "value": 10.025504455746207,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:04:42.670669+00:00",
+      "seconds": 105.318671053,
+      "iterations": 21711,
+      "reason": "converged",
+      "efficiency_bound": 0.999999000090093,
+      "value": 12.422608168331077,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 34923008
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:06:27.991993+00:00",
+      "seconds": 341.899198899,
+      "iterations": 21711,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990000900932,
+      "value": 12.42260816833108,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:12:09.893354+00:00",
+      "seconds": 78.28072300600002,
+      "iterations": 13040,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990002778816,
+      "value": -2.9379384650325,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 43725312
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:13:28.176775+00:00",
+      "seconds": 900.0492995419997,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 269, in _multiplicative_design\n    L = torch.linalg.cholesky(M)\n  File \"/content/bench.py\", line 50, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:28:28.231311+00:00",
+      "seconds": 0.00041455400014456245,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:28:28.234678+00:00",
+      "seconds": 0.006013254999743367,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:28:28.243561+00:00",
+      "seconds": 4.250666922999699,
+      "iterations": 2307,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990049390144,
+      "value": 12.422608175195307,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 45332992
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:28:32.496598+00:00",
+      "seconds": 9.0312080220001,
+      "iterations": 2307,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990049390128,
+      "value": 12.422608175195293,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:28:41.567102+00:00",
+      "seconds": 25.462221944999783,
+      "iterations": 5224,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990001522577,
+      "value": 12.47149839044274,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 34923008
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:29:07.031836+00:00",
+      "seconds": 80.99271352400001,
+      "iterations": 5224,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990001522576,
+      "value": 12.471498390442738,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:30:28.026970+00:00",
+      "seconds": 73.01483570299979,
+      "iterations": 12270,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990002305029,
+      "value": -2.9122769538638726,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 43725312
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:31:41.044560+00:00",
+      "seconds": 900.035017613,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 269, in _multiplicative_design\n    L = torch.linalg.cholesky(M)\n  File \"/content/bench.py\", line 50, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:46:41.085997+00:00",
+      "seconds": 0.00043382000012570643,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:46:41.089644+00:00",
+      "seconds": 0.006754603999979736,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:46:41.099343+00:00",
+      "seconds": 3.799626575000275,
+      "iterations": 2093,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990145690304,
+      "value": 12.471498582963797,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 45332992
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:46:44.901392+00:00",
+      "seconds": 6.180407768999885,
+      "iterations": 2093,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990145690311,
+      "value": 12.471498582963829,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:46:51.142943+00:00",
+      "seconds": 41.94998124099993,
+      "iterations": 8561,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990004535629,
+      "value": 12.213868246086694,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 34923008
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:47:33.096236+00:00",
+      "seconds": 135.61006124300002,
+      "iterations": 8561,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990004535626,
+      "value": 12.213868246086694,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T13:49:48.709184+00:00",
+      "seconds": 89.11836307800013,
+      "iterations": 15018,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990002208038,
+      "value": -2.993252563027771,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 43725312
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T13:51:17.831206+00:00",
+      "seconds": 900.0339572529997,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 269, in _multiplicative_design\n    L = torch.linalg.cholesky(M)\n  File \"/content/bench.py\", line 50, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:06:17.871750+00:00",
+      "seconds": 0.0006189240002640872,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:06:17.875825+00:00",
+      "seconds": 0.008878304999598186,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:06:17.887942+00:00",
+      "seconds": 3.8414926420000484,
+      "iterations": 2072,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990019943278,
+      "value": 12.213868301246077,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 45332992
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:06:21.732386+00:00",
+      "seconds": 8.358489878,
+      "iterations": 2072,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990019943245,
+      "value": 12.213868301245991,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:06:30.420446+00:00",
+      "seconds": 202.04172172699964,
+      "iterations": 4395,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990002442036,
+      "value": 13.873675166875959,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 272522240
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:09:52.465266+00:00",
+      "seconds": 900.0483661079998,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 269, in _multiplicative_design\n    L = torch.linalg.cholesky(M)\n  File \"/content/bench.py\", line 50, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:24:52.524775+00:00",
+      "seconds": 332.370654327,
+      "iterations": 5830,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990003214188,
+      "value": -2.5161016529266815,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 368524800
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:30:24.898362+00:00",
+      "seconds": 900.2616680459996,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 269, in _multiplicative_design\n    L = torch.linalg.cholesky(M)\n  File \"/content/bench.py\", line 50, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:45:25.178091+00:00",
+      "seconds": 0.002072439000585291,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:45:25.183696+00:00",
+      "seconds": 0.14427815899944108,
+      "error": "ValueError",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 254, in _multiplicative_design\n    raise ValueError(\"I requires symmetric float64 B matching F\")\nValueError: I requires symmetric float64 B matching F\n"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:45:25.331860+00:00",
+      "seconds": 10.895839239000452,
+      "iterations": 1960,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990113747267,
+      "value": 13.873675175658713,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 376531968
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:45:36.230998+00:00",
+      "seconds": 72.67903228799969,
+      "iterations": 1960,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990113747276,
+      "value": 13.873675175658715,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:46:49.250763+00:00",
+      "seconds": 110.29877914000008,
+      "iterations": 2443,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990025910838,
+      "value": 14.085618460470826,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 272522240
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T14:48:39.553525+00:00",
+      "seconds": 561.9968558589999,
+      "iterations": 2443,
+      "reason": "converged",
+      "efficiency_bound": 0.9999990025910839,
+      "value": 14.085618460470826,
+      "returned_keys": [
+        "efficiency_bound",
+        "iterations",
+        "value",
+        "weights"
+      ],
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T14:58:01.553754+00:00",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 281, in _multiplicative_design\n    beta = float(tau / s.max())\n  File \"/content/bench.py\", line 49, in timeout\n    raise ScienceTimeout('7200s science budget reached')\nScienceTimeout: 7200s science budget reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/content/bench.py\", line 138, in <module>\n    save()\n    ~~~~^^\n  File \"/content/bench.py\", line 77, in save\n    raw = (json.dumps(data, indent=2, allow_nan=False) + '\\n').encode()\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/json/__init__.py\", line 242, in dumps\n    **kw).encode(obj)\n          ~~~~~~^^^^^\n  File \"/usr/lib/python3.13/json/encoder.py\", line 202, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/lib/python3.13/json/encoder.py\", line 263, in iterencode\n    return _iterencode(o, 0)\n  File \"/content/bench.py\", line 49, in timeout\n    raise ScienceTimeout('7200s science budget reached')\nScienceTimeout: 7200s science budget reached\n"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "I",
+      "method": "multiplicative",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 0.0,
+      "rel_value_diff": 1.662796194546993e-16,
+      "cpu_over_cuda_speed": 1.1605661729680543
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "abs_certificate_diff": 2.220446049250313e-16,
+      "rel_value_diff": 0.0,
+      "cpu_over_cuda_speed": 9.031367745427803
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 3.3306690738754696e-16,
+      "rel_value_diff": 2.1616350470837712e-15,
+      "cpu_over_cuda_speed": 0.5922839909772138
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 2.220446049250313e-16,
+      "rel_value_diff": 0.0,
+      "cpu_over_cuda_speed": 2.3894700145051426
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "abs_certificate_diff": 0.0,
+      "rel_value_diff": 2.457475854550763e-16,
+      "cpu_over_cuda_speed": 8.956875946140567
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 1.887379141862766e-15,
+      "rel_value_diff": 4.950004799562071e-15,
+      "cpu_over_cuda_speed": 1.662524802662635
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 0.0,
+      "rel_value_diff": 0.0,
+      "cpu_over_cuda_speed": 2.942835382866747
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "abs_certificate_diff": 2.220446049250313e-16,
+      "rel_value_diff": 1.1865633921956364e-16,
+      "cpu_over_cuda_speed": 9.810607331629738
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 1.1102230246251565e-16,
+      "rel_value_diff": 2.8349405813803068e-15,
+      "cpu_over_cuda_speed": 0.9688117371262366
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 2.220446049250313e-16,
+      "rel_value_diff": 1.4299387176428152e-16,
+      "cpu_over_cuda_speed": 3.2463303560576118
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 1.5543122344752192e-15,
+      "rel_value_diff": 1.1439509734821527e-15,
+      "cpu_over_cuda_speed": 2.1246567151930056
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 1.1102230246251565e-16,
+      "rel_value_diff": 1.4243331344704522e-16,
+      "cpu_over_cuda_speed": 3.1808973191322445
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 6.661338147750939e-16,
+      "rel_value_diff": 2.5637996024697334e-15,
+      "cpu_over_cuda_speed": 1.6265829409826773
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 3.3306690738754696e-16,
+      "rel_value_diff": 0.0,
+      "cpu_over_cuda_speed": 3.2326608315729386
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 3.3306690738754696e-15,
+      "rel_value_diff": 6.9810093074700784e-15,
+      "cpu_over_cuda_speed": 2.1758443024501557
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "abs_certificate_diff": 8.881784197001252e-16,
+      "rel_value_diff": 1.280379435808659e-16,
+      "cpu_over_cuda_speed": 6.670347340281337
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "D",
+      "method": "multiplicative",
+      "abs_certificate_diff": 1.1102230246251565e-16,
+      "rel_value_diff": 0.0,
+      "cpu_over_cuda_speed": 5.095222814258609
+    }
+  ],
+  "method_agreements": [
+    {
+      "m": 10000,
+      "seed": 0,
+      "device": "cuda",
+      "rel_d_value_diff": 2.6957901986635064e-09,
+      "abs_certificate_diff": 1.22669833846345e-07,
+      "away_over_mult_speed": 0.6320983470598
+    },
+    {
+      "m": 10000,
+      "seed": 0,
+      "device": "cpu",
+      "rel_d_value_diff": 2.6957925265781666e-09,
+      "abs_certificate_diff": 1.226698341794119e-07,
+      "away_over_mult_speed": 0.3225854246029137
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "device": "cuda",
+      "rel_d_value_diff": 3.319216159716373e-09,
+      "abs_certificate_diff": 3.935783599029463e-08,
+      "away_over_mult_speed": 0.6278678410033921
+    },
+    {
+      "m": 10000,
+      "seed": 1,
+      "device": "cpu",
+      "rel_d_value_diff": 3.31921120971159e-09,
+      "abs_certificate_diff": 3.9357834324960095e-08,
+      "away_over_mult_speed": 0.43685246189563876
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "device": "cuda",
+      "rel_d_value_diff": 1.3760925610670406e-10,
+      "abs_certificate_diff": 2.6272548914185734e-08,
+      "away_over_mult_speed": 0.6025196658548873
+    },
+    {
+      "m": 10000,
+      "seed": 2,
+      "device": "cpu",
+      "rel_d_value_diff": 1.3760642116612307e-10,
+      "abs_certificate_diff": 2.627254880316343e-08,
+      "away_over_mult_speed": 0.1983556836131817
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "device": "cuda",
+      "rel_d_value_diff": 5.525594928559065e-10,
+      "abs_certificate_diff": 4.848921375533166e-09,
+      "away_over_mult_speed": 0.040360050886519595
+    },
+    {
+      "m": 100000,
+      "seed": 0,
+      "device": "cpu",
+      "rel_d_value_diff": 5.52558205911062e-10,
+      "abs_certificate_diff": 4.848919599176327e-09,
+      "away_over_mult_speed": 0.026414826507587103
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "device": "cuda",
+      "rel_d_value_diff": 1.5436882391765652e-08,
+      "abs_certificate_diff": 1.441677266456054e-08,
+      "away_over_mult_speed": 0.14922604096405018
+    },
+    {
+      "m": 100000,
+      "seed": 1,
+      "device": "cpu",
+      "rel_d_value_diff": 1.5436885097998527e-08,
+      "abs_certificate_diff": 1.4416773441716657e-08,
+      "away_over_mult_speed": 0.07630819489914346
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "device": "cuda",
+      "rel_d_value_diff": 4.516127198902057e-09,
+      "abs_certificate_diff": 1.5407648490395331e-09,
+      "away_over_mult_speed": 0.09157316709943018
+    },
+    {
+      "m": 100000,
+      "seed": 2,
+      "device": "cpu",
+      "rel_d_value_diff": 4.516120217892781e-09,
+      "abs_certificate_diff": 1.5407618514373667e-09,
+      "away_over_mult_speed": 0.06163620753051944
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "device": "cuda",
+      "rel_d_value_diff": 6.330517305876399e-10,
+      "abs_certificate_diff": 1.113052305878881e-08,
+      "away_over_mult_speed": 0.053928659614784887
+    }
+  ],
+  "checkout_sha": "c37c6290f1689373035f7ed2106eb461bf44577a",
+  "exception": "Traceback (most recent call last):\n  File \"/content/bench.py\", line 117, in <module>\n    result = approximate_design(cuda_F if device == 'cuda' else F, criterion, tol=1e-6, method=method)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 116, in approximate_design\n    return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)\n  File \"/content/torchoed1328/src/torchoed/approximate.py\", line 281, in _multiplicative_design\n    beta = float(tau / s.max())\n  File \"/content/bench.py\", line 49, in timeout\n    raise ScienceTimeout('7200s science budget reached')\nScienceTimeout: 7200s science budget reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/content/bench.py\", line 138, in <module>\n    save()\n    ~~~~^^\n  File \"/content/bench.py\", line 77, in save\n    raw = (json.dumps(data, indent=2, allow_nan=False) + '\\n').encode()\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/json/__init__.py\", line 242, in dumps\n    **kw).encode(obj)\n          ~~~~~~^^^^^\n  File \"/usr/lib/python3.13/json/encoder.py\", line 202, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/lib/python3.13/json/encoder.py\", line 263, in iterencode\n    return _iterencode(o, 0)\n  File \"/content/bench.py\", line 49, in timeout\n    raise ScienceTimeout('7200s science budget reached')\nScienceTimeout: 7200s science budget reached\n",
+  "science_seconds": 7200.023106336
+}

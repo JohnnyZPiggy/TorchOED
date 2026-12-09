@@ -1,0 +1,371 @@
+{
+  "status": "BLOCKED",
+  "source_sha": "3f838fa291035ad697d4847e0167e82924323e69",
+  "driver_commit": "9bc9196d346f1189e34c0a88ee789fc14100466d",
+  "tol": 0.001,
+  "max_iter": 20000,
+  "methods": [
+    "adaptive",
+    "extragradient"
+  ],
+  "rows": [
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T16:54:41.431862+00:00",
+      "seconds": 29.98524515400004,
+      "seconds_per_iter": 0.005497844729372945,
+      "iterations": 5454,
+      "value": 0.19997462039456468,
+      "upper": 0.2001747843327199,
+      "efficiency_bound": 0.9990000541835353,
+      "peak_gpu_bytes": 9792000,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T16:55:11.419342+00:00",
+      "seconds": 67.834783034,
+      "seconds_per_iter": 0.0033917391516999997,
+      "iterations": 20000,
+      "value": 0.19970259770554874,
+      "upper": 0.20272063723205927,
+      "efficiency_bound": 0.9851123222197861,
+      "peak_gpu_bytes": 9711104,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 100001,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T16:56:19.262909+00:00",
+      "seconds": 263.909975405,
+      "seconds_per_iter": 0.019105912937450228,
+      "iterations": 13813,
+      "value": 0.19998223170682763,
+      "upper": 0.2001824051954081,
+      "efficiency_bound": 0.999000044542451,
+      "peak_gpu_bytes": 20661248,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 100001,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T17:00:43.174866+00:00",
+      "seconds": 270.6419608770001,
+      "seconds_per_iter": 0.013532098043850005,
+      "iterations": 20000,
+      "value": 0.19973167653289597,
+      "upper": 0.2075617376176518,
+      "efficiency_bound": 0.9622759899072558,
+      "peak_gpu_bytes": 19779584,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 1000001,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T17:05:13.873210+00:00",
+      "seconds": 900.0112620399998,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 696, in e_optimal_design\n    wy = _project_simplex(w + eta * gw)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 637, in _project_simplex\n    rho = int((u * k > cssv).nonzero()[-1].item())\n              ~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/bench_1341.py\", line 39, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "model": "Q",
+      "N": 1000001,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T17:20:13.888986+00:00",
+      "seconds": 900.0032067069999,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 676, in e_optimal_design\n    Ey = _project_spectraplex(E - eta * ((F * w[:, None]).T @ F))\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 642, in _project_spectraplex\n    vals, vecs = torch.linalg.eigh(0.5 * (A + A.T))\n                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/content/bench_1341.py\", line 39, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "model": "R",
+      "N": 10000,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T17:35:13.916933+00:00",
+      "seconds": 24.211114275,
+      "seconds_per_iter": 0.006437414058760968,
+      "iterations": 3761,
+      "value": 2.7327306122707755,
+      "upper": 2.735465999842717,
+      "efficiency_bound": 0.9990000286707644,
+      "peak_gpu_bytes": 12210688
+    },
+    {
+      "model": "R",
+      "N": 10000,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T17:35:38.130913+00:00",
+      "seconds": 84.81322800499993,
+      "seconds_per_iter": 0.004240661400249996,
+      "iterations": 20000,
+      "value": 2.7314706368931265,
+      "upper": 2.7361342766663044,
+      "efficiency_bound": 0.9982955369504526,
+      "peak_gpu_bytes": 11328512
+    },
+    {
+      "model": "R",
+      "N": 100000,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T17:37:02.976664+00:00",
+      "seconds": 222.28406753299987,
+      "seconds_per_iter": 0.02263354724905813,
+      "iterations": 9821,
+      "value": 3.3216707343509655,
+      "upper": 3.3249954747893553,
+      "efficiency_bound": 0.9990000767027809,
+      "peak_gpu_bytes": 37409792
+    },
+    {
+      "model": "R",
+      "N": 100000,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "PASS",
+      "started_utc": "2026-12-09T17:40:45.262980+00:00",
+      "seconds": 324.6263424089998,
+      "seconds_per_iter": 0.01623131712044999,
+      "iterations": 20000,
+      "value": 3.3146970218061482,
+      "upper": 3.3283146513913495,
+      "efficiency_bound": 0.995908551020106,
+      "peak_gpu_bytes": 36527104
+    },
+    {
+      "model": "R",
+      "N": 1000000,
+      "method": "adaptive",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T17:46:10.383528+00:00",
+      "seconds": 900.0320228999999,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 713, in e_optimal_design\n    L = float(torch.linalg.eigvalsh(M_bar)[0])\n              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/content/bench_1341.py\", line 39, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "model": "R",
+      "N": 1000000,
+      "method": "extragradient",
+      "device": "cuda",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T18:01:10.418875+00:00",
+      "seconds": 900.0061241940002,
+      "error": "RowTimeout",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 685, in e_optimal_design\n    U = float(((F @ E_bar) * F).sum(dim=1).max())\n  File \"/content/bench_1341.py\", line 39, in timeout\n    raise RowTimeout('900s row budget reached')\nRowTimeout: 900s row budget reached\n"
+    },
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T18:16:10.439036+00:00",
+      "seconds": 33.40992801600078,
+      "seconds_per_iter": 0.006125766046204763,
+      "iterations": 5454,
+      "value": 0.1999746203945645,
+      "upper": 0.2001747843327196,
+      "efficiency_bound": 0.999000054183536,
+      "peak_gpu_bytes": 0,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "PASS",
+      "started_utc": "2026-12-09T18:16:43.851134+00:00",
+      "seconds": 81.23705226099992,
+      "seconds_per_iter": 0.004061852613049996,
+      "iterations": 20000,
+      "value": 0.19970259770554893,
+      "upper": 0.20272063723206019,
+      "efficiency_bound": 0.9851123222197826,
+      "peak_gpu_bytes": 0,
+      "oracle_le_0_2": true
+    },
+    {
+      "model": "Q",
+      "N": 100001,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "BLOCKED",
+      "started_utc": "2026-12-09T18:18:05.091450+00:00",
+      "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 696, in e_optimal_design\n    wy = _project_simplex(w + eta * gw)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 634, in _project_simplex\n    u = torch.sort(a, descending=True).values\n        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/content/bench_1341.py\", line 38, in timeout\n    raise ScienceTimeout('5400s science budget reached')\nScienceTimeout: 5400s science budget reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/content/bench_1341.py\", line 140, in <module>\n    save()\n    ~~~~^^\n  File \"/content/bench_1341.py\", line 73, in save\n    tmp.write_text(hashlib.sha256(raw).hexdigest())\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 555, in write_text\n    return PathBase.write_text(self, data, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_abc.py\", line 651, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen codecs>\", line 189, in __init__\n  File \"/content/bench_1341.py\", line 38, in timeout\n    raise ScienceTimeout('5400s science budget reached')\nScienceTimeout: 5400s science budget reached\n"
+    },
+    {
+      "model": "Q",
+      "N": 100001,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "Q",
+      "N": 1000001,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "Q",
+      "N": 1000001,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 10000,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 10000,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 100000,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 100000,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 1000000,
+      "method": "adaptive",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "model": "R",
+      "N": 1000000,
+      "method": "extragradient",
+      "device": "cpu",
+      "status": "NOT_RUN"
+    }
+  ],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "pair_comparisons": [
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "adaptive",
+      "abs_efficiency_bound_diff": 6.661338147750939e-16,
+      "abs_value_diff": 1.6653345369377348e-16,
+      "abs_upper_diff": 3.0531133177191805e-16,
+      "cuda_cpu_speed_ratio": 1.114212268214318
+    },
+    {
+      "model": "Q",
+      "N": 10001,
+      "method": "extragradient",
+      "abs_efficiency_bound_diff": 3.4416913763379853e-15,
+      "abs_value_diff": 1.942890293094024e-16,
+      "abs_upper_diff": 9.159339953157541e-16,
+      "cuda_cpu_speed_ratio": 1.1975722281043113
+    }
+  ],
+  "method_comparisons": [
+    {
+      "model": "Q",
+      "N": 10001,
+      "device": "cuda",
+      "iter_ratio_extragradient_over_adaptive": 3.6670333700036672,
+      "time_ratio_extragradient_over_adaptive": 2.262272083673487
+    },
+    {
+      "model": "Q",
+      "N": 10001,
+      "device": "cpu",
+      "iter_ratio_extragradient_over_adaptive": 3.6670333700036672,
+      "time_ratio_extragradient_over_adaptive": 2.4315243128358026
+    },
+    {
+      "model": "Q",
+      "N": 100001,
+      "device": "cuda",
+      "iter_ratio_extragradient_over_adaptive": 1.4479113878230652,
+      "time_ratio_extragradient_over_adaptive": 1.0255086434746132
+    },
+    {
+      "model": "R",
+      "N": 10000,
+      "device": "cuda",
+      "iter_ratio_extragradient_over_adaptive": 5.317734645041212,
+      "time_ratio_extragradient_over_adaptive": 3.5030699967649435
+    },
+    {
+      "model": "R",
+      "N": 100000,
+      "device": "cuda",
+      "iter_ratio_extragradient_over_adaptive": 2.0364524997454434,
+      "time_ratio_extragradient_over_adaptive": 1.460412102458969
+    }
+  ],
+  "checkout_sha": "3f838fa291035ad697d4847e0167e82924323e69",
+  "exception": "Traceback (most recent call last):\n  File \"/content/bench_1341.py\", line 118, in <module>\n    res = e_optimal_design(F_dev, tol=1e-3, max_iter=20_000, method=method)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 696, in e_optimal_design\n    wy = _project_simplex(w + eta * gw)\n  File \"/content/torchoed1341/src/torchoed/approximate.py\", line 634, in _project_simplex\n    u = torch.sort(a, descending=True).values\n        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/content/bench_1341.py\", line 38, in timeout\n    raise ScienceTimeout('5400s science budget reached')\nScienceTimeout: 5400s science budget reached\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/content/bench_1341.py\", line 140, in <module>\n    save()\n    ~~~~^^\n  File \"/content/bench_1341.py\", line 73, in save\n    tmp.write_text(hashlib.sha256(raw).hexdigest())\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 555, in write_text\n    return PathBase.write_text(self, data, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_abc.py\", line 651, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen codecs>\", line 189, in __init__\n  File \"/content/bench_1341.py\", line 38, in timeout\n    raise ScienceTimeout('5400s science budget reached')\nScienceTimeout: 5400s science budget reached\n",
+  "science_seconds": 5400.0134748909995
+}

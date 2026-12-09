@@ -362,6 +362,17 @@
   ],
   "type": "dict"
  },
+ "kiefer_certificate": {
+  "keys": [
+   "S",
+   "dual",
+   "efficiency_bound",
+   "sensitivities",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
  "lhs": {
   "type": "tensor"
  },

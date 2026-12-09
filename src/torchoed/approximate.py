@@ -643,22 +643,32 @@ def _project_spectraplex(A: torch.Tensor) -> torch.Tensor:
     return (vecs * _project_simplex(vals)) @ vecs.T
 
 
+def _entropic_prox(u: torch.Tensor, G: torch.Tensor, eta: float, gw: torch.Tensor, Mw: torch.Tensor):
+    un = u + eta * gw
+    un = un - un.max()
+    Gn = 0.5 * ((G - eta * Mw) + (G - eta * Mw).T)
+    lam, Q = torch.linalg.eigh(Gn)
+    lam = lam - lam[-1]
+    Gn = (Q * lam) @ Q.T
+    return un, Gn, torch.softmax(un, dim=0), (Q * torch.softmax(lam, dim=0)) @ Q.T
+
+
 def e_optimal_design(
     F: torch.Tensor, *, tol: float = 1e-4, max_iter: int = 100_000, method: str = "extragradient"
 ) -> dict[str, torch.Tensor | float | int]:
-    """E-optimal approximate design by §177 fixed-step or §183(a) adaptive Euclidean extragradient.
+    """E-optimal approximate design by §177 fixed-step, §183(a) adaptive, or §183(b) entropic mirror-prox.
 
     Returns L = value <= V <= upper = U (V the E-optimal lambda_min); efficiency_bound = L / U
-    lower-bounds lambda_min(M(w_bar)) / V when V > 0. Ergodic rate U - L <= 2 L_bd / T (fixed)
-    or 4 L_bd / T (adaptive) with no last-iterate guarantee. Float64 bounds, not interval certificates.
+    lower-bounds lambda_min(M(w_bar)) / V when V > 0. Ergodic rate U - L <= 2 L_bd / T (fixed),
+    4 L_bd / T (adaptive), or 2 R (log N + log p) / T (entropic). Float64 bounds, not interval certificates.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
             or F.shape[1] < 1 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all())
             or not (0.0 <= tol < 1.0) or type(max_iter) is not int or max_iter < 1
-            or method not in ("extragradient", "adaptive")):
+            or method not in ("extragradient", "adaptive", "entropic")):
         raise ValueError(
             "F must be finite float64 (N, p) with N >= p >= 1, 0 <= tol < 1, "
-            "int max_iter >= 1, method in ('extragradient', 'adaptive')"
+            "int max_iter >= 1, method in ('extragradient', 'adaptive', 'entropic')"
         )
     N, p = F.shape
     w = F.new_full((N,), 1.0 / N)
@@ -685,7 +695,7 @@ def e_optimal_design(
             U = float(((F @ E_bar) * F).sum(dim=1).max())
             if U > 0.0 and L >= (1.0 - tol) * U:
                 break
-    else:
+    elif method == "adaptive":
         eta_sum = 0.0
         for T in range(1, max_iter + 1):
             gw = ((F @ E) * F).sum(dim=1)
@@ -704,6 +714,37 @@ def e_optimal_design(
                 eta *= 0.5
             w = _project_simplex(w + eta * gwy)
             E = _project_spectraplex(E - eta * Mwy)
+            w_sum += eta * wy
+            E_sum += eta * Ey
+            eta_sum += eta
+            w_bar = w_sum / eta_sum
+            E_bar = E_sum / eta_sum
+            M_bar = (F * w_bar[:, None]).T @ F
+            L = float(torch.linalg.eigvalsh(M_bar)[0])
+            U = float(((F @ E_bar) * F).sum(dim=1).max())
+            if U > 0.0 and L >= (1.0 - tol) * U:
+                break
+    else:
+        u = torch.zeros(N, dtype=F.dtype, device=F.device)
+        G = torch.zeros((p, p), dtype=F.dtype, device=F.device)
+        eta, eta_sum = 1.0 / float(F.square().sum(dim=1).max()), 0.0
+        for T in range(1, max_iter + 1):
+            gw = ((F @ E) * F).sum(dim=1)
+            Mw = (F * w[:, None]).T @ F
+            if T > 1:
+                eta *= 2.0
+            while True:
+                _, _, wy, Ey = _entropic_prox(u, G, eta, gw, Mw)
+                gwy = ((F @ Ey) * F).sum(dim=1)
+                Mwy = (F * wy[:, None]).T @ F
+                da = float((gwy - gw).abs().max())
+                dB = float(torch.linalg.eigvalsh(0.5 * ((Mwy - Mw) + (Mwy - Mw).T)).abs().max())
+                dw = float((wy - w).abs().sum())
+                dE = float(torch.linalg.eigvalsh(0.5 * ((Ey - E) + (Ey - E).T)).abs().sum())
+                if eta * (da * da + dB * dB) ** 0.5 <= (dw * dw + dE * dE) ** 0.5 + 1e-13 * eta:
+                    break
+                eta *= 0.5
+            u, G, w, E = _entropic_prox(u, G, eta, gwy, Mwy)
             w_sum += eta * wy
             E_sum += eta * Ey
             eta_sum += eta

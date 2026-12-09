@@ -2,7 +2,7 @@
 
 <img src="website/assets/torchoed-banner.png" alt="TorchOED — Optimal Experimental Design in PyTorch" width="760">
 
-**With a certificate on every design.**
+**Certified optimal experimental design at scale.**
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
@@ -13,28 +13,50 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-[Documentation](https://johnnyzpiggy.github.io/TorchOED/) ·
-[Industrial guide](https://johnnyzpiggy.github.io/TorchOED/industrial/) ·
-[Coming from PyDOE](https://johnnyzpiggy.github.io/TorchOED/pydoe/) ·
-[Capability matrix](docs/CAPABILITY_MATRIX.md) ·
-[Roadmap](docs/VISION.md)
+[📚 Documentation](https://johnnyzpiggy.github.io/TorchOED/) ·
+[🏭 Industrial guide](https://johnnyzpiggy.github.io/TorchOED/industrial/) ·
+[🐍 Coming from PyDOE](https://johnnyzpiggy.github.io/TorchOED/pydoe/) ·
+[🧩 Capability matrix](docs/CAPABILITY_MATRIX.md) ·
+[🧭 Roadmap](docs/VISION.md)
 
 </div>
 
-TorchOED chooses which experiments to run. It covers classical and industrial design of experiments — D-, A- and I-optimal designs, blocking, split-plot, mixtures, screening and response-surface designs, space-filling designs, power and diagnostics — in one tensor API, and it plugs into any PyTorch model.
+TorchOED is a PyTorch-native scientific computing framework for optimal experimental design, mathematical optimization and GPU computing. A unified tensor API connects classical and industrial DOE, model-driven experiments, robust optimization and Bayesian information gain.
 
-## Why TorchOED
+## 🔬 Research highlights
 
-| | |
+| **10,000,000** | **32.35×** | **99.9999%** | **162** |
+|:---:|:---:|:---:|:---:|
+| Candidate points solved | A100 speedup¹ | Efficiency target¹² | Benchmark problems |
+
+Research results from the main development branch · 8 December 2026.
+
+## ⚡ cuOED · GPU-accelerated optimization
+
+![GPU speedup](website/assets/gpu-speedup.svg)
+
+At one million candidates, A-optimal pairwise median solve time is **5.23 s on A100** and **168.63 s on CPU**. Low-rank D/A/I sensitivity updates reduce the dominant update cost from O(mp²) to O(mp + p²), with periodic Cholesky refreshes and float64 efficiency evaluation. The current GPU engine uses PyTorch CUDA primitives.
+
+<sub>¹ A-optimal pairwise solver, 1 million candidates, p = 10, float64, median of five paired CPU/GPU ratios on the same A100-SXM4-40GB / 12-thread Xeon host. ² D/A, pairwise/away-step, 120/120 runs at 10⁴–10⁶ candidates and 12/12 CUDA runs at 10⁷ across L4 and T4 sessions. Target: efficiency bound ≥ 1 − 10⁻⁶.</sub>
+
+## 🌐 Research ecosystem
+
+![TorchOED research ecosystem](website/assets/research-ecosystem.svg)
+
+| Module | What's inside |
 |---|---|
-| 🎓 **Certified designs** | Every optimal design comes with a **proved lower bound on its efficiency** (equivalence-theorem duality): you know how far it can be from the best possible design. You can also certify a design produced elsewhere. |
-| 🏭 **Industrial DOE, in Python** | Blocking, split-plot / hard-to-change factors, mixtures and mixture-process designs, covariates, fractional factorials with aliasing, Plackett–Burman, central composite, Box–Behnken, definitive screening, space-filling Latin hypercubes (maximin, MaxPro, uniform) and fast flexible filling on constrained regions, power analysis and design diagnostics. |
-| 🔥 **Any PyTorch model** | `jacobian_features(model, X)` turns a nonlinear model or a neural network into a locally optimal design through autograd; `next_batch` proposes the next experiments in an ask/tell loop. |
-| ⚡ **GPU scale** | The exchange search runs on GPU: on 10⁵ candidates in 5 factors it finished in about 3 minutes while PyDOE timed out (see [Benchmarks](#benchmarks)). |
+| 🎯 **TorchOED Core** | Exact, approximate and industrial DOE: D/A/I/E, constrained designs, blocks, split-plots, mixtures, screening, model-driven sequential design. |
+| ⚡ **cuOED** | GPU pairwise and away-step Frank–Wolfe, multiplicative optimization, low-rank updates and exact line searches. |
+| 🛡️ **Robust OED** | Finite-scenario standardized maximin design, inexact local-normalizer bounds, rounding and parameter-box lower bounds. |
+| 🧠 **Bayesian OED** | Analytic linear-Gaussian EIG, greedy selection, NMC, PCE, variational posterior and marginal bounds. |
+| 📐 **Continuous OED** | Grid-free sensitivity enclosures on boxes, balls and simplices; 10/10 tested continuous-simplex D/I cases achieve efficiency ≥ 0.999999. |
+| 🖥️ **TorchOED Studio** | Interactive design, evaluation, comparison, export, least squares, REML and prediction profiler. |
+| 📊 **OEDBench** | 162 catalogue problems: 18 continuous cube, 99 finite cube/simplex and 45 ball-grid. R OptimalDesign matches all 144 finite problems across the original runs and extended-time reruns, with zero certificate violations. |
+| 🤖 **MCP Server & R Bridge** | Stateless MCP tools for design and analysis; R integration via reticulate. Both replay 14 published Studio workflow steps. |
 
-Runtime dependency: `torch>=2.2` only. Python ≥ 3.11. Tested on Linux, Windows and macOS.
+[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
 
-## Install
+## 📦 Install
 
 ```sh
 # Pre-release from TestPyPI
@@ -45,7 +67,7 @@ git clone https://github.com/JohnnyZPiggy/TorchOED.git
 pip install -e TorchOED
 ```
 
-## Quick start
+## 🚀 Quick start
 
 A D-optimal 7-run design for a full quadratic model in two factors, with its efficiency certificate:
 
@@ -63,7 +85,7 @@ print(result["efficiency_lower_bound"])           # proved lower bound on D-effi
 
 Switch `criterion` to `"A"` or `"I"`, add `fixed_ids=` to augment runs you have already done, or restrict the candidates with `feasible_candidates` for constraints.
 
-### Blocks and split-plots
+### 🧪 Blocks and split-plots
 
 ```python
 import torch
@@ -78,41 +100,18 @@ print(result["ids"].tolist())
 
 Split-plot designs use `whole_plots=`, `hard=` and `eta=`; see the [industrial guide](https://johnnyzpiggy.github.io/TorchOED/industrial/) for split-plot, mixture, screening and power examples.
 
-## What's inside
+## 📊 Research evidence
 
-| Area | Functions |
-|---|---|
-| Optimal designs | `optimal_design` (D, A, I, compound and alias-penalised; blocks, whole plots, covariates, augmentation), `next_batch` |
-| Classical constructors | `full_factorial`, `ff2n`, `fractional_factorial`, `fold_over`, `plackett_burman`, `central_composite`, `box_behnken`, `definitive_screening`, `lhs`, `sobol` |
-| Mixtures | `simplex_lattice`, `simplex_centroid`, `mixture_vertices`, `scheffe_features`, `mixture_process_features` |
-| Models and features | `polynomial_features`, `effects_coding`, `feasible_candidates`, `jacobian_features` |
-| Evaluation | `design_diagnostics` (correlation, VIF, prediction variance, power), `word_length_pattern`, D/A/E/c/G/V/I criteria |
+[A100 scale curves](reports/p5-approx-curves-gpu/summary.md) · [L4 ten-million probe](reports/p5-approx-curves-gpu-run2/summary.md) · [T4 run 3](reports/p5-approx-curves-gpu-run3/summary.md) · [T4 run 4](reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Technical report](docs/TECH_REPORT.md)
 
-The live status of every capability — criteria, augmentation, certificates, diagnostics, GPU and external references — is tracked in the [capability matrix](docs/CAPABILITY_MATRIX.md).
+## 🤖 Research workflow
 
-## Benchmarks
+A researcher-led AI agent team develops TorchOED through mathematical derivation, independent verification, implementation, exact oracles and reproducible benchmarks. The public repository records the evidence for each capability.
 
-**Scale vs PyDOE 1.6.0** (D-optimal, full quadratic, random candidates; one Colab host with a Tesla T4; seconds per restart; [full report](reports/w5-crossover/run2-summary.md)):
+## 🧭 Project status
 
-| factors | candidates | PyDOE (fastest of 3) | TorchOED CPU | TorchOED GPU |
-|---|---|---|---|---|
-| 3 | 10³ | 4.5 s | **0.7 s** | 1.0 s |
-| 5 | 10³ | 7.3 s | **0.8 s** | 1.7 s |
-| 5 | 10⁴ | 199 s | 41 s | **9.2 s** |
-| 5 | 10⁵ | timeout (> 30 min) | timeout | **188 s** |
+TestPyPI pre-release: **0.10.0**. The current development features and research results are available from `main`. See the [roadmap](docs/ROADMAP.md) and [capability matrix](docs/CAPABILITY_MATRIX.md).
 
-Where both finished, TorchOED's design was as good or better (higher log-determinant) in 4 of 5 cells; at 3 factors and 10⁵ candidates it was 0.02 lower than PyDOE's `fedorov` (21.75 vs 21.77). Each TorchOED design also carries a certified efficiency floor of about 0.97.
-
-**Against R** (re-scored with one shared metric): FrF2 fractional-factorial catalogue 22/22 and Plackett–Burman 3/3 identical; all rsm central-composite and Box–Behnken references matched; a blocked response-surface case reached a higher D-criterion than AlgDesign `optBlock` (log det 18.03 vs 16.78); the skpr split-plot documentation example matched exactly. Every external run records its exact R and package versions. See [`reports/`](reports/README.md).
-
-## How it is built
-
-TorchOED is developed by one PhD researcher with an AI agent team: an architect agent writes the mathematical gate documents and reviews every pull request at an exact commit, and an engineer agent implements, tests and benchmarks. Every merge needs green CI on Linux, Windows and macOS; every new identity is checked against exact rational or exhaustive oracles; frozen held-out cases are run once a week and reported as-is. The process and its records are public in the Issues and pull requests.
-
-## Status and roadmap
-
-Pre-1.0 (0.10.0 on TestPyPI): the API may still change. Next: space-filling designs, Bayesian I/D designs, power by simulation for GLMs, then analysis (least squares and REML) with a lightweight TorchOED Studio app, Bayesian and minimax designs on GPU, and 1.0 on PyPI. See the [roadmap](docs/VISION.md).
-
-## License
+## 📄 License
 
 [MIT](LICENSE)

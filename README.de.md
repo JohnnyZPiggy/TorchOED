@@ -2,7 +2,7 @@
 
 <img src="website/assets/torchoed-banner.png" alt="TorchOED — Optimale Versuchsplanung mit PyTorch" width="760">
 
-**Ein Effizienzzertifikat für jeden optimalen Versuchsplan.**
+**Zertifizierte optimale Versuchsplanung im grossen Massstab.**
 
 [![CI](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyZPiggy/TorchOED/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://johnnyzpiggy.github.io/TorchOED/)
@@ -13,28 +13,50 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · **Deutsch**
 
-[Schnelleinstieg auf Deutsch](https://johnnyzpiggy.github.io/TorchOED/de/) ·
-[Industrielle Versuchsplanung](https://johnnyzpiggy.github.io/TorchOED/industrial/) ·
-[Umstieg von PyDOE](https://johnnyzpiggy.github.io/TorchOED/pydoe/) ·
-[Funktionsmatrix](docs/CAPABILITY_MATRIX.md) ·
-[Roadmap](docs/VISION.md)
+[📚 Schnelleinstieg auf Deutsch](https://johnnyzpiggy.github.io/TorchOED/de/) ·
+[🏭 Industrielle Versuchsplanung](https://johnnyzpiggy.github.io/TorchOED/industrial/) ·
+[🐍 Umstieg von PyDOE](https://johnnyzpiggy.github.io/TorchOED/pydoe/) ·
+[🧩 Funktionsmatrix](docs/CAPABILITY_MATRIX.md) ·
+[🧭 Roadmap](docs/VISION.md)
 
 </div>
 
-TorchOED ist eine quelloffene Bibliothek für optimale Versuchsplanung (Optimal Experimental Design, OED) auf Basis von PyTorch. Sie unterstützt Forschende und Ingenieure bei der Auswahl von Versuchsbedingungen unter einem begrenzten Versuchsbudget, um Modellparameter präziser zu schätzen oder die Vorhersagegenauigkeit zu verbessern. Klassische und industrielle Versuchsplanung sowie modellbasierte Versuchsplanung mit PyTorch werden in einer einheitlichen Tensor-API zusammengeführt.
+TorchOED ist ein quelloffenes PyTorch-natives Framework für wissenschaftliches Rechnen, optimale Versuchsplanung, mathematische Optimierung und GPU-Computing. Eine einheitliche Tensor-API verbindet klassische und industrielle Versuchsplanung mit modellgestützten Experimenten, robuster Optimierung und bayesschem Informationsgewinn.
 
-## Warum TorchOED?
+## 🔬 Forschungsergebnisse
 
-| Vorteil | Beschreibung |
+| **10,000,000** | **32.35×** | **99.9999%** | **162** |
+|:---:|:---:|:---:|:---:|
+| Gelöste Kandidatenpunkte | A100-Beschleunigung¹ | Effizienzziel¹² | Benchmark-Probleme |
+
+Forschungsergebnisse des Entwicklungszweigs main · 8. Dezember 2026.
+
+## ⚡ cuOED · GPU-beschleunigte Optimierung
+
+![GPU speedup](website/assets/gpu-speedup.svg)
+
+Bei einer Million Kandidaten beträgt die mediane A-optimal-Pairwise-Lösungszeit **5,23 s auf A100** und **168,63 s auf der CPU**. Rangarme D/A/I-Sensitivitätsupdates reduzieren den dominanten Aufwand von O(mp²) auf O(mp + p²), mit periodischer Cholesky-Aktualisierung und Effizienzauswertung in float64. Die GPU-Engine verwendet PyTorch-CUDA-Primitive.
+
+<sub>¹ A-optimal pairwise, eine Million Kandidaten, p = 10, float64: Median der gepaarten CPU/GPU-Zeitverhältnisse über fünf Startwerte auf demselben A100-SXM4-40GB-/12-Thread-Xeon-Host. ² D/A, pairwise/away-step: 120/120 Läufe bei 10⁴–10⁶ Kandidaten und 12/12 CUDA-Läufe bei 10⁷ über mehrere L4- und T4-Sitzungen. Ziel der Effizienzuntergrenze ≥ 1 − 10⁻⁶.</sub>
+
+## 🌐 Forschungsökosystem
+
+![TorchOED research ecosystem](website/assets/research-ecosystem.svg)
+
+| Module | Kernfunktionen |
 |---|---|
-| 🎓 **Zertifizierte Versuchspläne** | Jeder optimale Versuchsplan erhält eine bewiesene untere Schranke seiner Effizienz (Äquivalenzsatz und Dualität): Sie wissen, wie weit er höchstens vom bestmöglichen Plan entfernt ist. Auch extern erzeugte Pläne lassen sich zertifizieren. |
-| 🏭 **Industrielle Versuchsplanung in Python** | Block- und Spaltanlagenversuche (Split-Plot) für schwer veränderbare Faktoren, Mischungs- und Mischungs-Prozess-Pläne, Kovariaten, teilfaktorielle Pläne mit Aliasstruktur, Plackett–Burman, zentral zusammengesetzte Pläne, Box–Behnken, definitive Screening-Pläne, raumfüllende Latin-Hypercube-Pläne (Maximin, MaxPro, gleichmässig), flexible Raumfüllung unter Nebenbedingungen, Teststärke und Plandiagnostik. |
-| 🔥 **PyTorch-Modelle** | `jacobian_features(model, X)` nutzt automatische Differenzierung, um Jacobi-Merkmale nichtlinearer Modelle oder neuronaler Netze für lokal optimale Versuchspläne zu berechnen; `next_batch` schlägt in einer Ask/Tell-Schleife die nächste Versuchsserie vor. |
-| ⚡ **GPU-Beschleunigung** | Die Austauschsuche läuft auf der GPU. In einem D-optimalen Test mit fünf Faktoren und 100 000 Kandidaten benötigte TorchOED rund drei Minuten, während PyDOE das Zeitlimit überschritt. Siehe [Leistungsvergleich](#leistungsvergleich). |
+| 🎯 **TorchOED Core** | Exakte, approximative und industrielle D/A/I/E-Versuchsplanung, Nebenbedingungen, Blöcke, Split-Plots, Mischungen, Screening und sequenzielle Experimente. |
+| ⚡ **cuOED** | GPU-Pairwise- und Away-step-Frank–Wolfe, multiplikative Optimierung, rangarme Updates und analytische Schrittweiten. |
+| 🛡️ **Robust OED** | Standardisiertes Maximin bei endlichen Szenarien, lokale Normierungsschranken, Rundung und Parameterbox-Schranken. |
+| 🧠 **Bayesian OED** | Analytischer linear-gaussscher EIG, Greedy-Auswahl, NMC, PCE sowie variationelle Posterior- und Marginalschranken. |
+| 📐 **Continuous OED** | Gitterfreie Sensitivitätsschranken auf Boxen, Kugeln und Simplizes; 10/10 getestete kontinuierliche D/I-Simplex-Fälle erreichen ≥ 0,999999. |
+| 🖥️ **TorchOED Studio** | Interaktive Planung, Bewertung, Vergleich, Export, kleinste Quadrate, REML und Vorhersageprofil. |
+| 📊 **OEDBench** | 162 Benchmark-Probleme: 18 kontinuierliche Würfel, 99 endliche Würfel-/Simplex-Gitter und 45 Kugelgitter. R OptimalDesign stimmt bei allen 144 endlichen Problemen nach Erstläufen und verlängerten Wiederholungsläufen überein, bei null Zertifikatsverletzungen. |
+| 🤖 **MCP Server & R Bridge** | Zustandslose MCP-Werkzeuge und R-Schnittstelle via reticulate; beide reproduzieren 14 veröffentlichte Studio-Ablaufschritte. |
 
-Einzige Laufzeitabhängigkeit: `torch>=2.2`. Python ≥ 3.11. Getestet unter Linux, Windows und macOS.
+[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
 
-## Installation
+## 📦 Installation
 
 ```sh
 # Pre-release from TestPyPI
@@ -45,7 +67,7 @@ git clone https://github.com/JohnnyZPiggy/TorchOED.git
 pip install -e TorchOED
 ```
 
-## Schnelleinstieg
+## 🚀 Schnelleinstieg
 
 Ein D-optimaler Plan mit sieben Versuchsläufen für ein vollständiges quadratisches Modell mit zwei Faktoren, einschliesslich Effizienzzertifikat:
 
@@ -63,7 +85,7 @@ print(result["efficiency_lower_bound"])           # proved lower bound on D-effi
 
 Mit `criterion="A"` oder `criterion="I"` wählen Sie andere Kriterien. Mit `fixed_ids=` ergänzen Sie bereits durchgeführte Versuche; `feasible_candidates` beschränkt die Kandidaten auf zulässige Bedingungen.
 
-### Block- und Spaltanlagenversuche
+### 🧪 Block- und Spaltanlagenversuche
 
 ```python
 import torch
@@ -78,41 +100,18 @@ print(result["ids"].tolist())
 
 Für Spaltanlagenversuche stehen `whole_plots=`, `hard=` und `eta=` zur Verfügung. Der [Leitfaden zur industriellen Versuchsplanung (Englisch)](https://johnnyzpiggy.github.io/TorchOED/industrial/) enthält Beispiele zu Split-Plot, Mischungen, Screening und Teststärke.
 
-## Funktionsumfang
+## 📊 Reproduzierbare Ergebnisse
 
-| Bereich | Funktionen |
-|---|---|
-| Optimale Versuchspläne | `optimal_design` (D, A, I, kombinierte Kriterien und Alias-Strafterm; Blöcke, Grossparzellen, Kovariaten, Planergänzung), `next_batch` |
-| Klassische Versuchspläne | `full_factorial`, `ff2n`, `fractional_factorial`, `fold_over`, `plackett_burman`, `central_composite`, `box_behnken`, `definitive_screening`, `lhs`, `sobol` |
-| Mischungsversuche | `simplex_lattice`, `simplex_centroid`, `mixture_vertices`, `scheffe_features`, `mixture_process_features` |
-| Modelle und Merkmale | `polynomial_features`, `effects_coding`, `feasible_candidates`, `jacobian_features` |
-| Bewertung | `design_diagnostics` (Korrelation, VIF, Vorhersagevarianz, Teststärke), `word_length_pattern`, D/A/E/c/G/V/I Kriterien |
+[A100-Kurven](reports/p5-approx-curves-gpu/summary.md) · [L4-Zehn-Millionen-Test](reports/p5-approx-curves-gpu-run2/summary.md) · [T4 Lauf 3](reports/p5-approx-curves-gpu-run3/summary.md) · [T4 Lauf 4](reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Technischer Bericht](docs/TECH_REPORT.md)
 
-Der aktuelle Stand der Kriterien, Planergänzung, Zertifikate, Diagnostik, GPU-Unterstützung und externen Referenzen ist in der [Funktionsmatrix](docs/CAPABILITY_MATRIX.md) dokumentiert.
+## 🤖 Wissenschaftlicher Entwicklungsprozess
 
-## Leistungsvergleich
+Ein von einem Forscher geleitetes KI-Agententeam entwickelt TorchOED mit mathematischen Herleitungen, unabhängiger Prüfung, Implementierung, exakten Referenzlösungen und reproduzierbaren Benchmarks.
 
-**Vergleich mit PyDOE 1.6.0**: D-optimale Pläne, vollständiges quadratisches Modell, zufällige Kandidaten, derselbe Colab-Rechner (Tesla T4), Sekunden pro Neustart. [Vollständiger Bericht](reports/w5-crossover/run2-summary.md).
+## 🧭 Projektstatus
 
-| Faktoren | Kandidaten | PyDOE (schnellster von 3) | TorchOED CPU | TorchOED GPU |
-|---|---|---|---|---|
-| 3 | 10³ | 4.5 s | **0.7 s** | 1.0 s |
-| 5 | 10³ | 7.3 s | **0.8 s** | 1.7 s |
-| 5 | 10⁴ | 199 s | 41 s | **9.2 s** |
-| 5 | 10⁵ | Zeitlimit (> 30 min) | Zeitlimit | **188 s** |
+TestPyPI-Vorabversion: **0.10.0**. Aktuelle Entwicklungsfunktionen und Forschungsergebnisse stehen auf `main` bereit. Siehe [🧭 Roadmap](docs/ROADMAP.md) und [🧩 Funktionsmatrix](docs/CAPABILITY_MATRIX.md).
 
-In vier der fünf Fälle, in denen beide Werkzeuge fertig wurden, erreichte TorchOED eine mindestens ebenso hohe Log-Determinante. Bei drei Faktoren und 100 000 Kandidaten lag der Wert um 0,02 unter PyDOEs `fedorov` (21,75 gegenüber 21,77). Die zertifizierte Effizienzuntergrenze der TorchOED-Pläne in diesen Tests beträgt etwa 0,97.
-
-**Vergleich mit R** (einheitliche Bewertungsmetrik): Übereinstimmung beim teilfaktoriellen Katalog von FrF2 (22/22), bei Plackett–Burman (3/3), bei allen zentral zusammengesetzten und Box–Behnken-Referenzen von rsm sowie beim Split-Plot-Beispiel von skpr. Ein geblockter Wirkungsflächenversuch erzielte ein höheres D-Kriterium als `optBlock` von AlgDesign (Log-Determinante 18,03 gegenüber 16,78). Jeder externe Lauf dokumentiert die genauen R- und Paketversionen. Siehe [Berichte](reports/README.md).
-
-## Entwicklung und Roadmap
-
-TorchOED wird von einem Doktoranden mit einem Team von KI-Agenten entwickelt: Ein Architekt-Agent schreibt die mathematischen Spezifikationen und prüft jeden Pull Request an einem exakten Commit; Engineer-Agenten implementieren, testen und messen. Jeder Merge braucht grüne CI unter Linux, Windows und macOS; jede neue Identität wird gegen exakte rationale oder erschöpfende Orakel geprüft; eingefrorene Hold-out-Fälle laufen einmal pro Woche und werden unverändert berichtet. Der gesamte Prozess ist öffentlich in Issues und Pull Requests.
-
-Das Projekt befindet sich vor Version 1.0 (0.10.0 auf TestPyPI); die API kann sich noch ändern. Die Roadmap umfasst raumfüllende Versuchspläne, Bayes'sche I-/D-optimale Pläne, simulationsbasierte Teststärke für generalisierte lineare Modelle, Auswertung mittels kleinster Quadrate und REML, TorchOED Studio, Bayes'sche und Minimax-Pläne auf der GPU sowie Version 1.0 auf PyPI. Details in der [Roadmap](docs/VISION.md).
-
-[TorchOED Studio – Replay-Demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay)
-
-## Lizenz
+## 📄 Lizenz
 
 [MIT](LICENSE)

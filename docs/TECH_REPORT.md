@@ -295,13 +295,14 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - `approximate_design(method="away")` ([P5 gate §172](P5_GATE.md), #1105) implements away-step Frank–Wolfe with exact D/A/I line search and drop steps on finite candidate sets.
 - Rank-one D inverse updates (#1112) and rank-one A/I updates (#1118) maintain the inverse information matrix across steps with identical iteration sequences.
-- `approximate_design(method="multiplicative")` ([P5 gate §174](P5_GATE.md), #1214) implements monotone multiplicative D/A/I updates; the E-optimality equivalence theorem and Euclidean extragradient duality-gap certificate are verified in [P5 gate §177](P5_GATE.md) (#1233; solver not yet in code).
+- `approximate_design(method="multiplicative")` ([P5 gate §174](P5_GATE.md), #1214) implements monotone multiplicative D/A/I updates; `e_optimal_design` ([P5 gate §177](P5_GATE.md), #1233, #1246) implements Euclidean extragradient E-optimal approximate designs with a duality-gap certificate, checked against the §177 quadratic oracle `V = 1/5` in `examples/e_optimal_quadratic.py` (PR #1262).
 
 ### Measurements
 
 - Rank-one D updates take 3.2–3.4× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1112, [capability matrix](CAPABILITY_MATRIX.md)); rank-one A/I updates take 1.85–2.06× less CPU time at `m = 10⁵`, `p = 10` with identical iterations (#1118, [capability matrix](CAPABILITY_MATRIX.md)).
 - FP32/TF32 multiplicative search plus float64 warm finish on NVIDIA A100 (run 16, #741, [capability matrix](CAPABILITY_MATRIX.md)): 28/30 paths reach the float64 target, taking 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 is NOT_RUN.
 - NVIDIA L4 run 2 ([p5-approx-curves-gpu-run2](../reports/p5-approx-curves-gpu-run2/summary.md), #1220): 43/52 PASS (part (a) A curves 40/40 PASS with CUDA/CPU 2.27×–9.02×; part (b) `m = 10⁷` 3/12 PASS, 1 RUNNING, 8 NOT_RUN when reclaimed: D pairwise 78.833 s / 3616.5 MB, D away 90.659 s / 3688.5 MB, A pairwise 809.877 s / 6248.5 MB). Tesla T4 run 3 at `m = 10⁷` ([p5-approx-curves-gpu-run3](../reports/p5-approx-curves-gpu-run3/summary.md), #1236): 6/9 PASS, 3/9 RowTimeout at 1200 s; D pairwise 124.412–286.582 s, D away 115.035–285.184 s, A pairwise 597.177 s, A away 662.115 s, peak GPU memory 6248.5 MB (different GPUs, not a same-host curve).
+- Tesla T4 run 4 at `m = 10⁷` ([p5-approx-curves-gpu-run4](../reports/p5-approx-curves-gpu-run4/summary.md), PR #1259): the 3 remaining A rows completed 3/3 PASS within the 2400 s row limit (seed 1 pairwise 1627.176 s / 6168.5 MB, seed 1 away 1860.725 s / 5368.5 MB, seed 0 away 1513.948 s / 5368.5 MB; min efficiency bound `0.999999000070`).
 
 ### Limitations
 
@@ -338,17 +339,28 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `linear_gaussian_eig(X, prior_covariance, noise_sd=1.0)` gives the closed-form linear-Gaussian EIG `½·log det(I + σ⁻² Σ^{1/2} XᵀX Σ^{1/2})` in nats, batched over designs ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1148).
 - `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
 - `nmc_eig` (#1163) and `pce_eig` (#1173) estimate EIG in nats with outer-sample MC SE ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py)): NMC is biased upward, while PCE is a lower bound (each term `≤ log(L + 1)`).
-- Variational posterior and marginal EIG bounds with fixed-q Monte Carlo standard errors are verified as [P7 gate §179](P7_GATE.md) (#1233) and are not yet in code.
+- `posterior_eig_bound` (lower) and `marginal_eig_bound` (upper) ([P7 gate §179](P7_GATE.md), PR #1260) evaluate variational EIG bounds in nats with fixed-`q` MC SE; the Architect reuse decision (#1252) keeps production estimators torch-only and Pyro 1.9.2 dev-only.
 
 ### Reference comparisons
 
 - `linear_gaussian_eig` is checked against the `n × n` Sylvester form ([`tests/test_bayes.py`](../tests/test_bayes.py), #1148); `greedy_eig_design` is checked against brute-force `linear_gaussian_eig` at every step to `1e-12` ([`tests/test_bayes.py`](../tests/test_bayes.py), #1156).
 - `nmc_eig` and `pce_eig` are both checked against hand-computed loops (`1e-12`) and against the closed-form linear-Gaussian EIG `log 3` within 4 SE ([`tests/test_bayes.py`](../tests/test_bayes.py), #1163/#1173).
+- `examples/variational_eig_bounds.py` (PR #1263, handoff on #1255; exact `linear_gaussian_eig = log 3 = 1.098612288668`, `N = 100000`, `L = 100`):
+
+| estimator | q | estimate | MC SE | target | bias |
+|---|---|---:|---:|---:|---|
+| `nmc_eig` | inner L=100 | 1.131952 | 0.003848 | — | upward-biased |
+| `pce_eig` | inner L=100 | 1.074867 | 0.003489 | — | lower |
+| `posterior_eig_bound` | N(Ay, I) | 0.668500 | 0.002988 | 0.666667 | lower |
+| `posterior_eig_bound` | N(Ay, I/3) | 1.102837 | 0.003646 | 1.098612 | lower |
+| `marginal_eig_bound` | N(0, 2I) | 1.195746 | 0.004736 | 1.193147 | upper |
+| `marginal_eig_bound` | N(0, 3I) | 1.102837 | 0.003646 | 1.098612 | upper |
+
 - For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
 
 ### Limitations
 
-- Variational estimators, gradient-based Bayesian designs and the Pyro reuse decision remain open.
+- Gradient-based Bayesian design optimizers remain open.
 
 ## Robust and game-theoretic design (P9 work-ahead)
 
@@ -356,12 +368,14 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - `box_lower_bound` (`src/torchoed/robust.py`, #1230) implements the [P9 gate §175](P9_GATE.md) absolute box lower bound and [§176](P9_GATE.md) relative box lower bound on standardized D-efficiency over a parameter box, paired with the §175 continuum upper bound.
 - [P9 gate §175](P9_GATE.md) establishes the Michaelis–Menten local D-optimum, and [§178](P9_GATE.md) (#1233) records the three-point standardized maximin design over `b ∈ [1/10, 1]`.
+- [P9 gate §180](P9_GATE.md) defines the restricted entropic mirror-prox setting (`w = δu + (1 − δ)v`), and [§181](P9_GATE.md) (PR #1257) verifies the adaptive backtracking step rule with float64 slack `1e-13·η`; `maximin_design(method="mirror_prox")` is pending (#1254).
 
 ### Reference comparisons
 
 - Michaelis–Menten local D-optimum example (#1215) reproduces the §175 closed-form support and determinant.
 - Michaelis–Menten standardized maximin example for `b ∈ [1/2, 2]` (`examples/michaelis_menten_maximin.py`, #1231): support `0.3203800` vs `(3√2 − 2)/7` and continuum `R = 0.970555628` vs `12√2 − 16 = 0.970562748` (§176).
 - `box_lower_bound` (#1230 handoff): the §176 relative bound strictly exceeds the §175 absolute bound on 19/20 tested boxes.
+- §180 three-candidate Michaelis–Menten oracle tests verify `maximin_certificate` and `maximin_design` against the exact Cauchy–Binet optimum (PR #1261).
 
 ### Limitations
 

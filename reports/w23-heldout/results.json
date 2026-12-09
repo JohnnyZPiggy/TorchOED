@@ -1,0 +1,43 @@
+{
+  "git_sha": "65d812a9592c4cb89d27b394360945f20cbebf66",
+  "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "total_seconds": 97.5124,
+  "cases": [
+    {
+      "case": "H63",
+      "metric": 1.0,
+      "verdict": "MATCH",
+      "certificate": 1.0,
+      "iterations": 0,
+      "weight_sum": 1.0,
+      "nonnegative": true,
+      "seconds": 0.033
+    },
+    {
+      "case": "H64",
+      "metric": 0.9999988139157444,
+      "verdict": "NO_MATCH",
+      "certificate": 0.9999666558583772,
+      "worst_efficiency_lower": 0.7702070707058442,
+      "iterations": 10000,
+      "reason": "max_iter",
+      "weight_sum": 1.0,
+      "nonnegative": true,
+      "seconds": 97.2536
+    },
+    {
+      "case": "H65",
+      "metric": 0.9999999999999561,
+      "verdict": "MATCH",
+      "certificate": 0.9999993366091802,
+      "worst_efficiency_lower": 0.843398583923327,
+      "iterations": 10,
+      "reason": "certified",
+      "weight_sum": 1.0,
+      "nonnegative": true,
+      "seconds": 0.0922
+    }
+  ]
+}

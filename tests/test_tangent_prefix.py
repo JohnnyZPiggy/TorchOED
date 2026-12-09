@@ -4,7 +4,7 @@ import importlib
 import torch
 from oracle_exchange import linear_value
 
-search = importlib.import_module('torchoed.d_optimal_design')
+search = importlib.import_module('torchoed.solvers.exact')
 ROWS = [[0,1,0],[0,0,1],[2,2,-2],[-2,0,-1],[-2,-2,0],[0,-1,0],[-1,1,1]]  # randint seed 141
 
 

@@ -5,7 +5,7 @@ import torch
 
 from torchoed import optimal_design, polynomial_features
 
-s = importlib.import_module('torchoed.d_optimal_design')
+s = importlib.import_module('torchoed.solvers.exact')
 
 
 @pytest.mark.parametrize('criterion,expected', [

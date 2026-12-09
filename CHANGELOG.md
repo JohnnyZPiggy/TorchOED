@@ -111,6 +111,12 @@
 - `torchoed.robust.box_hessian_bounds`: §185 closed-form Hessian bounds for `box_lower_bound` (Michaelis–Menten, Emax, exponential decay, logistic) (#1322, PR #1334).
 - Modular slice M4a: `torchoed.criteria` is a package (`criteria/optimality.py`), imports unchanged (#1294, PR #1330).
 - Gate text committed: P5 §184, §188, §190, §191 (#1293, PR #1329).
+- `torchoed.kiefer_certificate`: §184 Kiefer Φ_q (q ≤ 0) value, sensitivities, efficiency bound, dual and upper bound (#1295, PR #1344).
+- `e_optimal_design(method="entropic")`: §183 (b) entropic mirror-prox; f = (1, x, x²), tol = 1e-3: 956 / 1318 / 1570 iterations at 101 / 1001 / 10 001 points vs adaptive 2772 / 2835 / 5454; cubic 1001 points 129 554 vs adaptive 5956 (#1277, PR #1346).
+- `torchoed.certificates.screening.screen_kiefer`, `screen_e`: §190 safe screening for Φ_q (q < 0) and E (G = 0) (#1324, PR #1347).
+- Modular slice M5a: linear exchange internals in `torchoed/solvers/exact.py`, imports unchanged (#1290, PR #1343).
+- Reports: multiplicative vs away CPU/CUDA to m = 10⁶ on Tesla T4 — away 10.9 s vs multiplicative 156 s (D, CUDA, 10⁶) (#1328, PR #1345); Michaelis–Menten wide-box maximin FW vs mirror-prox vs screened FW, best R gap 2.07e-4 within 60 s (#1320, PR #1349).
+- Gate text committed: P5 §192 (#1335, PR #1348).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

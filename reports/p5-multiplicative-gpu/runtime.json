@@ -1,0 +1,55 @@
+{
+  "issue": 1328,
+  "scientific_status": "PARTIAL",
+  "raw_status": "BLOCKED",
+  "row_counts": {
+    "PASS": 39,
+    "BLOCKED": 20,
+    "NOT_RUN": 13
+  },
+  "library_pin": "c37c6290f1689373035f7ed2106eb461bf44577a",
+  "checkout_sha": "c37c6290f1689373035f7ed2106eb461bf44577a",
+  "driver_commit": "ddc3059f0f4add5a9a6bb389610388675cd1fc72",
+  "driver_blob_sha": "62996d87db41754f3c3145fafe52999bc8309834",
+  "driver_pushed_before_allocation": true,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "device": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [7, 5]
+    }
+  },
+  "cli_version": "0.7.4",
+  "session": "p5mult1328",
+  "first_row_started_utc": "2026-12-09T12:58:34.604345+00:00",
+  "deadline_utc": "2026-12-09T15:25:44+00:00",
+  "science_seconds": 7200.0,
+  "results_bytes": 51092,
+  "results_sha256": "7989107284238bb310506a4bae24f0ac088f07e4ca080486c1bd4b3b7c5f4d9d",
+  "remote_sha256": "7989107284238bb310506a4bae24f0ac088f07e4ca080486c1bd4b3b7c5f4d9d",
+  "hash_equal": true,
+  "results_downloaded_to_wsl_before_stop": true,
+  "results_committed_and_pushed_before_stop": true,
+  "balance_before": 205.0,
+  "balance_pre_stop": 202.28,
+  "cu_per_hour_allocated": 1.32,
+  "task_budget_cu": 40.0,
+  "month_budget": 200.0,
+  "month_hard_stop": 185.0
+}

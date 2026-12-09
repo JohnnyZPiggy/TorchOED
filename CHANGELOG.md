@@ -117,6 +117,10 @@
 - Modular slice M5a: linear exchange internals in `torchoed/solvers/exact.py`, imports unchanged (#1290, PR #1343).
 - Reports: multiplicative vs away CPU/CUDA to m = 10⁶ on Tesla T4 — away 10.9 s vs multiplicative 156 s (D, CUDA, 10⁶) (#1328, PR #1345); Michaelis–Menten wide-box maximin FW vs mirror-prox vs screened FW, best R gap 2.07e-4 within 60 s (#1320, PR #1349).
 - Gate text committed: P5 §192 (#1335, PR #1348).
+- Modular slices: M1b `operators/low_rank.py` and `operators/projections.py` (#1336, PR #1365); M5b `solvers/structured.py` and shared exact helpers in `solvers/exact.py` (#1296, PR #1369); M6 `solvers/gradient.py` (#1299, PR #1367); imports unchanged.
+- Top-level exports `screen_d`, `screen_maximin`, `screen_kiefer`, `screen_e`, `box_hessian_bounds` with return-key snapshots and website entries (#1339, PR #1366).
+- `torchoed.solvers.kiefer.kiefer_design`: §188/§191 monotone multiplicative Φ_q (q < 0) optimizer with the §184 certificate; quadratic 101-point grid certifies 1 − 1e-6 in 13 689 (q = −1/2) / 18 566 (q = −2) iterations (#1323, PR #1372).
+- `torchoed.solvers.kl_robust.kl_robust_design`: §186 KL-ambiguity robust D-efficiency by projected supergradient with the U_ρ certificate (#1325, PR #1371).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

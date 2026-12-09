@@ -1,20 +1,26 @@
-# #1341 `e_optimal_design` adaptive vs extragradient, CPU vs CUDA (Tesla T4)
-GPU: Tesla T4 (cap 7.5, 15360 MiB, driver 580.82.07) | CPU: Intel(R) Xeon(R) CPU @ 2.00GHz (2 threads) | Python 3.13.16 | torch 2.14.1+cu130 | CUDA 13.0 | lib `3f838fa2` | science 5400.0 s
-Status: 10 PASS, 5 BLOCKED (4 CUDA 900 s row cap at N≈1e6, 1 CPU 5400 s science cap), 9 NOT_RUN; CU: task 1.80 displayed / 2.09 conservative (Dec 94.52 / 99.88 of 200).
-| Inst | N | Method | CUDA it | CUDA s | CUDA eb | CPU it | CPU s | CPU eb | CPU/CUDA |
-|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| Q | 10001 | adaptive | 5454 | 29.99 | 0.999000 | 5454 | 33.41 | 0.999000 | 1.11x |
-| Q | 10001 | extragradient | 20000 | 67.83 | 0.985112 | 20000 | 81.24 | 0.985112 | 1.20x |
-| Q | 100001 | adaptive | 13813 | 263.91 | 0.999000 | BLOCKED | - | - | - |
-| Q | 100001 | extragradient | 20000 | 270.64 | 0.962276 | NOT_RUN | - | - | - |
-| Q | 1000001 | adaptive | BLOCKED | >900 | - | NOT_RUN | - | - | - |
-| Q | 1000001 | extragradient | BLOCKED | >900 | - | NOT_RUN | - | - | - |
-| R | 10000 | adaptive | 3761 | 24.21 | 0.999000 | NOT_RUN | - | - | - |
-| R | 10000 | extragradient | 20000 | 84.81 | 0.998296 | NOT_RUN | - | - | - |
-| R | 100000 | adaptive | 9821 | 222.28 | 0.999000 | NOT_RUN | - | - | - |
-| R | 100000 | extragradient | 20000 | 324.63 | 0.995909 | NOT_RUN | - | - | - |
-| R | 1000000 | adaptive | BLOCKED | >900 | - | NOT_RUN | - | - | - |
-| R | 1000000 | extragradient | BLOCKED | >900 | - | NOT_RUN | - | - | - |
-Iteration ratios `extragradient/adaptive`: Q 10001 3.67x (CUDA & CPU), Q 100001 1.45x (CUDA), R 10000 5.32x (CUDA), R 100000 2.04x (CUDA); `adaptive` certified >= 0.999 on all 5 completed adaptive rows while `extragradient` hit `max_iter=20000` on all 5.
-Agreement max `|eb_cuda - eb_cpu|` (Q N=10001): `6.66e-16` (adaptive), `3.44e-15` (extragradient); peak GPU bytes 9.71–37.41 MB.
-Next change to try: run on L4/A100 (higher float64 throughput to complete N≈1e6 within 900 s), add `method="entropic"` once #1277 merges, and test §190 `screen_e` inside the solver.
+# #1341 `e_optimal_design` adaptive vs extragradient CPU/CUDA to N=10^6 (T4): 10P / 5B / 9N
+Library `3f838fa2` | driver `9bc9196d` (blob `f7959a47`) | GPU: Tesla T4 (15360 MiB), cap `[7, 5]`, driver `580.82.07`
+Python 3.13.16 | torch 2.14.1+cu130 | CUDA 13.0 | CPU: Intel Xeon @ 2.00GHz, 2 threads | float64, `tol=1e-3`, `max_iter=20000`
+
+| Inst | N | Method | Dev | Status | Iter | Sec | Eff bound | Peak GPU MB |
+|---|---:|---|---|---|---:|---:|---:|---:|
+| Q | 10001 | adaptive | cuda | PASS | 5454 | 29.985 | 0.999000 | 9.34 |
+| Q | 10001 | extragradient | cuda | PASS | 20000 | 67.835 | 0.985112 | 9.26 |
+| Q | 100001 | adaptive | cuda | PASS | 13813 | 263.910 | 0.999000 | 19.70 |
+| Q | 100001 | extragradient | cuda | PASS | 20000 | 270.642 | 0.962276 | 18.86 |
+| Q | 1000001 | adaptive / extragradient | cuda | 2 BLOCKED | — | >900 | — | — |
+| R | 10000 | adaptive | cuda | PASS | 3761 | 24.211 | 0.999000 | 11.65 |
+| R | 10000 | extragradient | cuda | PASS | 20000 | 84.813 | 0.998296 | 10.80 |
+| R | 100000 | adaptive | cuda | PASS | 9821 | 222.284 | 0.999000 | 35.68 |
+| R | 100000 | extragradient | cuda | PASS | 20000 | 324.626 | 0.995909 | 34.83 |
+| R | 1000000 | adaptive / extragradient | cuda | 2 BLOCKED | — | >900 | — | — |
+| Q | 10001 | adaptive | cpu | PASS | 5454 | 33.410 | 0.999000 | — |
+| Q | 10001 | extragradient | cpu | PASS | 20000 | 81.237 | 0.985112 | — |
+| Q | 100001 | adaptive | cpu | BLOCKED | — | 5400s cap | — | — |
+| Rest | — | CPU (9 rows: Q 1e5 extrag, Q 1e6, R 1e4–1e6) | cpu | 9 NOT_RUN | — | — | — | — |
+
+- Extragradient/adaptive ratios (CUDA): Q 1e4 `3.67x` it / `2.26x` s; Q 1e5 `1.45x` it / `1.03x` s; R 1e4 `5.32x` it / `3.50x` s; R 1e5 `2.04x` it / `1.46x` s. Adaptive certifies `0.999` on all 4; extragradient hits `20000` on all 4.
+- CPU/CUDA speed (Q 1e4): `1.11x` (adaptive), `1.20x` (extragradient). Max `|eb_cuda - eb_cpu|`: `6.66e-16` (adaptive), `3.44e-15` (extragradient).
+- Results SHA-256 (`89167087` pushed before stop): `665255a66d68e1612f74ac1a17a86b35eecb1e18f10c86835f4faebb575987fa` (15697 B); readback: 0 sessions, 0 active assignments.
+- CU: task `1.80` displayed / `2.06` conservative (cap 30); December `94.52` displayed / `99.85` conservative of 200 (hard 185); balance `200.37 CU`.
+- Next change to try: test `method="entropic"` (once #1277 merges) and `screen_e` (§190) inside `e_optimal_design` to cut `N=10^6` active set below T4's 900 s FP64 cap (or run on A100/H100).

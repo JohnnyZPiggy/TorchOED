@@ -1,9 +1,12 @@
 """Monotone multiplicative optimizer for Kiefer Phi_q (q < 0) designs (§188, §191)."""
-import math
 import torch
 
 from ..criteria.kiefer import kiefer_certificate
 from ..operators.information import weighted_information
+
+
+def _finite(x: float) -> bool:
+    return x == x and abs(x) != float("inf")
 
 
 def kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: float = 1e-6,
@@ -16,15 +19,15 @@ def kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: f
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
             or min(F.shape) < 1 or not bool(torch.isfinite(F).all())):
         raise ValueError("F must be a finite float64 (N, p) tensor")
-    if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(q) or q >= 0.0:
+    if isinstance(q, bool) or not isinstance(q, (int, float)) or not _finite(float(q)) or q >= 0.0:
         raise ValueError("kiefer_design requires finite q < 0 (for q = 0 use approximate_design)")
     r = -float(q)
     exp_rho = 1.0 / (r + 1.0) if rho is None else float(rho)
     if (isinstance(rho, bool) or (rho is not None and not isinstance(rho, (int, float)))
-            or not math.isfinite(exp_rho) or not (0.0 < exp_rho <= min(1.0, 1.0 / r))
+            or not _finite(exp_rho) or not (0.0 < exp_rho <= min(1.0, 1.0 / r))
             or (r == 1.0 and exp_rho == 1.0)):
         raise ValueError("rho must satisfy 0 < rho <= min(1, 1/r) and not (r == 1 and rho == 1)")
-    if (isinstance(tol, bool) or not isinstance(tol, (int, float)) or not math.isfinite(tol) or tol < 0.0
+    if (isinstance(tol, bool) or not isinstance(tol, (int, float)) or not _finite(float(tol)) or tol < 0.0
             or type(max_iter) is not int or max_iter < 0):
         raise ValueError("require finite tol >= 0 and int max_iter >= 0")
     N = F.shape[0]

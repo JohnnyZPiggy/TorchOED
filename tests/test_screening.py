@@ -1,7 +1,7 @@
 import torch
 
 import torchoed as t
-from torchoed.certificates.screening import screen_d, screen_maximin
+from torchoed.certificates.screening import screen_d, screen_e, screen_kiefer, screen_maximin
 
 
 def test_oracle_189g():
@@ -51,3 +51,31 @@ def test_screen_maximin_safety():
         for frac in torch.linspace(0.0, 1.0, 20, dtype=torch.float64):
             mask = screen_maximin(F, (1.0 - frac) * u + frac * w_ref, c=c)
             assert not bool((w_ref[mask] > 1e-6).any())
+
+
+def test_screen_kiefer_and_e_oracle_190d():
+    x = torch.tensor([-1.0, -0.5, 0.0, 0.5, 1.0], dtype=torch.float64)
+    F = torch.stack([torch.ones_like(x), x, x.square()], dim=1)
+    u = torch.full((5,), 0.2, dtype=torch.float64)
+    assert screen_kiefer(F, torch.tensor([0.25, 0.0, 0.5, 0.0, 0.25], dtype=torch.float64), -1.0).tolist() == [False, True, False, True, False]
+    assert not bool(screen_kiefer(F, u, -1.0).any())
+    v = torch.tensor([1.0, 0.0, -2.0], dtype=torch.float64)
+    assert screen_e(F, torch.tensor([0.2, 0.0, 0.6, 0.0, 0.2], dtype=torch.float64), torch.outer(v, v) / 5.0).tolist() == [False, True, False, True, False]
+    assert not bool(screen_e(F, u, torch.eye(3, dtype=torch.float64) / 3.0).any())
+
+
+def test_screen_kiefer_safety_a_opt():
+    for s in range(5):
+        F = torch.randn(30, 3, generator=torch.Generator().manual_seed(s), dtype=torch.float64)
+        w_opt = t.approximate_design(F, "A", tol=1e-12)["weights"]
+        u = torch.full((30,), 1.0 / 30, dtype=torch.float64)
+        for frac in torch.linspace(0.0, 1.0, 30, dtype=torch.float64):
+            mask = screen_kiefer(F, (1.0 - frac) * u + frac * w_opt, -1.0)
+            assert not bool((w_opt[mask] > 1e-9).any())
+
+
+def test_screen_e_counterexample_190b():
+    F = torch.eye(2, dtype=torch.float64)
+    w = torch.tensor([0.5, 0.5], dtype=torch.float64)
+    E = torch.diag(torch.tensor([0.6, 0.4], dtype=torch.float64))
+    assert not bool(screen_e(F, w, E).any())

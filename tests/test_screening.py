@@ -1,0 +1,53 @@
+import torch
+
+import torchoed as t
+from torchoed.certificates.screening import screen_d, screen_maximin
+
+
+def test_oracle_189g():
+    F = torch.tensor([[[2.0], [1.0]], [[3.0], [1.0]]], dtype=torch.float64)
+    w = torch.tensor([0.5, 0.5], dtype=torch.float64)
+    assert screen_maximin(F, w).tolist() == [False, True]
+    assert screen_d(F[0], w).tolist() == [False, True]
+
+
+def test_screen_d_safety_quadratic_and_random():
+    x = torch.linspace(-1.0, 1.0, 201, dtype=torch.float64)
+    F_q = torch.stack([torch.ones_like(x), x, x.square()], dim=1)
+    w_opt = t.approximate_design(F_q, "D", tol=1e-12)["weights"]
+    u_q = torch.full((201,), 1.0 / 201, dtype=torch.float64)
+    support = torch.tensor([0, 100, 200])
+    assert not bool(screen_d(F_q, u_q)[support].any())
+    for frac in torch.linspace(0.0, 1.0, 30, dtype=torch.float64):
+        w = (1.0 - frac) * u_q + frac * w_opt
+        mask = screen_d(F_q, w)
+        assert not bool((w_opt[mask] > 1e-9).any())
+    mask_opt = screen_d(F_q, w_opt)
+    expected = torch.ones(201, dtype=torch.bool)
+    expected[support] = False
+    assert torch.equal(mask_opt, expected)
+
+    for s, p in enumerate((2, 3, 4, 2, 3)):
+        F = torch.randn(60, p, generator=torch.Generator().manual_seed(s), dtype=torch.float64)
+        w_opt = t.approximate_design(F, "D", tol=1e-12)["weights"]
+        u = torch.full((60,), 1.0 / 60, dtype=torch.float64)
+        for frac in torch.linspace(0.0, 1.0, 30, dtype=torch.float64):
+            mask = screen_d(F, (1.0 - frac) * u + frac * w_opt)
+            assert not bool((w_opt[mask] > 1e-9).any())
+
+
+def test_screen_maximin_safety():
+    for s in (4, 8, 17, 22, 27):
+        g = torch.Generator().manual_seed(s)
+        base = torch.randn(40, 2, generator=g, dtype=torch.float64)
+        F = torch.stack([base, base + 0.5 * torch.randn(40, 2, generator=g, dtype=torch.float64)])
+        c = torch.tensor([
+            -float(t.d_optimality(t.weighted_information(F[j], t.approximate_design(F[j], "D", tol=1e-12)["weights"]))) / 2.0
+            for j in range(2)
+        ], dtype=torch.float64)
+        res = t.maximin_design(F, "D", tol=1e-9, max_iter=100_000)
+        assert res["ratio_bound"] >= 1.0 - 1e-6
+        w_ref, u = res["weights"], torch.full((40,), 1.0 / 40, dtype=torch.float64)
+        for frac in torch.linspace(0.0, 1.0, 20, dtype=torch.float64):
+            mask = screen_maximin(F, (1.0 - frac) * u + frac * w_ref, c=c)
+            assert not bool((w_ref[mask] > 1e-6).any())

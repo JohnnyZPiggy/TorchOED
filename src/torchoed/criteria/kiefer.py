@@ -15,7 +15,7 @@ def kiefer_certificate(
     M = weighted_information(F, weights)
     lam, U = torch.linalg.eigh(M)
     if (isinstance(q, bool) or not isinstance(q, (int, float))
-            or q != q or abs(q) == float("inf") or q > 0.0 or float(lam.min()) <= 0.0):
+            or q != q or abs(q) == float("inf") or q > 0.0 or float(lam.min()) <= 1e-12 * float(lam.max())):
         raise ValueError("kiefer_certificate requires finite q <= 0 and positive definite M(w)")
     p = M.shape[0]
     FU = F @ U

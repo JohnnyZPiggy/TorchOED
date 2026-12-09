@@ -1,8 +1,8 @@
 """Maximization-oriented D/A/E/c/G/V/I scores without implicit regularization."""
 import torch
 
-from ._validation import budget, floating
-from .information import _reject, exact_information
+from .._validation import budget, floating
+from ..operators.information import _reject, exact_information
 
 
 def _symmetric(M, max_elements):

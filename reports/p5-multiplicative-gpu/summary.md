@@ -1,6 +1,6 @@
 # #1328 `approximate_design(method="multiplicative")` vs `away`, CPU vs CUDA (Tesla T4)
 GPU: Tesla T4 (cap 7.5, 15360 MiB, driver 580.82.07) | CPU: Intel(R) Xeon(R) CPU @ 2.00GHz (2 threads) | Python 3.13.16 | torch 2.14.1+cu130 | CUDA 13.0 | lib `c37c6290` | science 7200.0 s
-Status: 39 PASS, 20 BLOCKED (14 `I` missing `B`, 5 CPU 900 s row cap, 1 CUDA 7200 s science cap), 13 NOT_RUN; CU: pending stop readback (pre-stop 2.72 CU).
+Status: 39 PASS, 20 BLOCKED (14 `I` missing `B`, 5 CPU 900 s row cap, 1 CUDA 7200 s science cap), 13 NOT_RUN; CU: task 2.83 displayed / 2.88 conservative (Dec 92.72 / 97.79 of 200).
 | m | Crit | Method | Dev | Status | Median [min, max] s | Med it | Peak GPU B |
 |---:|---|---|---|---|---|---:|---:|
 | 1e4 | D | multiplicative | cuda | 3P | 2.55 [2.52, 7.47] | 3110 | 11164160 |

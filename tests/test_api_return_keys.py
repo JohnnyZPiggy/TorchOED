@@ -121,6 +121,11 @@ CALLS: dict[str, Callable[[], object]] = {
     'box_lower_bound': lambda: t.box_lower_bound(torch.tensor([[1.0], [2.0]], dtype=torch.float64), torch.tensor([[[1.0]], [[0.0]]], dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), b0=1.3862943611198906),
     'e_optimal_design': lambda: t.e_optimal_design(t.polynomial_features(torch.linspace(-1, 1, 5, dtype=torch.float64)[:, None], 2), max_iter=10),
     'kiefer_certificate': lambda: t.kiefer_certificate(F, w, -1.0),
+    'screen_d': lambda: t.screen_d(F, w),
+    'screen_maximin': lambda: t.screen_maximin(F[None], w),
+    'screen_kiefer': lambda: t.screen_kiefer(F, w, -1.0),
+    'screen_e': lambda: t.screen_e(F, w, eye / 3.0),
+    'box_hessian_bounds': lambda: t.box_hessian_bounds('michaelis_menten', torch.tensor([0.5, 1.0], dtype=torch.float64), torch.tensor([1.0, 0.5], dtype=torch.float64), torch.tensor([2.0, 1.5], dtype=torch.float64)),
 }
 
 def kind(obj):

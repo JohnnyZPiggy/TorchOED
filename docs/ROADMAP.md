@@ -4,6 +4,8 @@ This file details the phases in [`VISION.md`](VISION.md). If the two ever disagr
 
 Decision of 2026-11-28 (in chat with the Architect: "全加，P9 提前，同时把新的整体研发计划全面细化下"): add P7–P10 and the infrastructure block I. Order after 1.0: **P5 → I → P9 → P7 → P6 → P8 → P10**.
 
+Decision of 2026-12-09 (Scientist): adopt Differentiable OED, Decision-Focused OED, GPU information optimization primitives, foundation-model data selection, Multi-Objective OED, Causal OED and Quantum OED. Defer distributed OED, cross-hardware development and TorchLab. The updated order is **P5 → I → P9 → P7 → P6 → P8 → P10 → P11 → P12 → P13 → P14 → P15 → P16 → P17 → S**. The Architect may refine the proposed phase sizing, capabilities, literature/reuse assessments, benchmarks and gates within this approved scope.
+
 ## 1. Order and week blocks
 
 Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly cadence). Every 4th week is a consolidation week (C).
@@ -21,7 +23,14 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 | 53–55, 56 C | **P6** | TorchOED Mobile |
 | 57–59, 60 C, 61–63, 64 C | **P8** | inverse problems and dynamical systems |
 | 65–67, 68 C, 69–71, 72 C | **P10** | experimentation platform and ML data selection |
-| after P10, then ongoing | **S** | state-of-the-art integration and long-term upkeep |
+| 73–75, 76 C | **P11** | GPU information optimization primitives (priority S) |
+| 77–79, 80 C | **P12** | Differentiable OED (priority S) |
+| 81–83, 84 C | **P13** | Decision-focused OED (priority S) |
+| 85–87, 88 C | **P14** | Foundation-model training data selection (priority S) |
+| 89–91, 92 C | **P15** | Multi-objective OED (priority A) |
+| 93–95, 96 C | **P16** | Causal OED (priority B) |
+| 97–99, 100 C | **P17** | Quantum OED (priority B) |
+| after P17, then ongoing | **S** | state-of-the-art integration and long-term upkeep |
 
 ## 2. Rules for every post-P2.5 phase
 
@@ -108,9 +117,76 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 - **Oracles.** R `pwr` and `gsDesign` examples; exact enumeration on small selection problems; honest baselines (random, k-center), measured only.
 - **Exit.** The `pwr` and `gsDesign` examples are matched. A frozen data-selection benchmark is reported as-is. Package `torchoed[platform]`.
 
-### S: state-of-the-art integration (after P10, then ongoing; Scientist decision 2026-12-04 16:48 CET, Issue #548)
-- **Placement.** S is the last phase. Before P10 is complete, no S tasks are dispatched and no S landscape Issues are opened.
-- **Components.** Exact and exchange search; approximate design algorithms; certificates; nonlinear, Bayesian and robust design; GPU kernels and solvers; analysis and REML; sequential design; and the modules of the later phases (I, P9, P7, P6, P8, P10).
+### Post-P10 research program (Scientist decision 2026-12-09)
+
+**Scope and execution.** P11–P17 are approved research directions, with provisional three-goal-week blocks and a consolidation week each. The Architect reviews the plan against current theory, actual code and available resources, and expands it into concrete phased deliverables. Complete P10 before dispatching these new feature phases. Each phase entry records a literature/reuse assessment, independent mathematical gates, specific API contracts, bounded tasks and frozen evaluation cases. Existing phases, approved modularization and the ordinary SAE role boundaries continue. Use ordinary CPU and a single available GPU, open datasets, small open models and simulated experiments. Distributed/multi-GPU OED, cross-platform hardware development and autonomous laboratory integration (TorchLab) are deferred. No quantum hardware or physical laboratory is required. Follow the existing compute cap, licence checks, torch-only core, optional extras, held-out and publication policy. Each matrix row applies the completeness rule to its own mathematical domain; record reasoned N/A for genuinely inapplicable D/A/I, diagnostics or augmentation fields. Efficiency certificates, statistical uncertainty, gradient error and empirical downstream metrics have separate meanings.
+
+### P11: GPU information optimization primitives (weeks 73–75, priority S; consolidation W76)
+
+**Dependencies:** P5, the modular architecture and SAE reuse-first kernel workflow.
+
+- W73 — Inventory shared operators: Fisher/Gram/Gauss–Newton assembly, rank-one and rank-k updates, logdet/trace-inverse/spectral estimates, simplex and spectraplex projections, KL/entropy updates, sensitivity reductions and exchange/top-k selection. Extract actual reusable implementations into their owning operators/criteria/certificates modules; preserve public APIs.
+- W74 — Profile selected search-heavy paths. Compare torch-native execution and maintained optional accelerator implementations. Build a fused Triton kernel only when a measured gap justifies it; raw CUDA follows the existing P5 measured-limit policy. Support chunked single-device execution for memory-bounded problems.
+- W75 — Benchmark operator accuracy, memory, kernel and end-to-end time separately; document input shapes, precision, device, synchronization and equal-quality conditions. Reuse the operators in at least two existing solver families where meaningful.
+- **Oracles and exit:** dense float64 reference calculations, analytic low-rank cases and exact small selection oracles; same-host CPU/PyTorch CUDA/optional optimized path at matched accuracy. Publish at least one reproducible performance improvement or a documented reuse decision with measured results. Report peak memory and preserve final float64 certificate checks. No new compulsory numerical dependency.
+
+### P12: Differentiable OED (weeks 77–79, priority S; consolidation W80)
+
+**Dependencies:** P5, P7, P11.
+
+- W77 — Specify differentiable continuous-weight design and the derivative of a regularized optimum, including uniqueness, active-set changes, singular matrices and non-differentiable regimes. Compare unrolled differentiation and implicit KKT/adjoint differentiation; inspect maintained differentiable optimization libraries before choosing a thin adapter or torch implementation.
+- W78 — Implement a composable autograd design layer for selected verified D/A/I or regularized objectives. Reuse factorization, Hessian-vector and projection primitives; keep matrix-free adjoints where they reduce measured cost. Separate solve residual, gradient residual and objective certificate.
+- W79 — Demonstrate end-to-end learning of features or model parameters through a design layer; evaluate a continuous relaxation for discrete selection, with rounding and its effect reported. Preserve the ordinary nondifferentiable solver API.
+- **Oracles and exit:** analytic small derivatives, central finite differences away from active-set switches, torch gradcheck in float64 and a frozen small downstream-learning task. Compare gradient accuracy, runtime and memory for unrolled versus implicit methods. Define behavior at degenerate optima explicitly in the gate.
+
+### P13: Decision-focused OED (weeks 81–83, priority S; consolidation W84)
+
+**Dependencies:** P7, P9, P12.
+
+- W81 — Formalize expected value of sample information (EVSI): E_y[max_a E[u(a,θ)|y,d]] - max_a E[u(a,θ)], including experiment cost and a consistent prior/likelihood model. Specify expected regret and robust decision-focused variants with their ambiguity sets. Review goal-oriented Bayesian design and decision-focused learning.
+- W82 — Implement finite-state/action evaluation and sample-based or differentiable downstream decision layers. Use existing Bayesian estimators, robust optimization and differentiable solvers. State bias/uncertainty of nested estimates and any certified bounds under explicit assumptions.
+- W83 — Reproducible small inventory, pricing or resource-allocation decision example using synthetic data; compare against random, conventional EIG and appropriate decision-aware published baselines at equal experimental budget. Extend to robust regret when a verified gate supports it.
+- **Oracles and exit:** exact enumeration of prior, observations and actions; check nonnegative gross EVSI, feasibility and expected utility/regret against the independent oracle. Frozen downstream-utility benchmark with uncertainty, experiment cost and risk recorded separately. Demonstrate at least one verified decision-focused workflow.
+
+### P14: Foundation-model training data selection (weeks 85–87, priority S; consolidation W88)
+
+**Dependencies:** P10, P11; reuse P12 where suitable.
+
+- W85 — Define D/V-optimal and regularized logdet subset criteria on embedding or gradient sketches, with sample costs and optional group coverage constraints. Study target-gradient similarity, influence approximations, diversity and established selection baselines; survey maintained implementations and open model/data licences.
+- W86 — Implement scalable batched selection, low-rank gradient sketches and budgeted subset optimization using P10 selection and P11 primitives. Report sketch distortion, memory, objective gaps and rounding/submodular guarantees only under verified assumptions. Support small open language models and parameter-efficient fine-tuning via optional adapters.
+- W87 — Freeze a resource-bounded instruction-tuning or classification task; compare random, embedding diversity, gradient similarity and information-based selection at matched subset size and training budget. Keep held-out evaluation data separate from selection/tuning; report downstream metrics across seeds, training time and memory. Include evaluation-set selection as a separate task if useful.
+- **Oracles and exit:** exact enumeration on small candidate sets and dense sketch checks; one public, licensed, small-model end-to-end benchmark with fixed data split, model revision, optimizer budget and seed protocol. Selection objective guarantees and empirical generalization are evaluated separately. No large-scale model pretraining or paid compute requirement.
+
+### P15: Multi-objective OED (weeks 89–91, priority A; consolidation W92)
+
+**Dependencies:** P3, P9, P11.
+
+- W89 — Define normalized D/A/I/E, prediction quality, experiment cost and robust-risk objectives. Reuse compound criteria; establish scalarization, epsilon-constraint and feasibility/duality results under explicit convexity assumptions. Characterize supported Pareto points and discrete/nonconvex limitations.
+- W90 — Implement weighted and epsilon-constrained optimization for verified objective combinations; reuse batched tensor solvers for frontier construction. Preserve feasibility, expose objective vectors and report per-design certificates or LOCAL_ONLY status.
+- W91 — Construct reproducible Pareto fronts on small industrial and robust-design examples; add an optional Studio visualization through public APIs during consolidation where appropriate.
+- **Oracles and exit:** analytic tradeoff or exhaustive small integer-design enumeration; compare returned frontier against reference optimization and dominance checks within declared tolerances. Demonstrate feasible cost-information tradeoffs, with coverage limitations and objective normalization documented.
+
+### P16: Causal OED (weeks 93–95, priority B; consolidation W96)
+
+**Dependencies:** P7, P10, P13.
+
+- W93 — Specify structural causal models, observational versus interventional likelihood, allowable interventions and identification assumptions (including graph uncertainty and hidden confounding where explicitly modeled). Review active causal discovery and optimal intervention design. Start with finite known model families and small synthetic structural equations.
+- W94 — Implement Bayesian intervention selection for graph/parameter information gain and decision-relevant causal effects, using existing posterior and utility machinery. Evaluate uncertainty and cost under explicit intervention constraints.
+- W95 — Freeze simulated linear/nonlinear causal benchmarks with known ground truth; compare observational, random intervention and suitable active-selection baselines at matched intervention budget. Separate graph recovery, effect estimation and utility metrics.
+- **Oracles and exit:** exact small discrete causal model, analytic intervention effects and simulated ground truth; demonstrate one end-to-end intervention-selection workflow with explicit identifiability conditions and calibrated uncertainty where applicable. No physical interventions or human-subject experiments.
+
+### P17: Quantum OED (weeks 97–99, priority B; consolidation W100)
+
+**Dependencies:** P3, P7, P11.
+
+- W97 — Define density matrices, positive-operator-valued measurements (POVMs), Born probabilities, classical Fisher information of chosen measurements and relevant quantum Fisher bounds. Specify physical parameterization, rank, identifiability and singular cases. Review maintained simulation tools as development references or optional adapters.
+- W98 — Implement torch complex-tensor simulation of small quantum measurement models, feasible measurement allocation and D/A/E or Bayesian criteria where mathematically meaningful. Reuse weighted information, spectral operators and existing solvers. Distinguish achievable measurement information from quantum Fisher upper bounds.
+- W99 — Simulated single-qubit and small two-qubit tomography or parameter-estimation example with finite shot budget, optional adaptive selection and realistic noise models. Evaluate reconstruction error, information, shot count and physical feasibility; compare uniform allocation and an appropriate established baseline.
+- **Oracles and exit:** exact Pauli/qubit probabilities and Fisher information, PSD/trace-one density and valid POVM checks, dense independent small tomography reference, fixed-seed shot simulation. Demonstrate an end-to-end simulator-only measurement design. Physical quantum-device access is outside this phase.
+
+### S: state-of-the-art integration (after P17, then ongoing; Scientist decision 2026-12-04, amended 2026-12-09, Issue #548)
+- **Placement.** S is the last phase. Before P17 is complete, no S tasks are dispatched and no S landscape Issues are opened.
+- **Components.** Exact and exchange search; approximate design algorithms; certificates; nonlinear, Bayesian and robust design; GPU kernels and solvers; analysis and REML; sequential design; and the modules of the later phases (I, P9, P7, P6, P8, P10, P11–P17).
 - **Cycle per component.** (1) Review: a `[Math]` landscape Issue on the current academic theory and techniques, with open-source code, licences and what TorchOED lacks. (2) Verify: cited claims are spot-checked and any new mathematics is verified independently before use. (3) Integrate: verified improvements become ordinary tasks with exact oracles, held-out cases and same-host measurements. (4) Refresh: the review is repeated periodically as long-term maintenance.
 - **Exit.** None; S continues as maintenance. Each cycle reports what was adopted, what was rejected and why.
 
@@ -123,6 +199,7 @@ Weeks are goal weeks; they advance when their goals are met (VISION.md, weekly c
 | P9 exit | whether to write a methods paper |
 | P7 entry | Pyro adapter vs own implementation (after the Architect reuse decision) |
 | P6 | app-store accounts and fees |
+| P11–P17 entry | Architect reviews and elaborates the approved research scope, phase goals, reuse decisions and verified gates; extra hardware or paid services require a Scientist decision |
 | any time | declaring the project complete; choosing a no-fee venue |
 
 ## 5. Risks and how they are handled

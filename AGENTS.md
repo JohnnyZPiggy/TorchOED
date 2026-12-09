@@ -29,6 +29,10 @@ def d_criterion(X):
     return torch.linalg.slogdet(X.T @ X).logabsdet
 ```
 
+## Modular architecture (Scientist decision 2026-12-09)
+
+Read [docs/MODULAR_ARCHITECTURE.md](docs/MODULAR_ARCHITECTURE.md) for the authorized internal target layout and migration sequence. The Architect owns incremental execution, dependency mapping, task dispatch and compatibility acceptance, starting with the W24 consolidation. Review and merge the Scientist architecture decision through normal CI and dispatch real migration slices alongside disjoint research work. New algorithms enter their owning module after the relevant verified gate. Preserve existing public API, numerical evidence and torch-only core.
+
 ## Scope and roles
 
 - Scientist sets the objective and can redirect/stop work; the Claude Architect owns specifications, task dispatch, independent mathematical verification and engineering review/merge. The GPT Mathematician solves `[Math]` Issues and has no review, approval, merge or START authority (Scientist decision 2026-12-03 16:08 CET, Issue #548).

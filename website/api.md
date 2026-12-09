@@ -204,6 +204,22 @@ Returns `weights`, `value`, `upper`, `efficiency_bound`, `E` and `iterations` fo
 
 Returns `value`, `S`, `sensitivities`, `efficiency_bound`, `dual` and `upper` for Kiefer Φ_q optimality (`q <= 0`; `q = 0` D, `q = -1` A) by `docs/P5_GATE.md` §184; `value <= V <= upper` and `efficiency_bound <= value / V` for finite candidates.
 
+`screen_d(F: torch.Tensor, weights: torch.Tensor) -> torch.Tensor`
+
+Returns a bool mask of candidates certified zero in every D-optimal design by `docs/P5_GATE.md` §189 (a), using the Harman–Pronzato threshold on normalized sensitivities with the `(1 - 1e-9)` relative margin of §189 (f).
+
+`screen_maximin(F: torch.Tensor, weights: torch.Tensor, *, c: torch.Tensor | None = None) -> torch.Tensor`
+
+Returns a bool mask of candidates certified zero in every finite-scenario maximin D-optimal design by `docs/P5_GATE.md` §189 (b), using per-scenario thresholds with the `(1 - 1e-9)` relative margin of §189 (f).
+
+`screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Tensor`
+
+Returns a bool mask of candidates certified zero in every Kiefer Φ_q-optimal design (`q < 0`) by `docs/P5_GATE.md` §190 (a), with the `(1 - 1e-9)` relative margin.
+
+`screen_e(F: torch.Tensor, weights: torch.Tensor, E: torch.Tensor) -> torch.Tensor`
+
+Returns a bool mask of candidates certified zero in every E-optimal design by `docs/P5_GATE.md` §190 (b) (G = 0 rule for a finite symmetric PSD trace-1 dual matrix `E`), with the `(1 - 1e-9)` relative margin.
+
 `efficient_rounding(w: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]`
 
 Returns int64 `counts`, ascending repeated candidate `ids` and the rounding efficiency bound `epsilon` by `docs/P3_GATE.md` §151, for float64 weights and `n` at least the support size. Multiplying `epsilon` by the approximate design certificate bounds efficiency relative to the approximate optimum and the best exact design.
@@ -219,6 +235,10 @@ Returns fresh `weights`, `worst_efficiency_lower`, `ratio_bound`, `iterations`, 
 `box_lower_bound(F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor, half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None) -> dict[str, float]`
 
 Returns `lower`, `relative`, `absolute`, `epsilon`, `kappa` and `b0` as Python floats, lower-bounding `inf_box (log det M(w, θ) − c(θ))/p` over a parameter box (§175–§176). Float64 bounds, not interval certificates; `H` is the caller's Hessian operator-norm bound on the box.
+
+`box_hessian_bounds(model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor) -> torch.Tensor`
+
+Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lower, upper]` for `"michaelis_menten"`, `"emax"`, `"exp_decay"`, or `"logistic"` by `docs/P9_GATE.md` §185; float64 bounds, not interval certificates.
 
 `maximin_rounding(F, weights, n, criterion="D", *, B=None, lam=None, tol=1e-9, max_iter=100_000)`
 

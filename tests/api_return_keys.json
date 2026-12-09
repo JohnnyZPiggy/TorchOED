@@ -58,6 +58,9 @@
   ],
   "type": "dict"
  },
+ "box_hessian_bounds": {
+  "type": "tensor"
+ },
  "box_lower_bound": {
   "keys": [
    "absolute",
@@ -597,6 +600,18 @@
    "workspace_element_estimate"
   ],
   "type": "dict"
+ },
+ "screen_d": {
+  "type": "tensor"
+ },
+ "screen_e": {
+  "type": "tensor"
+ },
+ "screen_kiefer": {
+  "type": "tensor"
+ },
+ "screen_maximin": {
+  "type": "tensor"
  },
  "simplex_centroid": {
   "type": "tensor"

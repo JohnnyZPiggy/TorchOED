@@ -56,8 +56,7 @@ def cluster_support(x: torch.Tensor, w: torch.Tensor) -> list[dict[str, float]]:
     for c in clusters:
         wc = w[c]
         mass = float(wc.sum().item())
-        loc = float((wc * x[c]).sum().item() / mass)
-        out.append({"location": round(loc, 8), "mass": round(mass, 8)})
+        out.append({"location": round(float((wc * x[c]).sum().item() / mass), 8), "mass": round(mass, 8)})
     return out
 
 
@@ -86,17 +85,11 @@ def run_worker(n: int, mode: str, delta: float, max_iter: int) -> dict:
     c_lam = maximin_certificate(F, w, "D", lam=res["lam"])
     c_uni = maximin_certificate(F, w, "D")
     return {
-        "status": "PASS",
-        "iterations": int(res["iterations"]),
-        "reason": str(res["reason"]),
-        "wall_seconds": round(wall, 4),
-        "ratio_bound": float(res["ratio_bound"]),
-        "cert_ratio_bound_lam": float(c_lam["ratio_bound"]),
-        "cert_ratio_bound_uniform": float(c_uni["ratio_bound"]),
-        "worst_efficiency_lower": float(res["worst_efficiency_lower"]),
-        "R": eval_R(x, w),
-        "n_surviving": n_surv,
-        "support_clusters": cluster_support(x, w),
+        "status": "PASS", "iterations": int(res["iterations"]), "reason": str(res["reason"]),
+        "wall_seconds": round(wall, 4), "ratio_bound": float(res["ratio_bound"]),
+        "cert_ratio_bound_lam": float(c_lam["ratio_bound"]), "cert_ratio_bound_uniform": float(c_uni["ratio_bound"]),
+        "worst_efficiency_lower": float(res["worst_efficiency_lower"]), "R": eval_R(x, w),
+        "n_surviving": n_surv, "support_clusters": cluster_support(x, w),
     }
 
 
@@ -109,13 +102,9 @@ def main() -> None:
     torch.set_num_threads(1)
     t_start = time.perf_counter()
     rows = []
-    plan = [
-        ("frank_wolfe", 0.0, [1000, 10_000]),
-        ("mirror_prox", 0.1, [1000, 10_000]),
-        ("mirror_prox", 0.01, [1000, 10_000]),
-        ("mirror_prox", 0.5, [1000, 10_000]),
-        ("screened_fw", 0.0, [10_000]),
-    ]
+    plan = [("frank_wolfe", 0.0, [1000, 10_000]), ("mirror_prox", 0.1, [1000, 10_000]),
+            ("mirror_prox", 0.01, [1000, 10_000]), ("mirror_prox", 0.5, [1000, 10_000]),
+            ("screened_fw", 0.0, [10_000])]
     for n in [100, 400, 1000, 4000]:
         for mode, delta, iters in plan:
             capped = False

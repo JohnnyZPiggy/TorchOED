@@ -4,7 +4,7 @@ import torch as t
 
 t.set_num_threads(os.cpu_count())
 root = pathlib.Path('/content/torchoed1364')
-source = 'e9bbeb930a6efc8225ea182563a5af1605a7182b'
+source = 'e26d9e6862a3efae61426c88bfeaf7f1f4f96ac1'
 out = pathlib.Path('/content/e-optimal-entropic-gpu-1364-results.json')
 started = time.monotonic()
 deadline = started + 5400

@@ -102,6 +102,10 @@
 - Add `e_optimal_design` same-host CPU vs CUDA on NVIDIA L4 to N ≈ 10⁶: 12/12 rows PASS, CUDA/CPU 9.24× (quadratic) and 10.71× (random p = 10) at N ≈ 10⁶ (#1268, PR #1285).
 - Add Week 23 frozen held-out H63–H65 run once as-is: 2/3 MATCH (#877, PR #1282).
 - Adopt Scientist decisions in docs: modular architecture (`docs/MODULAR_ARCHITECTURE.md`, PR #1286) and post-P10 phases P11–P17 (PR #1287).
+- `examples/gradient_bayes_quadratic.py`: `gradient_design` on Bayesian D for quadratic regression reaches ½ log 26 (5/8 starts; 3/8 stop at the classical local optimum ½ log 24), matching a 201-grid brute force (#1270, PR #1316).
+- `examples/gradient_pce_decay.py`: `gradient_design` on a common-random-number PCE-EIG objective for exponential decay, x = 0.9168 vs 501-grid argmax 0.92 (#1271, PR #1317).
+- Modular architecture slice M1a: information assembly moved to `torchoed/operators/information.py`, legacy imports unchanged; import-policy test recursive (#1289, PR #1313).
+- Gate text committed: I §182 (#1273, PR #1311), P5 §183 (#1275, PR #1310), P9 §185–§187 and §189 (#1303, PR #1315); website `maximin_design` entry documents `method="mirror_prox"` (#1269, PR #1314).
 - Add a BoTorch example: the latent posterior covariance of a fixed-hyperparameter `SingleTaskGP` feeds `information_batch`, checked against a dense GP covariance and exact enumeration, with an optional `botorch` CI job (#1088).
 - Add `docs/MIGRATION.md`: migration notes for 0.x code, linked from `docs/API_POLICY.md` (#1092).
 - Add an Ax example: Ax `Client` holds the trials and data, a fixed BoTorch GP gives the latent posterior covariance and `information_batch` chooses each batch, checked against a dense GP covariance and exact enumeration, with an optional `ax` CI job (#1100).

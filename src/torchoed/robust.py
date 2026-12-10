@@ -62,7 +62,7 @@ def box_hessian_bounds(
     model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor,
     *, metric: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Closed-form Hessian operator-norm bounds H_i (or metric H'_i, §204) over a box (P9 gate §185, §204); float64 bounds, not interval certificates."""
+    """Closed-form Hessian operator-norm bounds H_i (or metric H'_i, §204, §206) over a box (P9 gate §185, §204, §206); float64 bounds, not interval certificates."""
     d = {"michaelis_menten": 2, "emax": 3, "exp_decay": 2, "logistic": 2}.get(model)
     bad = (
         d is None or x.ndim != 1 or x.shape[0] < 1 or x.dtype != torch.float64 or not torch.isfinite(x).all()
@@ -73,22 +73,21 @@ def box_hessian_bounds(
     if bad:
         raise ValueError("invalid box_hessian_bounds inputs")
     if metric is not None:
-        if model not in ("michaelis_menten", "exp_decay"):
-            raise ValueError("metric bounds are available for michaelis_menten and exp_decay (P9 gate §204)")
-        if (not isinstance(metric, torch.Tensor) or metric.shape != (2, 2) or metric.dtype != torch.float64
+        if (not isinstance(metric, torch.Tensor) or metric.shape != (d, d) or metric.dtype != torch.float64
                 or metric.device != x.device or not bool(torch.isfinite(metric).all())
                 or not torch.allclose(metric, metric.T, atol=1e-12, rtol=1e-12)
                 or int(torch.linalg.cholesky_ex(0.5 * (metric + metric.T)).info.item()) != 0):
-            raise ValueError("metric must be symmetric positive definite float64 (2, 2) on x.device")
+            raise ValueError(f"metric must be symmetric positive definite float64 ({d}, {d}) on x.device")
         Cm = 0.5 * (metric + metric.T)
-        c11, c12, c22 = Cm[0, 0], Cm[0, 1], Cm[1, 1]
-        P = c11 + 2.0 * c22
-        if model == "michaelis_menten":
-            if (x < 0.0).any().item() or lower[1].item() <= 0.0:
+        if model in ("michaelis_menten", "emax"):
+            k = 1 if model == "emax" else 0
+            if (x < 0.0).any().item() or lower[k + 1].item() <= 0.0:
                 raise ValueError("invalid box_hessian_bounds inputs")
-            z_lo, z_hi = lower[1] + x, upper[1] + x
+            c11, c12, c22 = Cm[k, k], Cm[k, k + 1], Cm[k + 1, k + 1]
+            P = c11 + 2.0 * c22
+            z_lo, z_hi = lower[k + 1] + x, upper[k + 1] + x
             best = torch.zeros_like(x)
-            for a in (lower[0], upper[0]):
+            for a in (lower[k], upper[k]):
                 r = 3.0 * a
                 Q, R = -2.0 * c12 * r, c22 * (r * r)
                 f2 = lambda z: (4.0 * x * x / (z**6)) * (P + Q / z + R / (z * z))
@@ -101,25 +100,31 @@ def box_hessian_bounds(
                         z_ev = torch.where(inside, rt, z_lo)
                         best = torch.where(inside, torch.maximum(best, f2(z_ev)), best)
             return torch.sqrt(best.clamp(min=0.0))
-        if (x < 0.0).any().item():
-            raise ValueError("invalid box_hessian_bounds inputs")
-        x2 = x * x
-        fac = (x2 * x2) * torch.exp(-2.0 * lower[1] * x)
-        vals = [fac * (P - 2.0 * c12 * a * x + c22 * (a * a) * x2) for a in (lower[0], upper[0])]
-        return torch.sqrt(torch.maximum(vals[0], vals[1]).clamp(min=0.0))
-    if model in ("michaelis_menten", "emax"):
+        if model == "exp_decay":
+            if (x < 0.0).any().item():
+                raise ValueError("invalid box_hessian_bounds inputs")
+            c11, c12, c22 = Cm[0, 0], Cm[0, 1], Cm[1, 1]
+            P = c11 + 2.0 * c22
+            x2 = x * x
+            fac = (x2 * x2) * torch.exp(-2.0 * lower[1] * x)
+            vals = [fac * (P - 2.0 * c12 * a * x + c22 * (a * a) * x2) for a in (lower[0], upper[0])]
+            return torch.sqrt(torch.maximum(vals[0], vals[1]).clamp(min=0.0))
+        scale = (1.0 + x * x) * torch.sqrt((Cm[0, 0] + 2.0 * Cm[0, 1] * x + Cm[1, 1] * x * x).clamp(min=0.0))
+    elif model in ("michaelis_menten", "emax"):
         k = 1 if model == "emax" else 0
         if (x < 0.0).any().item() or lower[k + 1].item() <= 0.0:
             raise ValueError("invalid box_hessian_bounds inputs")
         bx = lower[k + 1] + x
         C, D = 2.0 * x / (bx**3), 6.0 * x * torch.maximum(lower[k].abs(), upper[k].abs()) / (bx**4)
         return torch.sqrt(3.0 * C * C + D * D)
-    if model == "exp_decay":
+    elif model == "exp_decay":
         if (x < 0.0).any().item():
             raise ValueError("invalid box_hessian_bounds inputs")
         eb = torch.exp(-lower[1] * x)
         C, D = (x * x) * eb, torch.maximum(lower[0].abs(), upper[0].abs()) * (x**3) * eb
         return torch.sqrt(3.0 * C * C + D * D)
+    else:
+        scale = (1.0 + x * x) ** 1.5
     z_lo = lower[0] + torch.minimum(lower[1] * x, upper[1] * x)
     z_hi = upper[0] + torch.maximum(lower[1] * x, upper[1] * x)
     z_min = torch.where((z_lo <= 0.0) & (z_hi >= 0.0), torch.zeros_like(z_lo), torch.minimum(z_lo.abs(), z_hi.abs()))
@@ -129,7 +134,7 @@ def box_hessian_bounds(
     sc = 24.0**-0.5
     best = torch.maximum(s2(s_min), s2(s_max))
     best = torch.where((s_min <= sc) & (sc <= s_max), torch.maximum(best, torch.full_like(best, abs(sc * (1.0 - 8.0 * sc * sc)) * 0.25)), best)
-    return ((1.0 + x * x) ** 1.5) * best
+    return scale * best
 
 
 def box_affine_bound(

@@ -60,8 +60,8 @@ db2 <- create.poped.database(
   sigma = c(0.01),
   groupsize = c(1, 1, 1),
   m = 3,
-  xt = list(c(0.25), c(1), c(2)),
-  a = list(c(DOSE = 1), c(DOSE = 1), c(DOSE = 1))
+  xt = matrix(c(0.25, 1, 2), nrow = 3, ncol = 1),
+  a = cbind(DOSE = c(1, 1, 1))
 )
 
 out_dir <- Sys.getenv("R_ORACLE_OUT", unset = ".")

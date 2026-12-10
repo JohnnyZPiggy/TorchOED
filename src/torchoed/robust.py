@@ -93,3 +93,61 @@ def box_hessian_bounds(
     best = torch.maximum(s2(s_min), s2(s_max))
     best = torch.where((s_min <= sc) & (sc <= s_max), torch.maximum(best, torch.full_like(best, abs(sc * (1.0 - 8.0 * sc * sc)) * 0.25)), best)
     return ((1.0 + x * x) ** 1.5) * best
+
+
+def box_affine_bound(
+    F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
+    half_widths: torch.Tensor, *, M0: torch.Tensor | None = None,
+) -> dict[str, float]:
+    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d)).
+
+    Float64 bounds, not interval certificates; valid for any symmetric positive definite M0 (§197 (c)).
+    """
+    if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
+        raise ValueError("invalid box_affine_bound inputs")
+    m, p = F0.shape
+    dev = F0.device
+    if (J0.ndim != 3 or J0.shape[:2] != (m, p) or J0.shape[2] < 1 or J0.dtype != torch.float64 or J0.device != dev or not torch.isfinite(J0).all()
+            or H.shape != (m,) or H.dtype != torch.float64 or H.device != dev or not torch.isfinite(H).all() or (H < 0).any().item()
+            or weights.shape != (m,) or weights.dtype != torch.float64 or weights.device != dev or not torch.isfinite(weights).all() or (weights < 0).any().item() or abs(weights.sum().item() - 1.0) > 1e-12
+            or half_widths.shape != (J0.shape[2],) or half_widths.dtype != torch.float64 or half_widths.device != dev or not torch.isfinite(half_widths).all() or (half_widths < 0).any().item()):
+        raise ValueError("invalid box_affine_bound inputs")
+    Mw = F0.T @ (weights[:, None] * F0)
+    ew, Vw = torch.linalg.eigh(0.5 * (Mw + Mw.T))
+    if ew[0].item() <= 0.0:
+        raise ValueError("invalid box_affine_bound inputs")
+    if M0 is None:
+        from .approximate import approximate_design
+        v = approximate_design(F0, "D", tol=1e-12)["weights"]
+        M0_mat = F0.T @ (v[:, None] * F0)
+    else:
+        if (M0.shape != (p, p) or M0.dtype != torch.float64 or M0.device != dev
+                or not torch.isfinite(M0).all() or not torch.allclose(M0, M0.T, atol=1e-12, rtol=1e-12)):
+            raise ValueError("M0 must be symmetric positive definite float64 (p, p)")
+        M0_mat = M0
+    e0, V0 = torch.linalg.eigh(0.5 * (M0_mat + M0_mat.T))
+    if e0[0].item() <= 0.0:
+        raise ValueError("M0 must be symmetric positive definite float64 (p, p)")
+    R = half_widths.norm()
+    F_i, J_i = F0.norm(dim=-1), torch.linalg.matrix_norm(J0, ord=2)
+    e_i = J_i * R + 0.5 * H * (R * R)
+    B_i, C_i, E_i = F_i + e_i, J_i + H * R, 2.0 * F_i * e_i + e_i * e_i
+    mu = (ew[0] - (weights * E_i).sum()).item()
+    Mw_inv, A = (Vw / ew) @ Vw.T, (V0 / e0) @ V0.T
+    g_w = 2.0 * torch.einsum("i,ia,ab,ibj->j", weights, F0, Mw_inv, J0)
+    a_i = ((F0 @ A) * F0).sum(dim=-1) - p
+    b_ij = 2.0 * torch.einsum("ibj,ba,ia->ij", J0, A, F0)
+    K2 = ((C_i * C_i + B_i * H).max() / e0[0]).item()
+    diff = g_w[None, :] - b_ij
+    affine_raw = (-a_i - (diff.abs() * half_widths[None, :]).sum(dim=-1)).min().item()
+    logdet_M0, logdet_Mw = e0.log().sum().item(), ew.log().sum().item()
+    if mu > 0.0:
+        P = 2.0 * (weights * B_i * C_i).sum().item()
+        Q = 2.0 * (weights * (C_i * C_i + B_i * H)).sum().item()
+        K1 = 0.5 * p * (Q / mu + (P * P) / (mu * mu))
+        lower = (logdet_Mw - logdet_M0 + affine_raw - (K1 + K2) * (R.item() ** 2)) / p
+    else:
+        K1, lower = float("inf"), float("-inf")
+    return {"lower": float(lower), "mu": float(mu), "K1": float(K1), "K2": float(K2),
+            "affine": float(affine_raw / p), "C": float(diff.norm(dim=-1).max().item() / p),
+            "logdet_M0": float(logdet_M0)}

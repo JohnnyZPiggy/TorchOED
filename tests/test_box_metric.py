@@ -139,3 +139,111 @@ def test_box_maximin_and_errors():
                          hessian_metric=lambda C: mhb(lo, hi, C))
     with pytest.raises(ValueError):
         box_maximin_design(fn, hb, lo, hi, whiten=False, metric_hessian_bounds=mhb)
+
+
+def _features_206(model: str, x: torch.Tensor):
+    def fn(theta: torch.Tensor) -> torch.Tensor:
+        if model == "emax":
+            _, a, b = theta[0], theta[1], theta[2]
+            bx = b + x
+            return torch.stack((torch.ones_like(x), x / bx, -a * x / (bx * bx)), dim=1)
+        z = theta[0] + theta[1] * x
+        s = torch.exp(-0.5 * z.abs()) / (1.0 + torch.exp(-z.abs()))
+        return torch.stack((s, s * x), dim=1)
+    return fn
+
+
+def test_section_206_oracle_and_singletons():
+    c_e = torch.tensor([[2.0, 0.3, -0.2], [0.3, 1.0, 0.4], [-0.2, 0.4, 1.5]], dtype=torch.float64)
+    lm_e = math.sqrt(float(torch.linalg.eigvalsh(c_e)[-1]))
+    lo_e, hi_e = torch.tensor([-1.0, 0.9, 0.4], dtype=torch.float64), torch.tensor([1.0, 1.1, 0.6], dtype=torch.float64)
+    for xv, exp_hp, exp_rat in ((0.1, 12.8060, 0.809426), (0.5, 6.32094, 0.784133), (2.0, 0.692992, 0.747326)):
+        xt = torch.tensor([xv], dtype=torch.float64)
+        hp = float(box_hessian_bounds("emax", xt, lo_e, hi_e, metric=c_e)[0])
+        h_raw = float(box_hessian_bounds("emax", xt, lo_e, hi_e)[0])
+        assert hp == pytest.approx(exp_hp, rel=1e-5)
+        assert hp / (lm_e * h_raw) == pytest.approx(exp_rat, rel=1e-5)
+
+    c_l = torch.tensor([[1.2, -0.4], [-0.4, 0.7]], dtype=torch.float64)
+    lm_l = math.sqrt(float(torch.linalg.eigvalsh(c_l)[-1]))
+    lo_l, hi_l = torch.tensor([-0.5, 0.8], dtype=torch.float64), torch.tensor([0.5, 1.2], dtype=torch.float64)
+    for xv, exp_hp, exp_rat in ((-1.0, 0.388205, 0.974458), (0.5, 0.154285, 0.740702), (2.0, 0.418245, 0.581054)):
+        xt = torch.tensor([xv], dtype=torch.float64)
+        hp = float(box_hessian_bounds("logistic", xt, lo_l, hi_l, metric=c_l)[0])
+        h_raw = float(box_hessian_bounds("logistic", xt, lo_l, hi_l)[0])
+        assert hp == pytest.approx(exp_hp, rel=1e-5)
+        assert hp / (lm_l * h_raw) == pytest.approx(exp_rat, rel=1e-5)
+
+    hp_es = float(box_hessian_bounds("emax", torch.tensor([1.0], dtype=torch.float64),
+                                     torch.tensor([0.0, 1.0, 1.0], dtype=torch.float64),
+                                     torch.tensor([0.0, 1.0, 1.0], dtype=torch.float64), metric=torch.eye(3, dtype=torch.float64))[0])
+    assert hp_es * hp_es == pytest.approx(21.0 / 64.0, rel=1e-14)
+    hp_ls = float(box_hessian_bounds("logistic", torch.tensor([0.0], dtype=torch.float64),
+                                     torch.tensor([0.0, 1.0], dtype=torch.float64),
+                                     torch.tensor([0.0, 1.0], dtype=torch.float64), metric=torch.eye(2, dtype=torch.float64))[0])
+    assert hp_ls == pytest.approx(0.125, rel=1e-14)
+
+
+def test_section_206_autograd_validity():
+    gen = torch.Generator().manual_seed(2061447)
+    ang = torch.linspace(0.0, 2.0 * math.pi, 361, dtype=torch.float64)[:-1]
+    u2 = torch.stack((torch.cos(ang), torch.sin(ang)), dim=1)
+    u3 = torch.randn((2000, 3), generator=gen, dtype=torch.float64)
+    u3 = u3 / u3.norm(dim=1, keepdim=True)
+    g1 = torch.linspace(0.0, 1.0, 21, dtype=torch.float64)
+    ga, gb = torch.meshgrid(g1, g1, indexing="ij")
+    g01 = torch.stack((ga.reshape(-1), gb.reshape(-1)), dim=1)
+
+    for model, d, u_mat in (("emax", 3, u3), ("logistic", 2, u2)):
+        for case in range(20):
+            if model == "emax":
+                c = torch.tensor([-2.0 + 4.0 * float(torch.rand((), generator=gen)),
+                                  0.5 + 1.5 * float(torch.rand((), generator=gen)),
+                                  0.2 + 1.8 * float(torch.rand((), generator=gen))], dtype=torch.float64)
+                x = 1e-3 + 1.999 * torch.rand((10,), generator=gen, dtype=torch.float64)
+            else:
+                c = torch.tensor([-2.0 + 4.0 * float(torch.rand((), generator=gen)),
+                                  -3.0 + 6.0 * float(torch.rand((), generator=gen))], dtype=torch.float64)
+                x = -3.0 + 6.0 * torch.rand((10,), generator=gen, dtype=torch.float64)
+            hw = c.abs().clamp(min=0.1) * (1e-3 + 0.299 * torch.rand((d,), generator=gen, dtype=torch.float64))
+            lo, hi = c - hw, c + hw
+            if model == "emax":
+                lo[2] = lo[2].clamp(min=0.05)
+            raw = torch.randn((d, d), generator=gen, dtype=torch.float64)
+            cm = raw.T @ raw + 0.1 * torch.eye(d, dtype=torch.float64)
+            ev, vec = torch.linalg.eigh(cm)
+            w_mat = (vec * ev.sqrt()) @ vec.T
+            hp = box_hessian_bounds(model, x, lo, hi, metric=cm)
+            h_raw = box_hessian_bounds(model, x, lo, hi)
+            assert bool((hp <= math.sqrt(float(ev[-1])) * h_raw * (1.0 + 1e-12)).all())
+            if model == "emax":
+                thetas = torch.stack((torch.full((441,), float(c[0]), dtype=torch.float64),
+                                      lo[1] + g01[:, 0] * (hi[1] - lo[1]),
+                                      lo[2] + g01[:, 1] * (hi[2] - lo[2])), dim=1)
+            else:
+                thetas = lo[None, :] + g01 * (hi - lo)[None, :]
+            fn = _features_206(model, x)
+            hess = torch.func.vmap(torch.func.hessian(fn))(thetas)
+            if case == 0:
+                h_ref = torch.autograd.functional.hessian(lambda t: fn(t)[0, 1], thetas[0])
+                assert torch.allclose(hess[0, 0, 1], h_ref, atol=1e-13, rtol=1e-12)
+            quad = torch.einsum("gikab,ua,ub->giku", hess, u_mat, u_mat)
+            wnorm = torch.einsum("jk,giku->giju", w_mat, quad).norm(dim=2).amax(dim=(0, 2))
+            assert bool((wnorm <= hp * (1.0 + 1e-12)).all())
+            if model == "logistic":
+                assert bool((wnorm >= hp * 0.999 - 1e-12).all())
+
+
+def test_section_206_emax_maximin_and_shape_errors():
+    x = torch.linspace(0.0, 2.0, 21, dtype=torch.float64)
+    fn = _features_206("emax", x)
+    lo, hi = torch.tensor([0.0, 0.9, 0.45], dtype=torch.float64), torch.tensor([0.0, 1.1, 0.55], dtype=torch.float64)
+    hb = lambda a, b: box_hessian_bounds("emax", x, a, b)
+    mhb = lambda a, b, C: box_hessian_bounds("emax", x, a, b, metric=C)
+    res_w = box_maximin_design(fn, hb, lo, hi, eps=0.1, tol=1e-3, whiten=True)
+    res_m = box_maximin_design(fn, hb, lo, hi, eps=0.1, tol=1e-3, whiten=True, metric_hessian_bounds=mhb)
+    assert res_m["reason"] == "certified" and res_m["boxes"] <= res_w["boxes"]
+    with pytest.raises(ValueError):
+        box_hessian_bounds("emax", x, lo, hi, metric=torch.eye(2, dtype=torch.float64))
+    with pytest.raises(ValueError):
+        box_hessian_bounds("logistic", x, torch.zeros(2, dtype=torch.float64), torch.ones(2, dtype=torch.float64), metric=torch.eye(3, dtype=torch.float64))

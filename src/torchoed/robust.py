@@ -217,6 +217,76 @@ def box_affine_bound(
             "logdet_M0": float(logdet_M0)}
 
 
+def box_a_bound(
+    F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
+    half_widths: torch.Tensor, *, reference_weights: torch.Tensor | None = None,
+) -> dict[str, float]:
+    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gate §215).
+
+    Float64 bounds, not interval certificates; ``H`` is the caller's §185 Hessian operator-norm bound.
+    """
+    if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
+        raise ValueError("invalid box_a_bound inputs")
+    m, p = F0.shape
+    dev = F0.device
+    bad = (
+        J0.ndim != 3 or J0.shape[:2] != (m, p) or J0.shape[2] < 1 or J0.dtype != torch.float64 or J0.device != dev or not torch.isfinite(J0).all()
+        or H.shape != (m,) or H.dtype != torch.float64 or H.device != dev or not torch.isfinite(H).all() or (H < 0).any().item()
+        or weights.shape != (m,) or weights.dtype != torch.float64 or weights.device != dev or not torch.isfinite(weights).all() or (weights < 0).any().item() or abs(weights.sum().item() - 1.0) > 1e-12
+        or half_widths.shape != (J0.shape[2],) or half_widths.dtype != torch.float64 or half_widths.device != dev or not torch.isfinite(half_widths).all() or (half_widths < 0).any().item()
+        or (reference_weights is not None and (reference_weights.shape != (m,) or reference_weights.dtype != torch.float64 or reference_weights.device != dev or not torch.isfinite(reference_weights).all() or (reference_weights < 0).any().item() or abs(reference_weights.sum().item() - 1.0) > 1e-12))
+    )
+    if bad:
+        raise ValueError("invalid box_a_bound inputs")
+    A = F0.T @ (weights[:, None] * F0)
+    ew, Vw = torch.linalg.eigh(0.5 * (A + A.T))
+    if ew[0].item() <= 0.0:
+        raise ValueError("invalid box_a_bound inputs")
+    F_i = F0.norm(dim=-1)
+    J_i = torch.linalg.matrix_norm(J0, ord=2)
+    R = half_widths.norm()
+    e_i = J_i * R + 0.5 * H * (R * R)
+    E = (weights * (2.0 * F_i * e_i + e_i * e_i)).sum().item()
+    U1 = (1.0 / (ew - E)).sum().item() if ew[0].item() > E else float("inf")
+    W = (Vw * ew.rsqrt()) @ Vw.T
+    z_norm = (F0 @ W).norm(dim=-1)
+    q_i = ew[0].rsqrt() * e_i
+    eta = (weights * (2.0 * z_norm * q_i + q_i * q_i)).sum().item()
+    U2 = (1.0 / ew).sum().item() / (1.0 - eta) if eta < 1.0 else float("inf")
+    U = min(U1, U2)
+
+    def _l1(w0: torch.Tensor) -> float:
+        A0 = F0.T @ (w0[:, None] * F0)
+        e0, V0 = torch.linalg.eigh(0.5 * (A0 + A0.T))
+        if e0[0].item() <= 0.0:
+            raise ValueError("reference_weights yields singular information matrix")
+        Z = (V0 / e0) @ V0.T
+        tr_Z = (1.0 / e0).sum()
+        D = ((F0 @ Z).norm(dim=-1) + (1.0 / e0[0]) * e_i).pow(2).max()
+        return ((tr_Z * tr_Z) / D).item()
+
+    lower_self = _l1(weights)
+    if reference_weights is None:
+        from .approximate import approximate_design
+        ref_w = approximate_design(F0, "A", tol=1e-12)["weights"]
+        assert isinstance(ref_w, torch.Tensor)
+    else:
+        ref_w = reference_weights
+    lower_reference = _l1(ref_w)
+    L2 = (p * p) / ((F_i + e_i).pow(2).max().item())
+    L = max(lower_self, lower_reference, L2)
+    l_a = (
+        min(0.0, torch.tensor(L / U, dtype=torch.float64).log().item())
+        if (U < float("inf") and L > 0.0)
+        else float("-inf")
+    )
+    return {
+        "l_a": float(l_a), "upper": float(U), "lower": float(L),
+        "lower_self": float(lower_self), "lower_reference": float(lower_reference),
+        "E": float(E), "eta": float(eta),
+    }
+
+
 def box_maximin_design(
     features: Callable[[torch.Tensor], torch.Tensor],
     hessian_bounds: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],

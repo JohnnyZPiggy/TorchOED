@@ -59,9 +59,10 @@ def box_lower_bound(
 
 
 def box_hessian_bounds(
-    model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor
+    model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor,
+    *, metric: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Closed-form Hessian operator-norm bounds H_i over a parameter box (P9 gate §185); float64 bounds, not interval certificates."""
+    """Closed-form Hessian operator-norm bounds H_i (or metric H'_i, §204) over a box (P9 gate §185, §204); float64 bounds, not interval certificates."""
     d = {"michaelis_menten": 2, "emax": 3, "exp_decay": 2, "logistic": 2}.get(model)
     bad = (
         d is None or x.ndim != 1 or x.shape[0] < 1 or x.dtype != torch.float64 or not torch.isfinite(x).all()
@@ -71,6 +72,41 @@ def box_hessian_bounds(
     )
     if bad:
         raise ValueError("invalid box_hessian_bounds inputs")
+    if metric is not None:
+        if model not in ("michaelis_menten", "exp_decay"):
+            raise ValueError("metric bounds are available for michaelis_menten and exp_decay (P9 gate §204)")
+        if (not isinstance(metric, torch.Tensor) or metric.shape != (2, 2) or metric.dtype != torch.float64
+                or metric.device != x.device or not bool(torch.isfinite(metric).all())
+                or not torch.allclose(metric, metric.T, atol=1e-12, rtol=1e-12)
+                or int(torch.linalg.cholesky_ex(0.5 * (metric + metric.T)).info.item()) != 0):
+            raise ValueError("metric must be symmetric positive definite float64 (2, 2) on x.device")
+        Cm = 0.5 * (metric + metric.T)
+        c11, c12, c22 = Cm[0, 0], Cm[0, 1], Cm[1, 1]
+        P = c11 + 2.0 * c22
+        if model == "michaelis_menten":
+            if (x < 0.0).any().item() or lower[1].item() <= 0.0:
+                raise ValueError("invalid box_hessian_bounds inputs")
+            z_lo, z_hi = lower[1] + x, upper[1] + x
+            best = torch.zeros_like(x)
+            for a in (lower[0], upper[0]):
+                r = 3.0 * a
+                Q, R = -2.0 * c12 * r, c22 * (r * r)
+                f2 = lambda z: (4.0 * x * x / (z**6)) * (P + Q / z + R / (z * z))
+                best = torch.maximum(best, torch.maximum(f2(z_lo), f2(z_hi)))
+                disc = 49.0 * Q * Q - 192.0 * P * R
+                if disc.item() >= 0.0:
+                    sd = torch.sqrt(disc)
+                    for rt in ((-7.0 * Q - sd) / (12.0 * P), (-7.0 * Q + sd) / (12.0 * P)):
+                        inside = (rt > z_lo) & (rt < z_hi)
+                        z_ev = torch.where(inside, rt, z_lo)
+                        best = torch.where(inside, torch.maximum(best, f2(z_ev)), best)
+            return torch.sqrt(best.clamp(min=0.0))
+        if (x < 0.0).any().item():
+            raise ValueError("invalid box_hessian_bounds inputs")
+        x2 = x * x
+        fac = (x2 * x2) * torch.exp(-2.0 * lower[1] * x)
+        vals = [fac * (P - 2.0 * c12 * a * x + c22 * (a * a) * x2) for a in (lower[0], upper[0])]
+        return torch.sqrt(torch.maximum(vals[0], vals[1]).clamp(min=0.0))
     if model in ("michaelis_menten", "emax"):
         k = 1 if model == "emax" else 0
         if (x < 0.0).any().item() or lower[k + 1].item() <= 0.0:
@@ -99,12 +135,15 @@ def box_hessian_bounds(
 def box_affine_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, M0: torch.Tensor | None = None, whiten: bool = False,
+    hessian_metric: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, float]:
-    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d), §202).
+    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d), §202, §204).
 
     Float64 bounds, not interval certificates; valid for any symmetric positive definite M0 (§197 (c)).
-    With ``whiten=True`` (§202), H' = ||W|| H is valid and dominates §197 but is not affine-invariant.
+    With ``whiten=True`` (§202), ``hessian_metric`` supplies the §204 metric bound H'(C) instead of ||W|| H.
     """
+    if hessian_metric is not None and not whiten:
+        raise ValueError("hessian_metric requires whiten=True")
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
         raise ValueError("invalid box_affine_bound inputs")
     m, p = F0.shape
@@ -131,13 +170,22 @@ def box_affine_bound(
     if e0[0].item() <= 0.0:
         raise ValueError("M0 must be symmetric positive definite float64 (p, p)")
     R = half_widths.norm()
+    Mw_inv, A = (Vw / ew) @ Vw.T, (V0 / e0) @ V0.T
     if whiten:
         W, W0 = (Vw * ew.rsqrt()) @ Vw.T, (V0 * e0.rsqrt()) @ V0.T
-        F_i, J_i, H_num = (F0 @ W).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W, J0), ord=2), H * ew[0].rsqrt()
+        if hessian_metric is None:
+            H_num, H_den = H * ew[0].rsqrt(), H * e0[0].rsqrt()
+        else:
+            H_num = hessian_metric(0.5 * (Mw_inv + Mw_inv.T))
+            H_den = hessian_metric(0.5 * (A + A.T))
+            for Hm in (H_num, H_den):
+                if Hm.shape != (m,) or not bool(torch.isfinite(Hm).all()) or bool((Hm < 0.0).any()):
+                    raise ValueError("hessian_metric must return finite non-negative shape (m,)")
+        F_i, J_i = (F0 @ W).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W, J0), ord=2)
         e_i = J_i * R + 0.5 * H_num * (R * R)
         B_i, C_i, E_i = F_i + e_i, J_i + H_num * R, 2.0 * F_i * e_i + e_i * e_i
         mu = (1.0 - (weights * E_i).sum()).item()
-        F_d, J_d, H_den = (F0 @ W0).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W0, J0), ord=2), H * e0[0].rsqrt()
+        F_d, J_d = (F0 @ W0).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W0, J0), ord=2)
         e_d = J_d * R + 0.5 * H_den * (R * R)
         K2 = ((J_d + H_den * R) ** 2 + (F_d + e_d) * H_den).max().item()
     else:
@@ -146,7 +194,6 @@ def box_affine_bound(
         B_i, C_i, E_i = F_i + e_i, J_i + H_num * R, 2.0 * F_i * e_i + e_i * e_i
         mu = (ew[0] - (weights * E_i).sum()).item()
         K2 = ((C_i * C_i + B_i * H_num).max() / e0[0]).item()
-    Mw_inv, A = (Vw / ew) @ Vw.T, (V0 / e0) @ V0.T
     g_w = 2.0 * torch.einsum("i,ia,ab,ibj->j", weights, F0, Mw_inv, J0)
     a_i = ((F0 @ A) * F0).sum(dim=-1) - p
     b_ij = 2.0 * torch.einsum("ibj,ba,ia->ij", J0, A, F0)
@@ -176,12 +223,15 @@ def box_maximin_design(
     max_boxes: int = 4096,
     max_rounds: int = 50,
     whiten: bool = False,
+    metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D-optimal design over a parameter box (P9 gate §195 (b), §197 (d)).
+    """Branch-and-bound maximin D-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204).
 
     Certifies tau* in [lower, upper] in standardized log-efficiency units l = (log det M - phi) / p.
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
+    if metric_hessian_bounds is not None and not whiten:
+        raise ValueError("metric_hessian_bounds requires whiten=True")
     if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
             or lower.ndim != 1 or lower.shape[0] < 1 or upper.shape != lower.shape
             or lower.dtype != torch.float64 or upper.dtype != torch.float64
@@ -231,7 +281,13 @@ def box_maximin_design(
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()
         U_t = f_t - torch.tensor(float(res["ratio_bound"]), dtype=torch.float64).log().item()
-        L_vals = [box_affine_bound(b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten)["lower"] for b in boxes]
+        L_vals = [
+            box_affine_bound(
+                b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten,
+                hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+            )["lower"]
+            for b in boxes
+        ]
         lower_t = min(L_vals)
         if best_w is None or lower_t > best_lower:
             best_lower, best_w = lower_t, w_t

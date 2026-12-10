@@ -51,6 +51,11 @@
    "method",
    "KEYWORD_ONLY",
    "'pairwise'"
+  ],
+  [
+   "screen_every",
+   "KEYWORD_ONLY",
+   "0"
   ]
  ],
  "box_behnken": [

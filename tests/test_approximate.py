@@ -85,7 +85,7 @@ def test_d_rank_updates_preserve_symmetric_weights(monkeypatch):
         F = torch.tensor([json.loads(r['features']) for r in csv.DictReader(stream)
                           if r['problem'] == 'P2'], dtype=torch.float64)
     updated = approximate_design(F)
-    monkeypatch.setattr('torchoed.approximate._d_rank_update',
+    monkeypatch.setattr('torchoed.solvers.approximate._d_rank_update',
                         lambda F, H, d, a, b, alpha: (None, d))
     refreshed = approximate_design(F)
     torch.testing.assert_close(updated['weights'], refreshed['weights'], rtol=0, atol=1e-10)

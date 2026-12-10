@@ -25,8 +25,11 @@ __all__ = ["maximin_rounding", "maximin_design", "maximin_certificate", "efficie
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
            "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch",
-           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "ball_certificate", "simplex_certificate", "mnl_information", "maxdiff_information", "choice_error", "continuous_design", "choice_design", "information_batch", "alpha_design", "linear_gaussian_eig", "greedy_eig_design", "nmc_eig", "pce_eig", "posterior_eig_bound", "marginal_eig_bound", "gradient_design", "box_lower_bound", "box_hessian_bounds", "e_optimal_design", "kiefer_certificate", "screen_d", "screen_maximin", "screen_kiefer", "screen_e"]
+           "block_design_diagnostics", "cyclic_block_design", "williams_design", "carryover_counts", "intrablock_analysis", "box_certificate", "ball_certificate", "simplex_certificate", "mnl_information", "maxdiff_information", "choice_error", "continuous_design", "choice_design", "information_batch", "alpha_design", "linear_gaussian_eig", "greedy_eig_design", "nmc_eig", "pce_eig", "posterior_eig_bound", "marginal_eig_bound", "gradient_design", "box_lower_bound", "box_hessian_bounds", "e_optimal_design", "kiefer_certificate", "screen_d", "screen_maximin", "screen_kiefer", "screen_e", "kiefer_design", "kl_robust_design", "policy_eig_bounds", "box_affine_bound", "sensor_placement"]
 from .continuous import ball_certificate, box_certificate, continuous_design, simplex_certificate
 from .choice import choice_design, choice_error, maxdiff_information, mnl_information
-from .bayes import linear_gaussian_eig, greedy_eig_design, nmc_eig, pce_eig, posterior_eig_bound, marginal_eig_bound, gradient_design
-from .robust import box_hessian_bounds, box_lower_bound
+from .bayes import linear_gaussian_eig, greedy_eig_design, nmc_eig, pce_eig, posterior_eig_bound, marginal_eig_bound, gradient_design, policy_eig_bounds
+from .robust import box_affine_bound, box_hessian_bounds, box_lower_bound
+from .solvers.kiefer import kiefer_design
+from .solvers.kl_robust import kl_robust_design
+from .solvers.sensor import sensor_placement

@@ -126,6 +126,11 @@ CALLS: dict[str, Callable[[], object]] = {
     'screen_kiefer': lambda: t.screen_kiefer(F, w, -1.0),
     'screen_e': lambda: t.screen_e(F, w, eye / 3.0),
     'box_hessian_bounds': lambda: t.box_hessian_bounds('michaelis_menten', torch.tensor([0.5, 1.0], dtype=torch.float64), torch.tensor([1.0, 0.5], dtype=torch.float64), torch.tensor([2.0, 1.5], dtype=torch.float64)),
+    'kiefer_design': lambda: t.kiefer_design(F, -1.0, max_iter=5),
+    'kl_robust_design': lambda: t.kl_robust_design(F[None], torch.tensor([1.0], dtype=torch.float64), 0.1, steps=5),
+    'policy_eig_bounds': lambda: t.policy_eig_bounds(lambda xh, yh: torch.ones((4, 1), dtype=torch.float64), lambda th, xi, g: th + xi, lambda yy, th, xi: -0.5 * (yy[:, None, :] - th - xi[:, None, :]).square().sum(-1), lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, L=2, n=4, generator=rng()),
+    'box_affine_bound': lambda: t.box_affine_bound(torch.tensor([[1.0], [2.0]], dtype=torch.float64), torch.tensor([[[1.0]], [[0.0]]], dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), M0=torch.tensor([[2.5]], dtype=torch.float64)),
+    'sensor_placement': lambda: t.sensor_placement(torch.eye(3, dtype=torch.float64), 2, max_iter=5),
 }
 
 def kind(obj):

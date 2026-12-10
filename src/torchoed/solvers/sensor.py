@@ -6,6 +6,9 @@ def _finite(x: float) -> bool:
     return x == x and abs(x) != float("inf")
 
 
+_WOODBURY_REFRESH = 50
+
+
 def _psi_grad_z(K: torch.Tensor, w: torch.Tensor, inv_s2: float) -> tuple[float, torch.Tensor, torch.Tensor]:
     s = w.clamp_min(0.0).sqrt()
     m = K.shape[0]
@@ -15,6 +18,26 @@ def _psi_grad_z(K: torch.Tensor, w: torch.Tensor, inv_s2: float) -> tuple[float,
     Z = torch.linalg.solve_triangular(L, s.unsqueeze(1) * K, upper=False)
     grad = inv_s2 * (torch.diagonal(K) - inv_s2 * Z.square().sum(dim=0))
     return psi, grad, Z
+
+
+def _psi_grad_r(K: torch.Tensor, w: torch.Tensor, inv_s2: float) -> tuple[float, torch.Tensor, torch.Tensor]:
+    psi, grad, Z = _psi_grad_z(K, w, inv_s2)
+    R = K - inv_s2 * (Z.T @ Z)
+    return psi, grad, R
+
+
+def _woodbury_step(R: torch.Tensor, psi: float, i: int, j: int, tau: float, inv_s2: float) -> tuple[float, bool]:
+    s = inv_s2 * tau
+    r_ii, r_ij, r_jj = float(R[i, i]), float(R[i, j]), float(R[j, j])
+    det_e = (1.0 + s * r_ii) * (1.0 - s * r_jj) + s * s * r_ij * r_ij
+    if not _finite(det_e) or det_e <= 0.0:
+        return psi, False
+    fac = s / det_e
+    m00, m01, m11 = fac * (1.0 - s * r_jj), fac * (s * r_ij), -fac * (1.0 + s * r_ii)
+    V = torch.stack((R[:, i], R[:, j]), dim=1)
+    M = R.new_tensor([[m00, m01], [m01, m11]])
+    torch.addmm(R, V @ M, V.T, beta=1.0, alpha=-1.0, out=R)
+    return psi + float(torch.log(torch.tensor(det_e, dtype=torch.float64))), True
 
 
 def _psi_and_grad(K: torch.Tensor, w: torch.Tensor, inv_s2: float) -> tuple[float, torch.Tensor]:
@@ -43,17 +66,23 @@ def sensor_placement(K: torch.Tensor, k: int, *, sigma: float = 1.0, tol: float 
     inv_s2 = 1.0 / (float(sigma) * float(sigma))
     w = K.new_full((m,), float(k) / m)
     neg_inf, pos_inf = K.new_full((), float("-inf")), K.new_full((), float("inf"))
+    psi, g, R = _psi_grad_r(K, w, inv_s2)
+    since_refresh = 0
     for it in range(max_iter):
-        psi, g, Z = _psi_grad_z(K, w, inv_s2)
         gap = float(g.topk(k).values.sum() - (g * w).sum())
         if gap <= tol:
-            return {"weights": w, "value": psi, "gap": gap, "iterations": it, "reason": "certified"}
+            if since_refresh > 0:
+                psi, g, R = _psi_grad_r(K, w, inv_s2)
+                since_refresh = 0
+                gap = float(g.topk(k).values.sum() - (g * w).sum())
+            if gap <= tol:
+                return {"weights": w, "value": psi, "gap": gap, "iterations": it, "reason": "certified"}
         i = int(torch.where(w < 1.0, g, neg_inf).argmax())
         j = int(torch.where(w > 0.0, g, pos_inf).argmin())
         wi, wj = float(w[i]), float(w[j])
         t_max = min(1.0 - wi, wj)
         qii, qjj = float(g[i]), float(g[j])
-        qij = inv_s2 * (float(K[i, j]) - inv_s2 * float((Z[:, i] * Z[:, j]).sum()))
+        qij = inv_s2 * float(R[i, j])
         a, b = qii - qjj, qii * qjj - qij * qij
         if a - 2.0 * b * t_max >= 0.0:
             w[i] = 1.0 if 1.0 - wi <= wj else min(1.0, wi + t_max)
@@ -61,6 +90,17 @@ def sensor_placement(K: torch.Tensor, k: int, *, sigma: float = 1.0, tol: float 
         else:
             t = a / (2.0 * b)
             w[i], w[j] = wi + t, wj - t
+        since_refresh += 1
+        if since_refresh >= _WOODBURY_REFRESH:
+            psi, g, R = _psi_grad_r(K, w, inv_s2)
+            since_refresh = 0
+        else:
+            psi, ok = _woodbury_step(R, psi, i, j, float(w[i]) - wi, inv_s2)
+            if ok:
+                g = inv_s2 * torch.diagonal(R)
+            else:
+                psi, g, R = _psi_grad_r(K, w, inv_s2)
+                since_refresh = 0
     psi, g = _psi_and_grad(K, w, inv_s2)
     gap = float(g.topk(k).values.sum() - (g * w).sum())
     return {"weights": w, "value": psi, "gap": gap, "iterations": max_iter,

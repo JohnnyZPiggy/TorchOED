@@ -143,6 +143,13 @@
 - Top-level exports batch 2: `kiefer_design`, `kl_robust_design`, `policy_eig_bounds`, `box_affine_bound`, `sensor_placement` (#1376, PR #1419).
 - Modular slice M3c: `e_optimal_design` → `solvers/e_optimal.py`; imports unchanged (#1377, PR #1424).
 - `sensor_logdet_bounds` and `sensor_gap_bound`: §198 (b)–(d) matrix-free Lanczos/CG certificates; n = 10⁶, m = 50, k = 10 CPU: `sensor_gap_bound` 6.09 s, `sensor_logdet_bounds` (64 probes, 10 Lanczos steps) 17.36 s (#1390, PR #1423).
+- `box_affine_bound(whiten=True)` and `box_maximin_design(whiten=True)`: §202 whitened box enclosure; #1389 instance drops from 218 to 32 boxes (14.6 s → 2.3 s) (#1414, PR #1454).
+- `torchoed.solvers.sampling.sampling_time_design`: §203 D-optimal sampling times with continuous-time grid-to-continuum certificate (#1421, PR #1455).
+- Top-level exports batch 3 (`spce_policy_design`, `sensor_logdet_bounds`, `sensor_gap_bound`, `infonce_eig_bound`, `nwj_eig_bound`, `box_maximin_design`) with website entries and `kiefer_design(method="away")` line (#1415, PR #1460).
+- Modular slice M3b: maximin family relocated to `solvers/maximin.py`, `efficient_rounding` to `solvers/approximate.py`; no behaviour change (#1391, PR #1456).
+- CI: add `pages` concurrency group to `.github/workflows/pages.yml` to prevent overlapping Pages deploy collisions (#1453, PR #1458).
+- Report: I1 §182 Taylor vs Bernstein `ball_certificate` on 15 quadratic designs — L = 6 medians D 0.563 / A 0.473 / I 0.604 on 3/5 completed sizes, none ≥ 0.99 (#1392, PR #1457).
+- Gate text committed: P9 §204 (#1426, PR #1440), P8 §205 (#1427, PR #1441), P7 §208 (#1442, PR #1459).
 
 ### Fixed
 

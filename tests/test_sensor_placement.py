@@ -64,3 +64,47 @@ def test_certificate_validity_and_validation():
         sensor_placement(torch.eye(3, dtype=torch.float64), 0)
     with pytest.raises(ValueError):
         sensor_placement(torch.ones(2, 3, dtype=torch.float64), 1)
+
+
+def test_woodbury_update_oracle():
+    from torchoed.solvers.sensor import _psi_grad_r, _woodbury_step
+
+    gen = torch.Generator().manual_seed(14480)
+    for m, n_col in ((30, 400), (400, 10)):
+        G = torch.randn((m, n_col), generator=gen, dtype=torch.float64) / (n_col**0.5)
+        K = G @ G.T
+        inv_s2 = 2.5
+        k = min(10, m // 3)
+        w = torch.full((m,), float(k) / m, dtype=torch.float64)
+        psi, _, R = _psi_grad_r(K, w, inv_s2)
+        for step in range(200):
+            i = int(torch.randint(0, m, (), generator=gen))
+            j = int(torch.randint(0, m - 1, (), generator=gen))
+            if j >= i:
+                j += 1
+            t_max = min(1.0 - float(w[i]), float(w[j]))
+            if t_max <= 0.0:
+                continue
+            tau = t_max if step % 5 == 0 else t_max * float(torch.rand((), generator=gen))
+            w[i] = float(w[i]) + tau
+            w[j] = float(w[j]) - tau
+            psi, ok = _woodbury_step(R, psi, i, j, tau, inv_s2)
+            assert ok
+        B = torch.eye(m, dtype=torch.float64) + inv_s2 * (w[:, None] * K)
+        R_ref = torch.linalg.solve(B.T, K.T).T
+        s = w.clamp_min(0.0).sqrt()
+        psi_ref = float(torch.linalg.slogdet(torch.eye(m, dtype=torch.float64) + inv_s2 * (s[:, None] * K * s[None, :])).logabsdet)
+        torch.testing.assert_close(R, R_ref, rtol=1e-9, atol=1e-9)
+        assert abs(psi - psi_ref) <= 1e-9
+
+
+def test_woodbury_same_trajectory():
+    G_or = torch.tensor([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 1.0, 1.0]], dtype=torch.float64)
+    r_or = sensor_placement(G_or @ G_or.T, 2, sigma=1.0, tol=1e-12)
+    assert r_or["reason"] == "certified" and r_or["iterations"] == 38
+
+    g60 = torch.Generator().manual_seed(1448)
+    G60 = torch.randn((60, 100), generator=g60, dtype=torch.float64)
+    r60 = sensor_placement(G60 @ G60.T, 10, sigma=1.0, tol=1e-8)
+    assert r60["reason"] == "certified" and r60["iterations"] == 238
+    assert abs(float(r60["value"]) - 153.486924624610) <= 1e-9 * 153.486924624610

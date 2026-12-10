@@ -40,7 +40,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     uniform start unless initial_weights is given, zeros stay zero, no iteration
     bound is proved, may need many iterations, returns as-is at max_iter).
     screen_every >= 1 permanently removes §189 (a) safe-screened rows every k
-    D-multiplicative steps; §189 (e) preserves the full optimum and full-set bound.
+    D-multiplicative or D-away steps; §189 (e) preserves the full optimum and full-set bound.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64
             or F.ndim not in (2, 3) or F.shape[-1] < 2 or F.shape[-2] < F.shape[-1]
@@ -54,8 +54,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("screen_every must be a nonnegative integer")
     if method not in ("pairwise", "away", "multiplicative") or (method != "pairwise" and F.ndim == 3):
         raise ValueError("method must be pairwise, or away/multiplicative with 2D F")
-    if screen_every > 0 and (criterion != "D" or method != "multiplicative" or F.ndim != 2 or B is not None):
-        raise ValueError("screen_every >= 1 requires criterion='D', method='multiplicative', 2D F and B is None")
+    if screen_every > 0 and (criterion != "D" or method not in ("multiplicative", "away") or F.ndim != 2 or B is not None):
+        raise ValueError("screen_every >= 1 requires criterion='D', method in ('multiplicative', 'away'), 2D F and B is None")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     if method == "multiplicative":
@@ -92,6 +92,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         w = initial_weights.clone()
     iteration = 0
     H = None
+    F_orig = F
+    active = torch.arange(F.shape[0], device=F.device) if screen_every > 0 else None
     rank_updates = criterion == "D"
     ai_away = criterion in ("A", "I") and method == "away"
     ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
@@ -122,6 +124,10 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             if (s >= s.max() - gap).sum() > 1:
                 # Replay ambiguous problems from initialization with original arithmetic.
                 rank_updates = False
+                if active is not None:
+                    F = F_orig
+                    active = torch.arange(F_orig.shape[0], device=F_orig.device)
+                    w = F_orig.new_zeros(F_orig.shape[0])
                 if initial_weights is None:
                     w.zero_()
                     w[initial_support] = 1 / p
@@ -143,6 +149,11 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                 continue
             value = (d_optimality(M) if criterion == "D" else
                      a_optimality(M) if criterion == "A" else i_optimality(M, B))
+            if active is not None:
+                w_full = F_orig.new_zeros(F_orig.shape[0])
+                w_full[active] = w
+                d_full = torch.linalg.solve_triangular(L.mT, F_orig, upper=True, left=False).square().sum(1)
+                return dict(weights=w_full, value=value, efficiency_bound=float(p / d_full.max()), iterations=iteration)
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
         if method == "away":
@@ -165,6 +176,15 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
             elif ai_away:
                 H, R, s, tau = _ai_away_update(F, C if criterion == "A" else B, (H, R, s, tau), k, t)
             iteration += 1
+            if active is not None and iteration % screen_every == 0:
+                mask = screen_d(F, w)
+                if bool(mask.any()):
+                    keep = ~mask
+                    active = active[keep]
+                    F = F[keep]
+                    w = w[keep]
+                    w = w / w.sum()
+                    H = None
             continue
         if ai_updates:
             da, db, dab = F[a] @ R[a], F[b] @ R[b], F[a] @ R[b]

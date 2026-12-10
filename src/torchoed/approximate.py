@@ -2,6 +2,7 @@
 import torch
 
 from .certificates.robust import _maximin_evaluate
+from .certificates.screening import screen_d
 from .criteria import a_optimality, d_optimality, i_optimality
 from .information import weighted_information
 from .operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update, _d_rank_update
@@ -49,7 +50,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        max_iter: int = 100_000,
                        initial_weights: torch.Tensor | None = None,
                        prior_batch_size: int = 32,
-                       method: str = "pairwise") -> dict[str, torch.Tensor | float | int]:
+                       method: str = "pairwise",
+                       screen_every: int = 0) -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
     Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
@@ -60,6 +62,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     method="multiplicative" uses docs/P5_GATE.md §174 monotone updates (2D only;
     uniform start unless initial_weights is given, zeros stay zero, no iteration
     bound is proved, may need many iterations, returns as-is at max_iter).
+    screen_every >= 1 permanently removes §189 (a) safe-screened rows every k
+    D-multiplicative steps; §189 (e) preserves the full optimum and full-set bound.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64
             or F.ndim not in (2, 3) or F.shape[-1] < 2 or F.shape[-2] < F.shape[-1]
@@ -69,12 +73,16 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("criterion must be D/A/I and 0 <= tol < 1")
     if type(max_iter) is not int or max_iter < 0:
         raise ValueError("max_iter must be a nonnegative integer")
+    if type(screen_every) is not int or screen_every < 0:
+        raise ValueError("screen_every must be a nonnegative integer")
     if method not in ("pairwise", "away", "multiplicative") or (method != "pairwise" and F.ndim == 3):
         raise ValueError("method must be pairwise, or away/multiplicative with 2D F")
+    if screen_every > 0 and (criterion != "D" or method != "multiplicative" or F.ndim != 2 or B is not None):
+        raise ValueError("screen_every >= 1 requires criterion='D', method='multiplicative', 2D F and B is None")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     if method == "multiplicative":
-        return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights)
+        return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
@@ -207,7 +215,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         iteration += 1
 
 
-def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights):
+def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every=0):
     m, p = F.shape
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
@@ -224,6 +232,29 @@ def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights):
                 or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
             raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
         w = initial_weights.clone()
+    if screen_every > 0:
+        active = torch.arange(m, device=F.device)
+        F_act = F
+        for k in range(max_iter + 1):
+            M = F_act.mT @ (w[:, None] * F_act)
+            L = torch.linalg.cholesky(M)
+            d = torch.linalg.solve_triangular(L.mT, F_act, upper=True, left=False).square().sum(1)
+            beta = float(p / d.max())
+            if beta >= 1 - tol or k == max_iter:
+                w_full = F.new_zeros(m)
+                w_full[active] = w
+                d_full = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False).square().sum(1)
+                return dict(weights=w_full, value=d_optimality(M),
+                            efficiency_bound=float(p / d_full.max()), iterations=k)
+            w = w * d / p
+            if (k + 1) % screen_every == 0:
+                mask = screen_d(F_act, w)
+                if bool(mask.any()):
+                    keep = ~mask
+                    active = active[keep]
+                    F_act = F_act[keep]
+                    w = w[keep]
+                    w = w / w.sum()
     eye = torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else None
     for k in range(max_iter + 1):
         M = F.mT @ (w[:, None] * F)

@@ -97,6 +97,52 @@ def marginal_eig_bound(
     return {"eig": terms.mean(), "se": terms.std() / (theta.shape[0] ** 0.5)}
 
 
+def _validate_critic_batches(theta: torch.Tensor, y: torch.Tensor, min_k: int) -> tuple[int, int]:
+    if theta.ndim != 3 or y.ndim != 3 or theta.shape[:2] != y.shape[:2]:
+        raise ValueError("theta and y must be 3-D tensors with matching (n, K) batch shapes")
+    n, K = theta.shape[0], theta.shape[1]
+    if n < 2 or K < min_k:
+        raise ValueError(f"require n >= 2 and K >= {min_k}")
+    return n, K
+
+
+def _infonce_batch_terms(scores: torch.Tensor) -> torch.Tensor:
+    K = scores.shape[1]
+    diag = torch.diagonal(scores, dim1=1, dim2=2)
+    return (diag - torch.logsumexp(scores, dim=1) + scores.new_tensor(K).log()).mean(dim=1)
+
+
+def infonce_eig_bound(
+    critic: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    theta: torch.Tensor, y: torch.Tensor,
+) -> dict[str, torch.Tensor]:
+    """InfoNCE critic EIG lower bound in nats (P7 gate §201): E[eig] <= min(EIG, log K).
+
+    Evaluates `critic(theta[:, :, None, :], y[:, None, :, :])` -> `(n, K, K)` with `T[b, j, k] = T(theta_{b,j}, y_{b,k})`.
+    Valid for a critic fixed independently of evaluation batches (use holdout batches); reports batch-level SE.
+    """
+    n, _ = _validate_critic_batches(theta, y, 1)
+    z = _infonce_batch_terms(critic(theta[:, :, None, :], y[:, None, :, :]))
+    return {"eig": z.mean(), "se": z.std(correction=1) / (n ** 0.5)}
+
+
+def nwj_eig_bound(
+    critic: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    theta: torch.Tensor, y: torch.Tensor,
+) -> dict[str, torch.Tensor]:
+    """NWJ (f-divergence) critic EIG lower bound in nats (P7 gate §201): E[eig] <= EIG (K >= 2).
+
+    Evaluates `critic(theta[:, :, None, :], y[:, None, :, :])` -> `(n, K, K)` with `T[b, j, k] = T(theta_{b,j}, y_{b,k})`.
+    Valid for an independent critic (use holdout batches); may be heavy-tailed for poor critics; batch-level SE.
+    """
+    n, K = _validate_critic_batches(theta, y, 2)
+    scores = critic(theta[:, :, None, :], y[:, None, :, :])
+    diag = torch.diagonal(scores, dim1=1, dim2=2).mean(dim=1)
+    mask = ~torch.eye(K, dtype=torch.bool, device=scores.device)
+    w = diag - torch.exp(scores[:, mask] - 1.0).mean(dim=1)
+    return {"eig": w.mean(), "se": w.std(correction=1) / (n ** 0.5)}
+
+
 def _spce_snmc_terms(log_p: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     L = log_p.shape[1] - 1
     a0 = log_p[:, 0]

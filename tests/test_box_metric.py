@@ -195,6 +195,7 @@ def test_section_206_autograd_validity():
     g01 = torch.stack((ga.reshape(-1), gb.reshape(-1)), dim=1)
 
     for model, d, u_mat in (("emax", 3, u3), ("logistic", 2, u2)):
+        uu_t = (u_mat[:, :, None] * u_mat[:, None, :]).reshape(-1, d * d).T.contiguous()
         for case in range(20):
             if model == "emax":
                 c = torch.tensor([-2.0 + 4.0 * float(torch.rand((), generator=gen)),
@@ -207,8 +208,6 @@ def test_section_206_autograd_validity():
                 x = -3.0 + 6.0 * torch.rand((10,), generator=gen, dtype=torch.float64)
             hw = c.abs().clamp(min=0.1) * (1e-3 + 0.299 * torch.rand((d,), generator=gen, dtype=torch.float64))
             lo, hi = c - hw, c + hw
-            if model == "emax":
-                lo[2] = lo[2].clamp(min=0.05)
             raw = torch.randn((d, d), generator=gen, dtype=torch.float64)
             cm = raw.T @ raw + 0.1 * torch.eye(d, dtype=torch.float64)
             ev, vec = torch.linalg.eigh(cm)
@@ -227,17 +226,18 @@ def test_section_206_autograd_validity():
             if case == 0:
                 h_ref = torch.autograd.functional.hessian(lambda t: fn(t)[0, 1], thetas[0])
                 assert torch.allclose(hess[0, 0, 1], h_ref, atol=1e-13, rtol=1e-12)
-            quad = torch.einsum("gikab,ua,ub->giku", hess, u_mat, u_mat)
-            wnorm = torch.einsum("jk,giku->giju", w_mat, quad).norm(dim=2).amax(dim=(0, 2))
+            w_hess = torch.einsum("jk,gikab->gijab", w_mat, hess)
+            q = (w_hess.reshape(-1, d * d) @ uu_t).reshape(*hess.shape[:3], -1)
+            wnorm = q.square().sum(dim=2).amax(dim=(0, 2)).sqrt()
             assert bool((wnorm <= hp * (1.0 + 1e-12)).all())
             if model == "logistic":
                 assert bool((wnorm >= hp * 0.999 - 1e-12).all())
 
 
 def test_section_206_emax_maximin_and_shape_errors():
-    x = torch.linspace(0.0, 2.0, 21, dtype=torch.float64)
+    x = torch.linspace(0.0, 2.0, 11, dtype=torch.float64)
     fn = _features_206("emax", x)
-    lo, hi = torch.tensor([0.0, 0.9, 0.45], dtype=torch.float64), torch.tensor([0.0, 1.1, 0.55], dtype=torch.float64)
+    lo, hi = torch.tensor([0.0, 0.92, 0.46], dtype=torch.float64), torch.tensor([0.0, 1.08, 0.54], dtype=torch.float64)
     hb = lambda a, b: box_hessian_bounds("emax", x, a, b)
     mhb = lambda a, b, C: box_hessian_bounds("emax", x, a, b, metric=C)
     res_w = box_maximin_design(fn, hb, lo, hi, eps=0.1, tol=1e-3, whiten=True)

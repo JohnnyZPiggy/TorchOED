@@ -109,30 +109,22 @@ def box_hessian_bounds(
             fac = (x2 * x2) * torch.exp(-2.0 * lower[1] * x)
             vals = [fac * (P - 2.0 * c12 * a * x + c22 * (a * a) * x2) for a in (lower[0], upper[0])]
             return torch.sqrt(torch.maximum(vals[0], vals[1]).clamp(min=0.0))
-        z_lo = lower[0] + torch.minimum(lower[1] * x, upper[1] * x)
-        z_hi = upper[0] + torch.maximum(lower[1] * x, upper[1] * x)
-        z_min = torch.where((z_lo <= 0.0) & (z_hi >= 0.0), torch.zeros_like(z_lo), torch.minimum(z_lo.abs(), z_hi.abs()))
-        z_max = torch.maximum(z_lo.abs(), z_hi.abs())
-        s_max, s_min = torch.exp(-0.5 * z_min) / (1.0 + torch.exp(-z_min)), torch.exp(-0.5 * z_max) / (1.0 + torch.exp(-z_max))
-        s2 = lambda s: (s * (1.0 - 8.0 * s * s)).abs() * 0.25
-        sc = 24.0**-0.5
-        best = torch.maximum(s2(s_min), s2(s_max))
-        best = torch.where((s_min <= sc) & (sc <= s_max), torch.maximum(best, torch.full_like(best, abs(sc * (1.0 - 8.0 * sc * sc)) * 0.25)), best)
-        vcv = (Cm[0, 0] + 2.0 * Cm[0, 1] * x + Cm[1, 1] * x * x).clamp(min=0.0)
-        return (1.0 + x * x) * torch.sqrt(vcv) * best
-    if model in ("michaelis_menten", "emax"):
+        scale = (1.0 + x * x) * torch.sqrt((Cm[0, 0] + 2.0 * Cm[0, 1] * x + Cm[1, 1] * x * x).clamp(min=0.0))
+    elif model in ("michaelis_menten", "emax"):
         k = 1 if model == "emax" else 0
         if (x < 0.0).any().item() or lower[k + 1].item() <= 0.0:
             raise ValueError("invalid box_hessian_bounds inputs")
         bx = lower[k + 1] + x
         C, D = 2.0 * x / (bx**3), 6.0 * x * torch.maximum(lower[k].abs(), upper[k].abs()) / (bx**4)
         return torch.sqrt(3.0 * C * C + D * D)
-    if model == "exp_decay":
+    elif model == "exp_decay":
         if (x < 0.0).any().item():
             raise ValueError("invalid box_hessian_bounds inputs")
         eb = torch.exp(-lower[1] * x)
         C, D = (x * x) * eb, torch.maximum(lower[0].abs(), upper[0].abs()) * (x**3) * eb
         return torch.sqrt(3.0 * C * C + D * D)
+    else:
+        scale = (1.0 + x * x) ** 1.5
     z_lo = lower[0] + torch.minimum(lower[1] * x, upper[1] * x)
     z_hi = upper[0] + torch.maximum(lower[1] * x, upper[1] * x)
     z_min = torch.where((z_lo <= 0.0) & (z_hi >= 0.0), torch.zeros_like(z_lo), torch.minimum(z_lo.abs(), z_hi.abs()))
@@ -142,7 +134,7 @@ def box_hessian_bounds(
     sc = 24.0**-0.5
     best = torch.maximum(s2(s_min), s2(s_max))
     best = torch.where((s_min <= sc) & (sc <= s_max), torch.maximum(best, torch.full_like(best, abs(sc * (1.0 - 8.0 * sc * sc)) * 0.25)), best)
-    return ((1.0 + x * x) ** 1.5) * best
+    return scale * best
 
 
 def box_affine_bound(

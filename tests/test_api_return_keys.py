@@ -32,6 +32,15 @@ _vy = _vth @ _vX.T + torch.randn((1000, 2), generator=rng(), dtype=torch.float64
 _vI = torch.eye(2, dtype=torch.float64)
 _v0 = torch.zeros(2, dtype=torch.float64)
 
+
+class _ConstPolicy(torch.nn.Module):
+    def __init__(self) -> None:
+        super().__init__()
+        self.x = torch.nn.Parameter(torch.ones(1, dtype=torch.float64))
+
+    def forward(self, xh: torch.Tensor, yh: torch.Tensor) -> torch.Tensor:
+        return self.x.expand(xh.shape[0], 1)
+
 CALLS: dict[str, Callable[[], object]] = {
     'maximin_rounding': lambda: t.maximin_rounding(F[None], w, 8, max_iter=10),
     'maximin_design': lambda: t.maximin_design(F[None], max_iter=1, local_max_iter=10),
@@ -131,6 +140,12 @@ CALLS: dict[str, Callable[[], object]] = {
     'policy_eig_bounds': lambda: t.policy_eig_bounds(lambda xh, yh: torch.ones((4, 1), dtype=torch.float64), lambda th, xi, g: th + xi, lambda yy, th, xi: -0.5 * (yy[:, None, :] - th - xi[:, None, :]).square().sum(-1), lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, L=2, n=4, generator=rng()),
     'box_affine_bound': lambda: t.box_affine_bound(torch.tensor([[1.0], [2.0]], dtype=torch.float64), torch.tensor([[[1.0]], [[0.0]]], dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), M0=torch.tensor([[2.5]], dtype=torch.float64)),
     'sensor_placement': lambda: t.sensor_placement(torch.eye(3, dtype=torch.float64), 2, max_iter=5),
+    'spce_policy_design': lambda: t.spce_policy_design(_ConstPolicy(), lambda th, xi, g: th + xi, lambda yy, th, xi: -0.5 * (yy[:, None, :] - th - xi[:, None, :]).square().sum(-1), lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, L=2, n=4, steps=1, generator=rng()),
+    'sensor_logdet_bounds': lambda: t.sensor_logdet_bounds(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), probes=16, lanczos_steps=3, generator=rng()),
+    'sensor_gap_bound': lambda: t.sensor_gap_bound(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2),
+    'infonce_eig_bound': lambda: t.infonce_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
+    'nwj_eig_bound': lambda: t.nwj_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
+    'box_maximin_design': lambda: t.box_maximin_design(lambda th: torch.stack([torch.ones(2, dtype=torch.float64), torch.tensor([1.0, 2.0], dtype=torch.float64) * th[0]], dim=1), lambda lo, hi: torch.zeros(2, dtype=torch.float64), torch.tensor([0.8], dtype=torch.float64), torch.tensor([1.2], dtype=torch.float64), eps=0.5, max_boxes=4, max_rounds=2),
 }
 
 def kind(obj):

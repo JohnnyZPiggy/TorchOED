@@ -84,6 +84,17 @@
   ],
   "type": "dict"
  },
+ "box_maximin_design": {
+  "keys": [
+   "boxes",
+   "lower",
+   "reason",
+   "rounds",
+   "upper",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "c_optimality": {
   "type": "tensor"
  },
@@ -332,6 +343,13 @@
  "i_optimality": {
   "type": "tensor"
  },
+ "infonce_eig_bound": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
+ },
  "information_batch": {
   "keys": [
    "gain",
@@ -499,6 +517,13 @@
   ],
   "type": "dict"
  },
+ "nwj_eig_bound": {
+  "keys": [
+   "eig",
+   "se"
+  ],
+  "type": "dict"
+ },
  "optimal_design": {
   "keys": [
    "best_restart",
@@ -654,6 +679,25 @@
  "screen_maximin": {
   "type": "tensor"
  },
+ "sensor_gap_bound": {
+  "keys": [
+   "cg_iterations",
+   "gap",
+   "grad_lower",
+   "grad_upper"
+  ],
+  "type": "dict"
+ },
+ "sensor_logdet_bounds": {
+  "keys": [
+   "delta",
+   "lower",
+   "quad_lower",
+   "quad_upper",
+   "upper"
+  ],
+  "type": "dict"
+ },
  "sensor_placement": {
   "keys": [
    "gap",
@@ -688,6 +732,17 @@
    "min_distance",
    "phi_p",
    "wd2"
+  ],
+  "type": "dict"
+ },
+ "spce_policy_design": {
+  "keys": [
+   "history",
+   "snmc",
+   "snmc_se",
+   "spce",
+   "spce_se",
+   "steps"
   ],
   "type": "dict"
  },

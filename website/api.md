@@ -204,6 +204,10 @@ Returns `weights`, `value`, `upper`, `efficiency_bound`, `E` and `iterations` fo
 
 Returns `value`, `S`, `sensitivities`, `efficiency_bound`, `dual` and `upper` for Kiefer Φ_q optimality (`q <= 0`; `q = 0` D, `q = -1` A) by `docs/P5_GATE.md` §184; `value <= V <= upper` and `efficiency_bound <= value / V` for finite candidates.
 
+`kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: float = 1e-6, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int | str]`
+
+Monotone multiplicative Kiefer Φ_q optimizer for every `q < 0` (`docs/P5_GATE.md` §188, §191) with default exponent `rho = 1 / (1 - q)`. Returns `weights`, `value`, `efficiency_bound`, `iterations` and `reason` using the §184 certificate `efficiency_bound = S / max_i d_i <= eff(w)`; no iteration-rate claim is made.
+
 `screen_d(F: torch.Tensor, weights: torch.Tensor) -> torch.Tensor`
 
 Returns a bool mask of candidates certified zero in every D-optimal design by `docs/P5_GATE.md` §189 (a), using the Harman–Pronzato threshold on normalized sensitivities with the `(1 - 1e-9)` relative margin of §189 (f).
@@ -239,6 +243,18 @@ Returns `lower`, `relative`, `absolute`, `epsilon`, `kappa` and `b0` as Python f
 `box_hessian_bounds(model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor) -> torch.Tensor`
 
 Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lower, upper]` for `"michaelis_menten"`, `"emax"`, `"exp_decay"`, or `"logistic"` by `docs/P9_GATE.md` §185; float64 bounds, not interval certificates.
+
+`box_affine_bound(F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor, half_widths: torch.Tensor, *, M0: torch.Tensor | None = None) -> dict[str, float]`
+
+Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a parameter box (`docs/P9_GATE.md` §197), returning `lower`, `mu`, `K1`, `K2`, `affine`, `C` and `logdet_M0` as Python floats. Valid for any symmetric positive definite `M0` (defaulting to the centre D-optimal information matrix); float64 bounds, not interval certificates.
+
+`kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: torch.Tensor | None = None, delta: float = 1e-3, steps: int = 2000, method: str = "supergradient", tol: float = 1e-6) -> dict[str, torch.Tensor | float | int]`
+
+KL-ambiguity distributionally robust D-efficiency optimizer over finite scenarios using projected supergradient (`docs/P9_GATE.md` §186) or entropic mirror-prox (`docs/P9_GATE.md` §194). Returns `weights`, `prior`, `value`, `upper` and `iterations` with `value <= tau_rho* <= upper` for the supplied finite scenarios; float64 bounds, not interval certificates.
+
+`sensor_placement(K: torch.Tensor, k: int, *, sigma: float = 1.0, tol: float = 1e-8, max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | str]`
+
+Relaxed D-optimal sensor placement maximizing `Ψ(w) = log det(I_m + σ⁻² D_w^{1/2} K D_w^{1/2}) = 2 · EIG` (nats) over `{w ∈ [0, 1]^m : ∑ w_i = k}` via pairwise mass-transfer steps with the Frank–Wolfe gap certificate (`docs/P8_GATE.md` §198). Returns `weights`, `value`, `gap`, `iterations` and `reason` with `Ψ* <= value + gap` for the small-side form; float64/float32 bounds, not interval certificates.
 
 `maximin_rounding(F, weights, n, criterion="D", *, B=None, lam=None, tol=1e-9, max_iter=100_000)`
 
@@ -458,3 +474,7 @@ Returns `{"eig": scalar, "se": scalar}` with `E[eig] >= EIG` for `log_q` fixed i
 
 Maximizes a differentiable scalar `objective(X)` over the box `lower <= X <= upper` by projected Adam ascent (local method; use multiple starts for nonconcave objectives, or fixed Monte Carlo samples with reparameterized `y` for EIG bounds).
 Returns `{"design": best_X, "value": best_value, "history": tensor}` where `history` has length `steps + 1` starting from `X0`.
+
+`policy_eig_bounds(policy, simulate, log_likelihood, prior_sample, *, T: int, L: int, n: int, generator: torch.Generator | None = None) -> dict[str, float]`
+
+Sequential PCE/NMC bounds on total policy expected information gain in nats (`docs/P7_GATE.md` §196), returning `spce`, `spce_se`, `snmc` and `snmc_se`. Satisfies `E[spce] <= I_T(π) <= E[snmc]` in expectation (not for a realized sample), with standard errors assuming independent contrast draws per outer trajectory.

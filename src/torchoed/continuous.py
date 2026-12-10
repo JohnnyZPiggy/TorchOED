@@ -9,7 +9,7 @@ from .approximate import approximate_design
 
 def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
                  B: torch.Tensor | None, depth: int, max_elements: int,
-                 region: str) -> dict[str, float]:
+                 region: str, method: str = "bernstein") -> dict[str, float]:
     bad_x = ((X.square().sum(1) > 1 + 1e-12).any() if region == "ball" else
              ((X < -1e-12).any() or (X.sum(1) > 1 + 1e-12).any()) if region == "simplex" else
              (X.abs() > 1).any())
@@ -24,9 +24,11 @@ def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
         raise ValueError("weights must match X, be nonnegative and sum to 1")
     if criterion not in ("D", "A", "I") or (criterion != "I" and B is not None):
         raise ValueError("criterion must be D/A/I; B is only used for I")
+    if region == "ball" and method not in ("bernstein", "taylor"):
+        raise ValueError("method must be 'bernstein' or 'taylor'")
     integer(depth, "depth", 0)
     k = X.shape[1]
-    if region != "simplex":
+    if region != "simplex" and method != "taylor":
         budget((5 * 2**depth,), max_elements)
     p = 1+2*k+k*(k-1)//2
     F = polynomial_features(X, 2, max_elements=len(X)*p)
@@ -45,6 +47,7 @@ def _certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str,
     value = float(2 * L.diagonal().log().sum() if criterion == "D" else
                   H.trace() if criterion == "A" else (B @ H).trace())
     upper = (_simplex_max(Q, k, depth, X, max_elements) if region == "simplex" else
+             _ball_taylor_max(Q, k, depth, X, max_elements) if region == "ball" and method == "taylor" else
              _bernstein_max(Q, k, depth, X, max_elements, ball=(region == "ball"))[0])
     return dict(upper=upper, efficiency_bound=(p if criterion == "D" else value)/upper,
                 value=value if criterion == "D" else -value)
@@ -66,15 +69,17 @@ def box_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D"
 
 def ball_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
                      B: torch.Tensor | None = None, depth: int = 3,
-                     max_elements: int = 10_000_000) -> dict[str, float]:
-    """Bernstein ball bound for full quadratic designs on {||x||<=1} (P4_GATE §173).
+                     max_elements: int = 10_000_000,
+                     method: str = "bernstein") -> dict[str, float]:
+    """Ball bound for full quadratic designs on {||x||<=1} (P4_GATE §173, §182).
 
-    Float64 bounds, not interval certificates; convergence is O(2**-depth)
-    (slower than on the cube). Memory is at most max_elements coefficients per tile.
+    method="bernstein" (§173) converges at O(2**-depth). method="taylor" (§182) uses a
+    separable quadratic dual on uniform boxes with local gap <= (H*k + 1)*h**2 and level
+    gap <= 4*(H*k + 1)*4**-depth. Float64 bounds, not interval certificates.
     Only q=2 models are supported; I requires a nonzero symmetric PSD moment matrix.
     `value` is log det M for D and -tr(B M^-1) for A/I (the `approximate_design` sign).
     """
-    return _certificate(X, weights, criterion, B, depth, max_elements, "ball")
+    return _certificate(X, weights, criterion, B, depth, max_elements, "ball", method=method)
 
 
 def simplex_certificate(X: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,
@@ -180,6 +185,123 @@ def _bernstein_max(Q, k, depth, X, max_elements, ball: bool = False) -> tuple[fl
             best = float(value)
             flat = sum(row*side**(k-i-1) for i, row in enumerate(prefix))+int(index)
     return best, flat
+
+
+def _poly_hessian_bound(Q: torch.Tensor, k: int) -> float:
+    unit = torch.eye(k, dtype=torch.int64, device=Q.device)
+    ii, jj = torch.triu_indices(k, k, offset=1, device=Q.device)
+    exp = torch.cat((unit.new_zeros((1, k)), unit, 2 * unit, unit[ii] + unit[jj]))
+    sums = (exp[:, None, :] + exp[None, :, :]).reshape(-1, k)
+    uniq, inv = torch.unique(sums, dim=0, return_inverse=True)
+    coeff = Q.new_zeros(len(uniq))
+    coeff.scatter_add_(0, inv, Q.reshape(-1))
+    abs_c = coeff.abs()
+    u = uniq.to(dtype=Q.dtype)
+    H_mat = (u[:, :, None] * u[:, None, :] * abs_c[:, None, None]).sum(0)
+    idx = torch.arange(k, device=Q.device)
+    H_mat[idx, idx] = (u * (u - 1.0) * abs_c[:, None]).sum(0)
+    return float(H_mat.square().sum().sqrt())
+
+
+def _poly_val_grad(Q: torch.Tensor, z: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    k = z.shape[1]
+    F = polynomial_features(z, 2, max_elements=max(1, z.shape[0] * Q.shape[0]))
+    q = F @ Q
+    val = (F * q).sum(1)
+    v = 2.0 * q
+    g = v[:, 1:1 + k] + 2.0 * z * v[:, 1 + k:1 + 2 * k]
+    if k > 1:
+        ii, jj = torch.triu_indices(k, k, offset=1, device=z.device)
+        cross = v[:, 1 + 2 * k:]
+        g = g.clone()
+        g.index_add_(1, ii, z[:, jj] * cross)
+        g.index_add_(1, jj, z[:, ii] * cross)
+    return val, g
+
+
+def _ball_taylor_box_bound(Q: torch.Tensor, lo: torch.Tensor, hi: torch.Tensor,
+                           H_val: float, h: float, bisections: int | None) -> torch.Tensor:
+    z = torch.zeros_like(lo).clamp(lo, hi)
+    z2 = z.square().sum(1)
+    Pz, g = _poly_val_grad(Q, z)
+    gz = (g * z).sum(1)
+    pad = 0.5 * H_val * lo.shape[1] * h * h
+    ub = Pz.clone()
+    y0 = torch.where(g > 0, hi, torch.where(g < 0, lo, z))
+    free = (z2 < 1.0) & (y0.square().sum(1) <= 1.0)
+    ub[free] = Pz[free] - gz[free] + (g[free] * y0[free]).sum(1) + pad
+    active = (z2 < 1.0) & ~free
+    if bool(active.any()):
+        la, ua, ga = lo[active], hi[active], g[active]
+        t_hi = torch.ones(len(la), dtype=lo.dtype, device=lo.device)
+        while True:
+            infeas = (ga / (2.0 * t_hi[:, None])).clamp(la, ua).square().sum(1) > 1.0
+            if not bool(infeas.any()):
+                break
+            t_hi = torch.where(infeas, 2.0 * t_hi, t_hi)
+        t_lo = torch.where(t_hi > 1.0, 0.5 * t_hi, torch.zeros_like(t_hi))
+        steps = 100 if bisections is None else bisections
+        for _ in range(steps):
+            if bisections is None:
+                y_hi = (ga / (2.0 * t_hi[:, None])).clamp(la, ua)
+                if not bool((t_hi * (1.0 - y_hi.square().sum(1)).clamp_min(0.0) > h * h).any()):
+                    break
+            t_mid = 0.5 * (t_lo + t_hi)
+            feas = (ga / (2.0 * t_mid[:, None])).clamp(la, ua).square().sum(1) <= 1.0
+            t_hi = torch.where(feas, t_mid, t_hi)
+            t_lo = torch.where(feas, t_lo, t_mid)
+        y = (ga / (2.0 * t_hi[:, None])).clamp(la, ua)
+        D = t_hi + (ga * y - t_hi[:, None] * y.square()).sum(1)
+        ub[active] = Pz[active] - gz[active] + D + pad
+    return ub
+
+
+def _ball_taylor_level(Q: torch.Tensor, k: int, level: int, device: torch.device,
+                       dtype: torch.dtype, max_elements: int = 10_000_000, *,
+                       H: float | None = None, bisections: int | None = None) -> float:
+    H_val = _poly_hessian_bound(Q, k) if H is None else float(H)
+    n = 2**level
+    h = 2.0 / n
+    lo_1d = -1.0 + torch.arange(n, dtype=dtype, device=device) * h
+    hi_1d = lo_1d + h
+    d2_1d = torch.maximum(lo_1d, -hi_1d).clamp_min(0.0).square()
+    batch_limit = max(1, max_elements // max(1, 8 * Q.shape[0]))
+    a = next((i for i in range(k + 1) if n**(k - i) <= batch_limit), k)
+    if k - a > 0:
+        grid = torch.cartesian_prod(*([torch.arange(n, device=device)] * (k - a))).reshape(-1, k - a)
+        tail_d2 = d2_1d[grid].sum(1)
+        keep = tail_d2 <= 1.0
+        grid, tail_d2 = grid[keep], tail_d2[keep]
+        tail_lo, tail_hi = lo_1d[grid], hi_1d[grid]
+    else:
+        tail_d2 = torch.zeros(1, dtype=dtype, device=device)
+        tail_lo = tail_hi = torch.empty((1, 0), dtype=dtype, device=device)
+    best = -float("inf")
+    for prefix in itertools.product(range(n), repeat=a):
+        prefix_d2 = sum(float(d2_1d[idx]) for idx in prefix)
+        if prefix_d2 > 1.0:
+            continue
+        mask = tail_d2 + prefix_d2 <= 1.0
+        if not bool(mask.any()):
+            continue
+        m = int(mask.sum())
+        if a > 0:
+            p_idx = torch.tensor(prefix, device=device)
+            lo = torch.cat((lo_1d[p_idx].expand(m, a), tail_lo[mask]), dim=1)
+            hi = torch.cat((hi_1d[p_idx].expand(m, a), tail_hi[mask]), dim=1)
+        else:
+            lo, hi = tail_lo[mask], tail_hi[mask]
+        best = max(best, float(_ball_taylor_box_bound(Q, lo, hi, H_val, h, bisections).max()))
+    return best
+
+
+def _ball_taylor_max(Q: torch.Tensor, k: int, depth: int, X: torch.Tensor,
+                     max_elements: int) -> float:
+    H_val = _poly_hessian_bound(Q, k)
+    best = float("inf")
+    for level in range(depth + 1):
+        best = min(best, _ball_taylor_level(Q, k, level, X.device, X.dtype, max_elements, H=H_val))
+    return best
 
 
 def _vertex_alpha(d, h, p, C, criterion):

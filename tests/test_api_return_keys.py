@@ -41,6 +41,15 @@ class _ConstPolicy(torch.nn.Module):
     def forward(self, xh: torch.Tensor, yh: torch.Tensor) -> torch.Tensor:
         return self.x.expand(xh.shape[0], 1)
 
+
+class _ConstCritic(torch.nn.Module):
+    def __init__(self) -> None:
+        super().__init__()
+        self.s = torch.nn.Parameter(torch.ones(1, dtype=torch.float64))
+
+    def forward(self, th: torch.Tensor, h: torch.Tensor) -> torch.Tensor:
+        return -self.s * (h[..., :1] - th).pow(2).sum(-1)
+
 CALLS: dict[str, Callable[[], object]] = {
     'maximin_rounding': lambda: t.maximin_rounding(F[None], w, 8, max_iter=10),
     'maximin_design': lambda: t.maximin_design(F[None], max_iter=1, local_max_iter=10),
@@ -146,6 +155,9 @@ CALLS: dict[str, Callable[[], object]] = {
     'infonce_eig_bound': lambda: t.infonce_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'nwj_eig_bound': lambda: t.nwj_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'box_maximin_design': lambda: t.box_maximin_design(lambda th: torch.stack([torch.ones(2, dtype=torch.float64), torch.tensor([1.0, 2.0], dtype=torch.float64) * th[0]], dim=1), lambda lo, hi: torch.zeros(2, dtype=torch.float64), torch.tensor([0.8], dtype=torch.float64), torch.tensor([1.2], dtype=torch.float64), eps=0.5, max_boxes=4, max_rounds=2),
+    'sampling_time_design': lambda: t.sampling_time_design(lambda ts: torch.stack([torch.exp(-ts), -ts * torch.exp(-ts)], dim=-1), 2.0, n_grid=21, derivative_bounds=(1.0, 1.0, 1.0), tol=1e-6),
+    'sensor_round': lambda: t.sensor_round(torch.eye(3, dtype=torch.float64), 2),
+    'infonce_policy_design': lambda: t.infonce_policy_design(_ConstPolicy(), _ConstCritic(), lambda th, xi, g: th + xi, lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, K=2, n=2, steps=1, generator=rng()),
 }
 
 def kind(obj):

@@ -350,6 +350,15 @@
   ],
   "type": "dict"
  },
+ "infonce_policy_design": {
+  "keys": [
+   "history",
+   "infonce",
+   "infonce_se",
+   "steps"
+  ],
+  "type": "dict"
+ },
  "information_batch": {
   "keys": [
    "gain",
@@ -636,6 +645,17 @@
   ],
   "type": "dict"
  },
+ "sampling_time_design": {
+  "keys": [
+   "continuum_efficiency_bound",
+   "grid_efficiency_bound",
+   "iterations",
+   "times",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "scheffe_features": {
   "type": "tensor"
  },
@@ -705,6 +725,19 @@
    "reason",
    "value",
    "weights"
+  ],
+  "type": "dict"
+ },
+ "sensor_round": {
+  "keys": [
+   "greedy_value",
+   "loss",
+   "reason",
+   "start",
+   "subset",
+   "swaps",
+   "topk_value",
+   "value"
   ],
   "type": "dict"
  },

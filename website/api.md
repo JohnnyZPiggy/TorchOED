@@ -268,6 +268,14 @@ Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + 
 
 Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (`docs/P8_GATE.md` §198 (d)). Returns `gap` satisfying `Ψ* - Ψ(w) <= gap` deterministically (float64 bounds, not interval certificates), together with per-sensor gradient intervals `grad_lower`, `grad_upper` and CG iteration count `iterations`.
 
+`sensor_round(K: torch.Tensor, k: int, *, sigma: float = 1.0, weights: torch.Tensor | None = None, upper: float | None = None, max_swaps: int = 1000) -> dict[str, torch.Tensor | float | int | str]`
+
+Rounds relaxed D-optimal sensor weights to a `k`-sensor subset via greedy and optional top-k initialization followed by 1-swap local search (`docs/P8_GATE.md` §205). Greedy achieves at least `(1 - 1/e)` of the integer optimum `Ψ_int*`, and when `upper >= max_{W_k} Ψ` is supplied, `loss = upper - value` upper-bounds `Ψ_int* - Ψ(S)` (float64 bounds, not interval certificates). Returns `subset`, `value`, `greedy_value`, `topk_value`, `start`, `swaps`, `loss` and `reason`.
+
+`sampling_time_design(sensitivity, t_max: float, *, n_grid: int = 1001, derivative_bounds: tuple[float, float, float], delta: float = 0.0, tol: float = 1e-10) -> dict[str, torch.Tensor | float | int]`
+
+D-optimal ODE sampling-time design on `[0, t_max]` with a continuous-time efficiency bound (`docs/P8_GATE.md` §203 (a)–(b)). Solves the discrete D-optimal approximate design on a uniform `n_grid`-point grid and certifies the continuous-time efficiency using the caller-supplied sensitivity derivative bounds `(S0, S1, S2)` and approximation error `delta` (float64 bounds, not interval certificates). Returns `weights`, `times`, `value`, `grid_efficiency_bound`, `continuum_efficiency_bound` and `iterations`.
+
 `maximin_rounding(F, weights, n, criterion="D", *, B=None, lam=None, tol=1e-9, max_iter=100_000)`
 
 Returns `counts`, repeated candidate `ids`, `epsilon`, sharper factor `r`, `ratio_bound_weights`, `ratio_bound_direct`, combined `ratio_bound` and `worst_efficiency_lower`. Section 165 combines direct and transferred certificates using shared local normalizers. Finite scenarios only; relative to the approximate and the best n-run optimum; float64, not interval certificates. Requires `n` at least the positive support size; I requires matched `B(K,p,p)`.
@@ -502,3 +510,7 @@ InfoNCE critic EIG lower bound in nats (`docs/P7_GATE.md` §201), returning `eig
 `nwj_eig_bound(critic, theta: torch.Tensor, y: torch.Tensor) -> dict[str, torch.Tensor]`
 
 NWJ (f-divergence) critic EIG lower bound in nats (`docs/P7_GATE.md` §201), returning `eig` and batch-level `se` with `E[eig] <= EIG` (`K >= 2`). Evaluates `critic(theta[:, :, None, :], y[:, None, :, :])` -> `(n, K, K)`; valid for an independent critic (use holdout batches) and may be heavy-tailed for poor critics.
+
+`infonce_policy_design(policy: torch.nn.Module, critic: torch.nn.Module, simulate, prior_sample, *, T: int, K: int, n: int, steps: int, lr: float = 0.01, n_eval: int | None = None, generator: torch.Generator | None = None) -> dict[str, float | int | torch.Tensor]`
+
+Jointly trains a sequential design policy and InfoNCE critic for implicit models by Adam ascent (`docs/P7_GATE.md` §208). Training values in `history` are biased-low bounds / optimistic on training batches and are not certified bounds; final `infonce` and `infonce_se` are evaluated on fresh float64 batches with frozen parameters satisfying `E[infonce] <= min(I_T, log K)` (§208 (c)). Returns `infonce`, `infonce_se`, `history` and `steps`.

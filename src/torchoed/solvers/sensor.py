@@ -213,3 +213,102 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
     grad_upper = (inv_s2 * (ux + u_norm * r_norm)).clamp_min(0.0).minimum(upper_cap)
     gap = float(grad_upper.topk(k).values.sum() - (weights * grad_lower).sum())
     return {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}
+
+
+def _subset_psi(L: torch.Tensor, idx: torch.Tensor) -> float:
+    k = int(idx.numel())
+    return float(torch.linalg.slogdet(torch.eye(k, dtype=L.dtype, device=L.device) + L[idx][:, idx]).logabsdet)
+
+
+def _greedy_sensor_subset(L: torch.Tensor, k: int) -> tuple[list[int], list[float]]:
+    m = L.shape[0]
+    U = L.new_zeros((m, k))
+    d = torch.diagonal(L).clone()
+    used = torch.zeros(m, dtype=torch.bool, device=L.device)
+    neg_inf = L.new_full((), float("-inf"))
+    selected: list[int] = []
+    gains: list[float] = []
+    for t in range(k):
+        j = int(torch.where(used, neg_inf, d).argmax())
+        dj = float(d[j])
+        if dj < -1e-12 and t > 0:
+            S = torch.tensor(selected, dtype=torch.int64, device=L.device)
+            Lc = torch.linalg.cholesky(torch.eye(t, dtype=L.dtype, device=L.device) + L[S][:, S])
+            U[:, :t] = torch.linalg.solve_triangular(Lc, L[S], upper=False).T
+            d = torch.diagonal(L) - U[:, :t].square().sum(dim=1)
+            j = int(torch.where(used, neg_inf, d).argmax())
+            dj = float(d[j])
+        dj_pos = max(0.0, dj)
+        gains.append(float(torch.log1p(L.new_tensor(dj_pos))))
+        col = L[:, j] if t == 0 else L[:, j] - U[:, :t] @ U[j, :t]
+        u = col / ((1.0 + dj_pos) ** 0.5)
+        U[:, t] = u
+        d = d - u * u
+        used[j] = True
+        selected.append(j)
+    return selected, gains
+
+
+def sensor_round(
+    K: torch.Tensor, k: int, *, sigma: float = 1.0,
+    weights: torch.Tensor | None = None,
+    upper: float | None = None, max_swaps: int = 1000,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Round relaxed D-optimal sensor weights via greedy/top-k + 1-swap search (P8 gate §205).
+
+    Greedy achieves >= (1 - 1/e) of the integer optimum Psi_int*, with no constant ratio relative to
+    the relaxation (§205 (c)). When ``upper`` >= max_{W_k} Psi, ``loss = upper - value`` is an upper
+    bound on Psi_int* - Psi(S) (§205 (a)); float64 bounds, not interval certificates.
+    """
+    if (not isinstance(K, torch.Tensor) or K.ndim != 2 or K.shape[0] != K.shape[1] or K.shape[0] < 1
+            or K.dtype != torch.float64 or not bool(torch.isfinite(K).all())
+            or not torch.allclose(K, K.T, rtol=1e-12, atol=1e-12)):
+        raise ValueError("K must be a finite symmetric square float64 matrix")
+    m = K.shape[0]
+    if (type(k) is not int or k < 1 or k > m or isinstance(sigma, bool)
+            or not isinstance(sigma, (int, float)) or not _finite(float(sigma)) or sigma <= 0.0
+            or type(max_swaps) is not int or max_swaps < 0):
+        raise ValueError("require int k in [1, m], finite sigma > 0, and int max_swaps >= 0")
+    if weights is not None and (not isinstance(weights, torch.Tensor) or weights.shape != (m,)
+                                or weights.device != K.device or not bool(torch.isfinite(weights).all())
+                                or bool((weights < 0.0).any()) or bool((weights > 1.0).any())):
+        raise ValueError("weights must be a finite (m,) tensor in [0, 1] on K.device")
+    if upper is not None and (isinstance(upper, bool) or not isinstance(upper, (int, float)) or not _finite(float(upper))):
+        raise ValueError("upper must be a finite float")
+    L = (0.5 * (K + K.T)) / (float(sigma) * float(sigma))
+    g_list, _ = _greedy_sensor_subset(L, k)
+    S = torch.tensor(g_list, dtype=torch.int64, device=K.device)
+    greedy_val = _subset_psi(L, S)
+    topk_val, start = float("nan"), "greedy"
+    if weights is not None:
+        tk = torch.sort(-weights.to(torch.float64), stable=True).indices[:k]
+        topk_val = _subset_psi(L, tk)
+        if topk_val > greedy_val:
+            S, start = tk.clone(), "topk"
+    swaps, reason = 0, "local_optimum"
+    if k < m:
+        eye_k = torch.eye(k, dtype=L.dtype, device=L.device)
+        in_S = torch.zeros(m, dtype=torch.bool, device=L.device)
+        in_S[S] = True
+        for _ in range(max_swaps):
+            comp = (~in_S).nonzero(as_tuple=False).flatten()
+            Lc = torch.linalg.cholesky(eye_k + L[S][:, S])
+            Z = torch.linalg.solve_triangular(Lc, L[S], upper=False)
+            q_all = torch.diagonal(L) - Z.square().sum(dim=0)
+            c_ij = L[S][:, comp] - Z[:, S].T @ Z[:, comp]
+            ratios = (1.0 - q_all[S])[:, None] * (1.0 + q_all[comp])[None, :] + c_ij.square()
+            flat = int(ratios.argmax())
+            if float(ratios.reshape(-1)[flat]) <= 1.0 + 1e-12:
+                break
+            ii, jj = divmod(flat, m - k)
+            out_s, in_c = int(S[ii]), int(comp[jj])
+            in_S[out_s], in_S[in_c] = False, True
+            S[ii] = in_c
+            swaps += 1
+        else:
+            reason = "max_swaps"
+    subset = torch.sort(S).values
+    value = _subset_psi(L, subset)
+    loss = float("nan") if upper is None else float(upper) - value
+    return {"subset": subset, "value": value, "greedy_value": greedy_val, "topk_value": topk_val,
+            "start": start, "swaps": swaps, "loss": loss, "reason": reason}

@@ -157,6 +157,11 @@
 - `approximate_design(method="away", screen_every=k)`: §189 safe D screening inside away-step Frank–Wolfe; N = 10⁵, p = 10: 5.74 s → 1.28 s with identical iterations and value (PR #1472).
 - `examples/poisson_sensor_placement.py`: 2D Poisson PDE sensor-placement example (n = 576, relaxed Ψ 0.76044, top-10 rounded 0.75961 vs random best 0.63094; PR #1474).
 - GPU report `reports/p5-screened-gpu` on Tesla T4: m = 10⁶ multiplicative CPU/CUDA 5.14×, away D m = 10⁷ 150.6 s; screening rows BLOCKED by the `weighted_information` element-budget bug (fix #1475; PR #1468).
+- Gate text committed: P8 §211, P9 §212, new `docs/P10_GATE.md` §213 (PR #1493).
+- `sensor_placement` O(m²) rank-2 Woodbury steps with fresh refactorization (n = 10⁴, m = 500, k = 50: 308.8 s → 36.4 s, identical 938 iterations; PR #1491).
+- `torchoed.operators.population.population_fim`: §207 FO population Fisher information (full and reduced FO; PR #1487).
+- `torchoed.certificates.sensor.sensor_a_certificate`: §209 matrix-free A-optimal sensor certificate (CG gradient intervals, one-sided Hutchinson bound; PR #1488).
+- Top-level exports batch 4: `sampling_time_design`, `sensor_round`, `infonce_policy_design` (PR #1495).
 
 ### Fixed
 
@@ -165,6 +170,7 @@
 - Place exact-design floating identities on the operand device (#878).
 - Renormalize `maximin_design` weights after every step and return the certificate multipliers `lam` (#973).
 - Move CPU-drawn unstructured exact-design starts to the feature device, fixing A/I on CUDA (#974).
+- Screening helpers `screen_d`/`screen_maximin`/`screen_kiefer`/`screen_e` no longer go through the `weighted_information` 10⁶-element budget; `screen_every` works for m·p > 10⁶ (#1475, PR #1492).
 
 ### Evidence
 

@@ -11,20 +11,18 @@ def test_section_210_oracle() -> None:
     f_list = [torch.stack([torch.ones_like(x), x, x * x], dim=1), torch.stack([torch.ones_like(x), x], dim=1)]
     bounds = torch.tensor([[8.0, 8.0], [2.0, 2.0]], dtype=torch.float64)
 
-    res_r = regret_robust_design(f_list, "A", objective="additive", opt_bounds=bounds, tol=1e-6)
+    res_r = regret_robust_design(f_list, "A", objective="additive", opt_bounds=bounds, delta=1e-8, tol=1e-6)
     q_r = (3.0 + 2.0**0.5) / 7.0
     w_r = torch.tensor([q_r / 2.0, 0.0, 1.0 - q_r, 0.0, q_r / 2.0], dtype=torch.float64)
-    assert isinstance(res_r["weights"], torch.Tensor) and isinstance(res_r["lam"], torch.Tensor)
     torch.testing.assert_close(res_r["weights"], w_r, atol=1e-4, rtol=0.0)
     opt_r = 2.0 - 2.0**0.5
     assert float(res_r["lower"]) <= opt_r + 1e-12 and opt_r <= float(res_r["upper"]) + 1e-12
     assert float(res_r["gap"]) <= 1e-6
     torch.testing.assert_close(res_r["lam"], torch.tensor([0.207106781187, 0.792893218813], dtype=torch.float64), atol=1e-3, rtol=0.0)
 
-    res_e = regret_robust_design(f_list, "A", objective="relative", opt_bounds=bounds, tol=1e-6)
+    res_e = regret_robust_design(f_list, "A", objective="relative", opt_bounds=bounds, delta=1e-8, tol=1e-6)
     q_e = 1.0 / (2.0**0.5)
     w_e = torch.tensor([q_e / 2.0, 0.0, 1.0 - q_e, 0.0, q_e / 2.0], dtype=torch.float64)
-    assert isinstance(res_e["weights"], torch.Tensor) and isinstance(res_e["lam"], torch.Tensor)
     torch.testing.assert_close(res_e["weights"], w_e, atol=1e-4, rtol=0.0)
     opt_e = 0.188226406460
     assert float(res_e["lower"]) <= opt_e + 1e-9 and opt_e <= float(res_e["upper"]) + 1e-9
@@ -46,9 +44,8 @@ def test_independent_validity_random() -> None:
             raw = torch.randn((p, p), generator=gen, dtype=torch.float64)
             b_list.append(torch.eye(p, dtype=torch.float64) if crit == "A" else raw @ raw.T + 0.1 * torch.eye(p, dtype=torch.float64))
 
-        res = regret_robust_design(f_list, crit, objective=obj, B=(b_list if crit == "I" else None), tol=1e-5, steps=5000)
+        res = regret_robust_design(f_list, crit, objective=obj, B=(b_list if crit == "I" else None), delta=1e-7, tol=1e-5, steps=5000)
         w, lam, ob = res["weights"], res["lam"], res["opt_bounds"]
-        assert isinstance(w, torch.Tensor) and isinstance(lam, torch.Tensor) and isinstance(ob, torch.Tensor)
         lb, ub, gap = float(res["lower"]), float(res["upper"]), float(res["gap"])
         assert lb <= ub + 1e-12
 

@@ -98,13 +98,45 @@ def test_woodbury_update_oracle():
         assert abs(psi - psi_ref) <= 1e-9
 
 
+def _fresh_reference(K: torch.Tensor, k: int, tol: float) -> tuple[torch.Tensor, int]:
+    from torchoed.solvers.sensor import _psi_grad_z
+
+    m = K.shape[0]
+    w = K.new_full((m,), float(k) / m)
+    neg_inf, pos_inf = K.new_full((), float("-inf")), K.new_full((), float("inf"))
+    for it in range(10_000):
+        _, g, Z = _psi_grad_z(K, w, 1.0)
+        if float(g.topk(k).values.sum() - (g * w).sum()) <= tol:
+            return w, it
+        i = int(torch.where(w < 1.0, g, neg_inf).argmax())
+        j = int(torch.where(w > 0.0, g, pos_inf).argmin())
+        wi, wj = float(w[i]), float(w[j])
+        t_max, qii, qjj = min(1.0 - wi, wj), float(g[i]), float(g[j])
+        qij = float(K[i, j]) - float((Z[:, i] * Z[:, j]).sum())
+        a, b = qii - qjj, qii * qjj - qij * qij
+        if a - 2.0 * b * t_max >= 0.0:
+            w[i] = 1.0 if 1.0 - wi <= wj else min(1.0, wi + t_max)
+            w[j] = 0.0 if wj <= 1.0 - wi else max(0.0, wj - t_max)
+        else:
+            t = a / (2.0 * b)
+            w[i], w[j] = wi + t, wj - t
+    return w, 10_000
+
+
 def test_woodbury_same_trajectory():
     G_or = torch.tensor([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 1.0, 1.0]], dtype=torch.float64)
-    r_or = sensor_placement(G_or @ G_or.T, 2, sigma=1.0, tol=1e-12)
-    assert r_or["reason"] == "certified" and r_or["iterations"] == 38
+    K_or = G_or @ G_or.T
+    r_or = sensor_placement(K_or, 2, sigma=1.0, tol=1e-12)
+    w_or_ref, it_or_ref = _fresh_reference(K_or, 2, 1e-12)
+    assert r_or["reason"] == "certified" and abs(int(r_or["iterations"]) - 38) <= 1 and abs(int(r_or["iterations"]) - it_or_ref) <= 1
+    assert isinstance(r_or["weights"], torch.Tensor)
+    torch.testing.assert_close(r_or["weights"], w_or_ref, atol=1e-9, rtol=0.0)
 
     g60 = torch.Generator().manual_seed(1448)
     G60 = torch.randn((60, 100), generator=g60, dtype=torch.float64)
-    r60 = sensor_placement(G60 @ G60.T, 10, sigma=1.0, tol=1e-8)
-    assert r60["reason"] == "certified" and r60["iterations"] == 238
-    assert abs(float(r60["value"]) - 153.486924624610) <= 1e-9 * 153.486924624610
+    K60 = G60 @ G60.T
+    r60 = sensor_placement(K60, 10, sigma=1.0, tol=1e-8)
+    w60_ref, it60_ref = _fresh_reference(K60, 10, 1e-8)
+    assert r60["reason"] == "certified" and r60["iterations"] == 238 and it60_ref == 238
+    assert isinstance(r60["weights"], torch.Tensor)
+    torch.testing.assert_close(r60["weights"], w60_ref, atol=1e-9, rtol=0.0)

@@ -127,6 +127,13 @@
 - Add `maxdiff_information`: sequential and paired best–worst (MaxDiff) information, and `model=` in `choice_error` and `choice_design` (§171, #1099).
 - Add the runnable `examples/maxdiff_choice_design.py`: MNL, sequential and paired D-optimal choice designs, checked against a score-enumeration oracle (#1107).
 - Add `approximate_design(method="away")`: away-step Frank–Wolfe with exact line search and drop steps (§172, #1105), rank-one D inverse updates between fresh refreshes (#1112), rank-one A/I inverse and sensitivity updates between fresh refreshes (#1118), and the runnable `examples/away_step_design.py` (#1111).
+- Gate text committed: P5 §193, P9 §194–§195, P7 §196 (#1355, PR #1368); P9 §197, P8 §198 (#1373, PR #1382); P7 §199 (#1385, PR #1399).
+- Modular slice M2: `_maximin_evaluate` → `certificates/robust.py`; imports unchanged (#1337, PR #1395).
+- `kl_robust_design(method="mirror_prox", tol=...)`: §194 entropic mirror-prox with a KL-ball nature prox; Michaelis–Menten gap ≤ 1e-4 in 2463 (ρ = 0.01) / 2820 (ρ = 0.1) iterations, where 20 000 supergradient steps leave 0.26 / 0.30 (#1358, PR #1384).
+- `torchoed.robust.box_affine_bound`: §197 piecewise-affine second-order box lower bound on standardized maximin D-efficiency; float64 bounds, not interval certificates (#1374, PR #1396).
+- `screen_kiefer` uses the §193 rules (r = 1 Loewner rule and the ℓ-improved all-r rule); q = −1 test path screens 570 candidates vs 134 under §190 (a) (#1357, PR #1397).
+- `torchoed.bayes.policy_eig_bounds`: §196 sequential PCE/NMC bounds on total EIG of adaptive policies with batch SEs (#1359, PR #1398).
+- GPU report `reports/p5-e-optimal-entropic-gpu` on NVIDIA L4: `e_optimal_design` 12/12 CUDA rows certify 0.999 up to N = 10⁶; at N = 10⁶ entropic is 15.8× faster than adaptive on p = 3 (99.6 s vs 1569 s), adaptive faster on p = 10; CPU/CUDA certificates agree to 6.9e-10 (#1364, PR #1383).
 
 ### Fixed
 

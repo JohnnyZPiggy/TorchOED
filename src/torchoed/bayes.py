@@ -95,3 +95,45 @@ def marginal_eig_bound(
     """
     terms = log_likelihood(y, theta[:, None, :])[:, 0] - log_q(y)
     return {"eig": terms.mean(), "se": terms.std() / (theta.shape[0] ** 0.5)}
+
+
+def _spce_snmc_terms(log_p: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    L = log_p.shape[1] - 1
+    a0 = log_p[:, 0]
+    z_pce = a0 - torch.logsumexp(log_p, dim=1) + log_p.new_tensor(L + 1).log()
+    z_nmc = a0 - torch.logsumexp(log_p[:, 1:], dim=1) + log_p.new_tensor(L).log()
+    return z_pce, z_nmc
+
+
+def policy_eig_bounds(
+    policy: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    simulate: Callable[[torch.Tensor, torch.Tensor, torch.Generator | None], torch.Tensor],
+    log_likelihood: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor],
+    prior_sample: Callable[[int, torch.Generator | None], torch.Tensor],
+    *, T: int, L: int, n: int, generator: torch.Generator | None = None,
+) -> dict[str, float]:
+    """Sequential PCE/NMC bounds on total policy EIG in nats (P7 gate §196).
+
+    Satisfies E[spce] <= I_T(pi) <= E[snmc] in expectation (not for a realized sample);
+    standard errors assume independent contrast draws per outer trajectory.
+    """
+    if type(T) is not int or T < 1 or type(L) is not int or L < 1 or type(n) is not int or n < 2:
+        raise ValueError("require int T >= 1, L >= 1, and n >= 2")
+    theta0 = prior_sample(n, generator)
+    contrasts = prior_sample(n * L, generator).reshape(n, L, -1)
+    theta_all = torch.cat([theta0[:, None, :], contrasts], dim=1)
+    xi_hist = theta0.new_empty((n, 0, 0))
+    y_hist = theta0.new_empty((n, 0, 0))
+    log_p = theta0.new_zeros((n, L + 1))
+    for t in range(T):
+        xi = policy(xi_hist, y_hist)
+        y = simulate(theta0, xi, generator)
+        log_p = log_p + log_likelihood(y, theta_all, xi)
+        xi_hist = xi[:, None, :] if t == 0 else torch.cat([xi_hist, xi[:, None, :]], dim=1)
+        y_hist = y[:, None, :] if t == 0 else torch.cat([y_hist, y[:, None, :]], dim=1)
+    z_pce, z_nmc = _spce_snmc_terms(log_p)
+    scale = n ** 0.5
+    return {
+        "spce": float(z_pce.mean()), "spce_se": float(z_pce.std(correction=1) / scale),
+        "snmc": float(z_nmc.mean()), "snmc_se": float(z_nmc.std(correction=1) / scale),
+    }

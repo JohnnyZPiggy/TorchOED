@@ -72,7 +72,7 @@ def screen_maximin(
 
 
 def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Tensor:
-    """Return a bool mask of candidates certified zero in every Kiefer Phi_q-optimal design (§190 (a))."""
+    """Return a bool mask of candidates certified zero in every Kiefer Phi_q-optimal design (§193 (c)-(e))."""
     if isinstance(q, bool) or not isinstance(q, (int, float)) or q != q or abs(q) == float("inf") or q >= 0.0:
         raise ValueError("screen_kiefer requires finite q < 0")
     r, m = -float(q), F.shape[0]
@@ -80,16 +80,27 @@ def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Ten
     if float(lam.min()) <= 0.0:
         return torch.zeros(m, dtype=torch.bool, device=F.device)
     S = (lam ** (-r)).sum()
-    d = ((F @ U).square() * (lam ** (-r - 1.0))).sum(dim=-1)
+    FU2 = (F @ U).square()
+    d = (FU2 * (lam ** (-r - 1.0))).sum(dim=-1)
     D, row_norms2 = d.max(), F.square().sum(dim=-1)
-    R = row_norms2.max()
-    m_spec = S ** (-1.0 / r)
-    c = r * (r + 1.0) * (R ** (-r - 2.0))
-    e = (2.0 * r * (D - S).clamp_min(0.0) / c).sqrt()
-    C = (r + 1.0) * (m_spec ** (-r - 2.0))
-    if not bool(torch.isfinite(S) and torch.isfinite(D) and torch.isfinite(e) and torch.isfinite(C)):
+    if not bool(torch.isfinite(S) and torch.isfinite(D)):
         return torch.zeros(m, dtype=torch.bool, device=F.device)
-    return d + row_norms2 * C * e < S * ((D / S) ** (-r)) * (1.0 - 1e-9)
+    g = (D - S).clamp_min(0.0)
+    if float(g) <= 1e-12 * float(S):
+        return d < S * (1.0 - 1e-9)
+    R = row_norms2.max()
+    E = (2.0 * g * (R ** (r + 2.0)) / (r + 1.0)).sqrt()
+    ell = torch.maximum(S ** (-1.0 / r), lam.min() - E)
+    if not bool(torch.isfinite(E) and torch.isfinite(ell)):
+        return torch.zeros(m, dtype=torch.bool, device=F.device)
+    mask_d = d + row_norms2 * (r + 1.0) * (ell ** (-r - 2.0)) * E < S * ((D / S) ** (-r)) * (1.0 - 1e-9)
+    if r == 1.0:
+        z = g * lam.max()
+        alpha = 0.5 * (2.0 + z + (z * (z + 4.0)).sqrt())
+        t_k = (FU2 / lam).sum(dim=-1)
+        mask_c = (d.sqrt() + (alpha - 1.0) * (lam.min() ** -0.5) * t_k.sqrt()).square() < (S * S / D) * (1.0 - 1e-9)
+        return mask_c | mask_d
+    return mask_d
 
 
 def screen_e(F: torch.Tensor, weights: torch.Tensor, E: torch.Tensor) -> torch.Tensor:

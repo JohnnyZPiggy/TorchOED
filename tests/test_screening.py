@@ -79,3 +79,49 @@ def test_screen_e_counterexample_190b():
     w = torch.tensor([0.5, 0.5], dtype=torch.float64)
     E = torch.diag(torch.tensor([0.6, 0.4], dtype=torch.float64))
     assert not bool(screen_e(F, w, E).any())
+
+
+def _screen_kiefer_190a(F: torch.Tensor, w: torch.Tensor, q: float) -> torch.Tensor:
+    r = -q
+    lam, U = torch.linalg.eigh(t.weighted_information(F, w))
+    S = (lam ** (-r)).sum()
+    d = ((F @ U).square() * (lam ** (-r - 1.0))).sum(dim=-1)
+    D, rn2 = d.max(), F.square().sum(dim=-1)
+    R, m_s = rn2.max(), S ** (-1.0 / r)
+    c = r * (r + 1.0) * (R ** (-r - 2.0))
+    e = (2.0 * r * (D - S).clamp_min(0.0) / c).sqrt()
+    return d + rn2 * (r + 1.0) * (m_s ** (-r - 2.0)) * e < S * ((D / S) ** (-r)) * (1.0 - 1e-9)
+
+
+def test_screen_kiefer_193_safety_and_dominance():
+    fracs = torch.linspace(0.0, 1.0, 30, dtype=torch.float64)
+    for q in (-0.5, -1.0, -2.0):
+        r, new_tot, old_tot = -q, 0, 0
+        for s in range(5):
+            F = torch.randn(30, 3, generator=torch.Generator().manual_seed(193 + s), dtype=torch.float64)
+            w = torch.full((30,), 1.0 / 30, dtype=torch.float64)
+            for _ in range(20_000):
+                lam, U = torch.linalg.eigh(t.weighted_information(F, w))
+                S = (lam ** (-r)).sum()
+                d = ((F @ U).square() * (lam ** (-r - 1.0))).sum(dim=-1)
+                if float(d.max() / S - 1.0) < 1e-11:
+                    break
+                w = w * (d / S) ** (1.0 / (r + 1.0))
+                w = w / w.sum()
+            lam, U = torch.linalg.eigh(t.weighted_information(F, w))
+            S = (lam ** (-r)).sum()
+            D = ((F @ U).square() * (lam ** (-r - 1.0))).sum(dim=-1).max()
+            assert float(D / S - 1.0) < 1e-10
+            if q == -1.0:
+                w_a = t.approximate_design(F, "A", tol=1e-12)["weights"]
+                assert float((w - w_a).abs().max()) < 1e-6
+            u = torch.full((30,), 1.0 / 30, dtype=torch.float64)
+            for frac in fracs:
+                wt = (1.0 - frac) * u + frac * w
+                m_new, m_old = screen_kiefer(F, wt, q), _screen_kiefer_190a(F, wt, q)
+                assert not bool((w[m_new] > 1e-9).any())
+                assert bool((m_new | ~m_old).all())
+                new_tot += int(m_new.sum())
+                old_tot += int(m_old.sum())
+        if q == -1.0:
+            assert new_tot > old_tot

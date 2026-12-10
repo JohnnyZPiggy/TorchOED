@@ -65,3 +65,151 @@ def sensor_placement(K: torch.Tensor, k: int, *, sigma: float = 1.0, tol: float 
     gap = float(g.topk(k).values.sum() - (g * w).sum())
     return {"weights": w, "value": psi, "gap": gap, "iterations": max_iter,
             "reason": "certified" if gap <= tol else "max_iter"}
+
+
+def _validate_U_w(U: torch.Tensor, weights: torch.Tensor, sigma: float) -> float:
+    if not isinstance(U, torch.Tensor) or U.ndim != 2 or min(U.shape) < 1 or U.dtype != torch.float64 or not bool(torch.isfinite(U).all()):
+        raise ValueError("U must be a finite float64 2-D tensor")
+    if (not isinstance(weights, torch.Tensor) or weights.shape != (U.shape[1],) or weights.dtype != torch.float64
+            or weights.device != U.device or not bool(torch.isfinite(weights).all())
+            or bool((weights < 0.0).any()) or bool((weights > 1.0).any())):
+        raise ValueError("weights must be a finite float64 (m,) tensor in [0, 1]")
+    if isinstance(sigma, bool) or not isinstance(sigma, (int, float)) or not _finite(float(sigma)) or sigma <= 0.0:
+        raise ValueError("sigma must be finite and > 0")
+    return 1.0 / (float(sigma) * float(sigma))
+
+
+def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
+                         Z: torch.Tensor, lanczos_steps: int, Lam: float) -> tuple[torch.Tensor, torch.Tensor]:
+    n, B = Z.shape
+    j = min(lanczos_steps, n)
+    znorm2 = Z.square().sum(dim=0)
+    znorm = znorm2.sqrt()
+    q = torch.where(znorm.unsqueeze(0) > 0.0, Z / znorm.clamp_min(1e-300).unsqueeze(0), 0.0)
+    q_prev = torch.zeros_like(q)
+    alpha, beta = Z.new_zeros((j, B)), Z.new_zeros((j, B))
+    term_tol = 1e-14 * Lam
+    terminated = znorm == 0.0
+    term_step = torch.where(terminated, 0, j)
+    w_col = weights.unsqueeze(1)
+    for t in range(j):
+        v = inv_s2 * (U @ (w_col * (U.T @ q)))
+        if t > 0:
+            v = v - beta[t - 1].unsqueeze(0) * q_prev
+        alpha[t] = (q * v).sum(dim=0)
+        v = v - alpha[t].unsqueeze(0) * q
+        b_t = v.norm(dim=0)
+        beta[t] = b_t
+        newly = (~terminated) & (b_t <= term_tol)
+        term_step = torch.where(newly, t + 1, term_step)
+        terminated = terminated | newly
+        if bool(terminated.all()):
+            break
+        q_prev = q
+        q = torch.where((~terminated).unsqueeze(0), v / b_t.clamp_min(1e-300).unsqueeze(0), 0.0)
+
+    lower, upper = Z.new_zeros((B,)), Z.new_zeros((B,))
+    nt = (~terminated).nonzero(as_tuple=False).flatten()
+    if nt.numel() > 0:
+        T = Z.new_zeros((nt.numel(), j, j))
+        idx = torch.arange(j, device=Z.device)
+        T[:, idx, idx] = alpha[:, nt].T
+        if j > 1:
+            off = beta[:j - 1, nt].T
+            T[:, idx[:-1], idx[1:]] = T[:, idx[1:], idx[:-1]] = off
+        ev, V = torch.linalg.eigh(T)
+        g_vals = znorm2[nt] * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
+        upper[nt] = g_vals
+        r_vals = g_vals.clone()
+        spd = ev[:, 0] > term_tol
+        if bool(spd.any()):
+            b_last = beta[j - 1, nt[spd]]
+            rhs = Z.new_zeros((int(spd.sum()), j, 1))
+            rhs[:, -1, 0] = b_last.square()
+            delta = torch.linalg.solve(T[spd], rhs)[:, -1, 0]
+            Tt = Z.new_zeros((int(spd.sum()), j + 1, j + 1))
+            Tt[:, :j, :j], Tt[:, j, j] = T[spd], delta
+            Tt[:, j - 1, j] = Tt[:, j, j - 1] = b_last
+            evt, Vt = torch.linalg.eigh(Tt)
+            r_vals[spd] = znorm2[nt[spd]] * (Vt[:, 0, :].square() * torch.log1p(evt.clamp_min(0.0))).sum(dim=1)
+        lower[nt] = r_vals
+    for p_idx in terminated.nonzero(as_tuple=False).flatten().tolist():
+        k_t = int(term_step[p_idx])
+        if k_t == 0:
+            continue
+        Tk = torch.diag(alpha[:k_t, p_idx])
+        if k_t > 1:
+            off = beta[:k_t - 1, p_idx]
+            Tk = Tk + torch.diag(off, 1) + torch.diag(off, -1)
+        ev, V = torch.linalg.eigh(Tk)
+        lower[p_idx] = upper[p_idx] = znorm2[p_idx] * (V[0].square() * torch.log1p(ev.clamp_min(0.0))).sum()
+    return lower, upper
+
+
+def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int = 4000,
+                         lanczos_steps: int = 10, eta: float = 0.1,
+                         generator: torch.Generator | None = None) -> dict[str, float]:
+    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b), (c)).
+
+    Bracket [lower, upper] of Psi = log det(I + H) holds with probability >= 1 - delta
+    (delta >= 1 means no guarantee); per-probe rules are exact-arithmetic bounds; float64 bounds,
+    not interval certificates.
+    """
+    inv_s2 = _validate_U_w(U, weights, sigma)
+    if (type(probes) is not int or probes < 1 or type(lanczos_steps) is not int or lanczos_steps < 1
+            or isinstance(eta, bool) or not isinstance(eta, (int, float))
+            or not _finite(float(eta)) or not (0.0 < float(eta) < 1.0)):
+        raise ValueError("require int probes >= 1, int lanczos_steps >= 1, and finite eta in (0, 1)")
+    delta = 2.0 / (probes * float(eta) * float(eta))
+    Lam = float(inv_s2 * (weights * U.square().sum(dim=0)).sum())
+    if Lam == 0.0:
+        return {"lower": 0.0, "upper": 0.0, "delta": delta, "quad_lower": 0.0, "quad_upper": 0.0}
+    n, j_eff = U.shape[0], min(lanczos_steps, U.shape[0])
+    batch = max(1, min(probes, 256, 64_000_000 // max(n, 1)))
+    l_sum = u_sum = 0.0
+    for start in range(0, probes, batch):
+        b = min(batch, probes - start)
+        Z = torch.randint(0, 2, (n, b), generator=generator, device=U.device, dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
+        lo, hi = _lanczos_logdet_quad(U, weights, inv_s2, Z, j_eff, Lam)
+        l_sum += float(lo.sum())
+        u_sum += float(hi.sum())
+    l_bar, u_bar = l_sum / probes, u_sum / probes
+    return {"lower": l_bar / (1.0 + float(eta)), "upper": u_bar / (1.0 - float(eta)),
+            "delta": delta, "quad_lower": l_bar, "quad_upper": u_bar}
+
+
+def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,
+                     cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]:
+    """Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (§198 (d)).
+
+    Returns gap satisfying Psi* - Psi(w) <= gap deterministically (float64 bounds, not interval certificates),
+    together with per-sensor gradient intervals [grad_lower, grad_upper] and CG iteration count.
+    """
+    inv_s2 = _validate_U_w(U, weights, sigma)
+    if (type(k) is not int or k < 1 or k > U.shape[1] or isinstance(cg_tol, bool)
+            or not isinstance(cg_tol, (int, float)) or not _finite(float(cg_tol)) or cg_tol < 0.0
+            or type(cg_max_iter) is not int or cg_max_iter < 1):
+        raise ValueError("require int k in [1, m], finite cg_tol >= 0, and int cg_max_iter >= 1")
+    w_col, X, R = weights.unsqueeze(1), torch.zeros_like(U), U.clone()
+    P, u2 = R.clone(), U.square().sum(dim=0)
+    u_norm, rr = u2.sqrt(), u2.clone()
+    tol_vec = float(cg_tol) * u_norm
+    active, cg_iters = rr.sqrt() > tol_vec, 0
+    for it in range(cg_max_iter):
+        if not bool(active.any()):
+            break
+        AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+        pAp = (P * AP).sum(dim=0)
+        alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
+        X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+        rr_new = R.square().sum(dim=0)
+        beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
+        rr, active = rr_new, rr_new.sqrt() > tol_vec
+        P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
+        cg_iters = it + 1
+    r_norm = (U - (X + inv_s2 * (U @ (w_col * (U.T @ X))))).norm(dim=0)
+    ux, upper_cap = (U * X).sum(dim=0), inv_s2 * u2
+    grad_lower = (inv_s2 * (ux - u_norm * r_norm)).clamp_min(0.0).minimum(upper_cap)
+    grad_upper = (inv_s2 * (ux + u_norm * r_norm)).clamp_min(0.0).minimum(upper_cap)
+    gap = float(grad_upper.topk(k).values.sum() - (weights * grad_lower).sum())
+    return {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}

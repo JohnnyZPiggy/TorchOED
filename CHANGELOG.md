@@ -134,6 +134,15 @@
 - `screen_kiefer` uses the §193 rules (r = 1 Loewner rule and the ℓ-improved all-r rule); q = −1 test path screens 570 candidates vs 134 under §190 (a) (#1357, PR #1397).
 - `torchoed.bayes.policy_eig_bounds`: §196 sequential PCE/NMC bounds on total EIG of adaptive policies with batch SEs (#1359, PR #1398).
 - GPU report `reports/p5-e-optimal-entropic-gpu` on NVIDIA L4: `e_optimal_design` 12/12 CUDA rows certify 0.999 up to N = 10⁶; at N = 10⁶ entropic is 15.8× faster than adaptive on p = 3 (99.6 s vs 1569 s), adaptive faster on p = 10; CPU/CUDA certificates agree to 6.9e-10 (#1364, PR #1383).
+- Gate text committed: P5 §200, P7 §201 (#1400, PR #1408).
+- `torchoed.solvers.sensor.sensor_placement`: §198 (a) small-side relaxed D-optimal pairwise solver with Frank–Wolfe gap certificate; §198 (e) exact oracle (m = 4, k = 2, tol = 1e-12) certifies in 38 iterations vs > 10 000 with plain FW (#1375, PR #1406).
+- `torchoed.solvers.policy.spce_policy_design`: §199 (a) pathwise sPCE adaptive policy trainer with Adam and fresh-draw `policy_eig_bounds` evaluation (#1388, PR #1407).
+- GPU report `reports/p5-away-1e7-gpu` on NVIDIA L4: away-step D/A/I CUDA/CPU speedups at 10⁶ are 2.91× (D), 8.86× (A) and 8.94× (I); at 10⁷ D median 126.7 s (2/3 seeds), A 935.6 s (1/3) and I 944.6 s (1/3) (16/21 PASS before VM reclaim; #1394, PR #1410).
+- `approximate_design(screen_every=k)`: §189 safe D screening inside multiplicative solver; N = 10⁵, p = 10, tol = 1e-6 CPU time drops from 22.204 s (`screen_every=0`, 4433 active) to 0.574 s (`screen_every=10`, 34 active) (#1338, PR #1411).
+- `torchoed.robust.box_maximin_design`: §195 (b) + §197 branch-and-bound standardized maximin D-optimal design over parameter boxes (#1389, PR #1412).
+- Top-level exports batch 2: `kiefer_design`, `kl_robust_design`, `policy_eig_bounds`, `box_affine_bound`, `sensor_placement` (#1376, PR #1419).
+- Modular slice M3c: `e_optimal_design` → `solvers/e_optimal.py`; imports unchanged (#1377, PR #1424).
+- `sensor_logdet_bounds` and `sensor_gap_bound`: §198 (b)–(d) matrix-free Lanczos/CG certificates; n = 10⁶, m = 50, k = 10 CPU: `sensor_gap_bound` 6.09 s, `sensor_logdet_bounds` (64 probes, 10 Lanczos steps) 17.36 s (#1390, PR #1423).
 
 ### Fixed
 

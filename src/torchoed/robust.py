@@ -98,11 +98,12 @@ def box_hessian_bounds(
 
 def box_affine_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
-    half_widths: torch.Tensor, *, M0: torch.Tensor | None = None,
+    half_widths: torch.Tensor, *, M0: torch.Tensor | None = None, whiten: bool = False,
 ) -> dict[str, float]:
-    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d)).
+    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d), §202).
 
     Float64 bounds, not interval certificates; valid for any symmetric positive definite M0 (§197 (c)).
+    With ``whiten=True`` (§202), H' = ||W|| H is valid and dominates §197 but is not affine-invariant.
     """
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
         raise ValueError("invalid box_affine_bound inputs")
@@ -130,21 +131,31 @@ def box_affine_bound(
     if e0[0].item() <= 0.0:
         raise ValueError("M0 must be symmetric positive definite float64 (p, p)")
     R = half_widths.norm()
-    F_i, J_i = F0.norm(dim=-1), torch.linalg.matrix_norm(J0, ord=2)
-    e_i = J_i * R + 0.5 * H * (R * R)
-    B_i, C_i, E_i = F_i + e_i, J_i + H * R, 2.0 * F_i * e_i + e_i * e_i
-    mu = (ew[0] - (weights * E_i).sum()).item()
+    if whiten:
+        W, W0 = (Vw * ew.rsqrt()) @ Vw.T, (V0 * e0.rsqrt()) @ V0.T
+        F_i, J_i, H_num = (F0 @ W).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W, J0), ord=2), H * ew[0].rsqrt()
+        e_i = J_i * R + 0.5 * H_num * (R * R)
+        B_i, C_i, E_i = F_i + e_i, J_i + H_num * R, 2.0 * F_i * e_i + e_i * e_i
+        mu = (1.0 - (weights * E_i).sum()).item()
+        F_d, J_d, H_den = (F0 @ W0).norm(dim=-1), torch.linalg.matrix_norm(torch.einsum("ab,ibc->iac", W0, J0), ord=2), H * e0[0].rsqrt()
+        e_d = J_d * R + 0.5 * H_den * (R * R)
+        K2 = ((J_d + H_den * R) ** 2 + (F_d + e_d) * H_den).max().item()
+    else:
+        F_i, J_i, H_num = F0.norm(dim=-1), torch.linalg.matrix_norm(J0, ord=2), H
+        e_i = J_i * R + 0.5 * H_num * (R * R)
+        B_i, C_i, E_i = F_i + e_i, J_i + H_num * R, 2.0 * F_i * e_i + e_i * e_i
+        mu = (ew[0] - (weights * E_i).sum()).item()
+        K2 = ((C_i * C_i + B_i * H_num).max() / e0[0]).item()
     Mw_inv, A = (Vw / ew) @ Vw.T, (V0 / e0) @ V0.T
     g_w = 2.0 * torch.einsum("i,ia,ab,ibj->j", weights, F0, Mw_inv, J0)
     a_i = ((F0 @ A) * F0).sum(dim=-1) - p
     b_ij = 2.0 * torch.einsum("ibj,ba,ia->ij", J0, A, F0)
-    K2 = ((C_i * C_i + B_i * H).max() / e0[0]).item()
     diff = g_w[None, :] - b_ij
     affine_raw = (-a_i - (diff.abs() * half_widths[None, :]).sum(dim=-1)).min().item()
     logdet_M0, logdet_Mw = e0.log().sum().item(), ew.log().sum().item()
     if mu > 0.0:
         P = 2.0 * (weights * B_i * C_i).sum().item()
-        Q = 2.0 * (weights * (C_i * C_i + B_i * H)).sum().item()
+        Q = 2.0 * (weights * (C_i * C_i + B_i * H_num)).sum().item()
         K1 = 0.5 * p * (Q / mu + (P * P) / (mu * mu))
         lower = (logdet_Mw - logdet_M0 + affine_raw - (K1 + K2) * (R.item() ** 2)) / p
     else:
@@ -164,6 +175,7 @@ def box_maximin_design(
     tol: float = 1e-6,
     max_boxes: int = 4096,
     max_rounds: int = 50,
+    whiten: bool = False,
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Branch-and-bound maximin D-optimal design over a parameter box (P9 gate §195 (b), §197 (d)).
 
@@ -219,7 +231,7 @@ def box_maximin_design(
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()
         U_t = f_t - torch.tensor(float(res["ratio_bound"]), dtype=torch.float64).log().item()
-        L_vals = [box_affine_bound(b[3], b[4], b[5], w_t, b[2], M0=b[6])["lower"] for b in boxes]
+        L_vals = [box_affine_bound(b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten)["lower"] for b in boxes]
         lower_t = min(L_vals)
         if best_w is None or lower_t > best_lower:
             best_lower, best_w = lower_t, w_t

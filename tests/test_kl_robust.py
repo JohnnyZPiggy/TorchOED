@@ -3,7 +3,7 @@ import math
 import pytest
 import torch
 
-from torchoed.solvers.kl_robust import _scenario_stats, _worst_prior, kl_robust_design
+from torchoed.solvers.kl_robust import _kl_ball_prox, _scenario_stats, _worst_prior, kl_robust_design
 
 
 def _mm_oracle_instance():
@@ -65,3 +65,60 @@ def test_limits_and_validation():
     for kw in ({"prior": torch.tensor([0.0, 1.0], dtype=torch.float64)}, {"rho": -0.1}, {"delta": 0.0}, {"steps": 0}):
         with pytest.raises(ValueError):
             kl_robust_design(F, kw.get("prior", q), kw.get("rho", 0.1), delta=kw.get("delta", 1e-3), steps=kw.get("steps", 10))
+    with pytest.raises(ValueError):
+        kl_robust_design(F, q, 0.1, method="unknown")
+
+
+def test_kl_ball_prox_oracle():
+    q_ex = torch.tensor([0.5, 0.5], dtype=torch.float64)
+    lam_ex = torch.tensor([0.8, 0.2], dtype=torch.float64)
+    rho_ex = (2.0 / 3.0) * math.log(4.0 / 3.0) + (1.0 / 3.0) * math.log(2.0 / 3.0)
+    pi_ex = _kl_ball_prox(torch.zeros(2, dtype=torch.float64), lam_ex, q_ex, rho_ex)
+    assert float((pi_ex - torch.tensor([2.0 / 3.0, 1.0 / 3.0], dtype=torch.float64)).abs().max()) <= 1e-12
+
+    g = torch.Generator().manual_seed(194)
+    ts = torch.linspace(0.0, 1.0, 10_000, dtype=torch.float64)
+    rhos = (1e-3, 1e-1, 1.0)
+    for idx in range(50):
+        K = 2 + (idx % 5)
+        rho = rhos[idx % 3]
+        a = torch.randn(K, dtype=torch.float64, generator=g)
+        lam = torch.rand(K, dtype=torch.float64, generator=g) + 0.05
+        lam /= lam.sum()
+        q = torch.rand(K, dtype=torch.float64, generator=g) + 0.05
+        q /= q.sum()
+        pi = _kl_ball_prox(a, lam, q, rho)
+        log_q, log_lam = q.log(), lam.log()
+        kl_pi = float((pi * (pi.log() - log_q)).sum())
+        assert kl_pi <= rho + 1e-12
+        obj_pi = float((a * pi).sum() + (pi * (pi.log() - log_lam)).sum())
+        h = log_lam - log_q - a
+        zt = log_q[None, :] + ts[:, None] * h[None, :]
+        lpt = zt - torch.logsumexp(zt, dim=1, keepdim=True)
+        pt = lpt.exp()
+        klt = (pt * (lpt - log_q[None, :])).sum(dim=1)
+        feas_t = klt <= rho
+        if bool(feas_t.any()):
+            obj_t = (pt[feas_t] * a[None, :]).sum(dim=1) + (pt[feas_t] * (lpt[feas_t] - log_lam[None, :])).sum(dim=1)
+            assert obj_pi <= float(obj_t.min()) + 1e-12
+        exp_samp = -torch.rand(200, K, dtype=torch.float64, generator=g).clamp_min(1e-12).log()
+        diri = exp_samp / exp_samp.sum(dim=1, keepdim=True)
+        s = torch.rand(200, 1, dtype=torch.float64, generator=g)
+        mix = (1.0 - s) * q[None, :] + s * diri
+        kl_m = (mix * (mix.log() - log_q[None, :])).sum(dim=1)
+        feas_m = kl_m <= rho
+        if bool(feas_m.any()):
+            obj_m = (mix[feas_m] * a[None, :]).sum(dim=1) + (mix[feas_m] * (mix[feas_m].log() - log_lam[None, :])).sum(dim=1)
+            assert obj_pi <= float(obj_m.min()) + 1e-12
+
+
+@pytest.mark.parametrize("rho", (0.01, 0.1))
+def test_mirror_prox_certificate_agreement_and_speed(rho):
+    F, q, c = _mm_oracle_instance()
+    mp = kl_robust_design(F, q, rho, c=c, steps=5000, method="mirror_prox", tol=1e-4)
+    sg = kl_robust_design(F, q, rho, c=c, steps=20000)
+    assert mp["value"] <= mp["upper"] + 1e-12
+    assert mp["upper"] - mp["value"] <= 1e-4
+    assert max(mp["value"], sg["value"]) <= min(mp["upper"], sg["upper"]) + 1e-12
+    assert mp["iterations"] < 20000
+    assert sg["upper"] - sg["value"] > 1e-4 or mp["iterations"] < sg["iterations"]

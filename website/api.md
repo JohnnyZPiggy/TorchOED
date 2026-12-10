@@ -514,3 +514,11 @@ NWJ (f-divergence) critic EIG lower bound in nats (`docs/P7_GATE.md` §201), ret
 `infonce_policy_design(policy: torch.nn.Module, critic: torch.nn.Module, simulate, prior_sample, *, T: int, K: int, n: int, steps: int, lr: float = 0.01, n_eval: int | None = None, generator: torch.Generator | None = None) -> dict[str, float | int | torch.Tensor]`
 
 Jointly trains a sequential design policy and InfoNCE critic for implicit models by Adam ascent (`docs/P7_GATE.md` §208). Training values in `history` are biased-low bounds / optimistic on training batches and are not certified bounds; final `infonce` and `infonce_se` are evaluated on fresh float64 batches with frozen parameters satisfying `E[infonce] <= min(I_T, log K)` (§208 (c)). Returns `infonce`, `infonce_se`, `history` and `steps`.
+
+`population_fim(model, times: torch.Tensor, beta: torch.Tensor, omega2: torch.Tensor, *, sigma_add2: float = 0.0, sigma_prop2: float = 0.0, residual: str = "additive", reduced: bool = True) -> torch.Tensor`
+
+First-order (FO) population Fisher information matrix for one individual (`docs/P8_GATE.md` §207; FO only, no FOCE), returning a float64 tensor ordered as `(beta, omega2, residual_variances)`.
+
+`sensor_a_certificate(U: torch.Tensor, weights: torch.Tensor, k: int, *, gamma_half, gamma_norm_bound: float, sigma: float = 1.0, probes: int | None = None, eps: float = 0.1, delta: float = 0.05, cg_tol: float = 1e-8, cg_max_iter: int = 1000, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]`
+
+Matrix-free A-optimal sensor-placement certificate (`docs/P8_GATE.md` §209); float64 bounds, not interval certificates (`efficiency_lower` holds with probability `>= 1 - delta` for fresh probes and certified `gamma_norm_bound`). Returns `gap_upper`, `phi_lower`, `efficiency_lower`, `c_lower`, `c_upper`, `probes`, `delta` and `cg_iterations`.

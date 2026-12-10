@@ -150,6 +150,13 @@
 - CI: add `pages` concurrency group to `.github/workflows/pages.yml` to prevent overlapping Pages deploy collisions (#1453, PR #1458).
 - Report: I1 §182 Taylor vs Bernstein `ball_certificate` on 15 quadratic designs — L = 6 medians D 0.563 / A 0.473 / I 0.604 on 3/5 completed sizes, none ≥ 0.99 (#1392, PR #1457).
 - Gate text committed: P9 §204 (#1426, PR #1440), P8 §205 (#1427, PR #1441), P7 §208 (#1442, PR #1459).
+- Gate text committed: P9 §206, P8 §207, P8 §209, P9 §210 (PR #1467).
+- `box_hessian_bounds(metric=C)` and metric whitening (§204, PR #1469).
+- `torchoed.solvers.sensor.sensor_round`: §205 greedy logdet rounding with certified gap (PR #1470).
+- `torchoed.solvers.policy.infonce_policy_design`: §208 InfoNCE adaptive policy trainer with fresh-draw `policy_eig_bounds` evaluation (PR #1471).
+- `approximate_design(method="away", screen_every=k)`: §189 safe D screening inside away-step Frank–Wolfe; N = 10⁵, p = 10: 5.74 s → 1.28 s with identical iterations and value (PR #1472).
+- `examples/poisson_sensor_placement.py`: 2D Poisson PDE sensor-placement example (n = 576, relaxed Ψ 0.76044, top-10 rounded 0.75961 vs random best 0.63094; PR #1474).
+- GPU report `reports/p5-screened-gpu` on Tesla T4: m = 10⁶ multiplicative CPU/CUDA 5.14×, away D m = 10⁷ 150.6 s; screening rows BLOCKED by the `weighted_information` element-budget bug (fix #1475; PR #1468).
 
 ### Fixed
 

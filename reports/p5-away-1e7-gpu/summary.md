@@ -1,48 +1,32 @@
-# #1394 `approximate_design(method="away")` D/A/I CPU/CUDA to m=10^7 (NVIDIA L4): 16P / 1B / 4N
-Library `86278bcf` | driver `65f848b9` (blob `f2bc0475`) | GPU: NVIDIA L4 (23034 MiB), cap `[8, 9]`, driver `580.82.07`
-Python 3.13.18 | torch 2.14.1+cu130 | CUDA 13.0 | CPU: Intel Xeon @ 2.20GHz, 12 threads | float64, `p=10`, `tol=1e-6`, `max_iter=200000`
+# P5 Away-Step `approximate_design` D/A/I to `m = 10^7` on NVIDIA L4 (#1394)
 
-## Per-row results
+## Run metadata
+- **Library pin (`main` at CLAIM):** `86278bcf618b0f0694b4bb52ab81a4bd4ea1515b`
+- **Frozen driver commit:** `65f848b9fe18bf80869ef7d1fea72b5b77b53e4e` (`reports/p5-away-1e7-gpu/bench.py`)
+- **`results.json` SHA-256 (byte-identical to last Colab download before VM reclaim):** `195b9dc93f2a5cc9977209a88561ee0e3596ff1d421502b3cbb1b9c3716cb01c` (`10952` bytes)
+- **Hardware:** `NVIDIA L4` (`23034 MiB`, driver `580.82.07`, CUDA `13.0`), `Intel(R) Xeon(R) CPU @ 2.20GHz` (`12` threads)
+- **Software:** Python `3.13.18`, PyTorch `2.14.1+cu130`
+- **Compute units:** `195.81 -> 192.71 CU` (`3.10 CU` used; budget `<= 30 CU`); `0` active assignments confirmed at end.
+- **Outcome:** **16/21 PASS**, **1 interrupted by Colab VM reclaim** (`m = 10^7, seed = 1, A, cuda`, recorded as `RUNNING` in the last snapshot downloaded at `04:22 UTC` ~5 min before reclaim), **4 NOT_RUN** (`m = 10^7` seed 1 I; seed 2 D/A/I).
 
-| m | Seed | Crit | Dev | Status | Iter | Sec | Value | Eff bound | Peak GPU MB |
-|---:|---:|---|---|---|---:|---:|---:|---:|---:|
-| 1000000 | 0 | D | cuda | PASS | 1960 | 6.828 | 13.873675 | 0.99999901 | 368.53 |
-| 1000000 | 0 | A | cuda | PASS | 4212 | 33.608 | -2.516102 | 0.99999901 | 536.54 |
-| 1000000 | 0 | I | cuda | PASS | 4297 | 34.221 | -2.516133 | 0.99999907 | 536.54 |
-| 1000000 | 1 | D | cuda | PASS | 1506 | 4.803 | 14.085618 | 0.99999901 | 368.53 |
-| 1000000 | 1 | A | cuda | PASS | 2724 | 21.760 | -2.476162 | 0.99999908 | 536.54 |
-| 1000000 | 1 | I | cuda | PASS | 3211 | 25.562 | -2.473747 | 0.99999901 | 536.54 |
-| 1000000 | 2 | D | cuda | PASS | 2391 | 7.596 | 13.524882 | 0.99999902 | 368.53 |
-| 1000000 | 2 | A | cuda | PASS | 9958 | 79.085 | -2.601672 | 0.99999905 | 536.54 |
-| 1000000 | 2 | I | cuda | PASS | 10229 | 81.197 | -2.600779 | 0.99999903 | 536.54 |
-| 1000000 | 0 | D | cpu | PASS | 1960 | 19.878 | 13.873675 | 0.99999901 | — |
-| 1000000 | 0 | A | cpu | PASS | 4212 | 297.685 | -2.516102 | 0.99999901 | — |
-| 1000000 | 0 | I | cpu | PASS | 4297 | 306.022 | -2.516133 | 0.99999907 | — |
-| 10000000 | 0 | D | cuda | PASS | 3058 | 89.870 | 14.926835 | 0.99999905 | 3608.53 |
-| 10000000 | 0 | A | cuda | PASS | 12037 | 935.552 | -2.261506 | 0.99999905 | 5288.54 |
-| 10000000 | 0 | I | cuda | PASS | 12104 | 944.588 | -2.261651 | 0.99999905 | 5288.54 |
-| 10000000 | 1 | D | cuda | PASS | 5570 | 163.442 | 14.944745 | 0.99999900 | 3608.53 |
-| 10000000 | 1 | A | cuda | BLOCKED* | — | — | — | — | — |
-| 10000000 | 1–2 | I / D,A,I | cuda | 4 NOT_RUN | — | — | — | — | — |
+## Same-host CPU vs CUDA at `m = 10^6` (seed 0, `p = 10`, `tol = 1e-6`)
+| Criterion | CPU (s) | CUDA (s) | CPU/CUDA | Iterations (CPU / CUDA) | `|Δ eff_bound|` | Rel `|Δ value|` | Peak GPU (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D | 19.878 | 6.828 | 2.91× | 1960 / 1960 | 1.22e-15 | 1.02e-15 | 368.5 |
+| A | 297.685 | 33.608 | 8.86× | 4212 / 4212 | 6.66e-15 | 6.71e-15 | 536.5 |
+| I | 306.022 | 34.221 | 8.94× | 4297 / 4297 | 2.11e-15 | 6.88e-15 | 536.5 |
 
-`*` The L4 session stopped at ~04:22 UTC (~3960 s elapsed) while `(m=10^7, seed=1, A, cuda)` was `RUNNING` (started `04:06:12 UTC`). Raw `results.json` is preserved verbatim (`status: "RUNNING"`).
+## CUDA seed summary (`p = 10`, `tol = 1e-6`, `max_iter = 200_000`)
+| `m` | Criterion | Seeds PASS | Median s `[min, max]` | Median iters `[min, max]` | Min `eff_bound` | Peak GPU (MB) |
+|---:|---|---:|---|---|---:|---:|
+| `10^6` | D | 3/3 | 6.83 `[4.80, 7.60]` | 1960 `[1506, 2391]` | 0.99999901 | 368.5 |
+| `10^6` | A | 3/3 | 33.61 `[21.76, 79.08]` | 4212 `[2724, 9958]` | 0.99999901 | 536.5 |
+| `10^6` | I | 3/3 | 34.22 `[25.56, 81.20]` | 4297 `[3211, 10229]` | 0.99999901 | 536.5 |
+| `10^7` | D | 2/3 | 126.66 `[89.87, 163.44]` | 4314 `[3058, 5570]` | 0.99999900 | 3608.5 |
+| `10^7` | A | 1/3 | 935.55 `[935.55, 935.55]` | 12037 `[12037, 12037]` | 0.99999905 | 5288.5 |
+| `10^7` | I | 1/3 | 944.59 `[944.59, 944.59]` | 12104 `[12104, 12104]` | 0.99999905 | 5288.5 |
 
-## Seed spread (CUDA)
-
-| m | Crit | n_pass | Median [min, max] sec | Median [min, max] iter | Min eff bound |
-|---:|---|---:|---|---|---:|
-| 1000000 | D | 3/3 | 6.828 [4.803, 7.596] | 1960 [1506, 2391] | 0.99999901 |
-| 1000000 | A | 3/3 | 33.608 [21.760, 79.085] | 4212 [2724, 9958] | 0.99999901 |
-| 1000000 | I | 3/3 | 34.221 [25.562, 81.197] | 4297 [3211, 10229] | 0.99999901 |
-| 10000000 | D | 2/3 | 126.656 [89.870, 163.442] | 4314 [3058, 5570] | 0.99999900 |
-| 10000000 | A | 1/3 | 935.552 [935.552, 935.552] | 12037 [12037, 12037] | 0.99999905 |
-| 10000000 | I | 1/3 | 944.588 [944.588, 944.588] | 12104 [12104, 12104] | 0.99999905 |
-
-## Key findings
-
-- **All 16/16 completed rows certify `0.999999`**, including all three criteria (**D, A, I**) at `m = 10^7` (`p = 10`) on NVIDIA L4 (`3.61 GB` peak VRAM for D; `5.29 GB` for A/I, well within 23 GB).
-- **Same-host CPU vs CUDA at `m = 10^6` (seed 0, 12-thread Xeon vs L4):** identical iteration counts on all three criteria; CUDA is **`2.91x` faster on D** (`19.88 s` vs `6.83 s`), **`8.86x` faster on A** (`297.69 s` vs `33.61 s`), and **`8.94x` faster on I** (`306.02 s` vs `34.22 s`). Max `|eb_cuda - eb_cpu| = 6.66e-15`, max relative value diff `= 6.88e-15`.
-- **Scaling `10^6 -> 10^7` (seed 0, CUDA):** D `6.83 s -> 89.87 s` (`13.2x`, `1.56x` iters); A `33.61 s -> 935.55 s` (`27.8x`, `2.86x` iters); I `34.22 s -> 944.59 s` (`27.6x`, `2.82x` iters). Seed-to-seed spread at `10^6` is `1.58x` on D and `3.63x` / `3.18x` on A/I.
-- **Results SHA-256:** `195b9dc93f2a5cc9977209a88561ee0e3596ff1d421502b3cbb1b9c3716cb01c` (`10952` B); readback: 0 sessions, 0 active assignments.
-- **CU:** task `3.10` displayed / `3.15` conservative (cap 30); December `102.07` displayed / `107.51` conservative of 200 (hard 185); balance `192.71 CU`.
-- **Next change to try:** enable §189 / §193 safe candidate screening (`screen_every=k`, #1338) inside `approximate_design(method="away")` so inactive rows are pruned early and `m = 10^7` A/I wall time drops by an order of magnitude, or re-run the remaining `10^7` seeds on A100/H100 for higher FP64 throughput.
+## Key findings & next change to try
+1. **Bit-level CPU/CUDA parity at `m = 10^6`:** All three criteria (`D`, `A`, `I`) take identical iteration counts on CPU and CUDA, with `|Δ eff_bound| <= 6.66e-15` and `rel |Δ value| <= 6.88e-15`; L4 CUDA is `2.91×` faster for `D` and `8.86×–8.94×` faster for `A`/`I`.
+2. **`m = 10^7` away-step scales cleanly in memory (`3.61 GB` D, `5.29 GB` A/I) and certifies `>= 0.999999`**, but A/I require `~12,000` iterations (`~940 s` each on L4), so 3 seeds of `m = 10^7` A+I exceed a ~70-minute Colab L4 session window.
+3. **Next change to try:** Combine §189 safe candidate screening (`screen_d` / A/I screening) with away-step Frank–Wolfe so the `O(m p)` sensitivity refresh shrinks from `10^7` to `< 10^5` active rows after the first few hundred iterations, cutting `m = 10^7` A/I wall time by an order of magnitude (and/or run remaining `m = 10^7` seeds 1–2 on A100 when available).

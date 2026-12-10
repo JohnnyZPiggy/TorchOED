@@ -105,6 +105,28 @@ def _spce_snmc_terms(log_p: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     return z_pce, z_nmc
 
 
+def _policy_rollout_terms(
+    policy: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    simulate: Callable[[torch.Tensor, torch.Tensor, torch.Generator | None], torch.Tensor],
+    log_likelihood: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor],
+    prior_sample: Callable[[int, torch.Generator | None], torch.Tensor],
+    T: int, L: int, n: int, generator: torch.Generator | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    theta0 = prior_sample(n, generator)
+    contrasts = prior_sample(n * L, generator).reshape(n, L, -1)
+    theta_all = torch.cat([theta0[:, None, :], contrasts], dim=1)
+    xi_hist = theta0.new_empty((n, 0, 0))
+    y_hist = theta0.new_empty((n, 0, 0))
+    log_p = theta0.new_zeros((n, L + 1))
+    for t in range(T):
+        xi = policy(xi_hist, y_hist)
+        y = simulate(theta0, xi, generator)
+        log_p = log_p + log_likelihood(y, theta_all, xi)
+        xi_hist = xi[:, None, :] if t == 0 else torch.cat([xi_hist, xi[:, None, :]], dim=1)
+        y_hist = y[:, None, :] if t == 0 else torch.cat([y_hist, y[:, None, :]], dim=1)
+    return _spce_snmc_terms(log_p)
+
+
 def policy_eig_bounds(
     policy: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
     simulate: Callable[[torch.Tensor, torch.Tensor, torch.Generator | None], torch.Tensor],
@@ -119,19 +141,7 @@ def policy_eig_bounds(
     """
     if type(T) is not int or T < 1 or type(L) is not int or L < 1 or type(n) is not int or n < 2:
         raise ValueError("require int T >= 1, L >= 1, and n >= 2")
-    theta0 = prior_sample(n, generator)
-    contrasts = prior_sample(n * L, generator).reshape(n, L, -1)
-    theta_all = torch.cat([theta0[:, None, :], contrasts], dim=1)
-    xi_hist = theta0.new_empty((n, 0, 0))
-    y_hist = theta0.new_empty((n, 0, 0))
-    log_p = theta0.new_zeros((n, L + 1))
-    for t in range(T):
-        xi = policy(xi_hist, y_hist)
-        y = simulate(theta0, xi, generator)
-        log_p = log_p + log_likelihood(y, theta_all, xi)
-        xi_hist = xi[:, None, :] if t == 0 else torch.cat([xi_hist, xi[:, None, :]], dim=1)
-        y_hist = y[:, None, :] if t == 0 else torch.cat([y_hist, y[:, None, :]], dim=1)
-    z_pce, z_nmc = _spce_snmc_terms(log_p)
+    z_pce, z_nmc = _policy_rollout_terms(policy, simulate, log_likelihood, prior_sample, T, L, n, generator)
     scale = n ** 0.5
     return {
         "spce": float(z_pce.mean()), "spce_se": float(z_pce.std(correction=1) / scale),

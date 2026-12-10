@@ -2,8 +2,6 @@
 
 import torch
 
-from ..operators.information import weighted_information
-
 
 def screen_d(F: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
     """Return a bool mask of candidates certified zero in every D-optimal design (§189 (a)).
@@ -12,7 +10,7 @@ def screen_d(F: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
     every True entry is safe for the exact problem, with the relative margin (1 - 1e-9) of §189 (f).
     """
     m, p = F.shape
-    M = weighted_information(F, weights)
+    M = F.mT @ (weights[..., None] * F)
     L, info = torch.linalg.cholesky_ex(M)
     if int(info.item()) != 0:
         return torch.zeros(m, dtype=torch.bool, device=F.device)
@@ -41,7 +39,7 @@ def screen_maximin(
     relative margin (1 - 1e-9) of §189 (f).
     """
     K, m, p = F.shape
-    M = weighted_information(F, weights.expand(K, m))
+    M = F.mT @ (weights[..., None] * F)
     L_chol, info = torch.linalg.cholesky_ex(M)
     if bool((info != 0).any()):
         return torch.zeros(m, dtype=torch.bool, device=F.device)
@@ -76,7 +74,7 @@ def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Ten
     if isinstance(q, bool) or not isinstance(q, (int, float)) or q != q or abs(q) == float("inf") or q >= 0.0:
         raise ValueError("screen_kiefer requires finite q < 0")
     r, m = -float(q), F.shape[0]
-    lam, U = torch.linalg.eigh(weighted_information(F, weights))
+    lam, U = torch.linalg.eigh(F.mT @ (weights[..., None] * F))
     if float(lam.min()) <= 0.0:
         return torch.zeros(m, dtype=torch.bool, device=F.device)
     S = (lam ** (-r)).sum()
@@ -105,7 +103,7 @@ def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Ten
 
 def screen_e(F: torch.Tensor, weights: torch.Tensor, E: torch.Tensor) -> torch.Tensor:
     """Return a bool mask of candidates certified zero in every E-optimal design (§190 (b), G = 0 rule)."""
-    M = weighted_information(F, weights)
+    M = F.mT @ (weights[..., None] * F)
     m, p = F.shape
     if (not isinstance(E, torch.Tensor) or E.shape != (p, p) or not bool(torch.isfinite(E).all())
             or not torch.allclose(E, E.mT, atol=1e-12, rtol=1e-12) or abs(float(torch.trace(E)) - 1.0) > 1e-12):

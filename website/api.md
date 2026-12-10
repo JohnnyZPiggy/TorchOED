@@ -204,9 +204,9 @@ Returns `weights`, `value`, `upper`, `efficiency_bound`, `E` and `iterations` fo
 
 Returns `value`, `S`, `sensitivities`, `efficiency_bound`, `dual` and `upper` for Kiefer Φ_q optimality (`q <= 0`; `q = 0` D, `q = -1` A) by `docs/P5_GATE.md` §184; `value <= V <= upper` and `efficiency_bound <= value / V` for finite candidates.
 
-`kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: float = 1e-6, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int | str]`
+`kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: float = 1e-6, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, method: str = "multiplicative") -> dict[str, torch.Tensor | float | int | str]`
 
-Monotone multiplicative Kiefer Φ_q optimizer for every `q < 0` (`docs/P5_GATE.md` §188, §191) with default exponent `rho = 1 / (1 - q)`. Returns `weights`, `value`, `efficiency_bound`, `iterations` and `reason` using the §184 certificate `efficiency_bound = S / max_i d_i <= eff(w)`; no iteration-rate claim is made.
+Monotone multiplicative Kiefer Φ_q optimizer for every `q < 0` (`docs/P5_GATE.md` §188, §191) with default exponent `rho = 1 / (1 - q)`, or away-step Frank–Wolfe (`method="away"`, `docs/P5_GATE.md` §200; ignores `rho`, exact rank-one line search with away/drop steps, linear rate in information-matrix space per §200 (b) with no iteration-count guarantee). Returns `weights`, `value`, `efficiency_bound`, `iterations` and `reason` using the §184 certificate `efficiency_bound = S / max_i d_i <= eff(w)`; no iteration-rate claim is made for `method="multiplicative"`.
 
 `screen_d(F: torch.Tensor, weights: torch.Tensor) -> torch.Tensor`
 
@@ -248,6 +248,10 @@ Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lo
 
 Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a parameter box (`docs/P9_GATE.md` §197), returning `lower`, `mu`, `K1`, `K2`, `affine`, `C` and `logdet_M0` as Python floats. Valid for any symmetric positive definite `M0` (defaulting to the centre D-optimal information matrix); float64 bounds, not interval certificates.
 
+`box_maximin_design(features, hessian_bounds, lower: torch.Tensor, upper: torch.Tensor, *, eps: float = 0.1, tol: float = 1e-6, max_boxes: int = 4096, max_rounds: int = 50) -> dict[str, torch.Tensor | float | int | str]`
+
+Branch-and-bound maximin D-optimal design over a parameter box (`docs/P9_GATE.md` §195 (b), §197 (d)), certifying `tau* in [lower, upper]` in standardized log-efficiency units `l = (log det M - phi) / p`. Returns `weights`, `lower`, `upper`, `boxes`, `rounds` and `reason`; float64 bounds, not interval certificates, with worst-case `O(eps^-d)` boxes (§197 (e)).
+
 `kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: torch.Tensor | None = None, delta: float = 1e-3, steps: int = 2000, method: str = "supergradient", tol: float = 1e-6) -> dict[str, torch.Tensor | float | int]`
 
 KL-ambiguity distributionally robust D-efficiency optimizer over finite scenarios using projected supergradient (`docs/P9_GATE.md` §186) or entropic mirror-prox (`docs/P9_GATE.md` §194). Returns `weights`, `prior`, `value`, `upper` and `iterations` with `value <= tau_rho* <= upper` for the supplied finite scenarios; float64 bounds, not interval certificates.
@@ -255,6 +259,14 @@ KL-ambiguity distributionally robust D-efficiency optimizer over finite scenario
 `sensor_placement(K: torch.Tensor, k: int, *, sigma: float = 1.0, tol: float = 1e-8, max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | str]`
 
 Relaxed D-optimal sensor placement maximizing `Ψ(w) = log det(I_m + σ⁻² D_w^{1/2} K D_w^{1/2}) = 2 · EIG` (nats) over `{w ∈ [0, 1]^m : ∑ w_i = k}` via pairwise mass-transfer steps with the Frank–Wolfe gap certificate (`docs/P8_GATE.md` §198). Returns `weights`, `value`, `gap`, `iterations` and `reason` with `Ψ* <= value + gap` for the small-side form; float64/float32 bounds, not interval certificates.
+
+`sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int = 4000, lanczos_steps: int = 10, eta: float = 0.1, generator: torch.Generator | None = None) -> dict[str, float]`
+
+Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + H)` (`docs/P8_GATE.md` §198 (b), (c)). Returns `lower`, `upper`, `gauss`, `radau`, `hoeffding`, `delta` and `s_max`; the bracket `[lower, upper]` holds with probability `>= 1 - delta` (`delta >= 1` means no guarantee), and per-probe rules are exact-arithmetic float64 bounds, not interval certificates.
+
+`sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]`
+
+Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (`docs/P8_GATE.md` §198 (d)). Returns `gap` satisfying `Ψ* - Ψ(w) <= gap` deterministically (float64 bounds, not interval certificates), together with per-sensor gradient intervals `grad_lower`, `grad_upper` and CG iteration count `iterations`.
 
 `maximin_rounding(F, weights, n, criterion="D", *, B=None, lam=None, tol=1e-9, max_iter=100_000)`
 
@@ -478,3 +490,15 @@ Returns `{"design": best_X, "value": best_value, "history": tensor}` where `hist
 `policy_eig_bounds(policy, simulate, log_likelihood, prior_sample, *, T: int, L: int, n: int, generator: torch.Generator | None = None) -> dict[str, float]`
 
 Sequential PCE/NMC bounds on total policy expected information gain in nats (`docs/P7_GATE.md` §196), returning `spce`, `spce_se`, `snmc` and `snmc_se`. Satisfies `E[spce] <= I_T(π) <= E[snmc]` in expectation (not for a realized sample), with standard errors assuming independent contrast draws per outer trajectory.
+
+`spce_policy_design(policy: torch.nn.Module, simulate, log_likelihood, prior_sample, *, T: int, L: int, n: int, steps: int, lr: float = 0.01, n_eval: int | None = None, generator: torch.Generator | None = None) -> dict[str, float | int | torch.Tensor]`
+
+Trains a sequential design policy by pathwise sPCE gradients (`docs/P7_GATE.md` §199 (a)), returning `spce`, `spce_se`, `snmc`, `snmc_se`, `history` and `steps`. Biased-low training values in `history` are sPCE bounds (§196), not `I_T`; final bounds use fresh float64 Monte Carlo draws with SE from independent contrasts (§199 (d)).
+
+`infonce_eig_bound(critic, theta: torch.Tensor, y: torch.Tensor) -> dict[str, torch.Tensor]`
+
+InfoNCE critic EIG lower bound in nats (`docs/P7_GATE.md` §201), returning `eig` and batch-level `se` with `E[eig] <= min(EIG, log K)`. Evaluates `critic(theta[:, :, None, :], y[:, None, :, :])` -> `(n, K, K)`; valid for a critic fixed independently of evaluation batches (use holdout batches).
+
+`nwj_eig_bound(critic, theta: torch.Tensor, y: torch.Tensor) -> dict[str, torch.Tensor]`
+
+NWJ (f-divergence) critic EIG lower bound in nats (`docs/P7_GATE.md` §201), returning `eig` and batch-level `se` with `E[eig] <= EIG` (`K >= 2`). Evaluates `critic(theta[:, :, None, :], y[:, None, :, :])` -> `(n, K, K)`; valid for an independent critic (use holdout batches) and may be heavy-tailed for poor critics.

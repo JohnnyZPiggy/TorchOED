@@ -414,7 +414,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 ### Method
 
 - Power, regression adjustment and randomization: `power_means`, `power_proportions`, `cohen_h` (PR #1510), `ancova_power` and `cuped_estimate` ([P10 gate §218](P10_GATE.md), PR #1553), and `block_randomization` / `stratified_randomization` (PR #1514).
-- Sequential monitoring: `group_sequential_bounds` / `_power` / `_inflation` ([§213](P10_GATE.md), PR #1508) and `group_sequential_futility` binding/non-binding β-spending ([§223](P10_GATE.md), PR #1567); always-valid tests `always_valid_test` / `msprt_tau2` ([§216](P10_GATE.md), PR #1531), `always_valid_bernoulli` ([§221](P10_GATE.md), PR #1552), and `always_valid_bernoulli_plan` ([§224](P10_GATE.md), PR #1581).
+- Sequential monitoring: `group_sequential_bounds` / `_power` / `_inflation` ([§213](P10_GATE.md), PR #1508) and `group_sequential_futility` binding/non-binding β-spending ([§223](P10_GATE.md), PR #1567); always-valid tests `always_valid_test` / `msprt_tau2` ([§216](P10_GATE.md), PR #1531), `always_valid_bernoulli` ([§221](P10_GATE.md), PR #1552), `always_valid_bernoulli_plan` ([§224](P10_GATE.md), PR #1581), and `always_valid_ttest` ([§226](P10_GATE.md), PR #1597) for the unknown-variance case.
 - ML data selection: `select_subset` for D (PR #1515) and V ([§219](P10_GATE.md), PR #1554) with greedy + 1-swap and Frank–Wolfe certificates, and `dpp_batch` dual k-DPP sampling, conditioning and greedy MAP with certificates ([§222](P10_GATE.md), PR #1565). Runnable examples: `examples/ab_test_platform.py` (PR #1584) and `examples/data_selection.py` (PR #1585).
 
 ### Reference comparisons
@@ -426,7 +426,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Limitations
 
-- Bounds are float64 bounds, not interval certificates; unknown-variance always-valid t-test (§226, #1587), ridge k-DPP benchmark evidence for `k > d`, and evaluation-set selection with a stated standard error ([Math] #1452) remain open in [capability matrix](CAPABILITY_MATRIX.md).
+- Bounds are float64 bounds, not interval certificates; ridge k-DPP benchmark evidence for `k > d` and evaluation-set selection with a stated standard error ([Math] #1452) remain open in [capability matrix](CAPABILITY_MATRIX.md).
 
 ## How to cite
 

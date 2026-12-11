@@ -30,6 +30,16 @@
   ],
   "type": "dict"
  },
+ "always_valid_bernoulli_plan": {
+  "keys": [
+   "expected_pairs",
+   "n",
+   "pi",
+   "power",
+   "q"
+  ],
+  "type": "dict"
+ },
  "always_valid_test": {
   "keys": [
    "log_lambda",
@@ -39,6 +49,19 @@
    "reject",
    "stop",
    "tau2",
+   "upper"
+  ],
+  "type": "dict"
+ },
+ "always_valid_ttest": {
+  "keys": [
+   "g",
+   "log_e",
+   "lower",
+   "p_value",
+   "radius",
+   "reject",
+   "stop",
    "upper"
   ],
   "type": "dict"

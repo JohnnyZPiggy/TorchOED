@@ -260,9 +260,9 @@ KL-ambiguity distributionally robust D-efficiency optimizer over finite scenario
 
 Relaxed D-optimal sensor placement maximizing `Ψ(w) = log det(I_m + σ⁻² D_w^{1/2} K D_w^{1/2}) = 2 · EIG` (nats) over `{w ∈ [0, 1]^m : ∑ w_i = k}` via pairwise mass-transfer steps with the Frank–Wolfe gap certificate (`docs/P8_GATE.md` §198). Returns `weights`, `value`, `gap`, `iterations` and `reason` with `Ψ* <= value + gap` for the small-side form; float64/float32 bounds, not interval certificates.
 
-`sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int = 4000, lanczos_steps: int = 10, eta: float = 0.1, generator: torch.Generator | None = None) -> dict[str, float]`
+`sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int | None = 4000, lanczos_steps: int = 10, eta: float = 0.1, generator: torch.Generator | None = None, delta: float = 0.05, gaussian: bool = False) -> dict[str, float | int]`
 
-Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + H)` (`docs/P8_GATE.md` §198 (b), (c)). Returns `lower`, `upper`, `gauss`, `radau`, `hoeffding`, `delta` and `s_max`; the bracket `[lower, upper]` holds with probability `>= 1 - delta` (`delta >= 1` means no guarantee), and per-probe rules are exact-arithmetic float64 bounds, not interval certificates.
+Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + H)` (`docs/P8_GATE.md` §198 (b), (c); `probes=None` selects the certified Bernstein probe count per §228, with Rademacher or `gaussian=True` probes). Returns `lower`, `upper`, `gauss`, `radau`, `hoeffding`, `delta`, `s_max` and `probes`; the bracket `[lower, upper]` holds with probability `>= 1 - delta` (`delta >= 1` means no guarantee), and per-probe rules are exact-arithmetic float64 bounds, not interval certificates.
 
 `sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]`
 
@@ -614,3 +614,11 @@ Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/
 `group_sequential_futility(information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *, efficacy: str = 'OF', efficacy_gamma: float | None = None, futility: str = 'HSD', futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
 
 One-sided group-sequential efficacy and beta-spending futility bounds (`docs/P10_GATE.md` §223); returns `efficacy`, `futility`, `drift`, `inflation`, `alpha_increments`, `beta_increments`, and `bracket`.
+
+`always_valid_bernoulli_plan(p_treatment: float, p_control: float, *, n: int | None = None, power: float | None = None, a: float = 1.0, alpha: float = 0.05) -> dict[str, float | int]`
+
+Power and sample-size planning for the exact Beta-mixture Bernoulli always-valid test (`docs/P10_GATE.md` §224); returns `n`, `power`, `pi`, `q`, and `expected_pairs`.
+
+`always_valid_ttest(x: torch.Tensor, *, m: float = 0.0, g: float | None = None, effect: float | None = None, horizon: int | None = None, alpha: float = 0.05) -> dict[str, torch.Tensor | float | int | bool]`
+
+Scale-invariant Cauchy-mixture always-valid t-test and confidence sequence for unknown variance (`docs/P10_GATE.md` §226); returns `log_e`, `p_value`, `radius`, `lower`, `upper`, `reject`, `stop`, and `g`.

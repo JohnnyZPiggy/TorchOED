@@ -81,3 +81,38 @@ def test_training_reaches_oracle_and_validation():
     assert float(res["history"][-1]) > float(res["history"][0])
     with pytest.raises(ValueError):
         spce_policy_design(pol, _sim, _loglik, _prior, T=2, L=10, n=100, steps=0)
+
+
+def test_spce_policy_betas_and_step_lr_oracle():
+    betas, lr, lr_gamma, lr_decay_every, steps = (0.8, 0.998), 0.05, 0.5, 10, 30
+    pol = _NonAdaptive(2)
+    res = spce_policy_design(
+        pol, _sim, _loglik, _prior, T=2, L=8, n=64, steps=steps, lr=lr,
+        generator=torch.Generator().manual_seed(1590),
+        betas=betas, lr_gamma=lr_gamma, lr_decay_every=lr_decay_every,
+    )
+    pol_ref = _NonAdaptive(2)
+    opt = torch.optim.Adam(pol_ref.parameters(), lr=lr, betas=betas)
+    gen_ref = torch.Generator().manual_seed(1590)
+    hist_ref = torch.empty(steps, dtype=torch.float64)
+    for k in range(steps):
+        for pg in opt.param_groups:
+            pg["lr"] = lr * (lr_gamma ** (k // lr_decay_every))
+        opt.zero_grad()
+        z, _ = _policy_rollout_terms(pol_ref, _sim, _loglik, _prior, 2, 8, 64, gen_ref)
+        m = z.mean()
+        (-m).backward()
+        opt.step()
+        hist_ref[k] = float(m.detach())
+    assert torch.allclose(res["history"], hist_ref, atol=1e-12, rtol=0.0)
+
+    r_def = spce_policy_design(
+        _NonAdaptive(2), _sim, _loglik, _prior, T=2, L=8, n=64, steps=15, lr=0.05,
+        generator=torch.Generator().manual_seed(1591),
+    )
+    r_exp = spce_policy_design(
+        _NonAdaptive(2), _sim, _loglik, _prior, T=2, L=8, n=64, steps=15, lr=0.05,
+        generator=torch.Generator().manual_seed(1591),
+        betas=(0.9, 0.999), lr_gamma=1.0, lr_decay_every=1000,
+    )
+    assert torch.equal(r_def["history"], r_exp["history"])

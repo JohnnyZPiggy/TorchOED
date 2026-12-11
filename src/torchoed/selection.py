@@ -1,4 +1,4 @@
-"""D- and V-optimal subset selection and dual k-DPP batch selection on embeddings (P10; §198 (d), §205, §219, §222)."""
+"""D- and V-optimal subset selection and dual/ridge k-DPP batch selection on embeddings (P10; §198 (d), §205, §219, §222, §230)."""
 
 import torch
 
@@ -322,11 +322,64 @@ def _dpp_map(Z: torch.Tensor, lam: torch.Tensor, k: int) -> dict[str, torch.Tens
     return {"indices": torch.tensor(chosen, dtype=torch.int64, device=dev), "log_det": log_det, "log_upper": log_upper, "log_gap": log_upper - log_det}
 
 
+def _dpp_ridge_sample(
+    X: torch.Tensor, lam: torch.Tensor, V: torch.Tensor, k: int, ridge: float, generator: torch.Generator | None
+) -> tuple[torch.Tensor, float]:
+    m, r, dev = int(X.shape[0]), int(lam.numel()), X.device
+    gen_dev = generator.device if generator is not None else dev
+    j_max = min(k, r)
+    log_e = torch.full((j_max + 1,), float("-inf"), dtype=torch.float64, device=dev)
+    log_e[0] = 0.0
+    for ls in torch.log(lam):
+        if j_max > 0:
+            log_e[1:] = torch.logaddexp(log_e[1:], ls + log_e[:-1])
+    js = torch.arange(j_max + 1, dtype=torch.float64, device=dev)
+    log_lam = torch.tensor(ridge, dtype=torch.float64, device=dev).log()
+    lw = log_e + torch.lgamma(m - js + 1.0) - torch.lgamma(k - js + 1.0) - torch.lgamma(torch.tensor(float(m - k + 1), dtype=torch.float64, device=dev)) + (k - js) * log_lam
+    log_z = float(torch.logsumexp(lw, dim=0).item())
+    cdf = torch.cumsum(torch.softmax(lw, dim=0), dim=0)
+    j_draw = min(int(torch.searchsorted(cdf, float(torch.rand((), dtype=torch.float64, device=gen_dev, generator=generator).item())).item()), j_max)
+    t_idx = _dpp_sample(X, lam, V, j_draw, generator)[0] if j_draw > 0 else torch.empty((0,), dtype=torch.int64, device=dev)
+    if j_draw == k:
+        return t_idx, log_z
+    mask = torch.ones(m, dtype=torch.bool, device=dev)
+    if j_draw > 0:
+        mask[t_idx] = False
+    comp = torch.nonzero(mask, as_tuple=False).squeeze(1)
+    return torch.cat((t_idx, comp[torch.randperm(int(comp.numel()), device=gen_dev, generator=generator)[: k - j_draw].to(dev)])), log_z
+
+
+def _dpp_ridge_map(X: torch.Tensor, k: int, ridge: float) -> dict[str, torch.Tensor | float | int]:
+    m, d, dev = int(X.shape[0]), int(X.shape[1]), X.device
+    eye_d = torch.eye(d, dtype=torch.float64, device=dev)
+    H, q = eye_d / ridge, X.square().sum(dim=1) / ridge
+    sel, chosen, f_cur, u_best = torch.zeros(m, dtype=torch.bool, device=dev), [], 0.0, float("inf")
+    for step in range(k):
+        deltas = torch.log1p(q.clamp_min(0.0)).masked_fill(sel, float("-inf"))
+        u_best = min(u_best, f_cur + float(torch.topk(deltas, min(k, m - step)).values.sum().item()))
+        j = int(deltas.argmax().item())
+        chosen.append(j)
+        sel[j], f_cur = True, f_cur + float(deltas[j].item())
+        xj, v = X[j], H @ X[j]
+        denom = 1.0 + float((xj * v).sum().item())
+        H, q = H - torch.outer(v, v) / denom, q - (X @ v).square() / denom
+    if k < m:
+        deltas = torch.log1p(q.clamp_min(0.0)).masked_fill(sel, float("-inf"))
+        u_best = min(u_best, f_cur + float(torch.topk(deltas, min(k, m - k)).values.sum().item()))
+    idx = torch.tensor(chosen, dtype=torch.int64, device=dev)
+    M = ridge * eye_d + X[idx].T @ X[idx]
+    L = torch.linalg.cholesky(0.5 * (M + M.T))
+    log_r = float(torch.tensor(ridge, dtype=torch.float64, device=dev).log().item())
+    f_val = 2.0 * float(L.diagonal().log().sum().item()) - d * log_r
+    shift = k * log_r
+    return {"indices": idx, "log_det": shift + f_val, "log_upper": shift + u_best, "log_gap": u_best - f_val}
+
+
 def dpp_batch(
     X: torch.Tensor, k: int, *, mode: str = "sample", given: torch.Tensor | None = None,
-    generator: torch.Generator | None = None, rank_tol: float = 1e-10,
+    generator: torch.Generator | None = None, rank_tol: float = 1e-10, ridge: float = 0.0,
 ) -> dict[str, torch.Tensor | float | int]:
-    """Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (§222, docs/P10_GATE.md).
+    """Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (§222, §230, docs/P10_GATE.md).
 
     float64; exact in real arithmetic; the rank tolerance decides the support. Cost O(m d k + d^3).
     """
@@ -335,6 +388,27 @@ def dpp_batch(
     m, d, dev = int(X.shape[0]), int(X.shape[1]), X.device
     if type(k) is not int or k < 0 or mode not in ("sample", "map") or not (rank_tol > 0.0 and rank_tol != float("inf")):
         raise ValueError("invalid k, mode, or rank_tol")
+    if isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge < 0.0 or ridge != ridge or ridge == float("inf"):
+        raise ValueError("ridge must be a finite nonnegative float")
+    ridge_f = float(ridge)
+    if ridge_f > 0.0:
+        if given is not None:
+            raise ValueError("given is not supported with ridge > 0")
+        if k > m:
+            raise ValueError(f"k={k} exceeds m={m}")
+        evals, evecs = torch.linalg.eigh(0.5 * (X.T @ X + (X.T @ X).T))
+        lam_max = float(evals[-1].item())
+        pos = evals > (rank_tol * lam_max) if lam_max > 0.0 else torch.zeros_like(evals, dtype=torch.bool)
+        lam, V, r = evals[pos], evecs[:, pos], int(pos.sum().item())
+        if k == 0:
+            empty = torch.empty((0,), dtype=torch.int64, device=dev)
+            return {"indices": empty, "rank": r, "log_normalizer": 0.0} if mode == "sample" else {"indices": empty, "rank": r, "log_det": 0.0, "log_upper": 0.0, "log_gap": 0.0}
+        if mode == "sample":
+            idx, log_norm = _dpp_ridge_sample(X, lam, V, k, ridge_f, generator)
+            return {"indices": idx, "rank": r, "log_normalizer": log_norm}
+        res = _dpp_ridge_map(X, k, ridge_f)
+        res["rank"] = r
+        return res
     avail, Z = None, X
     if given is not None:
         if not isinstance(given, torch.Tensor) or given.ndim != 1 or given.dtype != torch.int64:

@@ -15,6 +15,21 @@
   ],
   "type": "dict"
  },
+ "always_valid_bernoulli": {
+  "keys": [
+   "delta_lower",
+   "delta_upper",
+   "discordant",
+   "log_lambda",
+   "p_value",
+   "pi_lower",
+   "pi_upper",
+   "positive",
+   "reject",
+   "stop"
+  ],
+  "type": "dict"
+ },
  "always_valid_test": {
   "keys": [
    "log_lambda",
@@ -25,6 +40,16 @@
    "stop",
    "tau2",
    "upper"
+  ],
+  "type": "dict"
+ },
+ "ancova_power": {
+  "keys": [
+   "cuped_variance",
+   "df",
+   "n",
+   "power",
+   "variance_factor"
   ],
   "type": "dict"
  },
@@ -184,6 +209,17 @@
  "covering_array": {
   "type": "tensor"
  },
+ "cuped_estimate": {
+  "keys": [
+   "df",
+   "effect",
+   "p_value",
+   "se",
+   "slope",
+   "t"
+  ],
+  "type": "dict"
+ },
  "cyclic_block_design": {
   "type": "tensor"
  },
@@ -231,6 +267,14 @@
  },
  "distinct_d_efficiency_bound": {
   "type": "tensor"
+ },
+ "dpp_batch": {
+  "keys": [
+   "indices",
+   "log_normalizer",
+   "rank"
+  ],
+  "type": "dict"
  },
  "e_optimal_design": {
   "keys": [
@@ -381,6 +425,18 @@
    "bounds",
    "cumulative_alpha",
    "increments"
+  ],
+  "type": "dict"
+ },
+ "group_sequential_futility": {
+  "keys": [
+   "alpha_increments",
+   "beta_increments",
+   "bracket",
+   "drift",
+   "efficacy",
+   "futility",
+   "inflation"
   ],
   "type": "dict"
  },

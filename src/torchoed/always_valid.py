@@ -315,3 +315,80 @@ def always_valid_bernoulli_plan(
         m = min(n_out, tail.numel())
         exp_pairs = float((s_vec[:m] * tail[:m]).sum().item()) / q
     return {"q": q, "pi": pi, "n": int(n_out), "power": p_out, "expected_pairs": exp_pairs}
+
+
+def always_valid_ttest(
+    x: torch.Tensor,
+    *,
+    m: float = 0.0,
+    g: float | None = None,
+    effect: float | None = None,
+    horizon: int | None = None,
+    alpha: float = 0.05,
+) -> dict[str, torch.Tensor | float | int | bool]:
+    """Scale-invariant always-valid t-test and confidence sequence for unknown variance (§226).
+
+    Valid for every unknown variance tau^2 > 0 under i.i.d. Gaussian observations; the mixing
+    parameter ``g`` (or target ``effect`` and ``horizon``) must be fixed before seeing data.
+    Uses shifted cumulative sums ``z = x - x[0]`` for a stable centred sum of squares W_n.
+    """
+    if not isinstance(x, torch.Tensor) or x.ndim != 1 or x.dtype != torch.float64:
+        raise ValueError("x must be a 1-D float64 tensor")
+    if not _is_finite_real(alpha) or not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must be in (0, 1)")
+    has_g = g is not None
+    has_eh = effect is not None or horizon is not None
+    if has_g == has_eh:
+        raise ValueError("provide exactly one of g or (effect, horizon)")
+    if has_g:
+        if not _is_finite_real(g) or g <= 0.0:  # type: ignore[arg-type]
+            raise ValueError("g must be finite and positive")
+        g_val = float(g)  # type: ignore[arg-type]
+    else:
+        if effect is None or horizon is None or isinstance(horizon, bool) or not isinstance(horizon, int) or horizon < 2:
+            raise ValueError("provide both effect and integer horizon >= 2")
+        g_val = max(0.0, ((horizon - 1) * float(effect) ** 2 - 1.0) / horizon)
+        if g_val <= 0.0:
+            raise ValueError("no positive g maximizes the plug-in evidence at this horizon; choose g directly")
+
+    n, dev = x.numel(), x.device
+    log_alpha = float(torch.log(torch.tensor(float(alpha), dtype=torch.float64)).item())
+    thresh = -log_alpha
+    log_e = torch.zeros(n + 1, device=dev, dtype=torch.float64)
+    radius = torch.full((n + 1,), float("inf"), device=dev, dtype=torch.float64)
+    raw_lo = torch.full((n + 1,), float("-inf"), device=dev, dtype=torch.float64)
+    raw_hi = torch.full((n + 1,), float("inf"), device=dev, dtype=torch.float64)
+    if n > 0:
+        k = torch.arange(1, n + 1, device=dev, dtype=torch.float64)
+        e = x - float(m)
+        s = torch.cumsum(e, dim=0)
+        v = torch.cumsum(e * e, dim=0)
+        a = 1.0 + k * g_val
+        log_a = torch.log(a)
+        pos_v = v > 0.0
+        safe_v = torch.where(pos_v, v, torch.ones_like(v))
+        log_e[1:] = torch.where(pos_v, -0.5 * log_a - 0.5 * k * torch.log1p(-g_val * s * s / (a * safe_v)), 0.0)
+
+        z = x - x[0]
+        sz = torch.cumsum(z, dim=0)
+        vz = torch.cumsum(z * z, dim=0)
+        dbar = x[0] + sz / k
+        w = (vz - (sz * sz) / k).clamp_min(0.0)
+        c = (a / (k * g_val)) * (-torch.expm1((2.0 / k) * (log_alpha - 0.5 * log_a)))
+        fin = c < 1.0
+        h_fin = torch.where(w > 0.0, torch.sqrt((w / k) * c / torch.where(fin, 1.0 - c, torch.ones_like(c))), 0.0)
+        h = torch.where(fin, h_fin, float("inf"))
+        radius[1:] = h
+        raw_lo[1:] = torch.where(fin, dbar - h, float("-inf"))
+        raw_hi[1:] = torch.where(fin, dbar + h, float("inf"))
+
+    p_value = torch.exp(-torch.cummax(log_e, dim=0).values).clamp(max=1.0)
+    lower = torch.cummax(raw_lo, dim=0).values
+    upper = torch.cummin(raw_hi, dim=0).values
+    hits = torch.nonzero(log_e >= thresh, as_tuple=False)
+    stop = int(hits[0].item()) if hits.numel() > 0 else -1
+    return {
+        "log_e": log_e, "p_value": p_value,
+        "lower": lower, "upper": upper, "radius": radius,
+        "reject": stop >= 0, "stop": stop, "g": g_val,
+    }

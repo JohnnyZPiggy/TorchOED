@@ -30,15 +30,15 @@ def regret_robust_design(
     objective: str = "relative",
     B: Sequence[torch.Tensor] | None = None,
     opt_bounds: torch.Tensor | None = None,
-    delta: float = 1e-3,
+    delta: float = 1e-8,
     steps: int = 20_000,
     tol: float = 1e-6,
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Minimax-regret (additive) or relative-efficiency robust A/I design (§210).
 
     Float64 bounds (not interval certificates) on finite scenarios. The certified
-    gap is for the delta-restricted simplex (better of ergodic average and last
-    iterate); the lower bound ``lower`` remains valid for the unrestricted problem.
+    gap ``upper - lower`` bounds the distance to the unrestricted optimum and
+    includes the delta-restriction cost, so ``tol`` must exceed that cost.
     """
     f_list = list(F)
     if not f_list or any(f.ndim != 2 or f.dtype != torch.float64 for f in f_list):
@@ -51,8 +51,18 @@ def regret_robust_design(
     if not (0.0 < delta < 1.0):
         raise ValueError("require 0 < delta < 1")
 
-    if criterion == "I" and (B is None or len(B) != s_cnt):
-        raise ValueError("criterion='I' requires B with len(B) == len(F)")
+    if criterion == "I" and (
+        B is None
+        or len(B) != s_cnt
+        or any(
+            not isinstance(b, torch.Tensor)
+            or b.ndim != 2
+            or b.dtype != torch.float64
+            or b.shape != (f.shape[1], f.shape[1])
+            for b, f in zip(B, f_list)
+        )
+    ):
+        raise ValueError("criterion='I' requires B[s] to be float64 (p_s, p_s) matrices matching F[s]")
     b_list = list(B) if criterion == "I" else [torch.eye(f.shape[1], dtype=torch.float64, device=dev) for f in f_list]  # type: ignore[arg-type]
 
     if opt_bounds is None:

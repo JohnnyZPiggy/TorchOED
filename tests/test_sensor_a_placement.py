@@ -92,3 +92,29 @@ def test_swap_formulas() -> None:
                 wb[s_new] = 1.0
                 ref = _dense_phi(U, L, wb, sigma)
                 assert abs(float(cand[ii, jj]) - ref) / max(1.0, ref) <= 1e-8
+
+
+def test_tiny_sigma_swap_fallback() -> None:
+    for seed, n, m, k, sigma in ((17, 12, 10, 4, 1e-4), (1003, 11, 9, 4, 1e-6)):
+        gen = torch.Generator().manual_seed(seed)
+        raw = torch.randn((n, n), generator=gen, dtype=torch.float64)
+        gam = (raw @ raw.T) / n + 0.1 * torch.eye(n, dtype=torch.float64)
+        ev, vec = torch.linalg.eigh(gam)
+        L = (vec * ev.sqrt()) @ vec.T
+        U = L @ torch.randn((m, n), generator=gen, dtype=torch.float64).T
+        K, K2, tg, s2 = U.T @ U, U.T @ gam @ U, float(torch.trace(gam)), sigma * sigma
+        eye_k = torch.eye(k, dtype=torch.float64)
+        phi_s = lambda idx: tg - float(torch.trace(torch.linalg.solve(s2 * eye_k + K[idx][:, idx], K2[idx][:, idx])))
+        res = sensor_a_placement(K, K2, tg, k, sigma=sigma, tol=1e-4, max_iter=150)
+        best_bin = min(phi_s(list(c)) for c in itertools.combinations(range(m), k))
+        sub_list = res["subset"].tolist()
+        ret_val = phi_s(sub_list)
+        assert abs(float(res["binary_value"]) - ret_val) / ret_val <= 1e-8
+        assert ret_val - best_bin <= float(res["loss"]) + 1e-8 * ret_val
+        comp_list = [j for j in range(m) if j not in sub_list]
+        best_1swap = min(
+            phi_s([j if idx == pos else v for pos, v in enumerate(sub_list)])
+            for idx in range(k)
+            for j in comp_list
+        )
+        assert abs(ret_val - best_bin) / best_bin <= 1e-8 or ret_val <= best_1swap * (1.0 + 1e-8)

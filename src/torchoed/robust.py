@@ -293,6 +293,7 @@ def box_maximin_design(
     lower: torch.Tensor,
     upper: torch.Tensor,
     *,
+    criterion: str = "D",
     eps: float = 0.1,
     tol: float = 1e-6,
     max_boxes: int = 4096,
@@ -300,11 +301,16 @@ def box_maximin_design(
     whiten: bool = False,
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204).
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215).
 
-    Certifies tau* in [lower, upper] in standardized log-efficiency units l = (log det M - phi) / p.
+    Certifies tau* in [lower, upper] in standardized log-efficiency units:
+    ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
+    if criterion not in ("D", "A"):
+        raise ValueError("criterion must be 'D' or 'A'")
+    if criterion == "A" and (whiten or metric_hessian_bounds is not None):
+        raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
     if metric_hessian_bounds is not None and not whiten:
         raise ValueError("metric_hessian_bounds requires whiten=True")
     if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
@@ -341,34 +347,41 @@ def box_maximin_design(
         Hb = hessian_bounds(lo, hi)
         if Hb.shape != (m_ref,):
             raise ValueError("hessian_bounds(lo, hi) must return shape (m,)")
-        v = approximate_design(Fc, "D", tol=1e-12)["weights"]
+        v = approximate_design(Fc, criterion, tol=1e-12)["weights"]
         assert isinstance(v, torch.Tensor)
-        M0 = Fc.T @ (v[:, None] * Fc)
-        return (lo, hi, hw, Fc, J0, Hb, M0)
+        ref = Fc.T @ (v[:, None] * Fc) if criterion == "D" else v
+        return (lo, hi, hw, Fc, J0, Hb, ref)
 
     boxes = [make_box(lower.clone(), upper.clone())]
     best_lower, best_upper = float("-inf"), float("inf")
     best_w: torch.Tensor | None = None
     for rnd in range(1, max_rounds + 1):
         F_stack = torch.stack([b[3] for b in boxes], dim=0)
-        res = maximin_design(F_stack, "D", tol=tol)
+        res = maximin_design(F_stack, criterion, tol=tol)
         w_t = res["weights"]
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()
         U_t = f_t - torch.tensor(float(res["ratio_bound"]), dtype=torch.float64).log().item()
-        L_vals = [
-            box_affine_bound(
-                b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten,
-                hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
-            )["lower"]
-            for b in boxes
-        ]
+        if criterion == "D":
+            L_vals = [
+                box_affine_bound(
+                    b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten,
+                    hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+                )["lower"]
+                for b in boxes
+            ]
+        else:
+            L_vals = [
+                box_a_bound(b[3], b[4], b[5], w_t, b[2], reference_weights=b[6])["l_a"]
+                for b in boxes
+            ]
         lower_t = min(L_vals)
         if best_w is None or lower_t > best_lower:
             best_lower, best_w = lower_t, w_t
         if U_t < best_upper:
             best_upper = U_t
-        marked = [i for i, lb in enumerate(L_vals) if lb < f_t - eps]
+        thresh = f_t - eps if criterion == "D" else best_upper - eps
+        marked = [i for i, lb in enumerate(L_vals) if lb < thresh]
         if not marked:
             return {"weights": best_w, "lower": float(best_lower), "upper": float(best_upper),
                     "boxes": len(boxes), "rounds": rnd, "reason": "certified"}

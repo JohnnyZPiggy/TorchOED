@@ -181,6 +181,13 @@
 - `torchoed.solvers.population_design.population_design`: D-optimal population PK/PD sampling schedules (§207 (b), multiplicative rule with efficiency bound; PR #1534).
 - Gate §217 and `input_spectrum_design(criterion="L")`: L/c-optimal input spectra (Frank–Wolfe with line search, efficiency bound; PR #1547).
 - `select_subset(criterion="V")`: §219 V-optimal subset selection (greedy + exact swaps, Frank–Wolfe certificate; PR #1554).
+- `approximate_design(method="mirror")`: Burg-entropy mirror descent for D and A with the §220 step, Newton normaliser, A backtracking and equivalence-theorem efficiency bound (§220, PR #1564).
+- `always_valid_bernoulli`: exact Beta-mixture always-valid test and confidence sequence for two Bernoulli arms from discordant pairs (§221, PR #1552).
+- `ancova_power` and `cuped_estimate`: ANCOVA/CUPED power with k covariates (Gauss–Jacobi quadrature over the covariate Beta law) and the regression-adjusted estimate with exact t p-value (§218, PR #1553).
+- `dpp_batch`: exact dual k-DPP sampling on embeddings, conditioning on a labelled set and greedy MAP with certificates (§222, PR #1565).
+- `group_sequential_futility`: binding and non-binding β-spending futility bounds with the maximum information (§223, PR #1567).
+- `sensor_a_certificate(probe_batch=...)`: Hutchinson probes processed in batches, about 4 GB peak instead of about 27 GB at n = 2.5·10⁵ (PR #1568).
+- Top-level export batch 6: power, group-sequential, regret, sensor A, box A, input-design and population-design names, with return-key snapshots and website API entries (PR #1549).
 
 ### Fixed
 
@@ -197,7 +204,6 @@
 - Screened multiplicative/away D on CUDA (NVIDIA L4) to m = 10⁷ — 18/18 PASS, |Δ value| ≤ 1.04e-11, m = 10⁷ multiplicative 24.0× and away 2.69× faster with screening; CPU beats CUDA once ~40 rows remain ([p5-screen-gpu-2](reports/p5-screen-gpu-2/), PR #1530).
 - gsDesign 4.0.0 boundary/inflation match via `r-oracle.yml` run 48694379935 — 5/5 MATCH, max |Δ bound| 9.3e-7 (gsDesign tol 1e-6; independent recursion agrees with TorchOED to 1.7e-11), [p10-gsdesign](reports/p10-gsdesign/) (PR #1535).
 - Frozen P10 data-selection benchmark S1–S4 run once — `select_subset` highest Ψ on 4/4, test-MSE rank 2/3 on S1–S2 (k-center better) and 1/3 on S3–S4, [p10-selection-bench](reports/p10-selection-bench/) (PR #1550).
-
 - Record `maximin_design` versus ICAOD 1.0.2 `minimax` on Michaelis–Menten: certificate 0.9999990 ≥ 1 − 1e-6; ICAOD side NOT_RUN in all three attempts (#916).
 - Record the partial CPU `maximin_design` scaling curve: 14/54 calls in 30 min, one weight-sum error fixed by #973 (#888).
 - Record `maximin_design` on Michaelis–Menten and Emax applications (#944).
@@ -234,6 +240,8 @@
 - Record exact A/I CUDA run 4 on NVIDIA L4 (#991).
 - Record FP32/TF32 `approximate_design` GPU runs 1–16: runs 1, 7 and 16 partial and BLOCKED, the others NOT_RUN with no suitable GPU allocated; run 16 on NVIDIA A100 completed 28 of 30 paths, all at the float64 target, and FP32/TF32 search plus the float64 warm finish took 8.8× (D) and 15.6× (A) the float64 time (#741).
 - Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
+- R `pwr` 1.3-0 via `r-oracle.yml` (run 48737299862): 6/6 MATCH for t-test and proportion power and sample size, [p10-pwr](reports/p10-pwr/) (PR #1566).
+- R `gsDesign` 4.0.0 test.type 3/4 futility via `r-oracle.yml` (run 48744501833): 3/4 MATCH (≤ 5.2e-7); case (b) differs by 1.7e-5 as-is, and gsDesign's own (b) bounds miss its own α-spending by 8.8e-7 (≤ 1.7e-8 in the other cases), [p10-gsdesign-futility](reports/p10-gsdesign-futility/) (PR #1570).
 
 ### Docs
 
@@ -262,6 +270,7 @@
 - Add approximate designs and efficient rounding documentation guide (#683).
 - Separate GitHub Pages docs build and deploy jobs (#674).
 - Commit Week 21 goal and held-out status (#671).
+- Gate sections §222 (dual k-DPP batch selection) and §223 (group-sequential futility) committed byte-identically (PR #1563); §220 committed with PR #1564.
 
 ## [0.10.0] — 2026-11-28
 

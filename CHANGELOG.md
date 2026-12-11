@@ -188,6 +188,9 @@
 - `group_sequential_futility`: binding and non-binding β-spending futility bounds with the maximum information (§223, PR #1567).
 - `sensor_a_certificate(probe_batch=...)`: Hutchinson probes processed in batches, about 4 GB peak instead of about 27 GB at n = 2.5·10⁵ (PR #1568).
 - Top-level export batch 6: power, group-sequential, regret, sensor A, box A, input-design and population-design names, with return-key snapshots and website API entries (PR #1549).
+- `always_valid_bernoulli_plan` — exact power, sample size and expected pairs for the §221 test (§224, PR #1581).
+- `wasserstein_robust_design(method="mirror_prox")` — §225 mirror-prox with certified duality gap (PR #1582).
+- Top-level export batch 7 (`always_valid_bernoulli`, `ancova_power`, `cuped_estimate`, `dpp_batch`, `group_sequential_futility`; PR #1580).
 
 ### Fixed
 
@@ -242,6 +245,8 @@
 - Record idefix 1.1.0 `CEA` oracle runs: run 1 NOT_RUN (source install failed), run 2 ran but the probe captured an empty design, run 3 captured the 16 × 7 design with DB-error 2.01203500863872, equal to `choice_error` (#1017, #1026, #1030).
 - R `pwr` 1.3-0 via `r-oracle.yml` (run 48737299862): 6/6 MATCH for t-test and proportion power and sample size, [p10-pwr](reports/p10-pwr/) (PR #1566).
 - R `gsDesign` 4.0.0 test.type 3/4 futility via `r-oracle.yml` (run 48744501833): 3/4 MATCH (≤ 5.2e-7); case (b) differs by 1.7e-5 as-is, and gsDesign's own (b) bounds miss its own α-spending by 8.8e-7 (≤ 1.7e-8 in the other cases), [p10-gsdesign-futility](reports/p10-gsdesign-futility/) (PR #1570).
+- P8 exit — 10⁶-parameter sensor placement with certified D/A bounds on Tesla T4, 0.74 CU, 1031.89 s, N = 40 dense checks 6/6 CONTAINS, n = 10⁶ `efficiency_lower` 0.998898 ([p8-sensor-1e6](reports/p8-sensor-1e6/), PR #1579).
+- P7 DAD location finding (K = 2, T = 30) on NVIDIA L4 — NO MATCH as-is: sPCE 5.038 ± 0.047 vs published 10.926 ± 0.036; Random baseline 8.270 ± 0.042 matches the published 8.303 ([p7-dad-location](reports/p7-dad-location/), PR #1586).
 
 ### Docs
 
@@ -271,6 +276,7 @@
 - Separate GitHub Pages docs build and deploy jobs (#674).
 - Commit Week 21 goal and held-out status (#671).
 - Gate sections §222 (dual k-DPP batch selection) and §223 (group-sequential futility) committed byte-identically (PR #1563); §220 committed with PR #1564.
+- Runnable example `examples/data_selection.py` (D/V subset, k-DPP, k-center, random; PR #1585); gates §224 (PR #1581) and §225 (PR #1582) committed byte-identically.
 
 ## [0.10.0] — 2026-11-28
 

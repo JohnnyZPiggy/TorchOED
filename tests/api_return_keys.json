@@ -15,6 +15,19 @@
   ],
   "type": "dict"
  },
+ "always_valid_test": {
+  "keys": [
+   "log_lambda",
+   "lower",
+   "p_value",
+   "radius",
+   "reject",
+   "stop",
+   "tau2",
+   "upper"
+  ],
+  "type": "dict"
+ },
  "approximate_design": {
   "keys": [
    "efficiency_bound",
@@ -44,6 +57,26 @@
    "incidence",
    "is_bibd",
    "replications"
+  ],
+  "type": "dict"
+ },
+ "block_randomization": {
+  "keys": [
+   "assignment",
+   "block",
+   "block_size"
+  ],
+  "type": "dict"
+ },
+ "box_a_bound": {
+  "keys": [
+   "E",
+   "eta",
+   "l_a",
+   "lower",
+   "lower_reference",
+   "lower_self",
+   "upper"
   ],
   "type": "dict"
  },
@@ -115,6 +148,9 @@
   "type": "dict"
  },
  "choice_error": {
+  "type": "float"
+ },
+ "cohen_h": {
   "type": "float"
  },
  "compare_designs": {
@@ -340,6 +376,25 @@
   ],
   "type": "dict"
  },
+ "group_sequential_bounds": {
+  "keys": [
+   "bounds",
+   "cumulative_alpha",
+   "increments"
+  ],
+  "type": "dict"
+ },
+ "group_sequential_inflation": {
+  "type": "float"
+ },
+ "group_sequential_power": {
+  "keys": [
+   "crossing",
+   "dpower_dmu",
+   "power"
+  ],
+  "type": "dict"
+ },
  "i_optimality": {
   "type": "tensor"
  },
@@ -363,6 +418,18 @@
   "keys": [
    "gain",
    "ids"
+  ],
+  "type": "dict"
+ },
+ "input_spectrum_design": {
+  "keys": [
+   "amplitudes",
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "omegas",
+   "value",
+   "weights"
   ],
   "type": "dict"
  },
@@ -516,6 +583,9 @@
  "mnl_information": {
   "type": "tensor"
  },
+ "msprt_tau2": {
+  "type": "float"
+ },
  "next_batch": {
   "type": "tensor"
  },
@@ -574,6 +644,18 @@
  "polynomial_features": {
   "type": "tensor"
  },
+ "population_design": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "schedules",
+   "support",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "population_fim": {
   "type": "tensor"
  },
@@ -581,6 +663,23 @@
   "keys": [
    "eig",
    "se"
+  ],
+  "type": "dict"
+ },
+ "power_means": {
+  "keys": [
+   "df",
+   "n",
+   "noncentrality",
+   "power"
+  ],
+  "type": "dict"
+ },
+ "power_proportions": {
+  "keys": [
+   "n",
+   "n_ceil",
+   "power"
   ],
   "type": "dict"
  },
@@ -611,6 +710,20 @@
    "pi",
    "se",
    "t"
+  ],
+  "type": "dict"
+ },
+ "regret_robust_design": {
+  "keys": [
+   "gap",
+   "iterations",
+   "lam",
+   "lower",
+   "opt_bounds",
+   "reason",
+   "upper",
+   "weights",
+   "worst_efficiency_lower"
   ],
   "type": "dict"
  },
@@ -702,6 +815,19 @@
  "screen_maximin": {
   "type": "tensor"
  },
+ "select_subset": {
+  "keys": [
+   "greedy_value",
+   "iterations",
+   "loss",
+   "reason",
+   "subset",
+   "swaps",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
  "sensor_a_certificate": {
   "keys": [
    "c_lower",
@@ -712,6 +838,26 @@
    "gap_upper",
    "phi_lower",
    "probes"
+  ],
+  "type": "dict"
+ },
+ "sensor_a_placement": {
+  "keys": [
+   "binary_value",
+   "gap",
+   "greedy_bound",
+   "greedy_value",
+   "iterations",
+   "loss",
+   "loss_bound",
+   "lower",
+   "reason",
+   "start",
+   "subset",
+   "swaps",
+   "topk_value",
+   "value",
+   "weights"
   ],
   "type": "dict"
  },
@@ -795,8 +941,37 @@
   ],
   "type": "dict"
  },
+ "stratified_randomization": {
+  "keys": [
+   "assignment",
+   "block",
+   "stratum_block_index"
+  ],
+  "type": "dict"
+ },
  "v_optimality": {
   "type": "tensor"
+ },
+ "wasserstein_nature": {
+  "keys": [
+   "Q",
+   "gamma",
+   "lam",
+   "transport_cost",
+   "value"
+  ],
+  "type": "dict"
+ },
+ "wasserstein_robust_design": {
+  "keys": [
+   "Q",
+   "Q_bar",
+   "iterations",
+   "upper",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
  },
  "weighted_information": {
   "type": "tensor"

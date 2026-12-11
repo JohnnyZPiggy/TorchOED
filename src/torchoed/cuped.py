@@ -6,10 +6,6 @@ from .analysis import _f_survival
 from .information import _coefficient_power
 
 
-def _is_finite_real(val: float) -> bool:
-    return not isinstance(val, bool) and isinstance(val, (int, float)) and val == val and abs(float(val)) != float("inf")
-
-
 def _gauss_legendre_01(nodes: int) -> tuple[torch.Tensor, torch.Tensor]:
     j = torch.arange(1, nodes, dtype=torch.float64)
     off = j / torch.sqrt(4.0 * j * j - 1.0)
@@ -29,21 +25,20 @@ def ancova_power(
     power: float | None = None,
     nodes: int = 128,
 ) -> dict[str, int | float]:
-    """Exact unconditional ANCOVA/CUPED power or minimal equal-arm sample size (docs/P10_GATE.md §218 (b)–(e))."""
-    if not _is_finite_real(delta) or not _is_finite_real(sigma_y) or sigma_y <= 0.0:
-        raise ValueError("delta must be finite and sigma_y must be finite and positive")
-    if isinstance(k, bool) or not isinstance(k, int) or k < 0 or isinstance(nodes, bool) or not isinstance(nodes, int) or nodes < 1:
-        raise ValueError("k must be int >= 0 and nodes must be int >= 1")
-    if not _is_finite_real(r2) or not (0.0 <= float(r2) < 1.0) or (k == 0 and float(r2) != 0.0) or not _is_finite_real(alpha) or not (0.0 < float(alpha) < 1.0):
-        raise ValueError("invalid r2 or alpha")
+    """Exact unconditional ANCOVA/CUPED power or minimal equal-arm sample size (docs/P10_GATE.md §218 (b)–(e)).
+
+    With the default 128 nodes the quadrature error grows for k >= 3 (~1e-6 at k = 5, n = 6); pass more ``nodes`` for high k.
+    """
+    if sigma_y <= 0.0 or k < 0 or nodes < 1 or not (0.0 <= r2 < 1.0) or (k == 0 and r2 != 0.0) or not (0.0 < alpha < 1.0):
+        raise ValueError("invalid ancova_power parameters")
     if (n is None) == (power is None):
         raise ValueError("provide exactly one of n or power")
 
     n_min = 2 if k == 0 else max(2, (k + 5) // 2)
     if n is not None:
-        if isinstance(n, bool) or not isinstance(n, int) or n < n_min:
-            raise ValueError(f"n must be an integer >= {n_min}")
-    elif not _is_finite_real(power) or not (float(alpha) < float(power) < 1.0) or float(delta) == 0.0:
+        if n < n_min:
+            raise ValueError(f"n must be >= {n_min}")
+    elif not (alpha < power < 1.0) or delta == 0.0:
         raise ValueError("power must be in (alpha, 1) with nonzero delta")
 
     sigma_e2, d2 = float(sigma_y) ** 2 * (1.0 - float(r2)), float(delta) ** 2
@@ -87,28 +82,22 @@ def ancova_power(
 
 def cuped_estimate(y: torch.Tensor, treatment: torch.Tensor, X: torch.Tensor) -> dict[str, torch.Tensor | float | int]:
     """Pooled-slope ANCOVA/CUPED OLS estimator ``y ~ 1 + T + X`` (docs/P10_GATE.md §218 (b))."""
-    if (
-        not isinstance(y, torch.Tensor) or not isinstance(treatment, torch.Tensor) or not isinstance(X, torch.Tensor)
-        or y.ndim != 1 or treatment.ndim != 1 or X.ndim not in (1, 2)
-        or y.shape[0] != treatment.shape[0] or y.shape[0] != X.shape[0]
-        or y.dtype != torch.float64 or treatment.dtype != torch.float64 or X.dtype != torch.float64
-        or y.device != treatment.device or y.device != X.device
-        or not bool(torch.isfinite(y).all()) or not bool(torch.isfinite(X).all())
-        or not bool(((treatment == 0.0) | (treatment == 1.0)).all())
-    ):
-        raise ValueError("y, treatment (in {0, 1}), and X must be finite float64 tensors of matching length")
     X2 = X.unsqueeze(1) if X.ndim == 1 else X
     N, k = int(X2.shape[0]), int(X2.shape[1])
     df = N - k - 2
-    if df < 1 or float(treatment.sum().item()) in (0.0, float(N)):
-        raise ValueError("require both treatment arms present and N > k + 2")
+    if (
+        y.shape[0] != N or treatment.shape[0] != N
+        or not bool(((treatment == 0.0) | (treatment == 1.0)).all())
+        or df < 1 or float(treatment.sum().item()) in (0.0, float(N))
+    ):
+        raise ValueError("require matching lengths, treatment in {0, 1} with both arms present, and N > k + 2")
 
     Z = torch.cat((torch.ones((N, 1), dtype=torch.float64, device=y.device), treatment.unsqueeze(1), X2), dim=1)
     coef = torch.linalg.lstsq(Z, y).solution
     rss = float((y - Z @ coef).square().sum().item())
     ztz_inv = torch.linalg.inv(Z.T @ Z)
     effect = float(coef[1].item())
-    se = (max(0.0, rss / df * float(ztz_inv[1, 1].item()))) ** 0.5
-    t_stat = effect / se if se > 0.0 else (float("inf") if effect != 0.0 else 0.0)
+    se = (rss / df * float(ztz_inv[1, 1].item())) ** 0.5
+    t_stat = effect / se
     p_val = float(_f_survival(torch.tensor(t_stat * t_stat, dtype=torch.float64, device=y.device), 1, df).item())
     return {"effect": effect, "se": se, "df": df, "t": t_stat, "p_value": p_val, "slope": coef[2:]}

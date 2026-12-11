@@ -1,6 +1,7 @@
 """Tests for exact ANCOVA/CUPED power, sample size, and estimator (§218)."""
 
 import math
+
 import pytest
 import torch
 
@@ -50,7 +51,7 @@ def test_monte_carlo_power_and_variance() -> None:
     eps = math.sqrt(1.0 - r2) * torch.randn((trials, N), generator=gen, dtype=torch.float64)
     y = delta * t_vec[None, :] + math.sqrt(r2) * X[:, :, 0] + eps
 
-    # Check cuped_estimate matches vectorized batch OLS on first 10 trials
+    # Check cuped_estimate matches vectorized batch OLS and p-values on first 5 trials
     ones = torch.ones((trials, N, 1), dtype=torch.float64)
     Z = torch.cat((ones, t_vec.view(1, N, 1).expand(trials, N, 1), X), dim=2)
     ZTZ = Z.transpose(1, 2) @ Z
@@ -60,11 +61,16 @@ def test_monte_carlo_power_and_variance() -> None:
     eff = coef[:, 1]
     se = torch.sqrt(rss / df * ztz_inv[:, 1, 1])
     t_stat = eff / se
+    p_vals = _f_survival(t_stat.square(), 1, df)
     for idx in range(5):
         est = cuped_estimate(y[idx], t_vec, X[idx])
-        assert abs(est["effect"] - float(eff[idx])) <= 1e-12 and abs(est["se"] - float(se[idx])) <= 1e-12 and est["df"] == df
+        assert (
+            abs(est["effect"] - float(eff[idx])) <= 1e-12
+            and abs(est["se"] - float(se[idx])) <= 1e-12
+            and est["df"] == df
+            and abs(est["p_value"] - float(p_vals[idx])) <= 1e-12
+        )
 
-    p_vals = _f_survival(t_stat.square(), 1, df)
     rej_rate = float((p_vals < 0.05).to(torch.float64).mean().item())
     pwr_se = math.sqrt(pwr_res["power"] * (1.0 - pwr_res["power"]) / trials)
     assert abs(rej_rate - pwr_res["power"]) <= 3.0 * pwr_se

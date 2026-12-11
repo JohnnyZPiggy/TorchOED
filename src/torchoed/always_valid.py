@@ -334,19 +334,19 @@ def always_valid_ttest(
     """
     if not isinstance(x, torch.Tensor) or x.ndim != 1 or x.dtype != torch.float64:
         raise ValueError("x must be a 1-D float64 tensor")
-    if not _is_finite_real(alpha) or not (0.0 < alpha < 1.0):
+    if not (0.0 < alpha < 1.0):
         raise ValueError("alpha must be in (0, 1)")
     has_g = g is not None
     has_eh = effect is not None or horizon is not None
     if has_g == has_eh:
         raise ValueError("provide exactly one of g or (effect, horizon)")
     if has_g:
-        if not _is_finite_real(g) or g <= 0.0:  # type: ignore[arg-type]
-            raise ValueError("g must be finite and positive")
+        if not (g > 0.0):  # type: ignore[operator]
+            raise ValueError("g must be positive")
         g_val = float(g)  # type: ignore[arg-type]
     else:
-        if effect is None or horizon is None or isinstance(horizon, bool) or not isinstance(horizon, int) or horizon < 2:
-            raise ValueError("provide both effect and integer horizon >= 2")
+        if effect is None or horizon is None or horizon < 2:
+            raise ValueError("provide both effect and horizon >= 2")
         g_val = max(0.0, ((horizon - 1) * float(effect) ** 2 - 1.0) / horizon)
         if g_val <= 0.0:
             raise ValueError("no positive g maximizes the plug-in evidence at this horizon; choose g directly")
@@ -387,8 +387,4 @@ def always_valid_ttest(
     upper = torch.cummin(raw_hi, dim=0).values
     hits = torch.nonzero(log_e >= thresh, as_tuple=False)
     stop = int(hits[0].item()) if hits.numel() > 0 else -1
-    return {
-        "log_e": log_e, "p_value": p_value,
-        "lower": lower, "upper": upper, "radius": radius,
-        "reject": stop >= 0, "stop": stop, "g": g_val,
-    }
+    return {"log_e": log_e, "p_value": p_value, "lower": lower, "upper": upper, "radius": radius, "reject": stop >= 0, "stop": stop, "g": g_val}

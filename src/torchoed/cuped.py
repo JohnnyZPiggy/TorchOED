@@ -1,6 +1,5 @@
 """Exact ANCOVA/CUPED power, sample size, and OLS regression-adjusted estimator (docs/P10_GATE.md §218)."""
 
-import math
 import torch
 
 from .analysis import _f_survival
@@ -51,7 +50,7 @@ def ancova_power(
     s_nodes, w_nodes = _gauss_legendre_01(nodes) if k > 0 else (torch.empty(0), torch.empty(0))
     u_nodes = s_nodes.pow(2.0 / k) if k > 0 else torch.empty(0)
     log1m_u = torch.log1p(-u_nodes) if k > 0 else torch.empty(0)
-    log_gamma_half_k = math.lgamma(0.5 * k) if k > 0 else 0.0
+    log_gamma_half_k = float(torch.lgamma(torch.tensor(0.5 * k, dtype=torch.float64))) if k > 0 else 0.0
 
     def _eval_power(r_arm: int) -> float:
         N, a = 2 * r_arm, 2.0 / r_arm
@@ -60,7 +59,7 @@ def ancova_power(
             lam = torch.tensor([d2 / (sigma_e2 * a)], dtype=torch.float64)
             return float(_coefficient_power(lam, df, float(alpha), r=1).item())
         b = 0.5 * (N - k - 1)
-        log_beta = log_gamma_half_k + math.lgamma(b) - math.lgamma(0.5 * k + b)
+        log_beta = log_gamma_half_k + float(torch.lgamma(torch.tensor(b, dtype=torch.float64)) - torch.lgamma(torch.tensor(0.5 * k + b, dtype=torch.float64)))
         dens = (2.0 / k) * torch.exp((b - 1.0) * log1m_u - log_beta)
         lam = (d2 / (sigma_e2 * a)) * (1.0 - u_nodes)
         return float((w_nodes * dens * _coefficient_power(lam, df, float(alpha), r=1)).sum().item())
@@ -109,7 +108,7 @@ def cuped_estimate(y: torch.Tensor, treatment: torch.Tensor, X: torch.Tensor) ->
     rss = float((y - Z @ coef).square().sum().item())
     ztz_inv = torch.linalg.inv(Z.T @ Z)
     effect = float(coef[1].item())
-    se = math.sqrt(max(0.0, rss / df * float(ztz_inv[1, 1].item())))
+    se = (max(0.0, rss / df * float(ztz_inv[1, 1].item()))) ** 0.5
     t_stat = effect / se if se > 0.0 else (float("inf") if effect != 0.0 else 0.0)
     p_val = float(_f_survival(torch.tensor(t_stat * t_stat, dtype=torch.float64, device=y.device), 1, df).item())
     return {"effect": effect, "se": se, "df": df, "t": t_stat, "p_value": p_val, "slope": coef[2:]}

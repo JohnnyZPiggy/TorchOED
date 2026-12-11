@@ -29,25 +29,27 @@ def test_a_screening_oracle_190d() -> None:
 
 
 def test_a_screened_matches_unscreened() -> None:
+    m = 20_000
     for seed in (15410, 15411, 15412):
-        F = torch.randn((20_000, 6), dtype=torch.float64, generator=torch.Generator().manual_seed(seed))
+        F = torch.randn((m, 6), dtype=torch.float64, generator=torch.Generator().manual_seed(seed))
+        r0 = approximate_design(F, "A", method="away", screen_every=0, tol=1e-8)
+        v0 = float(r0["value"])
+        assert float(r0["efficiency_bound"]) >= 1.0 - 1e-8
         for method in ("multiplicative", "away"):
-            r0 = approximate_design(F, "A", method=method, screen_every=0, tol=1e-8)
             removed = 0
 
             def _wrap(F_act: torch.Tensor, w_act: torch.Tensor, *, q: float = -1.0) -> torch.Tensor:
                 nonlocal removed
-                m = screen_kiefer(F_act, w_act, q=q)
-                removed += int(m.sum().item())
-                return m
+                mask = screen_kiefer(F_act, w_act, q=q)
+                removed += int(mask.sum().item())
+                return mask
 
             with patch.object(approx_mod, "screen_kiefer", side_effect=_wrap):
                 r1 = approximate_design(F, "A", method=method, screen_every=10, tol=1e-8)
-            v0, v1 = float(r0["value"]), float(r1["value"])
+            v1 = float(r1["value"])
             assert abs(v1 - v0) <= 1e-8 * max(1.0, abs(v0))
-            assert float(r0["efficiency_bound"]) >= 1.0 - 1e-8
             assert float(r1["efficiency_bound"]) >= 1.0 - 1e-8
-            assert removed >= int(0.9 * 20_000)
+            assert removed >= int(0.9 * m)
 
 
 def test_adaptive_screening_interval_fewer_passes() -> None:

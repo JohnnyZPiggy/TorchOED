@@ -1,4 +1,4 @@
-"""D- and V-optimal subset selection on embeddings (P10; §198 (d), §205, §219)."""
+"""D- and V-optimal subset selection and dual k-DPP batch selection on embeddings (P10; §198 (d), §205, §219, §222)."""
 
 import torch
 
@@ -258,3 +258,112 @@ def select_subset(
         "iterations": iters,
         "reason": reason,
     }
+
+
+def _dpp_sample(
+    Z: torch.Tensor, lam: torch.Tensor, V: torch.Tensor, k: int, generator: torch.Generator | None
+) -> tuple[torch.Tensor, float]:
+    r, dev, gen_dev = int(lam.numel()), Z.device, (generator.device if generator is not None else Z.device)
+    log_lam = torch.log(lam)
+    log_E = torch.full((k + 1, r + 1), float("-inf"), dtype=torch.float64, device=dev)
+    log_E[0, :] = 0.0
+    for j in range(1, r + 1):
+        lm = min(j, k)
+        log_E[1 : lm + 1, j] = torch.logaddexp(log_E[1 : lm + 1, j - 1], log_lam[j - 1] + log_E[:lm, j - 1])
+    us = torch.rand((r + k,), dtype=torch.float64, device=gen_dev, generator=generator)
+    log_us, u_items = torch.log(us[:r]).tolist(), us[r:].tolist()
+    log_lam_l, log_E_l = log_lam.tolist(), log_E.tolist()
+    chosen_j, l_rem = [], k
+    for j in range(r, 0, -1):
+        if l_rem == 0:
+            break
+        if l_rem == j or log_us[r - j] < log_lam_l[j - 1] + log_E_l[l_rem - 1][j - 1] - log_E_l[l_rem][j]:
+            chosen_j.append(j - 1)
+            l_rem -= 1
+    Y = Z @ (V[:, chosen_j] * lam[chosen_j].rsqrt())
+    Q, rho, chosen, m_eff = torch.eye(k, dtype=torch.float64, device=dev), Y.square().sum(dim=1), [], int(Z.shape[0])
+    for step in range(k):
+        h = k - step
+        if step > 0 and (float(rho.min().item()) < -1e-10 or abs(float(rho.sum().item()) - h) > 1e-6 * h):
+            rho = (Y @ Q).square().sum(dim=1)
+        cdf = torch.cumsum(rho.clamp_min(0.0), dim=0)
+        idx = min(int(torch.searchsorted(cdf, u_items[step] * float(cdf[-1].item())).item()), m_eff - 1)
+        chosen.append(idx)
+        if step + 1 < k:
+            v = Q.T @ Y[idx]
+            vh = v / torch.linalg.vector_norm(v)
+            rho = rho - (Y @ (Q @ vh)).square()
+            w = vh.clone()
+            w[0] += 1.0 if float(vh[0].item()) >= 0.0 else -1.0
+            w = w / torch.linalg.vector_norm(w)
+            Q = (Q - 2.0 * torch.outer(Q @ w, w))[:, 1:]
+    return torch.tensor(chosen, dtype=torch.int64, device=dev), log_E_l[k][r]
+
+
+def _dpp_map(Z: torch.Tensor, lam: torch.Tensor, k: int) -> dict[str, torch.Tensor | float | int]:
+    m_eff, d, dev = int(Z.shape[0]), int(Z.shape[1]), Z.device
+    rho, U_sel, sel_mask = Z.square().sum(dim=1), torch.empty((d, k), dtype=torch.float64, device=dev), torch.zeros(m_eff, dtype=torch.bool, device=dev)
+    chosen, r_vals, rho_vals = [], [], []
+    for j in range(k):
+        r_vals.append(float(torch.topk(rho.masked_fill(sel_mask, 0.0).clamp_min(0.0), k).values.sum().item()))
+        i = int(rho.masked_fill(sel_mask, float("-inf")).argmax().item())
+        chosen.append(i)
+        sel_mask[i] = True
+        rho_vals.append(float(rho[i].item()))
+        zi = Z[i]
+        for _ in range(2 if j > 0 else 0):
+            zi = zi - U_sel[:, :j] @ (U_sel[:, :j].T @ zi)
+        u = zi / torch.linalg.vector_norm(zi)
+        U_sel[:, j], rho = u, rho - (Z @ u).square()
+    log_det = float(torch.tensor(rho_vals, dtype=torch.float64).log().sum().item())
+    log_u1 = float(torch.tensor(r_vals, dtype=torch.float64).log().sum().item())
+    log_u2 = log_det + k * float(torch.tensor(float(k), dtype=torch.float64).log().item())
+    log_upper = min(log_u1, log_u2, float(torch.log(lam[-k:]).sum().item()))
+    return {"indices": torch.tensor(chosen, dtype=torch.int64, device=dev), "log_det": log_det, "log_upper": log_upper, "log_gap": log_upper - log_det}
+
+
+def dpp_batch(
+    X: torch.Tensor, k: int, *, mode: str = "sample", given: torch.Tensor | None = None,
+    generator: torch.Generator | None = None, rank_tol: float = 1e-10,
+) -> dict[str, torch.Tensor | float | int]:
+    """Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (§222, docs/P10_GATE.md).
+
+    float64; exact in real arithmetic; the rank tolerance decides the support. Cost O(m d k + d^3).
+    """
+    if not isinstance(X, torch.Tensor) or X.ndim != 2 or X.dtype != torch.float64 or X.shape[0] < 1 or X.shape[1] < 1 or not bool(torch.isfinite(X).all()):
+        raise ValueError("X must be a finite 2-D float64 tensor")
+    m, d, dev = int(X.shape[0]), int(X.shape[1]), X.device
+    if type(k) is not int or k < 0 or mode not in ("sample", "map") or not (rank_tol > 0.0 and rank_tol != float("inf")):
+        raise ValueError("invalid k, mode, or rank_tol")
+    avail, Z = None, X
+    if given is not None:
+        if not isinstance(given, torch.Tensor) or given.ndim != 1 or given.dtype != torch.int64:
+            raise ValueError("given must be a 1-D int64 tensor")
+        if given.numel() > 0:
+            if bool((given < 0).any()) or bool((given >= m).any()) or int(torch.unique(given).numel()) != int(given.numel()) or int(given.numel()) > d:
+                raise ValueError("given indices must be distinct, in [0, m), and full row rank")
+            Q_A, R_A = torch.linalg.qr(X[given].T, mode="reduced")
+            dr = R_A.diagonal().abs()
+            if float(dr.max().item()) == 0.0 or float(dr.min().item()) <= rank_tol * float(dr.max().item()):
+                raise ValueError("given rows are rank-deficient")
+            mask = torch.ones(m, dtype=torch.bool, device=dev)
+            mask[given] = False
+            avail = torch.nonzero(mask, as_tuple=False).squeeze(1)
+            Z = X[avail] - (X[avail] @ Q_A) @ Q_A.T
+    evals, evecs = torch.linalg.eigh(0.5 * (Z.T @ Z + (Z.T @ Z).T))
+    lam_max = float(evals[-1].item())
+    pos = evals > (rank_tol * lam_max) if lam_max > 0.0 else torch.zeros_like(evals, dtype=torch.bool)
+    lam, V, r = evals[pos], evecs[:, pos], int(pos.sum().item())
+    if k > r:
+        raise ValueError(f"k={k} exceeds numerical rank r={r}")
+    if k == 0:
+        empty = torch.empty((0,), dtype=torch.int64, device=dev)
+        return {"indices": empty, "rank": r, "log_normalizer": 0.0} if mode == "sample" else {"indices": empty, "rank": r, "log_det": 0.0, "log_upper": 0.0, "log_gap": 0.0}
+    if mode == "sample":
+        idx, log_norm = _dpp_sample(Z, lam, V, k, generator)
+        return {"indices": avail[idx] if avail is not None else idx, "rank": r, "log_normalizer": log_norm}
+    res = _dpp_map(Z, lam, k)
+    if avail is not None:
+        res["indices"] = avail[res["indices"]]  # type: ignore[index]
+    res["rank"] = r
+    return res

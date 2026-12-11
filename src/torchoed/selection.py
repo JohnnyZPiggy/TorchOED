@@ -1,6 +1,119 @@
-"""D-optimal subset selection on embeddings (P10; §198 (d), §205)."""
+"""D- and V-optimal subset selection on embeddings (P10; §198 (d), §205, §219)."""
 
 import torch
+
+
+def _select_subset_v(
+    Xf: torch.Tensor,
+    k: int,
+    ridge_f: float,
+    max_swaps: int,
+    relax_iter: int,
+    tol: float,
+    B: torch.Tensor,
+) -> dict[str, torch.Tensor | float | int | str]:
+    m, d = int(Xf.shape[0]), int(Xf.shape[1])
+    dev = Xf.device
+    eye_d = torch.eye(d, dtype=torch.float64, device=dev)
+    Bs = 0.5 * (B + B.T)
+
+    def _eval_v(idx: torch.Tensor) -> tuple[float, torch.Tensor, torch.Tensor]:
+        Xs = Xf[idx]
+        M = ridge_f * eye_d + Xs.T @ Xs
+        L = torch.linalg.cholesky(0.5 * (M + M.T))
+        H = torch.cholesky_inverse(L)
+        HB = H @ Bs
+        C = HB @ H
+        return float(torch.diagonal(HB).sum().item()), H, 0.5 * (C + C.T)
+
+    # 1. Greedy with O(m d) rank-one updates (§219 (b), (d))
+    H = eye_d / ridge_f
+    C = Bs / (ridge_f * ridge_f)
+    alpha_vec = Xf.pow(2).sum(dim=-1) / ridge_f
+    beta_vec = ((Xf @ C) * Xf).sum(dim=-1)
+    selected = torch.zeros(m, dtype=torch.bool, device=dev)
+    chosen: list[int] = []
+    for _ in range(k):
+        gains = (beta_vec / (1.0 + alpha_vec)).masked_fill(selected, float("-inf"))
+        j = int(gains.argmax().item())
+        chosen.append(j)
+        selected[j] = True
+        xj = Xf[j]
+        u, v = H @ xj, C @ xj
+        r = 1.0 / (1.0 + float((xj * u).sum().item()))
+        bj = float((xj * v).sum().item())
+        H = H - r * torch.outer(u, u)
+        C = C - r * (torch.outer(u, v) + torch.outer(v, u)) + (r * r * bj) * torch.outer(u, u)
+        xu, xv = Xf @ u, Xf @ v
+        alpha_vec = alpha_vec - r * xu.pow(2)
+        beta_vec = beta_vec - 2.0 * r * xu * xv + (r * r * bj) * xu.pow(2)
+
+    subset = torch.tensor(chosen, dtype=torch.long, device=dev)
+    greedy_val, H, C = _eval_v(subset)
+    val = greedy_val
+
+    # 2. 1-swap local search with Cholesky refresh (§219 (b), (c))
+    swaps = 0
+    if k < m and max_swaps > 0:
+        for _ in range(max_swaps):
+            XH, XC = Xf @ H, Xf @ C
+            a_all = (XH * Xf).sum(dim=-1)
+            b_all = (XC * Xf).sum(dim=-1)
+            a_i, b_i = a_all[subset], b_all[subset]
+            q = 1.0 - a_i
+            h_mat = XH[subset] @ Xf.T
+            c_mat = XC[subset] @ Xf.T
+            a_p = a_all[None, :] + h_mat.square() / q[:, None]
+            b_p = b_all[None, :] + 2.0 * h_mat * c_mat / q[:, None] + h_mat.square() * (b_i / (q * q))[:, None]
+            phi_swap = val + (b_i / q)[:, None] - b_p / (1.0 + a_p)
+            phi_swap = torch.where((q[:, None] > 0.0) & torch.isfinite(phi_swap), phi_swap, float("inf"))
+            phi_swap[:, subset] = float("inf")
+            flat_idx = int(phi_swap.argmin().item())
+            i_pos, j_new = divmod(flat_idx, m)
+            if float(phi_swap[i_pos, j_new].item()) >= val - 1e-12 * max(1.0, val):
+                break
+            cand = subset.clone()
+            cand[i_pos] = j_new
+            new_val, H_new, C_new = _eval_v(cand)
+            if val - new_val <= 1e-12 * max(1.0, val):
+                break
+            subset, val, H, C = cand, new_val, H_new, C_new
+            swaps += 1
+
+    # 3. Relaxed Frank-Wolfe lower bound on W_k (§219 (a))
+    w = torch.full((m,), float(k) / float(m), dtype=torch.float64, device=dev)
+    lower, reason, iters, Xt = 0.0, "max_iter", 0, Xf.T
+    for t in range(relax_iter):
+        iters = t + 1
+        Mw = ridge_f * eye_d + (Xt * w) @ Xf
+        Lw = torch.linalg.cholesky(0.5 * (Mw + Mw.T))
+        Hw = torch.cholesky_inverse(Lw)
+        HB = Hw @ Bs
+        phi_w = float(torch.diagonal(HB).sum().item())
+        Cw = HB @ Hw
+        s = ((Xf @ Cw) * Xf).sum(dim=-1)
+        top_vals, top_idx = torch.topk(s, k)
+        gap = float(top_vals.sum().item() - (w * s).sum().item())
+        lb = max(0.0, phi_w - max(0.0, gap))
+        if lb > lower:
+            lower = lb
+        if val - lower <= tol * max(1.0, abs(val)):
+            reason = "converged"
+            break
+        step = 2.0 / (t + 2.0)
+        w.mul_(1.0 - step)
+        w[top_idx] += step
+
+    return {
+        "subset": subset.sort().values,
+        "value": float(val),
+        "greedy_value": float(greedy_val),
+        "swaps": swaps,
+        "lower": float(lower),
+        "loss": float(val - lower),
+        "iterations": iters,
+        "reason": reason,
+    }
 
 
 def select_subset(
@@ -11,11 +124,14 @@ def select_subset(
     max_swaps: int = 200,
     relax_iter: int = 500,
     tol: float = 1e-6,
+    criterion: str = "D",
+    B: torch.Tensor | None = None,
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Select a D-optimal size-``k`` subset of rows of ``X`` via greedy + 1-swap + relaxed FW upper bound.
+    """Select a D- or V-optimal size-``k`` subset of rows of ``X`` via greedy + 1-swap + relaxed FW bound.
 
-    Uses the §205 / §198 (d) objective ``Psi(S) = log det(ridge * I_d + X_S^T X_S) - d log(ridge)``
-    entirely in ``d x d`` space. Float64 bounds, not interval certificates.
+    For ``criterion="D"`` (§205, §198 (d)), maximizes ``Psi(S) = log det(ridge * I_d + X_S^T X_S) - d log(ridge)``.
+    For ``criterion="V"`` (docs/P10_GATE.md §219), minimizes ``Phi_V(S) = tr(B (ridge * I_d + X_S^T X_S)^{-1})``
+    for symmetric PSD ``B`` (PSD is the caller's responsibility). Float64 bounds, not interval certificates.
     """
     if (
         not isinstance(X, torch.Tensor)
@@ -33,6 +149,21 @@ def select_subset(
         raise ValueError("ridge must be a finite positive float")
     if type(max_swaps) is not int or max_swaps < 0 or type(relax_iter) is not int or relax_iter < 1 or tol < 0.0:
         raise ValueError("invalid solver parameters")
+    if criterion not in ("D", "V"):
+        raise ValueError("criterion must be 'D' or 'V'")
+    if criterion == "D" and B is not None:
+        raise ValueError("B must be None when criterion='D'")
+    if criterion == "V":
+        if (
+            not isinstance(B, torch.Tensor)
+            or B.shape != (d, d)
+            or B.dtype != torch.float64
+            or B.device != X.device
+            or not bool(torch.isfinite(B).all())
+            or not torch.allclose(B, B.T, rtol=1e-12, atol=1e-12)
+        ):
+            raise ValueError("B must be a finite symmetric float64 (d, d) tensor on X.device when criterion='V'")
+        return _select_subset_v(X.to(dtype=torch.float64), k, float(ridge), max_swaps, relax_iter, float(tol), B)
 
     Xf = X.to(dtype=torch.float64)
     dev = Xf.device

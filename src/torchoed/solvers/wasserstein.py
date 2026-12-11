@@ -59,10 +59,126 @@ def _scenario_stats(F: torch.Tensor, w: torch.Tensor, logdet_opt: torch.Tensor) 
     return ell, (Z * Z).sum(-2) / p
 
 
+def _w_entropic_prox(w: torch.Tensor, a: torch.Tensor, delta: float) -> torch.Tensor:
+    N = w.numel()
+    floor = delta / N
+    log_q = torch.log(w) - a
+    q = torch.exp(log_q - log_q.max())
+    q_s = torch.sort(q, descending=True).values
+    cs = torch.cumsum(q_s, dim=0)
+    rem = 1.0 - (N - torch.arange(1, N + 1, dtype=w.dtype, device=w.device)) * floor
+    tau_cand = rem / cs
+    k_star = int((tau_cand * q_s > floor).sum().item())
+    return torch.clamp(tau_cand[max(k_star, 1) - 1] * q, min=floor)
+
+
+def _gamma_entropic_prox(
+    gamma: torch.Tensor,
+    a_v: torch.Tensor,
+    pi_a: torch.Tensor,
+    cost_a: torch.Tensor,
+    kept: torch.Tensor,
+    eps: float,
+) -> torch.Tensor:
+    log_b = torch.where(kept, torch.log(gamma.clamp_min(1e-300)) - a_v[None, :], gamma.new_full((), -float("inf")))
+
+    def _u(lam: float) -> torch.Tensor:
+        return pi_a[:, None] * torch.softmax(log_b - lam * cost_a, dim=-1)
+
+    u0 = _u(0.0)
+    if eps == 0.0 or eps == float("inf") or float((u0 * cost_a).sum().item()) <= eps:
+        return u0
+    lo, hi = 0.0, 1.0
+    while float((_u(hi) * cost_a).sum().item()) > eps and hi < 1e300:
+        hi *= 2.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if float((_u(mid) * cost_a).sum().item()) > eps:
+            lo = mid
+        else:
+            hi = mid
+    return _u(0.5 * (lo + hi))
+
+
+def _mirror_prox_design(
+    F: torch.Tensor,
+    logdet_opt: torch.Tensor,
+    pi: torch.Tensor,
+    cost: torch.Tensor,
+    eps: float,
+    delta: float,
+    iters: int,
+    step: float | None,
+    a_min: float,
+) -> dict[str, torch.Tensor | float | int]:
+    S, N, p = F.shape
+    wasserstein_nature(F.new_zeros((S,)), pi, cost, eps)
+    if step is None:
+        R = float((F * F).sum(-1).max().item())
+        mu = delta * a_min
+        G = (R / p) / mu
+        H = (R * R / p) / (mu * mu)
+        L = 0.5 * (H + (H * H + 4.0 * G * G) ** 0.5)
+        eta = 1.0 / L
+    else:
+        eta = float(step)
+
+    active = pi > 0
+    pi_a, cost_a = pi[active], cost[active]
+    kept = (cost_a == 0.0) if eps == 0.0 else torch.ones_like(cost_a, dtype=torch.bool)
+    c_avg = float((pi_a[:, None] * cost_a).sum().item()) / S
+    rho = 0.0 if eps == 0.0 else (1.0 if (eps == float("inf") or c_avg == 0.0) else min(1.0, eps / (2.0 * c_avg)))
+    eye_a = torch.eye(S, dtype=F.dtype, device=F.device)[active]
+    gamma = (1.0 - rho) * (pi_a[:, None] * eye_a) + rho * (pi_a[:, None] / S)
+    w = F.new_full((N,), 1.0 / N)
+
+    w_sum, gamma_sum = F.new_zeros((N,)), torch.zeros_like(gamma)
+    fw_sum, v_sum, inner_sum = F.new_zeros((N,)), F.new_zeros((S,)), 0.0
+    for _ in range(iters):
+        v_z, d_z = _scenario_stats(F, w, logdet_opt)
+        fw_z = -(gamma.sum(dim=0) @ d_z)
+        w_y = _w_entropic_prox(w, eta * fw_z, delta)
+        gamma_y = _gamma_entropic_prox(gamma, eta * v_z, pi_a, cost_a, kept, eps)
+
+        v_y, d_y = _scenario_stats(F, w_y, logdet_opt)
+        Q_y = gamma_y.sum(dim=0)
+        fw_y = -(Q_y @ d_y)
+        w_sum += w_y
+        gamma_sum += gamma_y
+        fw_sum += fw_y
+        v_sum += v_y
+        inner_sum += float((fw_y * w_y).sum().item() + (Q_y * v_y).sum().item())
+
+        w = _w_entropic_prox(w, eta * fw_y, delta)
+        gamma = _gamma_entropic_prox(gamma, eta * v_y, pi_a, cost_a, kept, eps)
+
+    w_bar, Q_bar = w_sum / iters, (gamma_sum / iters).sum(dim=0)
+    fw_bar, v_bar = fw_sum / iters, v_sum / iters
+    v_b, d_b = _scenario_stats(F, w_bar, logdet_opt)
+    nat_b = wasserstein_nature(v_b, pi, cost, eps)
+    lower, Q_star = float(nat_b["value"]), nat_b["Q"]
+    g = Q_bar @ d_b
+    upper1 = float((Q_bar * v_b).sum().item()) + delta * float(g.mean().item()) + (1.0 - delta) * float(g.max().item()) - float((g * w_bar).sum().item())
+    min_w = delta * float(fw_bar.mean().item()) + (1.0 - delta) * float(fw_bar.min().item())
+    min_gamma = float(wasserstein_nature(v_bar, pi, cost, eps)["value"])
+    gap_bound = inner_sum / iters - (min_w + min_gamma)
+    return {
+        "weights": w_bar, "value": lower, "upper": min(upper1, lower + gap_bound),
+        "Q": Q_star, "Q_bar": Q_bar, "iterations": iters, "gap_bound": gap_bound,
+    }
+
+
 def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: torch.Tensor,
                               cost: torch.Tensor, eps: float, *, delta: float = 1e-3,
-                              iters: int = 20_000, step: float | None = None) -> dict[str, torch.Tensor | float | int]:
-    """1-Wasserstein DRO D-efficiency by §212 (b) projected supergradient ascent and (c) certificate."""
+                              iters: int = 20_000, step: float | None = None,
+                              method: str = "supergradient") -> dict[str, torch.Tensor | float | int]:
+    """1-Wasserstein DRO D-efficiency by §212 supergradient or §225 mirror-prox with certified duality gap.
+
+    For ``method="mirror_prox"`` (§225), ``step=None`` uses the proved but typically very slow default
+    ``eta = 1/L``; the returned lower/upper/gap certificates are valid for any positive ``step``.
+    """
+    if method not in ("supergradient", "mirror_prox"):
+        raise ValueError("method must be 'supergradient' or 'mirror_prox'")
     if F.ndim != 3 or F.dtype != torch.float64 or min(F.shape) < 1:
         raise ValueError("F must be a non-empty float64 (S, N, p) tensor")
     S, N, p = F.shape
@@ -75,6 +191,8 @@ def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: tor
     a = float(torch.linalg.eigvalsh((F * u[:, None]).transpose(-1, -2) @ F).min().item())
     if a <= 0.0:
         raise ValueError("each scenario's candidate rows must span R^p")
+    if method == "mirror_prox":
+        return _mirror_prox_design(F, logdet_opt, pi, cost, eps, delta, iters, step, a)
     if step is None:
         G = (N ** 0.5) * float((F * F).sum(-1).max().item()) / (p * delta * a)
         eta = (2.0 ** 0.5) / (G * (iters ** 0.5))

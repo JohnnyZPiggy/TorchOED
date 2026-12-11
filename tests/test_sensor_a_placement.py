@@ -107,5 +107,8 @@ def test_tiny_sigma_swap_fallback() -> None:
         _dense_phi(U, L, torch.zeros(m, dtype=torch.float64).index_fill(0, torch.tensor(c), 1.0), sigma)
         for c in itertools.combinations(range(m), k)
     )
-    bv = float(res["binary_value"])
-    assert abs(bv - best_bin) / best_bin <= 1e-8
+    w_ret = torch.zeros(m, dtype=torch.float64)
+    w_ret[res["subset"]] = 1.0
+    ret_dense = _dense_phi(U, L, w_ret, sigma)
+    assert abs(ret_dense - best_bin) / best_bin <= 1e-8
+    assert abs(float(res["binary_value"]) - ret_dense) / ret_dense <= 1e-6

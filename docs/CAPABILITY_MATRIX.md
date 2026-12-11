@@ -89,25 +89,25 @@ Every feature PR updates its row. Cell legend: ✅ done with evidence · ◐ par
 ## P8 — inverse problems and dynamical systems (weeks 57–59, 61–63)
 | Capability | Status | Week |
 |---|---|---|
-| sensor placement for linear Bayesian inverse problems (A/D, Lanczos/Hutchinson, 10⁶ parameters); Oracle: dense exact small instances | ◐ `sensor_placement` small-side D (§198 (a), PR #1406); matrix-free `sensor_logdet_bounds` / `sensor_gap_bound` (§198 (b)–(d), PR #1423); rounding `sensor_round` (§205, PR #1470); Poisson example (PR #1474); A-optimal: gate §209 committed (PR #1467), implementation queued; rank-2 updates (PR #1491); `sensor_a_certificate` (§209, PR #1488); A optimizer/rounding: §214 verified ([Math] #1465), queued | W57–59; work-ahead W24 |
-| dynamical systems: ODE sampling times, frequency-domain input design; Oracle: published examples | ◐ `sampling_time_design` (§203, PR #1455); frequency-domain: gate §211 committed (PR #1493), `input_spectrum_design` started | W61–63 |
-| population PK/PD sampling designs; Oracle: `PopED` via `r-oracle.yml` | ◐ `population_fim` (§207, PR #1487); PopED oracle queued | W61–63 |
+| sensor placement for linear Bayesian inverse problems (A/D, Lanczos/Hutchinson, 10⁶ parameters); Oracle: dense exact small instances | ◐ `sensor_placement` small-side D (§198 (a), PR #1406); matrix-free `sensor_logdet_bounds` / `sensor_gap_bound` (§198 (b)–(d), PR #1423); rounding `sensor_round` (§205, PR #1470); Poisson example (PR #1474); A-optimal: `sensor_a_certificate` (§209, PR #1488), `sensor_a_placement` (§214, PR #1509); rank-2 updates (PR #1491); 10⁶-parameter run queued (#1520) | W57–59; work-ahead W24 |
+| dynamical systems: ODE sampling times, frequency-domain input design; Oracle: published examples | ◐ `sampling_time_design` (§203, PR #1455); frequency-domain: gate §211 committed (PR #1493), `input_spectrum_design` D (§211, PR #1507); L/c criterion §217 verified ([Math] #1485), queued (#1523) | W61–63 |
+| population PK/PD sampling designs; Oracle: `PopED` via `r-oracle.yml` | ◐ `population_fim` (§207, PR #1487); PopED 0.7.0 FO match (PR #1511, [p8-poped-fo](../reports/p8-poped-fo/)); `population_design` queued (#1522) | W61–63 |
 
 ## P9 — robust and game-theoretic design (weeks 37–39, 41–43)
 | Capability | Status | Week |
 |---|---|---|
-| maximin efficiency over parameter boxes (branch-and-bound certificates); Oracle: closed-form minimax designs, `ICAOD` | ◐ `box_lower_bound` (§175–§176), `box_hessian_bounds` (§185; `metric=C` §204, PR #1469), `box_affine_bound` (§197, PR #1396); gates §195, §197, §202, §204 (PR #1440); `box_maximin_design` branch-and-bound (§195 (b) + §197, PR #1412); whitened §202 (`whiten=True`, PR #1454: #1389 instance 218 → 32 boxes, 14.6 s → 2.3 s); A-efficiency box bound §215 verified ([Math] #1466), queued | W37–39; work-ahead W24 |
+| maximin efficiency over parameter boxes (branch-and-bound certificates); Oracle: closed-form minimax designs, `ICAOD` | ◐ `box_lower_bound` (§175–§176), `box_hessian_bounds` (§185; `metric=C` §204, PR #1469), `box_affine_bound` (§197, PR #1396); gates §195, §197, §202, §204 (PR #1440); `box_maximin_design` branch-and-bound (§195 (b) + §197, PR #1412); whitened §202 (`whiten=True`, PR #1454: #1389 instance 218 → 32 boxes, 14.6 s → 2.3 s); `metric=C` Emax/logistic (§206, PR #1490); `box_a_bound` (§215, PR #1513) | W37–39; work-ahead W24 |
 | distributionally robust Bayesian designs (φ-divergence ambiguity); Oracle: exact small cases | ◐ `kl_robust_design` supergradient (§186, PR #1371) and mirror-prox (§194, PR #1384) with U_ρ certificate; Wasserstein gate §212 committed (PR #1493) | W41–43; work-ahead W24 |
-| relative (minimax-regret) robust designs; game view (extragradient / PDHG saddle points) | ❌ gate §210 committed (PR #1467); `regret_robust_design` queued | W41–43 |
+| relative (minimax-regret) robust designs; game view (extragradient / PDHG saddle points) | ◐ `regret_robust_design` (§210, PR #1489) | W41–43 |
 
 ## P10 — experimentation platform and ML data selection (weeks 65–67, 69–71)
 | Capability | Status | Week |
 |---|---|---|
-| power and sample size for means and proportions | ❌ | W65–67 |
+| power and sample size for means and proportions | ◐ `power_means` / `power_proportions` (PR #1510); R `pwr` match queued (#1504) | W65–67 |
 | CUPED / regression adjustment | ❌ | W65–67 |
 | stratified and blocked randomization | ❌ | W65–67 |
-| group-sequential designs with alpha spending | ❌ gate §213 committed (PR #1493); implementation started | W65–67 |
-| always-valid sequential tests | ❌ | W65–67 |
+| group-sequential designs with alpha spending | ◐ `group_sequential_bounds` / `_power` / `_inflation` (§213, PR #1508); gsDesign match queued (#1480); futility bounds: [Math] #1527 | W65–67 |
+| always-valid sequential tests | ❌ gate §216 verified ([Math] #1484); `always_valid_test` started (#1518) | W65–67 |
 | D/V-optimal subset selection on embeddings | ❌ | W69–71 |
 | determinant-based batch selection | ❌ | W69–71 |
 | evaluation-set selection with a stated standard error | ❌ [Math] #1452 open | W69–71 |

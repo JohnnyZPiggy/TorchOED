@@ -162,6 +162,14 @@
 - `torchoed.operators.population.population_fim`: §207 FO population Fisher information (full and reduced FO; PR #1487).
 - `torchoed.certificates.sensor.sensor_a_certificate`: §209 matrix-free A-optimal sensor certificate (CG gradient intervals, one-sided Hutchinson bound; PR #1488).
 - Top-level exports batch 4: `sampling_time_design`, `sensor_round`, `infonce_policy_design` (PR #1495).
+- `box_hessian_bounds(metric=C)` for Emax and logistic models (§206, PR #1490).
+- `torchoed.solvers.regret.regret_robust_design`: §210 minimax-regret / relative-efficiency robust A/I designs via mirror-prox with a certified gap (PR #1489).
+- `torchoed.solvers.input_design.input_spectrum_design`: §211 D-optimal input spectra for SISO output-error models (multiplicative rule, efficiency bound; PR #1507).
+- `torchoed.group_sequential.group_sequential_bounds`, `group_sequential_power`, `group_sequential_inflation`: §213 alpha-spending group-sequential bounds (Lan–DeMets OF/Pocock, Hwang–Shih–DeCani; PR #1508).
+- Gate §214 and `torchoed.solvers.sensor.sensor_a_placement`: A-optimal sensor placement with greedy/top-k + 1-swap rounding and bounds (PR #1509).
+- `torchoed.power.power_means`, `power_proportions`, `cohen_h`: power and sample size for means (noncentral t) and proportions (PR #1510).
+- Gate §215 and `torchoed.robust.box_a_bound`: A-efficiency lower bound over parameter boxes (PR #1513).
+- Evidence: PopED 0.7.0 FO FIM match via `r-oracle.yml` run 48661282545 — reduced FO = PopED type 1 (max rel. Δ 7.3e-11), full FO = type 0 (4.4e-9), [p8-poped-fo](reports/p8-poped-fo/) (PR #1511).
 
 ### Fixed
 

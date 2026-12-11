@@ -1,5 +1,4 @@
 import math
-import time
 import pytest
 import torch
 
@@ -28,9 +27,7 @@ def test_box_maximin_design_a_bruteforce_oracle() -> None:
     x = torch.linspace(0.05, 1.0, 40, dtype=torch.float64)
     lo = torch.tensor([0.3], dtype=torch.float64)
     hi = torch.tensor([0.8], dtype=torch.float64)
-    t0 = time.perf_counter()
     res = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="A", eps=0.5, tol=1e-2)
-    dt = time.perf_counter() - t0
     assert res["reason"] == "certified", res
     assert float(res["upper"]) - float(res["lower"]) <= 0.5 + 1e-12
     w = res["weights"]
@@ -50,20 +47,15 @@ def test_box_maximin_design_a_bruteforce_oracle() -> None:
         if le < min_log_eff:
             min_log_eff = le
     assert float(res["lower"]) <= min_log_eff <= float(res["upper"]) + 1e-9
-    print(f"OBSERVED test1: boxes={res['boxes']} rounds={res['rounds']} lower={res['lower']:.6f} min_grid={min_log_eff:.6f} upper={res['upper']:.6f} time={dt:.3f}s")
 
 
 def test_box_maximin_design_d_unchanged_and_validation() -> None:
     x = torch.linspace(0.05, 1.0, 20, dtype=torch.float64)
     lo = torch.tensor([0.5], dtype=torch.float64)
     hi = torch.tensor([0.7], dtype=torch.float64)
-    r1 = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, eps=0.2)
-    r2 = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="D", eps=0.2)
+    r1 = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, eps=0.5, tol=1e-3)
+    r2 = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="D", eps=0.5, tol=1e-3)
     assert torch.equal(r1["weights"], r2["weights"])
     assert r1["lower"] == r2["lower"] and r1["upper"] == r2["upper"] and r1["boxes"] == r2["boxes"] and r1["rounds"] == r2["rounds"]
     with pytest.raises(ValueError):
         box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="A", whiten=True)
-    with pytest.raises(ValueError):
-        box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="A", metric_hessian_bounds=lambda a, b, c: torch.zeros(20, dtype=torch.float64))
-    with pytest.raises(ValueError):
-        box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="I")

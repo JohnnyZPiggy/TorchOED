@@ -53,6 +53,7 @@ def sensor_a_certificate(
     cg_tol: float = 1e-8,
     cg_max_iter: int = 1000,
     generator: torch.Generator | None = None,
+    probe_batch: int | None = None,
 ) -> dict[str, torch.Tensor | float | int]:
     """Matrix-free A-optimal sensor-placement certificate (§209).
 
@@ -73,6 +74,8 @@ def sensor_a_certificate(
         raise ValueError("require sigma > 0, gamma_norm_bound > 0, 0 < eps < 1, 0 < delta < 1")
     if probes is not None and (not isinstance(probes, int) or isinstance(probes, bool) or probes < 1):
         raise ValueError("probes must be a positive integer")
+    if probe_batch is not None and (not isinstance(probe_batch, int) or isinstance(probe_batch, bool) or probe_batch < 1):
+        raise ValueError("probe_batch must be a positive integer")
 
     inv_s2 = 1.0 / (sigma * sigma)
 
@@ -91,11 +94,17 @@ def sensor_a_certificate(
         torch.ceil(torch.tensor(8.0 * float(torch.log(torch.tensor(1.0 / delta))) / (eps * eps))).item()
     )
     gen_dev = generator.device if generator is not None else U.device
-    v = (torch.randint(0, 2, (n, s), generator=generator, device=gen_dev) * 2 - 1).to(dtype=U.dtype, device=U.device)
-    b_p = gamma_half(v)
-    z_p, cg_it_trace = _batched_cg(apply_a, b_p, cg_tol, cg_max_iter)
-    q_lo = (2.0 * (b_p * z_p).sum(dim=0) - (z_p * apply_a(z_p)).sum(dim=0)).clamp_min(0.0)
-    phi_lower = float(q_lo.mean().item() / (1.0 + eps))
+    b = probe_batch if probe_batch is not None else max(1, min(s, 256, 64_000_000 // n))
+    total, cg_it_trace = 0.0, 0
+    for done in range(0, s, b):
+        b_c = min(b, s - done)
+        v = (torch.randint(0, 2, (n, b_c), generator=generator, device=gen_dev) * 2 - 1).to(dtype=U.dtype, device=U.device)
+        b_p = gamma_half(v)
+        z_p, it_c = _batched_cg(apply_a, b_p, cg_tol, cg_max_iter)
+        q_lo = (2.0 * (b_p * z_p).sum(dim=0) - (z_p * apply_a(z_p)).sum(dim=0)).clamp_min(0.0)
+        total += float(q_lo.sum().item())
+        cg_it_trace = max(cg_it_trace, it_c)
+    phi_lower = total / s / (1.0 + eps)
     eff_lower = max(0.0, 1.0 - gap_upper / phi_lower) if phi_lower > 0.0 else 0.0
 
     return {

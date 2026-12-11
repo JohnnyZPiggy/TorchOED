@@ -147,7 +147,7 @@ def test_B12_boundaries_pathological_ratio_and_budget(monkeypatch):
         with pytest.raises(ValueError):
             score(INTEGER11,list(range(6)),max_elements=1000)
     for raw in (-1.,float('nan'),float('inf'),1.):
-        monkeypatch.setattr('torchoed.two_swap._rank_four_ratios',lambda L,F,ids,pairs: torch.full((pairs.shape[0],),raw,dtype=F.dtype))
+        monkeypatch.setattr('torchoed.solvers.exchange._rank_four_ratios',lambda L,F,ids,pairs: torch.full((pairs.shape[0],),raw,dtype=F.dtype))
         disagreement=score(TRAP,[0,1])
         assert disagreement['status'].tolist()==[2] and torch.isnan(disagreement['gains']).all()
 

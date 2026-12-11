@@ -3,7 +3,7 @@ import torch
 
 from .criteria import d_optimality
 from .information import exact_information, _features
-from .k2_exchange import k2_exchange, _verified_information
+from .solvers.exchange import k2_exchange, _verified_information
 from .solvers.exact import (
     _dual_floor, _fixed_pool, _linear_exchange, _linear_pair_scores, _linear_scores, _restarts,
 )

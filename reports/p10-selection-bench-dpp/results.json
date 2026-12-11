@@ -1,0 +1,184 @@
+{
+  "environment": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.6",
+    "torch_version": "2.15.0+cpu",
+    "torch_num_threads": 8
+  },
+  "prior_results_source": "reports/p10-selection-bench/results.json (PR #1550)",
+  "instances": [
+    {
+      "config": {
+        "id": "S1",
+        "seed": 1101,
+        "m": 20000,
+        "d": 16,
+        "k": 32,
+        "ridge": 1.0,
+        "dist": "N(0, I_d)"
+      },
+      "methods": {
+        "dpp_map": {
+          "status": "OK",
+          "psi": 67.77423287687708,
+          "test_mse": 0.3025304754663116,
+          "excess_risk": 0.05253047546631162,
+          "log_det": 67.77423287687708,
+          "log_upper": 83.07183311808419,
+          "log_gap": 15.297600241207107,
+          "rank": 16,
+          "wall_time_s": 0.03226769997854717
+        },
+        "dpp_sample": {
+          "status": "OK",
+          "n_draws": 20,
+          "psi_mean": 52.706086813719025,
+          "psi_std": 1.1414075374912598,
+          "test_mse_mean": 0.48233099640098986,
+          "test_mse_std": 0.086264000662462,
+          "excess_risk_mean": 0.23233099640098986,
+          "excess_risk_std": 0.086264000662462,
+          "log_normalizer": 287.1231524459731,
+          "rank": 16,
+          "wall_time_mean_s": 0.012455369999224785,
+          "wall_time_std_s": 0.0016027705905853056,
+          "wall_time_total_s": 0.24910739998449571
+        }
+      },
+      "summary": {
+        "dpp_map_psi_rank": 2,
+        "dpp_sample_higher_mean_psi_than_random": true
+      }
+    },
+    {
+      "config": {
+        "id": "S2",
+        "seed": 1102,
+        "m": 20000,
+        "d": 32,
+        "k": 64,
+        "ridge": 1.0,
+        "dist": "20-component Gaussian mixture"
+      },
+      "methods": {
+        "dpp_map": {
+          "status": "OK",
+          "psi": 188.1558450519529,
+          "test_mse": 0.42017725054609345,
+          "excess_risk": 0.17017725054609345,
+          "log_det": 188.15584505195287,
+          "log_upper": 222.53057820218731,
+          "log_gap": 34.37473315023445,
+          "rank": 32,
+          "wall_time_s": 0.0869298999896273
+        },
+        "dpp_sample": {
+          "status": "OK",
+          "n_draws": 20,
+          "psi_mean": 165.16562290802557,
+          "psi_std": 2.1397566681913687,
+          "test_mse_mean": 0.4622818975261186,
+          "test_mse_std": 0.07242648750193388,
+          "excess_risk_mean": 0.21228189752611856,
+          "excess_risk_std": 0.07242648750193388,
+          "log_normalizer": 590.8502189106473,
+          "rank": 32,
+          "wall_time_mean_s": 0.0438359850042616,
+          "wall_time_std_s": 0.003676213981202248,
+          "wall_time_total_s": 0.876719700085232
+        }
+      },
+      "summary": {
+        "dpp_map_psi_rank": 2,
+        "dpp_sample_higher_mean_psi_than_random": true
+      }
+    },
+    {
+      "config": {
+        "id": "S3",
+        "seed": 1103,
+        "m": 50000,
+        "d": 64,
+        "k": 128,
+        "ridge": 0.1,
+        "dist": "rank-8 + 0.05 N(0, I_64)"
+      },
+      "methods": {
+        "dpp_map": {
+          "status": "OK",
+          "psi": 186.1423918051707,
+          "test_mse": 0.307782541723705,
+          "excess_risk": 0.057782541723705005,
+          "log_det": -108.58850009806545,
+          "log_upper": -51.591530042171115,
+          "log_gap": 56.99697005589434,
+          "rank": 64,
+          "wall_time_s": 0.6114493999921251
+        },
+        "dpp_sample": {
+          "status": "OK",
+          "n_draws": 20,
+          "psi_mean": 160.46737277599732,
+          "psi_std": 0.6415658791236775,
+          "test_mse_mean": 0.3302750705012911,
+          "test_mse_std": 0.019655855704468473,
+          "excess_risk_mean": 0.0802750705012911,
+          "excess_risk_std": 0.019655855704468473,
+          "log_normalizer": 753.5207557196701,
+          "rank": 64,
+          "wall_time_mean_s": 0.18994997499830787,
+          "wall_time_std_s": 0.029114212336336976,
+          "wall_time_total_s": 3.7989994999661576
+        }
+      },
+      "summary": {
+        "dpp_map_psi_rank": 2,
+        "dpp_sample_higher_mean_psi_than_random": true
+      }
+    },
+    {
+      "config": {
+        "id": "S4",
+        "seed": 1104,
+        "m": 20000,
+        "d": 16,
+        "k": 16,
+        "ridge": 1.0,
+        "dist": "heavy-tail t_3"
+      },
+      "methods": {
+        "dpp_map": {
+          "status": "OK",
+          "psi": 115.640178697338,
+          "test_mse": 0.26805054178890025,
+          "excess_risk": 0.018050541788900254,
+          "log_det": 115.640178697338,
+          "log_upper": 123.70388747120947,
+          "log_gap": 8.063708773871468,
+          "rank": 16,
+          "wall_time_s": 0.013272400014102459
+        },
+        "dpp_sample": {
+          "status": "OK",
+          "n_draws": 20,
+          "psi_mean": 62.02705431347325,
+          "psi_std": 6.976668575096196,
+          "test_mse_mean": 0.8236161037586023,
+          "test_mse_std": 0.3743719087828695,
+          "excess_risk_mean": 0.5736161037586023,
+          "excess_risk_std": 0.3743719087828695,
+          "log_normalizer": 177.41557255617053,
+          "rank": 16,
+          "wall_time_mean_s": 0.009951530002581421,
+          "wall_time_std_s": 0.0015198948602774217,
+          "wall_time_total_s": 0.19903060005162843
+        }
+      },
+      "summary": {
+        "dpp_map_psi_rank": 1,
+        "dpp_sample_higher_mean_psi_than_random": true
+      }
+    }
+  ]
+}

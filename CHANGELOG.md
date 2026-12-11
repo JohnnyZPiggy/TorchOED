@@ -170,6 +170,17 @@
 - `torchoed.power.power_means`, `power_proportions`, `cohen_h`: power and sample size for means (noncentral t) and proportions (PR #1510).
 - Gate §215 and `torchoed.robust.box_a_bound`: A-efficiency lower bound over parameter boxes (PR #1513).
 - Evidence: PopED 0.7.0 FO FIM match via `r-oracle.yml` run 48661282545 — reduced FO = PopED type 1 (max rel. Δ 7.3e-11), full FO = type 0 (4.4e-9), [p8-poped-fo](reports/p8-poped-fo/) (PR #1511).
+- `torchoed.randomization.block_randomization` / `stratified_randomization`: permuted-block and stratified randomization (PR #1514).
+- `torchoed.selection.select_subset`: D-optimal subset selection on embeddings (greedy + 1-swap, relaxed Frank–Wolfe upper bound; §198 (d)/§205, PR #1515).
+- Top-level export batch 5: `population_fim`, `sensor_a_certificate` (PR #1516).
+- `torchoed.solvers.wasserstein.wasserstein_nature` / `wasserstein_robust_design`: §212 Wasserstein-robust designs (exact nature LP by breakpoints, projected supergradient, averaged upper bound; PR #1529).
+- Gate §216 and `torchoed.always_valid.always_valid_test` / `msprt_tau2`: mixture-SPRT always-valid p-values and confidence sequences (PR #1531).
+- Frozen P10 data-selection benchmark spec (`docs/P10_SELECTION_BENCHMARK.md`; PR #1533).
+- Gates §218, §219, §221 committed to `docs/P10_GATE.md` (PR #1551).
+- `box_maximin_design(criterion="A")`: maximin A-efficiency branch-and-bound using the §215 bound (PR #1517).
+- `torchoed.solvers.population_design.population_design`: D-optimal population PK/PD sampling schedules (§207 (b), multiplicative rule with efficiency bound; PR #1534).
+- Gate §217 and `input_spectrum_design(criterion="L")`: L/c-optimal input spectra (Frank–Wolfe with line search, efficiency bound; PR #1547).
+- `select_subset(criterion="V")`: §219 V-optimal subset selection (greedy + exact swaps, Frank–Wolfe certificate; PR #1554).
 
 ### Fixed
 
@@ -179,8 +190,13 @@
 - Renormalize `maximin_design` weights after every step and return the certificate multipliers `lam` (#973).
 - Move CPU-drawn unstructured exact-design starts to the feature device, fixing A/I on CUDA (#974).
 - Screening helpers `screen_d`/`screen_maximin`/`screen_kiefer`/`screen_e` no longer go through the `weighted_information` 10⁶-element budget; `screen_every` works for m·p > 10⁶ (#1475, PR #1492).
+- `regret_robust_design` default `delta = 1e-8` with the gap including the restriction cost, `B[s]` shape check; `sensor_a_placement` exact fallback for tiny-σ swaps (PR #1532).
 
 ### Evidence
+
+- Screened multiplicative/away D on CUDA (NVIDIA L4) to m = 10⁷ — 18/18 PASS, |Δ value| ≤ 1.04e-11, m = 10⁷ multiplicative 24.0× and away 2.69× faster with screening; CPU beats CUDA once ~40 rows remain ([p5-screen-gpu-2](reports/p5-screen-gpu-2/), PR #1530).
+- gsDesign 4.0.0 boundary/inflation match via `r-oracle.yml` run 48694379935 — 5/5 MATCH, max |Δ bound| 9.3e-7 (gsDesign tol 1e-6; independent recursion agrees with TorchOED to 1.7e-11), [p10-gsdesign](reports/p10-gsdesign/) (PR #1535).
+- Frozen P10 data-selection benchmark S1–S4 run once — `select_subset` highest Ψ on 4/4, test-MSE rank 2/3 on S1–S2 (k-center better) and 1/3 on S3–S4, [p10-selection-bench](reports/p10-selection-bench/) (PR #1550).
 
 - Record `maximin_design` versus ICAOD 1.0.2 `minimax` on Michaelis–Menten: certificate 0.9999990 ≥ 1 − 1e-6; ICAOD side NOT_RUN in all three attempts (#916).
 - Record the partial CPU `maximin_design` scaling curve: 14/54 calls in 30 min, one weight-sum error fixed by #973 (#888).

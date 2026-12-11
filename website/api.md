@@ -523,13 +523,74 @@ First-order (FO) population Fisher information matrix for one individual (`docs/
 
 Matrix-free A-optimal sensor-placement certificate (`docs/P8_GATE.md` §209); float64 bounds, not interval certificates (`efficiency_lower` holds with probability `>= 1 - delta` for fresh probes and certified `gamma_norm_bound`). Returns `gap_upper`, `phi_lower`, `efficiency_lower`, `c_lower`, `c_upper`, `probes`, `delta` and `cg_iterations`.
 
-- `power_means(d, n=None, *, alpha=0.05, power=None, kind="two-sample")`: power or sample size for one-, two-sample or paired means via exact noncentral-t.
-- `power_proportions(h, n=None, *, alpha=0.05, power=None, kind="two-sample")`: power or sample size for proportions via Cohen's `h` normal approximation.
-- `cohen_h(p1, p2)`: arcsine effect size `2 (arcsin sqrt(p1) - arcsin sqrt(p2))`.
-- `group_sequential_bounds(information_fractions, alpha=0.025, spending="OF", *, gamma=None, n_nodes=128, truncation=10.0)`: §213 alpha-spending efficacy boundaries (`bounds`, `alpha_spent`, `cumulative_alpha`).
-- `group_sequential_power(bounds, information_fractions, drift, *, n_nodes=128, truncation=10.0)`: §213 crossing probabilities and total power under drift.
-- `group_sequential_inflation(bounds, information_fractions, alpha=0.025, power=0.9, *, n_nodes=128, truncation=10.0)`: §213 sample-size inflation factor vs fixed-sample z-test.
-- `regret_robust_design(F, criterion="A", *, objective="relative", B=None, opt_bounds=None, delta=1e-3, steps=20000, tol=1e-6)`: §210 minimax-regret / relative-efficiency robust A/I solver with certified gap.
-- `sensor_a_placement(K, K2, trace_gamma, k, *, sigma=1.0, tol=1e-8, max_iter=2000, max_swaps=1000)`: §214 small-side A-optimal sensor placement with greedy/top-k + 1-swap rounding and certified bounds.
-- `box_a_bound(F0, J0, H, weights, half_widths, *, reference_weights=None)`: §215 A-efficiency lower bound over a parameter box (float64 bound).
-- `input_spectrum_design(b, f, *, omegas=None, n_grid=256, sigma=1.0, tol=1e-6, max_iter=100000)`: §211 D-optimal frequency-domain input spectrum for SISO OE models with efficiency certificate.
+`power_means(d: float, n: int | None = None, *, alpha: float = 0.05, power: float | None = None, kind: str = "two-sample") -> dict[str, float | int]`
+
+Exact noncentral-t power or sample size for one-sample, two-sample, or paired means; returns `n`, `power`, `df`, and `noncentrality`.
+
+`power_proportions(h: float, n: float | None = None, *, alpha: float = 0.05, power: float | None = None, kind: str = "two-sample") -> dict[str, float]`
+
+Normal-approximation power or sample size for one- or two-sample proportions using Cohen's `h`; returns `n`, `n_ceil`, and `power`.
+
+`cohen_h(p1: float, p2: float) -> float`
+
+Arcsine effect size `2 * (arcsin(sqrt(p1)) - arcsin(sqrt(p2)))` for two proportions.
+
+`group_sequential_bounds(information_fractions: torch.Tensor, alpha: float = 0.025, spending: str = "OF", *, gamma: float | None = None, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor]`
+
+One-sided alpha-spending efficacy boundaries (`docs/P10_GATE.md` §213; Lan–DeMets OF/Pocock, Hwang–Shih–DeCani); returns `bounds`, `increments`, and `cumulative_alpha`.
+
+`group_sequential_power(bounds: torch.Tensor, information_fractions: torch.Tensor, drift: float, *, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
+
+Group-sequential crossing probabilities, total power, and drift derivative (`docs/P10_GATE.md` §213); returns `crossing`, `power`, and `dpower_dmu`.
+
+`group_sequential_inflation(bounds: torch.Tensor, information_fractions: torch.Tensor, alpha: float = 0.025, power: float = 0.9, *, n_nodes: int = 128, truncation: float = 10.0) -> float`
+
+Sample-size inflation factor relative to a fixed-sample z-test (`docs/P10_GATE.md` §213).
+
+`regret_robust_design(F: Sequence[torch.Tensor], criterion: str = "A", *, objective: str = "relative", B: Sequence[torch.Tensor] | None = None, opt_bounds: torch.Tensor | None = None, delta: float = 1e-8, steps: int = 20000, tol: float = 1e-6) -> dict[str, torch.Tensor | float | int | str]`
+
+Minimax-regret or relative-efficiency robust A/I design by mirror-prox (`docs/P9_GATE.md` §210); returns `weights`, `lam`, `lower`, `upper`, `gap`, `worst_efficiency_lower`, `opt_bounds`, `iterations`, and `reason`.
+
+`sensor_a_placement(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, k: int, *, sigma: float = 1.0, tol: float = 1e-8, max_iter: int = 2000, max_swaps: int = 1000) -> dict[str, torch.Tensor | float | int | str]`
+
+Small-side A-optimal sensor placement with greedy/top-k + 1-swap rounding (`docs/P8_GATE.md` §214); returns `weights`, `value`, `lower`, `gap`, `subset`, `binary_value`, `loss`, `loss_bound`, `start`, `greedy_value`, `greedy_bound`, `topk_value`, `swaps`, `iterations`, and `reason`.
+
+`box_a_bound(F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor, half_widths: torch.Tensor, *, reference_weights: torch.Tensor | None = None) -> dict[str, float]`
+
+A-efficiency lower bound over a parameter box (`docs/P9_GATE.md` §215); returns `E`, `eta`, `l_a`, `lower`, `lower_reference`, `lower_self`, and `upper`.
+
+`input_spectrum_design(b: torch.Tensor, f: torch.Tensor, *, omegas: torch.Tensor | None = None, n_grid: int = 256, sigma: float = 1.0, tol: float = 1e-6, max_iter: int = 100000, criterion: str = "D", L: torch.Tensor | None = None, omega_c: float | None = None) -> dict[str, torch.Tensor | float | int]`
+
+Frequency-domain D- (§211) or L/c-optimal (§217) input spectrum for SISO output-error models (`docs/P8_GATE.md`); returns `omegas`, `weights`, `amplitudes`, `information`, `value`, `efficiency_bound`, and `iterations`.
+
+`block_randomization(n: int, ratio: tuple[int, ...] = (1, 1), block_sizes: tuple[int, ...] = (4,), *, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
+
+Permuted-block randomization with fixed or randomly chosen block sizes; returns `assignment`, `block`, and `block_size`.
+
+`stratified_randomization(strata: torch.Tensor, ratio: tuple[int, ...] = (1, 1), block_sizes: tuple[int, ...] = (4,), *, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
+
+Independent permuted-block randomization within each stratum; returns `assignment`, `block`, and `stratum_block_index`.
+
+`select_subset(X: torch.Tensor, k: int, *, ridge: float = 1.0, max_swaps: int = 200, relax_iter: int = 500, tol: float = 1e-6, criterion: str = "D", B: torch.Tensor | None = None) -> dict[str, torch.Tensor | float | int | str]`
+
+D- (§198 (d)/§205) or V-optimal (§219, with target matrix `B`) subset selection on embeddings via greedy + 1-swap and Frank–Wolfe upper bound (`docs/P10_GATE.md`); returns `subset`, `value`, `greedy_value`, `upper`, `loss`, `swaps`, `iterations`, and `reason`.
+
+`wasserstein_nature(ell: torch.Tensor, pi: torch.Tensor, cost: torch.Tensor, eps: float) -> dict[str, torch.Tensor | float]`
+
+Exact finite-support Wasserstein-ball nature subproblem (`docs/P9_GATE.md` §212); returns `value`, `lam`, `Q`, `gamma`, and `transport_cost`.
+
+`wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: torch.Tensor, cost: torch.Tensor, eps: float, *, delta: float = 0.001, iters: int = 20000, step: float | None = None) -> dict[str, torch.Tensor | float | int]`
+
+Wasserstein-robust D-optimal design by projected supergradient (`docs/P9_GATE.md` §212); returns `weights`, `Q`, `Q_bar`, `value`, `upper`, and `iterations`.
+
+`msprt_tau2(v: float, horizon: int, alpha: float = 0.05) -> float`
+
+Fixed-horizon optimal mixing variance `tau2` for the Gaussian mixture-SPRT (`docs/P10_GATE.md` §216 (d)).
+
+`always_valid_test(x: torch.Tensor, *, v: float, theta0: float = 0.0, tau2: float | None = None, horizon: int | None = None, alpha: float = 0.05) -> dict[str, torch.Tensor | float | int | bool]`
+
+Mixture-SPRT always-valid p-values and confidence sequences (`docs/P10_GATE.md` §216); returns `log_lambda`, `p_value`, `radius`, `lower`, `upper`, `reject`, `stop`, and `tau2`.
+
+`population_design(model, time_grid: torch.Tensor, n_samples: int, beta: torch.Tensor, omega2: torch.Tensor, *, sigma_add2: float = 0.0, sigma_prop2: float = 0.0, residual: str = "additive", reduced: bool = True, tol: float = 1e-6, max_iter: int = 20000) -> dict[str, torch.Tensor | float | int]`
+
+D-optimal population PK/PD sampling schedules under the FO FIM (`docs/P8_GATE.md` §207 (b)); returns `schedules`, `support`, `weights`, `information`, `value`, `efficiency_bound`, and `iterations`.

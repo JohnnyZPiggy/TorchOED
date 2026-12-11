@@ -15,6 +15,19 @@
   ],
   "type": "dict"
  },
+ "always_valid_test": {
+  "keys": [
+   "log_lambda",
+   "lower",
+   "p_value",
+   "radius",
+   "reject",
+   "stop",
+   "tau2",
+   "upper"
+  ],
+  "type": "dict"
+ },
  "approximate_design": {
   "keys": [
    "efficiency_bound",
@@ -44,6 +57,14 @@
    "incidence",
    "is_bibd",
    "replications"
+  ],
+  "type": "dict"
+ },
+ "block_randomization": {
+  "keys": [
+   "assignment",
+   "block",
+   "block_size"
   ],
   "type": "dict"
  },
@@ -562,6 +583,9 @@
  "mnl_information": {
   "type": "tensor"
  },
+ "msprt_tau2": {
+  "type": "float"
+ },
  "next_batch": {
   "type": "tensor"
  },
@@ -619,6 +643,18 @@
  },
  "polynomial_features": {
   "type": "tensor"
+ },
+ "population_design": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "schedules",
+   "support",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
  },
  "population_fim": {
   "type": "tensor"
@@ -779,6 +815,19 @@
  "screen_maximin": {
   "type": "tensor"
  },
+ "select_subset": {
+  "keys": [
+   "greedy_value",
+   "iterations",
+   "loss",
+   "reason",
+   "subset",
+   "swaps",
+   "upper",
+   "value"
+  ],
+  "type": "dict"
+ },
  "sensor_a_certificate": {
   "keys": [
    "c_lower",
@@ -892,8 +941,37 @@
   ],
   "type": "dict"
  },
+ "stratified_randomization": {
+  "keys": [
+   "assignment",
+   "block",
+   "stratum_block_index"
+  ],
+  "type": "dict"
+ },
  "v_optimality": {
   "type": "tensor"
+ },
+ "wasserstein_nature": {
+  "keys": [
+   "Q",
+   "gamma",
+   "lam",
+   "transport_cost",
+   "value"
+  ],
+  "type": "dict"
+ },
+ "wasserstein_robust_design": {
+  "keys": [
+   "Q",
+   "Q_bar",
+   "iterations",
+   "upper",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
  },
  "weighted_information": {
   "type": "tensor"

@@ -83,6 +83,6 @@ if __name__ == "__main__":
     s = main()
     print(f"Plan: n_unadjusted={s['n_unadjusted']}, n_cuped={s['n_cuped']}")
     print(f"Unadjusted: effect={s['unadjusted_effect']:.4f} (SE={s['unadjusted_se']:.4f})")
-    print(f"CUPED:      effect={s['cuped_effect']:.4f} (SE={s['cuped_se']:.4f})")
+    print(f"CUPED:      effect={s['cuped_effect']:.4f} (SE={s['cuped_se']:.4f}) [adjusts for chance covariate imbalance]")
     print(f"Group-seq:  z={[round(v, 3) for v in s['z_looks']]}, stop_look={s['stop_look']}")
     print(f"Always-valid: reject={s['av_reject']}, stop={s['av_stop']}, D={s['av_D']}, x={s['av_x']}")

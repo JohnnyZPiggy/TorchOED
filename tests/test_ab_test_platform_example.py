@@ -8,7 +8,6 @@ from pathlib import Path
 import time
 
 import pytest
-import torch
 
 
 def _load_example():
@@ -66,11 +65,14 @@ def test_ab_test_platform_example():
     )
     assert res["stop_look"] == stop_ref
 
-    # 5. Always-valid exact Fraction check at reported (D, x)
+    # 5. Always-valid exact Fraction full prefix walk
+    disc, pos = res["av_discordant"], res["av_positive"]
     lam = _exact_lambda_a1(res["av_D"], res["av_x"])
     assert res["av_reject"] == (lam >= 20)
     if res["av_reject"]:
-        assert _exact_lambda_a1(
-            int(res["av_discordant"][res["av_stop"] - 1].item()),
-            int(res["av_positive"][res["av_stop"] - 1].item()),
-        ) < 20
+        for k in range(1, res["av_stop"]):
+            assert _exact_lambda_a1(int(disc[k].item()), int(pos[k].item())) < 20
+        assert _exact_lambda_a1(int(disc[res["av_stop"]].item()), int(pos[res["av_stop"]].item())) >= 20
+    else:
+        for k in range(1, len(disc)):
+            assert _exact_lambda_a1(int(disc[k].item()), int(pos[k].item())) < 20

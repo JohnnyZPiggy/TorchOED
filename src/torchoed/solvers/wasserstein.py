@@ -4,7 +4,9 @@ import torch
 from ..operators.projections import _project_simplex
 
 
-def wasserstein_nature(ell: torch.Tensor, pi: torch.Tensor, cost: torch.Tensor, eps: float) -> dict:
+def wasserstein_nature(
+    ell: torch.Tensor, pi: torch.Tensor, cost: torch.Tensor, eps: float
+) -> dict[str, torch.Tensor | float]:
     """Exact §212 (a) 1-Wasserstein worst-case nature problem."""
     if ell.ndim != 1 or ell.numel() < 1:
         raise ValueError("ell must be a non-empty 1D tensor")
@@ -59,7 +61,7 @@ def _scenario_stats(F: torch.Tensor, w: torch.Tensor, logdet_opt: torch.Tensor) 
 
 def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: torch.Tensor,
                               cost: torch.Tensor, eps: float, *, delta: float = 1e-3,
-                              iters: int = 20_000, step: float | None = None) -> dict:
+                              iters: int = 20_000, step: float | None = None) -> dict[str, torch.Tensor | float | int]:
     """1-Wasserstein DRO D-efficiency by §212 (b) projected supergradient ascent and (c) certificate."""
     if F.ndim != 3 or F.dtype != torch.float64 or min(F.shape) < 1:
         raise ValueError("F must be a non-empty float64 (S, N, p) tensor")

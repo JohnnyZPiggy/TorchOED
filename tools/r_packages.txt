@@ -18,3 +18,4 @@ CAs 0.24-3
 caverify 0.3.0
 desirability 2.1
 idefix 1.1.0
+PopED 0.7.0

@@ -352,3 +352,150 @@ def sensor_round(
     loss = float("nan") if upper is None else float(upper) - value
     return {"subset": subset, "value": value, "greedy_value": greedy_val, "topk_value": topk_val,
             "start": start, "swaps": swaps, "loss": loss, "reason": reason}
+
+
+def _a_eval_w(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, t: float, w: torch.Tensor, *, need_phi: bool = True) -> tuple[float, torch.Tensor]:
+    m, dev = K.shape[0], K.device
+    v = torch.sqrt(w.clamp_min(0.0))
+    eye = torch.eye(m, dtype=torch.float64, device=dev)
+    chol = torch.linalg.cholesky(eye + t * (v[:, None] * K * v[None, :]))
+    phi = trace_gamma - t * float(torch.diagonal(torch.cholesky_solve(v[:, None] * K2 * v[None, :], chol)).sum()) if need_phi else 0.0
+    b_mat = eye - t * (v[:, None] * torch.cholesky_solve(v[:, None] * K, chol))
+    return phi, (b_mat * (K2 @ b_mat)).sum(dim=0)
+
+
+def _a_binary_state(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, t: float, S: torch.Tensor) -> tuple[float, torch.Tensor, torch.Tensor]:
+    k, dev = int(S.numel()), K.device
+    chol = torch.linalg.cholesky(torch.eye(k, dtype=torch.float64, device=dev) + t * K[S][:, S])
+    phi = trace_gamma - t * float(torch.diagonal(torch.cholesky_solve(K2[S][:, S], chol)).sum())
+    x_mat = torch.cholesky_solve(K[S], chol)
+    p_mat = K - t * (K[S].T @ x_mat)
+    y_mat = K2 - t * (K2[S].T @ x_mat)
+    c_mat = y_mat - t * (x_mat.T @ y_mat[S])
+    return phi, 0.5 * (p_mat + p_mat.T), 0.5 * (c_mat + c_mat.T)
+
+
+def _a_swap_values(P: torch.Tensor, C: torch.Tensor, phi: float, S: torch.Tensor, comp: torch.Tensor, t: float) -> torch.Tensor:
+    q_j = -t / (1.0 - t * P[S, S])
+    p_ij, c_ij = P[S][:, comp], C[S][:, comp]
+    c_jj = C[S, S]
+    p_new = P[comp, comp][None, :] - q_j[:, None] * p_ij.square()
+    c_new = C[comp, comp][None, :] - 2.0 * q_j[:, None] * p_ij * c_ij + (q_j * q_j * c_jj)[:, None] * p_ij.square()
+    return phi - (q_j * c_jj)[:, None] - t * c_new / (1.0 + t * p_new)
+
+
+def sensor_a_placement(
+    K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, k: int, *,
+    sigma: float = 1.0, tol: float = 1e-8, max_iter: int = 2000, max_swaps: int = 1000,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """A-optimal sensor placement: relaxed weights + greedy/top-k + 1-swap rounding (§214, §209 (a)).
+
+    Float64 bounds, not interval certificates.
+    """
+    if (
+        not isinstance(K, torch.Tensor) or not isinstance(K2, torch.Tensor)
+        or K.ndim != 2 or K.shape[0] != K.shape[1] or K.shape[0] < 1 or K2.shape != K.shape
+        or K.dtype != torch.float64 or K2.dtype != torch.float64
+        or not bool(torch.isfinite(K).all()) or not bool(torch.isfinite(K2).all())
+        or not torch.allclose(K, K.T, rtol=1e-12, atol=1e-12)
+        or not torch.allclose(K2, K2.T, rtol=1e-12, atol=1e-12)
+    ):
+        raise ValueError("K and K2 must be finite symmetric float64 (m, m) matrices of equal shape")
+    m, dev = K.shape[0], K.device
+    if (
+        isinstance(trace_gamma, bool) or not isinstance(trace_gamma, (int, float))
+        or not _finite(float(trace_gamma)) or trace_gamma <= 0.0
+        or type(k) is not int or k < 1 or k > m
+        or isinstance(sigma, bool) or not isinstance(sigma, (int, float))
+        or not _finite(float(sigma)) or sigma <= 0.0
+        or isinstance(tol, bool) or not isinstance(tol, (int, float)) or tol < 0.0
+        or type(max_iter) is not int or max_iter < 0 or type(max_swaps) is not int or max_swaps < 0
+    ):
+        raise ValueError("invalid trace_gamma, k, sigma, tol, max_iter, or max_swaps")
+
+    Ks, K2s = 0.5 * (K + K.T), 0.5 * (K2 + K2.T)
+    t, tg = 1.0 / (float(sigma) * float(sigma)), float(trace_gamma)
+    w = torch.full((m,), k / m, dtype=torch.float64, device=dev)
+    val, c = _a_eval_w(Ks, K2s, tg, t, w)
+    top_idx = torch.topk(c, k).indices
+    gap = t * float(c[top_idx].sum() - torch.dot(w, c))
+    iters, reason = 0, "certified" if gap <= tol * max(1.0, val) else "max_iter"
+    for it in range(1, max_iter + 1):
+        if gap <= tol * max(1.0, val):
+            reason = "certified"
+            break
+        s_vec = torch.zeros_like(w)
+        s_vec[top_idx] = 1.0
+        d_vec = s_vec - w
+        _, c1 = _a_eval_w(Ks, K2s, tg, t, s_vec, need_phi=False)
+        if -t * float(torch.dot(d_vec, c1)) <= 0.0:
+            gam = 1.0
+        else:
+            lo, hi = 0.0, 1.0
+            for _ in range(40):
+                mid = 0.5 * (lo + hi)
+                _, cm = _a_eval_w(Ks, K2s, tg, t, w + mid * d_vec, need_phi=False)
+                if -t * float(torch.dot(d_vec, cm)) <= 0.0:
+                    lo = mid
+                else:
+                    hi = mid
+            gam = 0.5 * (lo + hi)
+        w = (w + gam * d_vec).clamp(0.0, 1.0)
+        val, c = _a_eval_w(Ks, K2s, tg, t, w)
+        top_idx = torch.topk(c, k).indices
+        gap = t * float(c[top_idx].sum() - torch.dot(w, c))
+        iters = it
+        if gap <= tol * max(1.0, val):
+            reason = "certified"
+            break
+
+    P, C = Ks.clone(), K2s.clone()
+    used = torch.zeros(m, dtype=torch.bool, device=dev)
+    neg_inf = Ks.new_full((), float("-inf"))
+    g_list: list[int] = []
+    for _ in range(k):
+        dec = (t / (1.0 + t * torch.diagonal(P))) * torch.diagonal(C)
+        idx_i = int(torch.where(used, neg_inf, dec).argmax())
+        q = float(t / (1.0 + t * P[idx_i, idx_i]))
+        p_col, c_col, c_ii = P[:, idx_i].clone(), C[:, idx_i].clone(), float(C[idx_i, idx_i])
+        P = P - q * torch.outer(p_col, p_col)
+        C = C - q * (torch.outer(p_col, c_col) + torch.outer(c_col, p_col)) + (q * q * c_ii) * torch.outer(p_col, p_col)
+        used[idx_i] = True
+        g_list.append(idx_i)
+    g_sub = torch.tensor(g_list, dtype=torch.int64, device=dev)
+    greedy_val, Pg, Cg = _a_binary_state(Ks, K2s, tg, t, g_sub)
+    tk_sub = torch.sort(-w, stable=True).indices[:k]
+    topk_val, Pt, Ct = _a_binary_state(Ks, K2s, tg, t, tk_sub)
+    if topk_val < greedy_val:
+        S, start, bin_val, P, C = tk_sub.clone(), "topk", topk_val, Pt, Ct
+    else:
+        S, start, bin_val, P, C = g_sub.clone(), "greedy", greedy_val, Pg, Cg
+
+    swaps = 0
+    if k < m:
+        in_s = torch.zeros(m, dtype=torch.bool, device=dev)
+        in_s[S] = True
+        for _ in range(max_swaps):
+            comp = (~in_s).nonzero(as_tuple=False).flatten()
+            cand = _a_swap_values(P, C, bin_val, S, comp, t)
+            ii, jj = divmod(int(cand.argmin()), m - k)
+            s_try = S.clone()
+            s_try[ii] = comp[jj]
+            val_try, P_try, C_try = _a_binary_state(Ks, K2s, tg, t, s_try)
+            if bin_val - val_try <= 1e-12 * max(1.0, bin_val):
+                break
+            in_s[int(S[ii])], in_s[int(comp[jj])] = False, True
+            S, bin_val, P, C, swaps = s_try, val_try, P_try, C_try, swaps + 1
+
+    subset = torch.sort(S).values
+    bin_val, _, _ = _a_binary_state(Ks, K2s, tg, t, subset)
+    lower = val - gap
+    loss_bound = bin_val - lower
+    gamma_sr = 1.0 / (1.0 + t * float(torch.diagonal(Ks).max()))
+    greedy_bound = ((1.0 - gamma_sr / k) ** k) * (tg - lower) if start == "greedy" else float("inf")
+    return {
+        "weights": w, "value": val, "gap": gap, "lower": lower, "iterations": iters, "reason": reason,
+        "subset": subset, "binary_value": bin_val, "greedy_value": greedy_val, "topk_value": topk_val,
+        "start": start, "swaps": swaps, "loss_bound": loss_bound, "greedy_bound": greedy_bound,
+        "loss": min(loss_bound, greedy_bound),
+    }

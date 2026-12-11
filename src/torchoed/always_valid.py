@@ -1,6 +1,7 @@
 """Mixture-SPRT and exact Bernoulli always-valid p-values and confidence sequences (§216, §221)."""
 
 import torch
+import torch.nn.functional as F
 
 
 def _is_finite_real(val: float) -> bool:
@@ -137,26 +138,20 @@ def always_valid_bernoulli(
     martingale unchanged). The Beta(a, a) mixing parameter ``a`` must be fixed before seeing data.
     """
     if (
-        not isinstance(treatment, torch.Tensor)
-        or not isinstance(control, torch.Tensor)
-        or treatment.ndim != 1
-        or control.ndim != 1
-        or treatment.shape != control.shape
-        or treatment.dtype != torch.float64
-        or control.dtype != torch.float64
-        or treatment.device != control.device
+        treatment.ndim != 1 or control.ndim != 1 or treatment.shape != control.shape
+        or treatment.dtype != torch.float64 or control.dtype != torch.float64
         or not bool(((treatment == 0.0) | (treatment == 1.0)).all())
         or not bool(((control == 0.0) | (control == 1.0)).all())
     ):
         raise ValueError("treatment and control must be 1-D float64 tensors of equal length with values in {0, 1}")
-    if not _is_finite_real(a) or a <= 0.0:
+    if a <= 0.0 or a != a or a == float("inf"):
         raise ValueError("a must be finite and positive")
-    if not _is_finite_real(alpha) or not (0.0 < alpha < 1.0):
+    if not (0.0 < alpha < 1.0):
         raise ValueError("alpha must be in (0, 1)")
 
     n, dev, af = treatment.numel(), treatment.device, float(a)
-    thresh = float(-torch.log(torch.tensor(float(alpha), dtype=torch.float64)))
-    log2 = float(torch.log(torch.tensor(2.0, dtype=torch.float64)))
+    log_alpha, log2 = torch.tensor([float(alpha), 2.0], dtype=torch.float64).log().tolist()
+    thresh = -log_alpha
     discordant = torch.zeros(n + 1, device=dev, dtype=torch.int64)
     positive = torch.zeros(n + 1, device=dev, dtype=torch.int64)
     is_disc = treatment != control
@@ -164,10 +159,10 @@ def always_valid_bernoulli(
         torch.cumsum(is_disc.to(torch.int64), dim=0, out=discordant[1:])
         torch.cumsum(((treatment == 1.0) & (control == 0.0)).to(torch.int64), dim=0, out=positive[1:])
 
-    D = discordant.to(torch.float64)
-    x = positive.to(torch.float64)
+    D, x = discordant.to(torch.float64), positive.to(torch.float64)
     y = D - x
-    log_b_aa = float(2.0 * torch.lgamma(torch.tensor(af, dtype=torch.float64)) - torch.lgamma(torch.tensor(2.0 * af, dtype=torch.float64)))
+    lg_a, lg_2a = torch.tensor([af, 2.0 * af], dtype=torch.float64).lgamma().tolist()
+    log_b_aa = 2.0 * lg_a - lg_2a
     log_lambda = D * log2 + torch.lgamma(af + x) + torch.lgamma(af + y) - torch.lgamma(2.0 * af + D) - log_b_aa
     log_lambda[0] = 0.0
     p_value = torch.exp(-torch.cummax(log_lambda, dim=0).values).clamp(max=1.0)
@@ -185,29 +180,21 @@ def always_valid_bernoulli(
         lo = torch.stack((torch.full_like(xd, -bound), torch.where(xd > 0.0, z_mode, -bound)))
         hi = torch.stack((torch.where(yd > 0.0, z_mode, bound), torch.full_like(xd, bound)))
         is_upper = torch.tensor([[False], [True]], device=dev)
-        logsig = torch._C._nn.log_sigmoid
-        for it in range(200):
+        for _ in range(200):
             mid = (lo + hi).mul_(0.5)
-            move_lo = ((cd - xd * mid - Dd * logsig(-mid)) > 0.0) ^ is_upper
+            move_lo = ((cd - xd * mid - Dd * F.logsigmoid(-mid)) > 0.0) ^ is_upper
             lo = torch.where(move_lo, mid, lo)
             hi = torch.where(move_lo, hi, mid)
-            if it >= 42 and float((hi - lo).max()) <= 1e-11:
-                break
         sig = torch.sigmoid(0.5 * (lo + hi))
         raw_lo[disc_idx] = torch.where(xd == 0.0, 0.0, sig[0])
         raw_hi[disc_idx] = torch.where(yd == 0.0, 1.0, sig[1])
 
-    pi_lower = torch.cummax(raw_lo, dim=0).values
-    pi_upper = torch.cummin(raw_hi, dim=0).values
+    pi_lower, pi_upper = torch.cummax(raw_lo, dim=0).values, torch.cummin(raw_hi, dim=0).values
     return {
-        "log_lambda": log_lambda,
-        "p_value": p_value,
-        "discordant": discordant,
-        "positive": positive,
-        "pi_lower": pi_lower,
-        "pi_upper": pi_upper,
+        "log_lambda": log_lambda, "p_value": p_value,
+        "discordant": discordant, "positive": positive,
+        "pi_lower": pi_lower, "pi_upper": pi_upper,
         "delta_lower": (2.0 * pi_lower - 1.0).clamp(max=0.0),
         "delta_upper": (2.0 * pi_upper - 1.0).clamp(min=0.0),
-        "stop": stop,
-        "reject": stop >= 0,
+        "stop": stop, "reject": stop >= 0,
     }

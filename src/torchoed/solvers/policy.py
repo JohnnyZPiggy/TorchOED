@@ -12,11 +12,13 @@ def spce_policy_design(
     prior_sample: Callable[[int, torch.Generator | None], torch.Tensor],
     *, T: int, L: int, n: int, steps: int, lr: float = 0.01,
     n_eval: int | None = None, generator: torch.Generator | None = None,
+    betas: tuple[float, float] = (0.9, 0.999), lr_gamma: float = 1.0, lr_decay_every: int = 1000,
 ) -> dict[str, float | int | torch.Tensor]:
     """Train a sequential design policy by pathwise sPCE gradients (P7 gate §199 (a)).
 
     Training values in ``history`` are biased-low sPCE bounds (§196), not I_T; final
     bounds use fresh float64 Monte Carlo draws with SE from independent contrasts (§199 (d)).
+    Foster et al. (2021, App. C.1) DAD settings: ``betas=(0.8, 0.998)``, ``lr_gamma=0.98``, ``lr_decay_every=1000``.
     """
     if type(T) is not int or T < 1 or type(L) is not int or L < 1 or type(n) is not int or n < 2:
         raise ValueError("require int T >= 1, L >= 1, and n >= 2")
@@ -24,7 +26,8 @@ def spce_policy_design(
             or not isinstance(lr, (int, float)) or lr != lr or abs(lr) == float("inf") or lr <= 0.0
             or (n_eval is not None and (type(n_eval) is not int or n_eval < 2))):
         raise ValueError("require int steps >= 1, finite lr > 0, and int n_eval >= 2")
-    opt = torch.optim.Adam(policy.parameters(), lr=float(lr))
+    opt = torch.optim.Adam(policy.parameters(), lr=float(lr), betas=betas)
+    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=lr_decay_every, gamma=lr_gamma)
     history = torch.empty(steps, dtype=torch.float64)
     for step in range(steps):
         opt.zero_grad()
@@ -32,6 +35,7 @@ def spce_policy_design(
         mean_z = z_pce.mean()
         (-mean_z).backward()
         opt.step()
+        sched.step()
         history[step] = float(mean_z.detach())
     with torch.no_grad():
         ev = policy_eig_bounds(

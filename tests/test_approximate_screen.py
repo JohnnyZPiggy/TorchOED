@@ -37,7 +37,7 @@ def test_screen_every_zero_and_validation():
     w1 = approximate_design(F, "D", method="multiplicative", tol=1e-6, screen_every=0)["weights"]
     assert torch.equal(w0, w1)
     with pytest.raises(ValueError):
-        approximate_design(F, "A", method="multiplicative", screen_every=5)
+        approximate_design(F, "I", B=torch.eye(F.shape[1], dtype=F.dtype), method="multiplicative", screen_every=5)
     with pytest.raises(ValueError):
         approximate_design(F, "D", method="pairwise", screen_every=5)
 

@@ -574,6 +574,9 @@
  "polynomial_features": {
   "type": "tensor"
  },
+ "population_fim": {
+  "type": "tensor"
+ },
  "posterior_eig_bound": {
   "keys": [
    "eig",
@@ -698,6 +701,19 @@
  },
  "screen_maximin": {
   "type": "tensor"
+ },
+ "sensor_a_certificate": {
+  "keys": [
+   "c_lower",
+   "c_upper",
+   "cg_iterations",
+   "delta",
+   "efficiency_lower",
+   "gap_upper",
+   "phi_lower",
+   "probes"
+  ],
+  "type": "dict"
  },
  "sensor_gap_bound": {
   "keys": [

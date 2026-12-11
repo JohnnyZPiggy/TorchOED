@@ -158,6 +158,8 @@ CALLS: dict[str, Callable[[], object]] = {
     'sampling_time_design': lambda: t.sampling_time_design(lambda ts: torch.stack([torch.exp(-ts), -ts * torch.exp(-ts)], dim=-1), 2.0, n_grid=21, derivative_bounds=(1.0, 1.0, 1.0), tol=1e-6),
     'sensor_round': lambda: t.sensor_round(torch.eye(3, dtype=torch.float64), 2),
     'infonce_policy_design': lambda: t.infonce_policy_design(_ConstPolicy(), _ConstCritic(), lambda th, xi, g: th + xi, lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, K=2, n=2, steps=1, generator=rng()),
+    'population_fim': lambda: t.population_fim(lambda ts, beta, b: (beta[0] + b[0]) * torch.exp(-(beta[1] + b[1]) * ts), torch.tensor([0.5, 1.0], dtype=torch.float64), torch.tensor([1.0, 0.5], dtype=torch.float64), torch.tensor([0.1, 0.1], dtype=torch.float64), sigma_add2=0.01),
+    'sensor_a_certificate': lambda: t.sensor_a_certificate(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2, gamma_half=lambda v: v, gamma_norm_bound=1.0, probes=8, generator=rng()),
 }
 
 def kind(obj):

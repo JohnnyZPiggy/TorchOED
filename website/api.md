@@ -522,3 +522,14 @@ First-order (FO) population Fisher information matrix for one individual (`docs/
 `sensor_a_certificate(U: torch.Tensor, weights: torch.Tensor, k: int, *, gamma_half, gamma_norm_bound: float, sigma: float = 1.0, probes: int | None = None, eps: float = 0.1, delta: float = 0.05, cg_tol: float = 1e-8, cg_max_iter: int = 1000, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]`
 
 Matrix-free A-optimal sensor-placement certificate (`docs/P8_GATE.md` §209); float64 bounds, not interval certificates (`efficiency_lower` holds with probability `>= 1 - delta` for fresh probes and certified `gamma_norm_bound`). Returns `gap_upper`, `phi_lower`, `efficiency_lower`, `c_lower`, `c_upper`, `probes`, `delta` and `cg_iterations`.
+
+- `power_means(d, n=None, *, alpha=0.05, power=None, kind="two-sample")`: power or sample size for one-, two-sample or paired means via exact noncentral-t.
+- `power_proportions(h, n=None, *, alpha=0.05, power=None, kind="two-sample")`: power or sample size for proportions via Cohen's `h` normal approximation.
+- `cohen_h(p1, p2)`: arcsine effect size `2 (arcsin sqrt(p1) - arcsin sqrt(p2))`.
+- `group_sequential_bounds(information_fractions, alpha=0.025, spending="OF", *, gamma=None, n_nodes=128, truncation=10.0)`: §213 alpha-spending efficacy boundaries (`bounds`, `alpha_spent`, `cumulative_alpha`).
+- `group_sequential_power(bounds, information_fractions, drift, *, n_nodes=128, truncation=10.0)`: §213 crossing probabilities and total power under drift.
+- `group_sequential_inflation(bounds, information_fractions, alpha=0.025, power=0.9, *, n_nodes=128, truncation=10.0)`: §213 sample-size inflation factor vs fixed-sample z-test.
+- `regret_robust_design(F, criterion="A", *, objective="relative", B=None, opt_bounds=None, delta=1e-3, steps=20000, tol=1e-6)`: §210 minimax-regret / relative-efficiency robust A/I solver with certified gap.
+- `sensor_a_placement(K, K2, trace_gamma, k, *, sigma=1.0, tol=1e-8, max_iter=2000, max_swaps=1000)`: §214 small-side A-optimal sensor placement with greedy/top-k + 1-swap rounding and certified bounds.
+- `box_a_bound(F0, J0, H, weights, half_widths, *, reference_weights=None)`: §215 A-efficiency lower bound over a parameter box (float64 bound).
+- `input_spectrum_design(b, f, *, omegas=None, n_grid=256, sigma=1.0, tol=1e-6, max_iter=100000)`: §211 D-optimal frequency-domain input spectrum for SISO OE models with efficiency certificate.

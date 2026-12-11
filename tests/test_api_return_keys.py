@@ -160,6 +160,16 @@ CALLS: dict[str, Callable[[], object]] = {
     'infonce_policy_design': lambda: t.infonce_policy_design(_ConstPolicy(), _ConstCritic(), lambda th, xi, g: th + xi, lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, K=2, n=2, steps=1, generator=rng()),
     'population_fim': lambda: t.population_fim(lambda ts, beta, b: (beta[0] + b[0]) * torch.exp(-(beta[1] + b[1]) * ts), torch.tensor([0.5, 1.0], dtype=torch.float64), torch.tensor([1.0, 0.5], dtype=torch.float64), torch.tensor([0.1, 0.1], dtype=torch.float64), sigma_add2=0.01),
     'sensor_a_certificate': lambda: t.sensor_a_certificate(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2, gamma_half=lambda v: v, gamma_norm_bound=1.0, probes=8, generator=rng()),
+    'power_means': lambda: t.power_means(0.5, n=16),
+    'power_proportions': lambda: t.power_proportions(0.5, n=32.0),
+    'cohen_h': lambda: t.cohen_h(0.6, 0.4),
+    'group_sequential_bounds': lambda: t.group_sequential_bounds(torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
+    'group_sequential_power': lambda: t.group_sequential_power(torch.tensor([2.5, 2.0], dtype=torch.float64), torch.tensor([0.5, 1.0], dtype=torch.float64), 2.5, n_nodes=32),
+    'group_sequential_inflation': lambda: t.group_sequential_inflation(torch.tensor([2.5, 2.0], dtype=torch.float64), torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
+    'regret_robust_design': lambda: t.regret_robust_design([F, F], steps=5),
+    'sensor_a_placement': lambda: t.sensor_a_placement(torch.eye(3, dtype=torch.float64), torch.eye(3, dtype=torch.float64), 3.0, 2, max_iter=10),
+    'box_a_bound': lambda: t.box_a_bound(torch.eye(2, dtype=torch.float64), torch.zeros((2, 2, 1), dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), reference_weights=torch.tensor([0.5, 0.5], dtype=torch.float64)),
+    'input_spectrum_design': lambda: t.input_spectrum_design(torch.tensor([1.0], dtype=torch.float64), torch.tensor([-0.5], dtype=torch.float64), n_grid=8, max_iter=10),
 }
 
 def kind(obj):

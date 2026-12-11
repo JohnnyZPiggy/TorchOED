@@ -47,6 +47,18 @@
   ],
   "type": "dict"
  },
+ "box_a_bound": {
+  "keys": [
+   "E",
+   "eta",
+   "l_a",
+   "lower",
+   "lower_reference",
+   "lower_self",
+   "upper"
+  ],
+  "type": "dict"
+ },
  "box_affine_bound": {
   "keys": [
    "C",
@@ -115,6 +127,9 @@
   "type": "dict"
  },
  "choice_error": {
+  "type": "float"
+ },
+ "cohen_h": {
   "type": "float"
  },
  "compare_designs": {
@@ -340,6 +355,25 @@
   ],
   "type": "dict"
  },
+ "group_sequential_bounds": {
+  "keys": [
+   "bounds",
+   "cumulative_alpha",
+   "increments"
+  ],
+  "type": "dict"
+ },
+ "group_sequential_inflation": {
+  "type": "float"
+ },
+ "group_sequential_power": {
+  "keys": [
+   "crossing",
+   "dpower_dmu",
+   "power"
+  ],
+  "type": "dict"
+ },
  "i_optimality": {
   "type": "tensor"
  },
@@ -363,6 +397,18 @@
   "keys": [
    "gain",
    "ids"
+  ],
+  "type": "dict"
+ },
+ "input_spectrum_design": {
+  "keys": [
+   "amplitudes",
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "omegas",
+   "value",
+   "weights"
   ],
   "type": "dict"
  },
@@ -584,6 +630,23 @@
   ],
   "type": "dict"
  },
+ "power_means": {
+  "keys": [
+   "df",
+   "n",
+   "noncentrality",
+   "power"
+  ],
+  "type": "dict"
+ },
+ "power_proportions": {
+  "keys": [
+   "n",
+   "n_ceil",
+   "power"
+  ],
+  "type": "dict"
+ },
  "predict_least_squares": {
   "keys": [
    "ci",
@@ -611,6 +674,20 @@
    "pi",
    "se",
    "t"
+  ],
+  "type": "dict"
+ },
+ "regret_robust_design": {
+  "keys": [
+   "gap",
+   "iterations",
+   "lam",
+   "lower",
+   "opt_bounds",
+   "reason",
+   "upper",
+   "weights",
+   "worst_efficiency_lower"
   ],
   "type": "dict"
  },
@@ -712,6 +789,26 @@
    "gap_upper",
    "phi_lower",
    "probes"
+  ],
+  "type": "dict"
+ },
+ "sensor_a_placement": {
+  "keys": [
+   "binary_value",
+   "gap",
+   "greedy_bound",
+   "greedy_value",
+   "iterations",
+   "loss",
+   "loss_bound",
+   "lower",
+   "reason",
+   "start",
+   "subset",
+   "swaps",
+   "topk_value",
+   "value",
+   "weights"
   ],
   "type": "dict"
  },

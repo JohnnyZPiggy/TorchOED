@@ -39,6 +39,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     method="multiplicative" uses docs/P5_GATE.md §174 monotone updates (2D only;
     uniform start unless initial_weights is given, zeros stay zero, no iteration
     bound is proved, may need many iterations, returns as-is at max_iter).
+    method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
+    (O(log t / t) rate for boundary optima; may need many iterations).
     screen_every >= 1 permanently removes §189 (a) safe-screened rows every k
     D-multiplicative or D-away steps; §189 (e) preserves the full optimum and full-set bound.
     """
@@ -52,14 +54,18 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("max_iter must be a nonnegative integer")
     if type(screen_every) is not int or screen_every < 0:
         raise ValueError("screen_every must be a nonnegative integer")
-    if method not in ("pairwise", "away", "multiplicative") or (method != "pairwise" and F.ndim == 3):
-        raise ValueError("method must be pairwise, or away/multiplicative with 2D F")
+    if method not in ("pairwise", "away", "multiplicative", "mirror") or (method != "pairwise" and F.ndim == 3):
+        raise ValueError("method must be pairwise, or away/multiplicative/mirror with 2D F")
+    if method == "mirror" and (criterion not in ("D", "A") or B is not None):
+        raise ValueError("method='mirror' requires criterion in ('D', 'A') and B is None")
     if screen_every > 0 and (criterion != "D" or method not in ("multiplicative", "away") or F.ndim != 2 or B is not None):
         raise ValueError("screen_every >= 1 requires criterion='D', method in ('multiplicative', 'away'), 2D F and B is None")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     if method == "multiplicative":
         return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every)
+    if method == "mirror":
+        return _mirror_design(F, criterion, tol, max_iter, initial_weights)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
@@ -280,6 +286,69 @@ def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, scre
         else:
             v = w * s.sqrt()
             w = (w + v / v.sum()) / 2
+
+
+def _burg_step(w: torch.Tensor, g: torch.Tensor, L_lip: float) -> torch.Tensor:
+    d = 1.0 / w + g / L_lip
+    u = d - d.min()
+    buf = torch.empty_like(u)
+    mu = 1.0
+    for _ in range(60):
+        torch.add(u, mu, out=buf).reciprocal_()
+        total = float(buf.sum().item())
+        if abs(total - 1.0) <= 1e-14:
+            return buf.div_(total)
+        mu += (total - 1.0) / float(torch.dot(buf, buf).item())
+    torch.add(u, mu, out=buf).reciprocal_()
+    return buf.div_(buf.sum())
+
+
+def _mirror_design(F, criterion, tol, max_iter, initial_weights):
+    m, p = F.shape
+    if initial_weights is None:
+        w = F.new_full((m,), 1.0 / m)
+    else:
+        if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+                or initial_weights.device != F.device or initial_weights.shape != (m,)
+                or not bool(torch.isfinite(initial_weights).all())
+                or bool((initial_weights <= 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
+            raise ValueError("initial_weights must match F and be strictly positive float64 (m,) summing to 1")
+        w = initial_weights.clone()
+    eye = torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else None
+    L_lip = 1.0 if criterion == "D" else None
+    M = F.mT @ (w[:, None] * F)
+    L_chol = torch.linalg.cholesky(M)
+    V = torch.linalg.solve_triangular(L_chol, eye, upper=False) if criterion == "A" else None
+    tau = F.new_tensor(p) if criterion == "D" else V.square().sum()
+    for k in range(max_iter + 1):
+        W = torch.linalg.solve_triangular(L_chol.mT, F, upper=True, left=False)
+        s = W.square().sum(1) if criterion == "D" else (W @ V).square().sum(1)
+        beta = float(tau / s.max())
+        if beta >= 1 - tol or k == max_iter:
+            value = d_optimality(M) if criterion == "D" else a_optimality(M)
+            return dict(weights=w, value=value, efficiency_bound=beta, iterations=k)
+        g = -s
+        if criterion == "D":
+            w = _burg_step(w, g, 1.0)
+            M = F.mT @ (w[:, None] * F)
+            L_chol = torch.linalg.cholesky(M)
+        else:
+            phi_w = float(tau)
+            if L_lip is None:
+                L_lip = 2.0 * phi_w
+            while True:
+                v = _burg_step(w, g, L_lip)
+                M_v = F.mT @ (v[:, None] * F)
+                L_v, info = torch.linalg.cholesky_ex(M_v)
+                if int(info.item()) == 0:
+                    V_v = torch.linalg.solve_triangular(L_v, eye, upper=False)
+                    tau_v = V_v.square().sum()
+                    ratio = v / w
+                    dh = float((ratio - torch.log(ratio) - 1.0).sum().item())
+                    if float(tau_v) <= phi_w + float((g * (v - w)).sum().item()) + L_lip * dh:
+                        w, M, L_chol, V, tau = v, M_v, L_v, V_v, tau_v
+                        break
+                L_lip *= 2.0
 
 
 def _prior_design(F, criterion, B, tol, max_iter, initial_weights, batch_size):

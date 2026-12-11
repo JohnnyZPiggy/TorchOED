@@ -195,6 +195,9 @@
 - `wasserstein_robust_design(method="mirror_prox")` — adaptive backtracking step by default (§227); on the §225 (g) instance at ε = 0.25 the certified gap is 1.63e-3 against 3.20e-2 with the fixed step (PR #1598).
 - `sensor_logdet_bounds(probes=None, gaussian=...)` — §228 certified Bernstein probe count with Gaussian or Rademacher probes: 1624 Gaussian probes instead of 4000 at η = 0.1, δ = 0.05 (PR #1599).
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
+- `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
+- `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617).
 
 ### Fixed
 
@@ -254,6 +257,7 @@
 
 ### Docs
 
+- Gates §226 (PR #1597) and §229 (PR #1612) committed byte-identically.
 - Update the homepage version to 0.10.0 in four languages (#922).
 - Commit the §165 n-run rounding gate (#970).
 - Note the CPU `torch.Generator` requirement for CUDA candidates (#943).

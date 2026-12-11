@@ -191,6 +191,10 @@
 - `always_valid_bernoulli_plan` — exact power, sample size and expected pairs for the §221 test (§224, PR #1581).
 - `wasserstein_robust_design(method="mirror_prox")` — §225 mirror-prox with certified duality gap (PR #1582).
 - Top-level export batch 7 (`always_valid_bernoulli`, `ancova_power`, `cuped_estimate`, `dpp_batch`, `group_sequential_futility`; PR #1580).
+- `approximate_design(criterion="A", screen_every=...)` — A-criterion safe screening (§190) for the multiplicative and away-step methods, and an adaptive screening interval (doubles after a pass that removes nothing) for D and A (PR #1569).
+- `wasserstein_robust_design(method="mirror_prox")` — adaptive backtracking step by default (§227); on the §225 (g) instance at ε = 0.25 the certified gap is 1.63e-3 against 3.20e-2 with the fixed step (PR #1598).
+- `sensor_logdet_bounds(probes=None, gaussian=...)` — §228 certified Bernstein probe count with Gaussian or Rademacher probes: 1624 Gaussian probes instead of 4000 at η = 0.1, δ = 0.05 (PR #1599).
+- `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 
 ### Fixed
 
@@ -277,6 +281,7 @@
 - Commit Week 21 goal and held-out status (#671).
 - Gate sections §222 (dual k-DPP batch selection) and §223 (group-sequential futility) committed byte-identically (PR #1563); §220 committed with PR #1564.
 - Runnable example `examples/data_selection.py` (D/V subset, k-DPP, k-center, random; PR #1585); gates §224 (PR #1581) and §225 (PR #1582) committed byte-identically.
+- Runnable example `examples/ab_test_platform.py` (power, CUPED, stratified randomization, group-sequential and always-valid monitoring; PR #1584); gates §227 (PR #1598) and §228 (PR #1599) committed byte-identically.
 
 ## [0.10.0] — 2026-11-28
 

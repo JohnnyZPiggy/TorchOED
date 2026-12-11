@@ -183,6 +183,8 @@ CALLS: dict[str, Callable[[], object]] = {
     'cuped_estimate': lambda: t.cuped_estimate(torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], dtype=torch.float64), torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], dtype=torch.float64), torch.tensor([[0.1], [0.4], [0.2], [0.3], [0.6], [0.5]], dtype=torch.float64)),
     'dpp_batch': lambda: t.dpp_batch(torch.eye(4, 2, dtype=torch.float64) + 0.1, 2, generator=rng()),
     'group_sequential_futility': lambda: t.group_sequential_futility(torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
+    'always_valid_bernoulli_plan': lambda: t.always_valid_bernoulli_plan(0.6, 0.5, n=20),
+    'always_valid_ttest': lambda: t.always_valid_ttest(torch.tensor([0.1, -0.3, 0.7, 0.2], dtype=torch.float64), g=1.0),
 }
 
 def kind(obj):

@@ -1,8 +1,7 @@
 """Linear-criterion exact exchange internals."""
 import torch
 
-from ..exchange import _tolerance
-from ..two_swap import _pair_tiles
+from .exchange import _pair_tiles, _tolerance
 
 
 def _linear_scores(F, ids, B, criterion):

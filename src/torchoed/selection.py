@@ -331,8 +331,7 @@ def _dpp_ridge_sample(
     log_e = torch.full((j_max + 1,), float("-inf"), dtype=torch.float64, device=dev)
     log_e[0] = 0.0
     for ls in torch.log(lam):
-        if j_max > 0:
-            log_e[1:] = torch.logaddexp(log_e[1:], ls + log_e[:-1])
+        log_e[1:] = torch.logaddexp(log_e[1:], ls + log_e[:-1])
     js = torch.arange(j_max + 1, dtype=torch.float64, device=dev)
     log_lam = torch.tensor(ridge, dtype=torch.float64, device=dev).log()
     lw = log_e + torch.lgamma(m - js + 1.0) - torch.lgamma(k - js + 1.0) - torch.lgamma(torch.tensor(float(m - k + 1), dtype=torch.float64, device=dev)) + (k - js) * log_lam
@@ -340,11 +339,8 @@ def _dpp_ridge_sample(
     cdf = torch.cumsum(torch.softmax(lw, dim=0), dim=0)
     j_draw = min(int(torch.searchsorted(cdf, float(torch.rand((), dtype=torch.float64, device=gen_dev, generator=generator).item())).item()), j_max)
     t_idx = _dpp_sample(X, lam, V, j_draw, generator)[0] if j_draw > 0 else torch.empty((0,), dtype=torch.int64, device=dev)
-    if j_draw == k:
-        return t_idx, log_z
     mask = torch.ones(m, dtype=torch.bool, device=dev)
-    if j_draw > 0:
-        mask[t_idx] = False
+    mask[t_idx] = False
     comp = torch.nonzero(mask, as_tuple=False).squeeze(1)
     return torch.cat((t_idx, comp[torch.randperm(int(comp.numel()), device=gen_dev, generator=generator)[: k - j_draw].to(dev)])), log_z
 
@@ -366,13 +362,8 @@ def _dpp_ridge_map(X: torch.Tensor, k: int, ridge: float) -> dict[str, torch.Ten
     if k < m:
         deltas = torch.log1p(q.clamp_min(0.0)).masked_fill(sel, float("-inf"))
         u_best = min(u_best, f_cur + float(torch.topk(deltas, min(k, m - k)).values.sum().item()))
-    idx = torch.tensor(chosen, dtype=torch.int64, device=dev)
-    M = ridge * eye_d + X[idx].T @ X[idx]
-    L = torch.linalg.cholesky(0.5 * (M + M.T))
-    log_r = float(torch.tensor(ridge, dtype=torch.float64, device=dev).log().item())
-    f_val = 2.0 * float(L.diagonal().log().sum().item()) - d * log_r
-    shift = k * log_r
-    return {"indices": idx, "log_det": shift + f_val, "log_upper": shift + u_best, "log_gap": u_best - f_val}
+    shift = k * float(torch.tensor(ridge, dtype=torch.float64, device=dev).log().item())
+    return {"indices": torch.tensor(chosen, dtype=torch.int64, device=dev), "log_det": shift + f_cur, "log_upper": shift + u_best, "log_gap": u_best - f_cur}
 
 
 def dpp_batch(
@@ -388,27 +379,13 @@ def dpp_batch(
     m, d, dev = int(X.shape[0]), int(X.shape[1]), X.device
     if type(k) is not int or k < 0 or mode not in ("sample", "map") or not (rank_tol > 0.0 and rank_tol != float("inf")):
         raise ValueError("invalid k, mode, or rank_tol")
-    if isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge < 0.0 or ridge != ridge or ridge == float("inf"):
-        raise ValueError("ridge must be a finite nonnegative float")
-    ridge_f = float(ridge)
-    if ridge_f > 0.0:
+    if ridge < 0:
+        raise ValueError("ridge must be nonnegative")
+    if ridge > 0:
         if given is not None:
             raise ValueError("given is not supported with ridge > 0")
         if k > m:
             raise ValueError(f"k={k} exceeds m={m}")
-        evals, evecs = torch.linalg.eigh(0.5 * (X.T @ X + (X.T @ X).T))
-        lam_max = float(evals[-1].item())
-        pos = evals > (rank_tol * lam_max) if lam_max > 0.0 else torch.zeros_like(evals, dtype=torch.bool)
-        lam, V, r = evals[pos], evecs[:, pos], int(pos.sum().item())
-        if k == 0:
-            empty = torch.empty((0,), dtype=torch.int64, device=dev)
-            return {"indices": empty, "rank": r, "log_normalizer": 0.0} if mode == "sample" else {"indices": empty, "rank": r, "log_det": 0.0, "log_upper": 0.0, "log_gap": 0.0}
-        if mode == "sample":
-            idx, log_norm = _dpp_ridge_sample(X, lam, V, k, ridge_f, generator)
-            return {"indices": idx, "rank": r, "log_normalizer": log_norm}
-        res = _dpp_ridge_map(X, k, ridge_f)
-        res["rank"] = r
-        return res
     avail, Z = None, X
     if given is not None:
         if not isinstance(given, torch.Tensor) or given.ndim != 1 or given.dtype != torch.int64:
@@ -428,11 +405,18 @@ def dpp_batch(
     lam_max = float(evals[-1].item())
     pos = evals > (rank_tol * lam_max) if lam_max > 0.0 else torch.zeros_like(evals, dtype=torch.bool)
     lam, V, r = evals[pos], evecs[:, pos], int(pos.sum().item())
-    if k > r:
+    if ridge == 0 and k > r:
         raise ValueError(f"k={k} exceeds numerical rank r={r}")
     if k == 0:
         empty = torch.empty((0,), dtype=torch.int64, device=dev)
         return {"indices": empty, "rank": r, "log_normalizer": 0.0} if mode == "sample" else {"indices": empty, "rank": r, "log_det": 0.0, "log_upper": 0.0, "log_gap": 0.0}
+    if ridge > 0:
+        if mode == "sample":
+            idx, log_norm = _dpp_ridge_sample(X, lam, V, k, float(ridge), generator)
+            return {"indices": idx, "rank": r, "log_normalizer": log_norm}
+        res = _dpp_ridge_map(X, k, float(ridge))
+        res["rank"] = r
+        return res
     if mode == "sample":
         idx, log_norm = _dpp_sample(Z, lam, V, k, generator)
         return {"indices": avail[idx] if avail is not None else idx, "rank": r, "log_normalizer": log_norm}

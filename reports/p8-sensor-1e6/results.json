@@ -1,0 +1,332 @@
+{
+  "device": "cuda",
+  "dtype": "float64",
+  "N40": {
+    "N": 40,
+    "n": 1600,
+    "m": 200,
+    "k": 20,
+    "kappa": 10.0,
+    "trace_gamma": 0.0005934158085557997,
+    "gamma_norm_bound": 0.008352156809037161,
+    "steps": {
+      "build_U_K_K2": {
+        "wall_s": 0.06738264000000527,
+        "peak_rss_mb": 962.06640625,
+        "gpu_peak_mb": 14.26513671875
+      },
+      "d_relaxed": {
+        "wall_s": 0.8274338390001503,
+        "peak_rss_mb": 1142.06640625,
+        "gpu_peak_mb": 12.748046875
+      },
+      "d_logdet_bounds": {
+        "wall_s": 0.5824308559999736,
+        "peak_rss_mb": 1218.44140625,
+        "gpu_peak_mb": 171.48388671875
+      },
+      "d_gap_bound": {
+        "wall_s": 0.07960180700001729,
+        "peak_rss_mb": 1245.69140625,
+        "gpu_peak_mb": 28.32373046875
+      },
+      "d_round": {
+        "wall_s": 0.04820409300009487,
+        "peak_rss_mb": 1289.06640625,
+        "gpu_peak_mb": 12.2890625
+      },
+      "a_placement": {
+        "wall_s": 185.58829279500014,
+        "peak_rss_mb": 1302.69140625,
+        "gpu_peak_mb": 16.1904296875
+      },
+      "a_certificate": {
+        "wall_s": 1.0224344250000286,
+        "peak_rss_mb": 1303.31640625,
+        "gpu_peak_mb": 48.29541015625
+      },
+      "dense_check": {
+        "wall_s": 1.9330082390001735,
+        "peak_rss_mb": 1303.56640625,
+        "gpu_peak_mb": 172.875
+      }
+    },
+    "dst_dense_check": {
+      "rel_err_A_inv": 1.1207726792881193e-15,
+      "rel_err_A_inv2": 1.7312760092057367e-15,
+      "pass": true
+    },
+    "sigma2": 3.738705569817698e-08,
+    "sigma": 0.0001933573264662526,
+    "U_bytes": 2560000,
+    "U_mb": 2.44140625,
+    "d_relaxed": {
+      "value": 88.96703797798853,
+      "gap": 9.984560733755643e-09,
+      "iterations": 962,
+      "reason": "certified"
+    },
+    "d_logdet_bounds": {
+      "lower": 80.70841636854946,
+      "upper": 98.6465303246244,
+      "delta": 0.05,
+      "quad_lower": 88.77925800540442,
+      "quad_upper": 88.78187729216195,
+      "probes": 4000,
+      "lanczos_steps": 10,
+      "eta": 0.1
+    },
+    "d_gap_bound": {
+      "gap": 3.463739275844091e-06,
+      "cg_iterations": 29
+    },
+    "d_round": {
+      "subset": [
+        21,
+        24,
+        26,
+        38,
+        42,
+        54,
+        66,
+        71,
+        78,
+        83,
+        105,
+        107,
+        111,
+        113,
+        136,
+        142,
+        154,
+        158,
+        161,
+        166
+      ],
+      "value": 49.08142333626233,
+      "greedy_value": 48.81369432162248,
+      "topk_value": 40.78638866403948,
+      "start": "greedy",
+      "swaps": 10,
+      "loss": 39.88561465171075,
+      "upper": 88.96703798797309,
+      "reason": "local_optimum"
+    },
+    "a_placement": {
+      "value": 0.00018897544487346958,
+      "gap": 1.6179489447624018e-07,
+      "lower": 0.00018881364997899334,
+      "iterations": 2000,
+      "reason": "max_iter",
+      "subset": [
+        23,
+        26,
+        31,
+        38,
+        44,
+        56,
+        62,
+        74,
+        78,
+        93,
+        96,
+        101,
+        124,
+        128,
+        132,
+        136,
+        161,
+        163,
+        165,
+        167
+      ],
+      "binary_value": 0.0002970918087923539,
+      "greedy_value": 0.00030406689195660767,
+      "topk_value": 0.000425723619320237,
+      "start": "greedy",
+      "swaps": 14,
+      "loss_bound": 0.00010827815881336058,
+      "greedy_bound": 0.0003767529590541488,
+      "loss": 0.00010827815881336058
+    },
+    "a_certificate": {
+      "gap_upper": 1.6180165866465385e-07,
+      "phi_lower": 0.0001713334202952768,
+      "efficiency_lower": 0.9990556328217471,
+      "probes": 2397,
+      "delta": 0.05,
+      "cg_iterations": 29
+    },
+    "dense_check": {
+      "exact_psi_wD": 88.96703797798853,
+      "exact_phi_wA": 0.00018897544487346914,
+      "exact_psi_binary_D": 49.08142333626233,
+      "exact_phi_binary_A": 0.00029709180879235154,
+      "rel_err_d_relaxed": 0.0,
+      "rel_err_a_relaxed": 4.336808689942018e-19,
+      "rel_err_d_binary": 0.0,
+      "rel_err_a_binary": 2.3852447794681098e-18,
+      "max_rand2000_psi": 46.84493710926104,
+      "min_rand2000_phi": 0.0003296277881539485,
+      "d_upper_small": 88.96703798797309,
+      "d_upper_mf": 88.9670414417278,
+      "a_lower_small": 0.00018881364997899334,
+      "a_lower_mf": 0.0001888136432148045,
+      "verdicts": {
+        "d_bracket_contains_exact": "CONTAINS",
+        "a_cert_contains_exact": "CONTAINS",
+        "d_binary_matches_exact": "CONTAINS",
+        "a_binary_matches_exact": "CONTAINS",
+        "d_upper_bounds_rand2000_and_greedy": "CONTAINS",
+        "a_lower_bounds_rand2000_and_greedy": "CONTAINS"
+      }
+    }
+  },
+  "N1000": {
+    "N": 1000,
+    "n": 1000000,
+    "m": 200,
+    "k": 20,
+    "kappa": 10.0,
+    "trace_gamma": 0.0005708775810147508,
+    "gamma_norm_bound": 0.008351484407804774,
+    "steps": {
+      "build_U_K_K2": {
+        "wall_s": 3.969279631000063,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 3633.2451171875
+      },
+      "d_relaxed": {
+        "wall_s": 0.6342560190000768,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 1559.158203125
+      },
+      "d_logdet_bounds": {
+        "wall_s": 192.02762577299995,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 4487.32666015625
+      },
+      "d_gap_bound": {
+        "wall_s": 34.2746784750002,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 12239.6396484375
+      },
+      "d_round": {
+        "wall_s": 0.020446888999913426,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 1558.69921875
+      },
+      "a_placement": {
+        "wall_s": 186.03049032700005,
+        "peak_rss_mb": 1303.81640625,
+        "gpu_peak_mb": 1562.6005859375
+      },
+      "a_certificate": {
+        "wall_s": 424.10669968399975,
+        "peak_rss_mb": 1303.94140625,
+        "gpu_peak_mb": 10713.64453125
+      }
+    },
+    "sigma2": 5.776429258460373e-11,
+    "sigma": 7.600282401635069e-06,
+    "U_bytes": 1600000000,
+    "U_mb": 1525.87890625,
+    "d_relaxed": {
+      "value": 87.86879837981712,
+      "gap": 9.908731612995325e-09,
+      "iterations": 982,
+      "reason": "certified"
+    },
+    "d_logdet_bounds": {
+      "lower": 79.98873781319394,
+      "upper": 97.76844965788231,
+      "delta": 0.05,
+      "quad_lower": 87.98761159451334,
+      "quad_upper": 87.99160469209409,
+      "probes": 4000,
+      "lanczos_steps": 10,
+      "eta": 0.1
+    },
+    "d_gap_bound": {
+      "gap": 3.94276798942883e-06,
+      "cg_iterations": 29
+    },
+    "d_round": {
+      "subset": [
+        26,
+        31,
+        33,
+        38,
+        45,
+        63,
+        67,
+        71,
+        85,
+        97,
+        101,
+        103,
+        115,
+        128,
+        132,
+        146,
+        154,
+        161,
+        168,
+        176
+      ],
+      "value": 49.75691231568629,
+      "greedy_value": 49.44982059064712,
+      "topk_value": 39.17734591662912,
+      "start": "greedy",
+      "swaps": 9,
+      "loss": 38.11188607403956,
+      "upper": 87.86879838972585,
+      "reason": "local_optimum"
+    },
+    "a_placement": {
+      "value": 0.0001660212857706093,
+      "gap": 1.664781058643875e-07,
+      "lower": 0.0001658548076647449,
+      "iterations": 2000,
+      "reason": "max_iter",
+      "subset": [
+        26,
+        31,
+        38,
+        44,
+        52,
+        56,
+        78,
+        81,
+        83,
+        85,
+        107,
+        111,
+        114,
+        132,
+        136,
+        138,
+        154,
+        162,
+        167,
+        175
+      ],
+      "binary_value": 0.00027163549105673195,
+      "greedy_value": 0.0002755265788311996,
+      "topk_value": 0.0003932202582792628,
+      "start": "greedy",
+      "swaps": 6,
+      "loss_bound": 0.00010578068339198705,
+      "greedy_bound": 0.0003784084000651707,
+      "loss": 0.00010578068339198705
+    },
+    "a_certificate": {
+      "gap_upper": 1.6649068129854154e-07,
+      "phi_lower": 0.00015113086833857932,
+      "efficiency_lower": 0.998898367467025,
+      "probes": 2397,
+      "delta": 0.05,
+      "cg_iterations": 30
+    }
+  }
+}

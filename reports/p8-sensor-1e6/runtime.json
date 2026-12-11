@@ -1,0 +1,13 @@
+{
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "device": "cuda",
+  "gpu_name": "Tesla T4",
+  "gpu_total_memory_mb": 14912.6875,
+  "cpu_count": 2,
+  "torch_num_threads": 1,
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "total_wall_s": 1031.8860737300001,
+  "peak_rss_mb": 1303.94140625
+}

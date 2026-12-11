@@ -72,6 +72,17 @@ def _w_entropic_prox(w: torch.Tensor, a: torch.Tensor, delta: float) -> torch.Te
     return torch.clamp(tau_cand[max(k_star, 1) - 1] * q, min=floor)
 
 
+_MP_ETA_MAX = 1.0
+_MP_THETA = 1.5
+_MP_ETA0 = 1.0
+
+
+def _bregman_div(w1: torch.Tensor, g1: torch.Tensor, w2: torch.Tensor, g2: torch.Tensor) -> float:
+    dw = (torch.xlogy(w1, w1) - torch.xlogy(w1, w2)).sum()
+    dg = (torch.xlogy(g1, g1) - torch.xlogy(g1, g2)).sum()
+    return float((dw + dg).item())
+
+
 def _gamma_entropic_prox(
     gamma: torch.Tensor,
     a_v: torch.Tensor,
@@ -97,7 +108,9 @@ def _gamma_entropic_prox(
             lo = mid
         else:
             hi = mid
-    return _u(0.5 * (lo + hi))
+        if hi - lo <= 1e-15 * max(1.0, hi):
+            break
+    return _u(hi)
 
 
 def _mirror_prox_design(
@@ -113,16 +126,6 @@ def _mirror_prox_design(
 ) -> dict[str, torch.Tensor | float | int]:
     S, N, p = F.shape
     wasserstein_nature(F.new_zeros((S,)), pi, cost, eps)
-    if step is None:
-        R = float((F * F).sum(-1).max().item())
-        mu = delta * a_min
-        G = (R / p) / mu
-        H = (R * R / p) / (mu * mu)
-        L = 0.5 * (H + (H * H + 4.0 * G * G) ** 0.5)
-        eta = 1.0 / L
-    else:
-        eta = float(step)
-
     active = pi > 0
     pi_a, cost_a = pi[active], cost[active]
     kept = (cost_a == 0.0) if eps == 0.0 else torch.ones_like(cost_a, dtype=torch.bool)
@@ -131,29 +134,66 @@ def _mirror_prox_design(
     eye_a = torch.eye(S, dtype=F.dtype, device=F.device)[active]
     gamma = (1.0 - rho) * (pi_a[:, None] * eye_a) + rho * (pi_a[:, None] / S)
     w = F.new_full((N,), 1.0 / N)
+    min_row = torch.where(kept, gamma, gamma.new_full((), float("inf"))).min(dim=-1).values
+    omega = float(torch.log(torch.tensor(float(N), dtype=F.dtype)).item()) + float((pi_a * torch.log(pi_a / min_row)).sum().item())
 
     w_sum, gamma_sum = F.new_zeros((N,)), torch.zeros_like(gamma)
     fw_sum, v_sum, inner_sum = F.new_zeros((N,)), F.new_zeros((S,)), 0.0
-    for _ in range(iters):
-        v_z, d_z = _scenario_stats(F, w, logdet_opt)
-        fw_z = -(gamma.sum(dim=0) @ d_z)
-        w_y = _w_entropic_prox(w, eta * fw_z, delta)
-        gamma_y = _gamma_entropic_prox(gamma, eta * v_z, pi_a, cost_a, kept, eps)
+    halvings = 0
+    if step is None:
+        eta_prev, step_sum, tol_sum = _MP_ETA0 / _MP_THETA, 0.0, 0.0
+        for _ in range(iters):
+            v_z, d_z = _scenario_stats(F, w, logdet_opt)
+            fw_z = -(gamma.sum(dim=0) @ d_z)
+            eta = min(_MP_ETA_MAX, _MP_THETA * eta_prev)
+            while True:
+                w_y = _w_entropic_prox(w, eta * fw_z, delta)
+                gamma_y = _gamma_entropic_prox(gamma, eta * v_z, pi_a, cost_a, kept, eps)
+                v_y, d_y = _scenario_stats(F, w_y, logdet_opt)
+                Q_y = gamma_y.sum(dim=0)
+                fw_y = -(Q_y @ d_y)
+                w_b = _w_entropic_prox(w, eta * fw_y, delta)
+                gamma_b = _gamma_entropic_prox(gamma, eta * v_y, pi_a, cost_a, kept, eps)
+                lhs = eta * float(((fw_y - fw_z) * (w_y - w_b)).sum().item() + ((v_y - v_z) * (Q_y - gamma_b.sum(dim=0))).sum().item())
+                div = _bregman_div(w_y, gamma_y, w, gamma) + _bregman_div(w_b, gamma_b, w_y, gamma_y)
+                tol_k = 1e-13 * max(1.0, div)
+                if lhs <= div + tol_k:
+                    break
+                eta *= 0.5
+                halvings += 1
+            eta_prev = eta
+            step_sum += eta
+            tol_sum += tol_k
+            w_sum += eta * w_y
+            gamma_sum += eta * gamma_y
+            fw_sum += eta * fw_y
+            v_sum += eta * v_y
+            inner_sum += eta * float((fw_y * w_y).sum().item() + (Q_y * v_y).sum().item())
+            w, gamma = w_b, gamma_b
+        denom, rate_bound = step_sum, (omega + tol_sum) / step_sum
+    else:
+        eta = float(step)
+        for _ in range(iters):
+            v_z, d_z = _scenario_stats(F, w, logdet_opt)
+            fw_z = -(gamma.sum(dim=0) @ d_z)
+            w_y = _w_entropic_prox(w, eta * fw_z, delta)
+            gamma_y = _gamma_entropic_prox(gamma, eta * v_z, pi_a, cost_a, kept, eps)
 
-        v_y, d_y = _scenario_stats(F, w_y, logdet_opt)
-        Q_y = gamma_y.sum(dim=0)
-        fw_y = -(Q_y @ d_y)
-        w_sum += w_y
-        gamma_sum += gamma_y
-        fw_sum += fw_y
-        v_sum += v_y
-        inner_sum += float((fw_y * w_y).sum().item() + (Q_y * v_y).sum().item())
+            v_y, d_y = _scenario_stats(F, w_y, logdet_opt)
+            Q_y = gamma_y.sum(dim=0)
+            fw_y = -(Q_y @ d_y)
+            w_sum += w_y
+            gamma_sum += gamma_y
+            fw_sum += fw_y
+            v_sum += v_y
+            inner_sum += float((fw_y * w_y).sum().item() + (Q_y * v_y).sum().item())
 
-        w = _w_entropic_prox(w, eta * fw_y, delta)
-        gamma = _gamma_entropic_prox(gamma, eta * v_y, pi_a, cost_a, kept, eps)
+            w = _w_entropic_prox(w, eta * fw_y, delta)
+            gamma = _gamma_entropic_prox(gamma, eta * v_y, pi_a, cost_a, kept, eps)
+        denom, step_sum, rate_bound = float(iters), iters * eta, omega / (iters * eta)
 
-    w_bar, Q_bar = w_sum / iters, (gamma_sum / iters).sum(dim=0)
-    fw_bar, v_bar = fw_sum / iters, v_sum / iters
+    w_bar, Q_bar = w_sum / denom, (gamma_sum / denom).sum(dim=0)
+    fw_bar, v_bar = fw_sum / denom, v_sum / denom
     v_b, d_b = _scenario_stats(F, w_bar, logdet_opt)
     nat_b = wasserstein_nature(v_b, pi, cost, eps)
     lower, Q_star = float(nat_b["value"]), nat_b["Q"]
@@ -161,10 +201,11 @@ def _mirror_prox_design(
     upper1 = float((Q_bar * v_b).sum().item()) + delta * float(g.mean().item()) + (1.0 - delta) * float(g.max().item()) - float((g * w_bar).sum().item())
     min_w = delta * float(fw_bar.mean().item()) + (1.0 - delta) * float(fw_bar.min().item())
     min_gamma = float(wasserstein_nature(v_bar, pi, cost, eps)["value"])
-    gap_bound = inner_sum / iters - (min_w + min_gamma)
+    gap_bound = inner_sum / denom - (min_w + min_gamma)
     return {
         "weights": w_bar, "value": lower, "upper": min(upper1, lower + gap_bound),
         "Q": Q_star, "Q_bar": Q_bar, "iterations": iters, "gap_bound": gap_bound,
+        "step_sum": step_sum, "halvings": halvings, "rate_bound": rate_bound,
     }
 
 
@@ -172,10 +213,10 @@ def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: tor
                               cost: torch.Tensor, eps: float, *, delta: float = 1e-3,
                               iters: int = 20_000, step: float | None = None,
                               method: str = "supergradient") -> dict[str, torch.Tensor | float | int]:
-    """1-Wasserstein DRO D-efficiency by §212 supergradient or §225 mirror-prox with certified duality gap.
+    """1-Wasserstein DRO D-efficiency by §212 supergradient or §225/§227 mirror-prox with certified duality gap.
 
-    For ``method="mirror_prox"`` (§225), ``step=None`` uses the proved but typically very slow default
-    ``eta = 1/L``; the returned lower/upper/gap certificates are valid for any positive ``step``.
+    For ``method="mirror_prox"`` (§225, §227), ``step=None`` uses the §227 adaptive backtracking rule;
+    the returned step-weighted lower/upper/gap certificates are valid for any positive steps.
     """
     if method not in ("supergradient", "mirror_prox"):
         raise ValueError("method must be 'supergradient' or 'mirror_prox'")

@@ -1,0 +1,127 @@
+{
+  "issue": 1576,
+  "config": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA L4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "T": 30,
+    "L_train": 2000,
+    "n_train": 256,
+    "steps": 50000,
+    "lr": 5e-05,
+    "train_dtype": "float32",
+    "L_eval": 500000,
+    "n_eval": 2048,
+    "eval_chunk": 32,
+    "seed": 0,
+    "eval_seeds": {
+      "dad": 100,
+      "random": 200,
+      "fixed_grid": 300
+    },
+    "architecture": {
+      "encoder": "Linear(3, 256) -> ReLU -> Linear(256, 16)",
+      "pooling": "sum over history pairs (0 when t=0)",
+      "emitter": "Linear(16, 2)"
+    },
+    "optimizer_note": "Merged spce_policy_design uses Adam(betas=(0.9, 0.999), constant lr); paper Appendix C.1 used Adam(betas=(0.8, 0.998), gamma=0.98 every 1000 steps)."
+  },
+  "training": {
+    "seconds": 3094.71674292,
+    "ms_per_step": 61.8943348584,
+    "peak_gpu_mb": 636.2607421875,
+    "curve": {
+      "first": 3.277665138244629,
+      "last": 4.866425514221191,
+      "last_100_mean": 4.849890532493592,
+      "max": 7.55978536605835,
+      "checkpoints": [
+        {
+          "step": 1,
+          "spce_train": 3.277665138244629
+        },
+        {
+          "step": 5000,
+          "spce_train": 7.3816819190979
+        },
+        {
+          "step": 12500,
+          "spce_train": 7.326065540313721
+        },
+        {
+          "step": 25000,
+          "spce_train": 6.6249895095825195
+        },
+        {
+          "step": 37500,
+          "spce_train": 5.805398464202881
+        },
+        {
+          "step": 50000,
+          "spce_train": 4.866425514221191
+        }
+      ]
+    }
+  },
+  "eval": {
+    "dad": {
+      "spce": 5.038329174065175,
+      "spce_se": 0.046788206638691474,
+      "snmc": 5.044796135397569,
+      "snmc_se": 0.047196396163999996,
+      "L": 500000,
+      "n_eval": 2048,
+      "chunk": 32,
+      "dtype": "float64",
+      "eval_seconds": 61.77742015600006
+    },
+    "random": {
+      "spce": 8.269522633440264,
+      "spce_se": 0.042105677177396036,
+      "snmc": 8.313677704480291,
+      "snmc_se": 0.043891651513715504,
+      "L": 500000,
+      "n_eval": 2048,
+      "chunk": 32,
+      "dtype": "float64",
+      "eval_seconds": 61.52057320699987
+    },
+    "fixed_grid": {
+      "spce": 7.704323194016717,
+      "spce_se": 0.046577265607482876,
+      "snmc": 7.745261823133414,
+      "snmc_se": 0.04871509059410644,
+      "L": 500000,
+      "n_eval": 2048,
+      "chunk": 32,
+      "dtype": "float64",
+      "eval_seconds": 61.49801057199966
+    }
+  },
+  "published": {
+    "citation": "Foster, Ivanova, Malik, Rainforth (ICML 2021, arXiv:2103.02438), Section 6.1 Table 1 & Appendix C.1",
+    "T": 30,
+    "L_eval": 500000,
+    "n_eval": 2048,
+    "se_definition": "+/- 1 s.e. estimated over 2048 rollouts",
+    "dad_spce": 10.926,
+    "dad_spce_se": 0.036,
+    "dad_snmc": 12.382,
+    "dad_snmc_se": 0.095,
+    "random_spce": 8.303,
+    "random_spce_se": 0.043,
+    "random_snmc": 8.322,
+    "random_snmc_se": 0.045,
+    "fixed_trained_spce": 8.838,
+    "fixed_trained_spce_se": 0.039,
+    "fixed_trained_snmc": 8.914,
+    "fixed_trained_snmc_se": 0.038
+  },
+  "comparison": {
+    "abs_diff_spce": 5.887670825934825,
+    "two_sigma_tol": 0.11807008563501413,
+    "verdict": "NO MATCH"
+  }
+}

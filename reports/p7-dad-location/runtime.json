@@ -1,0 +1,31 @@
+{
+  "issue": 1576,
+  "verdict": "NO MATCH",
+  "source_sha": "c9e4262fcd45467b52d0cef66c55f5481fb61d6c",
+  "results_sha256": "1c4242c5e932d0946b8640aea88208bb0f61a4e6e071b2d73e747865bfd5e584",
+  "results_bytes": 3273,
+  "session_name": "p7-1576",
+  "gpu_preference_tried": [
+    "L4 (initial attempt 503 Service Unavailable)",
+    "A100 (503 Service Unavailable)",
+    "T4 (allocated, reclaimed by idle timeout after ~25 min; 0.98 CU)",
+    "L4 (allocated on retry; full 50k-step run completed)"
+  ],
+  "gpu_model": "NVIDIA L4",
+  "nvidia_smi": "NVIDIA L4, 23034 MiB, 580.82.07",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_threads": 12,
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "started_utc": "2026-12-11T11:28:09Z",
+  "finished_utc": "2026-12-11T12:22:48Z",
+  "science_seconds": 3279.51,
+  "cu_before_task": 188.43,
+  "cu_before_l4_run": 187.45,
+  "cu_after_before_stop": 184.94,
+  "cu_after_stop": 184.94,
+  "cu_used_l4_run": 2.51,
+  "cu_used_task_total": 3.49,
+  "active_assignments_after": 0
+}

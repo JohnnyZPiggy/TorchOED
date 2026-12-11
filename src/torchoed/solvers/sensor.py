@@ -186,36 +186,59 @@ def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
     return lower, upper
 
 
-def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int = 4000,
+def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int | None = 4000,
                          lanczos_steps: int = 10, eta: float = 0.1,
-                         generator: torch.Generator | None = None) -> dict[str, float]:
-    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b), (c)).
+                         generator: torch.Generator | None = None, delta: float = 0.05,
+                         gaussian: bool = False) -> dict[str, float | int]:
+    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b)-(c), §228).
 
     Bracket [lower, upper] of Psi = log det(I + H) holds with probability >= 1 - delta
     (delta >= 1 means no guarantee); per-probe rules are exact-arithmetic bounds; float64 bounds,
-    not interval certificates.
+    not interval certificates. When ``probes=None``, selects the §228 (b) certified Bernstein/Chebyshev
+    count for the requested ``delta``; ``gaussian=True`` uses N(0, I) probes (§228 (a), (c)).
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
-    if (type(probes) is not int or probes < 1 or type(lanczos_steps) is not int or lanczos_steps < 1
+    if ((probes is not None and (type(probes) is not int or probes < 1))
+            or type(lanczos_steps) is not int or lanczos_steps < 1
             or isinstance(eta, bool) or not isinstance(eta, (int, float))
             or not _finite(float(eta)) or not (0.0 < float(eta) < 1.0)):
-        raise ValueError("require int probes >= 1, int lanczos_steps >= 1, and finite eta in (0, 1)")
-    delta = 2.0 / (probes * float(eta) * float(eta))
+        raise ValueError("require int probes >= 1 (or None), int lanczos_steps >= 1, and finite eta in (0, 1)")
+    eta_f = float(eta)
     Lam = float(inv_s2 * (weights * U.square().sum(dim=0)).sum())
-    if Lam == 0.0:
-        return {"lower": 0.0, "upper": 0.0, "delta": delta, "quad_lower": 0.0, "quad_upper": 0.0}
+    if probes is None:
+        if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not _finite(float(delta)) or not (0.0 < float(delta) < 1.0):
+            raise ValueError("delta must be finite and in (0, 1) when probes is None")
+        delta_out = float(delta)
+        if Lam == 0.0:
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0}
+        b0 = float(torch.log1p(torch.tensor(Lam, dtype=torch.float64)).item())
+        t0 = Lam * (b0 / Lam)
+        r_hat = min(1.0, b0 / t0)
+        c = 4.0 if gaussian else 16.0
+        log_2d = float(torch.log(torch.tensor(2.0 / delta_out, dtype=torch.float64)).item())
+        s_bern = max(1, int(torch.ceil(torch.tensor((c + 4.0 * eta_f) * r_hat * log_2d / (eta_f * eta_f), dtype=torch.float64)).item()))
+        s_cheb = int(torch.ceil(torch.tensor(2.0 / (delta_out * eta_f * eta_f), dtype=torch.float64)).item())
+        s_used = min(s_bern, s_cheb)
+    else:
+        s_used = probes
+        delta_out = 2.0 / (probes * eta_f * eta_f)
+        if Lam == 0.0:
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": s_used}
     n, j_eff = U.shape[0], min(lanczos_steps, U.shape[0])
-    batch = max(1, min(probes, 256, 64_000_000 // max(n, 1)))
+    batch = max(1, min(s_used, 256, 64_000_000 // max(n, 1)))
     l_sum = u_sum = 0.0
-    for start in range(0, probes, batch):
-        b = min(batch, probes - start)
-        Z = torch.randint(0, 2, (n, b), generator=generator, device=U.device, dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
+    for start in range(0, s_used, batch):
+        b = min(batch, s_used - start)
+        if gaussian:
+            Z = torch.randn((n, b), generator=generator, device=U.device, dtype=torch.float64)
+        else:
+            Z = torch.randint(0, 2, (n, b), generator=generator, device=U.device, dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
         lo, hi = _lanczos_logdet_quad(U, weights, inv_s2, Z, j_eff, Lam)
         l_sum += float(lo.sum())
         u_sum += float(hi.sum())
-    l_bar, u_bar = l_sum / probes, u_sum / probes
-    return {"lower": l_bar / (1.0 + float(eta)), "upper": u_bar / (1.0 - float(eta)),
-            "delta": delta, "quad_lower": l_bar, "quad_upper": u_bar}
+    l_bar, u_bar = l_sum / s_used, u_sum / s_used
+    return {"lower": l_bar / (1.0 + eta_f), "upper": u_bar / (1.0 - eta_f),
+            "delta": delta_out, "quad_lower": l_bar, "quad_upper": u_bar, "probes": s_used}
 
 
 def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,

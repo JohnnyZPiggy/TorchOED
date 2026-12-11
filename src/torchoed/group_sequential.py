@@ -143,3 +143,125 @@ def group_sequential_inflation(
         cand = mu - err / dp if dp > 0.0 else 0.5 * (lo + hi)
         mu = cand if lo < cand < hi else 0.5 * (lo + hi)
     return (mu / z_sum) ** 2
+
+
+def _bisect_monotone(fn, target: float, lo: float, hi: float, *, increasing: bool) -> float:
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if (fn(mid) < target) == increasing else (lo, mid)
+        if hi - lo <= 1e-13 * max(1.0, abs(lo), abs(hi)):
+            break
+    return 0.5 * (lo + hi)
+
+
+def _prop_gl(
+    gl_x: torch.Tensor, gl_w: torch.Tensor, u: torch.Tensor, w: torch.Tensor,
+    lo: float, hi: float, rho: float, vk: float, shift: float,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    if hi <= lo:
+        return gl_x * 0.0, gl_w * 0.0
+    hw = 0.5 * (hi - lo)
+    z = hw * gl_x + 0.5 * (lo + hi)
+    return z, hw * gl_w * ((_phi((z[:, None] - rho * u[None, :] - shift) / vk) / vk) @ w)
+
+
+def group_sequential_futility(
+    information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *,
+    efficacy: str = "OF", efficacy_gamma: float | None = None, futility: str = "HSD",
+    futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0,
+) -> dict[str, torch.Tensor | float]:
+    """One-sided group-sequential efficacy and beta-spending futility bounds (§223, docs/P10_GATE.md).
+
+    Binding uniqueness is not proved (final mu bracket reported). Float64 quadrature values, no interval certificate.
+    """
+    _check_t(information_fractions)
+    t, dev, k_cnt = information_fractions, information_fractions.device, int(information_fractions.shape[0])
+    if k_cnt < 2 or not (0.0 < alpha < 0.5) or not (0.0 < beta < 0.5):
+        raise ValueError("require K >= 2 and alpha, beta in (0, 0.5)")
+    a_cum, b_cum = _spend(t, alpha, efficacy, efficacy_gamma), _spend(t, beta, futility, futility_gamma)
+    da = torch.cat([a_cum[:1], a_cum[1:] - a_cum[:-1]])
+    db = torch.cat([b_cum[:1], b_cum[1:] - b_cum[:-1]])
+    gl_x, gl_w, st = _gl_rule(n_nodes, dev)[0], _gl_rule(n_nodes, dev)[1], torch.sqrt(t).tolist()
+    rhos = [float(torch.sqrt(t[k - 1] / t[k])) for k in range(1, k_cnt)]
+    vks = [float(torch.sqrt((t[k] - t[k - 1]) / t[k])) for k in range(1, k_cnt)]
+    dts = [float(t[k] - t[k - 1]) for k in range(1, k_cnt)]
+    da_l, db_l = da.tolist(), db.tolist()
+    fixed_c = group_sequential_bounds(t, alpha, efficacy, gamma=efficacy_gamma, n_nodes=n_nodes, truncation=truncation)["bounds"] if not binding else None
+
+    def _eval_mu(mu: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, float, bool]:
+        c, f = torch.empty((k_cnt,), dtype=torch.float64, device=dev), torch.empty((k_cnt,), dtype=torch.float64, device=dev)
+        a_inc, b_inc = torch.zeros((k_cnt,), dtype=torch.float64, device=dev), torch.zeros((k_cnt,), dtype=torch.float64, device=dev)
+        c0 = float(fixed_c[0]) if fixed_c is not None else (float(torch.special.ndtri(1.0 - da[0]).item()) if da_l[0] > 0.0 else float("inf"))
+        m0 = mu * st[0]
+        f0 = m0 + float(torch.special.ndtri(db[0]).item()) if db_l[0] > 0.0 else float("-inf")
+        if f0 > c0:
+            return c, f, a_inc, b_inc, -1.0, False
+        c[0], f[0], a_inc[0], b_inc[0] = c0, f0, da_l[0], db_l[0]
+        lo0, hi0 = (max(f0, -truncation) if binding else -truncation), min(c0, truncation)
+        hw0 = max(0.0, 0.5 * (hi0 - lo0))
+        u0 = hw0 * gl_x + 0.5 * (lo0 + hi0)
+        w0 = hw0 * gl_w * _phi(u0)
+        lo1, hi1 = max(f0, m0 - truncation), min(c0, m0 + truncation)
+        hw1 = max(0.0, 0.5 * (hi1 - lo1))
+        u1 = hw1 * gl_x + 0.5 * (lo1 + hi1)
+        w1 = hw1 * gl_w * _phi(u1 - m0)
+        for k in range(1, k_cnt):
+            rho, vk, shift = rhos[k - 1], vks[k - 1], mu * dts[k - 1] / st[k]
+            if fixed_c is not None:
+                ck = float(fixed_c[k])
+            elif da_l[k] <= 0.0:
+                ck = float("inf")
+            else:
+                if float(w0.sum()) <= da_l[k]:
+                    return c, f, a_inc, b_inc, 1.0, False
+                hi_c = 12.0
+                while float((w0 * torch.special.ndtr((rho * u0 - hi_c) / vk)).sum()) > da_l[k]:
+                    hi_c *= 2.0
+                ck = _bisect_monotone(lambda x: float((w0 * torch.special.ndtr((rho * u0 - x) / vk)).sum()), da_l[k], -truncation, hi_c, increasing=False)
+            c[k], a_inc[k] = ck, float((w0 * torch.special.ndtr((rho * u0 - ck) / vk)).sum())
+            fk_mass = float((w1 * torch.special.ndtr((ck - rho * u1 - shift) / vk)).sum())
+            if k == k_cnt - 1:
+                f[k], b_inc[k] = ck, fk_mass
+                return c, f, a_inc, b_inc, fk_mass - db_l[k], True
+            if db_l[k] <= 0.0:
+                fk = float("-inf")
+            else:
+                if fk_mass < db_l[k]:
+                    return c, f, a_inc, b_inc, -1.0, False
+                lo_f = min(ck - 1.0, mu * st[k] - truncation)
+                while float((w1 * torch.special.ndtr((lo_f - rho * u1 - shift) / vk)).sum()) > db_l[k]:
+                    lo_f -= truncation
+                fk = _bisect_monotone(lambda x: float((w1 * torch.special.ndtr((x - rho * u1 - shift) / vk)).sum()), db_l[k], lo_f, ck, increasing=True)
+            f[k], b_inc[k] = fk, float((w1 * torch.special.ndtr((fk - rho * u1 - shift) / vk)).sum())
+            u0, w0 = _prop_gl(gl_x, gl_w, u0, w0, max(fk, -truncation) if binding else -truncation, min(ck, truncation), rho, vk, 0.0)
+            mk = mu * st[k]
+            u1, w1 = _prop_gl(gl_x, gl_w, u1, w1, max(fk, mk - truncation), min(ck, mk + truncation), rho, vk, shift)
+        raise RuntimeError("unreachable")
+
+    z_sum = float(torch.special.ndtri(torch.tensor(1.0 - alpha, dtype=torch.float64)) + torch.special.ndtri(torch.tensor(1.0 - beta, dtype=torch.float64)))
+    lo, hi = 0.5 * z_sum, 3.0 * z_sum
+    for _ in range(20):
+        if (r_lo := _eval_mu(lo))[5] and r_lo[4] >= 0.0:
+            break
+        lo *= 0.5
+    for _ in range(20):
+        if (not (r_hi := _eval_mu(hi))[5]) or r_hi[4] <= 0.0:
+            break
+        hi *= 2.0
+    if not (_eval_mu(lo)[5] and _eval_mu(lo)[4] >= 0.0) or (_eval_mu(hi)[5] and _eval_mu(hi)[4] > 0.0):
+        raise ValueError("could not bracket group-sequential futility root")
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        g_mid, ok_mid = _eval_mu(mid)[4:]
+        lo, hi = (mid, hi) if (ok_mid and g_mid > 0.0) else (lo, mid)
+        if hi - lo <= 1e-12:
+            break
+    mu = 0.5 * (lo + hi)
+    c, f, a_inc, b_inc, g_val, ok = _eval_mu(mu)
+    if not ok or abs(g_val) > 1e-7:
+        raise ValueError("infeasible group-sequential futility root")
+    return {
+        "efficacy": c, "futility": f, "drift": mu, "inflation": (mu / z_sum) ** 2,
+        "alpha_increments": a_inc, "beta_increments": b_inc,
+        "bracket": torch.tensor([lo, hi], dtype=torch.float64, device=dev),
+    }

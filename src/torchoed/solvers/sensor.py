@@ -1,6 +1,4 @@
 """Relaxed D-optimal sensor placement via small-side log-det (§198 (a))."""
-import math
-
 import torch
 
 
@@ -213,12 +211,13 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
         delta_out = float(delta)
         if Lam == 0.0:
             return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0}
-        b0 = math.log1p(Lam)
+        b0 = float(torch.log1p(torch.tensor(Lam, dtype=torch.float64)).item())
         t0 = Lam * (b0 / Lam)
         r_hat = min(1.0, b0 / t0)
         c = 4.0 if gaussian else 16.0
-        s_bern = max(1, math.ceil((c + 4.0 * eta_f) * r_hat * math.log(2.0 / delta_out) / (eta_f * eta_f)))
-        s_cheb = math.ceil(2.0 / (delta_out * eta_f * eta_f))
+        log_2d = float(torch.log(torch.tensor(2.0 / delta_out, dtype=torch.float64)).item())
+        s_bern = max(1, int(torch.ceil(torch.tensor((c + 4.0 * eta_f) * r_hat * log_2d / (eta_f * eta_f), dtype=torch.float64)).item()))
+        s_cheb = int(torch.ceil(torch.tensor(2.0 / (delta_out * eta_f * eta_f), dtype=torch.float64)).item())
         s_used = min(s_bern, s_cheb)
     else:
         s_used = probes

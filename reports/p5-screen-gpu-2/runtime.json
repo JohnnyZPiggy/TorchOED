@@ -1,0 +1,33 @@
+{
+  "issue": 1483,
+  "status": "PASS",
+  "source_sha": "6f52080a733f242dd22a11dd569ba1c2137a26d1",
+  "driver_commit": "462e821f8cec756dc44f78521fd7ca8ccf59add7",
+  "results_sha256": "0c37d7dd973706524880135d696e914e94ffe654562381c5e0a86aec47058db7",
+  "results_bytes": 13265,
+  "session_name": "p5-1483",
+  "gpu_preference_tried": [
+    "L4 (allocated)"
+  ],
+  "gpu_model": "NVIDIA L4",
+  "nvidia_smi": "NVIDIA L4, 23034 MiB, 580.82.07",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_threads": 12,
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "started_utc": "2026-12-10T23:52:32Z",
+  "finished_utc": "2026-12-11T00:13:13Z",
+  "science_seconds": 1240.55,
+  "cu_before": 190.30,
+  "cu_after_before_stop": 189.39,
+  "cu_after_stop": 189.39,
+  "cu_used": 0.91,
+  "active_assignments_after": 0,
+  "row_counts": {
+    "PASS": 18,
+    "FAIL_TOL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  }
+}

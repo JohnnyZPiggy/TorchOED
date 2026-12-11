@@ -1,4 +1,4 @@
-"""Mixture-SPRT and exact Bernoulli always-valid p-values and confidence sequences (§216, §221)."""
+"""Mixture-SPRT and exact Bernoulli always-valid p-values, confidence sequences, and planning (§216, §221, §224)."""
 
 import torch
 import torch.nn.functional as F
@@ -198,3 +198,120 @@ def always_valid_bernoulli(
         "delta_upper": (2.0 * pi_upper - 1.0).clamp(min=0.0),
         "stop": stop, "reject": stop >= 0,
     }
+
+
+def always_valid_bernoulli_plan(
+    p_treatment: float,
+    p_control: float,
+    *,
+    n: int | None = None,
+    power: float | None = None,
+    a: float = 1.0,
+    alpha: float = 0.05,
+) -> dict[str, float | int]:
+    """Power, sample size, and expected stopping in pairs for ``always_valid_bernoulli`` (§224).
+
+    Uses the §221 (e) discordant-pair survival recursion and §224 (a)-(c) identities.
+    The Beta(a, a) mixing parameter ``a`` must be fixed before seeing data (§224 (d)).
+    """
+    if not _is_finite_real(p_treatment) or not (0.0 <= p_treatment <= 1.0):
+        raise ValueError("p_treatment must be finite and in [0, 1]")
+    if not _is_finite_real(p_control) or not (0.0 <= p_control <= 1.0):
+        raise ValueError("p_control must be finite and in [0, 1]")
+    if (n is None) == (power is None):
+        raise ValueError("provide exactly one of n or power")
+    if n is not None and (isinstance(n, bool) or not isinstance(n, int) or n < 0):
+        raise ValueError("n must be an integer >= 0")
+    if power is not None and (not _is_finite_real(power) or not (0.0 < power < 1.0)):
+        raise ValueError("power must be finite and in (0, 1)")
+    if not _is_finite_real(a) or a <= 0.0:
+        raise ValueError("a must be finite and positive")
+    if not _is_finite_real(alpha) or not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must be finite and in (0, 1)")
+
+    pt, pc = float(p_treatment), float(p_control)
+    r_pos, r_neg = pt * (1.0 - pc), pc * (1.0 - pt)
+    q = r_pos + r_neg
+    pi = r_pos / q if q > 0.0 else float("nan")
+    if power is not None:
+        if q == 0.0:
+            raise ValueError("target power is unattainable when q = 0 (no discordant pairs)")
+        if pt == pc:
+            raise ValueError("target power is unattainable when pi = 1/2 (p_treatment == p_control)")
+    if q == 0.0:
+        return {"q": 0.0, "pi": pi, "n": int(n), "power": 0.0, "expected_pairs": float(n)}  # type: ignore[arg-type]
+
+    af = float(a)
+    log2, log_alpha, log_q, log1m_q = torch.tensor(
+        [2.0, float(alpha), q, max(1.0 - q, 1e-300)], dtype=torch.float64
+    ).log().tolist()
+    thresh = -log_alpha
+    lg_a, lg_2a = torch.tensor([af, 2.0 * af], dtype=torch.float64).lgamma().tolist()
+    log_b_aa = 2.0 * lg_a - lg_2a
+    surv_s, band, lo = [1.0], torch.ones(1, dtype=torch.float64), 0
+
+    def ensure_s(target_d: int) -> torch.Tensor:
+        nonlocal band, lo
+        while len(surv_s) <= target_d:
+            d = len(surv_s)
+            if band.numel() == 0:
+                surv_s.append(0.0)
+                continue
+            nxt = torch.zeros(band.numel() + 1, dtype=torch.float64)
+            nxt[:-1].add_(band, alpha=1.0 - pi)
+            nxt[1:].add_(band, alpha=pi)
+            x = torch.arange(lo, lo + nxt.numel(), dtype=torch.float64)
+            lg_2ad = float(torch.lgamma(torch.tensor(2.0 * af + d, dtype=torch.float64)).item())
+            log_lam = d * log2 + torch.lgamma(af + x) + torch.lgamma(af + (d - x)) - lg_2ad - log_b_aa
+            keep = log_lam < thresh
+            idx = torch.nonzero(keep, as_tuple=False).flatten()
+            if idx.numel() == 0:
+                band = torch.empty(0, dtype=torch.float64)
+                surv_s.append(0.0)
+            else:
+                first, last = int(idx[0].item()), int(idx[-1].item())
+                band = torch.where(keep, nxt, 0.0)[first : last + 1]
+                lo += first
+                surv_s.append(float(band.sum().item()))
+        return torch.tensor(surv_s[: target_d + 1], dtype=torch.float64)
+
+    def eval_n(m: int) -> tuple[float, torch.Tensor, torch.Tensor]:
+        d_max = 0 if m <= 0 else (m if q >= 1.0 else min(m, int(m * q + 12.0 * (m * q * (1.0 - q)) ** 0.5 + 31.0)))
+        s_vec = ensure_s(d_max)
+        if q >= 1.0:
+            w = torch.zeros(d_max + 1, dtype=torch.float64)
+            w[m] = 1.0
+        else:
+            d = torch.arange(d_max + 1, dtype=torch.float64)
+            mf = float(m)
+            lg_m1 = float(torch.lgamma(torch.tensor(mf + 1.0, dtype=torch.float64)).item())
+            w = torch.exp(
+                lg_m1 - torch.lgamma(d + 1.0) - torch.lgamma(mf - d + 1.0)
+                + d * log_q + (mf - d) * log1m_q
+            )
+        return 1.0 - float((w * s_vec).sum().item()), w, s_vec
+
+    if n is not None:
+        n_out = n
+    else:
+        target_p, hi = float(power), 1  # type: ignore[arg-type]
+        while eval_n(hi)[0] < target_p:
+            hi *= 2
+        lo_n = hi // 2
+        while lo_n + 1 < hi:
+            mid = (lo_n + hi) // 2
+            if eval_n(mid)[0] >= target_p:
+                hi = mid
+            else:
+                lo_n = mid
+        n_out = hi
+    p_out, w, s_vec = eval_n(n_out)
+    if n_out == 0:
+        exp_pairs = 0.0
+    elif q >= 1.0:
+        exp_pairs = float(s_vec[:n_out].sum().item())
+    else:
+        tail = torch.flip(torch.cumsum(torch.flip(w[1:], dims=(0,)), dim=0), dims=(0,))
+        m = min(n_out, tail.numel())
+        exp_pairs = float((s_vec[:m] * tail[:m]).sum().item()) / q
+    return {"q": q, "pi": pi, "n": int(n_out), "power": p_out, "expected_pairs": exp_pairs}

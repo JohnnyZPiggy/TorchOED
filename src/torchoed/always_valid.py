@@ -48,7 +48,7 @@ def always_valid_test(
     tau2: float | None = None,
     horizon: int | None = None,
     alpha: float = 0.05,
-) -> dict:
+) -> dict[str, torch.Tensor | float | int | bool]:
     """Mixture-SPRT always-valid p-values and confidence sequences (§216).
 
     Validity under continuous monitoring requires independent increments with

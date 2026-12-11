@@ -296,6 +296,8 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `approximate_design(method="away")` ([P5 gate §172](P5_GATE.md), #1105) implements away-step Frank–Wolfe with exact D/A/I line search and drop steps on finite candidate sets.
 - Rank-one D inverse updates (#1112) and rank-one A/I updates (#1118) maintain the inverse information matrix across steps with identical iteration sequences.
 - `approximate_design(method="multiplicative")` ([P5 gate §174](P5_GATE.md), #1214) implements monotone multiplicative D/A/I updates; `e_optimal_design` ([P5 gate §177](P5_GATE.md), #1233, #1246) implements Euclidean extragradient E-optimal approximate designs with a duality-gap certificate, checked against the §177 quadratic oracle `V = 1/5` in `examples/e_optimal_quadratic.py` (PR #1262).
+- `approximate_design(method="mirror")` ([P5 gate §220](P5_GATE.md), PR #1564) adds Burg-entropy mirror descent for D and A with the §220 step, Newton normaliser, A backtracking and equivalence-theorem efficiency bound.
+- Safe screening `approximate_design(screen_every=k)` covers D ([P5 gate §189](P5_GATE.md), PRs #1411, #1472) and A ([§190](P5_GATE.md), PR #1569) for multiplicative and away-step solvers, with an adaptive screening interval (doubling after a pass that removes nothing) and the element-budget fix for `m·p > 10⁶` (#1475, PR #1492).
 
 ### Measurements
 
@@ -303,6 +305,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - FP32/TF32 multiplicative search plus float64 warm finish on NVIDIA A100 (run 16, #741, [capability matrix](CAPABILITY_MATRIX.md)): 28/30 paths reach the float64 target, taking 8.8× (D) and 15.6× (A) the float64 time; seed 4 A FP32/TF32 is NOT_RUN.
 - NVIDIA L4 run 2 ([p5-approx-curves-gpu-run2](../reports/p5-approx-curves-gpu-run2/summary.md), #1220): 43/52 PASS (part (a) A curves 40/40 PASS with CUDA/CPU 2.27×–9.02×; part (b) `m = 10⁷` 3/12 PASS, 1 RUNNING, 8 NOT_RUN when reclaimed: D pairwise 78.833 s / 3616.5 MB, D away 90.659 s / 3688.5 MB, A pairwise 809.877 s / 6248.5 MB). Tesla T4 run 3 at `m = 10⁷` ([p5-approx-curves-gpu-run3](../reports/p5-approx-curves-gpu-run3/summary.md), #1236): 6/9 PASS, 3/9 RowTimeout at 1200 s; D pairwise 124.412–286.582 s, D away 115.035–285.184 s, A pairwise 597.177 s, A away 662.115 s, peak GPU memory 6248.5 MB (different GPUs, not a same-host curve).
 - Tesla T4 run 4 at `m = 10⁷` ([p5-approx-curves-gpu-run4](../reports/p5-approx-curves-gpu-run4/summary.md), PR #1259): the 3 remaining A rows completed 3/3 PASS within the 2400 s row limit (seed 1 pairwise 1627.176 s / 6168.5 MB, seed 1 away 1860.725 s / 5368.5 MB, seed 0 away 1513.948 s / 5368.5 MB; min efficiency bound `0.999999000070`).
+- Screened multiplicative and away-step D on CUDA (NVIDIA L4) to `m = 10⁷` ([p5-screen-gpu-2](../reports/p5-screen-gpu-2/), PR #1530): 18/18 PASS, `|Δ value| ≤ 1.04e-11`; at `m = 10⁷` screening speeds up multiplicative by `24.0×` and away-step by `2.69×`, and CPU beats CUDA once roughly 40 rows remain.
 
 ### Limitations
 
@@ -340,6 +343,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `greedy_eig_design(F, prior_covariance, n, noise_sd=1.0)` selects `n` candidate rows greedily with rank-one (Sherman–Morrison) posterior covariance updates ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py), #1156).
 - `nmc_eig` (#1163) and `pce_eig` (#1173) estimate EIG in nats with outer-sample MC SE ([`src/torchoed/bayes.py`](../src/torchoed/bayes.py)): NMC is biased upward, while PCE is a lower bound (each term `≤ log(L + 1)`).
 - `posterior_eig_bound` (lower) and `marginal_eig_bound` (upper) ([P7 gate §179](P7_GATE.md), PR #1260) evaluate variational EIG bounds in nats with fixed-`q` MC SE; the Architect reuse decision (#1252) keeps production estimators torch-only and Pyro 1.9.2 dev-only.
+- Adaptive policy training and evaluation: `policy_eig_bounds` ([P7 gate §196](P7_GATE.md), PR #1398), `spce_policy_design` ([§199 (a)](P7_GATE.md), PR #1407; Adam `betas` and step LR decay `lr_gamma`/`lr_decay_every` with unchanged defaults in PR #1600), and `infonce_policy_design` ([§208](P7_GATE.md), PR #1471).
 
 ### Reference comparisons
 
@@ -357,10 +361,11 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 | `marginal_eig_bound` | N(0, 3I) | 1.102837 | 0.003646 | 1.098612 | upper |
 
 - For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
+- DAD location-finding benchmark (`K = 2`, `T = 30`) on NVIDIA L4 ([p7-dad-location](../reports/p7-dad-location/), PR #1586): **NO MATCH** as-is — sPCE `5.038 ± 0.047` vs published `10.926 ± 0.036`; Random baseline `8.270 ± 0.042` matches the published `8.303`. A re-run with the paper's optimizer schedule is queued (#1591).
 
 ### Limitations
 
-- Gradient-based Bayesian design optimizers remain open.
+- DAD location-finding remains NO MATCH as-is pending the paper-optimizer re-run (#1591); EIG bounds are Monte Carlo estimates in float64, not interval certificates.
 
 ## Robust and game-theoretic design (P9 work-ahead)
 
@@ -369,6 +374,8 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `box_lower_bound` (`src/torchoed/robust.py`, #1230) implements the [P9 gate §175](P9_GATE.md) absolute box lower bound and [§176](P9_GATE.md) relative box lower bound on standardized D-efficiency over a parameter box, paired with the §175 continuum upper bound.
 - [P9 gate §175](P9_GATE.md) establishes the Michaelis–Menten local D-optimum, and [§178](P9_GATE.md) (#1233) records the three-point standardized maximin design over `b ∈ [1/10, 1]`.
 - [P9 gate §180](P9_GATE.md) defines the restricted entropic mirror-prox setting (`w = δu + (1 − δ)v`), and [§181](P9_GATE.md) (PR #1257) verifies the adaptive backtracking step rule with float64 slack `1e-13·η`; `maximin_design(method="mirror_prox")` is pending (#1254).
+- `box_hessian_bounds(metric=C)` extends to Emax and logistic models ([P9 gate §206](P9_GATE.md), PR #1490); `box_a_bound` ([§215](P9_GATE.md), PR #1513) and `box_maximin_design(criterion="A")` (PR #1517) add branch-and-bound maximin A-efficiency over parameter boxes.
+- `regret_robust_design` ([§210](P9_GATE.md), PR #1489) solves minimax-regret / relative-efficiency A/I games via mirror-prox with a certified gap; `wasserstein_robust_design` ([§212](P9_GATE.md), PR #1529) adds Wasserstein-robust designs with exact breakpoint nature LP, upgraded to mirror-prox with certified duality gap ([§225](P9_GATE.md), PR #1582) and adaptive backtracking step by default ([§227](P9_GATE.md), PR #1598).
 
 ### Reference comparisons
 
@@ -376,11 +383,50 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - Michaelis–Menten standardized maximin example for `b ∈ [1/2, 2]` (`examples/michaelis_menten_maximin.py`, #1231): support `0.3203800` vs `(3√2 − 2)/7` and continuum `R = 0.970555628` vs `12√2 − 16 = 0.970562748` (§176).
 - `box_lower_bound` (#1230 handoff): the §176 relative bound strictly exceeds the §175 absolute bound on 19/20 tested boxes.
 - §180 three-candidate Michaelis–Menten oracle tests verify `maximin_certificate` and `maximin_design` against the exact Cauchy–Binet optimum (PR #1261).
+- On the §225 (g) Wasserstein instance at `ε = 0.25`, `wasserstein_robust_design(method="mirror_prox")` with the §227 adaptive backtracking step reaches a certified gap of `1.63e-3` against `3.20e-2` with the fixed step (PR #1598).
 
 ### Limitations
 
 - Bounds are float64 bounds, not interval certificates, and Hessian operator-norm bounds `H` are supplied by the caller.
 - The game-view restricted mirror-prox worst-case step from §180 is not yet practical, and no published continuum minimax design has been matched yet.
+
+## Inverse problems and dynamical systems (P8)
+
+### Method
+
+- Linear Bayesian sensor placement: `sensor_placement` small-side D ([P8 gate §198 (a)](P8_GATE.md), PR #1406) with `O(m²)` rank-2 Woodbury updates (PR #1491), matrix-free Lanczos/CG certificates `sensor_logdet_bounds` and `sensor_gap_bound` ([§198 (b)–(d)](P8_GATE.md), PR #1423) with [§228](P8_GATE.md) certified Bernstein probe counts and Gaussian/Rademacher probes (PR #1599), and greedy logdet rounding `sensor_round` ([§205](P8_GATE.md), PR #1470).
+- A-optimal sensor placement: `sensor_a_certificate` ([§209](P8_GATE.md), PR #1488; batched probes `probe_batch` in PR #1568) and `sensor_a_placement` ([§214](P8_GATE.md), PR #1509).
+- Dynamical systems and PK/PD: `sampling_time_design` with continuous-time grid-to-continuum certificate ([§203](P8_GATE.md), PR #1455), frequency-domain `input_spectrum_design` for D ([§211](P8_GATE.md), PR #1507) and L/c ([§217](P8_GATE.md), PR #1547), and first-order population FIM and design `population_fim` / `population_design` ([§207](P8_GATE.md), PRs #1487, #1534).
+
+### Reference comparisons
+
+- 2D Poisson PDE example (`examples/poisson_sensor_placement.py`, PR #1474): `n = 576`, relaxed Ψ `0.76044`, top-10 rounded `0.75961` vs random best `0.63094`; rank-2 Woodbury updates reduce `n = 10⁴, m = 500, k = 50` from `308.8 s` to `36.4 s` with identical `938` iterations (PR #1491).
+- P8 exit — `10⁶`-parameter certified sensor placement on Tesla T4 ([p8-sensor-1e6](../reports/p8-sensor-1e6/), PR #1579): `0.74` CU, `1031.89 s`, `N = 40` dense checks `6/6 CONTAINS`, `n = 10⁶` `efficiency_lower = 0.998898`.
+- `sensor_logdet_bounds` §228 certified Bernstein probe count uses `1624` Gaussian probes instead of `4000` at `η = 0.1`, `δ = 0.05` (PR #1599); `sensor_a_certificate(probe_batch=...)` reduces peak memory from about `27 GB` to about `4 GB` at `n = 2.5·10⁵` (PR #1568).
+- PopED 0.7.0 FO FIM match via `r-oracle.yml` run `48661282545` ([p8-poped-fo](../reports/p8-poped-fo/), PR #1511): reduced FO = PopED type 1 (max rel. Δ `7.3e-11`), full FO = PopED type 0 (max rel. Δ `4.4e-9`).
+
+### Limitations
+
+- Certificates are float64 bounds (and probabilistic Hutchinson/Bernstein bounds where noted), not interval certificates; published ODE sampling-time external oracle comparisons remain open (see [capability matrix](CAPABILITY_MATRIX.md)).
+
+## Experimentation platform and ML data selection (P10)
+
+### Method
+
+- Power, regression adjustment and randomization: `power_means`, `power_proportions`, `cohen_h` (PR #1510), `ancova_power` and `cuped_estimate` ([P10 gate §218](P10_GATE.md), PR #1553), and `block_randomization` / `stratified_randomization` (PR #1514).
+- Sequential monitoring: `group_sequential_bounds` / `_power` / `_inflation` ([§213](P10_GATE.md), PR #1508) and `group_sequential_futility` binding/non-binding β-spending ([§223](P10_GATE.md), PR #1567); always-valid tests `always_valid_test` / `msprt_tau2` ([§216](P10_GATE.md), PR #1531), `always_valid_bernoulli` ([§221](P10_GATE.md), PR #1552), `always_valid_bernoulli_plan` ([§224](P10_GATE.md), PR #1581), and `always_valid_ttest` ([§226](P10_GATE.md), PR #1597) for the unknown-variance case.
+- ML data selection: `select_subset` for D (PR #1515) and V ([§219](P10_GATE.md), PR #1554) with greedy + 1-swap and Frank–Wolfe certificates, and `dpp_batch` dual k-DPP sampling, conditioning and greedy MAP with certificates ([§222](P10_GATE.md), PR #1565). Runnable examples: `examples/ab_test_platform.py` (PR #1584) and `examples/data_selection.py` (PR #1585).
+
+### Reference comparisons
+
+- R `pwr` 1.3-0 via `r-oracle.yml` run `48737299862` ([p10-pwr](../reports/p10-pwr/), PR #1566): `6/6 MATCH` for t-test and proportion power and sample size.
+- R `gsDesign` 4.0.0 alpha-spending bounds via `r-oracle.yml` run `48694379935` ([p10-gsdesign](../reports/p10-gsdesign/), PR #1535): `5/5 MATCH`, max `|Δ bound| = 9.3e-7` (gsDesign tolerance `1e-6`; independent recursion agrees with TorchOED to `1.7e-11`).
+- R `gsDesign` 4.0.0 `test.type` 3/4 futility via `r-oracle.yml` run `48744501833` ([p10-gsdesign-futility](../reports/p10-gsdesign-futility/), PR #1570): `3/4 MATCH` (`≤ 5.2e-7`); case (b) differs by `1.7e-5` as-is, and gsDesign's own (b) bounds miss its own α-spending by `8.8e-7` (`≤ 1.7e-8` in the other cases).
+- Frozen P10 data-selection benchmark S1–S4 (`docs/P10_SELECTION_BENCHMARK.md`, PR #1533; run once in [p10-selection-bench](../reports/p10-selection-bench/), PR #1550): `select_subset` achieves highest Ψ on `4/4` tasks, test-MSE rank `2/3` on S1–S2 (k-center better) and `1/3` on S3–S4.
+
+### Limitations
+
+- Bounds are float64 bounds, not interval certificates; ridge k-DPP benchmark evidence for `k > d` and evaluation-set selection with a stated standard error ([Math] #1452) remain open in [capability matrix](CAPABILITY_MATRIX.md).
 
 ## How to cite
 

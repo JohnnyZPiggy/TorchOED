@@ -484,7 +484,7 @@ def sensor_a_placement(
             comp = (~in_s).nonzero(as_tuple=False).flatten()
             cand = _a_swap_values(P, C, bin_val, S, comp, t)
             denom = 1.0 - t * P[S, S]
-            bad = (~torch.isfinite(denom)) | (denom <= 1e-3)
+            bad = (~torch.isfinite(denom)) | (denom <= max(1e-3, 1e-12 * t * float(torch.diagonal(Ks).max())))
             if bool(bad.any()):
                 for ii_b in bad.nonzero(as_tuple=False).flatten().tolist():
                     for jj_b in range(m - k):

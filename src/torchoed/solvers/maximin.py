@@ -1,7 +1,14 @@
 """Finite-scenario maximin design solvers and certificates (P3 gate §161–§165, §180–§181)."""
+from collections.abc import Callable
 import torch
 
-from ..certificates.robust import _maximin_evaluate
+from ..certificates.robust import (
+    _maximin_evaluate,
+    box_a_bound,
+    box_affine_bound,
+    box_hessian_bounds,
+    box_lower_bound,
+)
 from ..criteria import a_optimality, d_optimality, i_optimality
 from ..information import weighted_information
 from .approximate import approximate_design, efficient_rounding
@@ -232,3 +239,126 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                 break
         else:
             reason = "line_search"
+
+
+def box_maximin_design(
+    features: Callable[[torch.Tensor], torch.Tensor],
+    hessian_bounds: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    lower: torch.Tensor,
+    upper: torch.Tensor,
+    *,
+    criterion: str = "D",
+    eps: float = 0.1,
+    tol: float = 1e-6,
+    max_boxes: int = 4096,
+    max_rounds: int = 50,
+    whiten: bool = False,
+    metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215).
+
+    Certifies tau* in [lower, upper] in standardized log-efficiency units:
+    ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
+    Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
+    """
+    if criterion not in ("D", "A"):
+        raise ValueError("criterion must be 'D' or 'A'")
+    if criterion == "A" and (whiten or metric_hessian_bounds is not None):
+        raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
+    if metric_hessian_bounds is not None and not whiten:
+        raise ValueError("metric_hessian_bounds requires whiten=True")
+    if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
+            or lower.ndim != 1 or lower.shape[0] < 1 or upper.shape != lower.shape
+            or lower.dtype != torch.float64 or upper.dtype != torch.float64
+            or lower.device != upper.device or not bool(torch.isfinite(lower).all())
+            or not bool(torch.isfinite(upper).all()) or bool((lower > upper).any())):
+        raise ValueError("lower and upper must be finite float64 (d,) tensors with lower <= upper")
+    def _fin(x: float) -> bool:
+        return x == x and abs(x) != float("inf")
+
+    if (isinstance(eps, bool) or not isinstance(eps, (int, float)) or not _fin(float(eps)) or eps <= 0.0
+            or isinstance(tol, bool) or not isinstance(tol, (int, float)) or not _fin(float(tol)) or not (0.0 <= tol < 1.0)
+            or type(max_boxes) is not int or max_boxes < 1
+            or type(max_rounds) is not int or max_rounds < 1):
+        raise ValueError("require finite eps > 0, 0 <= tol < 1, and int max_boxes, max_rounds >= 1")
+    from ..approximate import approximate_design, maximin_design
+
+    jac_fn = torch.func.jacrev(features)
+    m_ref: int | None = None
+    p_ref: int | None = None
+
+    def make_box(lo: torch.Tensor, hi: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        nonlocal m_ref, p_ref
+        c, hw = 0.5 * (lo + hi), 0.5 * (hi - lo)
+        Fc = features(c)
+        if Fc.ndim != 2 or Fc.dtype != torch.float64 or Fc.device != lo.device:
+            raise ValueError("features(theta) must return float64 (m, p) on lower's device")
+        if m_ref is None:
+            m_ref, p_ref = int(Fc.shape[0]), int(Fc.shape[1])
+        elif Fc.shape != (m_ref, p_ref):
+            raise ValueError("features(theta) shape mismatch across boxes")
+        J0 = jac_fn(c)
+        Hb = hessian_bounds(lo, hi)
+        if Hb.shape != (m_ref,):
+            raise ValueError("hessian_bounds(lo, hi) must return shape (m,)")
+        v = approximate_design(Fc, criterion, tol=1e-12)["weights"]
+        assert isinstance(v, torch.Tensor)
+        ref = Fc.T @ (v[:, None] * Fc) if criterion == "D" else v
+        return (lo, hi, hw, Fc, J0, Hb, ref)
+
+    boxes = [make_box(lower.clone(), upper.clone())]
+    best_lower, best_upper = float("-inf"), float("inf")
+    best_w: torch.Tensor | None = None
+    for rnd in range(1, max_rounds + 1):
+        F_stack = torch.stack([b[3] for b in boxes], dim=0)
+        res = maximin_design(F_stack, criterion, tol=tol)
+        w_t = res["weights"]
+        assert isinstance(w_t, torch.Tensor)
+        f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()
+        U_t = f_t - torch.tensor(float(res["ratio_bound"]), dtype=torch.float64).log().item()
+        if criterion == "D":
+            L_vals = [
+                box_affine_bound(
+                    b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten,
+                    hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+                )["lower"]
+                for b in boxes
+            ]
+        else:
+            L_vals = [
+                box_a_bound(b[3], b[4], b[5], w_t, b[2], reference_weights=b[6])["l_a"]
+                for b in boxes
+            ]
+        lower_t = min(L_vals)
+        if best_w is None or lower_t > best_lower:
+            best_lower, best_w = lower_t, w_t
+        if U_t < best_upper:
+            best_upper = U_t
+        thresh = f_t - eps if criterion == "D" else best_upper - eps
+        marked = [i for i, lb in enumerate(L_vals) if lb < thresh]
+        if not marked:
+            return {"weights": best_w, "lower": float(best_lower), "upper": float(best_upper),
+                    "boxes": len(boxes), "rounds": rnd, "reason": "certified"}
+        if rnd == max_rounds:
+            return {"weights": best_w, "lower": float(best_lower), "upper": float(best_upper),
+                    "boxes": len(boxes), "rounds": rnd, "reason": "max_rounds"}
+        if len(boxes) + len(marked) > max_boxes:
+            return {"weights": best_w, "lower": float(best_lower), "upper": float(best_upper),
+                    "boxes": len(boxes), "rounds": rnd, "reason": "max_boxes"}
+        marked_set = set(marked)
+        next_boxes = []
+        for idx, b in enumerate(boxes):
+            if idx not in marked_set:
+                next_boxes.append(b)
+            else:
+                lo, hi = b[0], b[1]
+                dim = int((hi - lo).argmax().item())
+                mid = 0.5 * (lo[dim] + hi[dim])
+                hi_l, lo_r = hi.clone(), lo.clone()
+                hi_l[dim], lo_r[dim] = mid, mid
+                next_boxes.append(make_box(lo, hi_l))
+                next_boxes.append(make_box(lo_r, hi))
+        boxes = next_boxes
+    assert best_w is not None
+    return {"weights": best_w, "lower": float(best_lower), "upper": float(best_upper),
+            "boxes": len(boxes), "rounds": max_rounds, "reason": "max_rounds"}

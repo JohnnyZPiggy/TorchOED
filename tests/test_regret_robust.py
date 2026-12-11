@@ -11,21 +11,24 @@ def test_section_210_oracle() -> None:
     f_list = [torch.stack([torch.ones_like(x), x, x * x], dim=1), torch.stack([torch.ones_like(x), x], dim=1)]
     bounds = torch.tensor([[8.0, 8.0], [2.0, 2.0]], dtype=torch.float64)
 
-    res_r = regret_robust_design(f_list, "A", objective="additive", opt_bounds=bounds, delta=1e-8, tol=1e-6)
+    res_r = regret_robust_design(f_list, "A", objective="additive", opt_bounds=bounds)
     q_r = (3.0 + 2.0**0.5) / 7.0
     w_r = torch.tensor([q_r / 2.0, 0.0, 1.0 - q_r, 0.0, q_r / 2.0], dtype=torch.float64)
     torch.testing.assert_close(res_r["weights"], w_r, atol=1e-4, rtol=0.0)
     opt_r = 2.0 - 2.0**0.5
     assert float(res_r["lower"]) <= opt_r + 1e-12 and opt_r <= float(res_r["upper"]) + 1e-12
-    assert float(res_r["gap"]) <= 1e-6
+    assert float(res_r["upper"]) - float(res_r["lower"]) <= 1e-6
+    assert res_r["reason"] == "converged"
     torch.testing.assert_close(res_r["lam"], torch.tensor([0.207106781187, 0.792893218813], dtype=torch.float64), atol=1e-3, rtol=0.0)
 
-    res_e = regret_robust_design(f_list, "A", objective="relative", opt_bounds=bounds, delta=1e-8, tol=1e-6)
+    res_e = regret_robust_design(f_list, "A", objective="relative", opt_bounds=bounds)
     q_e = 1.0 / (2.0**0.5)
     w_e = torch.tensor([q_e / 2.0, 0.0, 1.0 - q_e, 0.0, q_e / 2.0], dtype=torch.float64)
     torch.testing.assert_close(res_e["weights"], w_e, atol=1e-4, rtol=0.0)
     opt_e = 0.188226406460
     assert float(res_e["lower"]) <= opt_e + 1e-9 and opt_e <= float(res_e["upper"]) + 1e-9
+    assert float(res_e["upper"]) - float(res_e["lower"]) <= 1e-6
+    assert res_e["reason"] == "converged"
     eff_opt = 2.0 / (1.0 + 2.0**0.5)
     assert float(res_e["worst_efficiency_lower"]) <= eff_opt + 1e-12
     assert abs(float(res_e["worst_efficiency_lower"]) - eff_opt) <= 1e-5
@@ -77,5 +80,9 @@ def test_validation_errors() -> None:
     f = [torch.randn((5, 2), dtype=torch.float64)]
     with pytest.raises(ValueError):
         regret_robust_design(f, "I")
+    with pytest.raises(ValueError):
+        regret_robust_design(f, "I", B=[torch.eye(3, dtype=torch.float64)])
+    with pytest.raises(ValueError):
+        regret_robust_design(f, "I", B=[torch.eye(2, dtype=torch.float32)])
     with pytest.raises(ValueError):
         regret_robust_design(f, "A", objective="relative", opt_bounds=torch.tensor([[0.0, 1.0]], dtype=torch.float64))

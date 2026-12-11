@@ -594,3 +594,23 @@ Mixture-SPRT always-valid p-values and confidence sequences (`docs/P10_GATE.md` 
 `population_design(model, time_grid: torch.Tensor, n_samples: int, beta: torch.Tensor, omega2: torch.Tensor, *, sigma_add2: float = 0.0, sigma_prop2: float = 0.0, residual: str = "additive", reduced: bool = True, tol: float = 1e-6, max_iter: int = 20000) -> dict[str, torch.Tensor | float | int]`
 
 D-optimal population PK/PD sampling schedules under the FO FIM (`docs/P8_GATE.md` §207 (b)); returns `schedules`, `support`, `weights`, `information`, `value`, `efficiency_bound`, and `iterations`.
+
+`always_valid_bernoulli(treatment: torch.Tensor, control: torch.Tensor, *, a: float = 1.0, alpha: float = 0.05) -> dict[str, torch.Tensor | int | bool]`
+
+Exact Beta-mixture always-valid test and confidence sequence for two Bernoulli arms (`docs/P10_GATE.md` §221); returns `discordant`, `positive`, `log_lambda`, `p_value`, `pi_lower`, `pi_upper`, `delta_lower`, `delta_upper`, `reject`, and `stop`.
+
+`ancova_power(delta: float, n: int | None = None, *, k: int = 1, r2: float = 0.0, sigma_y: float = 1.0, alpha: float = 0.05, power: float | None = None, nodes: int = 128) -> dict[str, int | float]`
+
+Exact unconditional ANCOVA/CUPED power or minimal equal-arm sample size (`docs/P10_GATE.md` §218 (b)–(e)); returns `n`, `power`, `df`, `variance_factor`, and `cuped_variance`.
+
+`cuped_estimate(y: torch.Tensor, treatment: torch.Tensor, X: torch.Tensor) -> dict[str, torch.Tensor | float | int]`
+
+Pooled-slope ANCOVA/CUPED OLS estimator `y ~ 1 + T + X` (`docs/P10_GATE.md` §218 (b)); returns `effect`, `se`, `t`, `df`, `p_value`, and `slope`.
+
+`dpp_batch(X: torch.Tensor, k: int, *, mode: str = 'sample', given: torch.Tensor | None = None, generator: torch.Generator | None = None, rank_tol: float = 1e-10) -> dict[str, torch.Tensor | float | int]`
+
+Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/P10_GATE.md` §222); returns `indices`, `log_normalizer`, and `rank` (plus `objective`, `upper`, and `gap` in `mode='map'`).
+
+`group_sequential_futility(information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *, efficacy: str = 'OF', efficacy_gamma: float | None = None, futility: str = 'HSD', futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
+
+One-sided group-sequential efficacy and beta-spending futility bounds (`docs/P10_GATE.md` §223); returns `efficacy`, `futility`, `drift`, `inflation`, `alpha_increments`, `beta_increments`, and `bracket`.

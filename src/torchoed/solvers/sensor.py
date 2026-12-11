@@ -364,6 +364,11 @@ def _a_eval_w(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, t: float, w
     return phi, (b_mat * (K2 @ b_mat)).sum(dim=0)
 
 
+def _a_subset_phi(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, t: float, S: torch.Tensor) -> float:
+    chol = torch.linalg.cholesky(torch.eye(int(S.numel()), dtype=torch.float64, device=K.device) + t * K[S][:, S])
+    return trace_gamma - t * float(torch.diagonal(torch.cholesky_solve(K2[S][:, S], chol)).sum())
+
+
 def _a_binary_state(K: torch.Tensor, K2: torch.Tensor, trace_gamma: float, t: float, S: torch.Tensor) -> tuple[float, torch.Tensor, torch.Tensor]:
     k, dev = int(S.numel()), K.device
     chol = torch.linalg.cholesky(torch.eye(k, dtype=torch.float64, device=dev) + t * K[S][:, S])
@@ -478,6 +483,14 @@ def sensor_a_placement(
         for _ in range(max_swaps):
             comp = (~in_s).nonzero(as_tuple=False).flatten()
             cand = _a_swap_values(P, C, bin_val, S, comp, t)
+            denom = 1.0 - t * P[S, S]
+            bad = (~torch.isfinite(denom)) | (denom <= 1e-3)
+            if bool(bad.any()):
+                for ii_b in bad.nonzero(as_tuple=False).flatten().tolist():
+                    for jj_b in range(m - k):
+                        s_cand = S.clone()
+                        s_cand[ii_b] = comp[jj_b]
+                        cand[ii_b, jj_b] = _a_subset_phi(Ks, K2s, tg, t, s_cand)
             ii, jj = divmod(int(cand.argmin()), m - k)
             s_try = S.clone()
             s_try[ii] = comp[jj]

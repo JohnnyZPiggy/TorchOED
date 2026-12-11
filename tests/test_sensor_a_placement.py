@@ -92,3 +92,20 @@ def test_swap_formulas() -> None:
                 wb[s_new] = 1.0
                 ref = _dense_phi(U, L, wb, sigma)
                 assert abs(float(cand[ii, jj]) - ref) / max(1.0, ref) <= 1e-8
+
+
+def test_tiny_sigma_swap_fallback() -> None:
+    gen = torch.Generator().manual_seed(17)
+    n, m, k, sigma = 12, 10, 4, 1e-4
+    raw = torch.randn((n, n), generator=gen, dtype=torch.float64)
+    gam = (raw @ raw.T) / n + 0.1 * torch.eye(n, dtype=torch.float64)
+    ev, vec = torch.linalg.eigh(gam)
+    L = (vec * ev.sqrt()) @ vec.T
+    U = L @ torch.randn((m, n), generator=gen, dtype=torch.float64).T
+    res = sensor_a_placement(U.T @ U, U.T @ gam @ U, float(torch.trace(gam)), k, sigma=sigma, tol=1e-4, max_iter=150)
+    best_bin = min(
+        _dense_phi(U, L, torch.zeros(m, dtype=torch.float64).index_fill(0, torch.tensor(c), 1.0), sigma)
+        for c in itertools.combinations(range(m), k)
+    )
+    bv = float(res["binary_value"])
+    assert abs(bv - best_bin) / best_bin <= 1e-8

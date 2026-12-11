@@ -54,11 +54,13 @@ def sensor_a_certificate(
     cg_max_iter: int = 1000,
     generator: torch.Generator | None = None,
     probe_batch: int | None = None,
+    gamma_trace_lower: float | None = None,
 ) -> dict[str, torch.Tensor | float | int]:
-    """Matrix-free A-optimal sensor-placement certificate (§209).
+    """Matrix-free A-optimal sensor-placement certificate (§209, §229).
 
     ``efficiency_lower`` holds with probability >= 1 - delta for fresh probes;
     float64 bounds, not interval certificates; ``gamma_norm_bound`` must be certified.
+    When ``probes`` is None, uses the §229 certified one-sided Bernstein probe count.
     """
     if U.ndim != 2 or not U.is_floating_point():
         raise ValueError("U must be a 2-D floating-point tensor")
@@ -76,6 +78,8 @@ def sensor_a_certificate(
         raise ValueError("probes must be a positive integer")
     if probe_batch is not None and (not isinstance(probe_batch, int) or isinstance(probe_batch, bool) or probe_batch < 1):
         raise ValueError("probe_batch must be a positive integer")
+    if gamma_trace_lower is not None and gamma_trace_lower <= 0.0:
+        raise ValueError("gamma_trace_lower must be positive")
 
     inv_s2 = 1.0 / (sigma * sigma)
 
@@ -90,9 +94,21 @@ def sensor_a_certificate(
     c_upper = (h + e).square()
     gap_upper = float(inv_s2 * (torch.topk((1.0 - w) * c_upper + w * c_lower, k).values.sum() - torch.dot(w, c_lower)))
 
-    s = probes if probes is not None else int(
-        torch.ceil(torch.tensor(8.0 * float(torch.log(torch.tensor(1.0 / delta))) / (eps * eps))).item()
-    )
+    if probes is not None:
+        s = probes
+    else:
+        log_inv_d = float(torch.log(torch.tensor(1.0 / delta, dtype=torch.float64)).item())
+        s0 = int(torch.ceil(torch.tensor(8.0 * log_inv_d / (eps * eps), dtype=torch.float64)).item())
+        tr_h = float(inv_s2 * torch.dot(w, (U * U).sum(dim=0)).item())
+        b2 = gamma_norm_bound * gamma_norm_bound
+        if gamma_trace_lower is None:
+            rho = 1.0
+        else:
+            t_lo = float(gamma_trace_lower)
+            mu_lo = max(t_lo / (1.0 + tr_h), (t_lo * t_lo) / (t_lo + b2 * tr_h))
+            rho = min(1.0, b2 / mu_lo)
+        s1 = max(1, int(torch.ceil(torch.tensor(4.0 * (1.0 + eps) * rho * log_inv_d / (eps * eps), dtype=torch.float64)).item()))
+        s = min(s0, s1)
     gen_dev = generator.device if generator is not None else U.device
     b = probe_batch if probe_batch is not None else max(1, min(s, 256, 64_000_000 // n))
     total, cg_it_trace = 0.0, 0

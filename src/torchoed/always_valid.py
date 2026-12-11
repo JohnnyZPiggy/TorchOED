@@ -1,6 +1,5 @@
 """Mixture-SPRT and exact Bernoulli always-valid p-values and confidence sequences (§216, §221)."""
 
-import math
 import torch
 
 
@@ -156,7 +155,8 @@ def always_valid_bernoulli(
         raise ValueError("alpha must be in (0, 1)")
 
     n, dev, af = treatment.numel(), treatment.device, float(a)
-    thresh = -math.log(float(alpha))
+    thresh = float(-torch.log(torch.tensor(float(alpha), dtype=torch.float64)))
+    log2 = float(torch.log(torch.tensor(2.0, dtype=torch.float64)))
     discordant = torch.zeros(n + 1, device=dev, dtype=torch.int64)
     positive = torch.zeros(n + 1, device=dev, dtype=torch.int64)
     is_disc = treatment != control
@@ -167,8 +167,8 @@ def always_valid_bernoulli(
     D = discordant.to(torch.float64)
     x = positive.to(torch.float64)
     y = D - x
-    log_b_aa = 2.0 * math.lgamma(af) - math.lgamma(2.0 * af)
-    log_lambda = D * math.log(2.0) + torch.lgamma(af + x) + torch.lgamma(af + y) - torch.lgamma(2.0 * af + D) - log_b_aa
+    log_b_aa = float(2.0 * torch.lgamma(torch.tensor(af, dtype=torch.float64)) - torch.lgamma(torch.tensor(2.0 * af, dtype=torch.float64)))
+    log_lambda = D * log2 + torch.lgamma(af + x) + torch.lgamma(af + y) - torch.lgamma(2.0 * af + D) - log_b_aa
     log_lambda[0] = 0.0
     p_value = torch.exp(-torch.cummax(log_lambda, dim=0).values).clamp(max=1.0)
     hits = torch.nonzero(log_lambda >= thresh, as_tuple=False)
@@ -179,7 +179,7 @@ def always_valid_bernoulli(
     disc_idx = torch.nonzero(is_disc, as_tuple=False).flatten() + 1
     if disc_idx.numel() > 0:
         xd, yd, Dd = x[disc_idx], y[disc_idx], D[disc_idx]
-        cd = log_lambda[disc_idx] - Dd * math.log(2.0) - thresh
+        cd = log_lambda[disc_idx] - Dd * log2 - thresh
         bound = max(40.0, thresh + 20.0)
         z_mode = torch.where((xd > 0.0) & (yd > 0.0), torch.log(xd.clamp_min(1.0) / yd.clamp_min(1.0)), 0.0)
         lo = torch.stack((torch.full_like(xd, -bound), torch.where(xd > 0.0, z_mode, -bound)))

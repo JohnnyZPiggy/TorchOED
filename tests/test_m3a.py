@@ -146,7 +146,7 @@ def test_F12_singular_near_singular_and_disagreement(monkeypatch):
     overflow=run([[1,0],[0,1],[1e200,0]],[0,1])
     assert overflow['stop_reason']=='NUMERICAL_INCONCLUSIVE'
     # Controlled inconsistent gain verifies that the direct check is a real gate.
-    monkeypatch.setattr('torchoed.exchange._exchange_ratios',lambda R,T: torch.full((R.shape[1],T.shape[1]),-1.,dtype=R.dtype))
+    monkeypatch.setattr('torchoed.solvers.exchange._exchange_ratios',lambda R,T: torch.full((R.shape[1],T.shape[1]),-1.,dtype=R.dtype))
     inconsistent=run(SIMPLE,[0,1])
     assert inconsistent['stop_reason']=='NUMERICAL_INCONCLUSIVE'
     assert inconsistent['accepted_swaps']==0

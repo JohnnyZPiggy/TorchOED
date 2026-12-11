@@ -164,7 +164,7 @@ def test_S10_saturated_top8_against_public_scores(monkeypatch):
 def test_S11_closed_form_top8_against_public_scores(monkeypatch):
     import importlib
     from torchoed import score_two_swaps
-    search = importlib.import_module('torchoed.k2_exchange')
+    search = importlib.import_module('torchoed.solvers.exchange')
     original, seen = search._keep_top, [0]
     def counted(top,ratios,*args):
         seen[0] += len(ratios)
@@ -204,7 +204,7 @@ def test_S11_closed_form_top8_against_public_scores(monkeypatch):
 
 def test_S12_survivor_chunk_partition_invariance(monkeypatch):
     import importlib
-    search = importlib.import_module('torchoed.k2_exchange')
+    search = importlib.import_module('torchoed.solvers.exchange')
     # Fewer candidates retain the guarded path, multiple chunks and top-eight check.
     m,p,n = 32,10,20
     F = torch.randn(m,p,dtype=torch.float64,generator=torch.Generator().manual_seed(0))

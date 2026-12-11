@@ -20,3 +20,4 @@ desirability 2.1
 idefix 1.1.0
 PopED 0.7.0
 gsDesign 4.0.0
+pwr 1.3-0

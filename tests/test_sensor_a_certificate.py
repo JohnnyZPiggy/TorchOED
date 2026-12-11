@@ -91,3 +91,26 @@ def test_validation_errors() -> None:
         sensor_a_certificate(u, torch.ones(4, dtype=torch.float64), 2, gamma_half=lambda v: v, gamma_norm_bound=1.0)
     with pytest.raises(ValueError):
         sensor_a_certificate(u, torch.full((4,), 0.5, dtype=torch.float64), 2, gamma_half=lambda v: v, gamma_norm_bound=0.0)
+    with pytest.raises(ValueError):
+        sensor_a_certificate(u, torch.full((4,), 0.5, dtype=torch.float64), 2, gamma_half=lambda v: v, gamma_norm_bound=1.0, probe_batch=0)
+
+
+def test_probe_batch_bit_identical_and_chunked() -> None:
+    u = torch.tensor([[1.0, 0.0, 0.0, 1.0], [0.0, 1.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]], dtype=torch.float64)
+    w = torch.full((4,), 0.5, dtype=torch.float64)
+    out = sensor_a_certificate(u, w, 2, gamma_half=lambda v: v, gamma_norm_bound=1.0, probes=8, generator=torch.Generator().manual_seed(77))
+    v = (torch.randint(0, 2, (3, 8), generator=torch.Generator().manual_seed(77)) * 2 - 1).to(dtype=torch.float64)
+    apply_a = lambda x: x + u @ (w[:, None] * (u.T @ x))  # noqa: E731
+    from torchoed.certificates.sensor import _batched_cg
+    z_p, it_c = _batched_cg(apply_a, v, 1e-8, 1000)
+    phi_ref = float((2.0 * (v * z_p).sum(dim=0) - (z_p * apply_a(z_p)).sum(dim=0)).clamp_min(0.0).mean().item() / 1.1)
+    assert out["phi_lower"] == phi_ref and out["efficiency_lower"] == max(0.0, 1.0 - float(out["gap_upper"]) / phi_ref)
+    assert out["probes"] == 8 and out["cg_iterations"] >= it_c
+
+    out_c = sensor_a_certificate(u, w, 2, gamma_half=lambda v: v, gamma_norm_bound=1.0, probes=40, probe_batch=7, generator=torch.Generator().manual_seed(88))
+    g_ref, tot = torch.Generator().manual_seed(88), 0.0
+    for done in range(0, 40, 7):
+        vc = (torch.randint(0, 2, (3, min(7, 40 - done)), generator=g_ref) * 2 - 1).to(dtype=torch.float64)
+        zc, _ = _batched_cg(apply_a, vc, 1e-8, 1000)
+        tot += float((2.0 * (vc * zc).sum(dim=0) - (zc * apply_a(zc)).sum(dim=0)).clamp_min(0.0).sum().item())
+    assert abs(float(out_c["phi_lower"]) - tot / 40.0 / 1.1) <= 1e-12

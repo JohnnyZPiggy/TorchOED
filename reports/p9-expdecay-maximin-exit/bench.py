@@ -109,7 +109,8 @@ def main():
             print(json.dumps(row), flush=True)
     lines = ["# §235 exponential-decay maximin reproduction", "", str(data["environment"]), "",
              "Command: `python reports/p9-expdecay-maximin-exit/bench.py`.",
-             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",`n             "Box B&B is budget-limited (tol 1e-4, max_boxes 16) and does not certify the continuum.", "",
+             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",
+             "Box B&B is budget-limited (tol 1e-4, max_boxes 16) and does not certify the continuum.", "",
              "|b interval|Method|Seconds|Efficiency|Minimizing b|Interior|Verdict|",
              "|---|---|---:|---:|---:|---|---|"]
     for r in data["rows"]:

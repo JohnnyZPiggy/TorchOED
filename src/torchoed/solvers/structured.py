@@ -4,7 +4,8 @@ import torch
 from .._validation import integer
 from .exchange import _tolerance
 from ..information import _features
-from .exact import _dual_floor, _fixed_pool, _restarts
+from ..certificates.finite import _dual_floor
+from .exact import _fixed_pool, _restarts
 
 
 def _block_information(F, ids, blocks):

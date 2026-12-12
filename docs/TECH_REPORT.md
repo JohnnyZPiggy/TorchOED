@@ -404,6 +404,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - P8 exit — `10⁶`-parameter certified sensor placement on Tesla T4 ([p8-sensor-1e6](../reports/p8-sensor-1e6/), PR #1579): `0.74` CU, `1031.89 s`, `N = 40` dense checks `6/6 CONTAINS`, `n = 10⁶` `efficiency_lower = 0.998898`.
 - `sensor_logdet_bounds` §228 certified Bernstein probe count uses `1624` Gaussian probes instead of `4000` at `η = 0.1`, `δ = 0.05` (PR #1599); `sensor_a_certificate(probe_batch=...)` reduces peak memory from about `27 GB` to about `4 GB` at `n = 2.5·10⁵` (PR #1568).
 - PopED 0.7.0 FO FIM match via `r-oracle.yml` run `48661282545` ([p8-poped-fo](../reports/p8-poped-fo/), PR #1511): reduced FO = PopED type 1 (max rel. Δ `7.3e-11`), full FO = PopED type 0 (max rel. Δ `4.4e-9`).
+- P8 `population_design` checked with PopED 0.7.0 FIMs via `r-oracle.yml` (run 48907976868): FIMs agree to 4.49e-11 on all 56 three-sample schedules; equivalence gap max tr(M⁻¹I_g) − p = 4.84e-6 ≤ 1e-5·p; optimum the single schedule (0.25, 1, 2), log det within the certified tolerance (efficiency bound 0.9999990320) ([p8-poped-design](../reports/p8-poped-design/), PR #1638). The report's verdict label FAIL (bug) results from a threshold (1e-6) tighter than the solver's certified tolerance (p·|log 0.9999990320| = 4.84e-6); the measured gap equals that tolerance.
 
 ### Limitations
 

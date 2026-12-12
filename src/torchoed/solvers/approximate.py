@@ -317,4 +317,3 @@ def _prior_design(F, criterion, B, tol, max_iter, initial_weights, batch_size):
                     hi = mid
         w[a] += lo
         w[b] -= lo
-

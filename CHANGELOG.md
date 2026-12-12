@@ -170,6 +170,7 @@
 - `torchoed.power.power_means`, `power_proportions`, `cohen_h`: power and sample size for means (noncentral t) and proportions (PR #1510).
 - Gate §215 and `torchoed.robust.box_a_bound`: A-efficiency lower bound over parameter boxes (PR #1513).
 - Evidence: PopED 0.7.0 FO FIM match via `r-oracle.yml` run 48661282545 — reduced FO = PopED type 1 (max rel. Δ 7.3e-11), full FO = type 0 (4.4e-9), [p8-poped-fo](reports/p8-poped-fo/) (PR #1511).
+- P8 `population_design` checked with PopED 0.7.0 FIMs via `r-oracle.yml` (run 48907976868): FIMs agree to 4.49e-11 on all 56 three-sample schedules; equivalence gap max tr(M⁻¹I_g) − p = 4.84e-6 ≤ 1e-5·p; optimum the single schedule (0.25, 1, 2), log det within the certified tolerance (efficiency bound 0.9999990320) ([p8-poped-design](reports/p8-poped-design/), PR #1638).
 - `torchoed.randomization.block_randomization` / `stratified_randomization`: permuted-block and stratified randomization (PR #1514).
 - `torchoed.selection.select_subset`: D-optimal subset selection on embeddings (greedy + 1-swap, relaxed Frank–Wolfe upper bound; §198 (d)/§205, PR #1515).
 - Top-level export batch 5: `population_fim`, `sensor_a_certificate` (PR #1516).
@@ -197,7 +198,8 @@
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 - `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
 - `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
-- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636).
+- `dpp_batch(ridge=λ)` — ridge k-DPP (L = XXᵀ + λI) exact sampling via the §230 mixture, log-normalizer, and greedy MAP with certificate; `ridge=0` unchanged (PR #1618). Top-level exports `always_valid_bernoulli_plan`, `always_valid_ttest` (PR #1620).
 
 ### Fixed
 
@@ -254,6 +256,8 @@
 - R `gsDesign` 4.0.0 test.type 3/4 futility via `r-oracle.yml` (run 48744501833): 3/4 MATCH (≤ 5.2e-7); case (b) differs by 1.7e-5 as-is, and gsDesign's own (b) bounds miss its own α-spending by 8.8e-7 (≤ 1.7e-8 in the other cases), [p10-gsdesign-futility](reports/p10-gsdesign-futility/) (PR #1570).
 - P8 exit — 10⁶-parameter sensor placement with certified D/A bounds on Tesla T4, 0.74 CU, 1031.89 s, N = 40 dense checks 6/6 CONTAINS, n = 10⁶ `efficiency_lower` 0.998898 ([p8-sensor-1e6](reports/p8-sensor-1e6/), PR #1579).
 - P7 DAD location finding (K = 2, T = 30) on NVIDIA L4 — NO MATCH as-is: sPCE 5.038 ± 0.047 vs published 10.926 ± 0.036; Random baseline 8.270 ± 0.042 matches the published 8.303 ([p7-dad-location](reports/p7-dad-location/), PR #1586).
+- Frozen P10 data-selection benchmark S1–S4 ridge k-DPP columns: DPP-MAP Ψ rank 2/5, 2/5, 2/5, 1/5; k-DPP sampling mean Ψ above Random on 4/4 ([p10-selection-bench-dpp](reports/p10-selection-bench-dpp/), PR #1621).
+- P7 DAD location finding run 2 with the paper optimizer on Tesla T4: sPCE 10.488 ± 0.043 vs published 10.926 ± 0.036, NO MATCH as-is (training collapse removed; [p7-dad-location-2](reports/p7-dad-location-2/), PR #1619).
 
 ### Docs
 
@@ -286,6 +290,7 @@
 - Gate sections §222 (dual k-DPP batch selection) and §223 (group-sequential futility) committed byte-identically (PR #1563); §220 committed with PR #1564.
 - Runnable example `examples/data_selection.py` (D/V subset, k-DPP, k-center, random; PR #1585); gates §224 (PR #1581) and §225 (PR #1582) committed byte-identically.
 - Runnable example `examples/ab_test_platform.py` (power, CUPED, stratified randomization, group-sequential and always-valid monitoring; PR #1584); gates §227 (PR #1598) and §228 (PR #1599) committed byte-identically.
+- Gate §230 committed byte-identically (PR #1618).
 
 ## [0.10.0] — 2026-11-28
 

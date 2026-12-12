@@ -607,9 +607,9 @@ Exact unconditional ANCOVA/CUPED power or minimal equal-arm sample size (`docs/P
 
 Pooled-slope ANCOVA/CUPED OLS estimator `y ~ 1 + T + X` (`docs/P10_GATE.md` §218 (b)); returns `effect`, `se`, `t`, `df`, `p_value`, and `slope`.
 
-`dpp_batch(X: torch.Tensor, k: int, *, mode: str = 'sample', given: torch.Tensor | None = None, generator: torch.Generator | None = None, rank_tol: float = 1e-10) -> dict[str, torch.Tensor | float | int]`
+`dpp_batch(X: torch.Tensor, k: int, *, mode: str = 'sample', given: torch.Tensor | None = None, generator: torch._C.Generator | None = None, rank_tol: float = 1e-10, ridge: float = 0.0) -> dict[str, torch.Tensor | float | int]`
 
-Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/P10_GATE.md` §222); returns `indices`, `log_normalizer`, and `rank` (plus `objective`, `upper`, and `gap` in `mode='map'`).
+Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/P10_GATE.md` §222); returns `indices`, `log_normalizer`, and `rank` (plus `objective`, `upper`, and `gap` in `mode='map'`). `ridge=λ > 0` samples / maximizes the ridge k-DPP with kernel XXᵀ + λI (`docs/P10_GATE.md` §230); `given` is not supported with `ridge > 0`.
 
 `group_sequential_futility(information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *, efficacy: str = 'OF', efficacy_gamma: float | None = None, futility: str = 'HSD', futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
 

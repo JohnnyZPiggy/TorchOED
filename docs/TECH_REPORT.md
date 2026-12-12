@@ -361,11 +361,11 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 | `marginal_eig_bound` | N(0, 3I) | 1.102837 | 0.003646 | 1.098612 | upper |
 
 - For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
-- DAD location-finding benchmark (`K = 2`, `T = 30`) on NVIDIA L4 ([p7-dad-location](../reports/p7-dad-location/), PR #1586): **NO MATCH** as-is — sPCE `5.038 ± 0.047` vs published `10.926 ± 0.036`; Random baseline `8.270 ± 0.042` matches the published `8.303`. A re-run with the paper's optimizer schedule is queued (#1591).
+- DAD location-finding benchmark (`K = 2`, `T = 30`) on NVIDIA L4 ([p7-dad-location](../reports/p7-dad-location/), PR #1586): **NO MATCH** as-is — sPCE `5.038 ± 0.047` vs published `10.926 ± 0.036`; Random baseline `8.270 ± 0.042` matches the published `8.303`. Run 2 with the paper optimizer on Tesla T4 ([p7-dad-location-2](../reports/p7-dad-location-2/), PR #1619): **NO MATCH** as-is — sPCE `10.488 ± 0.043` vs published `10.926 ± 0.036` (training collapse removed; Random `8.291 ± 0.043` matches `8.303`).
 
 ### Limitations
 
-- DAD location-finding remains NO MATCH as-is pending the paper-optimizer re-run (#1591); EIG bounds are Monte Carlo estimates in float64, not interval certificates.
+- DAD location-finding remains NO MATCH as-is after the paper-optimizer re-run (#1591, PR #1619); a run with the paper's policy architecture is queued (#1625); EIG bounds are Monte Carlo estimates in float64, not interval certificates.
 
 ## Robust and game-theoretic design (P9 work-ahead)
 
@@ -404,6 +404,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - P8 exit — `10⁶`-parameter certified sensor placement on Tesla T4 ([p8-sensor-1e6](../reports/p8-sensor-1e6/), PR #1579): `0.74` CU, `1031.89 s`, `N = 40` dense checks `6/6 CONTAINS`, `n = 10⁶` `efficiency_lower = 0.998898`.
 - `sensor_logdet_bounds` §228 certified Bernstein probe count uses `1624` Gaussian probes instead of `4000` at `η = 0.1`, `δ = 0.05` (PR #1599); `sensor_a_certificate(probe_batch=...)` reduces peak memory from about `27 GB` to about `4 GB` at `n = 2.5·10⁵` (PR #1568).
 - PopED 0.7.0 FO FIM match via `r-oracle.yml` run `48661282545` ([p8-poped-fo](../reports/p8-poped-fo/), PR #1511): reduced FO = PopED type 1 (max rel. Δ `7.3e-11`), full FO = PopED type 0 (max rel. Δ `4.4e-9`).
+- P8 `population_design` checked with PopED 0.7.0 FIMs via `r-oracle.yml` (run 48907976868): FIMs agree to 4.49e-11 on all 56 three-sample schedules; equivalence gap max tr(M⁻¹I_g) − p = 4.84e-6 ≤ 1e-5·p; optimum the single schedule (0.25, 1, 2), log det within the certified tolerance (efficiency bound 0.9999990320) ([p8-poped-design](../reports/p8-poped-design/), PR #1638). The report's verdict label FAIL (bug) results from a threshold (1e-6) tighter than the solver's certified tolerance (p·|log 0.9999990320| = 4.84e-6); the measured gap equals that tolerance.
 
 ### Limitations
 
@@ -415,7 +416,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - Power, regression adjustment and randomization: `power_means`, `power_proportions`, `cohen_h` (PR #1510), `ancova_power` and `cuped_estimate` ([P10 gate §218](P10_GATE.md), PR #1553), and `block_randomization` / `stratified_randomization` (PR #1514).
 - Sequential monitoring: `group_sequential_bounds` / `_power` / `_inflation` ([§213](P10_GATE.md), PR #1508) and `group_sequential_futility` binding/non-binding β-spending ([§223](P10_GATE.md), PR #1567); always-valid tests `always_valid_test` / `msprt_tau2` ([§216](P10_GATE.md), PR #1531), `always_valid_bernoulli` ([§221](P10_GATE.md), PR #1552), `always_valid_bernoulli_plan` ([§224](P10_GATE.md), PR #1581), and `always_valid_ttest` ([§226](P10_GATE.md), PR #1597) for the unknown-variance case.
-- ML data selection: `select_subset` for D (PR #1515) and V ([§219](P10_GATE.md), PR #1554) with greedy + 1-swap and Frank–Wolfe certificates, and `dpp_batch` dual k-DPP sampling, conditioning and greedy MAP with certificates ([§222](P10_GATE.md), PR #1565). Runnable examples: `examples/ab_test_platform.py` (PR #1584) and `examples/data_selection.py` (PR #1585).
+- ML data selection: `select_subset` for D (PR #1515) and V ([§219](P10_GATE.md), PR #1554) with greedy + 1-swap and Frank–Wolfe certificates, `dpp_batch` dual k-DPP sampling, conditioning and greedy MAP with certificates ([§222](P10_GATE.md), PR #1565), and ridge k-DPP via `dpp_batch(ridge=...)` ([§230](P10_GATE.md), PR #1618). Runnable examples: `examples/ab_test_platform.py` (PR #1584) and `examples/data_selection.py` (PR #1585).
 
 ### Reference comparisons
 
@@ -423,10 +424,11 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - R `gsDesign` 4.0.0 alpha-spending bounds via `r-oracle.yml` run `48694379935` ([p10-gsdesign](../reports/p10-gsdesign/), PR #1535): `5/5 MATCH`, max `|Δ bound| = 9.3e-7` (gsDesign tolerance `1e-6`; independent recursion agrees with TorchOED to `1.7e-11`).
 - R `gsDesign` 4.0.0 `test.type` 3/4 futility via `r-oracle.yml` run `48744501833` ([p10-gsdesign-futility](../reports/p10-gsdesign-futility/), PR #1570): `3/4 MATCH` (`≤ 5.2e-7`); case (b) differs by `1.7e-5` as-is, and gsDesign's own (b) bounds miss its own α-spending by `8.8e-7` (`≤ 1.7e-8` in the other cases).
 - Frozen P10 data-selection benchmark S1–S4 (`docs/P10_SELECTION_BENCHMARK.md`, PR #1533; run once in [p10-selection-bench](../reports/p10-selection-bench/), PR #1550): `select_subset` achieves highest Ψ on `4/4` tasks, test-MSE rank `2/3` on S1–S2 (k-center better) and `1/3` on S3–S4.
+- Ridge k-DPP columns on the frozen P10 data-selection benchmark S1–S4 ([p10-selection-bench-dpp](../reports/p10-selection-bench-dpp/), PR #1621): DPP-MAP Ψ rank `2/5, 2/5, 2/5, 1/5`; k-DPP sampling mean Ψ exceeds Random on `4/4` tasks.
 
 ### Limitations
 
-- Bounds are float64 bounds, not interval certificates; ridge k-DPP benchmark evidence for `k > d` and evaluation-set selection with a stated standard error ([Math] #1452) remain open in [capability matrix](CAPABILITY_MATRIX.md).
+- Bounds are float64 bounds, not interval certificates; evaluation-set selection with a stated standard error ([Math] #1452) remains open in [capability matrix](CAPABILITY_MATRIX.md).
 
 ## How to cite
 

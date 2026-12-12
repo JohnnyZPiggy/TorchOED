@@ -12,7 +12,7 @@ import time
 import torch
 
 SOURCE = "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3"
-OUT = Path("/content/1542-results.json")
+OUT = Path("/content/sae-runs/1542/1542-results.json")
 ROOT = Path("/content/torchoed1542")
 METHODS = ("multiplicative", "away")
 GRID = (
@@ -29,8 +29,22 @@ KEYS = ("m", "seed", "criterion", "method", "screen_every", "device")
 
 def main():
     torch.set_num_threads(os.cpu_count() or 1)
-    rows = [dict(zip(KEYS, key), status="NOT_RUN") for key in GRID]
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    prior = json.loads(os.environ["SAE_PRIOR_1542"])
+    rows = prior["rows"]
+    assert [tuple(row[k] for k in KEYS) for row in rows] == GRID
+    todo = [i for i, row in enumerate(rows) if row["status"] == "NOT_RUN"]
+    interrupted = [i for i, row in enumerate(rows) if row["status"] == "RUNNING"]
+    assert len(todo) == 12 and interrupted == [13]
+    todo += interrupted
+    for row in rows:
+        if row["status"] == "PASS":
+            row["run"] = 1
+        else:
+            row["status"] = "NOT_RUN"
     data = dict(status="RUNNING", rows=rows, source_sha=SOURCE,
+                checkpoints=0, prior_checkpoint_sha256="da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+                prior_device_observed=prior["device_observed"], prior_environment=prior["environment"],
                 driver_commit=os.environ["SAE_CANDIDATE_SHA"],
                 device_observed=json.loads(os.environ["SAE_DEVICE_OBSERVED"]),
                 environment=dict(python=platform.python_version(), torch=torch.__version__,
@@ -40,7 +54,7 @@ def main():
                                           if line.startswith("model name"))))
     deadline = time.monotonic() + 7200
 
-    def save():
+    def save(number=None):
         pairs = []
         passed = {tuple(r[k] for k in KEYS): r for r in rows if r["status"] == "PASS"}
         for (m, seed, c, method, screen, device), row in passed.items():
@@ -55,15 +69,19 @@ def main():
                     continue
                 delta = abs(row["value"] - other["value"]) / max(abs(other["value"]), 1e-300)
                 bounds = min(row["efficiency_bound"], other["efficiency_bound"])
+                same_run = row["run"] == other["run"]
                 pairs.append(dict(kind=kind, row=[m, seed, c, method, screen, device], relative_delta=delta,
                                   passed=delta <= 1e-8 and (kind == "device" or bounds >= 1 - 1e-6),
-                                  speedup=other["seconds"] / row["seconds"]))
+                                  same_run=same_run,
+                                  speedup=other["seconds"] / row["seconds"] if same_run else None))
         data["comparisons"] = pairs
         raw = (json.dumps(data, indent=2, allow_nan=False) + "\n").encode()
-        for target, contents in ((OUT, raw), (OUT.with_suffix(".sha256"), hashlib.sha256(raw).hexdigest().encode())):
-            temporary = target.with_suffix(target.suffix + ".tmp")
-            temporary.write_bytes(contents)
-            os.replace(temporary, target)
+        paths = [OUT] if number is None else [OUT.with_name(f"1542-row-{number:02d}.json"), OUT]
+        for path in paths:
+            for target, contents in ((path, raw), (path.with_suffix(".sha256"), hashlib.sha256(raw).hexdigest().encode())):
+                temporary = target.with_suffix(target.suffix + ".tmp")
+                temporary.write_bytes(contents)
+                os.replace(temporary, target)
 
     def timeout(*_):
         raise TimeoutError("7200 s science cap" if time.monotonic() >= deadline else "1200 s row cap")
@@ -76,9 +94,11 @@ def main():
     from torchoed import approximate_design
 
     signal.signal(signal.SIGALRM, timeout)
-    for row in rows:
+    for number, index in enumerate(todo, start=1):
         if time.monotonic() >= deadline:
             break
+        row = rows[index]
+        row["run"] = 2
         m, seed, c, method, screen, device = (row[k] for k in KEYS)
         row["status"] = "RUNNING"
         save()
@@ -103,7 +123,8 @@ def main():
             row.update(status="FAIL", seconds=time.perf_counter()-tick, error=str(exc).splitlines()[0])
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
-            save()
+            data["checkpoints"] = number
+            save(number)
     data["status"] = "PASS" if all(r["status"] == "PASS" for r in rows) and all(
         p["passed"] for p in data["comparisons"]) else "BLOCKED"
     save()

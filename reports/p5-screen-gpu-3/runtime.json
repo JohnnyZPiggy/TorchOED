@@ -1,0 +1,636 @@
+{
+  "status": "BLOCKED",
+  "counts": {
+    "PASS": 13,
+    "RUNNING": 1,
+    "NOT_RUN": 12
+  },
+  "observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "library": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",
+  "driver": "1fbfc0f34e1287465ee141799bac011c3b18a14f",
+  "driver_blob": "58e4e5f18dd195a17fba7d9acec08cb2067f76d1",
+  "start": {
+    "started_at": "2026-12-12T18:39:50.880724+00:00",
+    "balance": 177.93,
+    "rate": 2.73,
+    "session": "sae-p51542-l4"
+  },
+  "controller": {
+    "status": "FAIL",
+    "error": "DOWNLOAD_FAILED",
+    "source_sha": "1fbfc0f34e1287465ee141799bac011c3b18a14f",
+    "run_id": "p51542-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "download",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "download",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "L4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "NVIDIA L4",
+          "memory_total_mib": 23034,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 177.93,
+    "balance_after": 177.12,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 1,
+    "driver_exit": "DOWNLOAD_FAILED",
+    "driver_log_tail": "[colab] Session 'sae-p51542-l4' appears to be lost (404/401). Cleaning up.\n",
+    "content_listing": "[colab] Session 'sae-p51542-l4' not found.\n",
+    "total_seconds": 1496.826838428
+  },
+  "custody": {
+    "utc": "2026-12-12T19:01:56.184206+00:00",
+    "pushed_before_stop": false,
+    "hash_equal": false,
+    "local_sha256": null,
+    "remote_sha256": null,
+    "driver_exit_verified": false
+  },
+  "checkpoint_bytes": 9092,
+  "checkpoint_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+  "hash_verified": true,
+  "guard": {
+    "utc": "2026-12-12T19:01:37.082882+00:00",
+    "reason": "assignment readback not exactly one"
+  },
+  "checkpoint_attempts": [
+    {
+      "utc": "2026-12-12T18:40:12.411283+00:00",
+      "attempt": 1,
+      "local_sha256": "8517a5e5b9fa590b424bcce6ea77e35eea97e4be2ae46667b025b05ca7828dbb",
+      "remote_sha256": "8517a5e5b9fa590b424bcce6ea77e35eea97e4be2ae46667b025b05ca7828dbb",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:41:23.315277+00:00",
+      "attempt": 1,
+      "local_sha256": "081d783109623bae5288ae9c10455430c571db338c3560b68e9a9c04dc1fbfa2",
+      "remote_sha256": "081d783109623bae5288ae9c10455430c571db338c3560b68e9a9c04dc1fbfa2",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:42:02.786257+00:00",
+      "attempt": 1,
+      "local_sha256": "f653029cbc2f7a80c57eaef17e4ec1b1ed1b8be91800725b12c8789732770a4e",
+      "remote_sha256": "f653029cbc2f7a80c57eaef17e4ec1b1ed1b8be91800725b12c8789732770a4e",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:43:28.694399+00:00",
+      "attempt": 1,
+      "local_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "remote_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:44:09.192202+00:00",
+      "attempt": 1,
+      "local_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "remote_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:44:47.401806+00:00",
+      "attempt": 1,
+      "local_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "remote_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:47:26.588758+00:00",
+      "attempt": 1,
+      "local_sha256": "e9d5b73aaff98b263fc8f97f0c07b7d23fd5fda6d09378f4b4af44ba651755e9",
+      "remote_sha256": "3ac196852b79ff3caef285412faf481106e1b445522296a997ea57fd374e62a3",
+      "hash_equal": false,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:47:33.219554+00:00",
+      "attempt": 2,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:48:13.780061+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:48:54.785041+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:50:40.918130+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:51:21.003988+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:52:01.909839+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:52:41.411211+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:53:21.978821+00:00",
+      "attempt": 1,
+      "local_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "remote_sha256": "12a8fdb49760e0d4b33ca42034126b47419037db890fe522cdff38e7e757d016",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:54:02.637603+00:00",
+      "attempt": 1,
+      "local_sha256": "145ea1a0edc7817fdfca07c9ac521bcef01dd58b368d4b0f6884f98081e22b2a",
+      "remote_sha256": "145ea1a0edc7817fdfca07c9ac521bcef01dd58b368d4b0f6884f98081e22b2a",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:55:02.116106+00:00",
+      "attempt": 1,
+      "local_sha256": "145ea1a0edc7817fdfca07c9ac521bcef01dd58b368d4b0f6884f98081e22b2a",
+      "remote_sha256": "145ea1a0edc7817fdfca07c9ac521bcef01dd58b368d4b0f6884f98081e22b2a",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:55:42.677999+00:00",
+      "attempt": 1,
+      "local_sha256": "69b77d3a67e96491a5db1cf0a6002d203f73486c5812fc9282566431c97028eb",
+      "remote_sha256": "69b77d3a67e96491a5db1cf0a6002d203f73486c5812fc9282566431c97028eb",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:56:23.392449+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:57:12.497557+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:57:48.070925+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:58:25.203583+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T18:59:45.295955+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T19:00:43.132399+00:00",
+      "attempt": 1,
+      "local_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "remote_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+      "hash_equal": true,
+      "target": "progress.json"
+    },
+    {
+      "utc": "2026-12-12T19:01:57.064545+00:00",
+      "attempt": 1,
+      "local_sha256": null,
+      "remote_sha256": null,
+      "hash_equal": false,
+      "target": "results.json"
+    },
+    {
+      "utc": "2026-12-12T19:01:57.938509+00:00",
+      "attempt": 2,
+      "local_sha256": null,
+      "remote_sha256": null,
+      "hash_equal": false,
+      "target": "results.json"
+    },
+    {
+      "utc": "2026-12-12T19:01:58.772720+00:00",
+      "attempt": 3,
+      "local_sha256": null,
+      "remote_sha256": null,
+      "hash_equal": false,
+      "target": "results.json"
+    }
+  ],
+  "failed_probes": [
+    {
+      "utc": "2026-12-12T18:40:46.682425+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:41:26.161123+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:42:05.187301+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:43:30.278174+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:44:10.848520+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:44:50.238344+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:47:35.414512+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:48:15.499817+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:49:28.051610+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:50:43.414707+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:51:23.636035+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:52:03.483156+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:52:44.078889+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:53:24.592699+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:54:04.079143+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:55:03.559728+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:55:44.388168+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:56:25.782633+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:57:13.965465+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:57:49.493411+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:58:27.417798+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T18:59:47.606940+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T19:00:44.327703+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T19:01:37.062342+00:00",
+      "operation": "usage",
+      "exit_status": 0,
+      "reason": "assignment readback not exactly one",
+      "stdout_tail": "Current balance: 177.12 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+      "stderr_tail": ""
+    },
+    {
+      "utc": "2026-12-12T19:01:38.476366+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/1542-results.json",
+      "stderr_tail": "",
+      "remote_path": "/content/1542-results.json"
+    },
+    {
+      "utc": "2026-12-12T19:01:40.964872+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Download failed: File or directory not found: /content/g1-driver.exit",
+      "stderr_tail": "",
+      "remote_path": "/content/g1-driver.exit"
+    },
+    {
+      "utc": "2026-12-12T19:01:57.046366+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Session 'sae-p51542-l4' not found.",
+      "stderr_tail": "",
+      "remote_path": "/content/1542-results.sha256"
+    },
+    {
+      "utc": "2026-12-12T19:01:57.921867+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Session 'sae-p51542-l4' not found.",
+      "stderr_tail": "",
+      "remote_path": "/content/1542-results.sha256"
+    },
+    {
+      "utc": "2026-12-12T19:01:58.754191+00:00",
+      "operation": "download",
+      "exit_status": 1,
+      "reason": "nonzero probe exit",
+      "stdout_tail": "[colab] Session 'sae-p51542-l4' not found.",
+      "stderr_tail": "",
+      "remote_path": "/content/1542-results.sha256"
+    }
+  ],
+  "displayed_cu": 0.81,
+  "conservative_cu": 1.14,
+  "monthly_before_approx": 122,
+  "monthly_after_approx": 123.14,
+  "balance": 177.12,
+  "use_readback": "Current balance: 177.12 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "sessions_readback": "[colab] No active sessions found on server.\n"
+}

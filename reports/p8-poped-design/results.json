@@ -1,0 +1,74 @@
+{
+  "env": {
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 8,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "poped_version": "0.7.0",
+    "r_oracle_run_id": "48907976868"
+  },
+  "torchoed": {
+    "value": 19.113016670485692,
+    "efficiency_bound": 0.9999990320147331,
+    "iterations": 234,
+    "wall_s": 0.2361588999920059,
+    "n_schedules": 56,
+    "support": [
+      {
+        "index": 0,
+        "xt": [
+          0.25,
+          0.5,
+          1
+        ],
+        "weight": 2.2350073027479308e-05
+      },
+      {
+        "index": 1,
+        "xt": [
+          0.25,
+          0.5,
+          2
+        ],
+        "weight": 1.0010978408756466e-07
+      },
+      {
+        "index": 6,
+        "xt": [
+          0.25,
+          1,
+          2
+        ],
+        "weight": 0.9999775496568973
+      }
+    ]
+  },
+  "poped_rescore": {
+    "p": 5,
+    "logdet_M_poped": 19.11301667061223,
+    "max_tr_Minv_Ig_minus_p": 4.839931019517962e-06,
+    "max_rel_fim_diff": 4.4883824213188414e-11,
+    "best_single_index": 6,
+    "best_single_xt": [
+      0.25,
+      1,
+      2
+    ],
+    "best_single_logdet": 19.113021510527062,
+    "poped_optim": {
+      "ok": true,
+      "xt": [
+        1,
+        0.25,
+        1
+      ],
+      "ofv": 217175790.349791,
+      "ofv_calc_type": 1,
+      "ofv_definition": "PopED ofv_calc_type=1: det(FIM) (D-optimality; logdet computed as determinant(FIM, logarithm=TRUE)$modulus)",
+      "logdet_fim": 19.1962176773337
+    },
+    "poped_optim_equals_best_single": "NO",
+    "verdict": "FAIL (bug)"
+  }
+}

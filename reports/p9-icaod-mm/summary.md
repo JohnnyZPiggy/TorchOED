@@ -9,6 +9,4 @@ R 4.5.2, ICAOD 1.0.2. Probe run 48908037054, intermediate failed run 48909055760
 
 Rescore: `python reports/p9-icaod-mm/rescore.py <icaod_mm.json>` on torch 2.15.0+cpu in float64, using 100,000 geometric K points and endpoints. The returned X and weights are in results.json.
 
-Required direct local-efficiency check: **BLOCKED**. The main artifact records `'prior' must be a list of class 'cprior'. See ?normal`. The earlier probe's scalar-argument/list candidate also returned `the condition has length > 1` on its fixed-parameter minimax path. Neither establishes efficiency 1 at K = 0.5 and K = 5 using ICAOD's own evaluation.
-
-Next change to try: verify the actual ICAOD criterion closure at those two fixed parameters with the expected prior object and the observed callback format.
+Direct local-efficiency check: **PASS**. ICAOD 1.0.2 returned 1 at K = 0.5 and 1 at K = 5 using its standardized criterion closure with a `cprior` constructed by `ICAOD::uniform`. See [run 49022946044](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/49022946044). The original failed probe remains in the historical run artifacts.

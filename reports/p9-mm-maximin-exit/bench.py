@@ -67,11 +67,11 @@ def main():
             x = torch.cat((torch.arange(1, n + 1, dtype=DT) / n, torch.tensor(support, dtype=DT))).unique()
             tick = time.perf_counter()
             r = box(x, a, b, eps=.01, tol=1e-4, max_boxes=16) if method == "box" else maximin_design(
-                features(x, grid(a, b, atoms, 200)), tol=1e-6)
+                features(x, grid(a, b, atoms, 200)), tol=1e-6, max_iter=2000)
             seconds = time.perf_counter() - tick
             value, k = rescore(x, r["weights"], grid(a, b, atoms, 100_000))
             verdict = "FAIL (bug)" if value > ref + 1e-9 else "MATCH" if value >= ref - 1e-3 else "NO MATCH"
-            keys = ("lower", "upper", "boxes", "rounds", "reason", "ratio_bound", "iterations", "L", "U", "gap")
+            keys = ("lower", "upper", "boxes", "rounds", "reason", "ratio_bound", "iterations", "worst_efficiency_lower", "L", "U", "gap")
             stats = {key: (v if not isinstance(v, float) or math.isfinite(v) else str(v))
                      for key, v in r.items() if key in keys}
             row = dict(interval=[a, b], method=method, seconds=seconds, rescore=value, minimizing_K=k,
@@ -85,7 +85,7 @@ def main():
     lines = ["# §231 Michaelis–Menten reproduction", "", str(data["environment"]),
              "", "Command: `python reports/p9-mm-maximin-exit/bench.py`.",
              "", "box B&B budget-limited (tol 1e-4, max_boxes 16): not a certificate.",
-             "The exponential of the box lower bound uses grid-standardized units.", "",
+             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",`n             "The exponential of the box lower bound uses grid-standardized units.", "",
              "|K interval|Solver|Seconds|Continuum rescore|Minimizing K|Verdict|",
              "|---|---|---:|---:|---:|---|"]
     for row in data["rows"]:

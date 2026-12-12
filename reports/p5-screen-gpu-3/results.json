@@ -287,7 +287,13 @@
       "method": "multiplicative",
       "screen_every": 10,
       "device": "cpu",
-      "status": "NOT_RUN"
+      "status": "PASS",
+      "run": 2,
+      "seconds": 1.7452193219999117,
+      "iterations": 4395,
+      "value": 13.873675166885935,
+      "efficiency_bound": 0.9999990002446747,
+      "peak_gpu_bytes": 0
     },
     {
       "m": 1000000,
@@ -345,7 +351,7 @@
     }
   ],
   "source_sha": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",
-  "checkpoints": 5,
+  "checkpoints": 6,
   "prior_checkpoint_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
   "prior_device_observed": {
     "nvidia_smi": [
@@ -535,6 +541,21 @@
       "passed": true,
       "same_run": true,
       "speedup": 24.61266711887872
+    },
+    {
+      "kind": "device",
+      "row": [
+        1000000,
+        0,
+        "D",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 1.280379436618285e-16,
+      "passed": true,
+      "same_run": true,
+      "speedup": 0.08733664193341256
     }
   ]
 }

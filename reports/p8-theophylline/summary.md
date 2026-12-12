@@ -15,4 +15,4 @@ The paper was not accessed. This compares against the verified §233 reference f
 |30|4001|18.1064|7.3884642383|0.9999239553|0.6003272219|3.00068262|MATCH|
 |30|24001|44.7316|7.3886923577|0.9999999922|0.9818455550|3.00000002|MATCH|
 
-Next change to try: inspect the measured cluster and sensitivity differences before changing the grid or claiming agreement.
+For T = 24, the final cluster mean misses the section 233 time by 2.757856 grid spacings at n_grid = 4001 and 5.134879 grid spacings at n_grid = 24001. NO MATCH is from the cluster-time criterion; the D-efficiency vs §233 is ≥ 0.99999 on both rows.

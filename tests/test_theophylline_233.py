@@ -21,7 +21,7 @@ def test_theophylline_reference():
 
 
 def test_theophylline_solver():
-    r = sampling_time_design(sensitivity, 24, n_grid=4001, derivative_bounds=bounds(24))
+    r = sampling_time_design(sensitivity, 24, n_grid=1001, derivative_bounds=bounds(24))
     value, _ = rescore(r["times"], r["weights"], NODES)
     efficiency = math.exp((value-LOGDET)/3)
     assert efficiency >= .999

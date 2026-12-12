@@ -26,7 +26,7 @@ def test_expdecay_finite_solver():
 
     lo, hi, xref, _, atoms, _, reference, _, _ = CASES[0]
     x = torch.cat((torch.arange(51, dtype=DT)/50, torch.tensor(xref, dtype=DT))).unique()
-    result = maximin_design(features(x, grid(lo, hi, atoms, 60)), "D", tol=1e-6)
+    result = maximin_design(features(x, grid(lo, hi, atoms, 60)), "D", tol=1e-6, max_iter=1000)
     value, _ = rescore(x, result["weights"], grid(lo, hi, atoms, 20_001))
     assert reference - .01 <= value <= reference + 1e-9
     assert result["weights"][0] > .3

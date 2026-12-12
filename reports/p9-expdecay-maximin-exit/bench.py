@@ -56,7 +56,7 @@ def run_row(index, method):
     x = torch.cat((torch.arange(1001, dtype=DT)/1000, torch.tensor(points, dtype=DT))).unique()
     tick = time.perf_counter()
     if method == "finite":
-        r = maximin_design(features(x, grid(lo, hi, atoms, 200)), "D", tol=1e-6)
+        r = maximin_design(features(x, grid(lo, hi, atoms, 200)), "D", tol=1e-6, max_iter=2000)
     else:
         r = box_maximin_design(
             lambda theta: features(x, theta[1]),
@@ -109,7 +109,7 @@ def main():
             print(json.dumps(row), flush=True)
     lines = ["# §235 exponential-decay maximin reproduction", "", str(data["environment"]), "",
              "Command: `python reports/p9-expdecay-maximin-exit/bench.py`.",
-             "Box B&B is budget-limited (tol 1e-4, max_boxes 16) and does not certify the continuum.", "",
+             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",`n             "Box B&B is budget-limited (tol 1e-4, max_boxes 16) and does not certify the continuum.", "",
              "|b interval|Method|Seconds|Efficiency|Minimizing b|Interior|Verdict|",
              "|---|---|---:|---:|---:|---|---|"]
     for r in data["rows"]:

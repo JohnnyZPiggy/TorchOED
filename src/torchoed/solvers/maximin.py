@@ -11,7 +11,8 @@ from ..certificates.robust import (
 )
 from ..criteria import a_optimality, d_optimality, i_optimality
 from ..information import weighted_information
-from .approximate import approximate_design, efficient_rounding
+from ..certificates.rounding import efficient_rounding
+from .approximate import approximate_design
 
 
 def maximin_certificate(F: torch.Tensor, weights: torch.Tensor, criterion: str = "D", *,

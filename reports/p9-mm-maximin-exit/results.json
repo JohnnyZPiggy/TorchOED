@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "method": "box",
+      "seconds": 27.54376819999743,
+      "rescore": 0.9355777187018102,
+      "minimizing_K": 1.0,
+      "interior": false,
+      "reference": 0.977990429626227,
+      "verdict": "NO MATCH",
+      "solver": {
+        "lower": "-inf",
+        "upper": -0.014272921430649394,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      },
+      "grid_standardized_lower_efficiency": 0.0,
+      "lower_consistent_with_rescore": true
+    }
+  ]
+}

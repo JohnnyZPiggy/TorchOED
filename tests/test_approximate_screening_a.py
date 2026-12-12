@@ -5,6 +5,7 @@ from unittest.mock import patch
 import torch
 
 import torchoed.solvers.approximate as approx_mod
+import torchoed.solvers.multiplicative as mult_mod
 from torchoed.certificates.screening import screen_d, screen_kiefer
 from torchoed.solvers.approximate import approximate_design
 
@@ -20,7 +21,7 @@ def test_a_screening_oracle_190d() -> None:
         removed += int(m.sum().item())
         return m
 
-    with patch.object(approx_mod, "screen_kiefer", side_effect=_wrap):
+    with patch.object(mult_mod, "screen_kiefer", side_effect=_wrap):
         res = approximate_design(F, "A", method="multiplicative", screen_every=1, tol=1e-9)
     expected = torch.tensor([0.25, 0.0, 0.5, 0.0, 0.25], dtype=torch.float64)
     assert torch.allclose(res["weights"], expected, atol=1e-6, rtol=0.0)
@@ -44,7 +45,8 @@ def test_a_screened_matches_unscreened() -> None:
                 removed += int(mask.sum().item())
                 return mask
 
-            with patch.object(approx_mod, "screen_kiefer", side_effect=_wrap):
+            target_mod = mult_mod if method == "multiplicative" else approx_mod
+            with patch.object(target_mod, "screen_kiefer", side_effect=_wrap):
                 r1 = approximate_design(F, "A", method=method, screen_every=10, tol=1e-8)
             v1 = float(r1["value"])
             assert abs(v1 - v0) <= 1e-8 * max(1.0, abs(v0))

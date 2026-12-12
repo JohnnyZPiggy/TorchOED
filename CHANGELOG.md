@@ -170,6 +170,7 @@
 - `torchoed.power.power_means`, `power_proportions`, `cohen_h`: power and sample size for means (noncentral t) and proportions (PR #1510).
 - Gate §215 and `torchoed.robust.box_a_bound`: A-efficiency lower bound over parameter boxes (PR #1513).
 - Evidence: PopED 0.7.0 FO FIM match via `r-oracle.yml` run 48661282545 — reduced FO = PopED type 1 (max rel. Δ 7.3e-11), full FO = type 0 (4.4e-9), [p8-poped-fo](reports/p8-poped-fo/) (PR #1511).
+- P8 `population_design` checked with PopED 0.7.0 FIMs via `r-oracle.yml` (run 48907976868): FIMs agree to 4.49e-11 on all 56 three-sample schedules; equivalence gap max tr(M⁻¹I_g) − p = 4.84e-6 ≤ 1e-5·p; optimum the single schedule (0.25, 1, 2), log det within the certified tolerance (efficiency bound 0.9999990320) ([p8-poped-design](reports/p8-poped-design/), PR #1638).
 - `torchoed.randomization.block_randomization` / `stratified_randomization`: permuted-block and stratified randomization (PR #1514).
 - `torchoed.selection.select_subset`: D-optimal subset selection on embeddings (greedy + 1-swap, relaxed Frank–Wolfe upper bound; §198 (d)/§205, PR #1515).
 - Top-level export batch 5: `population_fim`, `sensor_a_certificate` (PR #1516).
@@ -197,7 +198,7 @@
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 - `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
 - `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
-- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636).
 - `dpp_batch(ridge=λ)` — ridge k-DPP (L = XXᵀ + λI) exact sampling via the §230 mixture, log-normalizer, and greedy MAP with certificate; `ridge=0` unchanged (PR #1618). Top-level exports `always_valid_bernoulli_plan`, `always_valid_ttest` (PR #1620).
 
 ### Fixed

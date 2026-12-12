@@ -116,3 +116,33 @@ def test_spce_policy_betas_and_step_lr_oracle():
         betas=(0.9, 0.999), lr_gamma=1.0, lr_decay_every=1000,
     )
     assert torch.equal(r_def["history"], r_exp["history"])
+
+
+def test_spce_shared_adam_schedule_and_state():
+    policy = _NonAdaptive(2)
+    opt = torch.optim.Adam(policy.parameters(), lr=0.01)
+    for stage in range(2):
+        spce_policy_design(policy, _sim, _loglik, _prior, T=2, L=3, n=8, steps=4,
+                           optimizer=opt, lr_gamma=0.5, lr_decay_every=2,
+                           generator=torch.Generator().manual_seed(stage))
+        assert opt.param_groups[0]["lr"] == pytest.approx(0.01 * 0.5**(2*(stage + 1)), abs=1e-15, rel=0)
+    assert all(opt.state[p]["step"].item() == 8 for p in policy.parameters())
+
+
+def test_spce_shared_adam_matches_continuous_training():
+    whole, split = _NonAdaptive(2), _NonAdaptive(2)
+    opts = dict(T=2, L=3, n=8, lr=0.01, lr_gamma=0.5, lr_decay_every=2)
+    seed = 1655
+    spce_policy_design(whole, _sim, _loglik, _prior, steps=8,
+                       generator=torch.Generator().manual_seed(seed), **opts)
+    opt = torch.optim.Adam(split.parameters(), lr=0.01)
+    continuation = torch.Generator().manual_seed(seed)
+    # Match the training draw position without advancing through the final evaluation.
+    with torch.no_grad():
+        for _ in range(4):
+            _policy_rollout_terms(split, _sim, _loglik, _prior, 2, 3, 8, continuation)
+    spce_policy_design(split, _sim, _loglik, _prior, steps=4, optimizer=opt,
+                       generator=torch.Generator().manual_seed(seed), **opts)
+    spce_policy_design(split, _sim, _loglik, _prior, steps=4, optimizer=opt,
+                       generator=continuation, **opts)
+    assert all(torch.equal(a, b) for a, b in zip(whole.parameters(), split.parameters()))

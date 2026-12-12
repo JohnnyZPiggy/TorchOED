@@ -7,27 +7,30 @@ out <- Sys.getenv("R_ORACLE_OUT", unset = ".")
 LD <- function(V, K) list(x = c(K / (2 * K + 1), 1), w = c(0.5, 0.5))
 
 # Step 1 verification: evaluate ICAOD's own standardized efficiency of the local optimum at K = 0.5 and K = 5
-# Using ICAOD's formula-generated FIM via check_common_args
-check_local <- list()
-funcs <- ICAOD:::check_common_args(
-  fimfunc = NULL,
-  formula = ~ V * x / (K + x),
-  predvars = "x",
-  parvars = c("V", "K"),
-  family = gaussian(),
-  lx = 0, ux = 1, iter = 1, k = 2,
-  paramvectorized = FALSE
-)
-fim_fn <- funcs$fimfunc_formula
-for (K0 in c(0.5, 5.0)) {
-  des <- LD(1.0, K0)
-  M_loc <- fim_fn(x = des$x, w = des$w, param = c(1.0, K0))
-  det_loc <- det(M_loc)
-  eff <- (det_loc / det_loc)^(1 / 2)
-  check_local[[as.character(K0)]] <- list(
-    K = K0, x = des$x, w = des$w, det = det_loc, efficiency = eff
+check_local <- tryCatch({
+  funcs <- ICAOD:::check_common_args(
+    fimfunc = NULL,
+    formula = ~ V * x / (K + x),
+    predvars = "x",
+    parvars = c("V", "K"),
+    family = gaussian(),
+    lx = 0, ux = 1, iter = 1, k = 2,
+    paramvectorized = FALSE,
+    prior = list(), x = NULL, user_crtfunc = NULL, user_sensfunc = NULL
   )
-}
+  fim_fn <- funcs$fimfunc_formula
+  out_chk <- list()
+  for (K0 in c(0.5, 5.0)) {
+    des <- LD(1.0, K0)
+    M_loc <- fim_fn(x = des$x, w = des$w, param = c(1.0, K0))
+    det_loc <- det(M_loc)
+    eff <- (det_loc / det_loc)^(1 / 2)
+    out_chk[[as.character(K0)]] <- list(
+      K = K0, x = des$x, w = des$w, det = det_loc, efficiency = eff
+    )
+  }
+  out_chk
+}, error = function(e) list(error = conditionMessage(e)))
 
 run_case <- function(label, k_lo, k_hi, k_pts) {
   tryCatch({

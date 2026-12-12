@@ -2,7 +2,7 @@
 import torch
 
 from .._validation import budget, integer
-from ..approximate import efficient_rounding
+from ..certificates.rounding import efficient_rounding
 from ..criteria import _cholesky, d_optimality
 from ..information import exact_information, weighted_information
 

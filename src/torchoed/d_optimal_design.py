@@ -1,11 +1,12 @@
 """Seeded feasible random starts followed by CPU D-optimal VND restarts."""
 import torch
 
+from .certificates.finite import _dual_floor
 from .criteria import d_optimality
 from .information import exact_information, _features
 from .solvers.exchange import k2_exchange, _verified_information
 from .solvers.exact import (
-    _dual_floor, _fixed_pool, _linear_exchange, _linear_pair_scores, _linear_scores, _restarts,
+    _fixed_pool, _linear_exchange, _linear_pair_scores, _linear_scores, _restarts,
 )
 from .solvers.structured import (
     _block_information, _block_scores, _blocked_design, _compound_design, _covariate_design,

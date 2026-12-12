@@ -1,9 +1,22 @@
-# Section 231 Michaelis–Menten reproduction — BLOCKED
+# §231 Michaelis–Menten reproduction
 
-Command: `python reports/p9-mm-maximin-exit/bench.py` under a 1750 s watchdog. Python 3.14.6, torch 2.15.0+cpu, AMD Ryzen 7 4800H, one torch thread.
+{'cpu': 'AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD', 'python': '3.14.6', 'torch': '2.15.0+cpu', 'threads': 1}
 
-The first [1,10] box run took 27.54 s and stopped at 16 boxes. Continuum efficiency 0.935577718702 at K=1 versus reference 0.977990429626 (NO MATCH). Grid-standardized exp(lower) = 0, consistent with that value. Box B&B budget-limited (tol 1e-4, max_boxes 16): not a certificate.
+Command: `python reports/p9-mm-maximin-exit/bench.py`.
 
-The first finite-scenario row was interrupted at the 1750 s whole-run watchdog. All subsequent rows are NOT_RUN. The two focused tests passed in 19.94 s total (0.04 s oracle, 13.36 s box solver).
+box B&B budget-limited (tol 1e-4, max_boxes 16): not a certificate.
+finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.
+The exponential of the box lower bound uses grid-standardized units.
 
-Next change to try: measure finite-scenario solver cost separately before changing the frozen grid or tolerance.
+|K interval|Solver|Seconds|Continuum rescore|Minimizing K|Verdict|
+|---|---|---:|---:|---:|---|
+|[1.0, 10.0]|box|26.925|0.935577718702|1|NO MATCH|
+|[1.0, 10.0]|finite|294.558|0.977838793382|1|MATCH|
+|[0.1, 1.0]|box|147.494|0.802246209823|0.1|NO MATCH|
+|[0.1, 1.0]|finite|260.932|0.838802451559|0.1|MATCH|
+|[0.1, 10.0]|box|65.440|0.356965353535|0.1|NO MATCH|
+|[0.1, 10.0]|finite|261.509|0.790045837418|0.1|NO MATCH|
+
+See results.json for box bounds, termination, and interior-minimum flags.
+
+Next change to try: assess the separately dispatched one-dimensional curvature certificates.

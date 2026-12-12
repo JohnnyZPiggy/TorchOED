@@ -12,7 +12,7 @@
         10.0
       ],
       "method": "box",
-      "seconds": 27.54376819999743,
+      "seconds": 26.92489480000222,
       "rescore": 0.9355777187018102,
       "minimizing_K": 1.0,
       "interior": false,
@@ -27,6 +27,107 @@
       },
       "grid_standardized_lower_efficiency": 0.0,
       "lower_consistent_with_rescore": true
+    },
+    {
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "method": "finite",
+      "seconds": 294.55788989999564,
+      "rescore": 0.9778387933821139,
+      "minimizing_K": 1.0,
+      "interior": false,
+      "reference": 0.977990429626227,
+      "verdict": "MATCH",
+      "solver": {
+        "worst_efficiency_lower": 0.9778393436918613,
+        "ratio_bound": 0.9994559029688427,
+        "iterations": 2000,
+        "reason": "max_iter"
+      }
+    },
+    {
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "method": "box",
+      "seconds": 147.49357190000592,
+      "rescore": 0.8022462098229178,
+      "minimizing_K": 0.1,
+      "interior": false,
+      "reference": 0.839248108154533,
+      "verdict": "NO MATCH",
+      "solver": {
+        "lower": -5.6053068671343,
+        "upper": -0.13132235975351028,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      },
+      "grid_standardized_lower_efficiency": 0.003678291624239131,
+      "lower_consistent_with_rescore": true
+    },
+    {
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "method": "finite",
+      "seconds": 260.93211619999784,
+      "rescore": 0.8388024515593876,
+      "minimizing_K": 0.1,
+      "interior": false,
+      "reference": 0.839248108154533,
+      "verdict": "MATCH",
+      "solver": {
+        "worst_efficiency_lower": 0.8388064591151085,
+        "ratio_bound": 0.9980406790007138,
+        "iterations": 2000,
+        "reason": "max_iter"
+      }
+    },
+    {
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "method": "box",
+      "seconds": 65.44014610000886,
+      "rescore": 0.35696535353538233,
+      "minimizing_K": 0.1,
+      "interior": false,
+      "reference": 0.794550302225656,
+      "verdict": "NO MATCH",
+      "solver": {
+        "lower": "-inf",
+        "upper": -0.07984344796567908,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      },
+      "grid_standardized_lower_efficiency": 0.0,
+      "lower_consistent_with_rescore": true
+    },
+    {
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "method": "finite",
+      "seconds": 261.50867920000746,
+      "rescore": 0.7900458374179151,
+      "minimizing_K": 0.1,
+      "interior": false,
+      "reference": 0.794550302225656,
+      "verdict": "NO MATCH",
+      "solver": {
+        "worst_efficiency_lower": 0.7900496120286219,
+        "ratio_bound": 0.9859143689560101,
+        "iterations": 2000,
+        "reason": "max_iter"
+      }
     }
   ]
 }

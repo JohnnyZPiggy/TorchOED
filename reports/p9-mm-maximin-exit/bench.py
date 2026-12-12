@@ -85,7 +85,8 @@ def main():
     lines = ["# §231 Michaelis–Menten reproduction", "", str(data["environment"]),
              "", "Command: `python reports/p9-mm-maximin-exit/bench.py`.",
              "", "box B&B budget-limited (tol 1e-4, max_boxes 16): not a certificate.",
-             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",`n             "The exponential of the box lower bound uses grid-standardized units.", "",
+             "finite-scenario solve budget-limited (max_iter 2000): not converged unless reason = certified.",
+             "The exponential of the box lower bound uses grid-standardized units.", "",
              "|K interval|Solver|Seconds|Continuum rescore|Minimizing K|Verdict|",
              "|---|---|---:|---:|---:|---|"]
     for row in data["rows"]:

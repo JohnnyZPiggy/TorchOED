@@ -1,0 +1,588 @@
+{
+  "status": "RUNNING",
+  "rows": [
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 6.008620030000003,
+      "iterations": 5830,
+      "value": -2.516101652926679,
+      "efficiency_bound": 0.9999990003213617,
+      "peak_gpu_bytes": 466795008,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 98.42483511,
+      "iterations": 5830,
+      "value": -2.5161016529266815,
+      "efficiency_bound": 0.9999990003214185,
+      "peak_gpu_bytes": 368524800,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 7.988154828000006,
+      "iterations": 4212,
+      "value": -2.516101652302026,
+      "efficiency_bound": 0.9999990103871573,
+      "peak_gpu_bytes": 640065024,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 33.40876766299999,
+      "iterations": 4212,
+      "value": -2.5161016523020114,
+      "efficiency_bound": 0.9999990103871634,
+      "peak_gpu_bytes": 544536576,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 8.64266268,
+      "iterations": 12921,
+      "value": -2.476161692724723,
+      "efficiency_bound": 0.9999990001314893,
+      "peak_gpu_bytes": 475190784,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 217.99897835299998,
+      "iterations": 12921,
+      "value": -2.476161692724723,
+      "efficiency_bound": 0.9999990001314891,
+      "peak_gpu_bytes": 368524800,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 5.596222171000022,
+      "iterations": 2724,
+      "value": -2.4761616811311784,
+      "efficiency_bound": 0.9999990841970666,
+      "peak_gpu_bytes": 643537920,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 1,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 21.67367746700006,
+      "iterations": 2724,
+      "value": -2.4761616811311824,
+      "efficiency_bound": 0.9999990841970675,
+      "peak_gpu_bytes": 544536064,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 15.412068550999948,
+      "iterations": 23483,
+      "value": -2.601672058119,
+      "efficiency_bound": 0.9999990001433244,
+      "peak_gpu_bytes": 475108352,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 396.164890752,
+      "iterations": 23483,
+      "value": -2.601672058119,
+      "efficiency_bound": 0.9999990001433248,
+      "peak_gpu_bytes": 368524800,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 15.83764235800004,
+      "iterations": 9958,
+      "value": -2.601672057834465,
+      "efficiency_bound": 0.9999990485099322,
+      "peak_gpu_bytes": 643537920,
+      "run": 1
+    },
+    {
+      "m": 1000000,
+      "seed": 2,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 78.92619928400006,
+      "iterations": 9958,
+      "value": -2.6016720578344597,
+      "efficiency_bound": 0.9999990485099314,
+      "peak_gpu_bytes": 544537088,
+      "run": 1
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "seconds": 36.677260050000086,
+      "iterations": 40805,
+      "value": -2.261506329387906,
+      "efficiency_bound": 0.9999990000280372,
+      "peak_gpu_bytes": 4606400512,
+      "run": 1
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 38.071481432999974,
+      "iterations": 12037,
+      "value": -2.261506324526627,
+      "efficiency_bound": 0.9999990524519777,
+      "peak_gpu_bytes": 6279181312
+    },
+    {
+      "m": 10000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 937.040699233,
+      "iterations": 12037,
+      "value": -2.2615063245266125,
+      "efficiency_bound": 0.9999990524519784,
+      "peak_gpu_bytes": 5368537088
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cpu",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 7.492018114999837,
+      "iterations": 5830,
+      "value": -2.516101652926679,
+      "efficiency_bound": 0.9999990003213616,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cpu",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 20.58437261500012,
+      "iterations": 4212,
+      "value": -2.516101652302023,
+      "efficiency_bound": 0.9999990103871595,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 19.98267031299997,
+      "iterations": 4395,
+      "value": 13.873675166885937,
+      "efficiency_bound": 0.9999990002446745,
+      "peak_gpu_bytes": 352524800
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "multiplicative",
+      "screen_every": 10,
+      "device": "cpu",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 1.7452193219999117,
+      "iterations": 4395,
+      "value": 13.873675166885935,
+      "efficiency_bound": 0.9999990002446747,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cuda",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 12.777534228999912,
+      "iterations": 1960,
+      "value": 13.873675175658715,
+      "efficiency_bound": 0.9999990113747282,
+      "peak_gpu_bytes": 448530944
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "away",
+      "screen_every": 10,
+      "device": "cpu",
+      "status": "PASS",
+      "run": 2,
+      "seconds": 1.77276225300011,
+      "iterations": 1960,
+      "value": 13.873675175658711,
+      "efficiency_bound": 0.9999990113747272,
+      "peak_gpu_bytes": 0
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "mirror",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "D",
+      "method": "mirror",
+      "screen_every": 0,
+      "device": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "mirror",
+      "screen_every": 0,
+      "device": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "m": 1000000,
+      "seed": 0,
+      "criterion": "A",
+      "method": "mirror",
+      "screen_every": 0,
+      "device": "cpu",
+      "status": "NOT_RUN"
+    }
+  ],
+  "source_sha": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",
+  "checkpoints": 8,
+  "prior_checkpoint_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+  "prior_device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "prior_environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "driver_commit": "4c7e34dcc273f6e9646311479d84b935edd1eecb",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "comparisons": [
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        0,
+        "A",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 1.0589934854186193e-15,
+      "passed": true,
+      "same_run": true,
+      "speedup": 16.380605633004215
+    },
+    {
+      "kind": "device",
+      "row": [
+        1000000,
+        0,
+        "A",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 0.0,
+      "passed": true,
+      "same_run": false,
+      "speedup": null
+    },
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        0,
+        "A",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 5.82446417124844e-15,
+      "passed": true,
+      "same_run": true,
+      "speedup": 4.182288448628448
+    },
+    {
+      "kind": "device",
+      "row": [
+        1000000,
+        0,
+        "A",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 1.2354923999617847e-15,
+      "passed": true,
+      "same_run": false,
+      "speedup": null
+    },
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        1,
+        "A",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 0.0,
+      "passed": true,
+      "same_run": true,
+      "speedup": 25.223589815378514
+    },
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        1,
+        "A",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 1.6141122444091405e-15,
+      "passed": true,
+      "same_run": true,
+      "speedup": 3.872912262010331
+    },
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        2,
+        "A",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 0.0,
+      "passed": true,
+      "same_run": true,
+      "speedup": 25.704848732086422
+    },
+    {
+      "kind": "screen",
+      "row": [
+        1000000,
+        2,
+        "A",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 2.0483252307504437e-15,
+      "passed": true,
+      "same_run": true,
+      "speedup": 4.983456344064508
+    },
+    {
+      "kind": "screen",
+      "row": [
+        10000000,
+        0,
+        "A",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 6.4801693305543585e-15,
+      "passed": true,
+      "same_run": true,
+      "speedup": 24.61266711887872
+    },
+    {
+      "kind": "device",
+      "row": [
+        1000000,
+        0,
+        "D",
+        "multiplicative",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 1.280379436618285e-16,
+      "passed": true,
+      "same_run": true,
+      "speedup": 0.08733664193341256
+    },
+    {
+      "kind": "device",
+      "row": [
+        1000000,
+        0,
+        "D",
+        "away",
+        10,
+        "cuda"
+      ],
+      "relative_delta": 2.5607588716173187e-16,
+      "passed": true,
+      "same_run": true,
+      "speedup": 0.1387405598943062
+    }
+  ]
+}

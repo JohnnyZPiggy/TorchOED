@@ -44,7 +44,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     bound is proved, may need many iterations, returns as-is at max_iter).
     method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
     (O(log t / t) rate for boundary optima; may need many iterations).
-    method="pdhg" uses docs/P5_GATE.md §240 Chambolle–Pock PDHG for 2D D/A (O(1/T) ergodic rate; conservative default steps, may need many iterations).
+    method="pdhg" uses docs/P5_GATE.md §241 PDHG with Malitsky–Pock linesearch for 2D D/A (no step-size tuning; certificates §241 (c)).
     screen_every >= 1 permanently removes §189 (a) (D) or §190 q=-1 (A) safe-screened
     rows during multiplicative, away or mirror steps, doubling the interval after a pass that
     removes no row and resetting to screen_every when rows are removed; the full optimum

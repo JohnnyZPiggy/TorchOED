@@ -611,6 +611,14 @@ Pooled-slope ANCOVA/CUPED OLS estimator `y ~ 1 + T + X` (`docs/P10_GATE.md` §21
 
 Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/P10_GATE.md` §222); returns `indices`, `log_normalizer`, and `rank` (plus `objective`, `upper`, and `gap` in `mode='map'`). `ridge=λ > 0` samples / maximizes the ridge k-DPP with kernel XXᵀ + λI (`docs/P10_GATE.md` §230); `given` is not supported with `ridge > 0`.
 
+`evaluation_subset(X: torch.Tensor, n: int, *, weights: torch.Tensor | None = None, mix: float = 1.0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
+
+Draw a fixed-size evaluation sample using simple random or conditional Poisson sampling and return the selected indices, inclusion probabilities, and selected pair inclusions (`docs/P10_GATE.md` §238).
+
+`evaluation_estimate(X: torch.Tensor, scores: torch.Tensor, sample: dict[str, torch.Tensor], coef: torch.Tensor) -> dict[str, torch.Tensor | float]`
+
+Return the difference estimate, Sen–Yates–Grundy variance estimate, and standard error using an independently fixed coefficient (`docs/P10_GATE.md` §238).
+
 `group_sequential_futility(information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *, efficacy: str = 'OF', efficacy_gamma: float | None = None, futility: str = 'HSD', futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
 
 One-sided group-sequential efficacy and beta-spending futility bounds (`docs/P10_GATE.md` §223); returns `efficacy`, `futility`, `drift`, `inflation`, `alpha_increments`, `beta_increments`, and `bracket`.

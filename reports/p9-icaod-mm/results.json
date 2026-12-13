@@ -1,0 +1,56 @@
+{
+  "run_id": "48909703906",
+  "icaod_version": "1.0.2",
+  "r_version": "R version 4.5.2 (2025-10-31)",
+  "localdes_check": {
+    "error": "'prior' must be a list of class 'cprior'. See ?normal"
+  },
+  "cases": {
+    "1_10": {
+      "label": "1_10",
+      "status": "PASS",
+      "k_lo": 1,
+      "k_hi": 10,
+      "k_pts": 2,
+      "x": [
+        0.402699747849374,
+        0.999999999999998
+      ],
+      "w": [
+        0.499999962841185,
+        0.500000037158815
+      ],
+      "min_cost": 0.977990429626,
+      "iterations": 300,
+      "wall_s": 491.901,
+      "reference": 0.977990429626227,
+      "continuum_efficiency": 0.9779904296261626,
+      "minimizing_K": 1.0,
+      "rescore_verdict": "MATCH"
+    },
+    "0.1_1": {
+      "label": "0.1_1",
+      "status": "PASS",
+      "k_lo": 0.1,
+      "k_hi": 1,
+      "k_pts": 3,
+      "x": [
+        0.134351143811825,
+        0.255356716508626,
+        0.999999970696134
+      ],
+      "w": [
+        0.282935836064815,
+        0.223585732624819,
+        0.493478431310366
+      ],
+      "min_cost": 0.83922543242,
+      "iterations": 300,
+      "wall_s": 651.986,
+      "reference": 0.839248108154533,
+      "continuum_efficiency": 0.8392254324202512,
+      "minimizing_K": 1.0,
+      "rescore_verdict": "MATCH"
+    }
+  }
+}

@@ -6,5 +6,44 @@
     "bytes": 1565,
     "status": "RUNNING",
     "utc": "2026-12-13T19:29:04.852883+00:00"
-  }
+  },
+  "verdict": "BLOCKED",
+  "controller_status": "FAIL",
+  "controller_error": "WORK_EXEC_FAILED",
+  "guard": {
+    "reason": "worker disappeared",
+    "checkpoint": {
+      "sha256": "5988d3120e9f1c5869d09546475cf8025ec4f25631783f0f41a68e578c6ad625",
+      "bytes": 1565,
+      "status": "RUNNING",
+      "utc": "2026-12-13T19:29:04.852883+00:00"
+    }
+  },
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "total_controller_seconds": 211.316727971,
+  "cu_displayed": 0,
+  "cu_conservative_estimate": 0.16024851871134166,
+  "month_cu_conservative_estimate": 127.06024851871135,
+  "balance": 174.4,
+  "assignments_after": 0,
+  "usage_rate_after": 0,
+  "colab_runtime_released": true
 }

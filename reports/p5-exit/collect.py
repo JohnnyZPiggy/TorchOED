@@ -57,6 +57,8 @@ def collect():
             if name == "screen-gpu-3" and run == 3:
                 host_gpu = data["remaining_environment"]["gpu"]
                 host_cpu = None
+            if row.get("status") == "NOT_RUN" and run is None and name == "screen-gpu-3":
+                host_gpu = host_cpu = None
             key = (m, seed, criterion, method, screen, device)
             measurements.append({
                 "criterion": criterion, "method": method, "m": m, "device": device,

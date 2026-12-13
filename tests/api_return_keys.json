@@ -528,6 +528,18 @@
   ],
   "type": "dict"
  },
+ "input_spectrum_refine": {
+  "keys": [
+   "amplitudes",
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "omegas",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "intrablock_analysis": {
   "keys": [
    "C",

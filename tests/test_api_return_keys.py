@@ -170,6 +170,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'sensor_a_placement': lambda: t.sensor_a_placement(torch.eye(3, dtype=torch.float64), torch.eye(3, dtype=torch.float64), 3.0, 2, max_iter=10),
     'box_a_bound': lambda: t.box_a_bound(torch.eye(2, dtype=torch.float64), torch.zeros((2, 2, 1), dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), reference_weights=torch.tensor([0.5, 0.5], dtype=torch.float64)),
     'input_spectrum_design': lambda: t.input_spectrum_design(torch.tensor([1.0], dtype=torch.float64), torch.tensor([-0.5], dtype=torch.float64), n_grid=8, max_iter=10),
+    'input_spectrum_refine': lambda: t.input_spectrum_refine(torch.tensor([1.0], dtype=torch.float64), torch.tensor([-0.5], dtype=torch.float64)),
     'block_randomization': lambda: t.block_randomization(8, generator=torch.Generator().manual_seed(0)),
     'stratified_randomization': lambda: t.stratified_randomization(torch.tensor([0, 0, 0, 0, 1, 1, 1, 1]), generator=torch.Generator().manual_seed(0)),
     'select_subset': lambda: t.select_subset(torch.eye(4, 2, dtype=torch.float64) + 0.1, 2, relax_iter=10),

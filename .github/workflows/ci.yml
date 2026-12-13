@@ -103,6 +103,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/wheel-venv"
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install dist/*.whl
+          set -o pipefail
           wheel=(dist/*.whl)
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install "${wheel[0]}[bayes,inverse,platform]" 2>&1 | tee extras.log
           if grep -i "does not provide the extra" extras.log; then

@@ -16,6 +16,6 @@ The run-2 policy already represents the upstream forward function. Batched reduc
 
 ## Intra-stage checkpoint equivalence
 
-Frozen driver commit $sha. The driver writes a policy, optimizer and CPU/CUDA RNG checkpoint every 2,000 training steps. It publishes the SHA-256 and step in the stage manifest after the checkpoint is in place.
+Frozen driver commit `6c149c3ab9771a341641aea7718e1d8953a24330`. The driver writes a policy, optimizer and CPU/CUDA RNG checkpoint every 2,000 training steps. It publishes the SHA-256 and step in the stage manifest after the checkpoint is in place.
 
 CPU self-check (python reports/p7-dad-location-3/driver.py --self-check, Python 3.14.6 and torch 2.15.0+cpu) passed. The 600-step uninterrupted reference and a 200-step run followed by a checkpoint restore and 400 more steps matched bit-for-bit on all parameters and the training generator state. No GPU was allocated for this check.

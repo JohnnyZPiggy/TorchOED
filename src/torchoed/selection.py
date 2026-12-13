@@ -458,6 +458,17 @@ def _cp_fit(target: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor
     raise RuntimeError("conditional Poisson fit did not reach the inclusion tolerance")
 
 
+def _capped_inclusions(mixed: torch.Tensor, n: int) -> torch.Tensor:
+    lower, upper = 0.0, 1.0 / float(mixed[mixed > 0].min())
+    for _ in range(80):
+        midpoint = (lower + upper) / 2
+        if float((midpoint * mixed).clamp_max(1).sum()) < n:
+            lower = midpoint
+        else:
+            upper = midpoint
+    return ((lower + upper) / 2 * mixed).clamp_max(1)
+
+
 def evaluation_subset(
     X: torch.Tensor,
     n: int,
@@ -465,34 +476,46 @@ def evaluation_subset(
     weights: torch.Tensor | None = None,
     mix: float = 1.0,
     generator: torch.Generator | None = None,
+    scale: torch.Tensor | None = None,
 ) -> dict[str, torch.Tensor]:
-    """Draw a fixed-size evaluation sample and return first and selected pair inclusions."""
+    """Draw a fixed-size evaluation sample and return first and selected pair inclusions.
+
+    With scale, anticipated variance cannot exceed SRS under §239's independent
+    residual model with variances proportional to scale squared; realized variance
+    can still differ (§238(f)).
+    """
     if X.ndim != 2 or X.dtype != torch.float64 or not bool(X.isfinite().all()):
         raise ValueError("X must be a finite 2-D float64 tensor")
     count = X.shape[0]
-    if not isinstance(n, int) or not 2 <= n < count or not 0 < mix <= 1:
-        raise ValueError("require 2 <= n < len(X) and 0 < mix <= 1")
+    if not isinstance(n, int) or not 2 <= n < count or not (0 <= mix <= 1 if scale is not None else 0 < mix <= 1):
+        raise ValueError("require 2 <= n < len(X) and a valid mix")
+    if scale is not None:
+        if (weights is not None or scale.shape != (count,) or scale.dtype != torch.float64
+                or not bool(scale.isfinite().all()) or not bool((scale >= 0).all())
+                or int((scale > 0).sum()) < n):
+            raise ValueError("scale requires no weights and a finite nonnegative float64 vector with at least n positives")
     if weights is not None and (
         weights.shape != (count,) or not bool((weights >= 0).all())
         or abs(float(weights.sum()) - 1.0) > 1e-12
     ):
         raise ValueError("weights must be a nonnegative vector summing to one")
-    if weights is None or mix == 1:
+    if (weights is None and scale is None) or mix == 1:
         indices = torch.randperm(count, device=X.device, generator=generator)[:n].sort().values
         inclusion = X.new_full((count,), n / count)
         pair = X.new_full((n, n), n * (n - 1) / (count * (count - 1)))
         pair.diagonal().fill_(n / count)
         return {"indices": indices, "inclusion": inclusion, "pair_inclusion": pair}
 
-    mixed = (1 - mix) * weights.to(X) + mix / count
-    lower, upper = 0.0, 1.0 / float(mixed.min())
-    for _ in range(80):
-        midpoint = (lower + upper) / 2
-        if float((midpoint * mixed).clamp_max(1).sum()) < n:
-            lower = midpoint
-        else:
-            upper = midpoint
-    inclusion = ((lower + upper) / 2 * mixed).clamp_max(1)
+    if scale is None:
+        mixed = (1 - mix) * weights.to(X) + mix / count
+        inclusion = _capped_inclusions(mixed, n)
+    else:
+        scaled = scale.to(X)
+        positive = scaled > 0
+        optimal = positive.to(X) if int(positive.sum()) == n else _capped_inclusions(scaled, n)
+        inclusion = (1 - mix) * optimal + mix * n / count
+        if bool((inclusion <= 0).any()):
+            raise ValueError("scale produced a zero inclusion probability; use mix > 0")
     certainty = inclusion == 1
     other = torch.nonzero(~certainty, as_tuple=True)[0]
     size = n - int(certainty.sum())

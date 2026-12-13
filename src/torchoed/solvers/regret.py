@@ -8,7 +8,7 @@ from .approximate import approximate_design
 
 
 _ETA0 = 1.0
-_ETA_MAX = 1.0
+_ETA_MAX = float("inf")
 _THETA = 1.5
 
 

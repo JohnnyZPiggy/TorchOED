@@ -324,6 +324,22 @@
   ],
   "type": "dict"
  },
+ "evaluation_estimate": {
+  "keys": [
+   "estimate",
+   "se",
+   "variance"
+  ],
+  "type": "dict"
+ },
+ "evaluation_subset": {
+  "keys": [
+   "inclusion",
+   "indices",
+   "pair_inclusion"
+  ],
+  "type": "dict"
+ },
  "exact_information": {
   "type": "tensor"
  },

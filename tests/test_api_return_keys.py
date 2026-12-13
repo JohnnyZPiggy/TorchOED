@@ -157,6 +157,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'mm_efficiency_certificate': lambda: t.mm_efficiency_certificate(torch.tensor([0.4, 1.0], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 10.0),
     'expdecay_efficiency_certificate': lambda: t.expdecay_efficiency_certificate(torch.tensor([0.0, 0.4], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 5.0),
     'd_optimal_layer': lambda: t.d_optimal_layer(torch.eye(2, dtype=torch.float64)),
+    'entropic_d_layer': lambda: t.entropic_d_layer(torch.eye(2, dtype=torch.float64), .1),
     'box_maximin_design': lambda: t.box_maximin_design(lambda th: torch.stack([torch.ones(2, dtype=torch.float64), torch.tensor([1.0, 2.0], dtype=torch.float64) * th[0]], dim=1), lambda lo, hi: torch.zeros(2, dtype=torch.float64), torch.tensor([0.8], dtype=torch.float64), torch.tensor([1.2], dtype=torch.float64), eps=0.5, max_boxes=4, max_rounds=2),
     'sampling_time_design': lambda: t.sampling_time_design(lambda ts: torch.stack([torch.exp(-ts), -ts * torch.exp(-ts)], dim=-1), 2.0, n_grid=21, derivative_bounds=(1.0, 1.0, 1.0), tol=1e-6),
     'sensor_round': lambda: t.sensor_round(torch.eye(3, dtype=torch.float64), 2),

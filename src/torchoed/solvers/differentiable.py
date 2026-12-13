@@ -71,3 +71,88 @@ def d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_
         w = w.masked_scatter(support, ws + (correction - correction.detach()))
         M = F.mT @ (w[:, None] * F)
     return dict(weights=w, information=M, support=support, certified=certified, gap=gap, margin=margin)
+
+def _entropic_point(features, log_weights, tau):
+    weights = log_weights.exp()
+    chol = torch.linalg.cholesky(features.mT @ (weights[:, None] * features))
+    whitened = torch.linalg.solve_triangular(chol, features.mT, upper=False).mT
+    stationarity = whitened.square().sum(1) - tau * log_weights
+    residual = (stationarity - weights @ stationarity).abs().max()
+    logdet = 2 * chol.diagonal().log().sum()
+    objective = logdet - tau * (weights @ log_weights)
+    return weights, chol, whitened, stationarity, residual, logdet, objective
+
+
+def _entropic_projected_solve(whitened, weights, tau, vector):
+    left, right = torch.triu_indices(
+        whitened.shape[1], whitened.shape[1], device=whitened.device)
+    scale = torch.where(left == right, whitened.new_tensor(1.), whitened.new_tensor(2**.5))
+    rows = whitened[:, left] * whitened[:, right] * scale
+    weighted_rows = (weights / tau)[:, None] * rows
+    reduced = rows.mT @ weighted_rows
+    reduced.diagonal().add_(1)
+    rhs = torch.stack((vector, torch.ones_like(vector)), dim=1)
+    scaled = rhs - rows @ torch.linalg.solve(reduced, weighted_rows.mT @ rhs)
+    weighted = weights @ scaled
+    return (scaled[:, 0] - scaled[:, 1] * (weighted[0] / weighted[1])) / tau
+
+
+class _EntropicDWeights(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, features, tau, tol, max_iter):
+        m, p = features.shape
+        log_weights = -features.new_full((m,), m).log()
+        point = _entropic_point(features, log_weights, tau)
+        steps = 0
+        for _ in range(max_iter):
+            weights, _, whitened, stationarity, residual, _, objective = point
+            if float(residual) <= tol * p:
+                break
+            direction = _entropic_projected_solve(whitened, weights, tau, stationarity)
+            step = 1.
+            for _ in range(41):
+                trial_log_weights = (log_weights + step * direction).log_softmax(0)
+                trial = _entropic_point(features, trial_log_weights, tau)
+                # Near the optimum the objective gain can round to zero.
+                slack = 16 * torch.finfo(features.dtype).eps * objective.abs().clamp_min(1)
+                if trial[-1] > objective or (
+                    trial[-1] >= objective - slack and trial[4] < residual / 2
+                ):
+                    log_weights, point = trial_log_weights, trial
+                    steps += 1
+                    break
+                step *= .5
+            else:
+                break
+        weights, chol, whitened, _, residual, logdet, _ = point
+        ctx.save_for_backward(features, weights, chol, whitened)
+        ctx.tau = tau
+        diagnostics = torch.stack((logdet, residual, features.new_tensor(steps)))
+        ctx.mark_non_differentiable(diagnostics)
+        return weights, diagnostics
+
+    @staticmethod
+    def backward(ctx, upstream, _diagnostics):
+        features, weights, chol, whitened = ctx.saved_tensors
+        adjoint = -weights * _entropic_projected_solve(whitened, weights, ctx.tau, upstream)
+        inverse_rows = torch.linalg.solve_triangular(chol.mT, whitened.mT, upper=True).mT
+        moment = inverse_rows.mT @ (adjoint[:, None] * inverse_rows)
+        gradient = -2 * adjoint[:, None] * inverse_rows + 2 * weights[:, None] * (features @ moment)
+        return gradient, None, None, None
+
+
+def entropic_d_layer(F: torch.Tensor, tau: float, *, tol: float = 1e-12,
+                     max_iter: int = 200) -> dict[str, torch.Tensor | float | int]:
+    """Entropy-regularized D-optimal weights and information with an implicit adjoint (§249)."""
+    if not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2:
+        raise ValueError("F must be a float64 matrix")
+    m, p = F.shape
+    if not 0 < p <= m:
+        raise ValueError("F must have at least one column and at least as many rows as columns")
+    if not tau > 0:
+        raise ValueError("tau must be positive")
+    weights, diagnostics = _EntropicDWeights.apply(F, tau, tol, max_iter)
+    logdet, residual, iterations = diagnostics.tolist()
+    information = F.mT @ (weights[:, None] * F)
+    return dict(weights=weights, information=information, logdet=logdet, kkt_residual=residual,
+                iterations=int(iterations), efficiency_bound=m ** (-tau / p))

@@ -335,6 +335,17 @@
   ],
   "type": "dict"
  },
+ "entropic_d_layer": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "kkt_residual",
+   "logdet",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "evaluation_estimate": {
   "keys": [
    "estimate",

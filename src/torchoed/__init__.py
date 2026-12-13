@@ -21,7 +21,7 @@ from .two_swap import score_two_swaps
 from .k2_exchange import k2_exchange
 from .d_optimal_design import d_optimal_design, optimal_design, next_batch, information_batch
 
-__all__ = ["maximin_rounding", "maximin_design", "maximin_certificate", "efficient_rounding", "approximate_design", "residual_bootstrap", "fit_least_squares_batched", "d_max", "d_min", "d_target", "d_overall", "maximize_desirability", "predict_least_squares", "prediction_trace", "fit_reml", "predict_reml", "covering_array", "orthogonal_array", "fit_least_squares", "full_factorial", "ff2n", "definitive_screening", "plackett_burman", "central_composite", "box_behnken", "simplex_lattice", "simplex_centroid", "mixture_vertices", "lhs", "sobol", "space_filling_diagnostics", "fast_flexible_filling", "polynomial_features", "scheffe_features", "mixture_process_features", "effects_coding", "feasible_candidates", "jacobian_features",
+__all__ = ["evaluation_subset", "evaluation_estimate", "maximin_rounding", "maximin_design", "maximin_certificate", "efficient_rounding", "approximate_design", "residual_bootstrap", "fit_least_squares_batched", "d_max", "d_min", "d_target", "d_overall", "maximize_desirability", "predict_least_squares", "prediction_trace", "fit_reml", "predict_reml", "covering_array", "orthogonal_array", "fit_least_squares", "full_factorial", "ff2n", "definitive_screening", "plackett_burman", "central_composite", "box_behnken", "simplex_lattice", "simplex_centroid", "mixture_vertices", "lhs", "sobol", "space_filling_diagnostics", "fast_flexible_filling", "polynomial_features", "scheffe_features", "mixture_process_features", "effects_coding", "feasible_candidates", "jacobian_features",
            "minimum_aberration", "fractional_factorial", "fractional_factorial_generators", "fold_over", "word_length_pattern", "design_diagnostics",
            "compare_designs", "glm_power", "exact_information", "weighted_information", "d_optimality", "distinct_d_efficiency_bound",
            "a_optimality", "e_optimality", "c_optimality", "g_optimality", "v_optimality", "i_optimality", "fedorov_exchange", "round_and_polish", "score_two_swaps", "k2_exchange", "d_optimal_design", "optimal_design", "next_batch",
@@ -42,7 +42,7 @@ from .group_sequential import group_sequential_bounds, group_sequential_futility
 from .solvers.regret import regret_robust_design
 from .solvers.input_design import input_spectrum_design
 from .randomization import block_randomization, stratified_randomization
-from .selection import dpp_batch, select_subset
+from .selection import dpp_batch, evaluation_estimate, evaluation_subset, select_subset
 from .solvers.wasserstein import wasserstein_nature, wasserstein_robust_design
 from .always_valid import always_valid_bernoulli, always_valid_bernoulli_plan, always_valid_test, always_valid_ttest, msprt_tau2
 from .solvers.population_design import population_design

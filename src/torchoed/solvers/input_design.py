@@ -262,13 +262,76 @@ def _oe_newton(b, f, omega, w, sigma, value, L=None):
     return None
 
 
+def _elfving_c(b, f, c, omega, sigma, tol, max_iter):
+    """Refine a one-column contrast with the §247 representation certificate."""
+    omega = torch.cat((omega, omega.new_tensor([0., torch.pi]))).unique(sorted=True)
+    beta = c.new_zeros((omega.numel(), 2))
+    y = torch.zeros_like(c)
+    best = None
+    for iteration in range(max_iter + 1):
+        gamma = _oe_gamma(omega, b, f) / sigma
+        K = torch.stack((gamma.real, gamma.imag), dim=1).reshape(omega.numel() * 2, c.numel()).mT
+        step = .99 / torch.linalg.matrix_norm(K, ord=2)
+        for _ in range(2000):
+            trial = beta - step * (K.mT @ y).reshape_as(beta)
+            scale = (1 - step / trial.norm(dim=1).clamp_min(torch.finfo(c.dtype).tiny)).clamp_min(0)
+            update = trial * scale[:, None]
+            y = y + step * (K @ (2 * update - beta).flatten() - c)
+            beta = update
+
+        u = -y
+        maximum, next_omega = _continuum_max_d(b, f, torch.outer(u, u) / sigma**2)
+        active = beta.norm(dim=1) > 0
+        if bool(active.any()):
+            columns = K[:, active.repeat_interleave(2)]
+            coefficients = beta[active].flatten()
+            residual = c - columns @ coefficients
+            correction = torch.linalg.pinv(columns) @ residual
+            coefficients = coefficients + correction
+            masses = coefficients.reshape(-1, 2).norm(dim=1)
+            if bool((c - columns @ coefficients).norm() <= 1e-12 * c.norm()):
+                bound = 0.0
+                dot = float(u @ c)
+                if dot > 0 and float(maximum) > 0:
+                    bound = min(1.0, dot**2 / (float(maximum) * float(masses.sum())**2))
+                weights = masses / masses.sum()
+                keep = weights >= 1e-14
+                om, weights = omega[active][keep], weights[keep]
+                om, weights = _merge_spectrum(om, weights, om.diff() >= 1e-9)
+                information = _oe_information(b, f, om, weights, sigma)
+                solution = torch.linalg.pinv(information, hermitian=True) @ c
+                if bool((information @ solution - c).norm() <= 1e-8 * c.norm()):
+                    amplitudes = torch.where((om > 0) & (om < torch.pi), (2 * weights).sqrt(), weights.sqrt())
+                    result = dict(weights=weights, omegas=om, information=information, value=c @ solution,
+                                  efficiency_bound=bound, amplitudes=amplitudes, iterations=iteration)
+                    if best is None or bound > best["efficiency_bound"]:
+                        best = result
+                    if bound >= 1 - tol:
+                        return result
+        if iteration == max_iter:
+            break
+        if bool((omega - next_omega).abs().min() >= 1e-12):
+            omega, order = torch.cat((omega, next_omega[None])).sort()
+            beta = torch.cat((beta, beta.new_zeros((1, 2))))[order]
+    if best is not None:
+        return best
+    weights = omega.new_full(omega.shape, 1 / omega.numel())
+    information = _oe_information(b, f, omega, weights, sigma)
+    solution = torch.linalg.pinv(information, hermitian=True) @ c
+    estimable = bool((information @ solution - c).norm() <= 1e-12 * c.norm())
+    amplitudes = torch.where((omega > 0) & (omega < torch.pi), (2 * weights).sqrt(), weights.sqrt())
+    return dict(weights=weights, omegas=omega, information=information,
+                value=c @ solution if estimable else c.new_tensor(float("inf")),
+                efficiency_bound=0., amplitudes=amplitudes, iterations=iteration)
+
+
 def input_spectrum_refine(
     b: torch.Tensor, f: torch.Tensor, *,
     start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0,
     tol: float = 1e-10, max_iter: int = 500, criterion: str = "D",
     L: torch.Tensor | None = None, omega_c: float | None = None,
 ) -> dict[str, torch.Tensor | float | int]:
-    """Refine a D or L/c OE spectrum with a float64 bound, not an interval enclosure (§244–§245)."""
+    """Refine a D or L/c OE spectrum with a float64 bound, not an interval enclosure (§244–§247)."""
     _validate_oe_model(b, f, sigma, 1)
     if not 0 <= tol < 1 or type(max_iter) is not int or max_iter < 0:
         raise ValueError("require 0 <= tol < 1 and nonnegative integer max_iter")
@@ -316,6 +379,8 @@ def input_spectrum_refine(
             chol, info = torch.linalg.cholesky_ex(M)
             singular = bool(info != 0)
         if bound >= 1 - tol or iteration == max_iter or singular:
+            if L_mat is not None and L_mat.shape[1] == 1 and bound < 1 - tol:
+                return _elfving_c(b, f, L_mat[:, 0], omega, sigma, tol, max_iter)
             amplitudes = torch.where((omega > 0) & (omega < torch.pi), (2 * w).sqrt(), w.sqrt())
             return dict(weights=w, omegas=omega, information=M, value=value,
                         efficiency_bound=bound, amplitudes=amplitudes, iterations=iteration)

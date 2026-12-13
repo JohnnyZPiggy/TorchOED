@@ -31,3 +31,9 @@ Tesla T4, driver 580.82.07, Python 3.13.18, torch 2.14.1+cu130, CUDA 13.0, two C
 Checkpoint SHA-256 27196865114d646914458e953d30a2f03a09a44d46d9a8ec71cb0653bff79092, verified, committed and pushed at 08c01f6 before the per-row acknowledgment. The assignment then disappeared. Latest checkpoint contains 22 completed measurements and four NOT_RUN rows. Stop was attempted after loss. Fresh authenticated readback showed 0 sessions, 0 assignments, 0.00 CU/hr and 175.25 CU balance. This attempt used 0.42 CU displayed / 0.53 conservative. Task 2.24 / 2.83 CU, approximate December conservative total 125.34 CU.
 
 Next change to try: resume the remaining four rows only after a ruling on assignment stability and checkpoint recovery.
+
+## Final status
+
+As ruled in Issue #1542 comment 7674226871, 22 measurements are retained and the four remaining rows are NOT_RUN with reason “Colab assignment lost (3 attempts, 2026-12-13)”. Those rows are D mirror CPU at 10⁶, A mirror CUDA and CPU at 10⁶, and A unscreened multiplicative CUDA at 10⁷ (seed 0). Successful L4 and T4 measurements are preserved at their original settings.
+
+Task total 2.83 CU conservative (2.24 displayed). Next change to try: determine from the P5 exit report whether any of the four unmeasured rows is required.

@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "COMPLETE_WITH_NOT_RUN",
   "rows": [
     {
       "m": 1000000,
@@ -203,7 +203,8 @@
       "method": "multiplicative",
       "screen_every": 0,
       "device": "cuda",
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "reason": "Colab assignment lost (3 attempts, 2026-12-13)"
     },
     {
       "m": 10000000,
@@ -347,7 +348,8 @@
       "method": "mirror",
       "screen_every": 0,
       "device": "cpu",
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "reason": "Colab assignment lost (3 attempts, 2026-12-13)"
     },
     {
       "m": 1000000,
@@ -356,7 +358,8 @@
       "method": "mirror",
       "screen_every": 0,
       "device": "cuda",
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "reason": "Colab assignment lost (3 attempts, 2026-12-13)"
     },
     {
       "m": 1000000,
@@ -365,7 +368,8 @@
       "method": "mirror",
       "screen_every": 0,
       "device": "cpu",
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "reason": "Colab assignment lost (3 attempts, 2026-12-13)"
     }
   ],
   "source_sha": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",

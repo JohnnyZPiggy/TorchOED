@@ -563,6 +563,10 @@ A-efficiency lower bound over a parameter box (`docs/P9_GATE.md` §215); returns
 
 Frequency-domain D- (§211) or L/c-optimal (§217) input spectrum for SISO output-error models (`docs/P8_GATE.md`); returns `omegas`, `weights`, `amplitudes`, `information`, `value`, `efficiency_bound`, and `iterations`.
 
+`input_spectrum_refine(b: torch.Tensor, f: torch.Tensor, *, start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0, tol: float = 1e-10, max_iter: int = 500) -> dict[str, torch.Tensor | float | int]`
+
+Refine a D-optimal OE spectrum and report a float64 continuum efficiency bound up to rounding (`docs/P8_GATE.md` §244).
+
 `block_randomization(n: int, ratio: tuple[int, ...] = (1, 1), block_sizes: tuple[int, ...] = (4,), *, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
 
 Permuted-block randomization with fixed or randomly chosen block sizes; returns `assignment`, `block`, and `block_size`.

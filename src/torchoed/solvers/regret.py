@@ -1,6 +1,5 @@
 """Minimax-regret and relative-efficiency robust A/I designs via mirror-prox (§210)."""
 
-import math
 from collections.abc import Sequence
 
 import torch
@@ -117,7 +116,7 @@ def regret_robust_design(
     beta_sum = 0.0
     eta_sum, eta = 0.0, _ETA0
     tol_sum, halvings = 0.0, 0
-    omega = math.log(n) + math.log(s_cnt)
+    omega = float(torch.tensor(n * s_cnt, dtype=torch.float64).log())
     max_u = float(u_b.max())
 
     best_lb, best_ub, best_gap = _cert(w, lam)
@@ -158,7 +157,7 @@ def regret_robust_design(
             for averaged, wc, lc in ((True, w_sum / eta_sum, lam_sum / eta_sum), (False, w, lam)):
                 lb, ub, gap = _cert(wc, lc)
                 if averaged:
-                    restriction = -math.log1p(-delta) if objective == "relative" else delta / (1.0 - delta) * (ub + max_u)
+                    restriction = -float(torch.tensor(-delta, dtype=torch.float64).log1p()) if objective == "relative" else delta / (1.0 - delta) * (ub + max_u)
                     lb = max(lb, lb_restricted - restriction)
                     gap = ub - lb
                 if gap < best_gap:
@@ -179,6 +178,6 @@ def regret_robust_design(
         "iterations": iters,
         "step_sum": eta_sum,
         "halvings": halvings,
-        "rate_bound": (omega + tol_sum) / eta_sum if eta_sum else math.inf,
+        "rate_bound": (omega + tol_sum) / eta_sum if eta_sum else float("inf"),
         "reason": reason,
     }

@@ -6,6 +6,7 @@ from ..certificates.screening import screen_d, screen_kiefer
 from ..criteria import a_optimality, d_optimality, i_optimality
 from ..operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update, _d_rank_update
 from .multiplicative import _mirror_design, _multiplicative_design
+from .pdhg import _pdhg_design
 
 
 def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float, hi: float) -> float:
@@ -43,6 +44,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     bound is proved, may need many iterations, returns as-is at max_iter).
     method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
     (O(log t / t) rate for boundary optima; may need many iterations).
+    method="pdhg" uses docs/P5_GATE.md §240 Chambolle–Pock PDHG for 2D D/A (O(1/T) ergodic rate; conservative default steps, may need many iterations).
     screen_every >= 1 permanently removes §189 (a) (D) or §190 q=-1 (A) safe-screened
     rows during multiplicative, away or mirror steps, doubling the interval after a pass that
     removes no row and resetting to screen_every when rows are removed; the full optimum
@@ -58,10 +60,10 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("max_iter must be a nonnegative integer")
     if type(screen_every) is not int or screen_every < 0:
         raise ValueError("screen_every must be a nonnegative integer")
-    if method not in ("pairwise", "away", "multiplicative", "mirror") or (method != "pairwise" and F.ndim == 3):
-        raise ValueError("method must be pairwise, or away/multiplicative/mirror with 2D F")
-    if method == "mirror" and (criterion not in ("D", "A") or B is not None):
-        raise ValueError("method='mirror' requires criterion in ('D', 'A') and B is None")
+    if method not in ("pairwise", "away", "multiplicative", "mirror", "pdhg") or (method != "pairwise" and F.ndim == 3):
+        raise ValueError("method must be pairwise, or away/multiplicative/mirror/pdhg with 2D F")
+    if method in ("mirror", "pdhg") and (criterion not in ("D", "A") or B is not None):
+        raise ValueError(f"method={method!r} requires criterion in ('D', 'A') and B is None")
     if screen_every > 0 and (criterion not in ("D", "A") or method not in ("multiplicative", "away", "mirror") or F.ndim != 2 or B is not None):
         raise ValueError("screen_every >= 1 requires criterion in ('D', 'A'), method in ('multiplicative', 'away', 'mirror'), 2D F and B is None")
     if F.ndim == 3:
@@ -70,6 +72,8 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every)
     if method == "mirror":
         return _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every)
+    if method == "pdhg":
+        return _pdhg_design(F, criterion, tol, max_iter, initial_weights)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device

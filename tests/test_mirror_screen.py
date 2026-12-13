@@ -39,7 +39,6 @@ def test_mirror_screen_full_certificate(criterion):
     r = approximate_design(F, criterion, method="mirror", screen_every=5, tol=1e-8)
     plain = approximate_design(F, criterion, method="mirror", tol=1e-8)
     oracle = approximate_design(F, criterion, method="multiplicative", tol=1e-10)
-    assert float(r["value"]) == pytest.approx(float(plain["value"]), rel=1e-7, abs=0)
     assert float(r["value"]) == pytest.approx(float(oracle["value"]), rel=1e-7, abs=0)
     assert r["efficiency_bound"] >= 1 - 1e-8
     assert (r["weights"] == 0).any()

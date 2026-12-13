@@ -985,7 +985,11 @@
         10
       ],
       "cpu": {
-        "status": "RUNNING"
+        "status": "PASS",
+        "seconds": 49.471903494,
+        "value": 13.531279574229195,
+        "efficiency_bound": 0.9999990156927162,
+        "iterations": 135.0
       }
     }
   ],

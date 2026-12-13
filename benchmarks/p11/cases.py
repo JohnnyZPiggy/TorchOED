@@ -5,6 +5,7 @@ import ctypes
 import hashlib
 import json
 from pathlib import Path
+import platform
 import sys
 
 import torch
@@ -107,7 +108,13 @@ def cases():
 
 
 def manifest():
+    cpu = platform.processor()
+    if sys.platform == "linux":
+        cpu = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+                   if line.startswith("model name"))
     return {"frozen": FROZEN, "torch_version": torch.__version__,
+            "environment": {"system": platform.system(), "machine": platform.machine(),
+                            "release": platform.release(), "cpu": cpu},
             "serialization": "float64 contiguous little-endian bytes in input order", "cases": list(cases())}
 
 
@@ -115,7 +122,10 @@ def readme(data):
     lines = [
         "# Frozen P11 operator inputs", "",
         "Frozen 2026-12-13; never tuned against; changes need a Scientist decision.", "",
-        f"Generator: CPU torch `{data['torch_version']}`, one thread, seeded per row.",
+        "Hashes are defined on Linux x86-64; other platforms may generate different bytes (observed on Windows, torch 2.15.0+cpu).",
+        f"Generator: {data['environment']['system']} {data['environment']['machine']} "
+        f"({data['environment']['release']}), {data['environment']['cpu']}, "
+        f"CPU torch `{data['torch_version']}`, one thread, seeded per row.",
         "Each recipe uses `D=torch.float64` and `g=torch.Generator().manual_seed(seed)`.",
         "Input bytes are concatenated in the listed tensor order, with contiguous little-endian float64 payloads.",
         "No tensor blobs or benchmark results are committed.", "",
@@ -141,6 +151,7 @@ if __name__ == "__main__":
     if args.check:
         stored = json.loads(manifest_path.read_bytes())
         data["torch_version"] = stored["torch_version"]
+        data["environment"] = stored["environment"]
         if data != stored or readme(data) != (ROOT / "README.md").read_text(encoding="utf-8"):
             raise SystemExit("Frozen manifest or README differs")
         print(f"Verified {len(data['cases'])} frozen inputs")

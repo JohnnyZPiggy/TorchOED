@@ -1,6 +1,12 @@
 {
   "frozen": "2026-12-13",
   "torch_version": "2.15.0+cpu",
+  "environment": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "6.6.159+",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
   "serialization": "float64 contiguous little-endian bytes in input order",
   "cases": [
     {
@@ -25,7 +31,7 @@
       "recipe": "F=torch.randn((10000,10),generator=g,dtype=D); e=torch.empty(10000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "sha256": "8afed2422c02daf625f64ee3936c3e1704b3ff30245f44f5ce67be45a4ffb318",
+      "sha256": "9c2a1d13485ddc92dd929db69e6f8bbff6d27b64e459d135031802f697028f0d",
       "hash_scope": "all elements"
     },
     {
@@ -50,7 +56,7 @@
       "recipe": "F=torch.randn((1000000,10),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "sha256": "68865dea7e367697265ed373c98846f7041cd487036cfb7ab283e47b03de479f",
+      "sha256": "37e333290749398653f9d3b62faded2db0f922bf3cc52a54a2e7646bb087d4cd",
       "hash_scope": "all elements"
     },
     {
@@ -75,7 +81,7 @@
       "recipe": "F=torch.randn((1000000,50),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "sha256": "c36348f2a2759569271c403175356a3ae6edb088a76d47c96c8772e902b66729",
+      "sha256": "b77401b187b8591257f48d1eddc9ee5ceedf26fb872d032c9d5db1dc62354c5b",
       "hash_scope": "all elements"
     },
     {
@@ -100,7 +106,7 @@
       "recipe": "F=torch.randn((10000000,10),generator=g,dtype=D); e=torch.empty(10000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "sha256": "3f795011f25052893f29c4bbe3496ff5fe22a154bb8fb919f5564fe78b870276",
+      "sha256": "9f3bef8393b103f98399f956f3ab29355bf65413827d988058978531b08e8ac9",
       "hash_scope": "all elements"
     },
     {
@@ -126,7 +132,7 @@
       "recipe": "F=torch.randn((10000,10),generator=g,dtype=D); e=torch.empty(10000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F)",
       "reference": "Float64 (F * torch.linalg.solve(M,F.T).T).sum(-1), then max.",
       "equal_quality": "Sensitivities and maximum agree with the float64 reference to rtol=1e-12 and atol=1e-12.",
-      "sha256": "e442254844ddf15a17d3d296bfd6c6cc9d28ebcdb4863e5c6d03b629016a9893",
+      "sha256": "aaa853da1d22c85ab7ef7e1183562c3496027dbb9863e131675ae8105550bdb2",
       "hash_scope": "all elements"
     },
     {
@@ -152,7 +158,7 @@
       "recipe": "F=torch.randn((1000000,10),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F)",
       "reference": "Float64 (F * torch.linalg.solve(M,F.T).T).sum(-1), then max.",
       "equal_quality": "Sensitivities and maximum agree with the float64 reference to rtol=1e-12 and atol=1e-12.",
-      "sha256": "612dbac6ebd7d5f0d239e0c97ad4986c8c8f5b79a77099fc99bcb600f244a0a8",
+      "sha256": "0bdc6a1220f52d702308da2e58ca4edf34ac87bbd47f143cb83f72f7b236f1ac",
       "hash_scope": "all elements"
     },
     {
@@ -178,7 +184,7 @@
       "recipe": "F=torch.randn((1000000,50),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F)",
       "reference": "Float64 (F * torch.linalg.solve(M,F.T).T).sum(-1), then max.",
       "equal_quality": "Sensitivities and maximum agree with the float64 reference to rtol=1e-12 and atol=1e-12.",
-      "sha256": "96d95deefe2fd05a3f03335e2275f033651b53d3455878dfb7ba42c8fedbb781",
+      "sha256": "dddeabfc36f4246bbda822332effbb8ef0976a5af912bc55af2b5a04c78e053c",
       "hash_scope": "all elements"
     },
     {
@@ -204,7 +210,7 @@
       "recipe": "F=torch.randn((10000000,10),generator=g,dtype=D); e=torch.empty(10000000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F)",
       "reference": "Float64 (F * torch.linalg.solve(M,F.T).T).sum(-1), then max.",
       "equal_quality": "Sensitivities and maximum agree with the float64 reference to rtol=1e-12 and atol=1e-12.",
-      "sha256": "6fa6e69d50a4de2e48a58d289684cadb9abfdcbebb8910b2c1db377f7d52c24f",
+      "sha256": "a2579da6ac6f489df8ab2c77fd384066a468c784f7e00966960eb89f2e162ecf",
       "hash_scope": "all elements"
     },
     {
@@ -224,7 +230,7 @@
       "recipe": "G=torch.randn((1024,10,10),generator=g,dtype=D); M=G@G.mT/10+torch.eye(10,dtype=D)",
       "reference": "Float64 torch.linalg.slogdet(M).logabsdet.",
       "equal_quality": "Log determinants agree to rtol=1e-12 and atol=1e-12.",
-      "sha256": "6a0cee67fdf59eaef997c40206c68e6f42d3c5fd299e43621ecd7ef84cca96bb",
+      "sha256": "26a5f70616a5d8890f14054f1c00aba97b155deb345ce4c5b894e8293039a1c4",
       "hash_scope": "all elements"
     },
     {
@@ -244,7 +250,7 @@
       "recipe": "G=torch.randn((1024,50,50),generator=g,dtype=D); M=G@G.mT/50+torch.eye(50,dtype=D)",
       "reference": "Float64 torch.linalg.slogdet(M).logabsdet.",
       "equal_quality": "Log determinants agree to rtol=1e-12 and atol=1e-12.",
-      "sha256": "3b59892a850e8b83c91d76f6b1660ba00d3f3cd63fa30c480372e94fffd87bb2",
+      "sha256": "893f264fac1a719313f3e81f502a065a2bbac5cacf5f8cdec9c8bcd9b4102478",
       "hash_scope": "all elements"
     },
     {
@@ -262,7 +268,7 @@
       "recipe": "a=3*torch.randn(1000000,generator=g,dtype=D)",
       "reference": "Float64 sort, prefix excess threshold and clamp.",
       "equal_quality": "Weights agree to atol=1e-12 with nonnegativity and sum within 1e-12 of 1.",
-      "sha256": "89e9dd94c1375c9fe496824223071c1045ea8a5715ebbcfa0094bb5f70441fc1",
+      "sha256": "22543103eacbd59a58a4216b7f73725a4258558fece19ee22bcd73c78cb39bda",
       "hash_scope": "all elements"
     },
     {
@@ -280,7 +286,7 @@
       "recipe": "a=3*torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Float64 sort, prefix excess threshold and clamp.",
       "equal_quality": "Weights agree to atol=1e-12 with nonnegativity and sum within 1e-12 of 1.",
-      "sha256": "ee33da6efdb399eeffab8e2df360d75c65af34ad84a0eb6cba70765307e910d5",
+      "sha256": "e6f7ad62ee5f0699aa944bf643f7fc72b3718fb13de8c5678513ba09727e9004",
       "hash_scope": "all elements"
     },
     {
@@ -298,7 +304,7 @@
       "recipe": "scores=torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Descending float64 sort with unique scores.",
       "equal_quality": "Exact sorted indices and scores for the top k.",
-      "sha256": "11007140f7d6a6a2823691e5c34e1e5a8bbe2fab77b9d27466d79d5603eca23f",
+      "sha256": "518a43bdf05e8415a552ab563abb1f1effcf5e1de5423fe659a062e9c3cacff8",
       "hash_scope": "all elements"
     },
     {
@@ -316,7 +322,7 @@
       "recipe": "scores=torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Descending float64 sort with unique scores.",
       "equal_quality": "Exact sorted indices and scores for the top k.",
-      "sha256": "329c076c45216c34daad42b7263bce4a25ee7d989a1c7a46b9428863fb5a725f",
+      "sha256": "93f34ec70811c1e6628a31a68c47769b7138567278d4b1bab1fbe87c0067c498",
       "hash_scope": "all elements"
     },
     {
@@ -348,7 +354,7 @@
       "recipe": "F=torch.randn((10000,10),generator=g,dtype=D); e=torch.empty(10000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F); rows=F[:10000]; alpha=torch.full((10000,),1/10000,dtype=D)",
       "reference": "Float64 inverse after each M += alpha[i] * outer(rows[i],rows[i]); §149.",
       "equal_quality": "Relative Frobenius error <= 1e-10 at each update.",
-      "sha256": "81a2596384313c2cf137ae472ce4925d5f51eaa417106edbbcb24edc8d67983e",
+      "sha256": "d19c56214d4bfdf6c7148a2fd9e558be0e1b46128582113a3b5169a22ae78292",
       "hash_scope": "all elements"
     },
     {
@@ -380,7 +386,7 @@
       "recipe": "F=torch.randn((1000000,50),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum(); M=F.T@(w[:,None]*F); rows=F[:10000]; alpha=torch.full((10000,),1/1000000,dtype=D)",
       "reference": "Float64 inverse after each M += alpha[i] * outer(rows[i],rows[i]); §149.",
       "equal_quality": "Relative Frobenius error <= 1e-10 at each update.",
-      "sha256": "a92944f7f385d4a3101222657734e2e3d14d00b9fed2e74ec59b778a0d2ae3f8",
+      "sha256": "2378e8d7688a42d4a66ec0cdc11da10b27c1810eae1ac779c62fcfb0edb5d5e8",
       "hash_scope": "all elements"
     }
   ]

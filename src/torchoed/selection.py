@@ -425,3 +425,121 @@ def dpp_batch(
         res["indices"] = avail[res["indices"]]  # type: ignore[index]
     res["rank"] = r
     return res
+
+def _cp_prefix(theta: torch.Tensor, size: int) -> torch.Tensor:
+    """Log elementary symmetric polynomials for every prefix."""
+    count = theta.numel()
+    prefix = theta.new_full((size + 1, count + 1), -torch.inf)
+    prefix[0] = 0
+    for order in range(1, size + 1):
+        prefix[order, order:] = torch.logcumsumexp(
+            theta[order - 1:] + prefix[order - 1, order - 1:count], dim=0
+        )
+    return prefix
+
+
+def _cp_marginals(theta: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor]:
+    prefix = _cp_prefix(theta, size)
+    suffix = _cp_prefix(theta.flip((0,)), size).flip((1,))
+    excluded = torch.logsumexp(prefix[:size, :-1] + suffix[:size, 1:].flip((0,)), dim=0)
+    return (theta + excluded - prefix[size, -1]).exp(), suffix
+
+
+def _cp_fit(target: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor]:
+    theta = target.logit()
+    theta -= theta.mean()
+    for _ in range(1000):
+        marginals, suffix = _cp_marginals(theta, size)
+        if float((marginals - target).abs().max()) <= 1e-12:
+            return theta, suffix
+        # Match odds to avoid slow updates for probabilities close to one.
+        update = target.logit() - marginals.clamp(1e-300, 1 - torch.finfo(theta.dtype).eps).logit()
+        theta += 0.5 * (update - update.mean())
+    raise RuntimeError("conditional Poisson fit did not reach the inclusion tolerance")
+
+
+def evaluation_subset(
+    X: torch.Tensor,
+    n: int,
+    *,
+    weights: torch.Tensor | None = None,
+    mix: float = 1.0,
+    generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor]:
+    """Draw a fixed-size evaluation sample and return first and selected pair inclusions."""
+    if X.ndim != 2 or X.dtype != torch.float64 or not bool(X.isfinite().all()):
+        raise ValueError("X must be a finite 2-D float64 tensor")
+    count = X.shape[0]
+    if not isinstance(n, int) or not 2 <= n < count or not 0 < mix <= 1:
+        raise ValueError("require 2 <= n < len(X) and 0 < mix <= 1")
+    if weights is not None and (
+        weights.shape != (count,) or not bool((weights >= 0).all())
+        or abs(float(weights.sum()) - 1.0) > 1e-12
+    ):
+        raise ValueError("weights must be a nonnegative vector summing to one")
+    if weights is None or mix == 1:
+        indices = torch.randperm(count, device=X.device, generator=generator)[:n].sort().values
+        inclusion = X.new_full((count,), n / count)
+        pair = X.new_full((n, n), n * (n - 1) / (count * (count - 1)))
+        pair.diagonal().fill_(n / count)
+        return {"indices": indices, "inclusion": inclusion, "pair_inclusion": pair}
+
+    mixed = (1 - mix) * weights.to(X) + mix / count
+    lower, upper = 0.0, 1.0 / float(mixed.min())
+    for _ in range(80):
+        midpoint = (lower + upper) / 2
+        if float((midpoint * mixed).clamp_max(1).sum()) < n:
+            lower = midpoint
+        else:
+            upper = midpoint
+    inclusion = ((lower + upper) / 2 * mixed).clamp_max(1)
+    certainty = inclusion == 1
+    other = torch.nonzero(~certainty, as_tuple=True)[0]
+    size = n - int(certainty.sum())
+    if size < 2:
+        raise ValueError("conditional Poisson sampling requires at least two non-certainty draws")
+    theta, suffix = _cp_fit(inclusion[other], size)
+    count_other = theta.numel()
+    uniforms = torch.rand(count_other, dtype=X.dtype, device=X.device, generator=generator)
+    selected = []
+    remaining = size
+    for i in range(count_other):
+        probability = (theta[i] + suffix[remaining - 1, i + 1] - suffix[remaining, i]).exp()
+        if uniforms[i] < probability or count_other - i == remaining:
+            selected.append(i)
+            remaining -= 1
+            if not remaining:
+                break
+    chosen = other[selected]
+    indices = torch.cat((torch.nonzero(certainty, as_tuple=True)[0], chosen)).sort().values
+    pair = inclusion[indices, None] * inclusion[indices]
+    positions = torch.searchsorted(indices, chosen)
+    all_other = torch.arange(count_other, device=X.device)
+    for i, selected_i in enumerate(selected[:-1]):
+        keep = all_other != selected_i
+        conditional, _ = _cp_marginals(theta[keep], size - 1)
+        rest = all_other[selected[i + 1:]] - 1
+        joint = inclusion[chosen[i]] * conditional[rest]
+        pair[positions[i], positions[i + 1:]] = joint
+        pair[positions[i + 1:], positions[i]] = joint
+    pair.diagonal().copy_(inclusion[indices])
+    return {"indices": indices, "inclusion": inclusion, "pair_inclusion": pair}
+
+
+def evaluation_estimate(
+    X: torch.Tensor, scores: torch.Tensor, sample: dict[str, torch.Tensor], coef: torch.Tensor
+) -> dict[str, torch.Tensor | float]:
+    """Difference estimate and SYG standard error with a fixed independent coefficient.
+
+    A coefficient fitted on the evaluation sample gives only an approximate SE.
+    """
+    indices = sample["indices"]
+    inclusion = sample["inclusion"][indices]
+    pair = sample["pair_inclusion"]
+    predicted = X @ coef
+    expanded = (scores - predicted[indices]) / inclusion
+    estimate = predicted.mean() + expanded.sum() / X.shape[0]
+    i, j = torch.triu_indices(indices.numel(), indices.numel(), offset=1, device=X.device)
+    variance = -(((pair[i, j] - inclusion[i] * inclusion[j]) / pair[i, j])
+                 * (expanded[i] - expanded[j]).square()).sum() / X.shape[0] ** 2
+    return {"estimate": estimate, "variance": variance, "se": variance.clamp_min(0).sqrt()}

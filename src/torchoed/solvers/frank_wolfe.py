@@ -1,9 +1,8 @@
 """Pairwise and away-step Frank-Wolfe approximate designs."""
 import torch
 
-from ..certificates.screening import screen_d, screen_kiefer
 from ..criteria import a_optimality, d_optimality, i_optimality
-from ..operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update, _d_rank_update
+from ..operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update
 
 
 def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float, hi: float) -> float:
@@ -22,7 +21,10 @@ def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float,
     return min(hi, max(lo, t))
 
 
-def _frank_wolfe_design(F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p):
+def _frank_wolfe_design(
+    F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p,
+    screen_d, screen_kiefer, _d_rank_update,
+):
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device
                 or B.shape != (p, p) or not torch.allclose(B, B.mT)):

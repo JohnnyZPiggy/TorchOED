@@ -2,6 +2,8 @@
 import torch
 
 from ..certificates.rounding import efficient_rounding as efficient_rounding
+from ..certificates.screening import screen_d, screen_kiefer
+from ..operators.low_rank import _d_rank_update
 from .frank_wolfe import _exact_step as _exact_step, _frank_wolfe_design
 from .multiplicative import _mirror_design, _multiplicative_design
 from .pdhg import _pdhg_design
@@ -57,7 +59,10 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     if method == "pdhg":
         return _pdhg_design(F, criterion, tol, max_iter, initial_weights)
     p = F.shape[1]
-    return _frank_wolfe_design(F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p)
+    return _frank_wolfe_design(
+        F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p,
+        screen_d, screen_kiefer, _d_rank_update,
+    )
 
 
 def _prior_design(F, criterion, B, tol, max_iter, initial_weights, batch_size):

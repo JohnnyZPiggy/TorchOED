@@ -67,6 +67,11 @@ git clone https://github.com/JohnnyZPiggy/TorchOED.git
 pip install -e TorchOED
 ```
 
+The stable install names `torchoed[bayes]` (EIG estimators and sequential policies),
+`torchoed[inverse]` (sensor placement, sampling times, input design, and population PK/PD),
+and `torchoed[platform]` (A/B power, CUPED, randomization, sequential tests, and data
+selection) add no dependencies today because these features use torch only.
+
 ## 🚀 Quick start
 
 A D-optimal 7-run design for a full quadratic model in two factors, with its efficiency certificate:

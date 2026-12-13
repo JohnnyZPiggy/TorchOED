@@ -138,7 +138,7 @@ def regret_robust_design(
             lhs = eta * (torch.dot(gw_y - gw_z, w_y - w_n) + torch.dot(gm_z - gm_y, lam_y - lam_n))
             rhs = _kl(w_n, w_y) + _kl(w_y, w) + _kl(lam_n, lam_y) + _kl(lam_y, lam)
             rhs = float(rhs)
-            slack = 1e-13 * max(1.0, rhs)
+            slack = 0.0
             if float(lhs) <= rhs + slack:
                 w, lam = w_n, lam_n
                 w_sum, lam_sum = w_sum + eta * w_y, lam_sum + eta * lam_y

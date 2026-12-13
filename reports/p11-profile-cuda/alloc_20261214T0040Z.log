@@ -2,9 +2,9 @@
   "frozen_driver_sha": "4c28fa3589e4e9a03b358efdd5adba8ccd6fec3d",
   "library_sha": "9a33efff05b6518919bef05f3baad8152969ffbf",
   "custody": {
-    "sha256": "f627cd77d6a674178446e38a75189441db2338fd399f20b29e67b6dc18be9019",
-    "bytes": 35967,
+    "sha256": "a18b12c0177dbab0923d783a43fd52f461af40faa421868247cd646c1454d48f",
+    "bytes": 40957,
     "status": "RUNNING",
-    "utc": "2026-12-13T23:39:44.690909+00:00"
+    "utc": "2026-12-13T23:40:14.065015+00:00"
   }
 }

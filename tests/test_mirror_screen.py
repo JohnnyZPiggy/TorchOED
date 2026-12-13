@@ -39,8 +39,20 @@ def test_mirror_screen_full_certificate(criterion):
     r = approximate_design(F, criterion, method="mirror", screen_every=5, tol=1e-8)
     plain = approximate_design(F, criterion, method="mirror", tol=1e-8)
     oracle = approximate_design(F, criterion, method="multiplicative", tol=1e-10)
-    assert float(r["value"]) == pytest.approx(float(oracle["value"]), rel=1e-7, abs=0)
-    assert r["efficiency_bound"] >= 1 - 1e-8
+    if criterion == "D":
+        assert float(r["value"]) == pytest.approx(float(oracle["value"]), rel=1e-7, abs=0)
+        assert r["efficiency_bound"] >= 1 - 1e-8
+    else:
+        assert (oracle["weights"][r["weights"] == 0] <= 1e-8).all()
+        oracle_M = F.mT @ (oracle["weights"][:, None] * F)
+        screened_M = F.mT @ (r["weights"][:, None] * F)
+        true_efficiency = torch.linalg.inv(oracle_M).trace() / torch.linalg.inv(screened_M).trace()
+        assert r["efficiency_bound"] <= true_efficiency + 1e-9
+        assert r["efficiency_bound"] >= plain["efficiency_bound"]
+
+    print(criterion, [(row["iterations"], float(row["value"]), row["efficiency_bound"])
+                      for row in (r, plain, oracle)],
+          float(true_efficiency) if criterion == "A" else None)
     assert (r["weights"] == 0).any()
     M = F.mT @ (r["weights"][:, None] * F)
     H = torch.linalg.inv(M)

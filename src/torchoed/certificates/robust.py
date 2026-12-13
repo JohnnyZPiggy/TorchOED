@@ -315,33 +315,21 @@ def box_a_bound(
     }
 
 
-def _mm_push_leaf(heap, leaf):
-    index = len(heap)
-    heap.append(leaf)
-    while index:
-        parent = (index - 1) // 2
-        if heap[parent] <= leaf:
-            break
-        heap[index] = heap[parent]
-        index = parent
-    heap[index] = leaf
-
-
-def _mm_pop_leaf(heap):
-    first = heap[0]
-    last = heap.pop()
-    if heap:
-        index = 0
-        while 2 * index + 1 < len(heap):
-            child = 2 * index + 1
-            if child + 1 < len(heap) and heap[child + 1] < heap[child]:
-                child += 1
-            if last <= heap[child]:
-                break
-            heap[index] = heap[child]
-            index = child
-        heap[index] = last
-    return first
+def _minimum_efficiency(leaves, upper, argmin, physical, phi, leaf, tol, reference):
+    best = min(leaves)
+    while float(reference.new_tensor(upper).exp() - reference.new_tensor(best[0]).exp()) > tol:
+        _, a, b, va, vb = best
+        leaves.remove(best)
+        mid = (a + b) / 2
+        parameter = physical(mid)
+        vm = phi(parameter)
+        if vm < upper:
+            upper, argmin = vm, float(parameter)
+        leaves.append(leaf(a, mid, va, vm))
+        leaves.append(leaf(mid, b, vm, vb))
+        best = min(leaves)
+    return dict(lower=float(reference.new_tensor(best[0]).exp()),
+                upper=float(reference.new_tensor(upper).exp()), argmin=argmin, leaves=len(leaves))
 
 
 def mm_efficiency_certificate(
@@ -394,21 +382,14 @@ def mm_efficiency_certificate(
     a, b = (endpoints[:2].log().tolist() if coordinate == "log" else (lo, hi))
     va, vb = phi(endpoints[0]), phi(endpoints[1])
     upper, argmin = min((va, lo), (vb, hi))
-    heap = [(bound(a, b, va, vb), a, b, va, vb)]
-    while float(x.new_tensor(upper).exp() - x.new_tensor(heap[0][0]).exp()) > tol:
-        _, a, b, va, vb = _mm_pop_leaf(heap)
-        mid = (a + b) / 2
-        if not a < mid < b:
-            raise ValueError("requested tolerance is below the float64 interval resolution")
-        K = x.new_tensor(mid)
-        K = K.exp() if coordinate == "log" else K
-        vm = phi(K)
-        if vm < upper:
-            upper, argmin = vm, float(K)
-        _mm_push_leaf(heap, (bound(a, mid, va, vm), a, mid, va, vm))
-        _mm_push_leaf(heap, (bound(mid, b, vm, vb), mid, b, vm, vb))
-    return dict(lower=float(x.new_tensor(heap[0][0]).exp()), upper=float(x.new_tensor(upper).exp()),
-                argmin=argmin, leaves=len(heap))
+    def physical(v):
+        K = x.new_tensor(v)
+        return K.exp() if coordinate == "log" else K
+
+    def leaf(s, t, phi_s, phi_t):
+        return bound(s, t, phi_s, phi_t), s, t, phi_s, phi_t
+
+    return _minimum_efficiency([leaf(a, b, va, vb)], upper, argmin, physical, phi, leaf, tol, x)
 
 
 def expdecay_efficiency_certificate(
@@ -456,19 +437,6 @@ def expdecay_efficiency_certificate(
     values = [phi(x.new_tensor(b)) for b in points]
     upper, argmin = min(zip(values, points))
     coords = x.new_tensor(points).log().tolist() if coordinate == "log" else points
-    heap = []
-    for s, t, phi_s, phi_t in zip(coords[:-1], coords[1:], values[:-1], values[1:]):
-        _mm_push_leaf(heap, leaf(s, t, phi_s, phi_t))
-    while float(x.new_tensor(upper).exp() - x.new_tensor(heap[0][0]).exp()) > tol:
-        _, s, t, phi_s, phi_t = _mm_pop_leaf(heap)
-        mid = s + (t - s) / 2
-        if not s < mid < t:
-            raise ValueError("requested tolerance is below the float64 interval resolution")
-        b = physical(mid)
-        phi_mid = phi(b)
-        if phi_mid < upper:
-            upper, argmin = phi_mid, float(b)
-        _mm_push_leaf(heap, leaf(s, mid, phi_s, phi_mid))
-        _mm_push_leaf(heap, leaf(mid, t, phi_mid, phi_t))
-    return dict(lower=float(x.new_tensor(heap[0][0]).exp()), upper=float(x.new_tensor(upper).exp()),
-                argmin=argmin, leaves=len(heap))
+    leaves = [leaf(s, t, phi_s, phi_t)
+              for s, t, phi_s, phi_t in zip(coords[:-1], coords[1:], values[:-1], values[1:])]
+    return _minimum_efficiency(leaves, upper, argmin, physical, phi, leaf, tol, x)

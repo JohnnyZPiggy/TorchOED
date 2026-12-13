@@ -1,0 +1,69 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "grid": "256",
+      "seconds": 1.7337610999966273,
+      "iterations": 10909,
+      "value": 17.945260444770895,
+      "efficiency_bound": 0.9999999990008515,
+      "rescored_efficiency": 0.9996631421339919,
+      "logdet": 17.945260444770867,
+      "max_sensitivity": 4.003110874034067,
+      "top_omegas": [
+        0.3620194659410113,
+        0.5706408530934585
+      ],
+      "top_weights": [
+        0.49971378454345056,
+        0.4049540333424242
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "grid": "4096",
+      "seconds": 149.67325019999407,
+      "iterations": 200000,
+      "value": 17.94659822252117,
+      "efficiency_bound": 0.9999982785769389,
+      "rescored_efficiency": 0.9999975298252668,
+      "logdet": 17.946598222521185,
+      "max_sensitivity": 4.000012811049983,
+      "top_omegas": [
+        0.36086898035009707,
+        0.5656554155328302
+      ],
+      "top_weights": [
+        0.4318567665946588,
+        0.2798349151932554
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "grid": "support",
+      "seconds": 35.27885279999464,
+      "iterations": 200000,
+      "value": 17.9466053330801,
+      "efficiency_bound": 0.999999064349011,
+      "rescored_efficiency": 0.9999993074621925,
+      "logdet": 17.946605333080132,
+      "max_sensitivity": 4.000005453430651,
+      "top_omegas": [
+        0.36089705071068334,
+        0.5659969442712117
+      ],
+      "top_weights": [
+        0.4164607432958588,
+        0.45251679673762324
+      ],
+      "verdict": "NO MATCH",
+      "information_scale": 0.9999999999999993,
+      "scale_residual": 4.547473508864641e-13
+    }
+  ]
+}

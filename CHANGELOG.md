@@ -17,6 +17,10 @@
 - Add the §242 second-order output-error input-spectrum reproduction, `reports/p8-input-oe2/` (#1673).
 - `spce_policy_design(optimizer=)` carries Adam state across training stages (PR #1663).
 - Declare the `torchoed[bayes]`, `torchoed[inverse]`, and `torchoed[platform]` extras without additional dependencies and verify them in the wheel job (PR #1672).
+- `approximate_design(method="pdhg")` uses the Malitsky–Pock linesearch with step-weighted averaging and certificates at the iterate and the average (§241, #1666).
+- `evaluation_subset(scale=)` allocates inclusion probabilities proportional to a predicted residual scale with a uniform mixing floor (§239, #1658).
+- Add `mm_efficiency_certificate`: certified minimum Michaelis–Menten D-efficiency over a parameter interval by best-first curvature bounds (§234, #1643).
+- Add `input_spectrum_refine`: continuum D-efficiency certificate and Newton/Frank–Wolfe refinement of output-error input spectra (§244, #1685).
 
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).
@@ -206,7 +210,7 @@
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 - `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
 - `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
-- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636), M3g (`efficient_rounding` → `certificates/rounding.py`; PR #1639), M5e (finite-candidate dual floor → `certificates/finite.py`; PR #1651), M3h (finite-scenario mirror-prox → `solvers/mirror_prox.py`; PR #1664).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636), M3g (`efficient_rounding` → `certificates/rounding.py`; PR #1639), M5e (finite-candidate dual floor → `certificates/finite.py`; PR #1651), M3h (finite-scenario mirror-prox → `solvers/mirror_prox.py`; PR #1664), M1c (floor-clipped KL prox → `operators/projections.py`; PR #1684).
 - `dpp_batch(ridge=λ)` — ridge k-DPP (L = XXᵀ + λI) exact sampling via the §230 mixture, log-normalizer, and greedy MAP with certificate; `ridge=0` unchanged (PR #1618). Top-level exports `always_valid_bernoulli_plan`, `always_valid_ttest` (PR #1620).
 
 ### Fixed

@@ -252,6 +252,14 @@ Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a paramet
 
 Branch-and-bound maximin D-optimal design over a parameter box (`docs/P9_GATE.md` §195 (b), §197 (d)), certifying `tau* in [lower, upper]` in standardized log-efficiency units `l = (log det M - phi) / p`. Returns `weights`, `lower`, `upper`, `boxes`, `rounds` and `reason`; float64 bounds, not interval certificates, with worst-case `O(eps^-d)` boxes (§197 (e)).
 
+`mm_efficiency_certificate(x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *, tol: float = 1e-6, coordinate: str = "log") -> dict[str, float | int]`
+
+Minimum Michaelis–Menten D-efficiency on a positive parameter interval (`docs/P9_GATE.md` §234). Returns `lower`, `upper`, `argmin` and `leaves` using float64 bounds up to rounding.
+
+`expdecay_efficiency_certificate(x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *, tol: float = 1e-6, coordinate: str = "b") -> dict[str, float | int]`
+
+Minimum exponential-decay D-efficiency on a positive parameter interval (`docs/P9_GATE.md` §236). Returns `lower`, `upper`, `argmin` and `leaves` using float64 bounds up to rounding.
+
 `kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: torch.Tensor | None = None, delta: float = 1e-3, steps: int = 2000, method: str = "supergradient", tol: float = 1e-6) -> dict[str, torch.Tensor | float | int]`
 
 KL-ambiguity distributionally robust D-efficiency optimizer over finite scenarios using projected supergradient (`docs/P9_GATE.md` §186) or entropic mirror-prox (`docs/P9_GATE.md` §194). Returns `weights`, `prior`, `value`, `upper` and `iterations` with `value <= tau_rho* <= upper` for the supplied finite scenarios; float64 bounds, not interval certificates.
@@ -563,9 +571,9 @@ A-efficiency lower bound over a parameter box (`docs/P9_GATE.md` §215); returns
 
 Frequency-domain D- (§211) or L/c-optimal (§217) input spectrum for SISO output-error models (`docs/P8_GATE.md`); returns `omegas`, `weights`, `amplitudes`, `information`, `value`, `efficiency_bound`, and `iterations`.
 
-`input_spectrum_refine(b: torch.Tensor, f: torch.Tensor, *, start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0, tol: float = 1e-10, max_iter: int = 500) -> dict[str, torch.Tensor | float | int]`
+`input_spectrum_refine(b: torch.Tensor, f: torch.Tensor, *, start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0, tol: float = 1e-10, max_iter: int = 500, criterion: str = "D", L: torch.Tensor | None = None, omega_c: float | None = None) -> dict[str, torch.Tensor | float | int]`
 
-Refine a D-optimal OE spectrum and report a float64 continuum efficiency bound up to rounding (`docs/P8_GATE.md` §244).
+Refine a D- or L/c-optimal OE spectrum and report a float64 continuum efficiency bound up to rounding (`docs/P8_GATE.md` §244–§245).
 
 `block_randomization(n: int, ratio: tuple[int, ...] = (1, 1), block_sizes: tuple[int, ...] = (4,), *, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
 

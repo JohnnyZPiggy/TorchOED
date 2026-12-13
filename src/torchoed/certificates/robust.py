@@ -313,3 +313,99 @@ def box_a_bound(
         "lower_self": float(lower_self), "lower_reference": float(lower_reference),
         "E": float(E), "eta": float(eta),
     }
+
+
+def _mm_push_leaf(heap, leaf):
+    index = len(heap)
+    heap.append(leaf)
+    while index:
+        parent = (index - 1) // 2
+        if heap[parent] <= leaf:
+            break
+        heap[index] = heap[parent]
+        index = parent
+    heap[index] = leaf
+
+
+def _mm_pop_leaf(heap):
+    first = heap[0]
+    last = heap.pop()
+    if heap:
+        index = 0
+        while 2 * index + 1 < len(heap):
+            child = 2 * index + 1
+            if child + 1 < len(heap) and heap[child + 1] < heap[child]:
+                child += 1
+            if last <= heap[child]:
+                break
+            heap[index] = heap[child]
+            index = child
+        heap[index] = last
+    return first
+
+
+def mm_efficiency_certificate(
+    x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *,
+    tol: float = 1e-6, coordinate: str = "log",
+) -> dict[str, float | int]:
+    """Minimum Michaelis–Menten D-efficiency (§234); float64 bound, not an outward-rounded interval certificate."""
+    if (x.ndim != 1 or x.numel() < 2 or w.shape != x.shape
+            or x.dtype != torch.float64 or w.dtype != torch.float64
+            or not bool((x[1:] > x[:-1]).all()) or not bool(0 < x[0] and x[-1] <= 1)
+            or not bool((w > 0).all()) or not abs(float(w.sum()) - 1) <= 1e-12):
+        raise ValueError("require 0 < x[0] < ... < x[-1] <= 1 and positive probability weights")
+    endpoints = x.new_tensor([lo, hi, tol])
+    if (not bool(endpoints.isfinite().all()) or not 0 < lo < hi
+            or not tol > 0 or coordinate not in ("log", "K")):
+        raise ValueError("require 0 < lo < hi, tol > 0 and coordinate 'log' or 'K'")
+
+    w = w.to(device=x.device)
+    i, j = torch.triu_indices(x.numel(), x.numel(), offset=1, device=x.device)
+    constants = w[i].log() + w[j].log() + 2 * (x[i].log() + x[j].log() + (x[j] - x[i]).log())
+
+    def phi(K):
+        logs = (K + x).log()
+        logdet = torch.logsumexp(constants - 4 * (logs[i] + logs[j]), dim=0)
+        return float(x.new_tensor(8).log() + K.log() + 3 * K.log1p() + logdet / 2)
+
+    def pair_sum(v):
+        return v[i] + v[j]
+
+    def bound(s, t, phi_s, phi_t):
+        a, b = x.new_tensor([s, t])
+        if coordinate == "log":
+            a, b = a.exp(), b.exp()
+            z = torch.cat((x, x.new_ones(1)))
+            ra, rb = a * z / (a + z).square(), b * z / (b + z).square()
+            rlo = torch.minimum(ra, rb)
+            rhi = torch.where((a <= z) & (z <= b), 0.25, torch.maximum(ra, rb))
+            A = (-4 * pair_sum(b / (b + x))).min()
+            C = (-4 * pair_sum(a / (a + x))).max()
+            L, H = (-4 * pair_sum(rhi[:-1])).min(), (-4 * pair_sum(rlo[:-1])).max()
+            Jlo, Jhi = -6 * rhi[-1], -6 * rlo[-1]
+        else:
+            inv_a, inv_b = (a + x).reciprocal(), (b + x).reciprocal()
+            A, C = (-4 * pair_sum(inv_a)).min(), (-4 * pair_sum(inv_b)).max()
+            L, H = (4 * pair_sum(inv_b.square())).min(), (4 * pair_sum(inv_a.square())).max()
+            Jlo, Jhi = 2 / b.square() + 6 / (b + 1).square(), 2 / a.square() + 6 / (a + 1).square()
+        curvature = float(torch.maximum((L - Jhi).abs(), (H + (C - A).square() / 4 - Jlo).abs())) / 2
+        return min(phi_s, phi_t) - curvature * (t - s)**2 / 8
+
+    a, b = (endpoints[:2].log().tolist() if coordinate == "log" else (lo, hi))
+    va, vb = phi(endpoints[0]), phi(endpoints[1])
+    upper, argmin = min((va, lo), (vb, hi))
+    heap = [(bound(a, b, va, vb), a, b, va, vb)]
+    while float(x.new_tensor(upper).exp() - x.new_tensor(heap[0][0]).exp()) > tol:
+        _, a, b, va, vb = _mm_pop_leaf(heap)
+        mid = (a + b) / 2
+        if not a < mid < b:
+            raise ValueError("requested tolerance is below the float64 interval resolution")
+        K = x.new_tensor(mid)
+        K = K.exp() if coordinate == "log" else K
+        vm = phi(K)
+        if vm < upper:
+            upper, argmin = vm, float(K)
+        _mm_push_leaf(heap, (bound(a, mid, va, vm), a, mid, va, vm))
+        _mm_push_leaf(heap, (bound(mid, b, vm, vb), mid, b, vm, vb))
+    return dict(lower=float(x.new_tensor(heap[0][0]).exp()), upper=float(x.new_tensor(upper).exp()),
+                argmin=argmin, leaves=len(heap))

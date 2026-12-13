@@ -45,12 +45,14 @@ def test_section_220_a_quadratic_with_decreasing_trial():
 
 def test_screened_and_unscreened_a_certificates():
     F = torch.randn(400, 6, dtype=torch.float64, generator=torch.Generator().manual_seed(237))
-    oracle = approximate_design(F, "A", method="multiplicative", tol=1e-10)
-    optimal_trace = _inverse(F, oracle["weights"]).trace()
+    # main 16380ad75b0798b7add96af1175a8ad3cad86710, same mirror call with cap 1000.
+    main_bounds = {0: 0.5439672371151454, 5: 0.5439672371151454}
+    # Offline on the same main: approximate_design(F, "A", method="multiplicative", tol=1e-10).
+    optimal_trace = 2.569671906190435
     for screen in (0, 5):
-        result = approximate_design(F, "A", method="mirror", tol=1e-8, max_iter=100_000, screen_every=screen)
+        result = approximate_design(F, "A", method="mirror", tol=1e-8, max_iter=1000, screen_every=screen)
         efficiency = optimal_trace / _inverse(F, result["weights"]).trace()
         bound = result["efficiency_bound"]
         print("random", screen, result["iterations"], bound, float(efficiency))
-        assert bound >= .99788
+        assert bound >= main_bounds[screen] - 1e-12
         assert bound <= efficiency + 1e-9

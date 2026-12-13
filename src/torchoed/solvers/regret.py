@@ -4,24 +4,14 @@ from collections.abc import Sequence
 
 import torch
 
+from ..operators.projections import _w_entropic_prox
+
 from .approximate import approximate_design
 
 
 _ETA0 = 1.0
 _ETA_MAX = float("inf")
 _THETA = 1.5
-
-
-def _prox_w(w: torch.Tensor, grad: torch.Tensor, eta: float, eps_w: float) -> torch.Tensor:
-    n = w.shape[0]
-    log_a = torch.log(w.clamp_min(1e-300)) - eta * grad
-    a = torch.exp(log_a - log_a.max())
-    a_s, _ = torch.sort(a, descending=True)
-    csum = torch.cumsum(a_s, dim=0)
-    rem = 1.0 - eps_w * torch.arange(n - 1, -1, -1, dtype=w.dtype, device=w.device)
-    c_cand = rem / csum
-    idx = int(torch.nonzero(c_cand * a_s >= eps_w, as_tuple=False)[-1].item())
-    return torch.clamp(c_cand[idx] * a, min=eps_w)
 
 
 def _kl(p: torch.Tensor, q: torch.Tensor) -> torch.Tensor:
@@ -108,7 +98,6 @@ def regret_robust_design(
         ub = float(g_hi.max())
         return lb, ub, ub - lb
 
-    eps_w = delta / n
     w = torch.full((n,), 1.0 / n, dtype=torch.float64, device=dev)
     lam = torch.full((s_cnt,), 1.0 / s_cnt, dtype=torch.float64, device=dev)
     w_sum, lam_sum = torch.zeros_like(w), torch.zeros_like(lam)
@@ -129,11 +118,11 @@ def regret_robust_design(
         gw_z, gm_z = -(lam @ (c_z[:, None] * psi_z)), 0.5 * (glo_z + ghi_z)
 
         while True:
-            w_y = _prox_w(w, gw_z, eta, eps_w)
+            w_y = _w_entropic_prox(w, eta * gw_z, delta)
             lam_y = torch.softmax(torch.log(lam.clamp_min(1e-300)) + eta * gm_z, dim=0)
             _, c_y, glo_y, ghi_y, psi_y = _eval(w_y)
             gw_y, gm_y = -(lam_y @ (c_y[:, None] * psi_y)), 0.5 * (glo_y + ghi_y)
-            w_n = _prox_w(w, gw_y, eta, eps_w)
+            w_n = _w_entropic_prox(w, eta * gw_y, delta)
             lam_n = torch.softmax(torch.log(lam.clamp_min(1e-300)) + eta * gm_y, dim=0)
             lhs = eta * (torch.dot(gw_y - gw_z, w_y - w_n) + torch.dot(gm_z - gm_y, lam_y - lam_n))
             rhs = _kl(w_n, w_y) + _kl(w_y, w) + _kl(lam_n, lam_y) + _kl(lam_y, lam)

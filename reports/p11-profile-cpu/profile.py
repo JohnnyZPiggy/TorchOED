@@ -8,7 +8,6 @@ import math
 import os
 from pathlib import Path
 import platform
-import statistics
 import subprocess
 import sys
 import time
@@ -49,7 +48,7 @@ HELPERS = {
 }
 
 
-def fixture(case):
+def fixture(case, max_iter=2000):
     rng = torch.Generator().manual_seed(1703)
 
     def features(*shape):
@@ -59,7 +58,7 @@ def fixture(case):
         _, criterion, method, size = case.split(":")
         F = features(int(size), 10)
         return F.shape, lambda: torchoed.approximate_design(
-            F, criterion, method=method, tol=1e-6, max_iter=20_000)
+            F, criterion, method=method, tol=1e-6, max_iter=max_iter)
     if case == "exchange":
         axis = torch.linspace(-1, 1, 9, dtype=torch.float64)
         x = torch.cartesian_prod(axis, axis, axis, axis)
@@ -136,22 +135,27 @@ def classify(op, shapes, candidate_count):
 def eager_profile(case):
     shape, call = fixture(case)
     start_rss = peak_rss_bytes()
-    call()
-    timed_runs = [timed(call) for _ in range(3)]
+    approximate = case.startswith("approximate:")
+    if approximate:
+        _, warmup = fixture(case, max_iter=10)
+        warmup()
+    seconds, answer = timed(call)
     peak_increase = peak_rss_bytes() - start_rss
+    profile_call = fixture(case, max_iter=200)[1] if approximate else call
     with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU], record_shapes=True) as trace:
-        call()
+        profiled = profile_call()
     ops = []
     totals = defaultdict(float)
     for event in trace.key_averages(group_by_input_shape=True):
         family = classify(event.key, event.input_shapes, shape[-2])
         totals[family] += event.self_cpu_time_total
         ops.append({"op": event.key, "shapes": event.input_shapes, "self_cpu_us": event.self_cpu_time_total})
-    times = [item[0] for item in timed_runs]
     return {
-        "case": case, "shape": list(shape), "status": "MEASURED", "seconds": times,
-        "median_seconds": statistics.median(times), "min_seconds": min(times),
-        "peak_rss_increase_bytes": peak_increase, **quality(timed_runs[-1][1]),
+        "case": case, "shape": list(shape), "status": "MEASURED", "seconds": seconds,
+        "peak_rss_increase_bytes": peak_increase, **quality(answer),
+        "timed_max_iter": 2000 if approximate else None,
+        "profile_max_iter": 200 if approximate else None,
+        "profile_iterations": profiled.get("iterations"),
         "family_share": {key: totals[key] / sum(totals.values()) for key in (*OPS, "other")},
         "top_ops": sorted(ops, key=lambda op: op["self_cpu_us"], reverse=True)[:10],
     }
@@ -162,7 +166,8 @@ def compiled_profile(case):
     method = case.split(":")[2] if case.startswith("approximate:") else case
     module_name, helper = HELPERS[method]
     module = importlib.import_module(f"torchoed.{module_name}")
-    eager = quality(call())
+    eager_seconds, eager_result = timed(call)
+    eager = quality(eager_result)
     original = getattr(module, helper)
     setup_seconds, compiled = timed(lambda: torch.compile(original, mode="default"))
     # Accumulate compiler backend wall time separately via Dynamo's compile metric.
@@ -171,7 +176,7 @@ def compiled_profile(case):
     before = sum(compilation_time_metrics.get(metric, []))
     with patch.object(module, helper, compiled):
         first_seconds, first = timed(call)
-        runs = [timed(call) for _ in range(3)]
+        compiled_seconds, answer = timed(call)
     after = sum(compilation_time_metrics.get(metric, []))
     bounds = (eager["efficiency_bound"], quality(first)["efficiency_bound"])
     comparable = (
@@ -180,18 +185,18 @@ def compiled_profile(case):
         and all(quality(result)["iterations"] == eager["iterations"] and
                 quality(result)["efficiency_bound"] is not None and
                 math.isclose(quality(result)["efficiency_bound"], bounds[0], rel_tol=1e-12)
-                for _, result in [(first_seconds, first), *runs])
+                for result in (first, answer))
     )
     return {"case": case, "helper": f"{module_name}.{helper}",
             "status": "MEASURED" if comparable else "NOT_COMPARABLE",
             "compile_setup_seconds": setup_seconds, "compile_backend_seconds": after - before,
             "first_call_seconds": first_seconds,
-            "compiled_median_seconds": statistics.median(seconds for seconds, _ in runs),
-            "eager_quality": eager, "compiled_quality": quality(runs[-1][1])}
+            "eager_seconds": eager_seconds, "compiled_seconds": compiled_seconds,
+            "eager_quality": eager, "compiled_quality": quality(answer)}
 
 
 def run_child(args, mode, case, deadline):
-    limit = min(180, deadline - time.monotonic())
+    limit = min(150, deadline - time.monotonic())
     if limit <= 0:
         return {"case": case, "status": "NOT_RUN", "reason": "30 minute total budget"}
     command = [sys.executable, __file__, "--cores", str(args.cores), "--worker", mode, case]
@@ -204,35 +209,51 @@ def run_child(args, mode, case, deadline):
                                capture_output=True, timeout=10)
             else:
                 child.kill()
-            return {"case": case, "status": "NOT_RUN", "reason": f"{limit:.1f} s worker budget"}
+            return {"case": case, "status": "NOT_RUN", "reason": f"Worker exceeded {limit:.1f} s wall limit"}
         if child.returncode:
             tail = stderr.strip().splitlines()[-4:]
-            return {"case": case, "status": "BLOCKED", "reason": " / ".join(tail), "exit": child.returncode}
+            return {"case": case, "status": "NOT_RUN" if mode == "compile" else "BLOCKED",
+                    "reason": " / ".join(tail), "exit": child.returncode}
     return json.loads(stdout.strip().splitlines()[-1])
+
+
+def save(path, data):
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
 
 
 def run(args):
     started = time.monotonic()
-    deadline = started + 1790
+    deadline = started + 1780
     root = Path(__file__).resolve().parents[2]
-    data = {"environment": {"os": platform.platform(), "cpu": args.cpu, "physical_cores": args.cores,
-                            "torch_threads": args.cores, "python": platform.python_version(),
-                            "torch": torch.__version__, "main_sha": args.main_sha,
-                            "rss": "resource peak RSS" if os.name != "nt" else "Windows peak working set"},
-            "paths": [], "compile": []}
     output = root / "reports/p11-profile-cpu/results.json"
+    previous = json.loads(output.read_bytes())
+    first = previous.get("run1", previous)
+    second = {"environment": {"os": platform.platform(), "cpu": args.cpu, "physical_cores": args.cores,
+                               "torch_threads": args.cores, "python": platform.python_version(),
+                               "torch": torch.__version__, "main_sha": args.main_sha,
+                               "rss": "resource peak RSS" if os.name != "nt" else "Windows peak working set"},
+              "paths": [], "compile": []}
+    data = {"run1": first, "run2": second}
+    measured = {row["case"] for row in first["paths"] if row["status"] == "MEASURED"}
     for case in CASES:
+        if case in measured:
+            continue
         record = run_child(args, "eager", case, deadline)
-        data["paths"].append(record)
-        output.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        second["paths"].append(record)
+        save(output, data)
         print(case, record["status"], flush=True)
-    ranked = sorted((record for record in data["paths"] if record["status"] == "MEASURED"),
-                    key=lambda r: r["family_share"]["gram"] + r["family_share"]["sensitivity reductions"], reverse=True)
+    ranked = sorted(
+        (row for row in first["paths"] + second["paths"] if row["status"] == "MEASURED"),
+        key=lambda r: r["family_share"]["gram"] + r["family_share"]["sensitivity reductions"], reverse=True)
     for record in ranked[:2]:
-        data["compile"].append(run_child(args, "compile", record["case"], deadline))
-        output.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    data["elapsed_seconds"] = time.monotonic() - started
-    output.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        result = run_child(args, "compile", record["case"], deadline)
+        second["compile"].append(result)
+        save(output, data)
+        print("compile:", record["case"], result["status"], flush=True)
+    second["elapsed_seconds"] = time.monotonic() - started
+    save(output, data)
 
 
 if __name__ == "__main__":

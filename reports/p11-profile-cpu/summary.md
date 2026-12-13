@@ -72,6 +72,8 @@ Selected by the sum of Gram and sensitivity shares across both runs; approximate
 | approximate:D:multiplicative:100000 | — | — | — | — | — | — | NOT_RUN |
 | subset | selection._select_subset_v | 21.42518 | 22.31623 | 8.130924 | 0 | 26.865 | NOT_COMPARABLE |
 
+Subset selection returned 500 iterations on both paths and exposed no efficiency bound, so the required quality comparison is NOT_COMPARABLE. The backend compile metric was zero on this host.
+
 ## Incomplete paths
 
 - `exchange` (NOT_RUN): Worker exceeded 150.0 s wall limit

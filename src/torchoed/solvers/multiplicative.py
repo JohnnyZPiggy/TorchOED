@@ -152,6 +152,10 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every=0)
             phi_w = float(tau)
             if L_lip is None:
                 L_lip = 2.0 * phi_w
+                L_min = 2**-40 * L_lip
+            else:
+                L_hat = max(float(s.max()), 4 * phi_w)
+                L_lip = min(L_hat, max(L_min, L_lip / 2))
             while True:
                 v = _burg_step(w, g, L_lip)
                 M_v = F_act.mT @ (v[:, None] * F_act)

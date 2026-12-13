@@ -266,6 +266,17 @@
   ],
   "type": "dict"
  },
+ "d_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "d_optimality": {
   "type": "tensor"
  },

@@ -36,6 +36,9 @@ def test_section_242_support_grid_solver():
     result = input_spectrum_design(ATOMS.new_tensor([1, .5]), ATOMS.new_tensor([-1.5, .7]),
                                    omegas=omega, criterion="D", tol=1e-9, max_iter=200_000)
     M = (result["weights"][:, None, None] * _atoms(omega)).sum(dim=0)
-    assert float(((torch.linalg.slogdet(M).logabsdet - REFERENCE) / 4).exp()) >= 1 - 1e-6
-    torch.testing.assert_close(result["weights"][torch.searchsorted(omega, ATOMS)],
-                               ATOMS.new_full((2,), .5), rtol=0, atol=1e-3)
+    efficiency = float(((torch.linalg.slogdet(M).logabsdet - REFERENCE) / 4).exp())
+    top_omegas = omega[result["weights"].topk(2).indices].sort().values
+    print(efficiency, top_omegas.tolist(), result["efficiency_bound"], result["iterations"])
+    assert efficiency >= 1 - 1e-6
+    assert torch.equal(top_omegas, ATOMS)
+    assert result["efficiency_bound"] <= efficiency + 1e-9

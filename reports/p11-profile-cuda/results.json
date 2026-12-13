@@ -715,6 +715,18 @@
     {
       "case": "approximate:D:multiplicative:1000000",
       "cuda": {
+        "status": "PASS",
+        "seconds": 25.77253087600002,
+        "value": 13.531276343328445,
+        "efficiency_bound": 0.9999824341276421,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 272522240
+      },
+      "shape": [
+        1000000,
+        10
+      ],
+      "cpu": {
         "status": "RUNNING"
       }
     }

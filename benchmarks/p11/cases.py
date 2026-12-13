@@ -43,14 +43,17 @@ def recipe(m, p):
     )
 
 
-def record(operator, number, seed, code, reference, quality, **tensors):
-    total = sum(tensor.numel() for tensor in tensors.values())
+def record(operator, number, seed, code, reference, quality, *, raw=None, derived=None, **tensors):
+    sources = tensors if raw is None else raw
+    total = sum(tensor.numel() for tensor in sources.values())
     complete = total <= 200_000_000
-    hashed = tensors.values() if complete else (tensor[:1_000_000] for tensor in tensors.values())
+    hashed = sources.values() if complete else (tensor[:1_000_000] for tensor in sources.values())
     return {
         "id": f"P11-C{number}", "operator": operator,
         "inputs": {name: {"shape": list(tensor.shape), "dtype": "float64"} for name, tensor in tensors.items()},
         "seed": seed, "recipe": code, "reference": reference, "equal_quality": quality,
+        "hashed_inputs": list(sources),
+        **({"derived": derived} if derived else {}),
         "sha256": digest(hashed),
         "hash_scope": "all elements" if complete else "first 1,000,000 rows per tensor",
     }
@@ -68,6 +71,8 @@ def cases():
             "sensitivities and maximum", i + 5, seed, recipe(m, p) + "; M=F.T@(w[:,None]*F)",
             "Float64 (F * torch.linalg.solve(M,F.T).T).sum(-1), then max.",
             "Sensitivities and maximum agree with the float64 reference to rtol=1e-12 and atol=1e-12.",
+            raw={"F": F, "w": w},
+            derived="M=F.T@(w[:,None]*F) (computed at run time; not hashed — BLAS order is host-dependent)",
             F=F, M=M,
         ))
         if i in (0, 2):
@@ -77,7 +82,10 @@ def cases():
                 "rank-one D inverse update", 15 + len(updates), seed,
                 recipe(m, p) + f"; M=F.T@(w[:,None]*F); rows=F[:10000]; alpha=torch.full((10000,),1/{m},dtype=D)",
                 "Float64 inverse after each M += alpha[i] * outer(rows[i],rows[i]); §149.",
-                "Relative Frobenius error <= 1e-10 at each update.", M=M, rows=rows, alpha=alpha,
+                "Relative Frobenius error <= 1e-10 at each update.",
+                raw={"F": F, "w": w, "alpha": alpha},
+                derived="M=F.T@(w[:,None]*F) (computed at run time; not hashed — BLAS order is host-dependent); rows=F[:10000]",
+                M=M, rows=rows, alpha=alpha,
             ))
         del F, w
     yield from grams + sensitivity
@@ -88,7 +96,8 @@ def cases():
         yield record("batched Cholesky log determinant", 9 + i, seed,
                      f"G=torch.randn((1024,{p},{p}),generator=g,dtype=D); M=G@G.mT/{p}+torch.eye({p},dtype=D)",
                      "Float64 torch.linalg.slogdet(M).logabsdet.",
-                     "Log determinants agree to rtol=1e-12 and atol=1e-12.", M=M)
+                     "Log determinants agree to rtol=1e-12 and atol=1e-12.", raw={"G": G},
+                     derived="M=G@G.mT/p+I (computed at run time; not hashed — BLAS order is host-dependent)", M=M)
     for i, n in enumerate((1_000_000, 10_000_000)):
         seed = 171420 + i
         a = 3 * torch.randn(n, generator=torch.Generator().manual_seed(seed), dtype=D)
@@ -115,19 +124,19 @@ def manifest():
     return {"frozen": FROZEN, "torch_version": torch.__version__,
             "environment": {"system": platform.system(), "machine": platform.machine(),
                             "release": platform.release(), "cpu": cpu},
-            "serialization": "float64 contiguous little-endian bytes in input order", "cases": list(cases())}
+            "serialization": "float64 contiguous little-endian bytes in hashed_inputs order", "cases": list(cases())}
 
 
 def readme(data):
     lines = [
         "# Frozen P11 operator inputs", "",
         "Frozen 2026-12-13; never tuned against; changes need a Scientist decision.", "",
-        "Hashes are defined on Linux x86-64; other platforms may generate different bytes (observed on Windows, torch 2.15.0+cpu).",
+        "Hashes cover raw generator draws only; derived matrices (M) are defined by the recipe and are not hashed, because matmul bytes depend on the CPU's BLAS path. Raw-draw hashes are defined on Linux x86-64 (Windows torch 2.15.0+cpu produced different randn bytes).",
         f"Generator: {data['environment']['system']} {data['environment']['machine']} "
         f"({data['environment']['release']}), {data['environment']['cpu']}, "
         f"CPU torch `{data['torch_version']}`, one thread, seeded per row.",
         "Each recipe uses `D=torch.float64` and `g=torch.Generator().manual_seed(seed)`.",
-        "Input bytes are concatenated in the listed tensor order, with contiguous little-endian float64 payloads.",
+        "Hash input bytes are concatenated in manifest hashed_inputs order, with contiguous little-endian float64 payloads.",
         "No tensor blobs or benchmark results are committed.", "",
         "Regenerate and verify from the repository root:", "",
         "```text", "python benchmarks/p11/cases.py", "python benchmarks/p11/cases.py --check", "```", "",

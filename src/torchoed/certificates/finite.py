@@ -1,5 +1,36 @@
 """Finite-candidate dual efficiency floors for exact designs (equivalence-theorem bounds)."""
+import math
+
 import torch
+
+
+def _mixed_precision_certificate(F: torch.Tensor, M_hat: torch.Tensor, c: float) -> dict[str, float]:
+    """§246 assembly-error certificate with float64 evaluation up to rounding."""
+    L, info = torch.linalg.cholesky_ex(M_hat)
+    p = L.shape[0]
+    eta_bar = math.inf
+    if c < 1 and int(info) == 0:
+        inverse_L = torch.linalg.solve_triangular(L, torch.eye(p, dtype=L.dtype, device=L.device), upper=False)
+        z = (M_hat.diagonal() / (1 - c)).sqrt()
+        eta_bar = float(c * (inverse_L.abs() @ z).square().sum())
+    if eta_bar >= 1 or not math.isfinite(eta_bar):
+        return dict(eta_bar=eta_bar, d_efficiency_bound=0., a_efficiency_bound=0.,
+                    logdet_lower=-math.inf, logdet_upper=math.inf)
+
+    whitened = torch.linalg.solve_triangular(L, F.mT, upper=False)
+    d_hat = whitened.square().sum(dim=0)
+    solved = torch.linalg.solve_triangular(L.mT, whitened, upper=True)
+    min_eigenvalue = torch.linalg.eigvalsh(M_hat)[0]
+    r = solved.norm(dim=0) + (eta_bar / (1 - eta_bar)) * (d_hat / min_eigenvalue).sqrt()
+    trace_inverse = float(inverse_L.square().sum())
+    logdet = float(2 * L.diagonal().log().sum())
+    return dict(
+        eta_bar=eta_bar,
+        d_efficiency_bound=min(1., p * (1 - eta_bar) / float(d_hat.max())),
+        a_efficiency_bound=min(1., trace_inverse / ((1 + eta_bar) * float(r.square().max()))),
+        logdet_lower=logdet + p * math.log1p(-eta_bar),
+        logdet_upper=logdet + p * math.log1p(eta_bar),
+    )
 
 
 def _dual_floor(F, M, n, criterion, current):

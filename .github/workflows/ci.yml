@@ -103,6 +103,12 @@ jobs:
           python -m venv "$RUNNER_TEMP/wheel-venv"
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install dist/*.whl
+          wheel=(dist/*.whl)
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install "${wheel[0]}[bayes,inverse,platform]" 2>&1 | tee extras.log
+          if grep -i "does not provide the extra" extras.log; then
+            exit 1
+          fi
+          "$RUNNER_TEMP/wheel-venv/bin/python" -c "from importlib.metadata import metadata; extras = set(metadata('torchoed').get_all('Provides-Extra', [])); assert {'bayes', 'inverse', 'platform'} <= extras; print('Verified wheel extras: bayes, inverse, platform')"
           "$RUNNER_TEMP/wheel-venv/bin/python" -c "import torch; print(torch.__version__)"
           cp -r examples "$RUNNER_TEMP/"
           cd "$RUNNER_TEMP"

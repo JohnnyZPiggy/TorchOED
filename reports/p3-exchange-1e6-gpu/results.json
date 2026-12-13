@@ -1,0 +1,78 @@
+{
+  "status": "RUNNING",
+  "source_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad",
+  "adapter_sha": "a5c71c9633c9f691fb917850c8a486fbaf829a98",
+  "rows": [
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "D",
+      "path": "cpu",
+      "status": "RUNNING",
+      "adapter_sha": "a5c71c9633c9f691fb917850c8a486fbaf829a98"
+    },
+    {
+      "case": "U",
+      "m": 100000,
+      "criterion": "D",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 300000,
+      "criterion": "D",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 300000,
+      "criterion": "D",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 1000000,
+      "criterion": "D",
+      "path": "cpu",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "U",
+      "m": 1000000,
+      "criterion": "D",
+      "path": "cuda",
+      "status": "NOT_RUN"
+    }
+  ],
+  "comparisons": [],
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "checkout_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad"
+}

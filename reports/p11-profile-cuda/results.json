@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "BLOCKED",
   "library_sha": "9a33efff05b6518919bef05f3baad8152969ffbf",
   "driver_sha": "4c28fa3589e4e9a03b358efdd5adba8ccd6fec3d",
   "device_observed": {
@@ -990,6 +990,150 @@
         "value": 13.531279574229195,
         "efficiency_bound": 0.9999990156927162,
         "iterations": 135.0
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "approximate:A:multiplicative:1000000",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "approximate:A:away:1000000",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "approximate:A:mirror:1000000",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "approximate:A:pdhg:1000000",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "exchange",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "maximin",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "sensor",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      }
+    },
+    {
+      "case": "subset",
+      "cpu": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "cuda": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+      },
+      "profile": {
+        "status": "NOT_RUN",
+        "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
       }
     }
   ],
@@ -1013,5 +1157,49 @@
       "max_abs": 0.0
     }
   },
-  "compile": []
+  "compile": [],
+  "worker_exit": 137,
+  "worker_log_tail": [
+    "Cloning into '/content/p11-profile-source'...",
+    "HEAD is now at 9a33eff Add support-certified differentiable D-optimal design (#1723) (#1731)",
+    "[KeOps] Compiling cuda jit compiler engine ... OK",
+    "[pyKeOps] Compiling nvrtc binder for python ... OK",
+    "[KeOps] Generating code for Sum_Reduction reduction (with parameters 0) of formula a|b with a=Var(0,10,0), b=Var(1,10,0) ... OK",
+    "USDT:2026-12-13 23:36:55 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:36:56 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:37:04 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:37:05 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:37:24 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:37:25 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:37:39 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:37:42 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:38:18 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:38:18 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:38:32 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:38:32 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:39:04 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:39:06 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:39:41 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:39:49 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:42:14 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:42:16 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:42:50 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:42:51 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:44:41 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:44:44 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "USDT:2026-12-13 23:46:54 1370:1370 SyncActivityProfilerHandler.cpp:39] profiler_start",
+    "USDT:2026-12-13 23:49:16 1370:1370 SyncActivityProfilerHandler.cpp:46] profiler_stop",
+    "bash: line 1:  1369 Killed                  timeout 7020s python -u /content/bench1705.py"
+  ],
+  "stop_reason": "worker disappeared",
+  "downloaded_result_sha256": "c8b35a825b2f7ade1a228124629365cf425c397f14a9b8c1ff299b3d49c3e7e5",
+  "cleanup": {
+    "usage_at_start": "Current balance: 174.40 compute units\nUsage rate: 2.73/hr\nActive assignments: 1",
+    "usage_at_stop": "Current balance: 173.85 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+    "released": true
+  },
+  "compile_status": {
+    "status": "NOT_RUN",
+    "reason": "worker killed with exit 137; no complete checkpoint for this measurement"
+  }
 }

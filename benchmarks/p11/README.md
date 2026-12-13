@@ -5,7 +5,7 @@ Frozen 2026-12-13; never tuned against; changes need a Scientist decision.
 Hashes cover raw generator draws only; derived matrices (M) are defined by the recipe and are not hashed, because matmul bytes depend on the CPU's BLAS path. Raw-draw hashes are defined on Linux x86-64 (Windows torch 2.15.0+cpu produced different randn bytes).
 Generator: Linux x86_64 (6.18.58.1-microsoft-standard-WSL2), AMD Ryzen 7 4800H with Radeon Graphics, CPU torch `2.15.0+cpu`, one thread, seeded per row.
 Each recipe uses `D=torch.float64` and `g=torch.Generator().manual_seed(seed)`.
-Hash input bytes are concatenated in manifest hashed_inputs order, with contiguous little-endian float64 payloads.
+Hash input bytes are concatenated in manifest hashed_inputs order when specified, otherwise in inputs order, with contiguous little-endian float64 payloads.
 No tensor blobs or benchmark results are committed.
 
 Regenerate and verify from the repository root:

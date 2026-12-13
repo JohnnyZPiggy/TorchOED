@@ -7,7 +7,7 @@
     "release": "6.18.58.1-microsoft-standard-WSL2",
     "cpu": "AMD Ryzen 7 4800H with Radeon Graphics"
   },
-  "serialization": "float64 contiguous little-endian bytes in hashed_inputs order",
+  "serialization": "float64 contiguous little-endian bytes in hashed_inputs or inputs order",
   "cases": [
     {
       "id": "P11-C1",
@@ -31,10 +31,6 @@
       "recipe": "F=torch.randn((10000,10),generator=g,dtype=D); e=torch.empty(10000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "hashed_inputs": [
-        "F",
-        "w"
-      ],
       "sha256": "9c2a1d13485ddc92dd929db69e6f8bbff6d27b64e459d135031802f697028f0d",
       "hash_scope": "all elements"
     },
@@ -60,10 +56,6 @@
       "recipe": "F=torch.randn((1000000,10),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "hashed_inputs": [
-        "F",
-        "w"
-      ],
       "sha256": "37e333290749398653f9d3b62faded2db0f922bf3cc52a54a2e7646bb087d4cd",
       "hash_scope": "all elements"
     },
@@ -89,10 +81,6 @@
       "recipe": "F=torch.randn((1000000,50),generator=g,dtype=D); e=torch.empty(1000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "hashed_inputs": [
-        "F",
-        "w"
-      ],
       "sha256": "b77401b187b8591257f48d1eddc9ee5ceedf26fb872d032c9d5db1dc62354c5b",
       "hash_scope": "all elements"
     },
@@ -118,10 +106,6 @@
       "recipe": "F=torch.randn((10000000,10),generator=g,dtype=D); e=torch.empty(10000000,dtype=D).exponential_(generator=g); w=e/e.sum()",
       "reference": "Float64 F.T @ (w[:,None] * F).",
       "equal_quality": "Relative Frobenius error <= 1e-12 in float64; within §246 entrywise bound in float32.",
-      "hashed_inputs": [
-        "F",
-        "w"
-      ],
       "sha256": "9f3bef8393b103f98399f956f3ab29355bf65413827d988058978531b08e8ac9",
       "hash_scope": "all elements"
     },
@@ -312,9 +296,6 @@
       "recipe": "a=3*torch.randn(1000000,generator=g,dtype=D)",
       "reference": "Float64 sort, prefix excess threshold and clamp.",
       "equal_quality": "Weights agree to atol=1e-12 with nonnegativity and sum within 1e-12 of 1.",
-      "hashed_inputs": [
-        "a"
-      ],
       "sha256": "22543103eacbd59a58a4216b7f73725a4258558fece19ee22bcd73c78cb39bda",
       "hash_scope": "all elements"
     },
@@ -333,9 +314,6 @@
       "recipe": "a=3*torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Float64 sort, prefix excess threshold and clamp.",
       "equal_quality": "Weights agree to atol=1e-12 with nonnegativity and sum within 1e-12 of 1.",
-      "hashed_inputs": [
-        "a"
-      ],
       "sha256": "e6f7ad62ee5f0699aa944bf643f7fc72b3718fb13de8c5678513ba09727e9004",
       "hash_scope": "all elements"
     },
@@ -354,9 +332,6 @@
       "recipe": "scores=torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Descending float64 sort with unique scores.",
       "equal_quality": "Exact sorted indices and scores for the top k.",
-      "hashed_inputs": [
-        "scores"
-      ],
       "sha256": "518a43bdf05e8415a552ab563abb1f1effcf5e1de5423fe659a062e9c3cacff8",
       "hash_scope": "all elements"
     },
@@ -375,9 +350,6 @@
       "recipe": "scores=torch.randn(10000000,generator=g,dtype=D)",
       "reference": "Descending float64 sort with unique scores.",
       "equal_quality": "Exact sorted indices and scores for the top k.",
-      "hashed_inputs": [
-        "scores"
-      ],
       "sha256": "93f34ec70811c1e6628a31a68c47769b7138567278d4b1bab1fbe87c0067c498",
       "hash_scope": "all elements"
     },

@@ -52,7 +52,7 @@ def record(operator, number, seed, code, reference, quality, *, raw=None, derive
         "id": f"P11-C{number}", "operator": operator,
         "inputs": {name: {"shape": list(tensor.shape), "dtype": "float64"} for name, tensor in tensors.items()},
         "seed": seed, "recipe": code, "reference": reference, "equal_quality": quality,
-        "hashed_inputs": list(sources),
+        **({"hashed_inputs": list(sources)} if raw is not None else {}),
         **({"derived": derived} if derived else {}),
         "sha256": digest(hashed),
         "hash_scope": "all elements" if complete else "first 1,000,000 rows per tensor",
@@ -124,7 +124,7 @@ def manifest():
     return {"frozen": FROZEN, "torch_version": torch.__version__,
             "environment": {"system": platform.system(), "machine": platform.machine(),
                             "release": platform.release(), "cpu": cpu},
-            "serialization": "float64 contiguous little-endian bytes in hashed_inputs order", "cases": list(cases())}
+            "serialization": "float64 contiguous little-endian bytes in hashed_inputs or inputs order", "cases": list(cases())}
 
 
 def readme(data):
@@ -136,7 +136,7 @@ def readme(data):
         f"({data['environment']['release']}), {data['environment']['cpu']}, "
         f"CPU torch `{data['torch_version']}`, one thread, seeded per row.",
         "Each recipe uses `D=torch.float64` and `g=torch.Generator().manual_seed(seed)`.",
-        "Hash input bytes are concatenated in manifest hashed_inputs order, with contiguous little-endian float64 payloads.",
+        "Hash input bytes are concatenated in manifest hashed_inputs order when specified, otherwise in inputs order, with contiguous little-endian float64 payloads.",
         "No tensor blobs or benchmark results are committed.", "",
         "Regenerate and verify from the repository root:", "",
         "```text", "python benchmarks/p11/cases.py", "python benchmarks/p11/cases.py --check", "```", "",

@@ -17,6 +17,9 @@ Documentation = "https://johnnyzpiggy.github.io/TorchOED/"
 Source = "https://github.com/JohnnyZPiggy/TorchOED"
 
 [project.optional-dependencies]
+bayes = []
+inverse = []
+platform = []
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

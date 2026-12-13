@@ -10,6 +10,8 @@
 
 ### Added
 
+- Enable safe D/A candidate screening for Burg mirror descent in `approximate_design` (§237, #1647).
+
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).
 - Add `examples/approximate_rounding.py`, a runnable approximate D-optimal design rounded to 9 runs, tested in CI (#721).

@@ -44,7 +44,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
     (O(log t / t) rate for boundary optima; may need many iterations).
     screen_every >= 1 permanently removes §189 (a) (D) or §190 q=-1 (A) safe-screened
-    rows during multiplicative or away steps, doubling the interval after a pass that
+    rows during multiplicative, away or mirror steps, doubling the interval after a pass that
     removes no row and resetting to screen_every when rows are removed; the full optimum
     and full-set efficiency bound are preserved.
     """
@@ -62,14 +62,14 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError("method must be pairwise, or away/multiplicative/mirror with 2D F")
     if method == "mirror" and (criterion not in ("D", "A") or B is not None):
         raise ValueError("method='mirror' requires criterion in ('D', 'A') and B is None")
-    if screen_every > 0 and (criterion not in ("D", "A") or method not in ("multiplicative", "away") or F.ndim != 2 or B is not None):
-        raise ValueError("screen_every >= 1 requires criterion in ('D', 'A'), method in ('multiplicative', 'away'), 2D F and B is None")
+    if screen_every > 0 and (criterion not in ("D", "A") or method not in ("multiplicative", "away", "mirror") or F.ndim != 2 or B is not None):
+        raise ValueError("screen_every >= 1 requires criterion in ('D', 'A'), method in ('multiplicative', 'away', 'mirror'), 2D F and B is None")
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     if method == "multiplicative":
         return _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every)
     if method == "mirror":
-        return _mirror_design(F, criterion, tol, max_iter, initial_weights)
+        return _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every)
     p = F.shape[1]
     if criterion == "I":
         if (B is None or B.dtype != F.dtype or B.device != F.device

@@ -795,11 +795,14 @@
  "regret_robust_design": {
   "keys": [
    "gap",
+   "halvings",
    "iterations",
    "lam",
    "lower",
    "opt_bounds",
+   "rate_bound",
    "reason",
+   "step_sum",
    "upper",
    "weights",
    "worst_efficiency_lower"

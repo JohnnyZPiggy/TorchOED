@@ -13,20 +13,23 @@ def spce_policy_design(
     *, T: int, L: int, n: int, steps: int, lr: float = 0.01,
     n_eval: int | None = None, generator: torch.Generator | None = None,
     betas: tuple[float, float] = (0.9, 0.999), lr_gamma: float = 1.0, lr_decay_every: int = 1000,
+    optimizer: torch.optim.Optimizer | None = None,
 ) -> dict[str, float | int | torch.Tensor]:
     """Train a sequential design policy by pathwise sPCE gradients (P7 gate §199 (a)).
 
     Training values in ``history`` are biased-low sPCE bounds (§196), not I_T; final
     bounds use fresh float64 Monte Carlo draws with SE from independent contrasts (§199 (d)).
     Foster et al. (2021, App. C.1) DAD settings: ``betas=(0.8, 0.998)``, ``lr_gamma=0.98``, ``lr_decay_every=1000``.
+    Pass the same ``optimizer`` to consecutive calls to continue training without resetting Adam's moments.
     """
     if type(T) is not int or T < 1 or type(L) is not int or L < 1 or type(n) is not int or n < 2:
         raise ValueError("require int T >= 1, L >= 1, and n >= 2")
-    if (type(steps) is not int or steps < 1 or isinstance(lr, bool)
-            or not isinstance(lr, (int, float)) or lr != lr or abs(lr) == float("inf") or lr <= 0.0
+    if (type(steps) is not int or steps < 1
+            or (optimizer is None and (isinstance(lr, bool) or not isinstance(lr, (int, float))
+                                       or lr != lr or abs(lr) == float("inf") or lr <= 0.0))
             or (n_eval is not None and (type(n_eval) is not int or n_eval < 2))):
         raise ValueError("require int steps >= 1, finite lr > 0, and int n_eval >= 2")
-    opt = torch.optim.Adam(policy.parameters(), lr=float(lr), betas=betas)
+    opt = torch.optim.Adam(policy.parameters(), lr=float(lr), betas=betas) if optimizer is None else optimizer
     sched = torch.optim.lr_scheduler.StepLR(opt, step_size=lr_decay_every, gamma=lr_gamma)
     history = torch.empty(steps, dtype=torch.float64)
     for step in range(steps):

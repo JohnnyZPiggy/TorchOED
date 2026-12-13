@@ -1,5 +1,7 @@
 """Chambolle–Pock solver and primal/dual certificates for D/A design (§240)."""
 import torch
+from ..operators.projections import _project_simplex
+from ..operators.spectral import _cholesky_logdet
 
 
 _T0, _BETA, _DELTA, _MU = 1.0, 1.0, 0.99, 0.7
@@ -28,17 +30,9 @@ def _dual_prox(H, criterion, sigma):
     return (U * dual) @ U.mT
 
 
-def _simplex_projection(a):
-    descending = a.sort(descending=True).values
-    counts = torch.arange(1, len(a) + 1, dtype=a.dtype, device=a.device)
-    # The largest prefix excess is the simplex threshold without a host index.
-    threshold = ((descending.cumsum(0) - 1) / counts).max()
-    return (a - threshold).clamp_min(0)
-
-
 def _pdhg_step(F, criterion, w, w_bar, S, sigma, tau):
     S_new = _dual_prox(S - sigma * (F.mT @ (w_bar[:, None] * F)), criterion, sigma)
-    w_new = _simplex_projection(w + tau * ((F @ S_new) * F).sum(dim=-1))
+    w_new = _project_simplex(w + tau * ((F @ S_new) * F).sum(dim=-1))
     return w_new, 2 * w_new - w, S_new
 
 
@@ -49,7 +43,7 @@ def _pdhg_linesearch_step(F, criterion, w, S, previous_t, previous_theta):
     while True:
         theta = t / previous_t
         extrapolated = S_new + theta * change
-        trial = _simplex_projection(w + _BETA * t * ((F @ extrapolated) * F).sum(dim=-1))
+        trial = _project_simplex(w + _BETA * t * ((F @ extrapolated) * F).sum(dim=-1))
         d = trial - w
         Kd = F.mT @ (d[:, None] * F)
         if bool(_BETA * t**2 * Kd.square().sum() <= _DELTA**2 * d.square().sum()):
@@ -66,7 +60,7 @@ def _pdhg_bounds(F, criterion, w, S, eye):
     max_s = ((F @ S) * F).sum(dim=-1).amax(dim=-1)
     p = F.shape[1]
     if criterion == "D":
-        value = 2 * L.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1)
+        value = _cholesky_logdet(L)
         primal = p / whitened.square().sum(dim=-2).amax(dim=-1)
         dual = ((torch.linalg.slogdet(S).logabsdet + value) / p).exp() * (p / max_s)
     else:

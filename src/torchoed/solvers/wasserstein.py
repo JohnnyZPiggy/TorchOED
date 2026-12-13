@@ -1,5 +1,6 @@
 """1-Wasserstein distributionally robust D-optimal design over finite scenarios (§212)."""
 import torch
+from ..criteria.optimality import _scenario_stats
 
 from ..operators.projections import _w_entropic_prox
 
@@ -51,19 +52,6 @@ def wasserstein_nature(
     Q = gamma.sum(dim=0)
     return {"value": float((Q * ell).sum().item()), "Q": Q, "gamma": gamma, "lam": lam,
             "transport_cost": float((gamma * cost).sum().item())}
-
-
-def _scenario_stats(F: torch.Tensor, w: torch.Tensor, logdet_opt: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    p = F.shape[-1]
-    L = torch.linalg.cholesky((F * w[:, None]).transpose(-1, -2) @ F)
-    ell = (2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - logdet_opt) / p
-    Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
-    return ell, (Z * Z).sum(-2) / p
-
-
-_MP_ETA_MAX = 1.0
-_MP_THETA = 1.5
-_MP_ETA0 = 1.0
 
 
 def _bregman_div(w1: torch.Tensor, g1: torch.Tensor, w2: torch.Tensor, g2: torch.Tensor) -> float:

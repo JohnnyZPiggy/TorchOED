@@ -58,6 +58,10 @@ def exact_information(F: torch.Tensor, ids: torch.Tensor, *, normalized: bool = 
     return _finite_output(M / X.shape[-2] if normalized else M)
 
 
+def _gram(F, w):
+    return F.mT @ (w[..., None] * F)
+
+
 def weighted_information(F: torch.Tensor, w: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor:
     """Probability-weighted information, not sample counts; no dense diagonal."""
     _features(F, max_elements)
@@ -70,4 +74,4 @@ def weighted_information(F: torch.Tensor, w: torch.Tensor, *, max_elements: int 
     _reject((~torch.isfinite(w) | (w < 0)).any(dim=-1), "weights must be finite and nonnegative")
     tolerance = 64 * torch.finfo(F.dtype).eps
     _reject((w.sum(dim=-1) - 1).abs() > tolerance, "weights must sum to 1")
-    return _finite_output(F.mT @ (w[..., None] * F))
+    return _finite_output(_gram(F, w))

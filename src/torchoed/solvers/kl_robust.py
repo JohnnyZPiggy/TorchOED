@@ -1,5 +1,6 @@
 """KL-ambiguity distributionally robust D-optimal approximate design (§186, §194)."""
 import torch
+from ..criteria.optimality import _scenario_stats
 
 from ..operators.information import weighted_information
 from ..operators.projections import _project_simplex
@@ -36,14 +37,6 @@ def _kl_ball_prox(a: torch.Tensor, lam: torch.Tensor, q: torch.Tensor, rho: floa
         lo, hi = float(ts[idx]), float(ts[idx + 1])
     zt = log_q + lo * h
     return (zt - torch.logsumexp(zt, dim=0)).exp()
-
-
-def _scenario_stats(F: torch.Tensor, w: torch.Tensor, c: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    p = F.shape[-1]
-    L = torch.linalg.cholesky((F * w[:, None]).transpose(-1, -2) @ F)
-    l = (2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - c) / p
-    Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
-    return l, (Z * Z).sum(-2) / p
 
 
 def _worst_prior(l: torch.Tensor, q: torch.Tensor, rho: float) -> tuple[torch.Tensor, float]:

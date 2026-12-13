@@ -3,6 +3,7 @@ import torch
 
 from .._validation import budget, floating
 from ..operators.information import _reject, exact_information
+from ..operators.spectral import _cholesky_logdet
 
 
 def _symmetric(M, max_elements):
@@ -40,7 +41,7 @@ def _score(value):
 def d_optimality(M: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor:
     """Maximize logdet(M); singular/indefinite input raises ValueError."""
     L = _cholesky(M, max_elements)
-    return _score(2 * L.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1))
+    return _score(_cholesky_logdet(L))
 
 
 def a_optimality(M: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor:
@@ -124,3 +125,11 @@ def i_optimality(M: torch.Tensor, W: torch.Tensor, *, max_elements: int = 1_000_
     if W.device != M.device or W.shape != M.shape: raise ValueError("W must match M's shape and device")
     W, _ = _symmetric(W, max_elements)
     return _score(-torch.cholesky_solve(W, L).diagonal(dim1=-2,dim2=-1).sum(dim=-1))
+
+
+def _scenario_stats(F: torch.Tensor, w: torch.Tensor, c: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    p = F.shape[-1]
+    L = torch.linalg.cholesky((F * w[:, None]).transpose(-1, -2) @ F)
+    l = (_cholesky_logdet(L) - c) / p
+    Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
+    return l, (Z * Z).sum(-2) / p

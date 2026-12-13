@@ -9,13 +9,14 @@ import json
 import math
 import pathlib
 import platform
+import tempfile
 import time
 
 import torch
 import torch.nn as nn
 
 from torchoed.bayes import policy_eig_bounds
-from torchoed.solvers.policy import spce_policy_design
+from torchoed.solvers import policy as policy_solver
 
 # Model constants (Foster et al. 2021, arXiv:2103.02438, Appendix C.1)
 K_SOURCES = 2
@@ -214,6 +215,108 @@ def load_stage(directory, stage, device):
     return state
 
 
+def _write_atomic(path, raw):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_bytes(raw)
+    temporary.replace(path)
+
+
+def _train_with_checkpoints(policy, optimizer, generator, model, options, directory, stage,
+                            steps, interval=2000, stop_after=None):
+    manifest = directory / f"stage{stage}-progress.json"
+    device = next(policy.parameters()).device
+    completed, elapsed = 0, 0.
+    history = []
+    if manifest.exists():
+        entry = json.loads(manifest.read_bytes())
+        path = directory / entry["checkpoint"]
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+            raise ValueError("intra-stage checkpoint hash mismatch")
+        state = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+        completed = state["step"]
+        if state["stage"] != stage or not 0 < completed <= steps:
+            raise ValueError("intra-stage checkpoint has the wrong stage or step")
+        policy.load_state_dict(state["policy"])
+        optimizer.load_state_dict(state["optimizer"])
+        generator.set_state(state["generator"])
+        torch.set_rng_state(state["cpu_rng"])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(state["cuda_rng"], device)
+        history = [state["history"]]
+        elapsed = state["seconds"]
+
+    # Per-call evaluation must not consume draws from the next training block.
+    evaluate = policy_solver.policy_eig_bounds
+    def evaluate_without_advancing(*args, **kwargs):
+        kwargs["generator"] = generator.clone_state()
+        devices = [device] if device.type == "cuda" else []
+        with torch.random.fork_rng(devices=devices):
+            return evaluate(*args, **kwargs)
+
+    prior, simulate, likelihood = model
+    policy_solver.policy_eig_bounds = evaluate_without_advancing
+    try:
+        while completed < steps:
+            block = min(interval, steps - completed)
+            started = time.perf_counter()
+            result = policy_solver.spce_policy_design(
+                policy, simulate, likelihood, prior, steps=block,
+                optimizer=optimizer, generator=generator, **options,
+            )
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            elapsed += time.perf_counter() - started
+            completed += block
+            history.append(result["history"].detach().cpu())
+            payload = io.BytesIO()
+            torch.save(dict(policy=policy.state_dict(), optimizer=optimizer.state_dict(),
+                            generator=generator.get_state(), stage=stage, step=completed,
+                            cpu_rng=torch.get_rng_state(),
+                            cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+                            history=torch.cat(history), seconds=elapsed), payload)
+            raw = payload.getvalue()
+            if len(raw) > 50_000_000:
+                raise ValueError(f"intra-stage checkpoint exceeds 50 MB: {len(raw)} bytes")
+            checkpoint = directory / f"stage{stage}-step{completed}.pt"
+            _write_atomic(checkpoint, raw)
+            entries = json.loads(manifest.read_bytes()).get("history", []) if manifest.exists() else []
+            entry = dict(checkpoint=checkpoint.name, step=completed, bytes=len(raw),
+                         sha256=hashlib.sha256(raw).hexdigest())
+            _write_atomic(manifest, json.dumps(dict(entry, history=entries + [entry])).encode())
+            if stop_after is not None and completed >= stop_after:
+                break
+    finally:
+        policy_solver.policy_eig_bounds = evaluate
+    return torch.cat(history), elapsed
+
+
+def _checkpoint_self_check():
+    device = torch.device("cpu")
+    model = make_model(device, torch.float32)
+    options = dict(T=2, L=3, n=8, n_eval=2, lr_gamma=.98, lr_decay_every=100)
+    def init():
+        torch.manual_seed(1625)
+        policy = DADLocationPolicy()
+        optimizer = torch.optim.Adam(policy.parameters(), lr=5e-5, betas=(.8, .998))
+        return policy, optimizer, torch.Generator().manual_seed(1626)
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = pathlib.Path(temporary)
+        uninterrupted, resumed = root / "uninterrupted", root / "resumed"
+        uninterrupted.mkdir()
+        resumed.mkdir()
+        original = init()
+        _train_with_checkpoints(*original, model, options, uninterrupted, 1, 600, interval=600)
+        first = init()
+        _train_with_checkpoints(*first, model, options, resumed, 1, 600, interval=200, stop_after=200)
+        restored = init()
+        _train_with_checkpoints(*restored, model, options, resumed, 1, 600, interval=200)
+        assert all(torch.equal(a, b) for a, b in zip(original[0].parameters(), restored[0].parameters(), strict=True))
+        assert torch.equal(original[2].get_state(), restored[2].get_state())
+        print("PASS: 600 uninterrupted steps equal 200 + restore + 400 steps, parameters and generator")
+
+
 def run_stage(
     stage_idx: int,
     stage_steps: list[int],
@@ -239,25 +342,16 @@ def run_stage(
         optimizer.load_state_dict(state["optimizer"])
     stage_lr = optimizer.param_groups[0]["lr"]
 
-    prior_sample, simulate, log_likelihood = make_model(device, train_dtype)
+    model = make_model(device, train_dtype)
     train_gen = torch.Generator(device=device).manual_seed(args.seed + 1 + stage_idx)
-
-    t0 = time.perf_counter()
-    train_out = spce_policy_design(
-        policy, simulate, log_likelihood, prior_sample,
-        T=args.T, L=args.L_train, n=args.n_train, steps=steps, optimizer=optimizer,
-        lr_gamma=args.lr_gamma,
-        lr_decay_every=args.lr_decay_every,
-        n_eval=2, generator=train_gen,
+    options = dict(T=args.T, L=args.L_train, n=args.n_train, n_eval=2,
+                   lr_gamma=args.lr_gamma, lr_decay_every=args.lr_decay_every)
+    hist, elapsed = _train_with_checkpoints(
+        policy, optimizer, train_gen, model, options, ckpt_dir, stage_idx + 1, steps,
     )
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    elapsed = time.perf_counter() - t0
     peak_mem_mb = (
         torch.cuda.max_memory_allocated(device) / (1024 ** 2) if device.type == "cuda" else 0.0
     )
-
-    hist = train_out["history"].detach().cpu()
     checkpoint_bytes = save_stage(ckpt_dir, stage_idx + 1, policy, optimizer, train_gen)
     meta = {
         "stage": stage_idx,
@@ -345,7 +439,7 @@ def run_eval(
                 "emitter": "Linear(16, 2)",
             },
             "optimizer_note": (
-                "Three consecutive spce_policy_design calls (16k, 16k, 18k) on the same policy with "
+                "Three stages (16k, 16k, 18k), checkpointed every 2,000 steps, on the same policy with "
                 "Adam(betas=(0.8, 0.998)), lr_gamma=0.98 every 1000 steps, and continuous stage base "
                 "lr = 5e-5 * 0.98^(offset/1000). "
                 "Policy and Adam moments are restored at the two stage boundaries."
@@ -400,7 +494,11 @@ def main() -> None:
     p.add_argument("--ckpt-dir", type=pathlib.Path, default=pathlib.Path("dad_ckpt"))
     p.add_argument("--stage", choices=("0", "1", "2", "eval", "all"), default="all")
     p.add_argument("--out", type=pathlib.Path, default=None)
+    p.add_argument("--self-check", action="store_true")
     args = p.parse_args()
+    if args.self_check:
+        _checkpoint_self_check()
+        return
 
     device = torch.device(args.device)
     train_dtype = torch.float32 if args.train_dtype == "float32" else torch.float64

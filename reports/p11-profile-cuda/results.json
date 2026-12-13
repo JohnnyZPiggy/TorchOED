@@ -121,7 +121,107 @@
     {
       "case": "approximate:D:away:100000",
       "cuda": {
-        "status": "RUNNING"
+        "status": "PASS",
+        "seconds": 3.0136160529999643,
+        "value": 12.0567697745278,
+        "efficiency_bound": 0.9999990025590404,
+        "iterations": 1638.0,
+        "peak_cuda_bytes": 44532224
+      },
+      "shape": [
+        100000,
+        10
+      ],
+      "cpu": {
+        "status": "PASS",
+        "seconds": 2.2472723159999646,
+        "value": 12.056769774527767,
+        "efficiency_bound": 0.999999002559036,
+        "iterations": 1638.0
+      },
+      "cpu_over_cuda": 0.7457062467406465,
+      "profile": {
+        "status": "PASS",
+        "top_cuda_kernels_us": [
+          [
+            "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::MaxNanFunctor<double> >, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::MaxNanFunctor<double> >, unsigned int, double, 4, 4>)",
+            63424.48199999934
+          ],
+          [
+            "void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_64x32_16x4_tn_align1>(cutlass_80_tensorop_d884gemm_64x32_16x4_tn_align1::Params)",
+            58754.43999999981
+          ],
+          [
+            "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4> >(at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4>)",
+            21328.619999999515
+          ],
+          [
+            "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::TensorIterator&)::{lambda(long, long)#1}>, unsigned int, long, 4, 4> >(at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::TensorIterator&)::{lambda(long, long)#1}>, unsigned int, long, 4, 4>)",
+            6430.725000000228
+          ],
+          [
+            "Memcpy DtoH (Device -> Pinned)",
+            2452.568000001247
+          ],
+          [
+            "void batch_trsm_right_kernel<double, 64, 4, 3, false, true, false>(cublasTrsmBatchParams2<double>, double, double const*, int)",
+            1924.805000000004
+          ],
+          [
+            "void at::native::vectorized_elementwise_kernel<2, at::native::AUnaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 2ul>, false>(int, at::native::AUnaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 2ul>)",
+            1744.223999999975
+          ],
+          [
+            "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>)",
+            1680.9260000002719
+          ],
+          [
+            "void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1>(cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1::Params)",
+            1430.50000000008
+          ],
+          [
+            "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+            1385.4420000000573
+          ]
+        ],
+        "family_share": {
+          "Gram": 0.3434731098356164,
+          "factorization/solve": 0.011672239504699537,
+          "sensitivity/reduction": 0.5344125323310486,
+          "top-k": 0.0,
+          "projection": 0.005831955486860653,
+          "other": 0.10461016284177485
+        },
+        "host_syncs": 3886,
+        "syncs_per_iteration": 19.43,
+        "profile_iterations": 200
+      },
+      "float32": {
+        "status": "NOT_RUN",
+        "wall_seconds": 2.5399998548891745e-07,
+        "reason": "The frozen FP32 search is multiplicative; no validated float32 variant for this method"
+      }
+    },
+    {
+      "case": "approximate:D:mirror:100000",
+      "cuda": {
+        "status": "PASS",
+        "seconds": 5.723741152999992,
+        "value": 0.4380366801794223,
+        "efficiency_bound": 0.26067577047191537,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 35723264
+      },
+      "shape": [
+        100000,
+        10
+      ],
+      "cpu": {
+        "status": "PASS",
+        "seconds": 7.244472827000038,
+        "value": 0.4380366801794222,
+        "efficiency_bound": 0.26067577047191526,
+        "iterations": 2000.0
       }
     }
   ],

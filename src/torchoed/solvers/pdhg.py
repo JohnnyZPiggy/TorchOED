@@ -2,8 +2,11 @@
 import torch
 
 
-def _pdhg_step(F, criterion, w, w_bar, S, sigma, tau):
-    eigenvalues, U = torch.linalg.eigh(S - sigma * (F.mT @ (w_bar[:, None] * F)))
+_T0, _BETA, _DELTA, _MU = 1.0, 1.0, 0.99, 0.7
+
+
+def _dual_prox(H, criterion, sigma):
+    eigenvalues, U = torch.linalg.eigh(H)
     b = eigenvalues
     if criterion == "D":
         radical = (b.square() + 4 * sigma).sqrt()
@@ -22,14 +25,36 @@ def _pdhg_step(F, criterion, w, w_bar, S, sigma, tau):
         r = torch.where(discriminant >= 0, cardano, 2 * radius * angle.cos())
         r = r - (r.pow(3) - b * r - sigma) / (3 * r.square() - b)
         dual = r.square()
-    S_new = (U * dual) @ U.mT
-    a = w + tau * ((F @ S_new) * F).sum(dim=-1)
+    return (U * dual) @ U.mT
+
+
+def _simplex_projection(a):
     descending = a.sort(descending=True).values
     counts = torch.arange(1, len(a) + 1, dtype=a.dtype, device=a.device)
     # The largest prefix excess is the simplex threshold without a host index.
     threshold = ((descending.cumsum(0) - 1) / counts).max()
-    w_new = (a - threshold).clamp_min(0)
+    return (a - threshold).clamp_min(0)
+
+
+def _pdhg_step(F, criterion, w, w_bar, S, sigma, tau):
+    S_new = _dual_prox(S - sigma * (F.mT @ (w_bar[:, None] * F)), criterion, sigma)
+    w_new = _simplex_projection(w + tau * ((F @ S_new) * F).sum(dim=-1))
     return w_new, 2 * w_new - w, S_new
+
+
+def _pdhg_linesearch_step(F, criterion, w, S, previous_t, previous_theta):
+    S_new = _dual_prox(S - previous_t * (F.mT @ (w[:, None] * F)), criterion, previous_t)
+    change = S_new - S
+    t = previous_t * (1 + previous_theta) ** 0.5
+    while True:
+        theta = t / previous_t
+        extrapolated = S_new + theta * change
+        trial = _simplex_projection(w + _BETA * t * ((F @ extrapolated) * F).sum(dim=-1))
+        d = trial - w
+        Kd = F.mT @ (d[:, None] * F)
+        if bool(_BETA * t**2 * Kd.square().sum() <= _DELTA**2 * d.square().sum()):
+            return trial, S_new, t, theta
+        t *= _MU
 
 
 def _pdhg_bounds(F, criterion, w, S, eye):
@@ -67,21 +92,24 @@ def _pdhg_design(F, criterion, tol, max_iter, initial_weights):
             raise ValueError("initial_weights must match F and be a probability vector (m,)")
         w = initial_weights.clone()
     eye = torch.eye(p, dtype=F.dtype, device=F.device)
-    S = eye
-    w_bar = w
-    average_w, average_S = torch.zeros_like(w), torch.zeros_like(S)
-    sigma = 1 / (1 + F.square().sum())
-    tau = sigma / 4
+    chol, info = torch.linalg.cholesky_ex(F.mT @ (w[:, None] * F))
+    if bool(info != 0):
+        raise ValueError("PDHG requires positive-definite information at the initial design")
+    S = torch.cholesky_inverse(chol)
+    if criterion == "A":
+        S = S @ S
+    average_w = torch.zeros_like(w)
+    t, theta, step_sum = _T0, 1.0, 0.0
     value, primal, dual = _pdhg_bounds(F, criterion, w, S, eye)
     best_w, best_value, best_bound = w, value, torch.maximum(primal, dual)
     for k in range(1, max_iter + 1):
         if bool(best_bound >= 1 - tol):
             break
-        w, w_bar, S = _pdhg_step(F, criterion, w, w_bar, S, sigma, tau)
-        average_w += (w - average_w) / k
-        average_S += (S - average_S) / k
+        w, S, t, theta = _pdhg_linesearch_step(F, criterion, w, S, t, theta)
+        step_sum += t
+        average_w += (t / step_sum) * (w - average_w)
         designs = torch.stack((best_w, w, average_w))
-        values, primal, dual = _pdhg_bounds(F, criterion, designs[1:], torch.stack((S, average_S)), eye)
+        values, primal, dual = _pdhg_bounds(F, criterion, designs[1:], S, eye)
         candidates = torch.cat((best_bound[None], torch.maximum(primal, dual)))
         best_bound, index = candidates.max(dim=0)
         # Gather a scalar index on-device, including on CUDA.

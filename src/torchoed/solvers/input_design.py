@@ -55,6 +55,25 @@ def _validate_oe_model(b, f, sigma, n_grid):
             raise ValueError("F polynomial must be stable (all roots |z| < 1)")
 
 
+def _oe_l_matrix(b, f, L, omega_c):
+    p = b.numel() + f.numel()
+    if (L is None) == (omega_c is None):
+        raise ValueError("criterion='L' requires exactly one of L or omega_c")
+    if L is not None:
+        if (
+            L.ndim != 2 or L.dtype != torch.float64 or L.shape[0] != p or L.shape[1] < 1
+            or not bool(torch.isfinite(L).all())
+        ):
+            raise ValueError("L must be finite float64 with shape (p, r), r >= 1")
+        return L.to(device=b.device)
+    assert omega_c is not None
+    oc_t = torch.tensor([float(omega_c)], dtype=torch.float64, device=b.device)
+    if not bool(torch.isfinite(oc_t).all()) or omega_c < 0.0 or omega_c > torch.pi:
+        raise ValueError("omega_c must be finite in [0, pi]")
+    gc = _oe_gamma(oc_t, b, f)[0]
+    return gc.real[:, None] if omega_c in (0.0, torch.pi) else torch.stack([gc.real, gc.imag], dim=1)
+
+
 def input_spectrum_design(
     b: torch.Tensor,
     f: torch.Tensor,
@@ -89,24 +108,7 @@ def input_spectrum_design(
             raise ValueError("omegas must be 1-D finite float64 in [0, pi]")
         om = omegas.to(device=dev)
 
-    L_mat: torch.Tensor | None = None
-    if criterion == "L":
-        if (L is None) == (omega_c is None):
-            raise ValueError("criterion='L' requires exactly one of L or omega_c")
-        if L is not None:
-            if (
-                L.ndim != 2 or L.dtype != torch.float64 or L.shape[0] != p or L.shape[1] < 1
-                or not bool(torch.isfinite(L).all())
-            ):
-                raise ValueError("L must be finite float64 with shape (p, r), r >= 1")
-            L_mat = L.to(device=dev)
-        else:
-            assert omega_c is not None
-            oc_t = torch.tensor([float(omega_c)], dtype=torch.float64, device=dev)
-            if not bool(torch.isfinite(oc_t).all()) or omega_c < 0.0 or omega_c > torch.pi:
-                raise ValueError("omega_c must be finite in [0, pi]")
-            gc = _oe_gamma(oc_t, b, f)[0]
-            L_mat = gc.real[:, None] if omega_c in (0.0, torch.pi) else torch.stack([gc.real, gc.imag], dim=1)
+    L_mat = _oe_l_matrix(b, f, L, omega_c) if criterion == "L" else None
 
     m = om.shape[0]
     gamma = _oe_gamma(om, b, f)
@@ -222,7 +224,7 @@ def _merge_spectrum(omega, weights, split):
     return weighted / mass, mass / mass.sum()
 
 
-def _oe_newton(b, f, omega, w, sigma, value):
+def _oe_newton(b, f, omega, w, sigma, value, L=None):
     interior = (omega > 0) & (omega < torch.pi)
     n = w.numel()
     point = torch.cat((w, omega[interior]))
@@ -232,19 +234,28 @@ def _oe_newton(b, f, omega, w, sigma, value):
 
     def objective(point):
         om, wt = unpack(point)
-        return torch.linalg.slogdet(_oe_information(b, f, om, wt, sigma)).logabsdet
+        M = _oe_information(b, f, om, wt, sigma)
+        if L is not None:
+            return -(L * torch.linalg.solve(M, L)).sum()
+        return torch.linalg.slogdet(M).logabsdet
 
     gradient = torch.autograd.functional.jacobian(objective, point)
     hessian = torch.autograd.functional.hessian(objective, point)
     constraint = torch.cat((w.new_ones(n), w.new_zeros(point.numel() - n)))
     bordered = point.new_zeros((point.numel() + 1, point.numel() + 1))
     bordered[:-1, :-1], bordered[:-1, -1], bordered[-1, :-1] = hessian, -constraint, constraint
-    residual = torch.cat((gradient - (b.numel() + f.numel()) * constraint, (w.sum() - 1)[None]))
+    multiplier = b.numel() + f.numel() if L is None else value
+    residual = torch.cat((gradient - multiplier * constraint, (w.sum() - 1)[None]))
     step, info = torch.linalg.solve_ex(bordered, -residual)
     candidate = point + step[:-1]
     om, wt = unpack(candidate)
     if bool(info == 0 and (wt > 0).all() and (om >= 0).all() and (om <= torch.pi).all()):
         trial = _oe_information(b, f, om, wt / wt.sum(), sigma)
+        if L is not None:
+            chol, info = torch.linalg.cholesky_ex(trial)
+            if bool(info == 0 and (L * torch.cholesky_solve(L, chol)).sum() <= value):
+                return om, wt / wt.sum()
+            return None
         sign, logdet = torch.linalg.slogdet(trial)
         if bool(sign == 1 and logdet >= value):
             return om, wt / wt.sum()
@@ -254,14 +265,19 @@ def _oe_newton(b, f, omega, w, sigma, value):
 def input_spectrum_refine(
     b: torch.Tensor, f: torch.Tensor, *,
     start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0,
-    tol: float = 1e-10, max_iter: int = 500,
+    tol: float = 1e-10, max_iter: int = 500, criterion: str = "D",
+    L: torch.Tensor | None = None, omega_c: float | None = None,
 ) -> dict[str, torch.Tensor | float | int]:
-    """Refine a D-optimal OE spectrum with a float64 continuum bound, not an interval enclosure (§244)."""
+    """Refine a D or L/c OE spectrum with a float64 bound, not an interval enclosure (§244–§245)."""
     _validate_oe_model(b, f, sigma, 1)
     if not 0 <= tol < 1 or type(max_iter) is not int or max_iter < 0:
         raise ValueError("require 0 <= tol < 1 and nonnegative integer max_iter")
+    if criterion not in ("D", "L"):
+        raise ValueError(f"unknown criterion: {criterion!r}")
+    L_mat = _oe_l_matrix(b, f, L, omega_c) if criterion == "L" else None
     if start is None:
-        start = input_spectrum_design(b, f, criterion="D", n_grid=256, tol=1e-6, sigma=sigma)
+        start = input_spectrum_design(b, f, criterion=criterion, L=L, omega_c=omega_c,
+                                      n_grid=256, tol=1e-6, sigma=sigma)
     omega, w = start.get("omegas"), start.get("weights")
     if (not isinstance(omega, torch.Tensor) or not isinstance(w, torch.Tensor)
             or omega.ndim != 1 or omega.shape != w.shape or not omega.numel()
@@ -276,28 +292,54 @@ def input_spectrum_refine(
     p = b.numel() + f.numel()
     for iteration in range(max_iter + 1):
         M = _oe_information(b, f, omega, w, sigma)
-        chol = torch.linalg.cholesky(M)
-        value = 2 * chol.diagonal().log().sum()
-        maximum, maximum_omega = _continuum_max_d(b, f, torch.cholesky_inverse(chol) / sigma**2)
-        bound = min(1.0, p / float(maximum))
-        if bound >= 1 - tol or iteration == max_iter:
+        if L_mat is None:
+            chol = torch.linalg.cholesky(M)
+            value = 2 * chol.diagonal().log().sum()
+            maximum, maximum_omega = _continuum_max_d(b, f, torch.cholesky_inverse(chol) / sigma**2)
+            bound = min(1.0, p / float(maximum))
+            singular = False
+        else:
+            eye = torch.eye(p, dtype=M.dtype, device=M.device)
+            eps = torch.linalg.matrix_norm(M, ord=2).clamp_min(1) * 2**-26
+            Y = torch.linalg.solve(M + eps * eye, L_mat)
+            maximum, _ = _continuum_max_d(b, f, (Y @ Y.mT) / sigma**2)
+            solution = torch.linalg.pinv(M, hermitian=True) @ L_mat
+            value = (L_mat * solution).sum()
+            estimable = torch.allclose(M @ solution, L_mat, rtol=1e-8, atol=1e-12)
+            if not estimable:
+                value = M.new_tensor(float("inf"))
+                bound = 0.0
+            elif not bool(maximum > 0):
+                bound = 1.0 if not bool(L_mat.any()) else 0.0
+            else:
+                bound = min(1.0, float((L_mat * Y).sum().square() / (maximum * value)))
+            chol, info = torch.linalg.cholesky_ex(M)
+            singular = bool(info != 0)
+        if bound >= 1 - tol or iteration == max_iter or singular:
             amplitudes = torch.where((omega > 0) & (omega < torch.pi), (2 * w).sqrt(), w.sqrt())
             return dict(weights=w, omegas=omega, information=M, value=value,
                         efficiency_bound=bound, amplitudes=amplitudes, iterations=iteration)
-        proposal = _oe_newton(b, f, omega, w, sigma, value)
+        proposal = (_oe_newton(b, f, omega, w, sigma, value) if L_mat is None
+                    else _oe_newton(b, f, omega, w, sigma, value, L_mat))
         if proposal is None:
-            atom = _oe_information(b, f, maximum_omega[None], w.new_ones(1), sigma)
-            whitened = torch.linalg.solve_triangular(chol, atom, upper=False)
-            whitened = torch.linalg.solve_triangular(chol, whitened.mT, upper=False).mT
-            slopes = torch.linalg.eigvalsh(whitened).clamp_min(0) - 1
-            lo, hi = 0., 1.
-            for _ in range(60):
-                mid = (lo + hi) / 2
-                if bool((slopes / (1 + mid * slopes)).sum() > 0):
-                    lo = mid
-                else:
-                    hi = mid
-            step = (lo + hi) / 2
+            if L_mat is None:
+                atom = _oe_information(b, f, maximum_omega[None], w.new_ones(1), sigma)
+                whitened = torch.linalg.solve_triangular(chol, atom, upper=False)
+                whitened = torch.linalg.solve_triangular(chol, whitened.mT, upper=False).mT
+                slopes = torch.linalg.eigvalsh(whitened).clamp_min(0) - 1
+                lo, hi = 0., 1.
+                for _ in range(60):
+                    mid = (lo + hi) / 2
+                    if bool((slopes / (1 + mid * slopes)).sum() > 0):
+                        lo = mid
+                    else:
+                        hi = mid
+                step = (lo + hi) / 2
+            else:
+                exact = torch.cholesky_solve(L_mat, chol)
+                _, maximum_omega = _continuum_max_d(b, f, (exact @ exact.mT) / sigma**2)
+                gamma = _oe_gamma(maximum_omega[None], b, f)[0] / sigma
+                step = _bisect_l_step(chol, gamma.real, gamma.imag, L_mat)
             omega, w = torch.cat((omega, maximum_omega[None])), torch.cat(((1 - step) * w, w.new_tensor([step])))
         else:
             omega, w = proposal

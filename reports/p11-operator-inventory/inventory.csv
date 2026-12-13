@@ -1,0 +1,263 @@
+family,file,function,first_line,lines,call_sites,canonical,duplicate_of,notes
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/analysis.py,fit_reml,153,101,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/bayes.py,linear_gaussian_eig,8,8,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/bayes.py,greedy_eig_design,18,19,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/blocks.py,block_design_diagnostics,10,48,src/torchoed/blocks.py:block_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/continuous.py,_certificate,9,44,src/torchoed/certificates/continuous.py:ball_certificate; src/torchoed/certificates/continuous.py:box_certificate; src/torchoed/certificates/continuous.py:simplex_certificate,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/finite.py,_dual_floor,5,73,src/torchoed/certificates/finite.py:_dual_floor; src/torchoed/d_optimal_design.py:_exact_design; src/torchoed/solvers/structured.py:_compound_design; src/torchoed/solvers/structured.py:_plot_restarts,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/robust.py,box_lower_bound,35,52,,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary. No statically resolved in-package caller."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/robust.py,box_affine_bound,168,78,src/torchoed/solvers/maximin.py:box_maximin_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/robust.py,box_a_bound,248,68,src/torchoed/solvers/maximin.py:box_maximin_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/screening.py,screen_d,6,24,src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/screening.py,screen_maximin,32,38,,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary. No statically resolved in-package caller."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/screening.py,screen_kiefer,72,30,src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/certificates/screening.py,screen_e,104,16,,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary. No statically resolved in-package caller."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/choice.py,mnl_information,19,13,src/torchoed/choice.py:choice_error; src/torchoed/choice.py:maxdiff_information,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/choice.py,maxdiff_information,34,26,src/torchoed/choice.py:choice_error,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/continuous.py,continuous_design,26,75,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/d_optimal_design.py,_exact_design,134,48,src/torchoed/d_optimal_design.py:_bayesian_design; src/torchoed/d_optimal_design.py:d_optimal_design; src/torchoed/d_optimal_design.py:information_batch; src/torchoed/d_optimal_design.py:optimal_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/d_optimal_design.py,_bayesian_design,224,53,src/torchoed/d_optimal_design.py:optimal_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/information.py,design_diagnostics,51,209,src/torchoed/information.py:compare_designs,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/information.py,_glm_fit,262,42,src/torchoed/information.py:_glm_rejections,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/operators/information.py,exact_information,53,6,src/torchoed/criteria/optimality.py:distinct_d_efficiency_bound; src/torchoed/d_optimal_design.py:_exact_design.attempt; src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/exchange.py:fedorov_exchange; src/torchoed/solvers/exchange.py:k2_exchange; src/torchoed/solvers/exchange.py:score_two_swaps,yes,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/operators/information.py,weighted_information,61,13,src/torchoed/certificates/robust.py:_maximin_evaluate; src/torchoed/criteria/kiefer.py:kiefer_certificate; src/torchoed/solvers/exchange.py:round_and_polish; src/torchoed/solvers/kiefer.py:kiefer_design; src/torchoed/solvers/kl_robust.py:kl_robust_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/maximin.py:maximin_design; src/torchoed/solvers/mirror_prox.py:_maximin_mirror_prox.op,yes,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/operators/population.py,population_fim,17,64,src/torchoed/solvers/population_design.py:population_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/selection.py,_select_subset_v._eval_v,20,8,src/torchoed/selection.py:_select_subset_v,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/selection.py,select_subset._eval_subset,174,5,src/torchoed/selection.py:select_subset,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/selection.py,dpp_batch,369,59,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/approximate.py,approximate_design,28,212,src/torchoed/certificates/robust.py:box_a_bound; src/torchoed/certificates/robust.py:box_affine_bound; src/torchoed/continuous.py:continuous_design; src/torchoed/solvers/approximate.py:_prior_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/maximin.py:box_maximin_design.make_box; src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/sampling.py:sampling_time_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/approximate.py,_prior_design,242,82,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/e_optimal.py,e_optimal_design,7,103,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/exchange.py,_verified_information,401,9,src/torchoed/d_optimal_design.py:_exact_design.attempt; src/torchoed/solvers/exchange.py:k2_exchange,no,src/torchoed/operators/information.py:exact_information,"Same unnormalized selected-row Gram; inline factorization, tolerance, and row allowance may differ."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/input_design.py,input_spectrum_design._step_stats,118,6,src/torchoed/solvers/input_design.py:input_spectrum_design,no,src/torchoed/solvers/input_design.py:_oe_information,Same pair of weighted real and imaginary Grams; the grid path caches response features.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/input_design.py,input_spectrum_design._l_stats,136,7,src/torchoed/solvers/input_design.py:input_spectrum_design,no,src/torchoed/solvers/input_design.py:_oe_information,Same real/imaginary assembly with L/c criteria and cached features.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/input_design.py,_oe_information,212,3,src/torchoed/solvers/input_design.py:_oe_newton; src/torchoed/solvers/input_design.py:_oe_newton.objective; src/torchoed/solvers/input_design.py:input_spectrum_refine,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/kiefer.py,_kiefer_line_derivatives,12,18,src/torchoed/solvers/kiefer.py:_kiefer_line_search,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/kl_robust.py,_scenario_stats,41,6,src/torchoed/solvers/kl_robust.py:kl_robust_design; src/torchoed/solvers/kl_robust.py:kl_robust_design.op,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/maximin.py,box_maximin_design.make_box,232,18,src/torchoed/solvers/maximin.py:box_maximin_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/multiplicative.py,_multiplicative_design,8,87,src/torchoed/solvers/approximate.py:approximate_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/multiplicative.py,_mirror_design,112,71,src/torchoed/solvers/approximate.py:approximate_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/pdhg.py,_pdhg_step,39,4,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/pdhg.py,_pdhg_linesearch_step,45,13,src/torchoed/solvers/pdhg.py:_pdhg_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/pdhg.py,_pdhg_bounds,60,21,src/torchoed/solvers/pdhg.py:_pdhg_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/pdhg.py,_pdhg_design,83,40,src/torchoed/solvers/approximate.py:approximate_design,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/population_design.py,population_design,11,89,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/regret.py,regret_robust_design._eval,82,12,src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/regret.py:regret_robust_design._cert,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/sampling.py,sampling_time_design,13,50,,no,src/torchoed/operators/information.py:weighted_information,"Same weighted Gram on the applicable active, transformed or batched rows; inline paths own factorization and skip the public validation boundary. No statically resolved in-package caller."
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/sensor.py,sensor_gap_bound,244,35,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/sensor.py,sensor_round,315,63,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/sensor.py,_a_binary_state,395,9,src/torchoed/solvers/sensor.py:sensor_a_placement,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/sensor.py,sensor_a_placement,415,123,,no,,No statically resolved in-package caller.
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_block_information,11,5,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_blocked_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_whitened_moment,25,4,src/torchoed/solvers/structured.py:_block_scores; src/torchoed/solvers/structured.py:_covariate_design.moves; src/torchoed/solvers/structured.py:_split_design.state; src/torchoed/solvers/structured.py:_split_moves; src/torchoed/solvers/structured.py:_split_scores; src/torchoed/solvers/structured.py:_strip_design.state,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_covariate_design.information,200,3,src/torchoed/solvers/structured.py:_covariate_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_compound_design.information,246,6,src/torchoed/solvers/structured.py:_compound_design,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_split_information,345,27,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_split_design; src/torchoed/solvers/structured.py:_split_moves,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_nested_information,490,6,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_split_design.information,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/structured.py,_strip_information,658,5,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_strip_design.information,no,,
+Fisher / Gram / Gauss–Newton assembly,src/torchoed/solvers/wasserstein.py,_scenario_stats,56,6,src/torchoed/solvers/wasserstein.py:_mirror_prox_design; src/torchoed/solvers/wasserstein.py:wasserstein_robust_design,no,src/torchoed/solvers/kl_robust.py:_scenario_stats,"Same scenario Cholesky, normalized logdet and leverage; only argument and result names differ."
+Rank-one / rank-k updates,src/torchoed/bayes.py,greedy_eig_design,18,19,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/information.py,design_diagnostics,51,209,src/torchoed/information.py:compare_designs,no,,
+Rank-one / rank-k updates,src/torchoed/operators/low_rank.py,_d_rank_update,5,9,src/torchoed/solvers/approximate.py:approximate_design,yes,,
+Rank-one / rank-k updates,src/torchoed/operators/low_rank.py,_d_away_update,16,5,src/torchoed/solvers/approximate.py:approximate_design,yes,,
+Rank-one / rank-k updates,src/torchoed/operators/low_rank.py,_ai_away_update,23,8,src/torchoed/solvers/approximate.py:approximate_design,yes,,
+Rank-one / rank-k updates,src/torchoed/operators/low_rank.py,_ai_rank_update,33,12,src/torchoed/solvers/approximate.py:approximate_design,yes,,
+Rank-one / rank-k updates,src/torchoed/selection.py,_select_subset_v,6,111,src/torchoed/selection.py:select_subset,no,,
+Rank-one / rank-k updates,src/torchoed/selection.py,select_subset,119,142,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/selection.py,_dpp_ridge_map,348,19,src/torchoed/selection.py:dpp_batch,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/exchange.py,_rank_four_ratios,253,8,src/torchoed/solvers/exchange.py:score_two_swaps,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/exchange.py,score_two_swaps,264,135,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/solvers/kiefer.py,kiefer_design,60,75,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/solvers/sensor.py,_woodbury_step,29,12,src/torchoed/solvers/sensor.py:sensor_placement,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/sensor.py,_greedy_sensor_subset,286,27,src/torchoed/solvers/sensor.py:sensor_round,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/sensor.py,sensor_round,315,63,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/solvers/sensor.py,sensor_a_placement,415,123,,no,,No statically resolved in-package caller.
+Rank-one / rank-k updates,src/torchoed/solvers/structured.py,_block_scores,31,52,src/torchoed/solvers/structured.py:_block_moves,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/structured.py,_split_information,345,27,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_split_design; src/torchoed/solvers/structured.py:_split_moves,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/structured.py,_split_ratios,374,9,src/torchoed/solvers/structured.py:_split_moves; src/torchoed/solvers/structured.py:_split_scores,no,,
+Rank-one / rank-k updates,src/torchoed/solvers/structured.py,_strip_information,658,5,src/torchoed/information.py:design_diagnostics; src/torchoed/solvers/structured.py:_strip_design.information,no,,
+Criteria and spectral evaluations,src/torchoed/analysis.py,fit_reml,153,101,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/analysis.py,fit_reml.fit,183,10,src/torchoed/analysis.py:fit_reml; src/torchoed/analysis.py:fit_reml.loss,no,,
+Criteria and spectral evaluations,src/torchoed/analysis.py,intrablock_analysis,409,31,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/bayes.py,linear_gaussian_eig,8,8,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/blocks.py,block_design_diagnostics,10,48,src/torchoed/blocks.py:block_design,no,,
+Criteria and spectral evaluations,src/torchoed/blocks.py,_alpha_efficiency_factors,89,8,src/torchoed/blocks.py:alpha_design._eval,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/continuous.py,_certificate,9,44,src/torchoed/certificates/continuous.py:ball_certificate; src/torchoed/certificates/continuous.py:box_certificate; src/torchoed/certificates/continuous.py:simplex_certificate,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/finite.py,_dual_floor.terms,8,8,src/torchoed/certificates/finite.py:_dual_floor,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/finite.py,_dual_floor.value,33,3,src/torchoed/certificates/finite.py:_dual_floor; src/torchoed/certificates/finite.py:_dual_floor.terms,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/robust.py,_maximin_evaluate,9,24,src/torchoed/solvers/maximin.py:maximin_certificate; src/torchoed/solvers/maximin.py:maximin_design; src/torchoed/solvers/maximin.py:maximin_rounding; src/torchoed/solvers/mirror_prox.py:_maximin_mirror_prox,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/robust.py,box_lower_bound,35,52,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/certificates/robust.py,box_affine_bound,168,78,src/torchoed/solvers/maximin.py:box_maximin_design,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/robust.py,box_a_bound,248,68,src/torchoed/solvers/maximin.py:box_maximin_design,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/robust.py,box_a_bound._l1,286,9,src/torchoed/certificates/robust.py:box_a_bound,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/screening.py,screen_maximin,32,38,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/certificates/screening.py,screen_kiefer,72,30,src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,no,,
+Criteria and spectral evaluations,src/torchoed/certificates/screening.py,screen_e,104,16,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/choice.py,choice_error,62,25,src/torchoed/choice.py:choice_design,no,,
+Criteria and spectral evaluations,src/torchoed/continuous.py,continuous_design,26,75,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/criteria/kiefer.py,kiefer_certificate,8,43,src/torchoed/solvers/kiefer.py:kiefer_design,no,,
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,_cholesky,24,9,src/torchoed/criteria/optimality.py:_prediction; src/torchoed/criteria/optimality.py:a_optimality; src/torchoed/criteria/optimality.py:c_optimality; src/torchoed/criteria/optimality.py:d_optimality; src/torchoed/criteria/optimality.py:i_optimality; src/torchoed/solvers/exchange.py:round_and_polish,yes,,
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,d_optimality,40,4,src/torchoed/certificates/robust.py:_maximin_evaluate; src/torchoed/d_optimal_design.py:_exact_design.attempt; src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/exchange.py:fedorov_exchange; src/torchoed/solvers/exchange.py:k2_exchange; src/torchoed/solvers/exchange.py:score_two_swaps; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,yes,,
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,a_optimality,46,6,src/torchoed/certificates/robust.py:_maximin_evaluate; src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,yes,,
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,e_optimality,54,6,,yes,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,c_optimality,62,22,,yes,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,g_optimality,98,5,,yes,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,v_optimality,114,3,,yes,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/criteria/optimality.py,i_optimality,119,8,src/torchoed/certificates/robust.py:_maximin_evaluate; src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/multiplicative.py:_multiplicative_design,yes,,
+Criteria and spectral evaluations,src/torchoed/d_optimal_design.py,information_batch,198,24,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/d_optimal_design.py,_bayesian_design,224,53,src/torchoed/d_optimal_design.py:optimal_design,no,,
+Criteria and spectral evaluations,src/torchoed/information.py,design_diagnostics,51,209,src/torchoed/information.py:compare_designs,no,,
+Criteria and spectral evaluations,src/torchoed/information.py,compare_designs,363,48,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/operators/projections.py,_project_spectraplex,13,3,src/torchoed/solvers/e_optimal.py:e_optimal_design,no,,
+Criteria and spectral evaluations,src/torchoed/operators/projections.py,_entropic_prox,18,8,src/torchoed/solvers/e_optimal.py:e_optimal_design,no,,
+Criteria and spectral evaluations,src/torchoed/selection.py,_select_subset_v._eval_v,20,8,src/torchoed/selection.py:_select_subset_v,no,,
+Criteria and spectral evaluations,src/torchoed/selection.py,select_subset._eval_subset,174,5,src/torchoed/selection.py:select_subset,no,,
+Criteria and spectral evaluations,src/torchoed/selection.py,_dpp_map,303,20,src/torchoed/selection.py:dpp_batch,no,,
+Criteria and spectral evaluations,src/torchoed/selection.py,_dpp_ridge_map,348,19,src/torchoed/selection.py:dpp_batch,no,,
+Criteria and spectral evaluations,src/torchoed/selection.py,dpp_batch,369,59,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/approximate.py,approximate_design,28,212,src/torchoed/certificates/robust.py:box_a_bound; src/torchoed/certificates/robust.py:box_affine_bound; src/torchoed/continuous.py:continuous_design; src/torchoed/solvers/approximate.py:_prior_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/maximin.py:box_maximin_design.make_box; src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/sampling.py:sampling_time_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/approximate.py,_prior_design,242,82,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/e_optimal.py,e_optimal_design,7,103,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/exact.py,_linear_scores,7,18,src/torchoed/solvers/exact.py:_linear_exchange,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/exact.py,_linear_exchange,420,43,src/torchoed/d_optimal_design.py:_exact_design.attempt,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/exchange.py,_verified_information,401,9,src/torchoed/d_optimal_design.py:_exact_design.attempt; src/torchoed/solvers/exchange.py:k2_exchange,no,src/torchoed/criteria/optimality.py:d_optimality,"Same log determinant via the Cholesky diagonal, using the caller's existing factorization."
+Criteria and spectral evaluations,src/torchoed/solvers/input_design.py,_bisect_l_step,19,22,src/torchoed/solvers/input_design.py:input_spectrum_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/input_design.py,input_spectrum_design._step_stats,118,6,src/torchoed/solvers/input_design.py:input_spectrum_design,no,src/torchoed/criteria/optimality.py:d_optimality,"Same log determinant via the Cholesky diagonal, using the caller's existing factorization."
+Criteria and spectral evaluations,src/torchoed/solvers/input_design.py,input_spectrum_design._l_stats,136,7,src/torchoed/solvers/input_design.py:input_spectrum_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/input_design.py,_oe_newton.objective,233,3,src/torchoed/solvers/input_design.py:_oe_newton,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/input_design.py,input_spectrum_refine,254,53,,no,src/torchoed/criteria/optimality.py:d_optimality,"Same log determinant via the Cholesky diagonal, using the caller's existing factorization. No statically resolved in-package caller."
+Criteria and spectral evaluations,src/torchoed/solvers/kiefer.py,_kiefer_line_derivatives,12,18,src/torchoed/solvers/kiefer.py:_kiefer_line_search,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/kiefer.py,kiefer_design,60,75,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/kl_robust.py,_scenario_stats,41,6,src/torchoed/solvers/kl_robust.py:kl_robust_design; src/torchoed/solvers/kl_robust.py:kl_robust_design.op,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/kl_robust.py,kl_robust_design,87,88,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/maximin.py,maximin_design.objective,125,6,src/torchoed/solvers/maximin.py:maximin_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/mirror_prox.py,_maximin_mirror_prox.op,14,7,src/torchoed/solvers/mirror_prox.py:_maximin_mirror_prox,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/multiplicative.py,_multiplicative_design,8,87,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/multiplicative.py,_mirror_design,112,71,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/pdhg.py,_dual_prox,8,21,src/torchoed/solvers/pdhg.py:_pdhg_linesearch_step; src/torchoed/solvers/pdhg.py:_pdhg_step,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/pdhg.py,_pdhg_bounds,60,21,src/torchoed/solvers/pdhg.py:_pdhg_design,no,src/torchoed/criteria/optimality.py:d_optimality,"Same log determinant via the Cholesky diagonal, using the caller's existing factorization."
+Criteria and spectral evaluations,src/torchoed/solvers/pdhg.py,_pdhg_design,83,40,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/population_design.py,population_design,11,89,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/regret.py,regret_robust_design._eval,82,12,src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/regret.py:regret_robust_design._cert,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/sampling.py,sampling_time_design,13,50,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,_psi_grad_z,12,9,src/torchoed/solvers/sensor.py:_psi_and_grad; src/torchoed/solvers/sensor.py:_psi_grad_r,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,_lanczos_logdet_quad,122,65,src/torchoed/solvers/sensor.py:sensor_logdet_bounds,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,sensor_logdet_bounds,189,53,,no,,No statically resolved in-package caller.
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,_subset_psi,281,3,src/torchoed/solvers/sensor.py:sensor_round,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,_a_eval_w,380,8,src/torchoed/solvers/sensor.py:sensor_a_placement,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/sensor.py,_a_subset_phi,390,3,src/torchoed/solvers/sensor.py:sensor_a_placement,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/structured.py,_plot_restarts.attempt,101,46,src/torchoed/solvers/structured.py:_plot_restarts,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/structured.py,_compound_design.value,252,8,src/torchoed/solvers/structured.py:_compound_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/structured.py,_compound_design.moves,260,40,src/torchoed/solvers/structured.py:_compound_design,no,,
+Criteria and spectral evaluations,src/torchoed/solvers/wasserstein.py,_scenario_stats,56,6,src/torchoed/solvers/wasserstein.py:_mirror_prox_design; src/torchoed/solvers/wasserstein.py:wasserstein_robust_design,no,src/torchoed/solvers/kl_robust.py:_scenario_stats,"Same scenario Cholesky, normalized logdet and leverage; only argument and result names differ."
+Criteria and spectral evaluations,src/torchoed/solvers/wasserstein.py,wasserstein_robust_design,201,48,,no,,No statically resolved in-package caller.
+Projection and mirror updates,src/torchoed/operators/projections.py,_project_simplex,5,6,src/torchoed/operators/projections.py:_project_spectraplex; src/torchoed/solvers/e_optimal.py:e_optimal_design; src/torchoed/solvers/kl_robust.py:kl_robust_design; src/torchoed/solvers/wasserstein.py:wasserstein_robust_design,yes,,
+Projection and mirror updates,src/torchoed/operators/projections.py,_project_spectraplex,13,3,src/torchoed/solvers/e_optimal.py:e_optimal_design,yes,,
+Projection and mirror updates,src/torchoed/operators/projections.py,_entropic_prox,18,8,src/torchoed/solvers/e_optimal.py:e_optimal_design,yes,,
+Projection and mirror updates,src/torchoed/operators/projections.py,_w_entropic_prox,28,11,src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/wasserstein.py:_mirror_prox_design,yes,,
+Projection and mirror updates,src/torchoed/solvers/pdhg.py,_simplex_projection,31,6,src/torchoed/solvers/pdhg.py:_pdhg_linesearch_step; src/torchoed/solvers/pdhg.py:_pdhg_step,no,src/torchoed/operators/projections.py:_project_simplex,"Same Euclidean sort threshold; PDHG reduces on device, existing operator indexes the last feasible prefix via item()."
+Projection and mirror updates,src/torchoed/solvers/kl_robust.py,_entropic_simplex,13,3,src/torchoed/solvers/kl_robust.py:kl_robust_design,no,,
+Projection and mirror updates,src/torchoed/solvers/kl_robust.py,_kl_ball_prox,18,21,src/torchoed/solvers/kl_robust.py:kl_robust_design,no,,
+Projection and mirror updates,src/torchoed/solvers/multiplicative.py,_burg_step,97,13,src/torchoed/solvers/multiplicative.py:_mirror_design,no,,
+Projection and mirror updates,src/torchoed/solvers/wasserstein.py,_gamma_entropic_prox,75,28,src/torchoed/solvers/wasserstein.py:_mirror_prox_design,no,,
+Projection and mirror updates,src/torchoed/solvers/wasserstein.py,_gamma_entropic_prox._u,85,2,src/torchoed/solvers/wasserstein.py:_gamma_entropic_prox,no,,
+Projection and mirror updates,src/torchoed/solvers/wasserstein.py,wasserstein_robust_design,201,48,,no,,No statically resolved in-package caller.
+Projection and mirror updates,src/torchoed/solvers/regret.py,regret_robust_design,21,152,,no,,No statically resolved in-package caller.
+Projection and mirror updates,src/torchoed/solvers/maximin.py,maximin_design,89,95,src/torchoed/solvers/maximin.py:box_maximin_design,no,,
+Sensitivity and leverage reduction,src/torchoed/analysis.py,fit_least_squares,33,55,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/analysis.py,fit_least_squares_batched,136,15,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/certificates/continuous.py,_certificate,9,44,src/torchoed/certificates/continuous.py:ball_certificate; src/torchoed/certificates/continuous.py:box_certificate; src/torchoed/certificates/continuous.py:simplex_certificate,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/continuous.py,_ball_taylor_box_bound,221,35,src/torchoed/certificates/continuous.py:_ball_taylor_level,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/continuous.py,_ball_taylor_level,258,37,src/torchoed/certificates/continuous.py:_ball_taylor_max,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/finite.py,_dual_floor,5,73,src/torchoed/certificates/finite.py:_dual_floor; src/torchoed/d_optimal_design.py:_exact_design; src/torchoed/solvers/structured.py:_compound_design; src/torchoed/solvers/structured.py:_plot_restarts,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/finite.py,_dual_floor.terms,8,8,src/torchoed/certificates/finite.py:_dual_floor,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/robust.py,_maximin_evaluate,9,24,src/torchoed/solvers/maximin.py:maximin_certificate; src/torchoed/solvers/maximin.py:maximin_design; src/torchoed/solvers/maximin.py:maximin_rounding; src/torchoed/solvers/mirror_prox.py:_maximin_mirror_prox,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/robust.py,box_affine_bound,168,78,src/torchoed/solvers/maximin.py:box_maximin_design,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/screening.py,screen_d,6,24,src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/screening.py,screen_maximin,32,38,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/certificates/screening.py,screen_kiefer,72,30,src/torchoed/solvers/approximate.py:approximate_design; src/torchoed/solvers/multiplicative.py:_mirror_design; src/torchoed/solvers/multiplicative.py:_multiplicative_design,no,,
+Sensitivity and leverage reduction,src/torchoed/certificates/screening.py,screen_e,104,16,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/criteria/kiefer.py,kiefer_certificate,8,43,src/torchoed/solvers/kiefer.py:kiefer_design,no,,
+Sensitivity and leverage reduction,src/torchoed/criteria/optimality.py,_prediction,86,10,src/torchoed/criteria/optimality.py:distinct_d_efficiency_bound; src/torchoed/criteria/optimality.py:g_optimality; src/torchoed/criteria/optimality.py:v_optimality,yes,,
+Sensitivity and leverage reduction,src/torchoed/criteria/optimality.py,distinct_d_efficiency_bound,105,7,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/d_optimal_design.py,_bayesian_design,224,53,src/torchoed/d_optimal_design.py:optimal_design,no,,
+Sensitivity and leverage reduction,src/torchoed/information.py,design_diagnostics,51,209,src/torchoed/information.py:compare_designs,no,,
+Sensitivity and leverage reduction,src/torchoed/operators/low_rank.py,_d_rank_update,5,9,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/operators/low_rank.py,_d_away_update,16,5,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/operators/low_rank.py,_ai_rank_update,33,12,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/operators/low_rank.py,_ai_away_update,23,8,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/selection.py,_select_subset_v,6,111,src/torchoed/selection.py:select_subset,no,,
+Sensitivity and leverage reduction,src/torchoed/selection.py,select_subset,119,142,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/approximate.py,approximate_design,28,212,src/torchoed/certificates/robust.py:box_a_bound; src/torchoed/certificates/robust.py:box_affine_bound; src/torchoed/continuous.py:continuous_design; src/torchoed/solvers/approximate.py:_prior_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/maximin.py:box_maximin_design.make_box; src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/sampling.py:sampling_time_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/approximate.py,_prior_design,242,82,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/e_optimal.py,e_optimal_design,7,103,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/exact.py,_linear_scores,7,18,src/torchoed/solvers/exact.py:_linear_exchange,no,src/torchoed/criteria/optimality.py:_prediction,"Same D leverage through triangular solves, with cached factors and additional method-specific reductions."
+Sensitivity and leverage reduction,src/torchoed/solvers/exact.py,_linear_removal_tiles,206,47,src/torchoed/solvers/exact.py:_linear_pair_scores,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/exact.py,_linear_pair_scores,255,138,src/torchoed/solvers/exact.py:_linear_pair_moves,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/exact.py,_linear_exchange,420,43,src/torchoed/d_optimal_design.py:_exact_design.attempt,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/exchange.py,fedorov_exchange,26,180,src/torchoed/solvers/exchange.py:round_and_polish,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/exchange.py,score_two_swaps,264,135,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/exchange.py,_verified_information,401,9,src/torchoed/d_optimal_design.py:_exact_design.attempt; src/torchoed/solvers/exchange.py:k2_exchange,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/exchange.py,_pruned_candidates,452,44,src/torchoed/solvers/exchange.py:_two_candidates,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/input_design.py,_bisect_l_step,19,22,src/torchoed/solvers/input_design.py:input_spectrum_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/input_design.py,input_spectrum_design._step_stats,118,6,src/torchoed/solvers/input_design.py:input_spectrum_design,no,src/torchoed/criteria/optimality.py:_prediction,"Same D leverage through triangular solves, with cached factors and additional method-specific reductions."
+Sensitivity and leverage reduction,src/torchoed/solvers/input_design.py,input_spectrum_design._l_stats,136,7,src/torchoed/solvers/input_design.py:input_spectrum_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/input_design.py,_continuum_max_d,162,48,src/torchoed/solvers/input_design.py:input_spectrum_refine,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/kiefer.py,kiefer_design,60,75,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/kl_robust.py,_scenario_stats,41,6,src/torchoed/solvers/kl_robust.py:kl_robust_design; src/torchoed/solvers/kl_robust.py:kl_robust_design.op,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/mirror_prox.py,_maximin_mirror_prox.op,14,7,src/torchoed/solvers/mirror_prox.py:_maximin_mirror_prox,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/multiplicative.py,_multiplicative_design,8,87,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/multiplicative.py,_mirror_design,112,71,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/pdhg.py,_pdhg_bounds,60,21,src/torchoed/solvers/pdhg.py:_pdhg_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/population_design.py,population_design,11,89,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/regret.py,regret_robust_design._eval,82,12,src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/regret.py:regret_robust_design._cert,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/sampling.py,sampling_time_design,13,50,,no,,No statically resolved in-package caller.
+Sensitivity and leverage reduction,src/torchoed/solvers/sensor.py,_psi_grad_z,12,9,src/torchoed/solvers/sensor.py:_psi_and_grad; src/torchoed/solvers/sensor.py:_psi_grad_r,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/sensor.py,_psi_grad_r,23,4,src/torchoed/solvers/sensor.py:sensor_placement,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/sensor.py,_greedy_sensor_subset,286,27,src/torchoed/solvers/sensor.py:sensor_round,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/sensor.py,_a_eval_w,380,8,src/torchoed/solvers/sensor.py:sensor_a_placement,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/sensor.py,_a_binary_state,395,9,src/torchoed/solvers/sensor.py:sensor_a_placement,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_block_scores,31,52,src/torchoed/solvers/structured.py:_block_moves,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_covariate_design.moves,204,27,src/torchoed/solvers/structured.py:_covariate_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_compound_design.moves,260,40,src/torchoed/solvers/structured.py:_compound_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_split_scores,414,25,src/torchoed/solvers/structured.py:_split_moves,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_split_moves,441,47,src/torchoed/solvers/structured.py:_split_design,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_split_design.state,568,7,src/torchoed/solvers/structured.py:_split_design.moves,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/structured.py,_strip_design.state,714,6,src/torchoed/solvers/structured.py:_strip_design.moves,no,,
+Sensitivity and leverage reduction,src/torchoed/solvers/wasserstein.py,_scenario_stats,56,6,src/torchoed/solvers/wasserstein.py:_mirror_prox_design; src/torchoed/solvers/wasserstein.py:wasserstein_robust_design,no,src/torchoed/solvers/kl_robust.py:_scenario_stats,"Same scenario Cholesky, normalized logdet and leverage; only argument and result names differ."
+Exchange and top-k selection,src/torchoed/certificates/sensor.py,sensor_a_certificate,42,94,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/criteria/optimality.py,distinct_d_efficiency_bound,105,7,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/sampling.py,_maxpro_exchange,21,19,src/torchoed/sampling.py:fast_flexible_filling,no,,
+Exchange and top-k selection,src/torchoed/selection.py,_select_subset_v,6,111,src/torchoed/selection.py:select_subset,no,,
+Exchange and top-k selection,src/torchoed/selection.py,select_subset,119,142,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/selection.py,_dpp_map,303,20,src/torchoed/selection.py:dpp_batch,no,,
+Exchange and top-k selection,src/torchoed/selection.py,_dpp_ridge_map,348,19,src/torchoed/selection.py:dpp_batch,no,,
+Exchange and top-k selection,src/torchoed/solvers/approximate.py,approximate_design,28,212,src/torchoed/certificates/robust.py:box_a_bound; src/torchoed/certificates/robust.py:box_affine_bound; src/torchoed/continuous.py:continuous_design; src/torchoed/solvers/approximate.py:_prior_design; src/torchoed/solvers/maximin.py:_maximin_locals; src/torchoed/solvers/maximin.py:box_maximin_design.make_box; src/torchoed/solvers/regret.py:regret_robust_design; src/torchoed/solvers/sampling.py:sampling_time_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/approximate.py,_prior_design,242,82,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/approximate.py,_exact_step,12,14,src/torchoed/solvers/approximate.py:approximate_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/exact.py,_linear_prefix_tiles,124,33,src/torchoed/solvers/exact.py:_linear_pair_scores,no,,
+Exchange and top-k selection,src/torchoed/solvers/exact.py,_linear_removal_tiles,206,47,src/torchoed/solvers/exact.py:_linear_pair_scores,no,,
+Exchange and top-k selection,src/torchoed/solvers/exact.py,_linear_pair_scores,255,138,src/torchoed/solvers/exact.py:_linear_pair_moves,no,,
+Exchange and top-k selection,src/torchoed/solvers/exact.py,_linear_pair_moves,395,23,src/torchoed/solvers/exact.py:_linear_exchange,no,,
+Exchange and top-k selection,src/torchoed/solvers/exact.py,_linear_exchange,420,43,src/torchoed/d_optimal_design.py:_exact_design.attempt,no,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,_exchange_ratios,10,6,src/torchoed/solvers/exchange.py:fedorov_exchange,yes,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,fedorov_exchange,26,180,src/torchoed/solvers/exchange.py:round_and_polish,no,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,_pair_tiles,235,16,src/torchoed/solvers/exact.py:_linear_pair_scores; src/torchoed/solvers/exact.py:_linear_prefix_tiles; src/torchoed/solvers/exchange.py:score_two_swaps,no,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,_rank_four_ratios,253,8,src/torchoed/solvers/exchange.py:score_two_swaps,yes,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,score_two_swaps,264,135,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,_pruned_candidates,452,44,src/torchoed/solvers/exchange.py:_two_candidates,no,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,_two_candidates,498,47,src/torchoed/solvers/exchange.py:k2_exchange,no,,
+Exchange and top-k selection,src/torchoed/solvers/exchange.py,k2_exchange,548,88,src/torchoed/d_optimal_design.py:_exact_design.attempt,no,,
+Exchange and top-k selection,src/torchoed/solvers/sensor.py,_greedy_sensor_subset,286,27,src/torchoed/solvers/sensor.py:sensor_round,no,,
+Exchange and top-k selection,src/torchoed/solvers/sensor.py,sensor_placement,48,60,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/solvers/sensor.py,sensor_gap_bound,244,35,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/solvers/sensor.py,sensor_round,315,63,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/solvers/sensor.py,sensor_a_placement,415,123,,no,,No statically resolved in-package caller.
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_block_scores,31,52,src/torchoed/solvers/structured.py:_block_moves,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_covariate_design.moves,204,27,src/torchoed/solvers/structured.py:_covariate_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_compound_design.moves,260,40,src/torchoed/solvers/structured.py:_compound_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_split_ratios,374,9,src/torchoed/solvers/structured.py:_split_moves; src/torchoed/solvers/structured.py:_split_scores,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_split_scores,414,25,src/torchoed/solvers/structured.py:_split_moves,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_split_moves,441,47,src/torchoed/solvers/structured.py:_split_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_split_design,498,158,src/torchoed/d_optimal_design.py:optimal_design,no,,
+Exchange and top-k selection,src/torchoed/solvers/structured.py,_strip_design,665,93,src/torchoed/d_optimal_design.py:optimal_design,no,,

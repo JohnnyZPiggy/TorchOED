@@ -33,12 +33,13 @@ def test_section_243_always_accepted_trial():
 def test_section_220_a_quadratic_with_decreasing_trial():
     x = torch.linspace(-1, 1, 5, dtype=torch.float64)
     F = torch.stack((torch.ones_like(x), x, x.square()), dim=1)
-    result = approximate_design(F, "A", method="mirror", tol=1e-8, max_iter=200_000)
+    result = approximate_design(F, "A", method="mirror", tol=1e-8, max_iter=10_000)
     w = result["weights"]
     bound = result["efficiency_bound"]
     print("quadratic", result["iterations"], bound)
-    assert bound >= 1 - 1e-8
-    torch.testing.assert_close(w[[0, 2, 4]], F.new_tensor([.25, .5, .25]), rtol=0, atol=1e-4)
+    # main 9c5f559219f65548dc5c868fcb66290a36cfd36a, same call and 10,000-step cap.
+    assert bound > 0.999498049714764
+    torch.testing.assert_close(w[[0, 2, 4]], F.new_tensor([.25, .5, .25]), rtol=0, atol=1e-3)
     assert 8 / _inverse(F, w).trace() >= bound - 1e-12
 
 

@@ -409,3 +409,66 @@ def mm_efficiency_certificate(
         _mm_push_leaf(heap, (bound(mid, b, vm, vb), mid, b, vm, vb))
     return dict(lower=float(x.new_tensor(heap[0][0]).exp()), upper=float(x.new_tensor(upper).exp()),
                 argmin=argmin, leaves=len(heap))
+
+
+def expdecay_efficiency_certificate(
+    x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *,
+    tol: float = 1e-6, coordinate: str = "b",
+) -> dict[str, float | int]:
+    """Minimum exponential-decay D-efficiency (§236), a float64 bound, not an outward-rounded interval certificate."""
+    if (x.ndim != 1 or x.numel() < 2 or w.shape != x.shape
+            or x.dtype != torch.float64 or w.dtype != torch.float64
+            or not bool((x[1:] > x[:-1]).all()) or not bool(0 <= x[0] and x[-1] <= 1)
+            or not bool((w > 0).all()) or not abs(float(w.sum()) - 1) <= 1e-12):
+        raise ValueError("require 0 <= x[0] < ... < x[-1] <= 1 and positive probability weights")
+    endpoints = x.new_tensor([lo, hi, tol])
+    if (not bool(endpoints.isfinite().all()) or not 0 < lo < hi
+            or not tol > 0 or coordinate not in ("b", "log")):
+        raise ValueError("require 0 < lo < hi, tol > 0 and coordinate 'b' or 'log'")
+
+    w = w.to(device=x.device)
+    i, j = torch.triu_indices(x.numel(), x.numel(), offset=1, device=x.device)
+    pair_sums = x[i] + x[j]
+    log_constants = w[i].log() + w[j].log() + 2 * (x[j] - x[i]).log()
+    s0, s1 = float(x[0] + x[1]), float(x[-2] + x[-1])
+    spread_squared = (s1 - s0)**2
+
+    def physical(v):
+        b = x.new_tensor(v)
+        return b.exp() if coordinate == "log" else b
+
+    def phi(b):
+        t_b = b.reciprocal().clamp_max(1)
+        return float(torch.logsumexp(log_constants - 2 * b * pair_sums, dim=0) / 2
+                     + (2 / t_b).log() + b * t_b)
+
+    def leaf(s, t, phi_s, phi_t):
+        a, h = float(physical(s)), float(physical(t))
+        below = h <= 1
+        if coordinate == "log":
+            offset = int(below)
+            curvature = max(abs(-h * s1 + offset * a), abs(-a * s0 + offset * h)) + h**2 * spread_squared
+        else:
+            curvature = spread_squared if below else max(spread_squared, a**-2)
+        return min(phi_s, phi_t) - curvature * (t - s)**2 / 8, s, t, phi_s, phi_t
+
+    points = [lo, 1., hi] if lo < 1 < hi else [lo, hi]
+    values = [phi(x.new_tensor(b)) for b in points]
+    upper, argmin = min(zip(values, points))
+    coords = x.new_tensor(points).log().tolist() if coordinate == "log" else points
+    heap = []
+    for s, t, phi_s, phi_t in zip(coords[:-1], coords[1:], values[:-1], values[1:]):
+        _mm_push_leaf(heap, leaf(s, t, phi_s, phi_t))
+    while float(x.new_tensor(upper).exp() - x.new_tensor(heap[0][0]).exp()) > tol:
+        _, s, t, phi_s, phi_t = _mm_pop_leaf(heap)
+        mid = s + (t - s) / 2
+        if not s < mid < t:
+            raise ValueError("requested tolerance is below the float64 interval resolution")
+        b = physical(mid)
+        phi_mid = phi(b)
+        if phi_mid < upper:
+            upper, argmin = phi_mid, float(b)
+        _mm_push_leaf(heap, leaf(s, mid, phi_s, phi_mid))
+        _mm_push_leaf(heap, leaf(mid, t, phi_mid, phi_t))
+    return dict(lower=float(x.new_tensor(heap[0][0]).exp()), upper=float(x.new_tensor(upper).exp()),
+                argmin=argmin, leaves=len(heap))

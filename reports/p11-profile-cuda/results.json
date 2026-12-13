@@ -889,6 +889,18 @@
     {
       "case": "approximate:D:mirror:1000000",
       "cuda": {
+        "status": "PASS",
+        "seconds": 29.327049022999972,
+        "value": 0.040272750116733945,
+        "efficiency_bound": 0.21780141111986473,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 280522240
+      },
+      "shape": [
+        1000000,
+        10
+      ],
+      "cpu": {
         "status": "RUNNING"
       }
     }

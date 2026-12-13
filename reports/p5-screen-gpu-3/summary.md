@@ -23,3 +23,11 @@ Authenticated cleanup confirmed zero sessions, zero assignments and 0.00 CU/hr.
 Full row table and timing are in results.json. Cross-run observations have no same-host timing ratio.
 
 Next change to try: review the five unfinished rows and existing per-row checkpoint evidence before an authorized follow-up.
+
+## Final continuation attempt, 2026-12-13
+
+Tesla T4, driver 580.82.07, Python 3.13.18, torch 2.14.1+cu130, CUDA 13.0, two CPU threads. The D mirror CUDA row at m=1,000,000 (seed 0, no screening) completed 20,000 iterations in 992.35 s. It returned value 0.42393321965861247 and efficiency bound 0.2242042580407556. PASS marks completion of the measurement. The bound is below the solver tolerance.
+
+Checkpoint SHA-256 27196865114d646914458e953d30a2f03a09a44d46d9a8ec71cb0653bff79092, verified, committed and pushed at 08c01f6 before the per-row acknowledgment. The assignment then disappeared. Latest checkpoint contains 22 completed measurements and four NOT_RUN rows. Stop was attempted after loss. Fresh authenticated readback showed 0 sessions, 0 assignments, 0.00 CU/hr and 175.25 CU balance. This attempt used 0.42 CU displayed / 0.53 conservative. Task 2.24 / 2.83 CU, approximate December conservative total 125.34 CU.
+
+Next change to try: resume the remaining four rows only after a ruling on assignment stability and checkpoint recovery.

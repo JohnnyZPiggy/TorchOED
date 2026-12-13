@@ -1,6 +1,4 @@
 """Homoscedastic linear information, with exact observation-event IDs."""
-import math
-
 import torch
 
 from .._validation import budget, floating
@@ -74,7 +72,8 @@ def _gram_float32(F: torch.Tensor, w: torch.Tensor, chunk: int = 4096) -> tuple[
     for rows, weights in zip(F32.split(chunk), w32.split(chunk)):
         H += (rows * weights[:, None]).mT @ rows
     b, k = min(m, chunk), (m + chunk - 1) // chunk
-    c = math.expm1((b + 4) * math.log1p(2**-24) + (k - 1) * math.log1p(2**-53))
+    units = torch.tensor([2**-24, 2**-53], dtype=torch.float64).log1p()
+    c = float(((b + 4) * units[0] + (k - 1) * units[1]).expm1())
     return H.tril() + H.tril(-1).mT, c
 
 

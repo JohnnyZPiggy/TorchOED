@@ -973,6 +973,18 @@
     {
       "case": "approximate:D:pdhg:1000000",
       "cuda": {
+        "status": "PASS",
+        "seconds": 69.604719595,
+        "value": 13.027208142582609,
+        "efficiency_bound": 1.3133841331747593,
+        "iterations": 3.0,
+        "peak_cuda_bytes": 472533504
+      },
+      "shape": [
+        1000000,
+        10
+      ],
+      "cpu": {
         "status": "RUNNING"
       }
     }

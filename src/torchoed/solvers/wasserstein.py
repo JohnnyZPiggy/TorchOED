@@ -54,6 +54,11 @@ def wasserstein_nature(
             "transport_cost": float((gamma * cost).sum().item())}
 
 
+_MP_ETA_MAX = 1.0
+_MP_THETA = 1.5
+_MP_ETA0 = 1.0
+
+
 def _bregman_div(w1: torch.Tensor, g1: torch.Tensor, w2: torch.Tensor, g2: torch.Tensor) -> float:
     dw = (torch.xlogy(w1, w1) - torch.xlogy(w1, w2)).sum()
     dg = (torch.xlogy(g1, g1) - torch.xlogy(g1, g2)).sum()

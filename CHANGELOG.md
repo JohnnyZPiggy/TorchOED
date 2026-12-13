@@ -11,6 +11,12 @@
 ### Added
 
 - Enable safe D/A candidate screening for Burg mirror descent in `approximate_design` (§237, #1647).
+- Add `approximate_design(method="pdhg")`: Chambolle–Pock PDHG for D/A with primal and dual efficiency certificates (§240, #1657).
+- `regret_robust_design` uses the §232 adaptive mirror-prox step with an averaged-cut lower bound and returns `step_sum`, `halvings` and `rate_bound` (§232, #1631).
+- Add `evaluation_subset` and `evaluation_estimate`: conditional Poisson evaluation-set sampling, the difference estimator, and a design-unbiased Sen–Yates–Grundy variance estimate with its standard error (§238, #1648).
+- Add the §242 second-order output-error input-spectrum reproduction, `reports/p8-input-oe2/` (#1673).
+- `spce_policy_design(optimizer=)` carries Adam state across training stages (PR #1663).
+- Declare the `torchoed[bayes]`, `torchoed[inverse]`, and `torchoed[platform]` extras without additional dependencies and verify them in the wheel job (PR #1672).
 
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).
@@ -200,7 +206,7 @@
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 - `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
 - `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
-- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636), M3g (`efficient_rounding` → `certificates/rounding.py`; PR #1639), M5e (finite-candidate dual floor → `certificates/finite.py`; PR #1651), M3h (finite-scenario mirror-prox → `solvers/mirror_prox.py`; PR #1664).
 - `dpp_batch(ridge=λ)` — ridge k-DPP (L = XXᵀ + λI) exact sampling via the §230 mixture, log-normalizer, and greedy MAP with certificate; `ridge=0` unchanged (PR #1618). Top-level exports `always_valid_bernoulli_plan`, `always_valid_ttest` (PR #1620).
 
 ### Fixed
@@ -214,6 +220,11 @@
 - `regret_robust_design` default `delta = 1e-8` with the gap including the restriction cost, `B[s]` shape check; `sensor_a_placement` exact fallback for tiny-σ swaps (PR #1532).
 
 ### Evidence
+
+- ICAOD 1.0.2 Michaelis–Menten continuum re-scores 0.977990 and 0.839225 both match §231; direct fixed-design efficiency 1 (PR #1662).
+- §231 Michaelis–Menten reproduction: two of three finite-scenario runs match, while all budget-limited box runs are NO MATCH and do not certify the continuum (PR #1654).
+- §233 theophylline sampling-time reproduction: four of six schedules match, with D-efficiency at least 0.99999 (PR #1652).
+- §235 exponential-decay maximin reproduction: zero of six runs match under the declared budgets (PR #1671).
 
 - Screened multiplicative/away D on CUDA (NVIDIA L4) to m = 10⁷ — 18/18 PASS, |Δ value| ≤ 1.04e-11, m = 10⁷ multiplicative 24.0× and away 2.69× faster with screening; CPU beats CUDA once ~40 rows remain ([p5-screen-gpu-2](reports/p5-screen-gpu-2/), PR #1530).
 - gsDesign 4.0.0 boundary/inflation match via `r-oracle.yml` run 48694379935 — 5/5 MATCH, max |Δ bound| 9.3e-7 (gsDesign tol 1e-6; independent recursion agrees with TorchOED to 1.7e-11), [p10-gsdesign](reports/p10-gsdesign/) (PR #1535).

@@ -92,3 +92,34 @@ def test_conditional_poisson_pair_and_frequencies():
     deviation = (counts.to(target) / draws - target).abs() / standard_error
     print(float(deviation.max()))
     assert bool((deviation <= 5).all())
+
+
+def test_section_239_scale_oracle():
+    X, y, coef = _population()
+    numerator = X.new_tensor([65, 157, 146, 181, 227, 100])
+    target = numerator / 292
+    sample = evaluation_subset(X, 3, scale=numerator / 1050, mix=0)
+    torch.testing.assert_close(sample["inclusion"], target, rtol=0, atol=1e-12)
+    sets, probabilities, pairs = _enumerate_cp(target, 3)
+    _, variance, variance_est = _estimate_moments(X, y, coef, target, sets, probabilities, pairs)
+    assert float(variance) == pytest.approx(3.3264196521e-3, rel=0, abs=1e-9)
+    assert float(variance_est) == pytest.approx(float(variance), rel=0, abs=1e-9)
+    assert variance < 172 / 39375
+
+
+def test_scale_allocation_anticipated_variance():
+    generator = torch.Generator().manual_seed(239)
+    X = torch.zeros(9, 2, dtype=torch.float64)
+    scale = torch.rand(9, dtype=X.dtype, generator=generator) + .25
+    scale[0], scale[-1] = 0., 10.
+    sample = evaluation_subset(X, 4, scale=scale, mix=.2, generator=generator)
+    pi = sample["inclusion"]
+    assert float(pi.sum()) == pytest.approx(4, abs=1e-12, rel=0)
+    optimal = (pi - .2 * 4 / 9) / .8
+    uncapped = (optimal < 1 - 1e-12) & (scale > 0)
+    capped = optimal >= 1 - 1e-12
+    assert bool(capped.any())
+    c = optimal[uncapped][0] / scale[uncapped][0]
+    torch.testing.assert_close(optimal[uncapped], c * scale[uncapped], rtol=0, atol=1e-12)
+    assert bool((c * scale[capped] >= 1).all())
+    assert float(((1 / pi - 1) * scale.square()).sum()) <= float((9 / 4 - 1) * scale.square().sum())

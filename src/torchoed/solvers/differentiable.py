@@ -112,7 +112,12 @@ class _EntropicDWeights(torch.autograd.Function):
             step = 1.
             for _ in range(41):
                 trial_log_weights = (log_weights + step * direction).log_softmax(0)
-                trial = _entropic_point(features, trial_log_weights, tau)
+                try:
+                    trial = _entropic_point(features, trial_log_weights, tau)
+                except torch.linalg.LinAlgError:
+                    # An aggressive trial can underflow enough weights to lose rank.
+                    step *= .5
+                    continue
                 # Near the optimum the objective gain can round to zero.
                 slack = 16 * torch.finfo(features.dtype).eps * objective.abs().clamp_min(1)
                 if trial[-1] > objective or (

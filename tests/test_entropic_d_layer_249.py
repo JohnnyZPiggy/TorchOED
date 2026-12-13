@@ -76,3 +76,9 @@ def test_scale():
     result["information"].trace().backward()
     assert torch.isfinite(F.grad).all()
     print("m=100000:", time.perf_counter() - start, result["iterations"], result["kkt_residual"])
+
+
+def test_small_tau_damps_rank_losing_trials():
+    for seed in range(6):
+        result = entropic_d_layer(_features(30, 5, seed), .01)
+        assert result["kkt_residual"] <= 5e-12

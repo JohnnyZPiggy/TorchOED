@@ -21,6 +21,12 @@
 - `evaluation_subset(scale=)` allocates inclusion probabilities proportional to a predicted residual scale with a uniform mixing floor (§239, #1658).
 - Add `mm_efficiency_certificate`: certified minimum Michaelis–Menten D-efficiency over a parameter interval by best-first curvature bounds (§234, #1643).
 - Add `input_spectrum_refine`: continuum D-efficiency certificate and Newton/Frank–Wolfe refinement of output-error input spectra (§244, #1685).
+- Move pairwise and away-step Frank–Wolfe search to `solvers/frank_wolfe.py` as modular slice M3i (PR #1690).
+- Add `expdecay_efficiency_certificate` for one-parameter exponential-decay D-efficiency in b and log b, certifying all three §235 references (§236, PR #1691).
+- Record P5 screening and mirror GPU evidence: 22/26 measurements on L4 and T4; four NOT_RUN after three Colab assignment losses (PR #1653).
+- Inventory 262 entries across six shared operator families for P11 (PR #1692).
+- Extend `input_spectrum_refine` to continuum L/c certificates and refinement (§245, PR #1699).
+- Add the adaptive A-mirror trial rule and cap doubling at the proved threshold (§243, PR #1700, pending merge).
 
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).

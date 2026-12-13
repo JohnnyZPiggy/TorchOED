@@ -248,6 +248,10 @@ Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lo
 
 Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a parameter box (`docs/P9_GATE.md` §197), returning `lower`, `mu`, `K1`, `K2`, `affine`, `C` and `logdet_M0` as Python floats. Valid for any symmetric positive definite `M0` (defaulting to the centre D-optimal information matrix); float64 bounds, not interval certificates.
 
+`d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
+
+Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.
+
 `box_maximin_design(features, hessian_bounds, lower: torch.Tensor, upper: torch.Tensor, *, eps: float = 0.1, tol: float = 1e-6, max_boxes: int = 4096, max_rounds: int = 50) -> dict[str, torch.Tensor | float | int | str]`
 
 Branch-and-bound maximin D-optimal design over a parameter box (`docs/P9_GATE.md` §195 (b), §197 (d)), certifying `tau* in [lower, upper]` in standardized log-efficiency units `l = (log det M - phi) / p`. Returns `weights`, `lower`, `upper`, `boxes`, `rounds` and `reason`; float64 bounds, not interval certificates, with worst-case `O(eps^-d)` boxes (§197 (e)).

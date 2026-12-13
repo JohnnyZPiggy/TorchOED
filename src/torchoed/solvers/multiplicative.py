@@ -109,7 +109,7 @@ def _burg_step(w: torch.Tensor, g: torch.Tensor, L_lip: float) -> torch.Tensor:
     return buf.div_(buf.sum())
 
 
-def _mirror_design(F, criterion, tol, max_iter, initial_weights):
+def _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every=0):
     m, p = F.shape
     if initial_weights is None:
         w = F.new_full((m,), 1.0 / m)
@@ -126,17 +126,27 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights):
     L_chol = torch.linalg.cholesky(M)
     V = torch.linalg.solve_triangular(L_chol, eye, upper=False) if criterion == "A" else None
     tau = F.new_tensor(p) if criterion == "D" else V.square().sum()
+    active = torch.arange(m, device=F.device) if screen_every else None
+    F_act = F
+    next_screen = screen_gap = screen_every
     for k in range(max_iter + 1):
-        W = torch.linalg.solve_triangular(L_chol.mT, F, upper=True, left=False)
+        W = torch.linalg.solve_triangular(L_chol.mT, F_act, upper=True, left=False)
         s = W.square().sum(1) if criterion == "D" else (W @ V).square().sum(1)
         beta = float(tau / s.max())
         if beta >= 1 - tol or k == max_iter:
             value = d_optimality(M) if criterion == "D" else a_optimality(M)
+            if active is not None:
+                w_full = F.new_zeros(m)
+                w_full[active] = w
+                w = w_full
+                W_full = torch.linalg.solve_triangular(L_chol.mT, F, upper=True, left=False)
+                s_full = W_full.square().sum(1) if criterion == "D" else (W_full @ V).square().sum(1)
+                beta = float(tau / s_full.max())
             return dict(weights=w, value=value, efficiency_bound=beta, iterations=k)
         g = -s
         if criterion == "D":
             w = _burg_step(w, g, 1.0)
-            M = F.mT @ (w[:, None] * F)
+            M = F_act.mT @ (w[:, None] * F_act)
             L_chol = torch.linalg.cholesky(M)
         else:
             phi_w = float(tau)
@@ -144,7 +154,7 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights):
                 L_lip = 2.0 * phi_w
             while True:
                 v = _burg_step(w, g, L_lip)
-                M_v = F.mT @ (v[:, None] * F)
+                M_v = F_act.mT @ (v[:, None] * F_act)
                 L_v, info = torch.linalg.cholesky_ex(M_v)
                 if int(info.item()) == 0:
                     V_v = torch.linalg.solve_triangular(L_v, eye, upper=False)
@@ -155,4 +165,19 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights):
                         w, M, L_chol, V, tau = v, M_v, L_v, V_v, tau_v
                         break
                 L_lip *= 2.0
+        if active is not None and k + 1 == next_screen:
+            mask = screen_d(F_act, w) if criterion == "D" else screen_kiefer(F_act, w, q=-1.0)
+            if bool(mask.any()):
+                keep = ~mask
+                active, F_act, w = active[keep], F_act[keep], w[keep]
+                w = w / w.sum()
+                M = F_act.mT @ (w[:, None] * F_act)
+                L_chol = torch.linalg.cholesky(M)
+                if criterion == "A":
+                    V = torch.linalg.solve_triangular(L_chol, eye, upper=False)
+                    tau = V.square().sum()
+                screen_gap = screen_every
+            else:
+                screen_gap *= 2
+            next_screen = k + 1 + screen_gap
 

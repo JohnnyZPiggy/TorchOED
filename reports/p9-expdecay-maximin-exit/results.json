@@ -1,0 +1,130 @@
+{
+  "environment": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "torch": "2.15.0+cpu",
+    "python": "3.14.6",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "interval": [
+        1.0,
+        5.0
+      ],
+      "method": "finite",
+      "seconds": 293.6985874000093,
+      "rescore": 0.7850082813147763,
+      "minimizing_b": 1.0,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "worst_efficiency_lower": 0.7850082813147761,
+        "ratio_bound": 0.9784301779476859,
+        "iterations": 2000,
+        "temperature": 0.00390625,
+        "reason": "max_iter"
+      }
+    },
+    {
+      "interval": [
+        1.0,
+        5.0
+      ],
+      "method": "box",
+      "seconds": 258.85508780000964,
+      "rescore": 0.6495004156792172,
+      "minimizing_b": 1.0,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "lower": "-inf",
+        "upper": -0.22594850622578047,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      }
+    },
+    {
+      "interval": [
+        1.0,
+        20.0
+      ],
+      "method": "finite",
+      "seconds": 262.99909430000116,
+      "rescore": 0.6850215747356738,
+      "minimizing_b": 1.0,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "worst_efficiency_lower": 0.6850215747356736,
+        "ratio_bound": 0.970043672236338,
+        "iterations": 2000,
+        "temperature": 0.00390625,
+        "reason": "max_iter"
+      }
+    },
+    {
+      "interval": [
+        1.0,
+        20.0
+      ],
+      "method": "box",
+      "seconds": 285.84808460000204,
+      "rescore": 0.23483900727903861,
+      "minimizing_b": 1.0,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "lower": "-inf",
+        "upper": -0.32751559945325587,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      }
+    },
+    {
+      "interval": [
+        0.5,
+        4.0
+      ],
+      "method": "finite",
+      "seconds": 249.3168955999863,
+      "rescore": 0.7761592431776709,
+      "minimizing_b": 4.0,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "worst_efficiency_lower": 0.776159243177671,
+        "ratio_bound": 0.9875019954991185,
+        "iterations": 2000,
+        "temperature": 0.001953125,
+        "reason": "max_iter"
+      }
+    },
+    {
+      "interval": [
+        0.5,
+        4.0
+      ],
+      "method": "box",
+      "seconds": 268.3180261999951,
+      "rescore": 0.7766632993946601,
+      "minimizing_b": 0.5,
+      "interior": false,
+      "refined_rescore": null,
+      "verdict": "NO MATCH",
+      "certificate": {
+        "lower": -816.0294455069729,
+        "upper": -0.24401865749912663,
+        "boxes": 16,
+        "rounds": 5,
+        "reason": "max_boxes"
+      }
+    }
+  ]
+}

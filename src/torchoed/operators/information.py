@@ -62,6 +62,21 @@ def _gram(F, w):
     return F.mT @ (w[..., None] * F)
 
 
+def _gram_float32(F: torch.Tensor, w: torch.Tensor, chunk: int = 4096) -> tuple[torch.Tensor, float]:
+    """§246 assembly bound for float32 inputs only; TF32 is not covered."""
+    if type(chunk) is not int or chunk < 1:
+        raise ValueError("chunk must be a positive integer")
+    m, p = F.shape
+    F32, w32 = F.float(), w.float()
+    H = F.new_zeros((p, p), dtype=torch.float64)
+    for rows, weights in zip(F32.split(chunk), w32.split(chunk)):
+        H += (rows * weights[:, None]).mT @ rows
+    b, k = min(m, chunk), (m + chunk - 1) // chunk
+    units = torch.tensor([2**-24, 2**-53], dtype=torch.float64).log1p()
+    c = float(((b + 4) * units[0] + (k - 1) * units[1]).expm1())
+    return H.tril() + H.tril(-1).mT, c
+
+
 def weighted_information(F: torch.Tensor, w: torch.Tensor, *, max_elements: int = 1_000_000) -> torch.Tensor:
     """Probability-weighted information, not sample counts; no dense diagonal."""
     _features(F, max_elements)

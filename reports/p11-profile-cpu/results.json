@@ -1,0 +1,2808 @@
+{
+  "run1": {
+    "environment": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD Ryzen 7 4800H",
+      "physical_cores": 8,
+      "torch_threads": 8,
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "main_sha": "d05791ab77845679937208e05d4ee3a4e84e43c4",
+      "rss": "Windows peak working set"
+    },
+    "paths": [
+      {
+        "case": "approximate:D:multiplicative:10000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:D:away:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": [
+          3.584104000008665,
+          2.664540900004795,
+          2.298965900001349
+        ],
+        "median_seconds": 2.664540900004795,
+        "min_seconds": 2.298965900001349,
+        "peak_rss_increase_bytes": 9818112,
+        "iterations": 1703,
+        "efficiency_bound": 0.999999041453192,
+        "family_share": {
+          "gram": 0.0,
+          "factorization/solve": 0.0021050236529499664,
+          "sensitivity reductions": 0.08034594652269307,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.917549029824357
+        },
+        "top_ops": [
+          {
+            "op": "aten::addmv_",
+            "shapes": [
+              [
+                10000
+              ],
+              [
+                10000,
+                10
+              ],
+              [
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 271428.59999998996
+          },
+          {
+            "op": "aten::argmax",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 123715.60000000132
+          },
+          {
+            "op": "aten::max",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 105056.09999998225
+          },
+          {
+            "op": "aten::select",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 94969.49999999255
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 93457.09999997655
+          },
+          {
+            "op": "aten::index",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 92872.20000000695
+          },
+          {
+            "op": "aten::nonzero",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 90789.20000001024
+          },
+          {
+            "op": "aten::item",
+            "shapes": [
+              []
+            ],
+            "self_cpu_us": 71451.99999997813
+          },
+          {
+            "op": "aten::ge",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 70845.49999999678
+          },
+          {
+            "op": "aten::_to_copy",
+            "shapes": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 66136.09999999317
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:mirror:10000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:D:pdhg:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": [
+          1.013051500020083,
+          1.0415259000146762,
+          1.0541990000056103
+        ],
+        "median_seconds": 1.0415259000146762,
+        "min_seconds": 1.013051500020083,
+        "peak_rss_increase_bytes": 12587008,
+        "iterations": 107,
+        "efficiency_bound": 0.9999990527860804,
+        "family_share": {
+          "gram": 0.164838412767031,
+          "factorization/solve": 0.031093564925130077,
+          "sensitivity reductions": 0.17844172402064742,
+          "projection": 0.008391362624883386,
+          "top-k": 0.2994114002212386,
+          "other": 0.3178235354410696
+        },
+        "top_ops": [
+          {
+            "op": "aten::sort",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 348784.4000000005
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 124357.09999999714
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                10000
+              ],
+              [
+                2,
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 56724.60000000059
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 51082.40000000001
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 46683.600000000835
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 38422.0999999993
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 32590.499999999058
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                2,
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 25515.299999999617
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                2,
+                10,
+                10000
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 20673.49999999981
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                2,
+                10,
+                10
+              ],
+              [
+                10,
+                10000
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 20491.899999998554
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:multiplicative:10000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:A:away:10000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:A:mirror:10000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:A:pdhg:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": [
+          2.79644079998252,
+          2.5136121999821626,
+          2.6058993999904487
+        ],
+        "median_seconds": 2.6058993999904487,
+        "min_seconds": 2.5136121999821626,
+        "peak_rss_increase_bytes": 14311424,
+        "iterations": 247,
+        "efficiency_bound": 0.9999990816235569,
+        "family_share": {
+          "gram": 0.16081446523365747,
+          "factorization/solve": 0.03922052307061773,
+          "sensitivity reductions": 0.16608705023689968,
+          "projection": 0.011172634980062594,
+          "top-k": 0.28900263861323816,
+          "other": 0.3337026878655243
+        },
+        "top_ops": [
+          {
+            "op": "aten::sort",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 765865.2000000117
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 278994.19999999524
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                10000
+              ],
+              [
+                2,
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 126580.89999999838
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 115968.20000000692
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 104077.00000000426
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 86297.19999998645
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 70346.40000000017
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                2,
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 59486.99999999981
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                10
+              ],
+              [
+                2,
+                10,
+                10000
+              ]
+            ],
+            "self_cpu_us": 58493.299999993
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                2,
+                10,
+                10
+              ],
+              [
+                10,
+                10000
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 40831.89999999285
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:multiplicative:100000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:D:away:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": [
+          6.719808399997419,
+          6.774216400022851,
+          6.3666607000050135
+        ],
+        "median_seconds": 6.719808399997419,
+        "min_seconds": 6.3666607000050135,
+        "peak_rss_increase_bytes": 44281856,
+        "iterations": 1638,
+        "efficiency_bound": 0.9999990025590422,
+        "family_share": {
+          "gram": 0.0,
+          "factorization/solve": 0.004400854250176064,
+          "sensitivity reductions": 0.09390715114627646,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.9016919946035474
+        },
+        "top_ops": [
+          {
+            "op": "aten::addmv_",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000,
+                10
+              ],
+              [
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 2238993.9000000292
+          },
+          {
+            "op": "aten::argmax",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 1012216.3000000314
+          },
+          {
+            "op": "aten::max",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 244528.5000000714
+          },
+          {
+            "op": "aten::ge",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 236614.8000000065
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 218031.300000038
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 213442.40000006018
+          },
+          {
+            "op": "aten::nonzero",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 208307.10000000795
+          },
+          {
+            "op": "aten::gt",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 152911.40000001926
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 144901.0000000068
+          },
+          {
+            "op": "aten::abs",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                0
+              ]
+            ],
+            "self_cpu_us": 144630.90000000515
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:mirror:100000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:D:pdhg:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": [
+          9.334859299997333,
+          9.107329599995865,
+          8.985457400005544
+        ],
+        "median_seconds": 9.107329599995865,
+        "min_seconds": 8.985457400005544,
+        "peak_rss_increase_bytes": 69246976,
+        "iterations": 87,
+        "efficiency_bound": 0.9999993269099788,
+        "family_share": {
+          "gram": 0.2457326514150126,
+          "factorization/solve": 0.020961733912632972,
+          "sensitivity reductions": 0.200979268861289,
+          "projection": 0.006258002118091864,
+          "top-k": 0.3821370634800655,
+          "other": 0.14393128021290813
+        },
+        "top_ops": [
+          {
+            "op": "aten::sort",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 3257512.8000000045
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1445550.8999999983
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              [
+                2,
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 638895.2000000027
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 619740.6000000054
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 484984.5999999943
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 375651.0000000037
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                2,
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 231673.19999999896
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 219081.5999999997
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 204435.60000000126
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              [
+                2,
+                10,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 193712.7999999998
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:multiplicative:100000",
+        "status": "NOT_RUN",
+        "reason": "180.0 s worker budget"
+      },
+      {
+        "case": "approximate:A:away:100000",
+        "status": "NOT_RUN",
+        "reason": "17.8 s worker budget"
+      },
+      {
+        "case": "approximate:A:mirror:100000",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "approximate:A:pdhg:100000",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "exchange",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "maximin",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "sensor",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "subset",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      }
+    ],
+    "compile": [
+      {
+        "case": "approximate:D:pdhg:100000",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      },
+      {
+        "case": "approximate:D:pdhg:10000",
+        "status": "NOT_RUN",
+        "reason": "30 minute total budget"
+      }
+    ],
+    "elapsed_seconds": 1790.469624999998
+  },
+  "run2": {
+    "environment": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD Ryzen 7 4800H",
+      "physical_cores": 8,
+      "torch_threads": 8,
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "main_sha": "fb82fe1d7b6b1734b64094ebdcdbba114e6973b5",
+      "rss": "Windows peak working set"
+    },
+    "paths": [
+      {
+        "case": "approximate:D:multiplicative:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 1.6843640999868512,
+        "peak_rss_increase_bytes": 6971392,
+        "iterations": 2000,
+        "efficiency_bound": 0.9999929304795012,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.2785328634148808,
+          "factorization/solve": 0.11058107337618264,
+          "sensitivity reductions": 0.26544622805275886,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.3454398351561776
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 49449.89999999992
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 23934.699999999946
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 18897.8000000002
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 14900.79999999958
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 11295.70000000019
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 8331.20000000012
+          },
+          {
+            "op": "aten::_to_copy",
+            "shapes": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 3687.3000000003167
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000
+              ],
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 3394.0000000000005
+          },
+          {
+            "op": "aten::transpose",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 3266.3999999999155
+          },
+          {
+            "op": "aten::linalg_cholesky_ex",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 3055.3000000000857
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:mirror:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 3.6807933000090998,
+        "peak_rss_increase_bytes": 7467008,
+        "iterations": 2000,
+        "efficiency_bound": 0.6778573548063649,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.17145408661735936,
+          "factorization/solve": 0.07293102105089647,
+          "sensitivity reductions": 0.2794055480985612,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.47620934423318284
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 52261.39999999951
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 35387.10000000376
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 26801.09999999975
+          },
+          {
+            "op": "aten::dot",
+            "shapes": [
+              [
+                10000
+              ],
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 22854.79999999851
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 20942.900000000067
+          },
+          {
+            "op": "aten::add",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              [],
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 18927.80000000015
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 16165.79999999978
+          },
+          {
+            "op": "aten::item",
+            "shapes": [
+              []
+            ],
+            "self_cpu_us": 13150.09999999807
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 12284.700000000128
+          },
+          {
+            "op": "aten::reciprocal_",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 11250.999999998776
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:multiplicative:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 2.004864099988481,
+        "peak_rss_increase_bytes": 8347648,
+        "iterations": 2000,
+        "efficiency_bound": 0.9998481863656923,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.19481811311340222,
+          "factorization/solve": 0.1073144376285375,
+          "sensitivity reductions": 0.29120775419976946,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.4066596950582908
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 46919.199999999575
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 27334.399999999958
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 24261.699999999648
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 23124.29999999969
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 16018.50000000012
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 15681.099999999842
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 15316.299999998742
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 6120.299999999742
+          },
+          {
+            "op": "aten::transpose",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 4837.499999999308
+          },
+          {
+            "op": "aten::sqrt",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 4689.899999999862
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:away:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 2.1185324000252876,
+        "peak_rss_increase_bytes": 13815808,
+        "iterations": 2000,
+        "efficiency_bound": 0.9996241418242078,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.0,
+          "factorization/solve": 0.0021113956828052293,
+          "sensitivity reductions": 0.2919031659227471,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.7059854383944476
+        },
+        "top_ops": [
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10
+              ]
+            ],
+            "self_cpu_us": 53505.799999999916
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 29634.70000000038
+          },
+          {
+            "op": "aten::addmv_",
+            "shapes": [
+              [
+                10000
+              ],
+              [
+                10000,
+                10
+              ],
+              [
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 26671.199999999884
+          },
+          {
+            "op": "aten::sub",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 17410.199999999968
+          },
+          {
+            "op": "aten::div",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 14703.900000000333
+          },
+          {
+            "op": "aten::argmax",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 12085.700000000164
+          },
+          {
+            "op": "aten::index",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 9013.30000000004
+          },
+          {
+            "op": "aten::nonzero",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 8952.900000000109
+          },
+          {
+            "op": "aten::_to_copy",
+            "shapes": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 7103.8000000008105
+          },
+          {
+            "op": "aten::select",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 6954.500000000257
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:mirror:10000",
+        "shape": [
+          10000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 4.454613700014306,
+        "peak_rss_increase_bytes": 9756672,
+        "iterations": 2000,
+        "efficiency_bound": 0.9171044165442521,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.1669029991373688,
+          "factorization/solve": 0.06194411673309437,
+          "sensitivity reductions": 0.255244676138134,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.5159082079914028
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                10000
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 84670.19999999966
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                10000
+              ],
+              []
+            ],
+            "self_cpu_us": 63570.99999999637
+          },
+          {
+            "op": "aten::dot",
+            "shapes": [
+              [
+                10000
+              ],
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 37678.59999999561
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                10000,
+                1
+              ],
+              [
+                10000,
+                10
+              ]
+            ],
+            "self_cpu_us": 36005.89999999991
+          },
+          {
+            "op": "aten::add",
+            "shapes": [
+              [
+                10000
+              ],
+              [],
+              [],
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 28459.70000000098
+          },
+          {
+            "op": "aten::item",
+            "shapes": [
+              []
+            ],
+            "self_cpu_us": 24124.500000002867
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 22746.6999999991
+          },
+          {
+            "op": "aten::reciprocal_",
+            "shapes": [
+              [
+                10000
+              ]
+            ],
+            "self_cpu_us": 19316.699999998415
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                10000,
+                10
+              ],
+              [
+                10000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 16277.000000000437
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 14371.800000000756
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:multiplicative:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 28.028787999995984,
+        "peak_rss_increase_bytes": 32759808,
+        "iterations": 2000,
+        "efficiency_bound": 0.9999908791077429,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.4138009885861226,
+          "factorization/solve": 0.051799173377004196,
+          "sensitivity reductions": 0.2711916639621385,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.26320817407473474
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1056356.9999999998
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 574679.4999999988
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 289258.00000000076
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 254931.9000000011
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 124645.60000000113
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 123942.09999999622
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 22014.90000000307
+          },
+          {
+            "op": "aten::fill_",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              []
+            ],
+            "self_cpu_us": 19511.19999999958
+          },
+          {
+            "op": "aten::div",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 13130.500000000142
+          },
+          {
+            "op": "aten::max",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 10023.29999999973
+          }
+        ]
+      },
+      {
+        "case": "approximate:D:mirror:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 31.40273430000525,
+        "peak_rss_increase_bytes": 35008512,
+        "iterations": 2000,
+        "efficiency_bound": 0.260675770471916,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.37585780375811073,
+          "factorization/solve": 0.039452348354408605,
+          "sensitivity reductions": 0.2697614037608814,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.3149284441265993
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1048815.3999999934
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 522931.5000000019
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 264126.69999999966
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 257698.29999999807
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 124201.30000000322
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 102577.09999999922
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 92282.69999998972
+          },
+          {
+            "op": "aten::add",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              [],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 70000.4000000034
+          },
+          {
+            "op": "aten::dot",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 60360.40000001403
+          },
+          {
+            "op": "aten::reciprocal_",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 34050.299999999275
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:multiplicative:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 37.2264127000235,
+        "peak_rss_increase_bytes": 42909696,
+        "iterations": 2000,
+        "efficiency_bound": 0.9996400328572163,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.3203775558290239,
+          "factorization/solve": 0.044280966768680506,
+          "sensitivity reductions": 0.323124261920583,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.3122172154817125
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1106169.4999999974
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 578047.5000000009
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 534038.8999999957
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 330468.19999999856
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 273725.59999999776
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 271006.2999999984
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 133441.89999999953
+          },
+          {
+            "op": "aten::fill_",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              []
+            ],
+            "self_cpu_us": 44021.59999999865
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 22862.700000001943
+          },
+          {
+            "op": "aten::sqrt",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 18865.399999998313
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:away:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 19.27579099999275,
+        "peak_rss_increase_bytes": 82903040,
+        "iterations": 2000,
+        "efficiency_bound": 0.9999077569170842,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.0,
+          "factorization/solve": 0.001407009453233592,
+          "sensitivity reductions": 0.27211021613474595,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.7264827744120205
+        },
+        "top_ops": [
+          {
+            "op": "aten::addmv_",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000,
+                10
+              ],
+              [
+                10
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 485202.1000000009
+          },
+          {
+            "op": "aten::sub",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 413022.6999999997
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 319871.7999999993
+          },
+          {
+            "op": "aten::div",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 226497.59999999907
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                10
+              ]
+            ],
+            "self_cpu_us": 129365.50000000006
+          },
+          {
+            "op": "aten::argmax",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 79669.99999999799
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 40983.60000000165
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 26909.399999998423
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 26602.8000000002
+          },
+          {
+            "op": "aten::nonzero",
+            "shapes": [
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 19048.60000000334
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:mirror:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 55.304994600010104,
+        "peak_rss_increase_bytes": 43474944,
+        "iterations": 2000,
+        "efficiency_bound": 0.6410666824607718,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.3880191626756561,
+          "factorization/solve": 0.02814526688146042,
+          "sensitivity reductions": 0.2185450050667188,
+          "projection": 0.0,
+          "top-k": 0.0,
+          "other": 0.3652905653761646
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 2111969.69999999
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 600266.0999999986
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 551868.4999999963
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 510442.70000000077
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              []
+            ],
+            "self_cpu_us": 281564.900000009
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 205224.79999997676
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 154921.89999999496
+          },
+          {
+            "op": "aten::add",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              [],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 132328.80000000767
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                10,
+                10
+              ],
+              [
+                100000,
+                10
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 122074.60000000018
+          },
+          {
+            "op": "aten::dot",
+            "shapes": [
+              [
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 111636.0000000003
+          }
+        ]
+      },
+      {
+        "case": "approximate:A:pdhg:100000",
+        "shape": [
+          100000,
+          10
+        ],
+        "status": "MEASURED",
+        "seconds": 26.67758089999552,
+        "peak_rss_increase_bytes": 86302720,
+        "iterations": 287,
+        "efficiency_bound": 0.9999991695187402,
+        "timed_max_iter": 2000,
+        "profile_max_iter": 200,
+        "profile_iterations": 200,
+        "family_share": {
+          "gram": 0.25938593289430983,
+          "factorization/solve": 0.020783368947784455,
+          "sensitivity reductions": 0.21985883935995362,
+          "projection": 0.0061674768683844874,
+          "top-k": 0.3167728981790176,
+          "other": 0.17703148375055008
+        },
+        "top_ops": [
+          {
+            "op": "aten::sort",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 5624336.100000032
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                10,
+                100000
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 3199412.39999999
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              [
+                2,
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1383710.900000004
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 1190773.6999999897
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                100000,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "self_cpu_us": 1177341.900000062
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 807521.0999999816
+          },
+          {
+            "op": "aten::bmm",
+            "shapes": [
+              [
+                2,
+                10,
+                10
+              ],
+              [
+                2,
+                10,
+                100000
+              ]
+            ],
+            "self_cpu_us": 591290.2000000185
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 569748.4000000253
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                2,
+                100000,
+                1
+              ],
+              [
+                100000,
+                10
+              ]
+            ],
+            "self_cpu_us": 531261.0999999943
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                2,
+                10,
+                100000
+              ],
+              [
+                2,
+                10,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 417057.3000000111
+          }
+        ]
+      },
+      {
+        "case": "exchange",
+        "status": "NOT_RUN",
+        "reason": "Worker exceeded 150.0 s wall limit"
+      },
+      {
+        "case": "maximin",
+        "status": "NOT_RUN",
+        "reason": "Worker exceeded 150.0 s wall limit"
+      },
+      {
+        "case": "sensor",
+        "status": "NOT_RUN",
+        "reason": "Worker exceeded 150.0 s wall limit"
+      },
+      {
+        "case": "subset",
+        "shape": [
+          100000,
+          32
+        ],
+        "status": "MEASURED",
+        "seconds": 26.334870699996827,
+        "peak_rss_increase_bytes": 445902848,
+        "iterations": 500,
+        "efficiency_bound": null,
+        "timed_max_iter": null,
+        "profile_max_iter": null,
+        "profile_iterations": 500,
+        "family_share": {
+          "gram": 0.395374226600817,
+          "factorization/solve": 0.08029084546280509,
+          "sensitivity reductions": 0.27570359524281624,
+          "projection": 2.4402018582935878e-05,
+          "top-k": 0.02137553082702543,
+          "other": 0.2272313998479532
+        },
+        "top_ops": [
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                32,
+                100000
+              ],
+              [
+                100000,
+                32
+              ]
+            ],
+            "self_cpu_us": 8612787.400000038
+          },
+          {
+            "op": "aten::pow",
+            "shapes": [
+              [
+                32,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 2250725.700000098
+          },
+          {
+            "op": "aten::mul",
+            "shapes": [
+              [
+                32,
+                100000
+              ],
+              [
+                100000
+              ]
+            ],
+            "self_cpu_us": 2094294.9000000088
+          },
+          {
+            "op": "aten::copy_",
+            "shapes": [
+              [
+                32,
+                100000
+              ],
+              [
+                32,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 2018705.1999999634
+          },
+          {
+            "op": "aten::linalg_solve_triangular",
+            "shapes": [
+              [
+                32,
+                32
+              ],
+              [
+                32,
+                100000
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 1731161.0000000186
+          },
+          {
+            "op": "aten::argmax",
+            "shapes": [
+              [
+                100,
+                100000
+              ],
+              [],
+              []
+            ],
+            "self_cpu_us": 874802.7999999981
+          },
+          {
+            "op": "aten::sum",
+            "shapes": [
+              [
+                32,
+                100000
+              ],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 771047.9999999697
+          },
+          {
+            "op": "aten::mm",
+            "shapes": [
+              [
+                100,
+                32
+              ],
+              [
+                32,
+                100000
+              ]
+            ],
+            "self_cpu_us": 582996.0000000019
+          },
+          {
+            "op": "aten::topk",
+            "shapes": [
+              [
+                100000
+              ],
+              [],
+              [],
+              [],
+              []
+            ],
+            "self_cpu_us": 466105.70000000484
+          },
+          {
+            "op": "aten::add",
+            "shapes": [
+              [
+                100,
+                100000
+              ],
+              [
+                100,
+                100000
+              ],
+              []
+            ],
+            "self_cpu_us": 402906.59999999846
+          }
+        ]
+      }
+    ],
+    "compile": [
+      {
+        "case": "approximate:D:multiplicative:100000",
+        "status": "NOT_RUN",
+        "reason": "    raise exc.InvalidCxxCompiler(compiler) from e / torch._inductor.exc.InductorError: InvalidCxxCompiler: Compiler: cl is not found. /  / Set TORCHDYNAMO_VERBOSE=1 for the full Dynamo stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"",
+        "exit": 1
+      },
+      {
+        "case": "subset",
+        "helper": "selection._select_subset_v",
+        "status": "NOT_COMPARABLE",
+        "compile_setup_seconds": 8.130924299999606,
+        "compile_backend_seconds": 0,
+        "first_call_seconds": 26.865001900005154,
+        "eager_seconds": 21.425181700004032,
+        "compiled_seconds": 22.316227800009074,
+        "eager_quality": {
+          "iterations": 500,
+          "efficiency_bound": null
+        },
+        "compiled_quality": {
+          "iterations": 500,
+          "efficiency_bound": null
+        }
+      }
+    ],
+    "elapsed_seconds": 1050.5847971999901
+  }
+}

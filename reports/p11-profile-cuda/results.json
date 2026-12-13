@@ -1,0 +1,33 @@
+{
+  "status": "RUNNING",
+  "library_sha": "9a33efff05b6518919bef05f3baad8152969ffbf",
+  "driver_sha": "4c28fa3589e4e9a03b358efdd5adba8ccd6fec3d",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 6
+  },
+  "rows": [],
+  "smoke": {},
+  "compile": []
+}

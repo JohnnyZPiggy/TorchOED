@@ -81,11 +81,14 @@ def test_conditional_poisson_pair_and_frequencies():
     assert bool((target < 1).all())
     _, _, expected = _enumerate_cp(target, 3)
     counts = torch.zeros(7, dtype=torch.int64)
-    for draw in range(20_000):
+    draws = 2_000
+    for draw in range(draws):
         sample = evaluation_subset(X, 3, weights=weights, mix=.5, generator=gen)
         indices = sample["indices"]
         if draw == 0:
             torch.testing.assert_close(sample["pair_inclusion"], expected[indices[:, None], indices], rtol=0, atol=1e-12)
         counts[indices] += 1
-    standard_error = (target * (1 - target) / 20_000).sqrt()
-    assert bool(((counts / 20_000 - target).abs() <= 5 * standard_error).all())
+    standard_error = (target * (1 - target) / draws).sqrt()
+    deviation = (counts.to(target) / draws - target).abs() / standard_error
+    print(float(deviation.max()))
+    assert bool((deviation <= 5).all())

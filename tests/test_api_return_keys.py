@@ -181,6 +181,11 @@ CALLS: dict[str, Callable[[], object]] = {
     'always_valid_bernoulli': lambda: t.always_valid_bernoulli(torch.tensor([1.0, 0.0, 1.0, 1.0], dtype=torch.float64), torch.tensor([0.0, 0.0, 1.0, 0.0], dtype=torch.float64)),
     'ancova_power': lambda: t.ancova_power(0.5, n=20, k=1, r2=0.25, nodes=32),
     'cuped_estimate': lambda: t.cuped_estimate(torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], dtype=torch.float64), torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], dtype=torch.float64), torch.tensor([[0.1], [0.4], [0.2], [0.3], [0.6], [0.5]], dtype=torch.float64)),
+    'evaluation_subset': lambda: t.evaluation_subset(torch.ones(4, 1, dtype=torch.float64), 2, generator=rng()),
+    'evaluation_estimate': lambda: t.evaluation_estimate(
+        torch.ones(4, 1, dtype=torch.float64), torch.ones(2, dtype=torch.float64),
+        t.evaluation_subset(torch.ones(4, 1, dtype=torch.float64), 2, generator=rng()),
+        torch.zeros(1, dtype=torch.float64)),
     'dpp_batch': lambda: t.dpp_batch(torch.eye(4, 2, dtype=torch.float64) + 0.1, 2, generator=rng()),
     'group_sequential_futility': lambda: t.group_sequential_futility(torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
     'always_valid_bernoulli_plan': lambda: t.always_valid_bernoulli_plan(0.6, 0.5, n=20),

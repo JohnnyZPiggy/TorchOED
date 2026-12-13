@@ -527,7 +527,7 @@ def evaluation_subset(
 
 
 def evaluation_estimate(
-    X: torch.Tensor, scores: torch.Tensor, sample: dict, coef: torch.Tensor
+    X: torch.Tensor, scores: torch.Tensor, sample: dict[str, torch.Tensor], coef: torch.Tensor
 ) -> dict[str, torch.Tensor | float]:
     """Difference estimate and SYG standard error with a fixed independent coefficient.
 

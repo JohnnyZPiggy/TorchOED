@@ -327,14 +327,6 @@
 
 ### Added
 
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
-
 - Add `residual_bootstrap` percentile intervals and `fit_least_squares_batched` coefficients and SEs (§143–§144).
 - Add the `torchoed-studio` 0.1.0 package: design and analysis workflow JSON API, static PWA page, and replay demo on the docs site.
 - Add Derringer–Suich desirabilities and a CPU float64 autograd BFGS box maximiser (§140–§142).
@@ -361,14 +353,6 @@
 ## [0.9.0] — 2026-11-21
 
 ### Added
-
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
 
 - Support fixed-run augmentation for split-split-plot and strip-plot D/A/I designs (#488).
 - Add strip-plot GLS diagnostics and crossed containment power (§117–§118).
@@ -402,14 +386,6 @@ Docs: new README and Material-themed documentation site.
 ## [0.8.0] — 2026-11-19
 
 ### Added
-
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
 
 - Evaluate a given design with `fixed_ids` of length `n` (§80, #332).
 - Add uncentred VIFs for mixture and mixture-process diagnostics via `centered=False` (#327).
@@ -445,14 +421,6 @@ Docs: new README and Material-themed documentation site.
 
 ### Added
 
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
-
 - `jacobian_features` builds model Jacobians for design (#182, [API](website/api.md)).
 - `next_batch` and a simulated closed-loop example (#184, #186, [guide](website/closed_loop.md)).
 - `optimal_design(..., blocks=…)` supports fixed block sizes (#195, [guide](website/industrial.md)).
@@ -479,14 +447,6 @@ Docs: new README and Material-themed documentation site.
 ## [0.6.0] — 2026-11-06
 
 ### Added
-
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
 - D/A/I one-/two-swap VND with criterion-specific floors (#92, #108; [API](docs/MILESTONE_API_HISTORY.md)).
 - Fixed-run augmentation (#98; [API](docs/MILESTONE_API_HISTORY.md)) and candidate constraints/effects coding (#94; [API](docs/MILESTONE_API_HISTORY.md)).
 - Typed public API and shipped `py.typed` (#100).
@@ -505,14 +465,6 @@ Docs: new README and Material-themed documentation site.
 ## [0.5.0] — 2026-10-31
 
 ### Added
-
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
 - Certified `d_efficiency_lower_bound` on search results and comparable benchmark designs.
 - Fixed CPU comparisons with PyDOE 1.6.0 and a consolidated [Beta report](reports/beta/summary.md).
 
@@ -527,14 +479,6 @@ Docs: new README and Material-themed documentation site.
 ## [0.1.0] — 2026-10-31
 
 ### Added
-
-- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
-- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
-- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
-- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
-- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
-- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
-- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
 
 #### M1 — constructors and features
 - `full_factorial`: enumerate factorial level indices ([API](docs/MILESTONE_API_HISTORY.md)).

@@ -201,5 +201,13 @@
   "month_cu_approx": 124.3,
   "balance": 176.11,
   "usage": "Current balance: 176.11 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
-  "sessions": "[colab] No active sessions found on server.\n"
+  "sessions": "[colab] No active sessions found on server.\n",
+  "final_checkpoints": [
+    {
+      "sha256": "27196865114d646914458e953d30a2f03a09a44d46d9a8ec71cb0653bff79092",
+      "row_number": 1,
+      "bytes": 13280,
+      "utc": "2026-12-13T11:45:32.292323+00:00"
+    }
+  ]
 }

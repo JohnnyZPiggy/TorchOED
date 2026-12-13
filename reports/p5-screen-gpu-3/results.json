@@ -332,7 +332,13 @@
       "method": "mirror",
       "screen_every": 0,
       "device": "cuda",
-      "status": "NOT_RUN"
+      "status": "PASS",
+      "run": 3,
+      "seconds": 992.3466409829999,
+      "iterations": 20000,
+      "value": 0.42393321965861247,
+      "efficiency_bound": 0.2242042580407556,
+      "peak_gpu_bytes": 280522240
     },
     {
       "m": 1000000,
@@ -363,7 +369,7 @@
     }
   ],
   "source_sha": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",
-  "checkpoints": 8,
+  "checkpoints": 1,
   "prior_checkpoint_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
   "prior_device_observed": {
     "nvidia_smi": [
@@ -584,5 +590,12 @@
       "same_run": true,
       "speedup": 0.1387405598943062
     }
-  ]
+  ],
+  "remaining_environment": {
+    "gpu": "Tesla T4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 2
+  }
 }

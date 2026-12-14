@@ -4,7 +4,7 @@ import torch
 from ..certificates.rounding import efficient_rounding as efficient_rounding
 from ..certificates.screening import screen_d, screen_kiefer
 from ..operators.low_rank import _d_rank_update
-from .frank_wolfe import _exact_step as _exact_step, _frank_wolfe_design
+from .frank_wolfe import _away_float32, _exact_step as _exact_step, _frank_wolfe_design
 from .multiplicative import _mirror_design, _multiplicative_design, _multiplicative_float32
 from .pdhg import _pdhg_design
 
@@ -26,7 +26,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     method="multiplicative" uses docs/P5_GATE.md §174 monotone updates (2D only;
     uniform start unless initial_weights is given, zeros stay zero, no iteration
     bound is proved, may need many iterations, returns as-is at max_iter).
-    gram="float32" selects §246 float32 search, float64 finish and certificate for multiplicative D.
+    gram="float32" selects float32 search (§246, §253), float64 finish and certificate for multiplicative or away D.
     method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
     (O(log t / t) rate for boundary optima; may need many iterations).
     method="pdhg" uses docs/P5_GATE.md §241 PDHG with Malitsky–Pock linesearch for 2D D/A (no step-size tuning; certificates §241 (c)).
@@ -54,10 +54,17 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     if gram not in ("float64", "float32"):
         raise ValueError("gram must be 'float64' or 'float32'")
     if gram == "float32":
-        if method != "multiplicative" or criterion != "D" or F.ndim != 2 or B is not None or screen_every:
-            raise ValueError("float32 Gram requires multiplicative D, 2D F, B is None and no screening")
-        weights, used = _multiplicative_float32(F, tol, max_iter, initial_weights)
-        result = _multiplicative_design(F, "D", None, tol, max_iter - used, weights, 0)
+        if method not in ("multiplicative", "away") or criterion != "D" or F.ndim != 2 or B is not None or screen_every:
+            raise ValueError("float32 Gram requires multiplicative or away D, 2D F, B is None and no screening")
+        if method == "multiplicative":
+            weights, used = _multiplicative_float32(F, tol, max_iter, initial_weights)
+            result = _multiplicative_design(F, "D", None, tol, max_iter - used, weights, 0)
+        else:
+            weights, used = _away_float32(F, tol, max_iter, initial_weights)
+            result = _frank_wolfe_design(
+                F, "D", None, tol, max_iter - used, weights, "away", 0, F.shape[1],
+                screen_d, screen_kiefer, _d_rank_update,
+            )
         result["iterations"] += used
         return result
     if F.ndim == 3:

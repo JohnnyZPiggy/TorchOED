@@ -345,7 +345,7 @@ def _elfving_newton(b, f, c, selected, sigma, masses, direction):
         error = residual(state)
         if bool(error.norm() <= 1e-14 * c.norm()):
             break
-        J = torch.autograd.functional.jacobian(residual, state)
+        J = torch.autograd.functional.jacobian(residual, state, vectorize=True)
         step = torch.linalg.lstsq(J, -error.detach()).solution
         for backtrack in range(21):
             trial = (state + 2.**-backtrack * step).detach().requires_grad_()

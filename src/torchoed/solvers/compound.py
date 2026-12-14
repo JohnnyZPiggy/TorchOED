@@ -40,7 +40,7 @@ def _eval_compound(F: torch.Tensor, xi: torch.Tensor, lam: tuple[float, float, f
 
 
 def compound_design(F: torch.Tensor, weights: tuple[float, float, float], *, W: torch.Tensor | None = None,
-                    init: torch.Tensor | None = None, tol: float = 1e-10, max_iter: int = 20_000) -> dict:
+                    init: torch.Tensor | None = None, tol: float = 1e-10, max_iter: int = 20_000) -> dict[str, torch.Tensor | float | int | bool]:
     """Compute a weighted-compound D/A/I design and its §257 (b) duality gap certificate.
 
     Uses multiplicative updates without claiming convergence; float64 gaps are not outward-rounded.
@@ -73,7 +73,7 @@ def compound_design(F: torch.Tensor, weights: tuple[float, float, float], *, W: 
 
 
 def epsilon_constraint_design(F: torch.Tensor, epsilon: float, *, tol: float = 1e-10,
-                              max_iter: int = 20_000, bisection: int = 60) -> dict:
+                              max_iter: int = 20_000, bisection: int = 60) -> dict[str, torch.Tensor | float]:
     """Maximize D-efficiency subject to A-efficiency >= epsilon with the §257 (c) dual gap.
 
     Brackets and bisects log(mu) using compound_design; float64 gaps are not outward-rounded.
@@ -91,7 +91,7 @@ def epsilon_constraint_design(F: torch.Tensor, epsilon: float, *, tol: float = 1
         return {"weights": res_d["weights"], "information": res_d["information"], "objectives": res_d["objectives"],
                 "mu": 0.0, "efficiency_A": _exp(ell_a_d - r_a), "gap": res_d["gap"]}
 
-    def _solve(mu: float, prev: torch.Tensor) -> dict:
+    def _solve(mu: float, prev: torch.Tensor) -> dict[str, torch.Tensor | float | int | bool]:
         return compound_design(F, (1.0 / (1.0 + mu), mu / (1.0 + mu), 0.0), init=prev, tol=tol, max_iter=max_iter)
 
     w_prev, mu_hi = res_d["weights"], 1.0

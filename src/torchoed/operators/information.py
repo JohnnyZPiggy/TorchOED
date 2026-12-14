@@ -90,3 +90,50 @@ def weighted_information(F: torch.Tensor, w: torch.Tensor, *, max_elements: int 
     tolerance = 64 * torch.finfo(F.dtype).eps
     _reject((w.sum(dim=-1) - 1).abs() > tolerance, "weights must sum to 1")
     return _finite_output(_gram(F, w))
+
+
+def _sensitivities_f32(F, M):
+    """Float32 sensitivities with certified float64 intervals and decisions (§250)."""
+    L = torch.linalg.cholesky(M)
+    absolute_L = L.abs()
+    p = L.shape[0]
+    error = (p + 2) * 2**-53
+    residual_gamma = error / (1 - error)
+    error = (p + 1) * 2**-24
+    square_gamma = error / (1 - error)
+    error = (2 * p + 4) * 2**-53
+    inflation_gamma = error / (1 - error)
+
+    C = torch.zeros_like(L)
+    for i in range(p):
+        C[i, :i] = (absolute_L[i, :i] @ C[:i, :i]) / absolute_L[i, i]
+        C[i, i] = absolute_L[i, i].reciprocal()
+    C *= 1 + inflation_gamma
+    factor_error = (M - L @ L.mT).abs() + residual_gamma * (M.abs() + absolute_L @ absolute_L.mT)
+    delta = (C @ factor_error @ C.mT).sum(1).max() * (1 + inflation_gamma)
+
+    float_L = L.float()
+    d, lower, upper = (F.new_empty(F.shape[0]) for _ in range(3))
+    for start in range(0, F.shape[0], 65_536):
+        end = start + 65_536
+        rows = F[start:end].mT
+        float_z = torch.linalg.solve_triangular(float_L, rows.float(), upper=False)
+        approximate = float_z.square().sum(0).double()
+        z = float_z.double()
+        absolute_z = z.abs()
+        residual = (rows - L @ z).abs() + residual_gamma * (rows.abs() + absolute_L @ absolute_z)
+        e = (C @ residual) * (1 + inflation_gamma)
+        eta = ((2 * absolute_z * e + e.square() + square_gamma * z.square()).sum(0)
+               * (1 + inflation_gamma))
+        valid = torch.isfinite(approximate) & torch.isfinite(eta) & (delta < 1)
+        d[start:end] = approximate
+        lower[start:end] = torch.where(valid, ((approximate - eta) / (1 + delta)).clamp_min(0), 0.)
+        upper[start:end] = torch.where(valid, (approximate + eta) / (1 - delta), float("inf"))
+
+    upper_max = upper.max().clamp_min(p)
+    epsilon = upper_max - p
+    B = 1 + epsilon / 2 + (epsilon * (4 + epsilon - 4 / p)).sqrt() / 2
+    threshold = (upper_max / B if p > 1 else upper_max.new_ones(())) * (1 - inflation_gamma)
+    screen = (upper < threshold) & torch.isfinite(upper_max)
+    return dict(d=d, lower=lower, upper=upper, delta=delta, upper_max=upper_max,
+                screen=screen, efficiency_lower=(p / upper_max) * (1 - inflation_gamma))

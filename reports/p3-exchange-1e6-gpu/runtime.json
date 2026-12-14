@@ -1,49 +1,49 @@
 {
-  "frozen_driver_sha": "a5c71c9633c9f691fb917850c8a486fbaf829a98",
+  "frozen_driver_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
   "library_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad",
-  "custody": {
-    "sha256": "5988d3120e9f1c5869d09546475cf8025ec4f25631783f0f41a68e578c6ad625",
-    "bytes": 1565,
-    "status": "RUNNING",
-    "utc": "2026-12-13T19:29:04.852883+00:00"
-  },
-  "verdict": "BLOCKED",
-  "controller_status": "FAIL",
-  "controller_error": "WORK_EXEC_FAILED",
-  "guard": {
-    "reason": "worker disappeared",
-    "checkpoint": {
-      "sha256": "5988d3120e9f1c5869d09546475cf8025ec4f25631783f0f41a68e578c6ad625",
-      "bytes": 1565,
-      "status": "RUNNING",
-      "utc": "2026-12-13T19:29:04.852883+00:00"
-    }
-  },
-  "device_observed": {
-    "nvidia_smi": [
+  "verdict": "NOT_RUN",
+  "controller": {
+    "status": "FAIL",
+    "error": "ALLOCATION_FAILED",
+    "source_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
+    "run_id": "p31634-exchange-retry-l4",
+    "created": false,
+    "cleanup_confirmed": true,
+    "commands": [
       {
-        "name": "NVIDIA L4",
-        "memory_total_mib": 23034,
-        "driver_version": "580.82.07"
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
       }
     ],
-    "torch": {
-      "status": "AVAILABLE",
-      "version": "2.14.1+cu130",
-      "cuda": "13.0",
-      "name": "NVIDIA L4",
-      "capability": [
-        8,
-        9
-      ]
-    }
+    "device_requested": "L4",
+    "device_observed": null,
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 173.77,
+    "balance_after": 173.77,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "total_seconds": 38.27276607799999
   },
-  "total_controller_seconds": 211.316727971,
-  "cu_displayed": 0,
-  "cu_conservative_estimate": 0.16024851871134166,
-  "month_cu_conservative_estimate": 127.06024851871135,
-  "balance": 174.4,
-  "assignments_after": 0,
-  "usage_rate_after": 0,
-  "colab_runtime_released": true
+  "displayed_cu": 0.0,
+  "december_cu_approx": 127.69,
+  "final_usage": "Current balance: 173.77 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+  "final_sessions": "[colab] No active sessions found on server.",
+  "allocation_command": "ColabRequestError: Failed to issue request POST /tun/m/assign (accelerator=L4): Service Unavailable"
 }

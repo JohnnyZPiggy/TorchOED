@@ -20,7 +20,6 @@
 - Demonstrate continuous relaxation and replicated rounding alongside distinct-candidate exact designs (PR #1742, merge e6e74f6c).
 - Record the frozen inputs and P5/P12 evidence in the fourth W24 docs batch (PR #1752, merge 9b9d5c1c).
 - Refine singular c-optimal input spectra by §247 Elfving column generation (PR #1732, merge 64f022fd).
-
 - Freeze sixteen P11 operator inputs. The raw-draw SHA-256 hashes reproduced on three Linux x86-64 hosts (PR #1716, merge 95129953).
 - Record the P5 million-candidate CPU mirror gap rows at p = 10. The D and A rows reached the nine-minute cap on an eight-core Ryzen 7 4800H and are marked NOT_RUN (PR #1733, merge c484f782).
 - Add the P12 W79 learning example through d_optimal_layer. Autograd matched central differences to 8.56e-11 relative error and all 40 descent steps were certified (PR #1734, merge 0d780b8a).

@@ -10,6 +10,14 @@
 
 ### Added
 
+- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
+- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
+- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
+- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
+- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
+- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
+- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
+
 - Enable safe D/A candidate screening for Burg mirror descent in `approximate_design` (§237, #1647).
 - Add `approximate_design(method="pdhg")`: Chambolle–Pock PDHG for D/A with primal and dual efficiency certificates (§240, #1657).
 - `regret_robust_design` uses the §232 adaptive mirror-prox step with an averaged-cut lower bound and returns `step_sum`, `halvings` and `rate_bound` (§232, #1631).
@@ -26,7 +34,7 @@
 - Record P5 screening and mirror GPU evidence: 22/26 measurements on L4 and T4; four NOT_RUN after three Colab assignment losses (PR #1653).
 - Inventory 262 entries across six shared operator families for P11 (PR #1692).
 - Extend `input_spectrum_refine` to continuum L/c certificates and refinement (§245, PR #1699).
-- Add the adaptive A-mirror trial rule and cap doubling at the proved threshold (§243, PR #1700, pending merge).
+- Add the adaptive A-mirror trial rule and cap doubling at the proved threshold (§243, PR #1700).
 
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).

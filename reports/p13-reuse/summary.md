@@ -4,6 +4,8 @@ Run `python reports/p13-reuse/check.py` from this checkout with CPU Torch and pi
 
 The script's exact fraction is **6/25**. Prior optimal classification utility is 0.60. After observing the binary experiment the total expected optimal utility is 0.84. The BoTorch smoke uses a custom binary fantasy model, enumerates the best action for each outcome, and passes the fantasy actions to one-shot KG. The Pyro smoke enumerates the joint distribution and aggregates terminal utility in Torch. Pyro's native OED module supplies entropy-based EIG; the EVSI utility aggregation is specific to the probe. [BoTorch KG implementation](https://botorch.readthedocs.io/en/stable/_modules/botorch/acquisition/knowledge_gradient.html) · [Pyro OED documentation](https://docs.pyro.ai/en/stable/contrib.oed.html)
 
+The single-experiment toy has no fidelity coordinate or fidelity cost. `qMultiFidelityKnowledgeGradient` was therefore not run. `qJointEntropySearch` measures information about optimal input-output pairs, so it was not scored against the terminal-utility EVSI oracle. [BoTorch multi-fidelity KG](https://botorch.org/docs/next/tutorials/multi_fidelity_bo) · [BoTorch joint entropy search](https://botorch.readthedocs.io/en/stable/_modules/botorch/acquisition/joint_entropy_search.html)
+
 | Candidate and release | License | Declared Python / Torch | Install | EVSI, absolute error, wall | Backend and reuse |
 |---|---|---|---|---|---|
 | [BoTorch 0.18.1, 2026-06-08](https://pypi.org/pypi/botorch/json) | MIT | Python ≥3.11, Torch ≥2.4 | PASS | 0.24, 0, 1.11535 s | Torch and GPyTorch model/acquisition abstractions; the smoke used Torch, the package also supplies SciPy-based acquisition optimization. |

@@ -1,0 +1,432 @@
+{
+  "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "threads": 8,
+  "logical_cpus": 16,
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "main_sha": "aff5c0501fb4921bc97e13e9b51f266c7494ab0a",
+  "rows": [
+    {
+      "id": "P11-C1",
+      "operator": "weighted Gram",
+      "inputs": {
+        "F": {
+          "shape": [
+            10000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "w": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.0005168269999984432,
+      "min_s": 0.0004709899999966183,
+      "peak_mib": 9.25,
+      "float32": {
+        "median_s": 0.0016636880000078236,
+        "min_s": 0.001462476000000379,
+        "ratio": 0.31065139617284776,
+        "max_abs": 1.2734715647555461e-06,
+        "certified": true
+      }
+    },
+    {
+      "id": "P11-C2",
+      "operator": "weighted Gram",
+      "inputs": {
+        "F": {
+          "shape": [
+            1000000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "w": {
+          "shape": [
+            1000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.19784500299999763,
+      "min_s": 0.17326080600000182,
+      "peak_mib": 315.48046875,
+      "float32": {
+        "median_s": 0.07058380799999497,
+        "min_s": 0.06498130800000013,
+        "ratio": 2.80298001207319,
+        "max_abs": 3.245570248111562e-07,
+        "certified": true
+      }
+    },
+    {
+      "id": "P11-C3",
+      "operator": "weighted Gram",
+      "inputs": {
+        "F": {
+          "shape": [
+            1000000,
+            50
+          ],
+          "dtype": "float64"
+        },
+        "w": {
+          "shape": [
+            1000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.8726268089999962,
+      "min_s": 0.7584856470000005,
+      "peak_mib": 1536.50390625,
+      "float32": {
+        "median_s": 0.193434608000004,
+        "min_s": 0.1593950120000045,
+        "ratio": 4.5112238085129945,
+        "max_abs": 1.759451644378629e-07,
+        "certified": true
+      }
+    },
+    {
+      "id": "P11-C4",
+      "operator": "weighted Gram",
+      "inputs": {
+        "F": {
+          "shape": [
+            10000000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "w": {
+          "shape": [
+            10000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 2.087767647000007,
+      "min_s": 1.9941045509999924,
+      "peak_mib": 3066.32421875,
+      "float32": {
+        "median_s": 0.8123770820000118,
+        "min_s": 0.7138003819999881,
+        "ratio": 2.569948972292619,
+        "max_abs": 2.5840102579888224e-07,
+        "certified": true
+      }
+    },
+    {
+      "id": "P11-C5",
+      "operator": "sensitivities and maximum",
+      "inputs": {
+        "F": {
+          "shape": [
+            10000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "M": {
+          "shape": [
+            10,
+            10
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 1.0658141036401503e-14,
+      "median_s": 0.001097399000002497,
+      "min_s": 0.0006376649999992878,
+      "peak_mib": 9.18359375,
+      "float32": null
+    },
+    {
+      "id": "P11-C6",
+      "operator": "sensitivities and maximum",
+      "inputs": {
+        "F": {
+          "shape": [
+            1000000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "M": {
+          "shape": [
+            10,
+            10
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 2.1316282072803006e-14,
+      "median_s": 0.11219634700000825,
+      "min_s": 0.10250997100001769,
+      "peak_mib": 166.43359375,
+      "float32": null
+    },
+    {
+      "id": "P11-C7",
+      "operator": "sensitivities and maximum",
+      "inputs": {
+        "F": {
+          "shape": [
+            1000000,
+            50
+          ],
+          "dtype": "float64"
+        },
+        "M": {
+          "shape": [
+            50,
+            50
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 4.973799150320701e-14,
+      "median_s": 0.506252045999986,
+      "min_s": 0.44906356399999936,
+      "peak_mib": 785.54296875,
+      "float32": null
+    },
+    {
+      "id": "P11-C8",
+      "operator": "sensitivities and maximum",
+      "inputs": {
+        "F": {
+          "shape": [
+            10000000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "M": {
+          "shape": [
+            10,
+            10
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 2.1316282072803006e-14,
+      "median_s": 1.3951187770000217,
+      "min_s": 1.2072300970000072,
+      "peak_mib": 1540.5,
+      "float32": null
+    },
+    {
+      "id": "P11-C9",
+      "operator": "batched Cholesky log determinant",
+      "inputs": {
+        "M": {
+          "shape": [
+            1024,
+            10,
+            10
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 2.6645352591003757e-15,
+      "median_s": 0.0010148119999939809,
+      "min_s": 0.0009089829999879839,
+      "peak_mib": 11.81640625,
+      "float32": null
+    },
+    {
+      "id": "P11-C10",
+      "operator": "batched Cholesky log determinant",
+      "inputs": {
+        "M": {
+          "shape": [
+            1024,
+            50,
+            50
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 1.0658141036401503e-14,
+      "median_s": 0.031111944999992147,
+      "min_s": 0.02850531299998238,
+      "peak_mib": 43.94921875,
+      "float32": null
+    },
+    {
+      "id": "P11-C11",
+      "operator": "simplex projection",
+      "inputs": {
+        "a": {
+          "shape": [
+            1000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.12991541200000256,
+      "min_s": 0.125016574,
+      "peak_mib": 66.4375,
+      "float32": null
+    },
+    {
+      "id": "P11-C12",
+      "operator": "simplex projection",
+      "inputs": {
+        "a": {
+          "shape": [
+            10000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 1.8883863689999885,
+      "min_s": 1.7850121630000046,
+      "peak_mib": 470.95703125,
+      "float32": null
+    },
+    {
+      "id": "P11-C13",
+      "operator": "top-k selection (k=100)",
+      "inputs": {
+        "scores": {
+          "shape": [
+            10000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.2981856090000008,
+      "min_s": 0.258857933999991,
+      "peak_mib": 231.58984375,
+      "float32": null
+    },
+    {
+      "id": "P11-C14",
+      "operator": "top-k selection (k=10000)",
+      "inputs": {
+        "scores": {
+          "shape": [
+            10000000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 0.0,
+      "median_s": 0.3313995949999935,
+      "min_s": 0.25059687099997063,
+      "peak_mib": 231.3984375,
+      "float32": null
+    },
+    {
+      "id": "P11-C15",
+      "operator": "rank-one D inverse update",
+      "inputs": {
+        "M": {
+          "shape": [
+            10,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "rows": {
+          "shape": [
+            10000,
+            10
+          ],
+          "dtype": "float64"
+        },
+        "alpha": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 4.2828497434763544e-15,
+      "median_s": 2.05844713099998,
+      "min_s": 1.541377214000022,
+      "peak_mib": 61.703125,
+      "float32": null
+    },
+    {
+      "id": "P11-C16",
+      "operator": "rank-one D inverse update",
+      "inputs": {
+        "M": {
+          "shape": [
+            50,
+            50
+          ],
+          "dtype": "float64"
+        },
+        "rows": {
+          "shape": [
+            10000,
+            50
+          ],
+          "dtype": "float64"
+        },
+        "alpha": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float64"
+        }
+      },
+      "hash": "PASS",
+      "accuracy": "PASS",
+      "max_error": 4.672112408673079e-15,
+      "median_s": 3.6768361630000186,
+      "min_s": 3.1768633119999663,
+      "peak_mib": 1162.06640625,
+      "float32": null
+    }
+  ],
+  "wall_s": 278.355011993
+}

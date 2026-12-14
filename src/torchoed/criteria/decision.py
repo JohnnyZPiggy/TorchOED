@@ -1,6 +1,7 @@
 """Decision-focused expected value of sample information (P13 gate §254)."""
 
 from itertools import combinations_with_replacement
+import math
 
 import torch
 
@@ -73,3 +74,106 @@ def evsi(prior: torch.Tensor, likelihood: torch.Tensor | list[torch.Tensor], uti
     gross = value - baseline
     net = gross - cost_t
     return {"gross": gross, "net": net, "evpi": evpi, "regret": evpi - gross, "value": value, "baseline": baseline, "best": torch.argmax(net)}
+
+
+def worst_case_risk(risk: torch.Tensor, prior: torch.Tensor, *, ambiguity: str, radius: float) -> dict[str, torch.Tensor]:
+    """Compute the §261 (a) worst-case expected risk over a TV or KL ball; float64, not outward-rounded."""
+    if not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1:
+        raise ValueError("prior must be a non-empty 1D float64 tensor")
+    dev, K = prior.device, prior.shape[0]
+    _check_simplex(prior, "prior", 0, dev)
+    if (not isinstance(risk, torch.Tensor) or risk.shape != (K,) or risk.dtype != torch.float64
+            or risk.device != dev or not bool(torch.isfinite(risk).all())
+            or ambiguity not in ("tv", "kl") or isinstance(radius, bool)
+            or not isinstance(radius, (int, float)) or radius < 0.0 or radius != radius or radius == float("inf")):
+        raise ValueError("invalid risk, ambiguity, or radius")
+    rad = float(radius)
+    if ambiguity == "tv":
+        _, idx = torch.sort(risk)
+        p_s = prior[idx]
+        move = torch.minimum((rad - (torch.cumsum(p_s, dim=0) - p_s)).clamp_min(0.0), p_s)
+        move[-1] = 0.0
+        pi_s = p_s - move
+        pi_s[-1] = pi_s[-1] + move.sum()
+        pi = torch.empty_like(prior)
+        pi[idx] = pi_s
+        return {"value": (pi * risk).sum(), "prior": pi}
+
+    m_val = risk.max()
+    if rad == 0.0 or float((m_val - risk.min()).item()) == 0.0:
+        return {"value": (prior * risk).sum(), "prior": prior.clone()}
+    top = risk >= m_val - 1e-15
+    p_top = prior[top].sum()
+    if float(p_top.item()) > 0.0 and rad >= float(-p_top.log().item()):
+        return {"value": m_val, "prior": torch.where(top, prior / p_top, torch.zeros_like(prior))}
+    pos = prior > 0.0
+    r_pos, lp_pos = (risk[pos] - m_val).tolist(), prior[pos].log().tolist()
+    lo, hi = -60.0, 60.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        inv_lam = math.exp(-mid)
+        logits = [lp + rv * inv_lam for lp, rv in zip(lp_pos, r_pos)]
+        mx = max(logits)
+        exps = [math.exp(v - mx) for v in logits]
+        s_e = sum(exps)
+        lse = mx + math.log(s_e)
+        kl = sum((e / s_e) * (v - lse - lp) for e, v, lp in zip(exps, logits, lp_pos))
+        lo, hi = (mid, hi) if kl > rad else (lo, mid)
+        if hi - lo <= 1e-14 or abs(kl - rad) <= 1e-15:
+            break
+    log_p = torch.where(pos, prior.clamp_min(1e-300).log(), prior.new_tensor(float("-inf")))
+    pi = torch.softmax(log_p + (risk - m_val) * math.exp(-0.5 * (lo + hi)), dim=0)
+    return {"value": (pi * risk).sum(), "prior": pi}
+
+
+def robust_evsi(
+    prior: torch.Tensor, likelihood: torch.Tensor | list[torch.Tensor], utility: torch.Tensor, *,
+    ambiguity: str, radius: float, tol: float = 1e-8, max_iter: int = 20_000,
+) -> dict[str, torch.Tensor]:
+    """Compute certified §261 (b)-(c) TV/KL robust Bayes risk and robust gross EVSI brackets via entropic mirror descent; float64, not outward-rounded."""
+    if not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1:
+        raise ValueError("prior must be a non-empty 1D float64 tensor")
+    dev, K = prior.device, prior.shape[0]
+    _check_simplex(prior, "prior", 0, dev)
+    if (not isinstance(utility, torch.Tensor) or utility.ndim != 2 or utility.dtype != torch.float64
+            or utility.device != dev or utility.shape[0] < 1 or utility.shape[1] != K or not bool(torch.isfinite(utility).all())
+            or ambiguity not in ("tv", "kl") or isinstance(radius, bool) or not isinstance(radius, (int, float))
+            or radius < 0.0 or radius != radius or radius == float("inf") or tol < 0.0 or type(max_iter) is not int or max_iter < 1):
+        raise ValueError("invalid utility, ambiguity, radius, tol, or max_iter")
+    liks = [likelihood] if isinstance(likelihood, torch.Tensor) else list(likelihood) if isinstance(likelihood, list) else None
+    if not liks:
+        raise ValueError("likelihood must be a (K, Y) tensor or non-empty list of (K, Y_d) tensors")
+    for idx, P in enumerate(liks):
+        if not isinstance(P, torch.Tensor) or P.ndim != 2 or P.shape[0] != K or P.shape[1] < 1:
+            raise ValueError(f"likelihood[{idx}] must have shape ({K}, Y_d) with Y_d >= 1")
+        _check_simplex(P, f"likelihood[{idx}]", 1, dev)
+
+    loss = utility.amax(dim=0, keepdim=True) - utility
+    J, l_max = utility.shape[0], max(float(loss.max().item()), 1e-12)
+
+    def _solve(P: torch.Tensor) -> tuple[float, float, int]:
+        z = prior.new_full((P.shape[1], J), 1.0 / J)
+        z_bar, pi_bar = z.clone(), torch.zeros_like(prior)
+        lo_v, hi_v = -float("inf"), float("inf")
+        for t in range(1, max_iter + 1):
+            wc = worst_case_risk(((z @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)
+            pi_t = wc["prior"]
+            z_bar = z_bar + (z - z_bar) / t
+            pi_bar = pi_bar + (pi_t - pi_bar) / t
+            hi_v = min(hi_v, float(wc["value"].item()))
+            lo_v = max(lo_v, float((loss @ (pi_t[:, None] * P)).amin(dim=0).sum().item()))
+            if t == 1 or t % 20 == 0 or t == max_iter:
+                hi_v = min(hi_v, float(worst_case_risk(((z_bar @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)["value"].item()))
+                lo_v = max(lo_v, float((loss @ (pi_bar[:, None] * P)).amin(dim=0).sum().item()))
+            if hi_v - lo_v <= tol:
+                return lo_v, hi_v, t
+            z = torch.softmax(z.clamp_min(1e-300).log() - (1.0 / (l_max * (t ** 0.5))) * ((P.T * pi_t[None, :]) @ loss.T), dim=1)
+        return lo_v, hi_v, max_iter
+
+    l_no, u_no, it_no = _solve(prior.new_ones((K, 1)))
+    sols = [_solve(P) for P in liks]
+    lower, upper = prior.new_tensor([s[0] for s in sols]), prior.new_tensor([s[1] for s in sols])
+    lower_no, upper_no = prior.new_tensor(l_no), prior.new_tensor(u_no)
+    return {"lower": lower, "upper": upper, "lower_no": lower_no, "upper_no": upper_no,
+            "gross_lower": lower_no - upper, "gross_upper": upper_no - lower,
+            "iterations": torch.tensor([s[2] for s in sols] + [it_no], dtype=torch.int64, device=dev)}

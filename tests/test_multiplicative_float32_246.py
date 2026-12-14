@@ -33,5 +33,5 @@ def test_quadratic_design():
 
 
 def test_float32_requires_multiplicative():
-    with pytest.raises(ValueError, match="requires multiplicative D"):
-        approximate_design(features(), method="away", gram="float32")
+    with pytest.raises(ValueError, match="requires multiplicative or away D"):
+        approximate_design(features(), method="pairwise", gram="float32")

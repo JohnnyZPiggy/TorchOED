@@ -1,5 +1,6 @@
 """Optimality criteria package."""
 
+from .decision import evsi
 from .optimality import (
     _cholesky,
     _prediction,
@@ -25,6 +26,7 @@ __all__ = [
     "d_optimality",
     "distinct_d_efficiency_bound",
     "e_optimality",
+    "evsi",
     "g_optimality",
     "i_optimality",
     "v_optimality",

@@ -131,3 +131,122 @@ def epsilon_constraint_design(F: torch.Tensor, epsilon: float, *, tol: float = 1
     gap = max(0.0, mu_star * (ell_a - h) + (1.0 + mu_star) * res_star["gap"])
     return {"weights": res_star["weights"], "information": res_star["information"], "objectives": res_star["objectives"],
             "mu": float(mu_star), "efficiency_A": _exp(ell_a - r_a), "gap": gap}
+
+
+def front_bound(objectives: torch.Tensor, lambdas: torch.Tensor, gaps: torch.Tensor) -> dict[str, torch.Tensor | float]:
+    """Compute the §260 (a) directed additive front tolerance delta from weighted D-A solves; float64, not outward-rounded."""
+    if (not isinstance(objectives, torch.Tensor) or objectives.dtype != torch.float64 or objectives.ndim != 2
+            or objectives.shape[1] != 2 or objectives.shape[0] < 2 or not bool(torch.isfinite(objectives).all())):
+        raise ValueError("objectives must be finite float64 (K, 2) with K >= 2")
+    K = int(objectives.shape[0])
+    if (not isinstance(lambdas, torch.Tensor) or lambdas.dtype != torch.float64 or lambdas.shape != (K,)
+            or not bool(torch.isfinite(lambdas).all()) or float(lambdas[0].item()) != 0.0
+            or float(lambdas[-1].item()) != 1.0 or not bool((lambdas[1:] > lambdas[:-1]).all())
+            or not isinstance(gaps, torch.Tensor) or gaps.dtype != torch.float64 or gaps.shape != (K,)
+            or not bool(torch.isfinite(gaps).all()) or bool((gaps < 0.0).any())):
+        raise ValueError("lambdas must increase from 0 to 1 and gaps must be finite nonnegative float64 (K,)")
+    bs = ((torch.stack((lambdas, 1.0 - lambdas), dim=1) * objectives).sum(dim=1) + gaps).tolist()
+    lams = lambdas.tolist()
+    pts = sorted([(float(objectives[j, 0].item()), float(objectives[j, 1].item())) for j in range(K)], key=lambda t: (t[0], -t[1]))
+    nd, best_y = [], -float("inf")
+    for x, y in reversed(pts):
+        if y > best_y + 1e-15:
+            nd.append((x, y))
+            best_y = y
+    hull: list[tuple[float, float]] = []
+    for p in reversed(nd):
+        while len(hull) >= 2 and (hull[-1][0] - hull[-2][0]) * (p[1] - hull[-1][1]) - (hull[-1][1] - hull[-2][1]) * (p[0] - hull[-1][0]) >= -1e-15:
+            hull.pop()
+        hull.append(p)
+    normals_list = [(1.0, 0.0), (0.0, 1.0)] + [((ay - by) / (bx - ax + ay - by), (bx - ax) / (bx - ax + ay - by))
+                                               for (ax, ay), (bx, by) in zip(hull[:-1], hull[1:]) if bx - ax > 1e-15 and ay - by > 1e-15]
+    excess_list = []
+    for n_d, n_a in normals_list:
+        u_n = min([bs[j] for j in range(K) if abs(lams[j] - n_d) <= 1e-15] + [
+            ((lams[k] - n_d) * bs[j] + (n_d - lams[j]) * bs[k]) / (lams[k] - lams[j])
+            for j in range(K) if lams[j] < n_d for k in range(j + 1, K) if lams[k] > n_d
+        ])
+        excess_list.append(u_n - float((n_d * objectives[:, 0] + n_a * objectives[:, 1]).max().item()))
+    normals = torch.tensor(normals_list, dtype=torch.float64, device=objectives.device)
+    excess = torch.tensor(excess_list, dtype=torch.float64, device=objectives.device)
+    idx = int(excess.argmax().item())
+    return {"delta": max(0.0, float(excess[idx].item())), "normals": normals, "excess": excess, "next_lambda": float(normals[idx, 0].item())}
+
+
+def _cost_dual_gap(d: torch.Tensor, costs: torch.Tensor, budget: float) -> tuple[float, float]:
+    dc, dd = costs[:, None] - costs[None, :], d[:, None] - d[None, :]
+    mask = dc.abs() > 1e-15
+    ratios = torch.where(mask, dd / torch.where(mask, dc, torch.ones_like(dc)), torch.zeros_like(dc))
+    cand = torch.cat((d.new_zeros(1), ratios[mask & (ratios > 0.0) & torch.isfinite(ratios)]))
+    vals = (d[None, :] - cand[:, None] * costs[None, :]).max(dim=1).values - 1.0 + cand * budget
+    best = int(vals.argmin().item())
+    return max(0.0, float(vals[best].item())), float(cand[best].item())
+
+
+def cost_constrained_d_design(
+    F: torch.Tensor, costs: torch.Tensor, budget: float, *, tol: float = 1e-10, max_iter: int = 20_000,
+) -> dict[str, torch.Tensor | float | int | bool]:
+    """Maximize D-optimality subject to c^T xi <= budget via §260 (b) away-step FW and dual certificate; float64, not outward-rounded."""
+    if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
+            or F.shape[1] < 1 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all())):
+        raise ValueError("F must be finite float64 (m, p) with m >= p >= 1")
+    m, p, bud, dev = int(F.shape[0]), int(F.shape[1]), float(budget) if not isinstance(budget, bool) and isinstance(budget, (int, float)) else float("nan"), F.device
+    if (not isinstance(costs, torch.Tensor) or costs.dtype != torch.float64 or costs.shape != (m,)
+            or not bool(torch.isfinite(costs).all()) or not bool((costs > 0.0).all()) or not _finite(bud) or bud <= float(costs.min().item())):
+        raise ValueError("costs must be finite positive float64 (m,) with min(costs) < budget")
+    c_l = costs.tolist()
+    cheap = [i for i in range(m) if c_l[i] <= bud]
+    exp_i = [j for j in range(m) if c_l[j] > bud]
+    verts = [(i, i, 1.0) for i in cheap] + [(i, j, (c_l[j] - bud) / (c_l[j] - c_l[i])) for i in cheap if c_l[i] < bud for j in exp_i]
+    vi, vj = torch.tensor([v[0] for v in verts], dtype=torch.int64, device=dev), torch.tensor([v[1] for v in verts], dtype=torch.int64, device=dev)
+    vw = torch.tensor([v[2] for v in verts], dtype=torch.float64, device=dev)
+    i0 = int(costs.argmin().item())
+    init_vs = list(range(len(cheap))) + [k for k, (a, _, _) in enumerate(verts) if k >= len(cheap) and a == i0]
+    active: dict[int, float] = {v: 1.0 / len(init_vs) for v in init_vs}
+    xi = torch.zeros(m, dtype=torch.float64, device=dev)
+    for v, wt in active.items():
+        a, b, wa = verts[v]
+        xi[a] += wt * wa
+        xi[b] += wt * (1.0 - wa)
+    iters = 0
+    while True:
+        M = (F * xi[:, None]).T @ F
+        L = torch.linalg.cholesky(0.5 * (M + M.T))
+        d = ((F @ torch.cholesky_inverse(L)) * F).sum(dim=1) / p
+        ell_d = float(2.0 * L.diagonal().log().sum().item() / p)
+        gap, nu = _cost_dual_gap(d, costs, bud)
+        if gap <= tol or iters >= max_iter:
+            return {"weights": xi, "information": M, "objective": ell_d, "cost": float((costs * xi).sum().item()),
+                    "nu": nu, "gap": gap, "certified": gap <= tol, "iterations": iters}
+        v_scores = vw * d[vi] + (1.0 - vw) * d[vj]
+        v_fw, v_aw = int(v_scores.argmax().item()), min(active, key=lambda v: float(v_scores[v].item()))
+        z_fw, z_aw = torch.zeros(m, dtype=torch.float64, device=dev), torch.zeros(m, dtype=torch.float64, device=dev)
+        a, b, wa = verts[v_fw]; z_fw[a] += wa; z_fw[b] += 1.0 - wa
+        a, b, wa = verts[v_aw]; z_aw[a] += wa; z_aw[b] += 1.0 - wa
+        d_fw, d_aw = z_fw - xi, xi - z_aw
+        is_fw = float((d * d_fw).sum().item()) >= float((d * d_aw).sum().item()) or len(active) <= 1
+        direction, hi = (d_fw, 1.0 - 1e-12) if is_fw else (d_aw, active[v_aw] / max(1.0 - active[v_aw], 1e-15))
+        Delta = (F * direction[:, None]).T @ F
+        S = torch.linalg.solve_triangular(L, torch.linalg.solve_triangular(L, Delta, upper=False).T, upper=False)
+        mu = torch.linalg.eigvalsh(0.5 * (S + S.T))
+        if float(mu.min().item()) < 0.0:
+            hi = min(hi, (1.0 - 1e-12) / (-float(mu.min().item())))
+        if hi <= 0.0:
+            return {"weights": xi, "information": M, "objective": ell_d, "cost": float((costs * xi).sum().item()),
+                    "nu": nu, "gap": gap, "certified": gap <= tol, "iterations": iters}
+        if float((mu / (1.0 + hi * mu)).sum().item()) >= 0.0:
+            alpha = hi
+        else:
+            lo, up = 0.0, hi
+            for _ in range(50):
+                mid = 0.5 * (lo + up)
+                lo, up = (mid, up) if float((mu / (1.0 + mid * mu)).sum().item()) > 0.0 else (lo, mid)
+            alpha = 0.5 * (lo + up)
+        xi = (xi + alpha * direction).clamp_min(0.0)
+        xi = xi / xi.sum()
+        if is_fw:
+            active = {v: (1.0 - alpha) * wt for v, wt in active.items() if (1.0 - alpha) * wt > 1e-15}
+            active[v_fw] = active.get(v_fw, 0.0) + alpha
+        else:
+            active = {v: nw for v, wt in active.items() if (nw := (1.0 + alpha) * wt - (alpha if v == v_aw else 0.0)) > 1e-15}
+        iters += 1

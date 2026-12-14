@@ -1,7 +1,6 @@
 """Decision-focused expected value of sample information (P13 gate §254)."""
 
 from itertools import combinations_with_replacement
-import math
 
 import torch
 
@@ -107,22 +106,23 @@ def worst_case_risk(risk: torch.Tensor, prior: torch.Tensor, *, ambiguity: str, 
     if float(p_top.item()) > 0.0 and rad >= float(-p_top.log().item()):
         return {"value": m_val, "prior": torch.where(top, prior / p_top, torch.zeros_like(prior))}
     pos = prior > 0.0
-    r_pos, lp_pos = (risk[pos] - m_val).tolist(), prior[pos].log().tolist()
-    lo, hi = -60.0, 60.0
+    r_pos = risk[pos] - m_val
+    lp_pos = prior[pos].log()
+    lo, hi, u = -60.0, 60.0, 0.0
     for _ in range(200):
-        mid = 0.5 * (lo + hi)
-        inv_lam = math.exp(-mid)
-        logits = [lp + rv * inv_lam for lp, rv in zip(lp_pos, r_pos)]
-        mx = max(logits)
-        exps = [math.exp(v - mx) for v in logits]
-        s_e = sum(exps)
-        lse = mx + math.log(s_e)
-        kl = sum((e / s_e) * (v - lse - lp) for e, v, lp in zip(exps, logits, lp_pos))
-        lo, hi = (mid, hi) if kl > rad else (lo, mid)
+        inv_lam = torch.exp(prior.new_tensor(-u))
+        log_q = torch.log_softmax(lp_pos + r_pos * inv_lam, dim=0)
+        q = log_q.exp()
+        kl = float(torch.where(q > 0.0, q * (log_q - lp_pos), torch.zeros_like(q)).sum().item())
+        lo, hi = (u, hi) if kl > rad else (lo, u)
         if hi - lo <= 1e-14 or abs(kl - rad) <= 1e-15:
             break
+        mu = (q * r_pos).sum()
+        dkl = -float(((q * (r_pos - mu).square()).sum() * inv_lam * inv_lam).item())
+        cand = u - (kl - rad) / dkl if dkl < -1e-30 else 0.5 * (lo + hi)
+        u = cand if lo < cand < hi else 0.5 * (lo + hi)
     log_p = torch.where(pos, prior.clamp_min(1e-300).log(), prior.new_tensor(float("-inf")))
-    pi = torch.softmax(log_p + (risk - m_val) * math.exp(-0.5 * (lo + hi)), dim=0)
+    pi = torch.softmax(log_p + (risk - m_val) * torch.exp(prior.new_tensor(-u)), dim=0)
     return {"value": (pi * risk).sum(), "prior": pi}
 
 

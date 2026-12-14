@@ -97,9 +97,80 @@ def _entropic_projected_solve(whitened, weights, tau, vector):
     return (scaled[:, 0] - scaled[:, 1] * (weighted[0] / weighted[1])) / tau
 
 
+def _entropic_gram_mv(whitened, weights, tau, v):
+    x = whitened.mT @ (v[:, None] * whitened)
+    u = ((whitened @ x) * whitened).sum(1)
+    return torch.where(v != 0, tau * (v / weights), v.new_zeros(())) + u
+
+
+def _entropic_cg_solve(features, weights, whitened, inverse_rows, tau, upstream,
+                       *, tol=None, max_iter=None):
+    p = whitened.shape[1]
+    cap = 10 * (p * (p + 1) // 2 + 1) if max_iter is None else max_iter
+    inv_d = weights / tau
+    mu = tau / weights.max()
+    b_sq = inverse_rows.square().sum(1)
+    grad_factor = 2 * (b_sq.max().sqrt() + (weights[:, None] * features).norm() * b_sq.norm())
+
+    ones = torch.ones_like(upstream)
+    y, s = torch.zeros_like(upstream), torch.zeros_like(upstream)
+    ry, rs = upstream.clone(), ones.clone()
+    zy, zs = inv_d * ry, inv_d * rs
+    py, ps = zy.clone(), zs.clone()
+    rzy, rzs = ry @ zy, rs @ zs
+
+    def _eval():
+        alpha = y.sum() / s.sum()
+        v = y - alpha * s
+        gy = _entropic_gram_mv(whitened, weights, tau, y)
+        gs = _entropic_gram_mv(whitened, weights, tau, s)
+        r = (upstream - gy) - alpha * (ones - gs)
+        c = v.mean()
+        e = torch.hypot(v.numel() ** 0.5 * c, (r - r.mean()).norm() / mu)
+        return -v, float(e), float(e * grad_factor)
+
+    iters = 0
+    for it in range(1, cap + 1):
+        iters = it
+        if float(rzy) > 0:
+            ap = _entropic_gram_mv(whitened, weights, tau, py)
+            denom = py @ ap
+            if float(denom) > 0:
+                step = rzy / denom
+                y = y + step * py
+                ry = ry - step * ap
+                zy = inv_d * ry
+                new_rz = ry @ zy
+                py = zy + (new_rz / rzy) * py
+                rzy = new_rz
+            else:
+                rzy = rzy.new_zeros(())
+        if float(rzs) > 0:
+            ap = _entropic_gram_mv(whitened, weights, tau, ps)
+            denom = ps @ ap
+            if float(denom) > 0:
+                step = rzs / denom
+                s = s + step * ps
+                rs = rs - step * ap
+                zs = inv_d * rs
+                new_rz = rs @ zs
+                ps = zs + (new_rz / rzs) * ps
+                rzs = new_rz
+            else:
+                rzs = rzs.new_zeros(())
+        if tol is not None and (it % 5 == 0 or (float(rzy) <= 0 and float(rzs) <= 0)):
+            lam, e, e_grad = _eval()
+            if e_grad <= tol:
+                return lam, e, e_grad, iters
+    lam, e, e_grad = _eval()
+    if tol is not None and e_grad > tol:
+        raise RuntimeError("CG adjoint did not reach adjoint_tol")
+    return lam, e, e_grad, iters
+
+
 class _EntropicDWeights(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, features, tau, tol, max_iter):
+    def forward(ctx, features, tau, tol, max_iter, adjoint, adjoint_tol):
         m, p = features.shape
         log_weights = -features.new_full((m,), m).log()
         point = _entropic_point(features, log_weights, tau)
@@ -132,6 +203,8 @@ class _EntropicDWeights(torch.autograd.Function):
         weights, chol, whitened, _, residual, logdet, _ = point
         ctx.save_for_backward(features, weights, chol, whitened)
         ctx.tau = tau
+        ctx.adjoint = adjoint
+        ctx.adjoint_tol = adjoint_tol
         diagnostics = torch.stack((logdet, residual, features.new_tensor(steps)))
         ctx.mark_non_differentiable(diagnostics)
         return weights, diagnostics
@@ -139,16 +212,22 @@ class _EntropicDWeights(torch.autograd.Function):
     @staticmethod
     def backward(ctx, upstream, _diagnostics):
         features, weights, chol, whitened = ctx.saved_tensors
-        adjoint = -weights * _entropic_projected_solve(whitened, weights, ctx.tau, upstream)
         inverse_rows = torch.linalg.solve_triangular(chol.mT, whitened.mT, upper=True).mT
+        if ctx.adjoint == "cg":
+            adjoint, _, _, _ = _entropic_cg_solve(
+                features, weights, whitened, inverse_rows, ctx.tau, upstream, tol=ctx.adjoint_tol
+            )
+        else:
+            adjoint = -weights * _entropic_projected_solve(whitened, weights, ctx.tau, upstream)
         moment = inverse_rows.mT @ (adjoint[:, None] * inverse_rows)
         gradient = -2 * adjoint[:, None] * inverse_rows + 2 * weights[:, None] * (features @ moment)
-        return gradient, None, None, None
+        return gradient, None, None, None, None, None
 
 
 def entropic_d_layer(F: torch.Tensor, tau: float, *, tol: float = 1e-12,
-                     max_iter: int = 200) -> dict[str, torch.Tensor | float | int]:
-    """Entropy-regularized D-optimal weights and information with an implicit adjoint (§249)."""
+                     max_iter: int = 200, adjoint: str = "woodbury",
+                     adjoint_tol: float = 1e-10) -> dict[str, torch.Tensor | float | int]:
+    """Entropy-regularized D-optimal weights and information with Woodbury (§249) or CG (§251) adjoint."""
     if not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2:
         raise ValueError("F must be a float64 matrix")
     m, p = F.shape
@@ -156,7 +235,11 @@ def entropic_d_layer(F: torch.Tensor, tau: float, *, tol: float = 1e-12,
         raise ValueError("F must have at least one column and at least as many rows as columns")
     if not tau > 0:
         raise ValueError("tau must be positive")
-    weights, diagnostics = _EntropicDWeights.apply(F, tau, tol, max_iter)
+    if adjoint not in ("woodbury", "cg"):
+        raise ValueError("adjoint must be 'woodbury' or 'cg'")
+    if not adjoint_tol > 0:
+        raise ValueError("adjoint_tol must be positive")
+    weights, diagnostics = _EntropicDWeights.apply(F, tau, tol, max_iter, adjoint, adjoint_tol)
     logdet, residual, iterations = diagnostics.tolist()
     information = F.mT @ (weights[:, None] * F)
     return dict(weights=weights, information=information, logdet=logdet, kkt_residual=residual,

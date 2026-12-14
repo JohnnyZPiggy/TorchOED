@@ -10,6 +10,10 @@
 
 ### Added
 
+- Freeze sixteen P11 operator inputs. The raw-draw SHA-256 hashes reproduced on three Linux x86-64 hosts (PR #1716, merge 95129953).
+- Record the P5 million-candidate CPU mirror gap rows at p = 10. The D and A rows reached the nine-minute cap on an eight-core Ryzen 7 4800H and are marked NOT_RUN (PR #1733, merge c484f782).
+- Add the P12 W79 learning example through d_optimal_layer. Autograd matched central differences to 8.56e-11 relative error and all 40 descent steps were certified (PR #1734, merge 0d780b8a).
+
 - Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
 - Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
 - Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).

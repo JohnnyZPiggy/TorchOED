@@ -51,3 +51,7 @@ Feature extraction wall time: `756.27 s` (`pool`: 511.6 s, `validation`: 63.4 s,
 
 - At $k = 500$, mean held-out accuracy ranks `random` (`0.0113`) > `diversity` (`0.0110`) > `logdet` (`0.0102`) > `gradient` (`0.0085`), while $\Psi(S)$ ranks `logdet` (`59.602`) > `diversity` (`55.819`) > `random` (`29.047`) > `gradient` (`17.510`).
 - At $k = 2000$, mean held-out accuracy ranks `gradient` (`0.0136`) > `random` (`0.0129`) > `diversity` (`0.0117`) > `logdet` (`0.0107`), while $\Psi(S)$ ranks `logdet` (`100.808`) > `diversity` (`96.957`) > `random` (`67.969`) > `gradient` (`45.492`).
+
+## Note (Architect, 2026-12-14)
+
+Every accuracy above, including `full_pool`, is within noise of chance (1/77 = 0.0130): the protocol-v1 head does not learn, so the rankings carry no information. Protocol v2 (linear-probe head, same data, features and selectors) is reported in `reports/p14-w87-v2/summary.md`.

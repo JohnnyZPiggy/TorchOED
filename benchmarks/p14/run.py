@@ -32,6 +32,12 @@ import torchoed
 
 DEFAULT_CACHE = ROOT.parent / ".sae-p14-w87" / "cache"
 OUT_DIR = ROOT / "reports" / "p14-w87"
+OUT_DIR_V2 = ROOT / "reports" / "p14-w87-v2"
+EXPECTED_HASHES = {
+    "pool": "1d37afe324b0b85e9e829b5467c8ffffd092bbb9ad9746984859ad2b8f85ddbb",
+    "validation": "522d21cec2934699f9ea0bd8a981d6a4910c65df6349aeb5c9bd033df71544bb",
+    "held_out": "91101fe80fbb87d28ecef8050bfc65a481494f6a910c453682df2254541e1a7f",
+}
 LABEL_TOKEN_START = 100
 NUM_LABELS = 77
 LORA_RANK = 4
@@ -218,10 +224,128 @@ def _train_and_eval(
     return {"train_seconds": train_s, "steps": steps, "val_acc": val_acc, "held_out_acc": test_acc}
 
 
+def _train_linear_probe(
+    z_sub: torch.Tensor,
+    y_sub: torch.Tensor,
+    z_val: torch.Tensor,
+    y_val: torch.Tensor,
+    z_test: torch.Tensor | None,
+    y_test: torch.Tensor | None,
+    alpha: float,
+) -> dict[str, float]:
+    t0 = time.perf_counter()
+    W = torch.zeros((NUM_LABELS, z_sub.shape[1]), dtype=torch.float64, requires_grad=True)
+    b = torch.zeros((NUM_LABELS,), dtype=torch.float64, requires_grad=True)
+    opt = torch.optim.LBFGS(
+        [W, b], lr=1.0, max_iter=500, history_size=20,
+        line_search_fn="strong_wolfe", tolerance_grad=1e-7, tolerance_change=1e-12,
+    )
+
+    def _closure():
+        opt.zero_grad()
+        loss = F.cross_entropy(z_sub @ W.T + b, y_sub) + 0.5 * alpha * W.square().sum()
+        loss.backward()
+        return loss
+
+    opt.step(_closure)
+    train_s = time.perf_counter() - t0
+    with torch.inference_mode():
+        val_acc = float((z_val @ W.T + b).argmax(dim=-1).eq(y_val).to(torch.float64).mean().item())
+        test_acc = float("nan") if z_test is None or y_test is None else float(
+            (z_test @ W.T + b).argmax(dim=-1).eq(y_test).to(torch.float64).mean().item()
+        )
+    return {"train_seconds": train_s, "val_acc": val_acc, "held_out_acc": test_acc}
+
+
+def _run_v2(args: argparse.Namespace, data: dict, X_svd: torch.Tensor, svd_s: float, t_all: float) -> None:
+    h_pool, y_pool = data["h_pool"], data["y_pool"]
+    h_val, y_val = data["h_val"], data["y_val"]
+    h_test, y_test = data["h_test"], data["y_test"]
+    W_label = data["W_label"]
+    for split, expected in EXPECTED_HASHES.items():
+        actual = _tensor_le_sha256(data[{"pool": "h_pool", "validation": "h_val", "held_out": "h_test"}[split]])
+        if actual != expected:
+            raise RuntimeError(f"Cached feature hash mismatch for {split}: {actual} != {expected}")
+
+    zp_raw = h_pool.to(torch.float64)
+    mu = zp_raw.mean(dim=0, keepdim=True)
+    sd = zp_raw.std(dim=0, keepdim=True).clamp_min(1e-6)
+    z_pool = (zp_raw - mu) / sd
+    z_val = (h_val.to(torch.float64) - mu) / sd
+    z_test = (h_test.to(torch.float64) - mu) / sd
+
+    # Choose alpha once on validation (random k=2000 seed 0; ties -> larger alpha)
+    tune_sub = torch.randperm(len(h_pool), generator=torch.Generator().manual_seed(0))[:2000]
+    alpha_table: list[dict] = []
+    best_alpha, best_val = 1e-4, -1.0
+    for alpha in (1e-4, 1e-3, 1e-2, 1e-1):
+        tr = _train_linear_probe(z_pool[tune_sub], y_pool[tune_sub], z_val, y_val, None, None, alpha)
+        alpha_table.append({"alpha": alpha, "val_acc": tr["val_acc"], "train_seconds": tr["train_seconds"]})
+        print(f"[v2 alpha] alpha={alpha:g} val_acc={tr['val_acc']:.4f} ({tr['train_seconds']:.2f}s)", flush=True)
+        if tr["val_acc"] >= best_val:
+            best_val, best_alpha = tr["val_acc"], alpha
+    print(f"[v2 alpha] selected alpha={best_alpha:g} (val_acc={best_val:.4f})", flush=True)
+
+    runs: list[dict] = []
+    # Reference 1: zero_shot (W=0, b=0 -> constant class 0)
+    zs_val = float(y_val.eq(0).to(torch.float64).mean().item())
+    zs_test = float(y_test.eq(0).to(torch.float64).mean().item())
+    runs.append({"method": "zero_shot", "k": 0, "seed": None, "psi": 0.0, "selection_seconds": 0.0,
+                 "training_seconds": 0.0, "held_out_acc": zs_test, "val_acc": zs_val, "peak_rss_mb": _rss_mb()})
+
+    # Reference 2: full_pool (all 9,003) + sanity gate (>= 0.13)
+    full_psi = _logdet_obj(X_svd, torch.arange(len(h_pool), dtype=torch.long))
+    tr_full = _train_linear_probe(z_pool, y_pool, z_val, y_val, z_test, y_test, best_alpha)
+    print(f"[v2 full_pool] held_out={tr_full['held_out_acc']:.4f} val={tr_full['val_acc']:.4f} ({tr_full['train_seconds']:.2f}s)", flush=True)
+    if tr_full["held_out_acc"] < 0.13:
+        raise RuntimeError(f"Sanity gate failed: full_pool held_out_acc={tr_full['held_out_acc']:.4f} < 0.13")
+    runs.append({"method": "full_pool", "k": len(h_pool), "seed": None, "psi": full_psi, "selection_seconds": 0.0,
+                 "training_seconds": tr_full["train_seconds"], "held_out_acc": tr_full["held_out_acc"],
+                 "val_acc": tr_full["val_acc"], "peak_rss_mb": _rss_mb()})
+
+    for k in (500, 2000):
+        det_subsets: dict[str, tuple[torch.Tensor, float]] = {}
+        t0 = time.perf_counter()
+        det_subsets["diversity"] = (_select_diversity(h_pool, k), time.perf_counter() - t0)
+        t0 = time.perf_counter()
+        det_subsets["gradient"] = (_select_gradient(h_pool, y_pool, h_val, y_val, W_label, k), time.perf_counter() - t0)
+        t0 = time.perf_counter()
+        det_subsets["logdet"] = (torchoed.select_subset(X_svd, k, ridge=1.0, criterion="D")["subset"].to(torch.long), time.perf_counter() - t0)
+
+        for seed in (0, 1, 2):
+            t0 = time.perf_counter()
+            sub = torch.randperm(len(h_pool), generator=torch.Generator().manual_seed(seed))[:k]
+            sel_s = time.perf_counter() - t0
+            tr = _train_linear_probe(z_pool[sub], y_pool[sub], z_val, y_val, z_test, y_test, best_alpha)
+            runs.append({"method": "random", "k": k, "seed": seed, "psi": _logdet_obj(X_svd, sub),
+                         "selection_seconds": sel_s, "training_seconds": tr["train_seconds"],
+                         "held_out_acc": tr["held_out_acc"], "val_acc": tr["val_acc"], "peak_rss_mb": _rss_mb()})
+        for method in ("diversity", "gradient", "logdet"):
+            sub, sel_s = det_subsets[method]
+            tr = _train_linear_probe(z_pool[sub], y_pool[sub], z_val, y_val, z_test, y_test, best_alpha)
+            runs.append({"method": method, "k": k, "seed": None, "psi": _logdet_obj(X_svd, sub),
+                         "selection_seconds": sel_s, "training_seconds": tr["train_seconds"],
+                         "held_out_acc": tr["held_out_acc"], "val_acc": tr["val_acc"], "peak_rss_mb": _rss_mb()})
+            print(f"[v2 k={k}] {method:10s} held_out={tr['held_out_acc']:.4f} val={tr['val_acc']:.4f} ({tr['train_seconds']:.2f}s)", flush=True)
+
+    total_s = time.perf_counter() - t_all
+    main_sha = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=str(ROOT), text=True).strip()
+    env = {"cpu": os.getenv("PROCESSOR_IDENTIFIER", platform.processor()), "torch_threads": args.threads,
+           "os": platform.platform(), "python": platform.python_version(), "torch": torch.__version__,
+           "transformers": transformers.__version__, "datasets": datasets.__version__, "main_sha": main_sha}
+    OUT_DIR_V2.mkdir(parents=True, exist_ok=True)
+    output = {"protocol": "v2", "environment": env, "feature_hashes_sha256_f32le": EXPECTED_HASHES,
+              "alpha_tuning": alpha_table, "selected_alpha": best_alpha, "svd_seconds": svd_s,
+              "total_wall_seconds": total_s, "runs": runs}
+    (OUT_DIR_V2 / "results.json").write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+    print(f"v2 done in {total_s:.2f}s", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--protocol", choices=("v1", "v2"), default="v1")
     args = parser.parse_args()
 
     torch.set_num_threads(args.threads)
@@ -248,6 +372,10 @@ def main() -> None:
     X_svd = (u_centered @ Vh[:SVD_DIM].T).contiguous()
     svd_s = time.perf_counter() - t_svd
     print(f"[svd] X_svd={tuple(X_svd.shape)} ({svd_s:.2f}s)", flush=True)
+
+    if args.protocol == "v2":
+        _run_v2(args, data, X_svd, svd_s, t_all)
+        return
 
     runs: list[dict] = []
 

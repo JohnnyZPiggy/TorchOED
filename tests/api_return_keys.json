@@ -658,6 +658,17 @@
  "linear_gaussian_eig": {
   "type": "tensor"
  },
+ "linear_newton_finish": {
+  "keys": [
+   "efficiency_bound",
+   "finished",
+   "first_order_efficiency",
+   "newton_steps",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "linear_optimal_layer": {
   "keys": [
    "certified",

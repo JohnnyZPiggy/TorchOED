@@ -26,12 +26,8 @@ def _eig_nats(prior: torch.Tensor, lik: torch.Tensor) -> float:
     return float((joint[pos] * (joint[pos].log() - prod[pos].log())).sum())
 
 
-def _repeat_pair_lik(lik: torch.Tensor, repeats: int) -> torch.Tensor:
-    if repeats == 1:
-        return lik
-    if repeats == 2:
-        return (lik[:, :, None] * lik[:, None, :]).reshape(lik.shape[0], -1)
-    raise ValueError(f"unsupported repeats={repeats}")
+def _repeat_pair_lik(lik: torch.Tensor) -> torch.Tensor:
+    return (lik[:, :, None] * lik[:, None, :]).reshape(lik.shape[0], -1)
 
 
 def main() -> None:
@@ -67,13 +63,14 @@ def main() -> None:
                     "regret": float(base["regret"][idx]),
                 }
             )
-            if case_id in ("P13-C1", "P13-C2") and P.shape[1] <= 30:
-                r2 = evsi(prior, P, utility, cost=float(costs[idx]) * 2.0, repeats=2)
+            if case_id in ("P13-C1", "P13-C2"):
+                P2 = _repeat_pair_lik(P)
+                r2 = evsi(prior, P2, utility, cost=float(costs[idx]) * 2.0, repeats=1)
                 rows.append(
                     {
                         "label": f"{name}, rep=2",
                         "cost": float(costs[idx]) * 2.0,
-                        "eig": _eig_nats(prior, _repeat_pair_lik(P, 2)),
+                        "eig": _eig_nats(prior, P2),
                         "gross": float(r2["gross"][0]),
                         "net": float(r2["net"][0]),
                         "regret": float(r2["regret"][0]),

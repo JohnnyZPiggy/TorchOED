@@ -29,14 +29,15 @@ P13-C1: max-EIG and max-net-EVSI choose the same experiment (`d0 (r=0), rep=1`),
 | d1 (p=6), rep=1 | 0.50 | 0.693085 | 0.899939 | 0.399939 | 1.600061 |
 | d1 (p=6), rep=2 | 1.00 | 0.693147 | 0.900000 | -0.100000 | 1.600000 |
 | d2 (both), rep=1 | 1.00 | 1.029575 | 1.099925 | 0.099925 | 1.400075 |
+| d2 (both), rep=2 | 2.00 | 1.029653 | 1.100000 | -0.900000 | 1.400000 |
 
 | Rule | Choice | Cost | Realized Net EVSI | Gap to Best |
 |---|---|---:|---:|---:|
-| Random (uniform) | uniform over 5 | — | -0.140031 | 0.539969 |
-| Max EIG | d2 (both), rep=1 | 1.00 | 0.099925 | 0.300014 |
+| Random (uniform) | uniform over 6 | — | -0.266692 | 0.666631 |
+| Max EIG | d2 (both), rep=2 | 2.00 | -0.900000 | 1.299939 |
 | Max Net EVSI | d1 (p=6), rep=1 | 0.50 | 0.399939 | 0.000000 |
 
-P13-C2: max-EIG (`d2 (both), rep=1`) and max-net-EVSI (`d1 (p=6), rep=1`) choose different experiments; max-net-EVSI improves net EVSI by `0.300014`.
+P13-C2: max-EIG (`d2 (both), rep=2`) and max-net-EVSI (`d1 (p=6), rep=1`) choose different experiments; max-net-EVSI improves net EVSI by `1.299939`.
 
 ## P13-C3 — Seeded resource allocation with three experiments
 | Experiment | Cost | EIG (nats) | Gross EVSI | Net EVSI | Regret |

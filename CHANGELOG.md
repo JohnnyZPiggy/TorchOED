@@ -10,10 +10,19 @@
 
 ### Added
 
+- Add the §249 entropic D-optimal design layer (PR #1741, merge 6fe695e1).
+- Certify float32 sensitivities with §250 residual intervals (PR #1754, merge 41022b9a).
+- Benchmark all sixteen frozen CPU operator cases (PR #1753, merge 2bd5938a).
+- Compare unrolled and implicit differentiation on four problem sizes (PR #1744, merge a2c06e51).
+- Record P13 reuse with exact EVSI 6/25 on the toy problem (PR #1756, merge 3fd09827).
+- Diagnose a CUDA PDHG false efficiency certificate in the batched primal calculation (PR #1755, merge c8246552).
+- Record twelve same-host timing pairs and eleven hotspot rows from the partial L4 profile (PR #1743, merge 67291297).
+- Demonstrate continuous relaxation and replicated rounding alongside distinct-candidate exact designs (PR #1742, merge e6e74f6c).
+- Record the frozen inputs and P5/P12 evidence in the fourth W24 docs batch (PR #1752, merge 9b9d5c1c).
+- Refine singular c-optimal input spectra by §247 Elfving column generation (PR #1732, merge 64f022fd).
 - Freeze sixteen P11 operator inputs. The raw-draw SHA-256 hashes reproduced on three Linux x86-64 hosts (PR #1716, merge 95129953).
 - Record the P5 million-candidate CPU mirror gap rows at p = 10. The D and A rows reached the nine-minute cap on an eight-core Ryzen 7 4800H and are marked NOT_RUN (PR #1733, merge c484f782).
 - Add the P12 W79 learning example through d_optimal_layer. Autograd matched central differences to 8.56e-11 relative error and all 40 descent steps were certified (PR #1734, merge 0d780b8a).
-
 - Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
 - Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
 - Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).

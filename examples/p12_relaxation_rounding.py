@@ -53,22 +53,24 @@ def main():
         logdet = torch.linalg.slogdet(layer["information"]).logabsdet
         for n in (5, 10, 20, 50):
             rounded = efficient_rounding(layer["weights"], n)
-            designs = [("Rounded", rounded["counts"], rounded["epsilon"])]
+            designs = [("Rounded relaxation, replication allowed (`efficient_rounding`)", rounded["counts"], rounded["epsilon"])]
+            exact_unavailable = False
             try:
                 exact = optimal_design(F, n, generator=torch.Generator().manual_seed(1737))
             except ValueError as error:
                 if str(error) != "n must be an int with m>=n>=p":
                     raise
-                print(f"| {n} | Exact | NOT_RUN | NOT_RUN | NOT_RUN |")
-                print(f"exact({n}): {error}")
+                exact_unavailable = True
             else:
-                designs.append(("Exact", torch.bincount(exact["ids"], minlength=len(F)),
+                designs.append(("Exact, no repeats (`optimal_design`)", torch.bincount(exact["ids"], minlength=len(F)),
                                 exact["efficiency_lower_bound"]))
             for label, counts, bound in designs:
                 M = information(F, counts, n)
                 efficiency = ((torch.linalg.slogdet(M).logabsdet - logdet) / F.shape[1]).exp()
                 print(f"| {n} | {label} | {efficiency.item():.12g} | {bound:.12g} | {loss(M, theta).item():.12g} |")
                 print(f"counts({n}, {label})={[(i, int(c)) for i, c in enumerate(counts) if c]}")
+            if exact_unavailable:
+                print(f"| {n} | Exact, no repeats (`optimal_design`) | — | — | N/A — no-repeat exact design needs n ≤ m = 41 |")
             h = 1e-3
             rounded_gradient = (rounded_loss(theta + h, n) - rounded_loss(theta - h, n)) / (2 * h)
             print(f"rounded loss gradient({n})={rounded_gradient.item():.12g}")

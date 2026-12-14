@@ -266,6 +266,17 @@
   ],
   "type": "dict"
  },
+ "d_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "d_optimality": {
   "type": "tensor"
  },
@@ -342,6 +353,15 @@
  },
  "exact_information": {
   "type": "tensor"
+ },
+ "expdecay_efficiency_certificate": {
+  "keys": [
+   "argmin",
+   "leaves",
+   "lower",
+   "upper"
+  ],
+  "type": "dict"
  },
  "fast_flexible_filling": {
   "type": "tensor"
@@ -686,6 +706,15 @@
  },
  "mixture_vertices": {
   "type": "tensor"
+ },
+ "mm_efficiency_certificate": {
+  "keys": [
+   "argmin",
+   "leaves",
+   "lower",
+   "upper"
+  ],
+  "type": "dict"
  },
  "mnl_information": {
   "type": "tensor"

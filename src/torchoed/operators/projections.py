@@ -3,11 +3,11 @@ import torch
 
 
 def _project_simplex(a: torch.Tensor) -> torch.Tensor:
-    u = torch.sort(a, descending=True).values
-    cssv = torch.cumsum(u, dim=0) - 1.0
-    k = torch.arange(1, a.numel() + 1, dtype=a.dtype, device=a.device)
-    rho = int((u * k > cssv).nonzero()[-1].item())
-    return (a - cssv[rho] / (rho + 1)).clamp(min=0.0)
+    descending = a.sort(descending=True).values
+    counts = torch.arange(1, len(a) + 1, dtype=a.dtype, device=a.device)
+    # The largest prefix excess is the simplex threshold without a host index.
+    threshold = ((descending.cumsum(0) - 1) / counts).max()
+    return (a - threshold).clamp_min(0)
 
 
 def _project_spectraplex(A: torch.Tensor) -> torch.Tensor:

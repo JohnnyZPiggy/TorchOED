@@ -150,8 +150,12 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every=0)
             L_chol = torch.linalg.cholesky(M)
         else:
             phi_w = float(tau)
+            L_hat = max(float(s.max()), 4 * phi_w)
             if L_lip is None:
                 L_lip = 2.0 * phi_w
+                L_min = 2**-40 * L_lip
+            else:
+                L_lip = min(L_hat, max(L_min, L_lip / 2))
             while True:
                 v = _burg_step(w, g, L_lip)
                 M_v = F_act.mT @ (v[:, None] * F_act)
@@ -159,12 +163,15 @@ def _mirror_design(F, criterion, tol, max_iter, initial_weights, screen_every=0)
                 if int(info.item()) == 0:
                     V_v = torch.linalg.solve_triangular(L_v, eye, upper=False)
                     tau_v = V_v.square().sum()
-                    ratio = v / w
-                    dh = float((ratio - torch.log(ratio) - 1.0).sum().item())
-                    if float(tau_v) <= phi_w + float((g * (v - w)).sum().item()) + L_lip * dh:
+                    if L_lip < L_hat:
+                        ratio = v / w
+                        dh = float((ratio - torch.log(ratio) - 1.0).sum().item())
+                    if L_lip >= L_hat or float(tau_v) <= phi_w + float((g * (v - w)).sum().item()) + L_lip * dh:
                         w, M, L_chol, V, tau = v, M_v, L_v, V_v, tau_v
                         break
-                L_lip *= 2.0
+                if L_lip >= L_hat:
+                    raise RuntimeError("A-mirror step at the proven cap lost positive definiteness")
+                L_lip = min(2 * L_lip, L_hat)
         if active is not None and k + 1 == next_screen:
             mask = screen_d(F_act, w) if criterion == "D" else screen_kiefer(F_act, w, q=-1.0)
             if bool(mask.any()):

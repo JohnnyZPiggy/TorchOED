@@ -23,5 +23,41 @@
   },
   "torch": "2.14.1+cu130",
   "cuda": "13.0",
-  "runs": []
+  "runs": [
+    {
+      "device": "cuda",
+      "size": 1000000,
+      "seed": 1703,
+      "published": {
+        "value": 13.027208142582662,
+        "efficiency_bound": 1.3133841331747733,
+        "iterations": 3.0,
+        "weight_sum": 1.0000000000000038
+      },
+      "trace": [
+        {
+          "k": 0,
+          "t": 1.0,
+          "theta": 1.0,
+          "current": {
+            "sum_error": -1.1102230246251565e-16,
+            "weight_min": 1e-06,
+            "negative_count": 0,
+            "value": 5.507014627931619e-05,
+            "primal": 0.2169281137211762,
+            "dual": 0.21692811372117632,
+            "max_s": 46.098220412561545,
+            "sign": 1.0,
+            "logabsdet": -5.5070146277540915e-05,
+            "S_eigen_min": 0.9948772143065834,
+            "S_eigen_max": 1.0063193367268353,
+            "M_eigen_min": 0.9937203465180455,
+            "M_eigen_max": 1.0051491637558392
+          },
+          "best_bound": 0.21692811372117632,
+          "selected": "current"
+        }
+      ]
+    }
+  ]
 }

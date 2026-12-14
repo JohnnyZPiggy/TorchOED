@@ -2,6 +2,7 @@
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
+from ..operators.information import _gram_float32, _sensitivities_f32_apriori
 from ..operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update
 
 
@@ -21,6 +22,67 @@ def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float,
     return min(hi, max(lo, t))
 
 
+def _init_fw_weights(F, initial_weights):
+    p = F.shape[1]
+    if initial_weights is None:
+        R = F.clone()
+        w = F.new_zeros(F.shape[0])
+        initial = R.square().sum(1).max()
+        for _ in range(p):
+            norms = R.square().sum(1)
+            i = norms.argmax()
+            if bool(norms[i] <= 1e-12 * initial):
+                raise ValueError("F is numerically rank deficient")
+            q = R[i] / norms[i].sqrt()
+            R = R - (R @ q)[:, None] * q
+            w[i] = 1 / p
+        return w
+    if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+            or initial_weights.device != F.device or initial_weights.shape != (len(F),)
+            or not bool(torch.isfinite(initial_weights).all())
+            or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
+        raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
+    return initial_weights.clone()
+
+
+def _away_float32(F, tol, max_iter, initial_weights):
+    """Away-step D float32 search (§246, §253), float64 finish and certificate."""
+    p = F.shape[1]
+    w = _init_fw_weights(F, initial_weights)
+    target = 1.0 - max(tol, 1e-6)
+    best_eff = -float("inf")
+    stall = 0
+    used = 0
+    while used < max_iter:
+        M_hat, _ = _gram_float32(F, w, chunk=4096)
+        try:
+            sens = _sensitivities_f32_apriori(F, M_hat)
+        except torch.linalg.LinAlgError:
+            break
+        eff = float(sens["efficiency_lower"])
+        if eff >= best_eff + 1e-12:
+            best_eff = eff
+            stall = 0
+        else:
+            stall += 1
+        if eff >= target or stall >= 20:
+            break
+        d = sens["d"]
+        support = (w > 0).nonzero().flatten()
+        a, b = torch.stack((d.argmax(), support[d[support].argmin()])).tolist()
+        away = len(support) > 1 and bool(p - d[b] > d[a] - p)
+        k = b if away else a
+        lo = -float(w[k] / (1.0 - w[k])) if away else 0.0
+        hi = 0.0 if away else 1.0
+        t = _exact_step("D", float(d[k]), float(d[k]), float(p), p, lo, hi)
+        w *= 1.0 - t
+        w[k] += t
+        if away and t == lo:
+            w[k] = 0.0
+        used += 1
+    return w / w.sum(), used
+
+
 def _frank_wolfe_design(
     F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p,
     screen_d, screen_kiefer, _d_rank_update,
@@ -34,26 +96,9 @@ def _frank_wolfe_design(
         if B is not None:
             raise ValueError("B is only used for I")
         C = torch.eye(p, dtype=F.dtype, device=F.device)
-    if initial_weights is None:
-        R = F.clone()
-        w = F.new_zeros(F.shape[0])
-        initial = R.square().sum(1).max()
-        for _ in range(p):
-            norms = R.square().sum(1)
-            i = norms.argmax()
-            if bool(norms[i] <= 1e-12 * initial):
-                raise ValueError("F is numerically rank deficient")
-            q = R[i] / norms[i].sqrt()
-            R = R - (R @ q)[:, None] * q
-            w[i] = 1 / p
-    else:
-        if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
-                or initial_weights.device != F.device or initial_weights.shape != (len(F),)
-                or not bool(torch.isfinite(initial_weights).all())
-                or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
-            raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
-        initial_weights = initial_weights.clone()
-        w = initial_weights.clone()
+    w = _init_fw_weights(F, initial_weights)
+    if initial_weights is not None:
+        initial_weights = w.clone()
     iteration = 0
     H = None
     F_orig = F

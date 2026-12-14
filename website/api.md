@@ -253,6 +253,7 @@ Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a paramet
 `d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
 
 `linear_optimal_layer(F, W=None, *, tol=1e-12, max_iter=100_000)` returns certified A-optimal weights and information (I-optimal with W) with an implicit adjoint gradient (§252).
+`linear_newton_finish(F, W=None, *, tol=1e-12, max_iter=100_000, newton_steps=30)` refines a certified A/I-optimal design by restricted Newton on its support with a full-set efficiency certificate (§252).
 
 `evsi(prior, likelihood, utility, *, cost=0.0, repeats=1)` computes exact finite-state/action gross and net EVSI, EVPI, Bayes expected regret, posterior value, baseline and best experiment, supporting i.i.d. repetitions (§254).
 

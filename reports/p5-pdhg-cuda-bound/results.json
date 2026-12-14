@@ -1,0 +1,27 @@
+{
+  "status": "RUNNING",
+  "library_sha": "aff5c0501fb4921bc97e13e9b51f266c7494ab0a",
+  "driver_sha": "3cd4e4d089d10f5f0d0718c3b7c6996798442464",
+  "device_observed": {
+    "nvidia_smi": [
+      {
+        "name": "Tesla T4",
+        "memory_total_mib": 15360,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "runs": []
+}

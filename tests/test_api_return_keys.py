@@ -196,6 +196,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'group_sequential_futility': lambda: t.group_sequential_futility(torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
     'always_valid_bernoulli_plan': lambda: t.always_valid_bernoulli_plan(0.6, 0.5, n=20),
     'always_valid_ttest': lambda: t.always_valid_ttest(torch.tensor([0.1, -0.3, 0.7, 0.2], dtype=torch.float64), g=1.0),
+    'evsi': lambda: t.evsi(torch.tensor([0.6, 0.4], dtype=torch.float64), torch.tensor([[0.8, 0.2], [0.1, 0.9]], dtype=torch.float64), torch.eye(2, dtype=torch.float64)),
 }
 
 def kind(obj):

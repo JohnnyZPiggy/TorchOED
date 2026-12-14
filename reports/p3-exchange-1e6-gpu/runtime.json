@@ -1,49 +1,10 @@
 {
   "frozen_driver_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
   "library_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad",
-  "verdict": "NOT_RUN",
-  "controller": {
-    "status": "FAIL",
-    "error": "ALLOCATION_FAILED",
-    "source_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
-    "run_id": "p31634-exchange-retry-l4",
-    "created": false,
-    "cleanup_confirmed": true,
-    "commands": [
-      {
-        "operation": "usage",
-        "status": "PASS",
-        "exit_code": 0
-      },
-      {
-        "operation": "new",
-        "status": "FAIL",
-        "exit_code": 1
-      },
-      {
-        "operation": "stop",
-        "status": "PASS",
-        "exit_code": 0
-      },
-      {
-        "operation": "usage",
-        "status": "PASS",
-        "exit_code": 0
-      }
-    ],
-    "device_requested": "L4",
-    "device_observed": null,
-    "assignments_before": 0,
-    "assignments_after": 0,
-    "balance_before": 173.77,
-    "balance_after": 173.77,
-    "artifact_sha256": {},
-    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
-    "total_seconds": 38.27276607799999
-  },
-  "displayed_cu": 0.0,
-  "december_cu_approx": 127.69,
-  "final_usage": "Current balance: 173.77 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
-  "final_sessions": "[colab] No active sessions found on server.",
-  "allocation_command": "ColabRequestError: Failed to issue request POST /tun/m/assign (accelerator=L4): Service Unavailable"
+  "custody": {
+    "sha256": "801992cebbf5065f405079e794b5da547af19fd5b448213ec74ae1a44f90c4f1",
+    "bytes": 883,
+    "status": "RUNNING",
+    "utc": "2026-12-14T04:31:23.701935+00:00"
+  }
 }

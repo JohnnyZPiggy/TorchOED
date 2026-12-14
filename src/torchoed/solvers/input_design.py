@@ -262,6 +262,110 @@ def _oe_newton(b, f, omega, w, sigma, value, L=None):
     return None
 
 
+def _elfving_atoms(b, f, omega, sigma):
+    gamma = _oe_gamma(omega, b, f) / sigma
+    return torch.stack((gamma.real, gamma.imag), dim=1)
+
+
+def _elfving_candidate(b, f, c, omega, sigma, beta, u, h2, iteration):
+    active = beta.norm(dim=1) > 0
+    if not bool(active.any()):
+        return None
+    omega = omega[active]
+    columns = _elfving_atoms(b, f, omega, sigma).reshape(-1, c.numel()).mT
+    coefficients = beta[active].flatten()
+    coefficients = coefficients + torch.linalg.pinv(columns) @ (c - columns @ coefficients)
+    if bool((c - columns @ coefficients).norm() > 1e-12 * c.norm()):
+        return None
+    masses = coefficients.reshape(-1, 2).norm(dim=1)
+    dot = float(u @ c)
+    bound = min(1., dot**2 / (float(h2) * float(masses.sum())**2)) if dot > 0 and float(h2) > 0 else 0.
+    weights = masses / masses.sum()
+    keep = weights >= 1e-14
+    omega, weights = omega[keep], weights[keep]
+    omega, weights = _merge_spectrum(omega, weights, omega.diff() >= 1e-9)
+    information = _oe_information(b, f, omega, weights, sigma)
+    solution = torch.linalg.pinv(information, hermitian=True) @ c
+    if bool((information @ solution - c).norm() > 1e-8 * c.norm()):
+        return None
+    amplitudes = torch.where((omega > 0) & (omega < torch.pi), (2 * weights).sqrt(), weights.sqrt())
+    return dict(weights=weights, omegas=omega, information=information, value=c @ solution,
+                efficiency_bound=bound, amplitudes=amplitudes, iterations=iteration)
+
+
+@torch.enable_grad()
+def _elfving_polish(b, f, c, omega, sigma, beta, u, h2):
+    masses = beta.norm(dim=1)
+    keep = masses > 1e-8 * masses.sum()
+    if not bool(keep.any()) or not bool(h2 > 0):
+        return ()
+    selected = omega[keep]
+    selected, fractions = _merge_spectrum(selected, masses[keep], selected.diff() >= 1e-2)
+    masses = fractions * masses[keep].sum()
+    selected = torch.where(selected < 1e-6, 0., torch.where(selected > torch.pi - 1e-6, torch.pi, selected))
+    direction = u / h2.sqrt()
+    scores = (_elfving_atoms(b, f, selected, sigma) @ direction).norm(dim=1)
+    active = (scores >= 1 - 1e-3) & (masses >= 1e-3 * masses.sum())
+    if not bool(active.any()):
+        return ()
+    pruned = _elfving_newton(b, f, c, selected[active], sigma, masses[active], direction)
+    if pruned is not None:
+        return (pruned,)
+    if selected.numel() <= 4:
+        return tuple(result for i in range(selected.numel())
+                     if (result := _elfving_newton(
+                         b, f, c, selected[torch.arange(len(selected), device=selected.device) != i],
+                         sigma, masses[torch.arange(len(selected), device=selected.device) != i],
+                         direction)) is not None)
+    return ()
+
+
+def _elfving_newton(b, f, c, selected, sigma, masses, direction):
+    if not selected.numel():
+        return None
+    interior = (selected > 0) & (selected < torch.pi)
+    p = c.numel()
+    n = int(interior.sum())
+    state = torch.cat((direction, selected[interior], masses)).detach()
+
+    def unpack(z):
+        return z[:p], selected.masked_scatter(interior, z[p:p + n]), z[p + n:]
+
+    def residual(z):
+        direction, atoms, mass = unpack(z)
+        A = _elfving_atoms(b, f, atoms, sigma)
+        projection = A @ direction
+        squares = projection.square().sum(dim=1)
+        represented = ((projection[:, None, :] @ A).squeeze(1) * mass[:, None]).sum(0)
+        slopes = torch.autograd.grad(squares.sum(), atoms, create_graph=True)[0][interior] if n else c[:0]
+        return torch.cat((represented - c, squares - 1, slopes))
+
+    for iteration in range(30):
+        state.requires_grad_()
+        error = residual(state)
+        if bool(error.norm() <= 1e-14 * c.norm()):
+            break
+        J = torch.autograd.functional.jacobian(residual, state)
+        step = torch.linalg.lstsq(J, -error.detach()).solution
+        for backtrack in range(21):
+            trial = (state + 2.**-backtrack * step).detach().requires_grad_()
+            _, om, mass = unpack(trial)
+            if (bool((mass > 0).all() and ((om >= 0) & (om <= torch.pi)).all())
+                    and bool(residual(trial).norm() < error.norm())):
+                state = trial.detach()
+                break
+        else:
+            break
+    if float(residual(state.requires_grad_()).norm().detach()) > 1e-12:
+        return None
+    direction, atoms, mass = unpack(state.detach())
+    if not bool((mass > 0).all() and ((atoms >= 0) & (atoms <= torch.pi)).all()):
+        return None
+    order = atoms.argsort()
+    atoms, mass = atoms[order], mass[order]
+    return atoms, mass[:, None] * (_elfving_atoms(b, f, atoms, sigma) @ direction), direction, iteration
+
+
 def _elfving_c(b, f, c, omega, sigma, tol, max_iter):
     """Refine a one-column contrast with the §247 representation certificate."""
     omega = torch.cat((omega, omega.new_tensor([0., torch.pi]))).unique(sorted=True)
@@ -269,45 +373,29 @@ def _elfving_c(b, f, c, omega, sigma, tol, max_iter):
     y = torch.zeros_like(c)
     best = None
     for iteration in range(max_iter + 1):
-        gamma = _oe_gamma(omega, b, f) / sigma
-        K = torch.stack((gamma.real, gamma.imag), dim=1).reshape(omega.numel() * 2, c.numel()).mT
+        K = _elfving_atoms(b, f, omega, sigma).reshape(-1, c.numel()).mT
         step = .99 / torch.linalg.matrix_norm(K, ord=2)
-        for _ in range(2000):
+        for _ in range(200):
             trial = beta - step * (K.mT @ y).reshape_as(beta)
             scale = (1 - step / trial.norm(dim=1).clamp_min(torch.finfo(c.dtype).tiny)).clamp_min(0)
             update = trial * scale[:, None]
             y = y + step * (K @ (2 * update - beta).flatten() - c)
             beta = update
-
         u = -y
-        maximum, next_omega = _continuum_max_d(b, f, torch.outer(u, u) / sigma**2)
-        active = beta.norm(dim=1) > 0
-        if bool(active.any()):
-            columns = K[:, active.repeat_interleave(2)]
-            coefficients = beta[active].flatten()
-            residual = c - columns @ coefficients
-            correction = torch.linalg.pinv(columns) @ residual
-            coefficients = coefficients + correction
-            masses = coefficients.reshape(-1, 2).norm(dim=1)
-            if bool((c - columns @ coefficients).norm() <= 1e-12 * c.norm()):
-                bound = 0.0
-                dot = float(u @ c)
-                if dot > 0 and float(maximum) > 0:
-                    bound = min(1.0, dot**2 / (float(maximum) * float(masses.sum())**2))
-                weights = masses / masses.sum()
-                keep = weights >= 1e-14
-                om, weights = omega[active][keep], weights[keep]
-                om, weights = _merge_spectrum(om, weights, om.diff() >= 1e-9)
-                information = _oe_information(b, f, om, weights, sigma)
-                solution = torch.linalg.pinv(information, hermitian=True) @ c
-                if bool((information @ solution - c).norm() <= 1e-8 * c.norm()):
-                    amplitudes = torch.where((om > 0) & (om < torch.pi), (2 * weights).sqrt(), weights.sqrt())
-                    result = dict(weights=weights, omegas=om, information=information, value=c @ solution,
-                                  efficiency_bound=bound, amplitudes=amplitudes, iterations=iteration)
-                    if best is None or bound > best["efficiency_bound"]:
-                        best = result
-                    if bound >= 1 - tol:
-                        return result
+        h2, next_omega = _continuum_max_d(b, f, torch.outer(u, u) / sigma**2)
+        candidate = _elfving_candidate(b, f, c, omega, sigma, beta, u, h2, iteration)
+        if candidate is not None and (best is None or candidate["efficiency_bound"] > best["efficiency_bound"]):
+            best = candidate
+        if best is not None and best["efficiency_bound"] >= 1 - tol:
+            return best
+        if iteration >= 2:
+            for atoms, coefficients, direction, _ in _elfving_polish(b, f, c, omega, sigma, beta, u, h2):
+                maximum, _ = _continuum_max_d(b, f, torch.outer(direction, direction) / sigma**2)
+                candidate = _elfving_candidate(b, f, c, atoms, sigma, coefficients, direction, maximum, iteration)
+                if candidate is not None and (best is None or candidate["efficiency_bound"] > best["efficiency_bound"]):
+                    best = candidate
+                if best is not None and best["efficiency_bound"] >= 1 - tol:
+                    return best
         if iteration == max_iter:
             break
         if bool((omega - next_omega).abs().min() >= 1e-12):

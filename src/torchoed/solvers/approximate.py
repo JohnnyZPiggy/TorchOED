@@ -5,7 +5,7 @@ from ..certificates.rounding import efficient_rounding as efficient_rounding
 from ..certificates.screening import screen_d, screen_kiefer
 from ..operators.low_rank import _d_rank_update
 from .frank_wolfe import _exact_step as _exact_step, _frank_wolfe_design
-from .multiplicative import _mirror_design, _multiplicative_design
+from .multiplicative import _mirror_design, _multiplicative_design, _multiplicative_float32
 from .pdhg import _pdhg_design
 
 
@@ -15,7 +15,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
                        initial_weights: torch.Tensor | None = None,
                        prior_batch_size: int = 32,
                        method: str = "pairwise",
-                       screen_every: int = 0) -> dict[str, torch.Tensor | float | int]:
+                       screen_every: int = 0, gram: str = "float64") -> dict[str, torch.Tensor | float | int]:
     """Return weights, public criterion value, efficiency bound and iterations.
 
     Uses P3_GATE §150 pairwise Frank–Wolfe and exact line searches. At
@@ -26,6 +26,7 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
     method="multiplicative" uses docs/P5_GATE.md §174 monotone updates (2D only;
     uniform start unless initial_weights is given, zeros stay zero, no iteration
     bound is proved, may need many iterations, returns as-is at max_iter).
+    gram="float32" selects §246 float32 search, float64 finish and certificate for multiplicative D.
     method="mirror" uses docs/P5_GATE.md §220 Burg mirror descent for 2D D/A
     (O(log t / t) rate for boundary optima; may need many iterations).
     method="pdhg" uses docs/P5_GATE.md §241 PDHG with Malitsky–Pock linesearch for 2D D/A (no step-size tuning; certificates §241 (c)).
@@ -50,6 +51,15 @@ def approximate_design(F: torch.Tensor, criterion: str = "D", *,
         raise ValueError(f"method={method!r} requires criterion in ('D', 'A') and B is None")
     if screen_every > 0 and (criterion not in ("D", "A") or method not in ("multiplicative", "away", "mirror") or F.ndim != 2 or B is not None):
         raise ValueError("screen_every >= 1 requires criterion in ('D', 'A'), method in ('multiplicative', 'away', 'mirror'), 2D F and B is None")
+    if gram not in ("float64", "float32"):
+        raise ValueError("gram must be 'float64' or 'float32'")
+    if gram == "float32":
+        if method != "multiplicative" or criterion != "D" or F.ndim != 2 or B is not None or screen_every:
+            raise ValueError("float32 Gram requires multiplicative D, 2D F, B is None and no screening")
+        weights, used = _multiplicative_float32(F, tol, max_iter, initial_weights)
+        result = _multiplicative_design(F, "D", None, tol, max_iter - used, weights, 0)
+        result["iterations"] += used
+        return result
     if F.ndim == 3:
         return _prior_design(F, criterion, B, tol, max_iter, initial_weights, prior_batch_size)
     if method == "multiplicative":

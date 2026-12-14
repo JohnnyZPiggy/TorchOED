@@ -61,3 +61,16 @@ def test_pdhg_bounds_every_iterate(criterion):
                 efficiency = -optimum["value"] / torch.linalg.inv(M).trace()
             assert bound_p <= efficiency + 1e-10
             assert bound_d <= efficiency + 1e-10
+
+
+def test_pdhg_unbatched_certificate_matches_dense_sensitivity():
+    F = torch.randn(2_000, 5, dtype=torch.float64, generator=torch.Generator().manual_seed(1758))
+    eye = torch.eye(F.shape[1], dtype=F.dtype)
+    for criterion in ("D", "A"):
+        result = approximate_design(F, criterion, method="pdhg", max_iter=50)
+        assert result["efficiency_bound"] <= 1
+        w = result["weights"]
+        M = F.mT @ (w[:, None] * F)
+        expected = F.shape[1] / (F * torch.linalg.solve(M, F.mT).mT).sum(1).max()
+        _, primal, _ = _pdhg_bounds(F, "D", w, eye, eye)
+        torch.testing.assert_close(primal, expected, rtol=1e-12, atol=0)

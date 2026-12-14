@@ -362,6 +362,18 @@
   ],
   "type": "dict"
  },
+ "evsi": {
+  "keys": [
+   "baseline",
+   "best",
+   "evpi",
+   "gross",
+   "net",
+   "regret",
+   "value"
+  ],
+  "type": "dict"
+ },
  "exact_information": {
   "type": "tensor"
  },

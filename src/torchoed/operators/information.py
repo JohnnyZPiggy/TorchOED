@@ -130,10 +130,71 @@ def _sensitivities_f32(F, M):
         lower[start:end] = torch.where(valid, ((approximate - eta) / (1 + delta)).clamp_min(0), 0.)
         upper[start:end] = torch.where(valid, (approximate + eta) / (1 - delta), float("inf"))
 
+    upper_max, screen, efficiency = _sensitivity_decisions(upper, p, inflation_gamma)
+    return dict(d=d, lower=lower, upper=upper, delta=delta, upper_max=upper_max,
+                screen=screen, efficiency_lower=efficiency)
+
+
+def _sensitivity_decisions(upper, p, inflation_gamma):
     upper_max = upper.max().clamp_min(p)
     epsilon = upper_max - p
     B = 1 + epsilon / 2 + (epsilon * (4 + epsilon - 4 / p)).sqrt() / 2
     threshold = (upper_max / B if p > 1 else upper_max.new_ones(())) * (1 - inflation_gamma)
     screen = (upper < threshold) & torch.isfinite(upper_max)
-    return dict(d=d, lower=lower, upper=upper, delta=delta, upper_max=upper_max,
-                screen=screen, efficiency_lower=(p / upper_max) * (1 - inflation_gamma))
+    return upper_max, screen, (p / upper_max) * (1 - inflation_gamma)
+
+
+def _apriori_constants(L):
+    p = L.shape[0]
+    u, v = 2**-24, 2**-53
+    gamma = (2*p+2)*u / (1-(2*p+2)*u)
+    beta = u / (1-u)
+    b = u + gamma*(1+u) + beta*(1+gamma)*(1+u)
+    eye = torch.eye(p, dtype=L.dtype, device=L.device)
+    X = torch.linalg.solve_triangular(L, eye, upper=False)
+    g64 = (p+2)*v / (1-(p+2)*v)
+    # Bound the inverse residual including rounding in the product X L.
+    rho = ((eye-X@L).abs() + g64*(eye+X.abs()@L.abs())).sum(1).max()
+    inflation = (2*p+4)*v / (1-(2*p+4)*v)
+    rho = rho * (1+inflation)
+    if not bool(rho < 1):
+        inf = L.new_tensor(float("inf"))
+        return inf, inf, inf, inf
+    majorant = X.abs() + (rho/(1-rho))*X.abs().sum(1).max()
+    K = (majorant@L.abs()).norm() * (1+inflation)
+    e = b*K
+    h = ((p+1)*v / (1-(p+1)*v))*K.square()
+    g = (p+1)*u / (1-(p+1)*u)
+    if not bool(h < 1):
+        return K, e, h, L.new_tensor(float("inf"))
+    hi = (2*e+e.square()+h+g-h*g)/((1-h)*(1-g))
+    lo = (2*e-e.square()+h+g+h*g)/((1+h)*(1+g))
+    C = torch.maximum(hi, torch.where(e < 1, lo, 1.))
+    return K, e, h, C*(1+inflation)
+
+
+def _sensitivities_f32_apriori(F, M):
+    """§253 float32 sensitivities with an a-priori certified interval."""
+    L = torch.linalg.cholesky(M)
+    _, _, h, C = _apriori_constants(L)
+    p = L.shape[0]
+    u, v = 2**-24, 2**-53
+    inflation = (2*p+4)*v / (1-(2*p+4)*v)
+    inf = L.new_tensor(float("inf"), dtype=torch.float32)
+    coefficient = torch.nextafter((C/(1-u)).float(), inf)
+    factor = L.float()
+    d, lower, upper = (F.new_empty(len(F)) for _ in range(3))
+    for start in range(0, len(F), 65_536):
+        end = start + 65_536
+        z = torch.linalg.solve_triangular(factor, F[start:end].float().mT, upper=False)
+        q = z.square().sum(0)
+        eta = coefficient*q
+        valid = torch.isfinite(q) & torch.isfinite(eta) & (h < 1)
+        lo = torch.nextafter(q-eta, -inf).clamp_min(0)
+        hi = torch.nextafter(q+eta, inf)
+        d[start:end] = q.double()
+        lower[start:end] = torch.where(valid, lo, 0.).double()
+        upper[start:end] = torch.where(valid, hi, inf).double()
+    upper_max, screen, efficiency = _sensitivity_decisions(upper, p, inflation)
+    return dict(d=d, lower=lower, upper=upper, delta=h, upper_max=upper_max,
+                screen=screen, efficiency_lower=efficiency)

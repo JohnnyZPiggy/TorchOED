@@ -250,6 +250,8 @@ Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a paramet
 
 `d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
 
+`linear_optimal_layer(F, W=None, *, tol=1e-12, max_iter=100_000)` returns certified A-optimal weights and information (I-optimal with W) with an implicit adjoint gradient (§252).
+
 `entropic_d_layer(F, tau, *, tol=1e-12, max_iter=200)` gives entropy-regularized D-optimal weights and information, an implicit adjoint gradient, and D-efficiency ≥ exp(−τ log m / p) (§249).
 
 Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.

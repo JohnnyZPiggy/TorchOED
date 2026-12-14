@@ -161,3 +161,66 @@ def entropic_d_layer(F: torch.Tensor, tau: float, *, tol: float = 1e-12,
     information = F.mT @ (weights[:, None] * F)
     return dict(weights=weights, information=information, logdet=logdet, kkt_residual=residual,
                 iterations=int(iterations), efficiency_bound=m ** (-tau / p))
+
+
+def _linear_state(F, W, weights):
+    M = F.mT @ (weights[:, None] * F)
+    B = torch.cholesky_inverse(torch.linalg.cholesky(M))
+    C = B @ W @ B
+    return M, B, C, (W * B).sum(), ((F @ C) * F).sum(1)
+
+
+def linear_optimal_layer(F: torch.Tensor, W: torch.Tensor | None = None, *,
+                         tol: float = 1e-12, max_iter: int = 100_000
+                         ) -> dict[str, torch.Tensor | bool | float]:
+    """§252 certified A/I layer with float64 slack, without outward rounding."""
+    if not isinstance(F, torch.Tensor) or F.ndim != 2 or F.dtype != torch.float64:
+        raise ValueError("F must be a float64 matrix")
+    m, p = F.shape
+    if not 2 <= p <= m:
+        raise ValueError("F must have m >= p >= 2")
+    criterion = "A" if W is None else "I"
+    if W is not None and (not isinstance(W, torch.Tensor) or W.shape != (p, p)
+                          or W.dtype != F.dtype or W.device != F.device or not torch.allclose(W, W.mT)
+                          or bool(torch.linalg.cholesky_ex(W).info)):
+        raise ValueError("W must be positive definite symmetric float64 matching F")
+    eye = torch.eye(p, dtype=F.dtype, device=F.device)
+    moment = eye if W is None else W
+    with torch.no_grad():
+        w = approximate_design(F.detach(), criterion, B=None if W is None else W.detach(),
+                               tol=tol, max_iter=max_iter)["weights"]
+        w = w / w.sum()
+        M, B, C, value, psi = _linear_state(F, moment, w)
+        gap = (psi.max() - value).clamp_min(0)
+        g = gap + 64*p*torch.finfo(F.dtype).eps*value
+        norms = F.square().sum(1)
+        moment_eigs = torch.linalg.eigvalsh(moment)
+        a = moment_eigs[0]
+        delta = (g*norms.max().pow(3)/a).sqrt()
+        minimum = torch.linalg.eigvalsh(M)[0]
+        optimum_minimum = torch.maximum(a/value, minimum-delta)
+        beta, beta_star = minimum.reciprocal(), optimum_minimum.reciprocal()
+        error = norms*moment_eigs[-1]*beta*beta_star*delta*(beta+beta_star)
+        support = psi + error >= value - g
+        rows, ws = F[support], w[support]
+        i, j = torch.triu_indices(p, p, device=F.device)
+        scale = torch.where(i == j, F.new_tensor(1.), F.new_tensor(2**.5))
+        vectors = rows[:, i]*rows[:, j]*scale
+        singular = float(torch.linalg.svdvals(vectors)[-1]) if 0 < len(rows) <= len(i) else 0.
+        outside = F[~support]
+        remainder = (outside.mT @ (w[~support, None]*outside)).norm()
+        margin = float(ws.min()-(delta+remainder)/singular) if singular > 0 else -float("inf")
+        certified = margin > 0
+        if certified:
+            H = 2 * (rows @ B @ rows.mT) * (rows @ C @ rows.mT)
+            J = H.new_ones((len(rows)+1, len(rows)+1))
+            J[:-1, :-1], J[-1, -1] = H, 0.
+    if certified:
+        _, _, _, value, psi = _linear_state(F, moment, w)
+        # The projected derivative of phi - psi is the positive Hessian H.
+        residual = torch.cat((value - psi[support], (ws.sum()-1).reshape(1)))
+        correction = -torch.linalg.solve(J, residual)[:-1]
+        w = w.masked_scatter(support, ws + (correction - correction.detach()))
+    M, _, _, value, _ = _linear_state(F, moment, w)
+    return dict(weights=w, information=M, support=support, certified=certified,
+                gap=float(gap), margin=margin, value=value)

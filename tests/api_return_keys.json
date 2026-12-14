@@ -646,6 +646,18 @@
  "linear_gaussian_eig": {
   "type": "tensor"
  },
+ "linear_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "marginal_eig_bound": {
   "keys": [
    "eig",

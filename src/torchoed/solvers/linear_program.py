@@ -22,7 +22,7 @@ def _solve_lp(
 ) -> tuple[torch.Tensor, torch.Tensor, int]:
     """Solve min c @ x, x >= 0, with sum(x[i*width:(i+1)*width]) = b[i] for i < rows and G @ x = b[rows:].
 
-    `check(x, y)` sees each iterate with mu <= 1e-5 and stops the search when it returns True.
+    `check(x, y)` sees each iterate with mu <= 1e-5; the search stops when it returns True and mu <= 1e-9.
     Returns (x, y, iterations). The simplex rows are eliminated, so only a len(G) x len(G) system is factorized.
     """
     n, nz = c.numel(), rows * width
@@ -42,7 +42,7 @@ def _solve_lp(
         if (mu <= tol and float(rb.abs().max().item()) / bnorm <= tol
                 and float(rc.abs().max().item()) / cnorm <= tol):
             return x, y, it
-        if check is not None and mu <= 1e-5 and check(x, y):
+        if check is not None and mu <= 1e-5 and check(x, y) and mu <= 1e-9:
             return x, y, it
         d = x / s
         Gd = G * d

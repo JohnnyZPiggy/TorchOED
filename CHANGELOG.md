@@ -10,6 +10,29 @@
 
 ### Added
 
+- Record P11/P5 CUDA T4 profile for remaining paths: `subset` `6.5×` and `sensor` `5.0×` faster on CUDA; float32 D slower than float64 (`0.617–0.940×`); A at `m = 10⁶` away `25.9 s`, multiplicative `114.1 s`, mirror/PDHG `>150 s`; maximin interior hits memory budget at `m = 4 000`; `torch.compile` PDHG `NOT_COMPARABLE` (PR #1942, merge 6b068382).
+- Share the interior-point maximin search for worst-case quantum allocation: `20/20` instances converge in at most `7` iterations vs `6/20` before (PR #1926, merge 32722717).
+- Add Studio trade-off front `/api/pareto`, also exposed in the MCP tool and the R bridge (PR #1894, merge 65a24cdf).
+- Add gate §276 and float32 multiplicative search for the A criterion: parity on the CPU (PR #1931, merge 44bab139).
+- Refresh all `60` robust EVSI rows in the P13 example (`152 s → 14 s`); the best net experiment changes for `P13-C3` in three of four ambiguity sets (PR #1930, merge 784458e7).
+- Run frozen held-out `P16-C4` once as-is: `graph` and `random` separate the class (mass `1.000`), `observational`/`parameter`/`effect` do not (`0.750`); `effect` `0.0540 ± 0.0648` vs `random` `0.0412 ± 0.0447` in squared error (PR #1929, merge 292c2ba9).
+- Add gates §272/§273 and `torchoed.causal_budget`: intervention costs, integer counts with a certified rounding loss, and exact discrete graph information (PR #1927, merge 0664ee53).
+- Add user guides for decision-focused design (P13) and training-data selection (P14) (PR #1909, merge 3274e04f).
+- Add `box_maximin_design(master="interior")`: all `6/6` published cases certified over the whole parameter interval (`78` to `2 841` boxes, `25` to `208 s`), and fix weight-drift failure in `maximin_design(method="interior")` introduced in #1890 and never released (PR #1906, merge 95bb0908).
+- Add KL-ball interior-point search for `robust_evsi`: median bracket width `7e-10` on `300` instances (PR #1910, merge 33a18a8b).
+- Run `P16-C1..C3` at matched budget with five seeds: `graph` separates graphs on `C3` (mass `0.997` vs observational `0.499`); `effect` does not beat `random` in squared effect error on `C1` and `C3` (PR #1907, merge 7e9889c6).
+- Update `docs/TECH_REPORT.md` with P11–P17 sections and P5/P7 updates (PR #1908, merge a68abaf4).
+- Rerun published maximin cases with `method="interior"`: `6/6` MATCH in `3.5–6.5 s` vs `249–295 s` (`2/6` before) (PR #1905, merge cdece294).
+- Add §271 `round_compound_design` and `integer_front_bound` for multi-objective run-count rounding (PR #1904, merge 90d1eeb7).
+- Add TV-ball linear-program solver for `robust_evsi`: bracket width `≤ 4.7e-9` on `300` random instances, `Y = 14 641` in about `1 s` (PR #1891, merge c49bdca4).
+- Record causal OED entry reuse assessment and exact discrete smoke (PR #1888, merge 50edca22).
+- Run `test` and `min-torch` CI jobs in parallel with `pytest-xdist`: median job time `−33 %`, up to `−70 %` on Windows (PR #1887, merge 64465932).
+- Add multi-objective design user guide (PR #1892, merge f77356fb).
+- Add continuous pricing EVSI example (§256): EVSI design gains `1.4 %` over EIG without cost and `59 %` of net value at `k = 0.1` (PR #1886, merge b325a710).
+- Add `maximin_design(method="interior")`: published exponential-decay grid certified at `1 − 1e-9` in `13` iterations (PR #1890, merge 5e2ae350).
+- Add §270 `apply_channel`, `confusion`, and `robust_measurement_allocation` for noisy/robust quantum design (PR #1880, merge ad6804f3).
+- Add §268 `effect_allocation` for causal total-effect OED (PR #1866, merge e74ff38c).
+
 - Add §267 `graph_allocation` for causal graph discovery in `torchoed.causal` (PR #1864, merge 121fbe56).
 - Add §266 `compound_e_design` and certified adaptive D–E front (`δ = 9.665e-4`, 20 solves, PR #1847, merge 8ba44988).
 - Add simulated qubit and two-qubit tomography evidence for P17 (two-stage beats uniform in 5 of 6 cells for `r_b`, no gain for `r_a`, PR #1867, merge a6c4300f).

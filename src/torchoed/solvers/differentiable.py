@@ -413,7 +413,8 @@ def entropic_linear_layer(F: torch.Tensor, tau: float, W: torch.Tensor | None = 
 
 
 def d_optimal_directional(F: torch.Tensor, dF: torch.Tensor, *, tol: float = 1e-12,
-                          max_iter: int = 100_000, active_tol: float = 1e-6) -> dict:
+                          max_iter: int = 100_000, active_tol: float = 1e-6
+                          ) -> dict[str, torch.Tensor | list[int] | float]:
     """One-sided directional derivative of D-optimal weights and information along dF (§278).
 
     Conditional on ``active_tol`` (§278 (d)); carries no certificate; one-sided, so the

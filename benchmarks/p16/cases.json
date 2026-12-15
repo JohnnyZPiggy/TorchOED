@@ -1,0 +1,2492 @@
+{
+  "frozen": "2026-12-15",
+  "torch_version": "2.15.0+cpu",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "simulation_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cases": [
+    {
+      "id": "P16-C1",
+      "q": 5,
+      "scm": "linear-Gaussian",
+      "seed": 1601,
+      "budget_n": 50,
+      "held_out": false,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        0,
+        4,
+        2,
+        1,
+        3
+      ],
+      "true_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "08e4c5c724ee510f0d170ffd3a7350bbccc4252d189046a3b5c2e8d5edd71ae3",
+        "B": "e86fd1f26848b6c9550dd61e5028d3e831880f1ed6c96b2e4309e88a5917384c",
+        "sigma": "5a06442b46e42f0ef687abf2022381c0f9acae406f7e5be36c3e6a8628c27c27"
+      },
+      "effect_pair": {
+        "source": 0,
+        "target": 1,
+        "path_length": 2,
+        "true_total_effect": 2.826859338532673
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "08e4c5c724ee510f0d170ffd3a7350bbccc4252d189046a3b5c2e8d5edd71ae3",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "B_sha256": "98252dfff76d240970b4936bdd73da26aa9c494ef121e3ea3027c03fc328214a",
+          "sigma_sha256": "3255703cb6110f0613b8b50436322ca74af4d1d4770b53dec32be314dffcd32d",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "7cafa10e2dd096e79a9d005f171c8379fed7de7a5b864cbd3442ff0a218baf73",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "B_sha256": "fca2ad752213e7482637ecb121d827f6b67aee6ba8070caa6d4f73985ddc0377",
+          "sigma_sha256": "1b229bd7a95b419a32dab28eaefe6da264d9c91cb3730a97814a8866c3bccbaa",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "ccf0d8cab2446d860b9a7a01154da73daa5ae4cbc2304aa79ce7aabc17290871",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "B_sha256": "c17cc8664a9b12db2e80a90ed6b424912583086ba5b3cb7d1706a5546fd3f2f1",
+          "sigma_sha256": "6dc5ac3ff8d26a2898e750b3675c0b6405207e2ead89e5e73fbfb8146454eb51",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "955de35f4775e07812495707c7bc479be38fcc4c1c10a69cb634564d6e2d9d06",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "B_sha256": "a5b3080c9b8aace19f9702549ebbb71e0284955afdb9dbf52cf34fcc35f79740",
+          "sigma_sha256": "1760585a97fc69abe69e4fe079077de02b598d92a981ef1540788589ae302837",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "8e77ee7f38dcbd7942600fa3cfacb650b83037d0ea7e72af8e8c239749980c68",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "B_sha256": "ee5bb72f2f16ae6acaa2e9455de7a590557647eeb64cc39b86d4b11f1a52103a",
+          "sigma_sha256": "1df7c891e373a503fef54514638c58dad38709f504a2fe70b890f0d1682bcec5",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "8a845f0f9fb400c93d8f56f9978b1ee0d3f25f6ed51591de3d7ad750f8aa256c",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "9bb8087aa076a9ea2b73466d8eaade94793f7e9b2d122558e7268ddef45b6743",
+          "sigma_sha256": "3255703cb6110f0613b8b50436322ca74af4d1d4770b53dec32be314dffcd32d",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "57cfc810b5d58549fbee6363b8023cc046da423040594b2eba2d4725f6f0f5dd",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "B_sha256": "16fd694af1ac051f5abc0c8ab85b047826b9a5157d2d22f6f7887abd18303c01",
+          "sigma_sha256": "e2d285067fdf6fd9997e48e79c5315ff29097fcb9af9501d2c238342358ab35b",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "b299102097e9c7051f137781c135a097139ecc9bc57fa478d40fbeb4b90623ec",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "B_sha256": "92648e6574d0b5cd3f4085a1e6c292c411ec54d83e7050bc9bf738bbe9a91c4b",
+          "sigma_sha256": "97ee817406f01792a7ed2ad7d8ad7f341658afdfc96a522da4e2944c361b826f",
+          "observationally_equivalent": true
+        }
+      ]
+    },
+    {
+      "id": "P16-C2",
+      "q": 5,
+      "scm": "linear-Gaussian",
+      "seed": 1602,
+      "budget_n": 200,
+      "held_out": false,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        1,
+        3,
+        4,
+        0,
+        2
+      ],
+      "true_edges": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "2919906f59540efb70c7a0719088d9d7e6d502f23216bd8777a44e59093b82ef",
+        "B": "27f0995dadd2c65bf33df2926e3d3ba8f6311d03ee5ca019c91b708b7f65e2bc",
+        "sigma": "e0fdaf870e900a55f668d318b5faf02ab81cc290f810dd133cafb43b3cb70957"
+      },
+      "effect_pair": {
+        "source": 1,
+        "target": 2,
+        "path_length": 3,
+        "true_total_effect": 0.1427308966217491
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "2919906f59540efb70c7a0719088d9d7e6d502f23216bd8777a44e59093b82ef",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "d92296abd81e8960a516b81a68865272e40f83da42061a4f8344d21f4b8e8a40",
+          "sigma_sha256": "6ca2fecfb0d535e53bfc7b10f85329a0dcfd5f17e3864f89ab53621dd4521404",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "c6f0f3b3e6f8ccd92efc641f42d0e7abef3899a9efe9bf968894d8a60f29fb5f",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "6918f5fdba958d081573653c716c203626b97dbf64672f9c756eee132c5cb212",
+          "sigma_sha256": "68f84ef4fc754de29dc62ebd9a609ba1a1d9f75339f8409c4c8f26fc941b487f",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "acb28ee1bc5967e626df73e714e9dd8b0e2441c2831dc7c01d394f6bd60dc121",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "b4be32c0c95f5179b1b73d8d89f7ca581a20dc1059cf36720e4900d56ad717ab",
+          "sigma_sha256": "d36f32a56cada92f269377d12dacc670c2ce3a226f526ecb4b1bea5a49a883b6",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "f47f9e1f3d48f7f8c06090c91ef6c967dcc2857d7144a1d8cb08caa211d0ba9f",
+          "edges": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "d0098e7230f99a83d42394adde3c3a0d539e10a38ae8d2bb12b465254664ff35",
+          "sigma_sha256": "49a335d02b11ca8d7aa602de39033abddc9236e2c4330474165bdbe6ab5f16bc",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "fe96178ce42d6a5482ea2394051cac68b3de7b57130feb4dc8cbb5951d672e64",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "B_sha256": "4394c70d58576bcab712a8a788ef45589f361f504e0d39d1e4edfe25617eae51",
+          "sigma_sha256": "d79a5e3fbd949e717f2f641d817b734f3e8091bdcd8bf4866ad36f0878136724",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "b19add258229574ec6b41dda2d13938dc31a656f34c0f22261f94f58ef05452f",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "c660556da39ffdc095d119e9fb24e75d3d2ba392c2398444aef10fc58069bc83",
+          "sigma_sha256": "0b8d5d80d7a3e1ae3a955484e722c1ac788f0a1de2397a8ac88f177ff4a162b4",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "401cce5a20138d4485552a7e175e1c509d59b6b310462f5206c24f358dd31cbb",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "20ed63d6ccae29c22b115de30dcd73cacdab232f97a955f1fc1569940b6d174c",
+          "sigma_sha256": "6ca2fecfb0d535e53bfc7b10f85329a0dcfd5f17e3864f89ab53621dd4521404",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "5ba85a82ccd59b5cf946f5cf304274201ce410ea1f17e764ca2086f0a5ed26ec",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "B_sha256": "9205921abbf793d75d4edb32d8bdf25c12f989dd817bf68116a0e325e5cab8a6",
+          "sigma_sha256": "f08053032d46d8bb6144e1cc3a30e729e10101f759f02655465e6b730a1f0c8d",
+          "observationally_equivalent": false
+        }
+      ]
+    },
+    {
+      "id": "P16-C3",
+      "q": 8,
+      "scm": "linear-Gaussian",
+      "seed": 1603,
+      "budget_n": 100,
+      "held_out": false,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        7,
+        0,
+        6,
+        2,
+        1,
+        3,
+        4,
+        5
+      ],
+      "true_edges": [
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "76506da420b2378ecf1d96ef035f1644488ddc7fd67b36f477edb3d8071b00f7",
+        "B": "038b40bc85b65da21292051a04eb0e6d013c6903602c290839eb31eef67584ed",
+        "sigma": "733ec9cec133456822da1d76e616ff4086a593f75e046a21ab35c6cfc70c4e28"
+      },
+      "effect_pair": {
+        "source": 6,
+        "target": 4,
+        "path_length": 2,
+        "true_total_effect": -0.8100639367300523
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "76506da420b2378ecf1d96ef035f1644488ddc7fd67b36f477edb3d8071b00f7",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "18196e8a1111c83d2ec2aa91062a575bb45783ce6e4398c40afd79b14c98602f",
+          "sigma_sha256": "f40b06a2215a32c820560a284b40e45c6ac6d3645c566f023cde66ec25fae438",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "d40a46c0dcc62e008f214f0e255f26fbc89801d8834e20e47b795052346ba2a1",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "372e2948e92e17556966dc4a5c99e636131111d2ae275c770d87ab0ddf2bb96c",
+          "sigma_sha256": "8697031e3e85d8b9120fe3196a16fd1b1fb1beb9a998cbb8fb1dfa5bf864cd92",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "8df904ef2915079bd4b8f7bf7bd6ad0dc50aa946559986fe0487fa82565f941d",
+          "edges": [
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "68ab4af9bdff039cd0194ba5d6f228838033c45983502cbeffe1e5d3d258e074",
+          "sigma_sha256": "d5235fabe71cd534aaa94e4715a61b10e3c5ce8e4a367a3dd8e9fc53ec2157d6",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "b356897c6941d5117facf728cb67e2eb840a4d6bb978a638d1a435c4f9426d63",
+          "edges": [
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "B_sha256": "7b87775fba598078c2264a2ed04b6ea4d309414d447f07f4b7e24763c799a05b",
+          "sigma_sha256": "503b0afed8f016181f811cb29106e17af5885a1cbe66d5e2b6866ad2f253749b",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "aeb067dadd5744e129fde8018ab90b8b2074818a29227ad98aed84d34ee33f3d",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "18196e8a1111c83d2ec2aa91062a575bb45783ce6e4398c40afd79b14c98602f",
+          "sigma_sha256": "f40b06a2215a32c820560a284b40e45c6ac6d3645c566f023cde66ec25fae438",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "ea2e97ddef4c2c0e3a39d973753568d5ca80c9025c7cb450f2a6db8bc16f3f40",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "6c9d43644b8794dad4fa4a1f2f0ac3b12fbb0ebecce1cc83d312bb4cb52d77cd",
+          "sigma_sha256": "ad8a0382af297b32e20c250584453af4a53ee70e065379d57ec74d7606c863b4",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "77cdd51fd346364d275851e50b7637d32c720841d5ff5954d9a9f4a0751d6501",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          "B_sha256": "4cf9722adfd48da58857baccd93544cb57fe6b425c5398c519e0a46e1703845e",
+          "sigma_sha256": "dbf7c2a94645d935062900f0c647d43340850f1ba481145ac205820dac178958",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "347978f1e93949bc1ac57a1ca73a17fbbd8c8db1649831811cdaaf1c0b58309a",
+          "edges": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "B_sha256": "6f368437ca9ab04e9511d001600d921e7e640378242c8cd0083171cabe277000",
+          "sigma_sha256": "2a70d9f3bbb6a4625f436be664bc8ac91c786dc68fba576a2c75688578c8bb44",
+          "observationally_equivalent": false
+        }
+      ]
+    },
+    {
+      "id": "P16-C4",
+      "q": 12,
+      "scm": "linear-Gaussian",
+      "seed": 1604,
+      "budget_n": 200,
+      "held_out": true,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        4,
+        5,
+        3,
+        8,
+        2,
+        7,
+        9,
+        0,
+        6,
+        10,
+        1,
+        11
+      ],
+      "true_edges": [
+        [
+          2,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "506d152b5172868fda4218f578d678c104399edccb81901ab82d10294570a4ef",
+        "B": "09c7e50e2d51c45e187bcef453ba773a0dddf9c7107e33c19e904c0d526eb6b2",
+        "sigma": "bd1dd8cdecb24297bbf3f6fe24bca1b1874296c8a5b7e5f305b110166ae82f2b"
+      },
+      "effect_pair": {
+        "source": 4,
+        "target": 11,
+        "path_length": 5,
+        "true_total_effect": -1.0022703789110172
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "506d152b5172868fda4218f578d678c104399edccb81901ab82d10294570a4ef",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "755b8f35c1ed82d61363e832839a6abd3a9e9773bcc61158e140e61d670da5a1",
+          "sigma_sha256": "f7d906659ef91e8f257593579bc909e6518aab8146772709262e60c0f547c1a5",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "9087998af0bc20850e9c6a4b8673b72e66e48398f993410f9aef681316e31c72",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "755b8f35c1ed82d61363e832839a6abd3a9e9773bcc61158e140e61d670da5a1",
+          "sigma_sha256": "f7d906659ef91e8f257593579bc909e6518aab8146772709262e60c0f547c1a5",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "1e5ed54be10a0032ce43df99165023ed09ede7fbbe508d1c7950e1346a82dd9e",
+          "edges": [
+            [
+              10,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "52a64e8fc1e598ab3b7ec538f5983291fba35c2761c36bf69c50a7e1363812b3",
+          "sigma_sha256": "e93f16d98821b3a5aefd1205382e5a4b8d02a79849aa6e8c8dff163512ac7b61",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "8d90fb8b3defd828236dce65bf76c841529cdeb5b3a6e8b18a28463048e600ea",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "6493323194c1cc3648b49bccd7d6e7467735b6fb4ef334b4a4fe46a1cafa658e",
+          "sigma_sha256": "db4d4fc802cc82ce4677ac9b1b7aff671bff885127313982d01eab90dffa8ece",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "0c029a4c3f672c0aa74a976de19af9205cc9dabc779b4f6abffaf422bfcd4494",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "6038ecec6ca21edb3a366a84518d214ef3ba30afa02ef85b943af8765674de84",
+          "sigma_sha256": "9272d73f657d22d2558d554f9245e1398123be4036112b69fead6f4ffbb54289",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "be9b65cb2dc2d05d01fc1c6b778d6217063f9210d25f29e55af6aabdd3ffaddd",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "7eeee3c9173b5c53f9367da770b9009bf85f98e317d6dbfbac76eef35c921efa",
+          "sigma_sha256": "bde35de320cce2d3754ba6423830565cbabe5c3808f06101e1d2a4f05051ff1f",
+          "observationally_equivalent": false
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "494e6de9912c9ecb6f0347ac642bc3ae644a919acf371159f20f2252e23bec7a",
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "6c28844594156faa062708b5c2a7e5ff8f50f792f4f6288095496a8fdd2d42cc",
+          "sigma_sha256": "f7d906659ef91e8f257593579bc909e6518aab8146772709262e60c0f547c1a5",
+          "observationally_equivalent": true
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "e0d6a9b0ce93669039a4da110b20e7f0a66cff0352b9a6b96022ea7e4030cab7",
+          "edges": [
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              1,
+              11
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "B_sha256": "ea9491fd73663349bbf735a3b455384733eca9be21374da87e1534044325dde9",
+          "sigma_sha256": "793f936b506173b2375160289cca71079a6fbfee8a6098b7e5dd5a7d94b4c175",
+          "observationally_equivalent": false
+        }
+      ]
+    },
+    {
+      "id": "P16-C5",
+      "q": 5,
+      "scm": "nonlinear-additive-tanh",
+      "seed": 1605,
+      "budget_n": 100,
+      "held_out": false,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        4,
+        2,
+        3,
+        0,
+        1
+      ],
+      "true_edges": [
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "476a06bde068d8a135ee2ee624de272b83972aff11256c51454bca7c8918963d",
+        "B": "c2b3ee0f5648846293cd80ea5066613eeed8a408a9eb94e315161e943ad2b9e8",
+        "sigma": "154d52576fc76929ea8666ccd957e4d44fe2e9714d18cf9722412903d160f2fa"
+      },
+      "effect_pair": {
+        "source": 4,
+        "target": 1,
+        "path_length": 2,
+        "true_total_effect": null
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "476a06bde068d8a135ee2ee624de272b83972aff11256c51454bca7c8918963d",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "c142b03d44058c3f4034fc01adc13577aab9f32a1e8ca783de85c1ac0ddf6bfc",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "92ef833b6237b943fb26dd20b4c8714608aadb6d4a15cf9881e35ea7e17857fa",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "fdafdc3149399d1728f4e57d1ee68741fbbcbda3f5346609d76e6bd0c60f2ca6",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "b3f6c930839a8afd6bbb5aa8ff118ee65bd0328e485106269dba146b94444a9f",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "31b612b46ec43f982564f00641c4931e9004911a7c84fd5e4a06bc0351d58964",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "29d83b851c0cccae495ea7b284a12bdf46494648239dfa0254e2943809ec315d",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "aecd7efc6620041a5a1926eeaee809b1dd5b958853a76bbe7b920051ac68b398",
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P16-C6",
+      "q": 8,
+      "scm": "nonlinear-additive-tanh",
+      "seed": 1606,
+      "budget_n": 200,
+      "held_out": true,
+      "intervention_menu": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "intervention_std": 1.0,
+      "topological_order": [
+        2,
+        3,
+        1,
+        6,
+        5,
+        7,
+        0,
+        4
+      ],
+      "true_edges": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "tensors_sha256": {
+        "adj": "4faef82acee6cd6fa6af73caa8a0ecb2b01b57c4f3e5e4a9b7f29bc820bd9394",
+        "B": "c80feca01785aeb8c6159171affc07817d6e6f2e18ad003561b5eb4a5ca390a6",
+        "sigma": "ec8e9ec544d09e9517e74e023a8f15bcd0f297cd6fd5f037a4b6b87f829109cb"
+      },
+      "effect_pair": {
+        "source": 2,
+        "target": 4,
+        "path_length": 3,
+        "true_total_effect": null
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "is_true": true,
+          "prior": 0.125,
+          "adj_sha256": "4faef82acee6cd6fa6af73caa8a0ecb2b01b57c4f3e5e4a9b7f29bc820bd9394",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "37a3ee3c2f9597ad1417a798743bace689c16e587d46f3802031fe3241328193",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "e4767a838c759660ec54f6221d72b7d6c851f13ffb10b2b0efb37a2a3aa68c9d",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "7b6347582064d9b56fc9debdb3bf280d9b99b1e585daf10497890c19c25ca9ef",
+          "edges": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 4,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "87129313e9741d50efe353a5cb1eff323007c340c8b51dc5561fc8fee3cfff69",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 5,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "89002e4250b4cdd0b1a7469e0b2a986e1f5885fc8a7092fb954029dc51719604",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 6,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "538352f0b29a611d146123b4ef20986c90c9ed5aec7131cc6fdbacdae7342616",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "index": 7,
+          "is_true": false,
+          "prior": 0.125,
+          "adj_sha256": "8d67ac81e7989af5b53b6029fbe023dbe6affaab5f9d265072bc7cbc96ed2968",
+          "edges": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

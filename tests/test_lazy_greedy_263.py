@@ -66,3 +66,11 @@ def test_lazy_speedup_2000x8():
     rl, rp = select_subset_greedy(X, 20, ridge=1.0, method="lazy"), select_subset_greedy(X, 20, ridge=1.0, method="plain")
     assert rl["subset"].tolist() == rp["subset"].tolist()
     assert rp["evaluations"] == sum(2000 - t for t in range(20)) and rl["evaluations"] < rp["evaluations"]
+
+
+def test_batched_lazy_3000x16():
+    X = torch.randn(3000, 16, generator=torch.Generator().manual_seed(2631), dtype=torch.float64)
+    rl, rp = select_subset_greedy(X, 30, ridge=1.0, method="lazy"), select_subset_greedy(X, 30, ridge=1.0, method="plain")
+    assert rl["subset"].tolist() == rp["subset"].tolist()
+    assert rl["upper_stale"] >= rl["upper"] - 1e-12
+    assert rl["evaluations"] < rp["evaluations"]

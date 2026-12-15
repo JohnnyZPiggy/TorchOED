@@ -1,4 +1,4 @@
-"""Decision-focused OED on the frozen P13 cases: random vs max-EIG vs max-net-EVSI (§254)."""
+"""Decision-focused OED on the frozen P13 cases: random vs max-EIG vs max-net-EVSI (§254) and robust EVSI brackets (§261)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ if str(ROOT) not in sys.path:
 
 from benchmarks.p13.cases import cases
 from torchoed import evsi
+from torchoed.criteria.decision import robust_evsi
+
+ROBUST_SPECS = (("tv", 0.05), ("tv", 0.1), ("kl", 0.02), ("kl", 0.05))
 
 
 def _eig_nats(prior: torch.Tensor, lik: torch.Tensor) -> float:
@@ -61,6 +64,7 @@ def main() -> None:
                     "gross": float(base["gross"][idx]),
                     "net": float(base["net"][idx]),
                     "regret": float(base["regret"][idx]),
+                    "lik": P,
                 }
             )
             if case_id in ("P13-C1", "P13-C2"):
@@ -74,6 +78,7 @@ def main() -> None:
                         "gross": float(r2["gross"][0]),
                         "net": float(r2["net"][0]),
                         "regret": float(r2["regret"][0]),
+                        "lik": P2,
                     }
                 )
 
@@ -103,6 +108,20 @@ def main() -> None:
             f"| Max Net EVSI | {best_row['label']} | {best_row['cost']:.2f} | "
             f"{best_row['net']:.6f} | {0.0:.6f} |"
         )
+        print("\n| Experiment | Ambiguity | Nominal Gross EVSI | Robust Bracket [lower, upper] | Width | Iterations |")
+        print("|---|---|---:|---:|---:|---:|")
+        liks = [r["lik"] for r in rows]
+        for amb, rad in ROBUST_SPECS:
+            rob = robust_evsi(prior, liks, utility, ambiguity=amb, radius=rad, tol=1e-4, max_iter=2000)
+            amb_label = f"TV eps={rad:g}" if amb == "tv" else f"KL rho={rad:g}"
+            for i, r in enumerate(rows):
+                lo = float(rob["gross_lower"][i])
+                hi = float(rob["gross_upper"][i])
+                it = int(rob["iterations"][i])
+                print(
+                    f"| {r['label']} | {amb_label} | {r['gross']:.6f} | "
+                    f"[{lo:.6f}, {hi:.6f}] | {hi - lo:.6f} | {it} |"
+                )
         print()
 
 

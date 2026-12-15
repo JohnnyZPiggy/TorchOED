@@ -1,0 +1,111 @@
+{
+  "grid_count": 135751,
+  "enumeration": {
+    "max_evsi": {
+      "design": [
+        1.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "gross_evsi": 1.7957822358935815,
+      "eig": 2.2154083994216567
+    },
+    "max_eig": {
+      "design": [
+        1.0,
+        1.0,
+        5.0,
+        5.0
+      ],
+      "gross_evsi": 1.7715178027992153,
+      "eig": 2.2716473911350024
+    },
+    "grid_mean_gross_evsi": 1.662228906422754
+  },
+  "experiment_cost": {
+    "0.02": {
+      "max_net_design": [
+        1.0,
+        1.0,
+        1.0,
+        5.0
+      ],
+      "max_net_evsi": 1.5395822709291813,
+      "eig_design_net_evsi": 1.5315178027992153
+    },
+    "0.05": {
+      "max_net_design": [
+        1.0,
+        1.0,
+        1.0,
+        5.0
+      ],
+      "max_net_evsi": 1.2995822709291813,
+      "eig_design_net_evsi": 1.1715178027992152
+    },
+    "0.1": {
+      "max_net_design": [
+        1.0,
+        1.0,
+        1.0,
+        4.3
+      ],
+      "max_net_evsi": 0.9106478397757121,
+      "eig_design_net_evsi": 0.5715178027992152
+    }
+  },
+  "gradient_j2": {
+    "0.0": {
+      "best_value": 1.7957820911444349,
+      "best_design": [
+        1.000004,
+        4.999996,
+        4.999997,
+        4.999998
+      ],
+      "within_1e-4_count": 16,
+      "worst_value": 1.7715175968949821,
+      "worst_design": [
+        1.00001,
+        1.00001,
+        4.999997,
+        4.999997
+      ],
+      "diff_to_grid": -1.447491466688433e-07
+    },
+    "0.1": {
+      "best_value": 0.9107080618807232,
+      "best_design": [
+        1.0,
+        1.0,
+        1.0,
+        4.344835
+      ],
+      "within_1e-4_count": 19,
+      "worst_value": 0.8995821876845999,
+      "worst_design": [
+        1.0,
+        1.0,
+        1.000001,
+        5.0
+      ],
+      "diff_to_grid": 6.0222105011109583e-05
+    }
+  },
+  "j3_smoothed_and_mc": {
+    "best_smoothed_value": 2.1497773623344836,
+    "best_design": [
+      1.000004,
+      4.999993,
+      4.999994,
+      4.999997
+    ],
+    "mc_samples": 1000000,
+    "evsi_design_mc_gross": 1.958592962259262,
+    "evsi_design_mc_stderr": 0.010086582365035169,
+    "eig_design_mc_gross": 1.9335961202461383,
+    "eig_design_mc_stderr": 0.010036987560111477
+  },
+  "wall_s": 5.229
+}

@@ -430,7 +430,8 @@
     "n_runs": 8,
     "total_enumerated": 12870,
     "nonsingular": 1857,
-    "integer_pareto_count": 2,
+    "integer_pareto_values": 2,
+    "integer_pareto_designs": 8,
     "integer_dominating_inner": 0,
     "max_directed_distance_below_outer": 0.07943162731936981,
     "integer_pareto": [

@@ -88,12 +88,14 @@ def _integer_oracle_n8(F: torch.Tensor, W: torch.Tensor, front_pts: list[dict], 
     assert n_dom == 0, f"{n_dom} integer designs dominate the approximate inner set"
 
     p_d, p_i = ell_d[pareto_pos], ell_i[pareto_pos]
+    pareto_designs = int((((ell_d[:, None] - p_d[None, :]).abs() <= 1e-12) & ((ell_i[:, None] - p_i[None, :]).abs() <= 1e-12)).any(dim=1).sum().item())
     slacks = (bs[None, :] - (lams[None, :] * p_d[:, None] + (1.0 - lams[None, :]) * p_i[:, None])).min(dim=1).values
     pareto_rows = [{"counts": [int(v) for v in counts[int(ok_idx[pos].item())].tolist()],
                     "ell_D": float(ell_d[pos].item()), "ell_I": float(ell_i[pos].item()),
                     "directed_below_outer": float(slacks[k].item())} for k, pos in enumerate(pareto_pos)]
     return {"n_runs": n, "total_enumerated": int(counts.shape[0]), "nonsingular": int(ok_idx.numel()),
-            "integer_pareto_count": len(pareto_rows), "integer_dominating_inner": n_dom,
+            "integer_pareto_values": len(pareto_rows), "integer_pareto_designs": pareto_designs,
+            "integer_dominating_inner": n_dom,
             "max_directed_distance_below_outer": float(slacks.max().item()), "integer_pareto": pareto_rows}
 
 
@@ -131,7 +133,7 @@ def main() -> None:
         "## 2. Exhaustive n = 8 integer designs", "",
         "| Design | Counts (3×3 row-major) | ℓ_D | ℓ_I | Directed dist below outer |", "|---:|---|---:|---:|---:|",
         *[f"| {k + 1} | `{r['counts']}` | {r['ell_D']:.8f} | {r['ell_I']:.8f} | {r['directed_below_outer']:.6f} |" for k, r in enumerate(oracle["integer_pareto"])], "",
-        f"Across all `{oracle['total_enumerated']}` multisets (`{oracle['nonsingular']}` nonsingular), `{oracle['integer_pareto_count']}` designs are integer-Pareto, `{oracle['integer_dominating_inner']}` strictly dominate any approximate inner point beyond `1e-9`, and the largest directed additive distance below the certified outer set is `{oracle['max_directed_distance_below_outer']:.6f}`.",
+        f"Across all `{oracle['total_enumerated']}` multisets (`{oracle['nonsingular']}` nonsingular), there are `{oracle['integer_pareto_values']}` distinct non-dominated (ℓ_D, ℓ_I) values, attained by `{oracle['integer_pareto_designs']}` designs (two symmetry orbits of 4); `{oracle['integer_dominating_inner']}` strictly dominate any approximate inner point beyond `1e-9`, and the largest directed additive distance below the certified outer set is `{oracle['max_directed_distance_below_outer']:.6f}`.",
     ]
     (args.out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

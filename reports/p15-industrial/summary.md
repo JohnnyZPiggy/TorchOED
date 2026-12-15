@@ -1,8 +1,8 @@
 # P15 W91 — Industrial 3² RSM D–I Pareto Front and Exhaustive n = 8 Integer Designs (§257, §260)
 
-- **Environment:** CPU `AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`, Python `3.14.6`, PyTorch `2.15.0+cpu`, base SHA `ea9b42e22c122d18bf038a2db5ada434581ac5da`
+- **Environment:** CPU `AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`, Python `3.14.6`, PyTorch `2.15.0+cpu`, base SHA `aa0f76c6f372be969ab80643a3c7b32b84c4e2bb`
 - **Command:** `python examples/p15_industrial_front.py --out reports/p15-industrial`
-- **Wall time:** `0.69 s`
+- **Wall time:** `0.70 s`
 
 ## 1. Adaptive D–I approximate front (τ = 1e-3)
 
@@ -54,4 +54,4 @@ Adaptive insertion reaches certified tolerance `δ = 8.425e-04 <= 1e-3` in `17` 
 | 1 | `[1, 0, 1, 1, 1, 1, 1, 1, 1]` | -0.78904120 | -1.50160521 | 0.042663 |
 | 2 | `[1, 0, 1, 0, 2, 1, 1, 1, 1]` | -0.84327827 | -1.42896081 | 0.079432 |
 
-Across all `12870` multisets (`1857` nonsingular), `2` designs are integer-Pareto, `0` strictly dominate any approximate inner point beyond `1e-9`, and the largest directed additive distance below the certified outer set is `0.079432`.
+Across all `12870` multisets (`1857` nonsingular), there are `2` distinct non-dominated (ℓ_D, ℓ_I) values, attained by `8` designs (two symmetry orbits of 4); `0` strictly dominate any approximate inner point beyond `1e-9`, and the largest directed additive distance below the certified outer set is `0.079432`.

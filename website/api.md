@@ -190,7 +190,9 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 ## Approximate designs
 
-`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]`
+`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, prior_batch_size: int = 32, method: str = "pairwise", screen_every: int = 0, gram: str = "float64") -> dict[str, torch.Tensor | float | int]`
+
+For multiplicative D, gram='float32' uses §246 float32 search with a float64 finish and certificate.
 
 `initial_weights` reuses a previous approximate design as the starting point for a related solve. Supply a finite nonnegative float64 tensor of shape `(m,)` on the same device as `F`, with weights summing to one within `1e-12`. Candidate rows must retain the meaning and order of the supplied weights. The solver preserves the caller's tensor and returns a fresh criterion value and efficiency certificate for the current `F`. An omitted starting point uses the existing initialization. A singular starting information matrix raises through the existing Cholesky factorization. See #777 for the recorded cold/warm example.
 
@@ -248,9 +250,30 @@ Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lo
 
 Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a parameter box (`docs/P9_GATE.md` §197), returning `lower`, `mu`, `K1`, `K2`, `affine`, `C` and `logdet_M0` as Python floats. Valid for any symmetric positive definite `M0` (defaulting to the centre D-optimal information matrix); float64 bounds, not interval certificates.
 
+`d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
+
+`linear_optimal_layer(F, W=None, *, tol=1e-12, max_iter=100_000)` returns certified A-optimal weights and information (I-optimal with W) with an implicit adjoint gradient (§252).
+`linear_newton_finish(F, W=None, *, tol=1e-12, max_iter=100_000, newton_steps=30)` refines a certified A/I-optimal design by restricted Newton on its support with a full-set efficiency certificate (§252).
+
+`evsi(prior, likelihood, utility, *, cost=0.0, repeats=1)` computes exact finite-state/action gross and net EVSI, EVPI, Bayes expected regret, posterior value, baseline and best experiment, supporting i.i.d. repetitions (§254).
+
+`entropic_d_layer(F, tau, *, tol=1e-12, max_iter=200)` gives entropy-regularized D-optimal weights and information, an implicit adjoint gradient, and D-efficiency ≥ exp(−τ log m / p) (§249).
+
+`entropic_linear_layer(F, tau, W=None, *, tol=1e-12, max_iter=200)` gives entropy-regularized A-optimal (I-optimal with W) weights and information, an implicit Woodbury adjoint gradient, and A/I-efficiency ≥ max(0, 1 − τ log m / φ) (§255).
+
+Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.
+
 `box_maximin_design(features, hessian_bounds, lower: torch.Tensor, upper: torch.Tensor, *, eps: float = 0.1, tol: float = 1e-6, max_boxes: int = 4096, max_rounds: int = 50) -> dict[str, torch.Tensor | float | int | str]`
 
 Branch-and-bound maximin D-optimal design over a parameter box (`docs/P9_GATE.md` §195 (b), §197 (d)), certifying `tau* in [lower, upper]` in standardized log-efficiency units `l = (log det M - phi) / p`. Returns `weights`, `lower`, `upper`, `boxes`, `rounds` and `reason`; float64 bounds, not interval certificates, with worst-case `O(eps^-d)` boxes (§197 (e)).
+
+`mm_efficiency_certificate(x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *, tol: float = 1e-6, coordinate: str = "log") -> dict[str, float | int]`
+
+Minimum Michaelis–Menten D-efficiency on a positive parameter interval (`docs/P9_GATE.md` §234). Returns `lower`, `upper`, `argmin` and `leaves` using float64 bounds up to rounding.
+
+`expdecay_efficiency_certificate(x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *, tol: float = 1e-6, coordinate: str = "b") -> dict[str, float | int]`
+
+Minimum exponential-decay D-efficiency on a positive parameter interval (`docs/P9_GATE.md` §236). Returns `lower`, `upper`, `argmin` and `leaves` using float64 bounds up to rounding.
 
 `kl_robust_design(F: torch.Tensor, prior: torch.Tensor, rho: float, *, c: torch.Tensor | None = None, delta: float = 1e-3, steps: int = 2000, method: str = "supergradient", tol: float = 1e-6) -> dict[str, torch.Tensor | float | int]`
 
@@ -563,6 +586,10 @@ A-efficiency lower bound over a parameter box (`docs/P9_GATE.md` §215); returns
 
 Frequency-domain D- (§211) or L/c-optimal (§217) input spectrum for SISO output-error models (`docs/P8_GATE.md`); returns `omegas`, `weights`, `amplitudes`, `information`, `value`, `efficiency_bound`, and `iterations`.
 
+`input_spectrum_refine(b: torch.Tensor, f: torch.Tensor, *, start: dict[str, torch.Tensor | float | int] | None = None, sigma: float = 1.0, tol: float = 1e-10, max_iter: int = 500, criterion: str = "D", L: torch.Tensor | None = None, omega_c: float | None = None) -> dict[str, torch.Tensor | float | int]`
+
+Refine a D- or L/c-optimal OE spectrum and report a float64 continuum efficiency bound up to rounding (`docs/P8_GATE.md` §244–§245).
+
 `block_randomization(n: int, ratio: tuple[int, ...] = (1, 1), block_sizes: tuple[int, ...] = (4,), *, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
 
 Permuted-block randomization with fixed or randomly chosen block sizes; returns `assignment`, `block`, and `block_size`.
@@ -610,6 +637,14 @@ Pooled-slope ANCOVA/CUPED OLS estimator `y ~ 1 + T + X` (`docs/P10_GATE.md` §21
 `dpp_batch(X: torch.Tensor, k: int, *, mode: str = 'sample', given: torch.Tensor | None = None, generator: torch._C.Generator | None = None, rank_tol: float = 1e-10, ridge: float = 0.0) -> dict[str, torch.Tensor | float | int]`
 
 Exact dual k-DPP sampler, conditioning, and greedy MAP with certificates (`docs/P10_GATE.md` §222); returns `indices`, `log_normalizer`, and `rank` (plus `objective`, `upper`, and `gap` in `mode='map'`). `ridge=λ > 0` samples / maximizes the ridge k-DPP with kernel XXᵀ + λI (`docs/P10_GATE.md` §230); `given` is not supported with `ridge > 0`.
+
+`evaluation_subset(X: torch.Tensor, n: int, *, weights: torch.Tensor | None = None, mix: float = 1.0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor]`
+
+Draw a fixed-size evaluation sample using simple random or conditional Poisson sampling and return the selected indices, inclusion probabilities, and selected pair inclusions (`docs/P10_GATE.md` §238).
+
+`evaluation_estimate(X: torch.Tensor, scores: torch.Tensor, sample: dict[str, torch.Tensor], coef: torch.Tensor) -> dict[str, torch.Tensor | float]`
+
+Return the difference estimate, Sen–Yates–Grundy variance estimate, and standard error using an independently fixed coefficient (`docs/P10_GATE.md` §238).
 
 `group_sequential_futility(information_fractions: torch.Tensor, alpha: float = 0.025, beta: float = 0.1, *, efficacy: str = 'OF', efficacy_gamma: float | None = None, futility: str = 'HSD', futility_gamma: float | None = -2.0, binding: bool = False, n_nodes: int = 128, truncation: float = 10.0) -> dict[str, torch.Tensor | float]`
 

@@ -1,0 +1,234 @@
+"""Pairwise and away-step Frank-Wolfe approximate designs."""
+import torch
+
+from ..criteria import a_optimality, d_optimality, i_optimality
+from ..operators.information import _gram_float32, _sensitivities_f32_apriori
+from ..operators.low_rank import _ai_away_update, _ai_rank_update, _d_away_update
+
+
+def _exact_step(criterion: str, d: float, h: float, C: float, p: int, lo: float, hi: float) -> float:
+    if d <= 1:
+        return lo
+    if criterion == "D":
+        t = (d-p)/(p*(d-1))
+    else:
+        V, U = h/d, max(0., C-h/d)
+        if V == 0:
+            return lo
+        if U == 0:
+            return hi
+        R = (U/(V*(d-1)))**0.5
+        t = (1-R)/(1+R*(d-1))
+    return min(hi, max(lo, t))
+
+
+def _init_fw_weights(F, initial_weights):
+    p = F.shape[1]
+    if initial_weights is None:
+        R = F.clone()
+        w = F.new_zeros(F.shape[0])
+        initial = R.square().sum(1).max()
+        for _ in range(p):
+            norms = R.square().sum(1)
+            i = norms.argmax()
+            if bool(norms[i] <= 1e-12 * initial):
+                raise ValueError("F is numerically rank deficient")
+            q = R[i] / norms[i].sqrt()
+            R = R - (R @ q)[:, None] * q
+            w[i] = 1 / p
+        return w
+    if (not isinstance(initial_weights, torch.Tensor) or initial_weights.dtype != F.dtype
+            or initial_weights.device != F.device or initial_weights.shape != (len(F),)
+            or not bool(torch.isfinite(initial_weights).all())
+            or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
+        raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
+    return initial_weights.clone()
+
+
+def _away_float32(F, tol, max_iter, initial_weights):
+    """Away-step D float32 search (§246, §253), float64 finish and certificate."""
+    p = F.shape[1]
+    w = _init_fw_weights(F, initial_weights)
+    target = 1.0 - max(tol, 1e-6)
+    best_eff = -float("inf")
+    stall = 0
+    used = 0
+    while used < max_iter:
+        M_hat, _ = _gram_float32(F, w, chunk=4096)
+        try:
+            sens = _sensitivities_f32_apriori(F, M_hat)
+        except torch.linalg.LinAlgError:
+            break
+        eff = float(sens["efficiency_lower"])
+        if eff >= best_eff + 1e-12:
+            best_eff = eff
+            stall = 0
+        else:
+            stall += 1
+        if eff >= target or stall >= 20:
+            break
+        d = sens["d"]
+        support = (w > 0).nonzero().flatten()
+        a, b = torch.stack((d.argmax(), support[d[support].argmin()])).tolist()
+        away = len(support) > 1 and bool(p - d[b] > d[a] - p)
+        k = b if away else a
+        lo = -float(w[k] / (1.0 - w[k])) if away else 0.0
+        hi = 0.0 if away else 1.0
+        t = _exact_step("D", float(d[k]), float(d[k]), float(p), p, lo, hi)
+        w *= 1.0 - t
+        w[k] += t
+        if away and t == lo:
+            w[k] = 0.0
+        used += 1
+    return w / w.sum(), used
+
+
+def _frank_wolfe_design(
+    F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p,
+    screen_d, screen_kiefer, _d_rank_update,
+):
+    if criterion == "I":
+        if (B is None or B.dtype != F.dtype or B.device != F.device
+                or B.shape != (p, p) or not torch.allclose(B, B.mT)):
+            raise ValueError("I requires symmetric float64 B matching F")
+        C = torch.linalg.cholesky(B)
+    else:
+        if B is not None:
+            raise ValueError("B is only used for I")
+        C = torch.eye(p, dtype=F.dtype, device=F.device)
+    w = _init_fw_weights(F, initial_weights)
+    if initial_weights is not None:
+        initial_weights = w.clone()
+    iteration = 0
+    H = None
+    F_orig = F
+    active = torch.arange(F.shape[0], device=F.device) if screen_every > 0 else None
+    screen_gap = screen_every
+    next_screen = screen_every
+    rank_updates = criterion == "D"
+    ai_away = criterion in ("A", "I") and method == "away"
+    ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
+    while True:
+        support = (w > 0).nonzero().flatten()
+        if iteration == 0:
+            initial_support = support
+        refresh = (not rank_updates and not ai_updates) or H is None or iteration % 50 == 0
+        if refresh:
+            X = F[support]
+            M = X.mT @ (w[support, None] * X)
+            L = torch.linalg.cholesky(M)
+            W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+            d = W.square().sum(1)
+            if rank_updates or ai_updates:
+                H = torch.cholesky_inverse(L)
+        if criterion == "D":
+            s, tau = d, F.new_tensor(p)
+        elif not ai_updates or refresh:
+            V = torch.linalg.solve_triangular(L, C, upper=False)
+            Gt = W @ V
+            s, tau = Gt.square().sum(1), V.square().sum()
+            if ai_updates:
+                R = F @ H
+        beta = float(tau / s.max())
+        if rank_updates and beta < 1 - tol and iteration < max_iter:
+            gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
+            if (s >= s.max() - gap).sum() > 1:
+                # Replay ambiguous problems from initialization with original arithmetic.
+                rank_updates = False
+                if active is not None:
+                    F = F_orig
+                    active = torch.arange(F_orig.shape[0], device=F_orig.device)
+                    w = F_orig.new_zeros(F_orig.shape[0])
+                    screen_gap = screen_every
+                    next_screen = iteration + screen_every
+                if initial_weights is None:
+                    w.zero_()
+                    w[initial_support] = 1 / p
+                else:
+                    w.copy_(initial_weights)
+                H = None
+                continue
+        if (criterion == "D" or ai_away) and not refresh:
+            # Resolve competing candidates using the original Cholesky arithmetic.
+            gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
+            if ((s >= s.max() - gap).sum() > 1 or
+                    (s[support] <= s[support].min() + gap).sum() > 1):
+                H = None
+                continue
+        if beta >= 1 - tol or iteration == max_iter:
+            if not refresh:
+                # Only a fresh Cholesky evaluation may certify termination.
+                H = None
+                continue
+            value = (d_optimality(M) if criterion == "D" else
+                     a_optimality(M) if criterion == "A" else i_optimality(M, B))
+            if active is not None:
+                w_full = F_orig.new_zeros(F_orig.shape[0])
+                w_full[active] = w
+                W_full = torch.linalg.solve_triangular(L.mT, F_orig, upper=True, left=False)
+                if criterion == "D":
+                    eff_full = float(p / W_full.square().sum(1).max())
+                else:
+                    V_full = torch.linalg.solve_triangular(L, C, upper=False)
+                    eff_full = float(V_full.square().sum() / (W_full @ V_full).square().sum(1).max())
+                return dict(weights=w_full, value=value, efficiency_bound=eff_full, iterations=iteration)
+            return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
+        a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
+        if method == "away":
+            away = len(support) > 1 and bool(tau-s[b] > s[a]-tau)
+            k = b if away else a
+            lo = -float(w[k]/(1-w[k])) if away else 0.
+            hi = 0. if away else 1.
+            dk = float(F[k]@(H@F[k])) if ai_away else float(d[k])
+            t = _exact_step(criterion, dk, float(s[k]), float(tau), p, lo, hi)
+            if criterion != "D" and 1+(dk-1)*t <= 0:
+                k, away = a, False
+                dk = float(F[k]@(H@F[k])) if ai_away else float(d[k])
+                t = _exact_step(criterion, dk, float(s[k]), float(tau), p, 0., 1.)
+            w *= 1-t
+            w[k] += t
+            if away and t == lo:
+                w[k] = 0.
+            if rank_updates:
+                H, d = _d_away_update(F, H, d, k, t)
+            elif ai_away:
+                H, R, s, tau = _ai_away_update(F, C if criterion == "A" else B, (H, R, s, tau), k, t)
+            iteration += 1
+            if active is not None and iteration == next_screen:
+                mask = screen_d(F, w) if criterion == "D" else screen_kiefer(F, w, q=-1.0)
+                if bool(mask.any()):
+                    keep = ~mask
+                    active = active[keep]
+                    F = F[keep]
+                    w = w[keep]
+                    w = w / w.sum()
+                    H = None
+                    screen_gap = screen_every
+                else:
+                    screen_gap *= 2
+                next_screen = iteration + screen_gap
+            continue
+        if ai_updates:
+            da, db, dab = F[a] @ R[a], F[b] @ R[b], F[a] @ R[b]
+            z = R[a] @ R[b] if criterion == "A" else R[a] @ (B @ R[b])
+        else:
+            da, db = d[a], d[b]
+            dab = F[a] @ (H @ F[b]) if criterion == "D" and not refresh else W[a] @ W[b]
+        e1, e2 = da - db, (da * db - dab.square()).clamp_min(0)
+        if criterion == "D":
+            root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
+        else:
+            q = s[b] - s[a]
+            c2 = s[a] * db + s[b] * da - 2 * (z if ai_updates else Gt[a] @ Gt[b]) * dab
+            discriminant = c2.square() - (c2 * e1 + q * e2) * q
+            denominator = c2 + discriminant.clamp_min(0).sqrt()
+            root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")
+        alpha = min(root, float(w[b]))
+        w[a] += alpha
+        w[b] -= alpha
+        if rank_updates:
+            H, d = _d_rank_update(F, H, d, a, b, alpha)
+        elif ai_updates:
+            H, R, s, tau = _ai_rank_update(F, C if criterion == "A" else B,
+                                          (H, R, s, tau), a, b, alpha)
+        iteration += 1

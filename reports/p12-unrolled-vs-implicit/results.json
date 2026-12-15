@@ -1,0 +1,258 @@
+{
+  "environment": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics         ",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "main_sha": "9a33efff05b6518919bef05f3baad8152969ffbf"
+  },
+  "rows": [
+    {
+      "m": 50,
+      "p": 3,
+      "method": "implicit",
+      "reference": {
+        "status": "PASS",
+        "derivative": 2.1253932824816246
+      },
+      "status": "PASS",
+      "derivative": 2.1253933254430923,
+      "forward_s": 0.033105700014857575,
+      "backward_s": 0.0008286999945994467,
+      "peak_rss": 223219712,
+      "certified": true,
+      "relative_error": 2.021342029767267e-08
+    },
+    {
+      "m": 50,
+      "p": 3,
+      "method": 100,
+      "reference": {
+        "status": "PASS",
+        "derivative": 2.1253932824816246
+      },
+      "status": "PASS",
+      "derivative": 2.1250413868607954,
+      "forward_s": 0.025339100015116856,
+      "backward_s": 0.03812660000403412,
+      "peak_rss": 223404032,
+      "efficiency_bound": 0.9999881629525572,
+      "relative_error": 0.00016556729699380247
+    },
+    {
+      "m": 50,
+      "p": 3,
+      "method": 1000,
+      "reference": {
+        "status": "PASS",
+        "derivative": 2.1253932824816246
+      },
+      "status": "PASS",
+      "derivative": 2.125393325444892,
+      "forward_s": 0.202227200003108,
+      "backward_s": 0.3429400000022724,
+      "peak_rss": 246005760,
+      "efficiency_bound": 1.0,
+      "relative_error": 2.0214266940735458e-08
+    },
+    {
+      "m": 50,
+      "p": 3,
+      "method": 10000,
+      "reference": {
+        "status": "PASS",
+        "derivative": 2.1253932824816246
+      },
+      "status": "PASS",
+      "derivative": 2.125393325444892,
+      "forward_s": 2.6364429999957792,
+      "backward_s": 3.965816600015387,
+      "peak_rss": 458715136,
+      "efficiency_bound": 1.0,
+      "relative_error": 2.0214266940735458e-08
+    },
+    {
+      "m": 1000,
+      "p": 5,
+      "method": "implicit",
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.3532605035161396
+      },
+      "status": "PASS",
+      "derivative": -0.3532602250944024,
+      "forward_s": 0.19406769998022355,
+      "backward_s": 0.0015885999891906977,
+      "peak_rss": 223457280,
+      "certified": true,
+      "relative_error": 7.881485034250158e-07
+    },
+    {
+      "m": 1000,
+      "p": 5,
+      "method": 100,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.3532605035161396
+      },
+      "status": "PASS",
+      "derivative": 0.6630037512897462,
+      "forward_s": 0.04026530002010986,
+      "backward_s": 0.05847129999892786,
+      "peak_rss": 233930752,
+      "efficiency_bound": 0.9982529677369928,
+      "relative_error": 2.876812563789643
+    },
+    {
+      "m": 1000,
+      "p": 5,
+      "method": 1000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.3532605035161396
+      },
+      "status": "PASS",
+      "derivative": 0.19390262241638756,
+      "forward_s": 0.4396629999973811,
+      "backward_s": 0.6500099999830127,
+      "peak_rss": 342573056,
+      "efficiency_bound": 0.9999909647768246,
+      "relative_error": 1.5488941460661443
+    },
+    {
+      "m": 1000,
+      "p": 5,
+      "method": 10000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.3532605035161396
+      },
+      "status": "PASS",
+      "derivative": -0.3528051454794504,
+      "forward_s": 4.426633399998536,
+      "backward_s": 7.501633399981074,
+      "peak_rss": 1422819328,
+      "efficiency_bound": 0.999999999713902,
+      "relative_error": 0.0012890148549209786
+    },
+    {
+      "m": 10000,
+      "p": 10,
+      "method": "implicit",
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.9491044992149256
+      },
+      "status": "PASS",
+      "derivative": -0.9491045200693976,
+      "forward_s": 6.004585599992424,
+      "backward_s": 0.0023757000162731856,
+      "peak_rss": 234176512,
+      "certified": true,
+      "relative_error": 2.197278809171768e-08
+    },
+    {
+      "m": 10000,
+      "p": 10,
+      "method": 100,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.9491044992149256
+      },
+      "status": "PASS",
+      "derivative": -0.9949889263361473,
+      "forward_s": 0.19354340000427328,
+      "backward_s": 0.36179019999690354,
+      "peak_rss": 431149056,
+      "efficiency_bound": 0.9919606589586789,
+      "relative_error": 0.04834496850365388
+    },
+    {
+      "m": 10000,
+      "p": 10,
+      "method": 1000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.9491044992149256
+      },
+      "status": "PASS",
+      "derivative": -0.9564448038426704,
+      "forward_s": 1.9550350999925286,
+      "backward_s": 4.3127961000136565,
+      "peak_rss": 2237136896,
+      "efficiency_bound": 0.9998787646411258,
+      "relative_error": 0.007733926700185837
+    },
+    {
+      "m": 10000,
+      "p": 10,
+      "method": 10000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -0.9491044992149256
+      },
+      "status": "SKIPPED",
+      "estimated_bytes": 27216000000
+    },
+    {
+      "m": 100000,
+      "p": 10,
+      "method": "implicit",
+      "reference": {
+        "status": "PASS",
+        "derivative": -1.469633855943897
+      },
+      "status": "PASS",
+      "derivative": -1.4696337828157402,
+      "forward_s": 37.470591699995566,
+      "backward_s": 0.03403660000185482,
+      "peak_rss": 295137280,
+      "certified": true,
+      "relative_error": 4.975943944647745e-08
+    },
+    {
+      "m": 100000,
+      "p": 10,
+      "method": 100,
+      "reference": {
+        "status": "PASS",
+        "derivative": -1.469633855943897
+      },
+      "status": "PASS",
+      "derivative": -0.727120851210929,
+      "forward_s": 2.3062275999982376,
+      "backward_s": 4.668901400000323,
+      "peak_rss": 2069942272,
+      "efficiency_bound": 0.994002581281373,
+      "relative_error": 0.5052367307203035
+    },
+    {
+      "m": 100000,
+      "p": 10,
+      "method": 1000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -1.469633855943897
+      },
+      "status": "SKIPPED",
+      "estimated_bytes": 27201600000
+    },
+    {
+      "m": 100000,
+      "p": 10,
+      "method": 10000,
+      "reference": {
+        "status": "PASS",
+        "derivative": -1.469633855943897
+      },
+      "status": "SKIPPED",
+      "estimated_bytes": 272016000000
+    }
+  ],
+  "gradcheck": {
+    "status": "PASS"
+  },
+  "wall_seconds": 550.4096799999825
+}

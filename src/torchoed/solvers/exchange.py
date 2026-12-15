@@ -5,6 +5,7 @@ from .._validation import budget, integer
 from ..certificates.rounding import efficient_rounding
 from ..criteria import _cholesky, d_optimality
 from ..information import exact_information, weighted_information
+from ..operators.spectral import _cholesky_logdet
 
 
 def _exchange_ratios(R, T):
@@ -403,7 +404,7 @@ def _verified_information(F, ids):
     M = X.mT@X
     L, info = torch.linalg.cholesky_ex(M*0.5+M.mT*0.5)
     tolerance = 64*M.shape[-1]*torch.finfo(M.dtype).eps*M.abs().amax()
-    value = 2*L.diagonal().log().sum()
+    value = _cholesky_logdet(L)
     accepted = (info==0)&(L.diagonal().square()>tolerance).all()&torch.isfinite(value)
     accepted, score = torch.stack((accepted,value)).tolist()
     return (M,score) if accepted else None

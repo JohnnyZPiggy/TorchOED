@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "cpu": "AMD Ryzen 7 4800H",
+    "cores": 8,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "main_sha": "fb82fe1d7b6b1734b64094ebdcdbba114e6973b5",
+    "rss": "peak working set"
+  },
+  "rows": [
+    {
+      "criterion": "D",
+      "screen_every": 0,
+      "status": "NOT_RUN",
+      "reason": "CPU cap 9 min"
+    },
+    {
+      "criterion": "A",
+      "screen_every": 0,
+      "status": "NOT_RUN",
+      "reason": "CPU cap 9 min"
+    },
+    {
+      "criterion": "A",
+      "screen_every": 10,
+      "status": "NOT_RUN",
+      "reason": "CPU cap 9 min"
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "D / screen 0",
+      "cpu_value": null,
+      "cuda_value": 0.42393321965861247,
+      "cpu_bound": null,
+      "cuda_bound": 0.2242042580407556,
+      "relative_value_delta": null
+    },
+    {
+      "case": "A / screen 0",
+      "cpu_value": null,
+      "cuda_value": "NOT_RUN",
+      "cpu_bound": null,
+      "cuda_bound": null,
+      "relative_value_delta": null
+    },
+    {
+      "case": "A / screen 10",
+      "cpu_value": null,
+      "cuda_value": "NOT_RUN",
+      "cpu_bound": null,
+      "cuda_bound": null,
+      "relative_value_delta": null
+    }
+  ],
+  "total_seconds": 1621.5378113000188
+}

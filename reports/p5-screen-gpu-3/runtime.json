@@ -1,0 +1,213 @@
+{
+  "status": "BLOCKED",
+  "rows": {
+    "PASS": 21,
+    "NOT_RUN": 5
+  },
+  "observed": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA L4",
+        "memory_total_mib": 23034,
+        "driver_version": "580.82.07"
+      }
+    ],
+    "torch": {
+      "status": "AVAILABLE",
+      "version": "2.14.1+cu130",
+      "cuda": "13.0",
+      "name": "NVIDIA L4",
+      "capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "threads": 12,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "start": {
+    "started_at": "2026-12-12T20:35:19.767194+00:00",
+    "balance": 177.12,
+    "rate": 2.73,
+    "session": "sae-p51542r2-l4"
+  },
+  "controller": {
+    "status": "FAIL",
+    "error": "DOWNLOAD_FAILED",
+    "source_sha": "4c7e34dcc273f6e9646311479d84b935edd1eecb",
+    "run_id": "p51542r2-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "download",
+        "status": "TIMEOUT",
+        "exit_code": -1
+      },
+      {
+        "operation": "download",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "L4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "NVIDIA L4",
+          "memory_total_mib": 23034,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 177.12,
+    "balance_after": 176.11,
+    "artifact_sha256": {},
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 1,
+    "driver_exit": "DOWNLOAD_FAILED",
+    "driver_log_tail": "[colab] Session 'sae-p51542r2-l4' appears to be lost (404/401). Cleaning up.\n",
+    "content_listing": "[colab] Session 'sae-p51542r2-l4' not found.\n",
+    "total_seconds": 1516.9934026859999
+  },
+  "guard": {
+    "utc": "2026-12-12T20:57:32.388964+00:00",
+    "reason": "assignment readback not exactly one"
+  },
+  "final_custody": {
+    "verified": {
+      "hash_equal": false,
+      "local_sha256": null,
+      "remote_sha256": null
+    },
+    "archived": true,
+    "count": 0,
+    "driver_exit_verified": false
+  },
+  "row_checkpoints": [
+    {
+      "number": 1,
+      "sha256": "0350dc3293abf4bce1173ff2cf2f3a666ace7328d40d8af17f6d0231864762fe",
+      "bytes": 10284,
+      "utc": "2026-12-12T20:36:51.758705+00:00"
+    },
+    {
+      "number": 2,
+      "sha256": "14ebf474fcc2bcd9a6244690e54109fe9bcdaaf2666ff41716db524f0e5b5698",
+      "bytes": 10749,
+      "utc": "2026-12-12T20:51:56.372534+00:00"
+    },
+    {
+      "number": 3,
+      "sha256": "c9cb83b37cb366525dc4df37c5e9a5fb2e9eed5daa0d9f3bc25034892be21d8f",
+      "bytes": 11185,
+      "utc": "2026-12-12T20:52:14.604653+00:00"
+    },
+    {
+      "number": 4,
+      "sha256": "01cf29868366851a0c388ffebdc85b9cb574bc2a87e730fef9cb895b61e93855",
+      "bytes": 11630,
+      "utc": "2026-12-12T20:53:51.204649+00:00"
+    },
+    {
+      "number": 5,
+      "sha256": "f6943936740c2b55b6196113ca8ec337741e2e1debae7ec196ba95028e40bf1e",
+      "bytes": 11821,
+      "utc": "2026-12-12T20:53:57.798523+00:00"
+    },
+    {
+      "number": 6,
+      "sha256": "3f5e9189bacd695efa4537eb0075f1fe81f90581f8b6d07169c8156d1843a3a4",
+      "bytes": 12290,
+      "utc": "2026-12-12T20:54:04.306064+00:00"
+    },
+    {
+      "number": 7,
+      "sha256": "34f67ae1445aee80c7bb197bab72ebbc5e4fa475826ecefc9148c3907ea5836b",
+      "bytes": 12482,
+      "utc": "2026-12-12T20:54:10.115805+00:00"
+    },
+    {
+      "number": 8,
+      "sha256": "d9151a595e9d4b08643fe08575f045ff290d705f3b62ec357db5f00486007ace",
+      "bytes": 12939,
+      "utc": "2026-12-12T20:54:17.616158+00:00"
+    }
+  ],
+  "driver": "4c7e34dcc273f6e9646311479d84b935edd1eecb",
+  "source": "9c5b11018bdff58c2ce4ae419eab32cefc7aa1d3",
+  "prior_checkpoint_sha256": "da4baee62b92daefa09b8e8b96771f5eae2c71f6f0f7e3f3a55afb60fdc34e30",
+  "displayed_cu": 1.01,
+  "conservative_cu": 1.16,
+  "task_cu_displayed": 1.82,
+  "task_cu_conservative": 2.3,
+  "month_cu_approx": 124.3,
+  "balance": 176.11,
+  "usage": "Current balance: 176.11 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n",
+  "sessions": "[colab] No active sessions found on server.\n",
+  "final_checkpoints": [
+    {
+      "sha256": "27196865114d646914458e953d30a2f03a09a44d46d9a8ec71cb0653bff79092",
+      "row_number": 1,
+      "bytes": 13280,
+      "utc": "2026-12-13T11:45:32.292323+00:00"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "protocol": {
+    "model": {
+      "name": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "license": "Apache-2.0",
+      "parameters": "135M"
+    },
+    "dataset": {
+      "name": "PolyAI/banking77",
+      "revision": "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "license": "CC BY 4.0",
+      "config": "default"
+    },
+    "split_seed": 1487,
+    "pool": {
+      "count": 9003,
+      "sha256": "b5d2807a5137bd7c352be289334c6b4a19543da93f4b1a70c3fbbbc84e57e653"
+    },
+    "validation": {
+      "count": 1000,
+      "sha256": "dd9e833a846ffed62b72483e93a39cb30523adf7d1ad3e227e0a876c3f6d848c"
+    },
+    "held_out": {
+      "count": 3080,
+      "sha256": "8dcd9fb2891a3e7f9c3cb54c1759b19423b1549a857e908fe16e34ec66f83a6d"
+    },
+    "pool_first_100_text_sha256": "cc9983f9e242a8d58dca896780e716caab916f5d1e1a4f3291899d5f4f12910d",
+    "training": {
+      "subset_sizes": [
+        500,
+        2000
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "epochs": 1,
+      "max_steps": 250,
+      "batch_size": 8,
+      "optimizer": "AdamW",
+      "dtype": "float32",
+      "learning_rate": 0.001,
+      "max_sequence_length": 32,
+      "lora_rank": 4,
+      "lora_target": "lm_head only, frozen backbone",
+      "label_scoring": "highest next-token logit over the 77 fixed label tokens",
+      "label_token_rule": "map dataset integer labels 0-76 to model token IDs 100-176 respectively"
+    },
+    "metric": "held-out accuracy, mean and sample standard deviation over seeds",
+    "methods": [
+      "random",
+      "embedding diversity",
+      "gradient similarity",
+      "information-based logdet"
+    ]
+  },
+  "freezer": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "datasets": "5.2.0",
+    "transformers": "5.27.1"
+  },
+  "budget_estimate": {
+    "cpu": "AMD Ryzen 7 4800H, 4 Torch threads",
+    "measured_steps": 20,
+    "measured_seconds": 8.82,
+    "projected_250_steps_seconds": 110.25,
+    "planned_cpu_training_limit_seconds": 1800,
+    "method": "Synthetic 8x32-token batches at the pinned model configuration and float32. Timed frozen-backbone forward and rank-4 label-head AdamW updates; excludes downloads, tokenization and evaluation."
+  }
+}

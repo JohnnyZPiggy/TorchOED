@@ -154,6 +154,12 @@ CALLS: dict[str, Callable[[], object]] = {
     'sensor_gap_bound': lambda: t.sensor_gap_bound(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2),
     'infonce_eig_bound': lambda: t.infonce_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'nwj_eig_bound': lambda: t.nwj_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
+    'mm_efficiency_certificate': lambda: t.mm_efficiency_certificate(torch.tensor([0.4, 1.0], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 10.0),
+    'expdecay_efficiency_certificate': lambda: t.expdecay_efficiency_certificate(torch.tensor([0.0, 0.4], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 5.0),
+    'linear_optimal_layer': lambda: t.linear_optimal_layer(torch.eye(2, dtype=torch.float64)),
+    'd_optimal_layer': lambda: t.d_optimal_layer(torch.eye(2, dtype=torch.float64)),
+    'entropic_d_layer': lambda: t.entropic_d_layer(torch.eye(2, dtype=torch.float64), .1),
+    'entropic_linear_layer': lambda: t.entropic_linear_layer(torch.eye(2, dtype=torch.float64), .1),
     'box_maximin_design': lambda: t.box_maximin_design(lambda th: torch.stack([torch.ones(2, dtype=torch.float64), torch.tensor([1.0, 2.0], dtype=torch.float64) * th[0]], dim=1), lambda lo, hi: torch.zeros(2, dtype=torch.float64), torch.tensor([0.8], dtype=torch.float64), torch.tensor([1.2], dtype=torch.float64), eps=0.5, max_boxes=4, max_rounds=2),
     'sampling_time_design': lambda: t.sampling_time_design(lambda ts: torch.stack([torch.exp(-ts), -ts * torch.exp(-ts)], dim=-1), 2.0, n_grid=21, derivative_bounds=(1.0, 1.0, 1.0), tol=1e-6),
     'sensor_round': lambda: t.sensor_round(torch.eye(3, dtype=torch.float64), 2),
@@ -170,6 +176,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'sensor_a_placement': lambda: t.sensor_a_placement(torch.eye(3, dtype=torch.float64), torch.eye(3, dtype=torch.float64), 3.0, 2, max_iter=10),
     'box_a_bound': lambda: t.box_a_bound(torch.eye(2, dtype=torch.float64), torch.zeros((2, 2, 1), dtype=torch.float64), torch.zeros(2, dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), torch.tensor([0.1], dtype=torch.float64), reference_weights=torch.tensor([0.5, 0.5], dtype=torch.float64)),
     'input_spectrum_design': lambda: t.input_spectrum_design(torch.tensor([1.0], dtype=torch.float64), torch.tensor([-0.5], dtype=torch.float64), n_grid=8, max_iter=10),
+    'input_spectrum_refine': lambda: t.input_spectrum_refine(torch.tensor([1.0], dtype=torch.float64), torch.tensor([-0.5], dtype=torch.float64)),
     'block_randomization': lambda: t.block_randomization(8, generator=torch.Generator().manual_seed(0)),
     'stratified_randomization': lambda: t.stratified_randomization(torch.tensor([0, 0, 0, 0, 1, 1, 1, 1]), generator=torch.Generator().manual_seed(0)),
     'select_subset': lambda: t.select_subset(torch.eye(4, 2, dtype=torch.float64) + 0.1, 2, relax_iter=10),
@@ -181,10 +188,17 @@ CALLS: dict[str, Callable[[], object]] = {
     'always_valid_bernoulli': lambda: t.always_valid_bernoulli(torch.tensor([1.0, 0.0, 1.0, 1.0], dtype=torch.float64), torch.tensor([0.0, 0.0, 1.0, 0.0], dtype=torch.float64)),
     'ancova_power': lambda: t.ancova_power(0.5, n=20, k=1, r2=0.25, nodes=32),
     'cuped_estimate': lambda: t.cuped_estimate(torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], dtype=torch.float64), torch.tensor([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], dtype=torch.float64), torch.tensor([[0.1], [0.4], [0.2], [0.3], [0.6], [0.5]], dtype=torch.float64)),
+    'evaluation_subset': lambda: t.evaluation_subset(torch.ones(4, 1, dtype=torch.float64), 2, generator=rng()),
+    'evaluation_estimate': lambda: t.evaluation_estimate(
+        torch.ones(4, 1, dtype=torch.float64), torch.ones(2, dtype=torch.float64),
+        t.evaluation_subset(torch.ones(4, 1, dtype=torch.float64), 2, generator=rng()),
+        torch.zeros(1, dtype=torch.float64)),
     'dpp_batch': lambda: t.dpp_batch(torch.eye(4, 2, dtype=torch.float64) + 0.1, 2, generator=rng()),
     'group_sequential_futility': lambda: t.group_sequential_futility(torch.tensor([0.5, 1.0], dtype=torch.float64), n_nodes=32),
     'always_valid_bernoulli_plan': lambda: t.always_valid_bernoulli_plan(0.6, 0.5, n=20),
     'always_valid_ttest': lambda: t.always_valid_ttest(torch.tensor([0.1, -0.3, 0.7, 0.2], dtype=torch.float64), g=1.0),
+    'evsi': lambda: t.evsi(torch.tensor([0.6, 0.4], dtype=torch.float64), torch.tensor([[0.8, 0.2], [0.1, 0.9]], dtype=torch.float64), torch.eye(2, dtype=torch.float64)),
+    'linear_newton_finish': lambda: t.linear_newton_finish(F, max_iter=50, newton_steps=5),
 }
 
 def kind(obj):

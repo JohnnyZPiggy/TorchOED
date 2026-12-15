@@ -266,6 +266,17 @@
   ],
   "type": "dict"
  },
+ "d_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "d_optimality": {
   "type": "tensor"
  },
@@ -324,8 +335,67 @@
   ],
   "type": "dict"
  },
+ "entropic_d_layer": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "kkt_residual",
+   "logdet",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "entropic_linear_layer": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "kkt_residual",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "evaluation_estimate": {
+  "keys": [
+   "estimate",
+   "se",
+   "variance"
+  ],
+  "type": "dict"
+ },
+ "evaluation_subset": {
+  "keys": [
+   "inclusion",
+   "indices",
+   "pair_inclusion"
+  ],
+  "type": "dict"
+ },
+ "evsi": {
+  "keys": [
+   "baseline",
+   "best",
+   "evpi",
+   "gross",
+   "net",
+   "regret",
+   "value"
+  ],
+  "type": "dict"
+ },
  "exact_information": {
   "type": "tensor"
+ },
+ "expdecay_efficiency_certificate": {
+  "keys": [
+   "argmin",
+   "leaves",
+   "lower",
+   "upper"
+  ],
+  "type": "dict"
  },
  "fast_flexible_filling": {
   "type": "tensor"
@@ -512,6 +582,18 @@
   ],
   "type": "dict"
  },
+ "input_spectrum_refine": {
+  "keys": [
+   "amplitudes",
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "omegas",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "intrablock_analysis": {
   "keys": [
    "C",
@@ -587,6 +669,29 @@
  "linear_gaussian_eig": {
   "type": "tensor"
  },
+ "linear_newton_finish": {
+  "keys": [
+   "efficiency_bound",
+   "finished",
+   "first_order_efficiency",
+   "newton_steps",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "linear_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "marginal_eig_bound": {
   "keys": [
    "eig",
@@ -658,6 +763,15 @@
  },
  "mixture_vertices": {
   "type": "tensor"
+ },
+ "mm_efficiency_certificate": {
+  "keys": [
+   "argmin",
+   "leaves",
+   "lower",
+   "upper"
+  ],
+  "type": "dict"
  },
  "mnl_information": {
   "type": "tensor"
@@ -795,11 +909,14 @@
  "regret_robust_design": {
   "keys": [
    "gap",
+   "halvings",
    "iterations",
    "lam",
    "lower",
    "opt_bounds",
+   "rate_bound",
    "reason",
+   "step_sum",
    "upper",
    "weights",
    "worst_efficiency_lower"

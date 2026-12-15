@@ -425,3 +425,460 @@ def dpp_batch(
         res["indices"] = avail[res["indices"]]  # type: ignore[index]
     res["rank"] = r
     return res
+
+def _cp_prefix(theta: torch.Tensor, size: int) -> torch.Tensor:
+    """Log elementary symmetric polynomials for every prefix."""
+    count = theta.numel()
+    prefix = theta.new_full((size + 1, count + 1), -torch.inf)
+    prefix[0] = 0
+    for order in range(1, size + 1):
+        prefix[order, order:] = torch.logcumsumexp(
+            theta[order - 1:] + prefix[order - 1, order - 1:count], dim=0
+        )
+    return prefix
+
+
+def _cp_marginals(theta: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor]:
+    prefix = _cp_prefix(theta, size)
+    suffix = _cp_prefix(theta.flip((0,)), size).flip((1,))
+    excluded = torch.logsumexp(prefix[:size, :-1] + suffix[:size, 1:].flip((0,)), dim=0)
+    return (theta + excluded - prefix[size, -1]).exp(), suffix
+
+
+def _cp_fit(target: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor]:
+    theta = target.logit()
+    theta -= theta.mean()
+    for _ in range(1000):
+        marginals, suffix = _cp_marginals(theta, size)
+        if float((marginals - target).abs().max()) <= 1e-12:
+            return theta, suffix
+        # Match odds to avoid slow updates for probabilities close to one.
+        update = target.logit() - marginals.clamp(1e-300, 1 - torch.finfo(theta.dtype).eps).logit()
+        theta += 0.5 * (update - update.mean())
+    raise RuntimeError("conditional Poisson fit did not reach the inclusion tolerance")
+
+
+def _capped_inclusions(mixed: torch.Tensor, n: int) -> torch.Tensor:
+    lower, upper = 0.0, 1.0 / float(mixed[mixed > 0].min())
+    for _ in range(80):
+        midpoint = (lower + upper) / 2
+        if float((midpoint * mixed).clamp_max(1).sum()) < n:
+            lower = midpoint
+        else:
+            upper = midpoint
+    return ((lower + upper) / 2 * mixed).clamp_max(1)
+
+
+def evaluation_subset(
+    X: torch.Tensor,
+    n: int,
+    *,
+    weights: torch.Tensor | None = None,
+    mix: float = 1.0,
+    generator: torch.Generator | None = None,
+    scale: torch.Tensor | None = None,
+) -> dict[str, torch.Tensor]:
+    """Draw a fixed-size evaluation sample and return first and selected pair inclusions.
+
+    With scale, anticipated variance cannot exceed SRS under §239's independent
+    residual model with variances proportional to scale squared; realized variance
+    can still differ (§238(f)).
+    """
+    if X.ndim != 2 or X.dtype != torch.float64 or not bool(X.isfinite().all()):
+        raise ValueError("X must be a finite 2-D float64 tensor")
+    count = X.shape[0]
+    if not isinstance(n, int) or not 2 <= n < count or not (0 <= mix <= 1 if scale is not None else 0 < mix <= 1):
+        raise ValueError("require 2 <= n < len(X) and a valid mix")
+    if scale is not None:
+        if (weights is not None or scale.shape != (count,) or scale.dtype != torch.float64
+                or not bool(scale.isfinite().all()) or not bool((scale >= 0).all())
+                or int((scale > 0).sum()) < n):
+            raise ValueError("scale requires no weights and a finite nonnegative float64 vector with at least n positives")
+    if weights is not None and (
+        weights.shape != (count,) or not bool((weights >= 0).all())
+        or abs(float(weights.sum()) - 1.0) > 1e-12
+    ):
+        raise ValueError("weights must be a nonnegative vector summing to one")
+    if (weights is None and scale is None) or mix == 1:
+        indices = torch.randperm(count, device=X.device, generator=generator)[:n].sort().values
+        inclusion = X.new_full((count,), n / count)
+        pair = X.new_full((n, n), n * (n - 1) / (count * (count - 1)))
+        pair.diagonal().fill_(n / count)
+        return {"indices": indices, "inclusion": inclusion, "pair_inclusion": pair}
+
+    if scale is None:
+        mixed = (1 - mix) * weights.to(X) + mix / count
+        inclusion = _capped_inclusions(mixed, n)
+    else:
+        scaled = scale.to(X)
+        positive = scaled > 0
+        optimal = positive.to(X) if int(positive.sum()) == n else _capped_inclusions(scaled, n)
+        inclusion = (1 - mix) * optimal + mix * n / count
+        if bool((inclusion <= 0).any()):
+            raise ValueError("scale produced a zero inclusion probability; use mix > 0")
+    certainty = inclusion == 1
+    other = torch.nonzero(~certainty, as_tuple=True)[0]
+    size = n - int(certainty.sum())
+    if size < 2:
+        raise ValueError("conditional Poisson sampling requires at least two non-certainty draws")
+    theta, suffix = _cp_fit(inclusion[other], size)
+    count_other = theta.numel()
+    uniforms = torch.rand(count_other, dtype=X.dtype, device=X.device, generator=generator)
+    selected = []
+    remaining = size
+    for i in range(count_other):
+        probability = (theta[i] + suffix[remaining - 1, i + 1] - suffix[remaining, i]).exp()
+        if uniforms[i] < probability or count_other - i == remaining:
+            selected.append(i)
+            remaining -= 1
+            if not remaining:
+                break
+    chosen = other[selected]
+    indices = torch.cat((torch.nonzero(certainty, as_tuple=True)[0], chosen)).sort().values
+    pair = inclusion[indices, None] * inclusion[indices]
+    positions = torch.searchsorted(indices, chosen)
+    all_other = torch.arange(count_other, device=X.device)
+    for i, selected_i in enumerate(selected[:-1]):
+        keep = all_other != selected_i
+        conditional, _ = _cp_marginals(theta[keep], size - 1)
+        rest = all_other[selected[i + 1:]] - 1
+        joint = inclusion[chosen[i]] * conditional[rest]
+        pair[positions[i], positions[i + 1:]] = joint
+        pair[positions[i + 1:], positions[i]] = joint
+    pair.diagonal().copy_(inclusion[indices])
+    return {"indices": indices, "inclusion": inclusion, "pair_inclusion": pair}
+
+
+def evaluation_estimate(
+    X: torch.Tensor, scores: torch.Tensor, sample: dict[str, torch.Tensor], coef: torch.Tensor
+) -> dict[str, torch.Tensor | float]:
+    """Difference estimate and SYG standard error with a fixed independent coefficient.
+
+    A coefficient fitted on the evaluation sample gives only an approximate SE.
+    """
+    indices = sample["indices"]
+    inclusion = sample["inclusion"][indices]
+    pair = sample["pair_inclusion"]
+    predicted = X @ coef
+    expanded = (scores - predicted[indices]) / inclusion
+    estimate = predicted.mean() + expanded.sum() / X.shape[0]
+    i, j = torch.triu_indices(indices.numel(), indices.numel(), offset=1, device=X.device)
+    variance = -(((pair[i, j] - inclusion[i] * inclusion[j]) / pair[i, j])
+                 * (expanded[i] - expanded[j]).square()).sum() / X.shape[0] ** 2
+    return {"estimate": estimate, "variance": variance, "se": variance.clamp_min(0).sqrt()}
+
+
+def _fractional_knapsack(s: torch.Tensor, costs: torch.Tensor, budget: float) -> torch.Tensor:
+    z = torch.zeros_like(costs)
+    rem = budget
+    order = torch.argsort(s / costs, descending=True)
+    for idx in order.tolist():
+        if rem <= 0.0 or float(s[idx].item()) <= 0.0:
+            break
+        ci = float(costs[idx].item())
+        if ci <= rem:
+            z[idx] = 1.0
+            rem -= ci
+        else:
+            z[idx] = rem / ci
+            rem = 0.0
+    return z
+
+
+def select_subset_budget(
+    X: torch.Tensor,
+    costs: torch.Tensor,
+    budget: float,
+    *,
+    ridge: float = 1.0,
+    relax_iter: int = 500,
+) -> dict[str, torch.Tensor | float | int]:
+    """Select a cost-constrained logdet subset with a concave relaxation certificate (docs/P14_GATE.md §258).
+
+    Uses the §258 (b) skip-variant density greedy versus best singleton and §258 (d) Frank-Wolfe
+    fractional-knapsack upper bound. Float64 bounds are not outward-rounded certificates.
+    """
+    if (not isinstance(X, torch.Tensor) or X.ndim != 2 or min(X.shape) < 1
+            or not X.is_floating_point() or not bool(torch.isfinite(X).all())):
+        raise ValueError("X must be a finite 2-D floating-point tensor")
+    m, r = int(X.shape[0]), int(X.shape[1])
+    if (not isinstance(costs, torch.Tensor) or costs.dtype != torch.float64 or costs.shape != (m,)
+            or not bool(torch.isfinite(costs).all()) or not bool((costs > 0.0).all())):
+        raise ValueError("costs must be a finite positive float64 (m,) tensor")
+    if (isinstance(budget, bool) or not isinstance(budget, (int, float)) or budget <= 0.0 or budget != budget or budget == float("inf")
+            or isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge <= 0.0 or ridge != ridge or ridge == float("inf")
+            or type(relax_iter) is not int or relax_iter < 1):
+        raise ValueError("budget and ridge must be finite positive floats and relax_iter >= 1")
+
+    Xf = X.to(dtype=torch.float64)
+    dev, bud, lam = Xf.device, float(budget), float(ridge)
+    eye_r = torch.eye(r, dtype=torch.float64, device=dev)
+    H = eye_r / lam
+    lev = Xf.square().sum(dim=1) / lam
+    feasible = costs <= bud
+    selected = ~feasible
+    chosen, used = [], 0.0
+    while True:
+        avail = (~selected) & (used + costs <= bud)
+        if not bool(avail.any()):
+            break
+        scores = (torch.log1p(lev.clamp_min(0.0)) / costs).masked_fill(~avail, float("-inf"))
+        j = int(scores.argmax().item())
+        chosen.append(j)
+        selected[j] = True
+        used += float(costs[j].item())
+        xj = Xf[j]
+        u = H @ xj
+        denom = 1.0 + float((xj * u).sum().item())
+        H = H - torch.outer(u, u) / denom
+        lev = lev - (Xf @ u).square() / denom
+
+    def _eval_f(idx: torch.Tensor) -> float:
+        if idx.numel() == 0:
+            return 0.0
+        Xs = Xf[idx]
+        A = eye_r + (Xs.T @ Xs) / lam
+        return float(2.0 * torch.linalg.cholesky(0.5 * (A + A.T)).diagonal().log().sum().item())
+
+    sub_g = torch.tensor(chosen, dtype=torch.long, device=dev)
+    val_g = _eval_f(sub_g)
+    single_vals = torch.log1p(Xf.square().sum(dim=1) / lam).masked_fill(~feasible, float("-inf"))
+    best_i = int(single_vals.argmax().item())
+    if bool(feasible.any()) and float(single_vals[best_i].item()) > val_g:
+        subset, val, cost = torch.tensor([best_i], dtype=torch.long, device=dev), float(single_vals[best_i].item()), float(costs[best_i].item())
+    else:
+        subset, val, cost = sub_g.sort().values, val_g, used
+
+    w = torch.zeros(m, dtype=torch.float64, device=dev)
+    if subset.numel() > 0:
+        w[subset] = 1.0
+    upper, Xt = float("inf"), Xf.T
+    for t in range(relax_iter):
+        Aw = eye_r + ((Xt * w) @ Xf) / lam
+        Lw = torch.linalg.cholesky(0.5 * (Aw + Aw.T))
+        h_val = float(2.0 * Lw.diagonal().log().sum().item())
+        s = torch.linalg.solve_triangular(Lw, Xt, upper=False).square().sum(dim=0) / lam
+        z = _fractional_knapsack(s, costs, bud)
+        u_val = h_val + float((s * (z - w)).sum().item())
+        if u_val < upper:
+            upper = u_val
+        step = 2.0 / (t + 2.0)
+        w = (1.0 - step) * w + step * z
+
+    guarantee = 0.5 * (1.0 - 2.718281828459045**-1)
+    return {
+        "subset": subset,
+        "value": float(val),
+        "cost": float(cost),
+        "upper": float(upper),
+        "guarantee": guarantee,
+        "gap": float(upper - val),
+        "iterations": relax_iter,
+    }
+
+
+def _quota_oracle(s: torch.Tensor, groups: torch.Tensor, quotas: torch.Tensor, k: int) -> torch.Tensor:
+    z = torch.zeros_like(s)
+    chosen = torch.zeros(s.shape[0], dtype=torch.bool, device=s.device)
+    total_q = 0
+    for t in range(int(quotas.numel())):
+        nt = int(quotas[t].item())
+        if nt > 0:
+            idx_t = torch.nonzero(groups == t, as_tuple=False).squeeze(1)
+            pick = idx_t[torch.topk(s[idx_t], nt).indices]
+            z[pick] = 1.0
+            chosen[pick] = True
+            total_q += nt
+    rem = k - total_q
+    if rem > 0:
+        pick = torch.topk(s.masked_fill(chosen, float("-inf")), rem).indices
+        z[pick] = 1.0
+    return z
+
+
+def select_subset_groups(
+    X: torch.Tensor,
+    k: int,
+    groups: torch.Tensor,
+    quotas: torch.Tensor,
+    *,
+    ridge: float = 1.0,
+    relax_iter: int = 200,
+) -> dict[str, torch.Tensor | float | int]:
+    """Select a cardinality-k logdet subset meeting disjoint group quotas (docs/P14_GATE.md §259).
+
+    Uses matroid greedy (§259 (a)-(b)) with the minimum of the §259 (b) a-posteriori prefix bound
+    and the §259 (c) Frank-Wolfe concave relaxation bound. Float64 bounds are not outward-rounded.
+    """
+    if (not isinstance(X, torch.Tensor) or X.ndim != 2 or min(X.shape) < 1
+            or not X.is_floating_point() or not bool(torch.isfinite(X).all())):
+        raise ValueError("X must be a finite 2-D floating-point tensor")
+    m, r = int(X.shape[0]), int(X.shape[1])
+    if (not isinstance(groups, torch.Tensor) or groups.dtype != torch.int64 or groups.shape != (m,)
+            or not isinstance(quotas, torch.Tensor) or quotas.dtype != torch.int64 or quotas.ndim != 1
+            or bool((groups < -1).any()) or bool((groups >= quotas.numel()).any()) or bool((quotas < 0).any())):
+        raise ValueError("groups must be int64 (m,) in {-1..T-1} and quotas int64 (T,) >= 0")
+    if (type(k) is not int or k < 0 or k > m
+            or isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge <= 0.0 or ridge != ridge or ridge == float("inf")
+            or type(relax_iter) is not int or relax_iter < 1):
+        raise ValueError("invalid k, ridge, or relax_iter")
+    n_groups, n_req = int(quotas.numel()), int(quotas.sum().item())
+    if n_req > k or any(int(quotas[t].item()) > int((groups == t).sum().item()) for t in range(n_groups)):
+        raise ValueError("infeasible quotas")
+
+    Xf = X.to(dtype=torch.float64)
+    dev, lam, b = Xf.device, float(ridge), k - n_req
+    eye_r = torch.eye(r, dtype=torch.float64, device=dev)
+    H, lev = eye_r / lam, Xf.square().sum(dim=1) / lam
+    selected = torch.zeros(m, dtype=torch.bool, device=dev)
+    counts = torch.zeros(n_groups, dtype=torch.int64, device=dev)
+    chosen, excess, f_cur, u_best = [], 0, 0.0, float("inf")
+
+    for _ in range(k):
+        deltas = torch.log1p(lev.clamp_min(0.0)).masked_fill(selected, 0.0)
+        u_best = min(u_best, f_cur + float((_quota_oracle(deltas, groups, quotas, k) * deltas).sum().item()))
+        avail = ~selected if excess < b else ((~selected) & (groups >= 0) & (counts < quotas)[groups.clamp_min(0)])
+        j = int(deltas.masked_fill(~avail, float("-inf")).argmax().item())
+        chosen.append(j)
+        selected[j] = True
+        f_cur += float(deltas[j].item())
+        g = int(groups[j].item())
+        if g < 0:
+            excess += 1
+        else:
+            excess += int(int(counts[g].item()) >= int(quotas[g].item()))
+            counts[g] += 1
+        xj = Xf[j]
+        u = H @ xj
+        denom = 1.0 + float((xj * u).sum().item())
+        H = H - torch.outer(u, u) / denom
+        lev = lev - (Xf @ u).square() / denom
+
+    deltas = torch.log1p(lev.clamp_min(0.0)).masked_fill(selected, 0.0)
+    u_best = min(u_best, f_cur + float((_quota_oracle(deltas, groups, quotas, k) * deltas).sum().item()))
+    subset = torch.tensor(chosen, dtype=torch.int64, device=dev).sort().values
+    val = 0.0 if k == 0 else float(2.0 * torch.linalg.cholesky(0.5 * ((A := eye_r + (Xf[subset].T @ Xf[subset]) / lam) + A.T)).diagonal().log().sum().item())
+
+    w = torch.zeros(m, dtype=torch.float64, device=dev)
+    if k > 0:
+        w[subset] = 1.0
+    Xt = Xf.T
+    for t in range(relax_iter):
+        Aw = eye_r + ((Xt * w) @ Xf) / lam
+        Lw = torch.linalg.cholesky(0.5 * (Aw + Aw.T))
+        s = torch.linalg.solve_triangular(Lw, Xt, upper=False).square().sum(dim=0) / lam
+        z = _quota_oracle(s, groups, quotas, k)
+        u_best = min(u_best, float(2.0 * Lw.diagonal().log().sum().item()) + float((s * (z - w)).sum().item()))
+        step = 2.0 / (t + 2.0)
+        w = (1.0 - step) * w + step * z
+
+    return {"subset": subset, "value": float(val), "upper": float(u_best), "guarantee": 0.5, "gap": float(u_best - val), "counts": counts}
+
+
+def select_subset_greedy(
+    X: torch.Tensor, k: int, *, ridge: float = 1.0, method: str = "lazy", eta: float = 0.1,
+    groups: torch.Tensor | None = None, quotas: torch.Tensor | None = None, generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Select a size-k logdet subset via plain, lazy, or stochastic greedy with §263 certificates (float64, not outward-rounded)."""
+    if (not isinstance(X, torch.Tensor) or X.ndim != 2 or min(X.shape) < 1
+            or not X.is_floating_point() or not bool(torch.isfinite(X).all())):
+        raise ValueError("X must be a finite 2-D floating-point tensor")
+    m, r = int(X.shape[0]), int(X.shape[1])
+    if (type(k) is not int or k < 0 or k > m
+            or isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge <= 0.0 or ridge != ridge or ridge == float("inf")
+            or method not in ("plain", "lazy", "stochastic")
+            or isinstance(eta, bool) or not isinstance(eta, (int, float)) or not (0.0 < float(eta) < 1.0)):
+        raise ValueError("invalid k, ridge, method, or eta")
+    has_matroid = groups is not None or quotas is not None
+    if has_matroid:
+        if method == "stochastic":
+            raise ValueError("stochastic greedy supports cardinality constraints only")
+        if (not isinstance(groups, torch.Tensor) or groups.dtype != torch.int64 or groups.shape != (m,)
+                or not isinstance(quotas, torch.Tensor) or quotas.dtype != torch.int64 or quotas.ndim != 1
+                or bool((groups < -1).any()) or bool((groups >= quotas.numel()).any()) or bool((quotas < 0).any())):
+            raise ValueError("groups must be int64 (m,) in {-1..T-1} and quotas int64 (T,) >= 0")
+        n_groups, n_req = int(quotas.numel()), int(quotas.sum().item())
+        if n_req > k or any(int(quotas[t].item()) > int((groups == t).sum().item()) for t in range(n_groups)):
+            raise ValueError("infeasible quotas")
+
+    Xf = X.to(dtype=torch.float64)
+    dev, lam = Xf.device, float(ridge)
+    eye_r = torch.eye(r, dtype=torch.float64, device=dev)
+    H, selected, chosen, evaluations = eye_r / lam, torch.zeros(m, dtype=torch.bool, device=dev), [], 0
+    if has_matroid:
+        b, counts, excess, g_clamped = k - n_req, torch.zeros(n_groups, dtype=torch.int64, device=dev), 0, groups.clamp_min(0)
+
+    def _add(j: int, u: torch.Tensor) -> None:
+        nonlocal H, excess
+        chosen.append(j)
+        selected[j] = True
+        H = H - torch.outer(u, u) / (1.0 + float((Xf[j] * u).sum().item()))
+        if has_matroid:
+            g = int(groups[j].item())
+            if g < 0:
+                excess += 1
+            else:
+                excess += int(int(counts[g].item()) >= int(quotas[g].item()))
+                counts[g] += 1
+
+    if method == "plain":
+        lev = Xf.square().sum(dim=1) / lam
+        for _ in range(k):
+            avail = ~selected if (not has_matroid or excess < b) else ((~selected) & (groups >= 0) & (counts < quotas)[g_clamped])
+            evaluations += int(avail.sum().item())
+            j = int(torch.log1p(lev.clamp_min(0.0)).masked_fill(~avail, float("-inf")).argmax().item())
+            u = H @ Xf[j]
+            denom = 1.0 + float((Xf[j] * u).sum().item())
+            _add(j, u)
+            lev = lev - (Xf @ u).square() / denom
+    elif method == "lazy":
+        U, evaluations, active = torch.log1p((Xf.square().sum(dim=1) / lam).clamp_min(0.0)), m, torch.ones(m, dtype=torch.bool, device=dev)
+        for _ in range(k):
+            if has_matroid and excess >= b:
+                active = active & (groups >= 0) & (counts < quotas)[g_clamped]
+            while True:
+                j = int(U.masked_fill(~active, float("-inf")).argmax().item())
+                u = H @ Xf[j]
+                dj = float(torch.log1p((Xf[j] * u).sum().clamp_min(0.0)).item())
+                evaluations += 1
+                U[j] = dj
+                other = active.clone()
+                other[j] = False
+                if not bool(other.any()):
+                    break
+                best_other = int(U.masked_fill(~other, float("-inf")).argmax().item())
+                u_other = float(U[best_other].item())
+                if dj > u_other or (dj == u_other and j < best_other):
+                    break
+            active[j] = False
+            _add(j, u)
+    else:
+        s_base = 0 if k == 0 else int(torch.ceil(torch.tensor((m / k) * float(-torch.tensor(float(eta)).log().item()))).item())
+        for _ in range(k):
+            rem = torch.nonzero(~selected, as_tuple=False).squeeze(1)
+            s_t = min(int(rem.numel()), s_base)
+            cand = rem[torch.randperm(int(rem.numel()), generator=generator, device=dev)[:s_t]]
+            deltas = torch.log1p(((Xf[cand] @ H) * Xf[cand]).sum(dim=1).clamp_min(0.0))
+            evaluations += s_t
+            j = int(cand[int(deltas.argmax().item())].item())
+            _add(j, H @ Xf[j])
+
+    subset = torch.tensor(chosen, dtype=torch.int64, device=dev)
+    objective = 0.0 if k == 0 else float(2.0 * torch.linalg.cholesky(0.5 * ((A := eye_r + (Xf[subset].T @ Xf[subset]) / lam) + A.T)).diagonal().log().sum().item())
+
+    def _cert_upper(scores: torch.Tensor) -> float:
+        n_rem = min(k, m - int(subset.numel()))
+        top_sum = 0.0 if n_rem == 0 else float(torch.topk(scores.masked_fill(selected, float("-inf")), n_rem).values.sum().item())
+        if not has_matroid:
+            return objective + top_sum
+        s_clean = scores.masked_fill(selected, 0.0)
+        return objective + min(top_sum, float((s_clean * _quota_oracle(s_clean, groups, quotas, k)).sum().item()))
+
+    upper = _cert_upper(torch.log1p(((Xf @ H) * Xf).sum(dim=1).clamp_min(0.0)).masked_fill(selected, 0.0))
+    res: dict[str, torch.Tensor | float | int | str] = {
+        "subset": subset, "objective": objective, "upper": upper, "gap": upper - objective,
+        "evaluations": evaluations, "method": method,
+    }
+    if method == "lazy":
+        res["upper_stale"] = _cert_upper(U)
+    return res

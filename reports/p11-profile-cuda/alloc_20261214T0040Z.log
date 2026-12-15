@@ -1,0 +1,113 @@
+{
+  "frozen_driver_sha": "4c28fa3589e4e9a03b358efdd5adba8ccd6fec3d",
+  "library_sha": "9a33efff05b6518919bef05f3baad8152969ffbf",
+  "custody": {
+    "sha256": "c8b35a825b2f7ade1a228124629365cf425c397f14a9b8c1ff299b3d49c3e7e5",
+    "bytes": 58943,
+    "status": "RUNNING",
+    "utc": "2026-12-13T23:47:10.269560+00:00"
+  },
+  "worker_exit": 137,
+  "guard": {
+    "reason": "worker disappeared",
+    "checkpoint": {
+      "sha256": "c8b35a825b2f7ade1a228124629365cf425c397f14a9b8c1ff299b3d49c3e7e5",
+      "bytes": 58943,
+      "status": "RUNNING",
+      "utc": "2026-12-13T23:47:10.269560+00:00"
+    }
+  },
+  "controller": {
+    "status": "FAIL",
+    "error": "WORK_EXEC_FAILED",
+    "source_sha": "4c28fa3589e4e9a03b358efdd5adba8ccd6fec3d",
+    "run_id": "p111705-profile-l4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "FAIL",
+        "exit_code": 1
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "TIMEOUT",
+        "exit_code": -1
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "L4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "NVIDIA L4",
+          "memory_total_mib": 23034,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 174.4,
+    "balance_after": 173.85,
+    "artifact_sha256": {
+      "g1-crossover.json": "c8b35a825b2f7ade1a228124629365cf425c397f14a9b8c1ff299b3d49c3e7e5"
+    },
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 1,
+    "artifact_status": "RUNNING",
+    "driver_exit": "137\n",
+    "driver_log_tail": "",
+    "total_seconds": 946.452086513
+  },
+  "usage_at_start": "Current balance: 174.40 compute units\nUsage rate: 2.73/hr\nActive assignments: 1",
+  "usage_at_stop": "Current balance: 173.85 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+  "task_cu_displayed": 0.55,
+  "month_cu_approx": 127.61,
+  "released": true
+}

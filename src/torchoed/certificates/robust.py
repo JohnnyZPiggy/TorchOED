@@ -313,3 +313,130 @@ def box_a_bound(
         "lower_self": float(lower_self), "lower_reference": float(lower_reference),
         "E": float(E), "eta": float(eta),
     }
+
+
+def _minimum_efficiency(leaves, upper, argmin, physical, phi, leaf, tol, reference):
+    best = min(leaves)
+    while float(reference.new_tensor(upper).exp() - reference.new_tensor(best[0]).exp()) > tol:
+        _, a, b, va, vb = best
+        leaves.remove(best)
+        mid = (a + b) / 2
+        parameter = physical(mid)
+        vm = phi(parameter)
+        if vm < upper:
+            upper, argmin = vm, float(parameter)
+        leaves.append(leaf(a, mid, va, vm))
+        leaves.append(leaf(mid, b, vm, vb))
+        best = min(leaves)
+    return dict(lower=float(reference.new_tensor(best[0]).exp()),
+                upper=float(reference.new_tensor(upper).exp()), argmin=argmin, leaves=len(leaves))
+
+
+def mm_efficiency_certificate(
+    x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *,
+    tol: float = 1e-6, coordinate: str = "log",
+) -> dict[str, float | int]:
+    """Minimum Michaelis–Menten D-efficiency (§234); float64 bound, not an outward-rounded interval certificate."""
+    if (x.ndim != 1 or x.numel() < 2 or w.shape != x.shape
+            or x.dtype != torch.float64 or w.dtype != torch.float64
+            or not bool((x[1:] > x[:-1]).all()) or not bool(0 < x[0] and x[-1] <= 1)
+            or not bool((w > 0).all()) or not abs(float(w.sum()) - 1) <= 1e-12):
+        raise ValueError("require 0 < x[0] < ... < x[-1] <= 1 and positive probability weights")
+    endpoints = x.new_tensor([lo, hi, tol])
+    if (not bool(endpoints.isfinite().all()) or not 0 < lo < hi
+            or not tol > 0 or coordinate not in ("log", "K")):
+        raise ValueError("require 0 < lo < hi, tol > 0 and coordinate 'log' or 'K'")
+
+    w = w.to(device=x.device)
+    i, j = torch.triu_indices(x.numel(), x.numel(), offset=1, device=x.device)
+    constants = w[i].log() + w[j].log() + 2 * (x[i].log() + x[j].log() + (x[j] - x[i]).log())
+
+    def phi(K):
+        logs = (K + x).log()
+        logdet = torch.logsumexp(constants - 4 * (logs[i] + logs[j]), dim=0)
+        return float(x.new_tensor(8).log() + K.log() + 3 * K.log1p() + logdet / 2)
+
+    def pair_sum(v):
+        return v[i] + v[j]
+
+    def bound(s, t, phi_s, phi_t):
+        a, b = x.new_tensor([s, t])
+        if coordinate == "log":
+            a, b = a.exp(), b.exp()
+            z = torch.cat((x, x.new_ones(1)))
+            ra, rb = a * z / (a + z).square(), b * z / (b + z).square()
+            rlo = torch.minimum(ra, rb)
+            rhi = torch.where((a <= z) & (z <= b), 0.25, torch.maximum(ra, rb))
+            A = (-4 * pair_sum(b / (b + x))).min()
+            C = (-4 * pair_sum(a / (a + x))).max()
+            L, H = (-4 * pair_sum(rhi[:-1])).min(), (-4 * pair_sum(rlo[:-1])).max()
+            Jlo, Jhi = -6 * rhi[-1], -6 * rlo[-1]
+        else:
+            inv_a, inv_b = (a + x).reciprocal(), (b + x).reciprocal()
+            A, C = (-4 * pair_sum(inv_a)).min(), (-4 * pair_sum(inv_b)).max()
+            L, H = (4 * pair_sum(inv_b.square())).min(), (4 * pair_sum(inv_a.square())).max()
+            Jlo, Jhi = 2 / b.square() + 6 / (b + 1).square(), 2 / a.square() + 6 / (a + 1).square()
+        curvature = float(torch.maximum((L - Jhi).abs(), (H + (C - A).square() / 4 - Jlo).abs())) / 2
+        return min(phi_s, phi_t) - curvature * (t - s)**2 / 8
+
+    a, b = (endpoints[:2].log().tolist() if coordinate == "log" else (lo, hi))
+    va, vb = phi(endpoints[0]), phi(endpoints[1])
+    upper, argmin = min((va, lo), (vb, hi))
+    def physical(v):
+        K = x.new_tensor(v)
+        return K.exp() if coordinate == "log" else K
+
+    def leaf(s, t, phi_s, phi_t):
+        return bound(s, t, phi_s, phi_t), s, t, phi_s, phi_t
+
+    return _minimum_efficiency([leaf(a, b, va, vb)], upper, argmin, physical, phi, leaf, tol, x)
+
+
+def expdecay_efficiency_certificate(
+    x: torch.Tensor, w: torch.Tensor, lo: float, hi: float, *,
+    tol: float = 1e-6, coordinate: str = "b",
+) -> dict[str, float | int]:
+    """Minimum exponential-decay D-efficiency (§236), a float64 bound, not an outward-rounded interval certificate."""
+    if (x.ndim != 1 or x.numel() < 2 or w.shape != x.shape
+            or x.dtype != torch.float64 or w.dtype != torch.float64
+            or not bool((x[1:] > x[:-1]).all()) or not bool(0 <= x[0] and x[-1] <= 1)
+            or not bool((w > 0).all()) or not abs(float(w.sum()) - 1) <= 1e-12):
+        raise ValueError("require 0 <= x[0] < ... < x[-1] <= 1 and positive probability weights")
+    endpoints = x.new_tensor([lo, hi, tol])
+    if (not bool(endpoints.isfinite().all()) or not 0 < lo < hi
+            or not tol > 0 or coordinate not in ("b", "log")):
+        raise ValueError("require 0 < lo < hi, tol > 0 and coordinate 'b' or 'log'")
+
+    w = w.to(device=x.device)
+    i, j = torch.triu_indices(x.numel(), x.numel(), offset=1, device=x.device)
+    pair_sums = x[i] + x[j]
+    log_constants = w[i].log() + w[j].log() + 2 * (x[j] - x[i]).log()
+    s0, s1 = float(x[0] + x[1]), float(x[-2] + x[-1])
+    spread_squared = (s1 - s0)**2
+
+    def physical(v):
+        b = x.new_tensor(v)
+        return b.exp() if coordinate == "log" else b
+
+    def phi(b):
+        t_b = b.reciprocal().clamp_max(1)
+        return float(torch.logsumexp(log_constants - 2 * b * pair_sums, dim=0) / 2
+                     + (2 / t_b).log() + b * t_b)
+
+    def leaf(s, t, phi_s, phi_t):
+        a, h = float(physical(s)), float(physical(t))
+        below = h <= 1
+        if coordinate == "log":
+            offset = int(below)
+            curvature = max(abs(-h * s1 + offset * a), abs(-a * s0 + offset * h)) + h**2 * spread_squared
+        else:
+            curvature = spread_squared if below else max(spread_squared, a**-2)
+        return min(phi_s, phi_t) - curvature * (t - s)**2 / 8, s, t, phi_s, phi_t
+
+    points = [lo, 1., hi] if lo < 1 < hi else [lo, hi]
+    values = [phi(x.new_tensor(b)) for b in points]
+    upper, argmin = min(zip(values, points))
+    coords = x.new_tensor(points).log().tolist() if coordinate == "log" else points
+    leaves = [leaf(s, t, phi_s, phi_t)
+              for s, t, phi_s, phi_t in zip(coords[:-1], coords[1:], values[:-1], values[1:])]
+    return _minimum_efficiency(leaves, upper, argmin, physical, phi, leaf, tol, x)

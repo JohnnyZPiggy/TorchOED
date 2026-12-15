@@ -10,6 +10,63 @@
 
 ### Added
 
+- Add P13 decision-focused OED example on frozen P13 cases comparing random, max-EIG, and max-net-EVSI (§254, PR #1799, merge ea9b42e2).
+- Add float32 away-step Frank–Wolfe search with §253 sensitivities and float64 finish; CPU result negative at m = 10⁵ (0.726×, PR #1801, merge 4e4c44d9).
+- Add §252 restricted-Newton A/I finish in `approximate_design` (400 × 6 A instance certified 1 − 7e-16 in 0.11 s, PR #1800, merge f7683879).
+- Add reproducible D–A Pareto fronts and integer dominance oracle example for P15 (PR #1812, merge 0a5a88eb).
+- Record W87 BANKING77 / SmolLM2-135M protocol-v2 linear-probe benchmark (full pool 0.8263, random k = 2000 0.7258, zero-shot 0.0130, PR #1816, merge 9c5e12a2).
+- Add `front_bound` and `cost_constrained_d_design` for certified multi-objective fronts (§260, PR #1814, merge 5fc05a30).
+- Add `select_subset_groups` for group-quota subset selection (§259, PR #1813, merge ba2bacac).
+- Add exact finite-case `evsi` with Bayesian optimal decision value (§254, PR #1793, merge fc323bcf).
+- Add matrix-free CG adjoint option for `entropic_d_layer`; CG backward measured 10–26× slower than Woodbury at p ≤ 30 (recorded negative, §251, PR #1798, merge 5f5a5433).
+- Add `select_subset_budget` for budget-constrained subset selection (§258, PR #1797, merge b39afa27).
+- Add `compound_design` and `epsilon_constraint_design` for D/A/I multi-objective fronts (§257, PR #1796, merge 2b9d7b6b).
+- Record W87 BANKING77 / SmolLM2-135M protocol-v1 selection benchmark as uninformative (chance level) with protocol v2 pending (PR #1795, merge 9b63388d).
+- Record P15 multi-objective OED entry reuse assessment and exact D–A Pareto front smoke (PR #1794, merge b691ac1b).
+- Finish float32 Gram multiplicative D search with a float64 certificate (§246); no speed-up at m = 10⁵ (0.81×, recorded negative, PR #1779, merge 7c096ab9).
+- Add certified A/I differentiable design layer `linear_optimal_layer` (§252, PR #1776, merge e1a25175).
+- Freeze W87 P14 data-selection benchmark (PR #1780, merge bfd5bf64) and record P14 entry reuse assessment against an exact logdet oracle (PR #1778, merge c3a9c8e5).
+- Certify float32 sensitivities with a-priori intervals (§253, PR #1777, merge e89f2d75).
+- Evaluate PDHG certificates without batched broadcasting on CPU (PR #1773, merge 741fce05; CUDA confirmation #1765 pending).
+- Add the §249 entropic D-optimal design layer (PR #1741, merge 6fe695e1).
+- Certify float32 sensitivities with §250 residual intervals (PR #1754, merge 41022b9a).
+- Benchmark all sixteen frozen CPU operator cases (PR #1753, merge 2bd5938a).
+- Compare unrolled and implicit differentiation on four problem sizes (PR #1744, merge a2c06e51).
+- Record P13 reuse with exact EVSI 6/25 on the toy problem (PR #1756, merge 3fd09827).
+- Diagnose a CUDA PDHG false efficiency certificate in the batched primal calculation (PR #1755, merge c8246552).
+- Record twelve same-host timing pairs and eleven hotspot rows from the partial L4 profile (PR #1743, merge 67291297).
+- Demonstrate continuous relaxation and replicated rounding alongside distinct-candidate exact designs (PR #1742, merge e6e74f6c).
+- Record the frozen inputs and P5/P12 evidence in the fourth W24 docs batch (PR #1752, merge 9b9d5c1c).
+- Refine singular c-optimal input spectra by §247 Elfving column generation (PR #1732, merge 64f022fd).
+- Freeze sixteen P11 operator inputs. The raw-draw SHA-256 hashes reproduced on three Linux x86-64 hosts (PR #1716, merge 95129953).
+- Record the P5 million-candidate CPU mirror gap rows at p = 10. The D and A rows reached the nine-minute cap on an eight-core Ryzen 7 4800H and are marked NOT_RUN (PR #1733, merge c484f782).
+- Add the P12 W79 learning example through d_optimal_layer. Autograd matched central differences to 8.56e-11 relative error and all 40 descent steps were certified (PR #1734, merge 0d780b8a).
+- Extract shared Gram and Cholesky log-determinant operators and consolidate simplex projection and scenario statistics for W73 (PR #1710, merge 62c14661).
+- Record the P11 accelerator reuse assessment on Windows, with Linux smoke assigned to #1705 (PR #1711, merge d1670bf2).
+- Record P9 exit evidence: exported Michaelis–Menten and exponential-decay certificates certify all six continuum references (PR #1717, merge b2747a89).
+- Record the P12 entry reuse assessment (PR #1719, merge fb82fe1d).
+- Profile 17/20 W74 CPU rows; away-step spent 70–92% of self CPU time in the other family (PR #1715, merge 6eb0deea).
+- Add §246 float32 Gram and certification evidence: certified D loss 4.46e-4 for one million candidates with chunk size 4096 (PR #1718, merge ff0efc6c).
+- Add the §248 composable D-optimal design layer, d_optimal_layer (PR #1731, merge 9a33efff).
+
+- Enable safe D/A candidate screening for Burg mirror descent in `approximate_design` (§237, #1647).
+- Add `approximate_design(method="pdhg")`: Chambolle–Pock PDHG for D/A with primal and dual efficiency certificates (§240, #1657).
+- `regret_robust_design` uses the §232 adaptive mirror-prox step with an averaged-cut lower bound and returns `step_sum`, `halvings` and `rate_bound` (§232, #1631).
+- Add `evaluation_subset` and `evaluation_estimate`: conditional Poisson evaluation-set sampling, the difference estimator, and a design-unbiased Sen–Yates–Grundy variance estimate with its standard error (§238, #1648).
+- Add the §242 second-order output-error input-spectrum reproduction, `reports/p8-input-oe2/` (#1673).
+- `spce_policy_design(optimizer=)` carries Adam state across training stages (PR #1663).
+- Declare the `torchoed[bayes]`, `torchoed[inverse]`, and `torchoed[platform]` extras without additional dependencies and verify them in the wheel job (PR #1672).
+- `approximate_design(method="pdhg")` uses the Malitsky–Pock linesearch with step-weighted averaging and certificates at the iterate and the average (§241, #1666).
+- `evaluation_subset(scale=)` allocates inclusion probabilities proportional to a predicted residual scale with a uniform mixing floor (§239, #1658).
+- Add `mm_efficiency_certificate`: certified minimum Michaelis–Menten D-efficiency over a parameter interval by best-first curvature bounds (§234, #1643).
+- Add `input_spectrum_refine`: continuum D-efficiency certificate and Newton/Frank–Wolfe refinement of output-error input spectra (§244, #1685).
+- Move pairwise and away-step Frank–Wolfe search to `solvers/frank_wolfe.py` as modular slice M3i (PR #1690).
+- Add `expdecay_efficiency_certificate` for one-parameter exponential-decay D-efficiency in b and log b, certifying all three §235 references (§236, PR #1691).
+- Record P5 screening and mirror GPU evidence: 22/26 measurements on L4 and T4; four NOT_RUN after three Colab assignment losses (PR #1653).
+- Inventory 262 entries across six shared operator families for P11 (PR #1692).
+- Extend `input_spectrum_refine` to continuum L/c certificates and refinement (§245, PR #1699).
+- Add the adaptive A-mirror trial rule and cap doubling at the proved threshold (§243, PR #1700).
+
 - Add `approximate_design` for approximate D-, A- and I-optimal weights on a candidate set, CPU or CUDA float64, with an equivalence-theorem efficiency bound (`docs/P3_GATE.md` §149–§152).
 - Add `efficient_rounding`: Pukelsheim–Rieder rounding of weights to n runs, returning counts, repeated candidate IDs and the efficiency bound ε (§151).
 - Add `examples/approximate_rounding.py`, a runnable approximate D-optimal design rounded to 9 runs, tested in CI (#721).
@@ -198,7 +255,7 @@
 - `spce_policy_design(betas=..., lr_gamma=..., lr_decay_every=...)` — Adam betas and step learning-rate decay; defaults unchanged (PR #1600).
 - `always_valid_ttest` — always-valid sequential t-test for an unknown-variance Gaussian mean (scale-invariant mixture e-process, §226), with anytime-valid p-values and a confidence sequence; `effect=`/`horizon=` tuning of the mixture variance (PR #1597).
 - `sensor_a_certificate(gamma_trace_lower=...)` — §229 certified one-sided Bernstein probe count when `probes=None` (e.g. 2397 → 1319 Rademacher probes at ρ = 1, 879 at ρ = 2/3); explicit `probes=` unchanged (PR #1612).
-- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636).
+- Modular-architecture slices (internal, no API change): M2b (box certificates → `certificates/robust.py`, `box_maximin_design` → `solvers/maximin.py`; PR #1613), M4b (continuous enclosures → `certificates/continuous.py`; PR #1614), M5c (exchange family → `solvers/exchange.py`; PR #1617), M5d (multiplicative / Burg mirror updates → `solvers/multiplicative.py`; PR #1636), M3g (`efficient_rounding` → `certificates/rounding.py`; PR #1639), M5e (finite-candidate dual floor → `certificates/finite.py`; PR #1651), M3h (finite-scenario mirror-prox → `solvers/mirror_prox.py`; PR #1664), M1c (floor-clipped KL prox → `operators/projections.py`; PR #1684).
 - `dpp_batch(ridge=λ)` — ridge k-DPP (L = XXᵀ + λI) exact sampling via the §230 mixture, log-normalizer, and greedy MAP with certificate; `ridge=0` unchanged (PR #1618). Top-level exports `always_valid_bernoulli_plan`, `always_valid_ttest` (PR #1620).
 
 ### Fixed
@@ -212,6 +269,11 @@
 - `regret_robust_design` default `delta = 1e-8` with the gap including the restriction cost, `B[s]` shape check; `sensor_a_placement` exact fallback for tiny-σ swaps (PR #1532).
 
 ### Evidence
+
+- ICAOD 1.0.2 Michaelis–Menten continuum re-scores 0.977990 and 0.839225 both match §231; direct fixed-design efficiency 1 (PR #1662).
+- §231 Michaelis–Menten reproduction: two of three finite-scenario runs match, while all budget-limited box runs are NO MATCH and do not certify the continuum (PR #1654).
+- §233 theophylline sampling-time reproduction: four of six schedules match, with D-efficiency at least 0.99999 (PR #1652).
+- §235 exponential-decay maximin reproduction: zero of six runs match under the declared budgets (PR #1671).
 
 - Screened multiplicative/away D on CUDA (NVIDIA L4) to m = 10⁷ — 18/18 PASS, |Δ value| ≤ 1.04e-11, m = 10⁷ multiplicative 24.0× and away 2.69× faster with screening; CPU beats CUDA once ~40 rows remain ([p5-screen-gpu-2](reports/p5-screen-gpu-2/), PR #1530).
 - gsDesign 4.0.0 boundary/inflation match via `r-oracle.yml` run 48694379935 — 5/5 MATCH, max |Δ bound| 9.3e-7 (gsDesign tol 1e-6; independent recursion agrees with TorchOED to 1.7e-11), [p10-gsdesign](reports/p10-gsdesign/) (PR #1535).

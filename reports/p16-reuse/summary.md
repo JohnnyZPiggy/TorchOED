@@ -9,8 +9,8 @@
 
 | Capability | Existing TorchOED module | Status for P16 |
 |---|---|---|
-| Linear-Gaussian SCM & parameter allocation (§265) | `src/torchoed/causal.py` | **Merged** (`intervention_allocation`, parent covariances); §267 `graph_allocation` (PR #1864) and §268 `effect_allocation` (PR #1866) are unmerged PRs |
-| Away-step Frank–Wolfe on simplex | `src/torchoed/solvers/frank_wolfe.py` | **Direct reuse / consolidation candidate** (simplex AFW loop currently duplicated in `causal.py`) |
+| Linear-Gaussian SCM & parameter/graph/effect allocation (§265, §267, §268) | `src/torchoed/causal.py` | **Merged** (`intervention_allocation`, §267 `graph_allocation` via #1864, §268 `effect_allocation` via #1866 / `e74ff38c`) |
+| Away-step Frank–Wolfe on simplex | `src/torchoed/solvers/frank_wolfe.py` | **Partial reuse** (single-objective simplex AFW loop remains in `causal.py` per #1879; shared interior search covers worst-case allocation) |
 | Bayesian EIG estimators | `src/torchoed/bayes.py` | **Direct reuse** for non-Gaussian or unknown-weight graph EIG once interventional likelihoods are supplied |
 | Decision-focused EVSI | `src/torchoed/criteria/decision.py` | **Direct reuse** (`evsi`, `robust_evsi`, `gaussian_evsi`) for downstream policy decisions under causal models |
 | Weighted information matrices | `src/torchoed/operators/information.py` | **Partial reuse** (row-weighted `X^T W X`; causal regimes have matrix-valued parent covariances per node) |
@@ -20,10 +20,10 @@
 
 | Work / package | Role | Latest version & date | Licence | Dev oracle role / opened source |
 |---|---|---|---|---|
-| ABCD-strategy (Agrawal et al., 2019) | Active Bayesian causal discovery via EIG over DAGs | Paper (2019) | — | Reference formulation; [arXiv:1902.10347](https://arxiv.org/abs/1902.10347) (`NOT_RUN`, not opened) |
-| Causal BED / CBED (Tigas et al., 2022) | Sequential Bayesian experimental design for causal discovery | Paper (2022) | — | Reference formulation; [arXiv:2203.02016](https://arxiv.org/abs/2203.02016) (`NOT_RUN`, not opened) |
-| GIES (Hauser & Bühlmann, 2012) | Greedy interventional equivalence search and scoring | Paper (2012) | — | Interventional Markov equivalence classes; [JMLR](https://jmlr.org/papers/v13/hauser12a.html) (`NOT_RUN`, not opened) |
-| Batch intervention selection (Sussex et al., 2021) | Submodular/batch active intervention design | Paper (2021) | — | Batch acquisition reference; [arXiv:2102.07817](https://arxiv.org/abs/2102.07817) (`NOT_RUN`, not opened) |
+| ABCD-strategy (Agrawal et al., 2019) | Active Bayesian causal discovery via EIG over DAGs | Paper (2019) | — | Reference formulation; opened [arXiv:1902.10347](https://arxiv.org/abs/1902.10347) |
+| Causal BED / CBED (Tigas et al., 2022) | Sequential Bayesian experimental design for causal discovery | Paper (2022) | — | Reference formulation; opened [arXiv:2203.02016](https://arxiv.org/abs/2203.02016) |
+| GIES (Hauser & Bühlmann, 2012) | Greedy interventional equivalence search and scoring | Paper (2012) | — | Interventional Markov equivalence classes; opened [JMLR](https://jmlr.org/papers/v13/hauser12a.html) |
+| Batch intervention selection (Sussex et al., 2021) | Submodular/batch active intervention design | Paper (2021) | — | Batch acquisition reference; opened [arXiv:2105.14024](https://arxiv.org/abs/2105.14024) |
 | `causal-learn` | Constraint/score-based causal discovery (PC, GES, LiNGAM) | `0.1.4.8` (`2026-07-11`) | MIT | Structure-learning baseline; opened [PyPI JSON](https://pypi.org/pypi/causal-learn/json) |
 | `dowhy` | Causal graph modeling, identification, refutation | `0.14` (`2025-11-08`) | MIT | Identification / effect-estimation oracle; opened [PyPI JSON](https://pypi.org/pypi/dowhy/json) |
 | `gcastle` | Gradient- and score-based DAG discovery (NOTEARS, GOLEM) | `1.0.4` (`2025-03-07`) | Apache-2.0 | Continuous DAG discovery reference; opened [PyPI JSON](https://pypi.org/pypi/gcastle/json) |

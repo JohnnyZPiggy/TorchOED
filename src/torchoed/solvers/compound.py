@@ -450,3 +450,76 @@ def compound_e_design(
         if cur["gap"] < best["gap"]:
             best = cur
     return {**best, "certified": best["gap"] <= tol, "iterations": iters}
+
+
+def _eval_dae(F: torch.Tensor, xi: torch.Tensor, lam: tuple[float, float, float]) -> tuple[torch.Tensor, float]:
+    M = (F * xi[:, None]).T @ F
+    M_sym = 0.5 * (M + M.T)
+    L = torch.linalg.cholesky(M_sym)
+    ell_d = float(2.0 * L.diagonal().log().sum().item() / F.shape[1])
+    ell_a = float(-torch.cholesky_inverse(L).diagonal().sum().log().item())
+    ell_e = float(torch.linalg.eigvalsh(M_sym)[0].log().item())
+    val = (lam[0] * ell_d if lam[0] > 0.0 else 0.0) + (lam[1] * ell_a if lam[1] > 0.0 else 0.0) + (lam[2] * ell_e if lam[2] > 0.0 else 0.0)
+    return F.new_tensor([ell_d, ell_a, ell_e]), val
+
+
+def round_compound_design(
+    F: torch.Tensor, weights: torch.Tensor, n: int, lam: tuple[float, float, float], gap: float,
+) -> dict[str, torch.Tensor | float]:
+    """Round a continuous compound D/A/E design to n runs with §271 (a)-(b) loss certificate; float64, not outward-rounded."""
+    from ..certificates.rounding import efficient_rounding
+
+    lam_t = tuple(float(v) for v in lam)
+    if len(lam_t) != 3 or any(not _finite(v) or v < 0.0 for v in lam_t) or abs(sum(lam_t) - 1.0) > 1e-12:
+        raise ValueError("lam must be 3 nonnegative finite floats summing to 1")
+    gap_f = float(gap)
+    if not _finite(gap_f) or gap_f < 0.0:
+        raise ValueError("gap must be a finite nonnegative float")
+    upper = _eval_dae(F, weights, lam_t)[1] + gap_f
+    clean = torch.where(weights > 1e-6 * weights.max(), weights, torch.zeros_like(weights))
+    clean = clean / clean.sum()
+    _eval_dae(F, clean, lam_t)
+    rd = efficient_rounding(clean, n)
+    counts = rd["counts"]
+    objectives, value = _eval_dae(F, counts.to(torch.float64) / n, lam_t)
+    return {"counts": counts, "objectives": objectives, "value": value, "upper": upper,
+            "loss": max(0.0, upper - value), "rho": float(rd["epsilon"])}
+
+
+def integer_front_bound(
+    objectives: torch.Tensor, lambdas: torch.Tensor, uppers: torch.Tensor,
+) -> dict[str, torch.Tensor | float]:
+    """Compute the §271 (c) integer front tolerance delta for n-run designs; float64, not outward-rounded.
+
+    Not certified: that any returned point is itself non-dominated, or how many non-dominated n-run designs exist.
+    """
+    if (not isinstance(objectives, torch.Tensor) or objectives.dtype != torch.float64 or objectives.ndim != 2
+            or objectives.shape[1] != 2 or objectives.shape[0] < 1 or not bool(torch.isfinite(objectives).all())):
+        raise ValueError("objectives must be finite float64 (K, 2) with K >= 1")
+    Q = int(lambdas.shape[0]) if isinstance(lambdas, torch.Tensor) and lambdas.ndim == 1 else 0
+    if (not isinstance(lambdas, torch.Tensor) or lambdas.dtype != torch.float64 or lambdas.ndim != 1 or Q < 2
+            or not bool(torch.isfinite(lambdas).all()) or float(lambdas[0].item()) != 0.0
+            or float(lambdas[-1].item()) != 1.0 or not bool((lambdas[1:] > lambdas[:-1]).all())
+            or not isinstance(uppers, torch.Tensor) or uppers.dtype != torch.float64 or uppers.shape != (Q,)
+            or not bool(torch.isfinite(uppers).all())):
+        raise ValueError("lambdas must increase from 0 to 1 and uppers must be finite float64 (Q,)")
+    pts = sorted([(float(objectives[i, 0]), float(objectives[i, 1])) for i in range(objectives.shape[0])], key=lambda t: (-t[0], -t[1]))
+    nd, best_y = [], -float("inf")
+    for x, y in pts:
+        if y > best_y:
+            nd.append((x, y))
+            best_y = y
+    nd.reverse()
+    M, lams, ups = len(nd), lambdas.tolist(), uppers.tolist()
+    best_delta, best_lam = -float("inf"), 0.0
+    for j in range(M + 1):
+        r1, r2 = (float("-inf") if j == 0 else nd[j - 1][0]), (float("-inf") if j == M else nd[j][1])
+        c_val, c_lam = min(
+            (u - (0.0 if l1 == 0.0 else (float("-inf") if j == 0 else l1 * r1))
+             - (0.0 if l1 == 1.0 else (float("-inf") if j == M else (1.0 - l1) * r2)), l1)
+            for l1, u in zip(lams, ups)
+        )
+        if c_val > best_delta:
+            best_delta, best_lam = c_val, c_lam
+    return {"delta": max(0.0, best_delta), "next_lambda": best_lam,
+            "points": torch.tensor(nd, dtype=torch.float64, device=objectives.device)}

@@ -198,3 +198,40 @@ def _sensitivities_f32_apriori(F, M):
     upper_max, screen, efficiency = _sensitivity_decisions(upper, p, inflation)
     return dict(d=d, lower=lower, upper=upper, delta=h, upper_max=upper_max,
                 screen=screen, efficiency_lower=efficiency)
+
+
+def _sensitivities_f32_a(F, M):
+    """§276 float32 A sensitivities with an a-priori constant and trace bounds."""
+    L = torch.linalg.cholesky(M)
+    p = L.shape[0]
+    u, v = 2**-24, 2**-53
+    eye = torch.eye(p, dtype=L.dtype, device=L.device)
+    V = torch.linalg.solve_triangular(L, eye, upper=False)
+    H_inv = V.mT @ V
+    W = L.abs() @ L.abs().mT
+    K = float(H_inv.norm() * W.norm()) * (1.0 + 1e-10)
+    h = (p + 1) * v / (1.0 - (p + 1) * v)
+    gp = p * u / (1.0 - p * u)
+    eta = u + (1.0 + u) * gp
+    t = 2.0 * eta + eta * eta
+    g = (p + 1) * u / (1.0 - (p + 1) * u)
+    hk = h * K
+    if hk < 1.0:
+        delta = K * (h + t + u * (1.0 + t) / (1.0 - u)) / (1.0 - hk)
+        lo = max(0.0, 1.0 - delta)
+        C_A = max(1.0 - (lo * lo) / (1.0 + g), ((1.0 + delta) ** 2) / (1.0 - g) - 1.0)
+        tr_H_inv = float(V.square().sum())
+        trace_lower = tr_H_inv / (1.0 + hk)
+        trace_upper = tr_H_inv / (1.0 - hk)
+    else:
+        C_A, trace_lower, trace_upper = float("inf"), 0.0, float("inf")
+    L32 = L.float()
+    a = F.new_empty(F.shape[0])
+    for start in range(0, F.shape[0], 65_536):
+        end = start + 65_536
+        z = torch.linalg.solve_triangular(L32, F[start:end].float().mT, upper=False)
+        x = torch.linalg.solve_triangular(L32.mT, z, upper=True)
+        a[start:end] = x.square().sum(0).double()
+    q_max = float(a.max())
+    eff = min(1.0, max(0.0, trace_lower / ((1.0 + C_A) * q_max))) if C_A < float("inf") and 0.0 < q_max < float("inf") else 0.0
+    return dict(a=a, coefficient=C_A, trace_lower=trace_lower, trace_upper=trace_upper, efficiency_lower=eff)

@@ -117,3 +117,72 @@ def test_certificate_vs_scipy_oracle() -> None:
                     g_b = lam_r @ g_r
                     gap_r = (0.0 if mode == "average" else val_r - (lam_r @ phi_r).item()) + ((w_r @ g_b).item() - g_b.min().item())
                     assert gap_r >= val_r - ref - 1e-8 * sig_r
+
+
+def test_worst_case_interior_point_and_hessians() -> None:
+    scipy_opt = pytest.importorskip("scipy.optimize")
+    import numpy as np
+
+    gen0 = torch.Generator().manual_seed(1879)
+    a0 = torch.randn((3, 5, 3, 3), generator=gen0, dtype=torch.float64)
+    f0 = torch.einsum("lsik,lsjk->lsij", a0, a0) + 0.1 * torch.eye(3, dtype=torch.float64)
+    w0 = torch.tensor([0.15, 0.25, 0.2, 0.1, 0.3], dtype=torch.float64)
+    lam0 = torch.tensor([0.2, 0.5, 0.3], dtype=torch.float64)
+    eps = 1e-6
+    for crit in ("A", "D"):
+        m0 = torch.einsum("s,lsab->lab", w0, f0)
+        inv0 = torch.linalg.inv(m0)
+        u0 = torch.einsum("lab,lsbc->lsac", inv0, f0)
+        h_ana = (2.0 * torch.einsum("l,lsab,ltba->st", lam0, torch.einsum("lsab,lbc->lsac", u0, inv0), u0)
+                 if crit == "A" else torch.einsum("l,lsab,ltba->st", lam0, u0, u0))
+        h_fd = torch.zeros((5, 5), dtype=torch.float64)
+        for t in range(5):
+            e_t = torch.zeros(5, dtype=torch.float64); e_t[t] = eps
+            g_p = torch.einsum("l,lab,lsba->s", lam0, torch.linalg.inv(torch.einsum("s,lsab->lab", w0 + e_t, f0)) @ (torch.linalg.inv(torch.einsum("s,lsab->lab", w0 + e_t, f0)) if crit == "A" else torch.eye(3, dtype=torch.float64)), f0)
+            g_m = torch.einsum("l,lab,lsba->s", lam0, torch.linalg.inv(torch.einsum("s,lsab->lab", w0 - e_t, f0)) @ (torch.linalg.inv(torch.einsum("s,lsab->lab", w0 - e_t, f0)) if crit == "A" else torch.eye(3, dtype=torch.float64)), f0)
+            h_fd[:, t] = -(g_p - g_m) / (2.0 * eps)
+        assert torch.allclose(h_ana, h_fd, atol=1e-7, rtol=1e-7)
+
+    conv_count = 0
+    for seed in range(10):
+        gen = torch.Generator().manual_seed(18790 + seed)
+        l_n = int(torch.randint(2, 5, (1,), generator=gen).item())
+        s_n = int(torch.randint(4, 8, (1,), generator=gen).item())
+        while True:
+            mats = torch.zeros((l_n, s_n, 3, 3), dtype=torch.float64)
+            for li in range(l_n):
+                for si in range(s_n):
+                    rk = int(torch.randint(1, 4, (1,), generator=gen).item())
+                    aa = torch.randn((3, rk), generator=gen, dtype=torch.float64)
+                    mats[li, si] = aa @ aa.T
+            if float(torch.linalg.eigvalsh(mats.mean(dim=1)).min().item()) > 1e-3:
+                break
+        f_np = mats.numpy()
+        for crit in ("A", "D"):
+            res = robust_measurement_allocation(mats, crit, mode="worst", tol=1e-6)
+            conv_count += int(res["converged"])
+
+            def obj(w_np: np.ndarray) -> float:
+                ms = np.einsum("s,lsab->lab", w_np, f_np)
+                vals = []
+                for m in ms:
+                    ev = np.linalg.eigvalsh(0.5 * (m + m.T))
+                    if ev[0] <= 1e-12:
+                        return 1e12
+                    vals.append(float((1.0 / ev).sum()) if crit == "A" else float(-np.log(ev).sum()))
+                return float(np.max(vals))
+
+            refs = []
+            for st in range(3):
+                opt = scipy_opt.minimize(
+                    obj, np.full(s_n, 1.0 / s_n) if st == 0 else np.random.default_rng(1879 + seed * 10 + st).dirichlet(np.ones(s_n)),
+                    method="SLSQP", bounds=[(0.0, 1.0)] * s_n,
+                    constraints={"type": "eq", "fun": lambda x: np.sum(x) - 1.0},
+                    options={"ftol": 1e-12, "maxiter": 200},
+                )
+                if np.isfinite(opt.x).all() and np.clip(opt.x, 0.0, None).sum() > 0.0:
+                    xw = np.clip(opt.x, 0.0, None)
+                    refs.append(obj(xw / xw.sum()))
+            sigma = res["value"] if crit == "A" else 3.0
+            assert res["value"] - min(refs) <= res["gap"] + 1e-8 * sigma
+    assert conv_count >= 18, f"only {conv_count}/20 converged at tol=1e-6"

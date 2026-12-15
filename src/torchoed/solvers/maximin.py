@@ -13,7 +13,7 @@ from ..criteria import a_optimality, d_optimality, i_optimality
 from ..information import weighted_information
 from ..certificates.rounding import efficient_rounding
 from .approximate import approximate_design
-from .interior_point import _maximin_interior
+from .interior_point import _interior_maximin
 from .mirror_prox import _maximin_mirror_prox
 
 
@@ -119,7 +119,29 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         if criterion != "D" or initial_weights is not None:
             raise ValueError("interior requires criterion='D' and initial_weights=None")
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
-        return _maximin_interior(F, local, bounds, tol, max_iter)
+        K, m, p = F.shape
+        iu = torch.triu_indices(p, p, device=F.device)
+        c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
+
+        def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
+            L, info = torch.linalg.cholesky_ex(weighted_information(F, w_cur.expand(K, -1)))
+            if bool((info != 0).any()):
+                return None
+            v = (2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - local) / p
+            Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
+            g = Z.square().sum(1) / p
+            V = Z[:, iu[0]] * Z[:, iu[1]] * c[None, :, None]
+            B_mat = (V * (lam_cur / p).sqrt()[:, None, None]).reshape(-1, m)
+            return v, g, B_mat.mT @ B_mat
+
+        def _eval(wn: torch.Tensor, ln: torch.Tensor, it: int):
+            cert = _maximin_evaluate(F, wn, "D", None, ln, local, bounds)[1]
+            payload = dict(weights=wn.clone(), lam=ln.clone(), worst_efficiency_lower=cert["worst_efficiency_lower"],
+                           ratio_bound=cert["ratio_bound"], iterations=it, temperature=0.0, reason="max_iter")
+            return cert["ratio_bound"], cert["ratio_bound"] >= 1.0 - tol, payload
+
+        best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle, evaluate=_eval, max_iter=max_iter)
+        return {**best, "iterations": iters, "reason": reason}
     K, m, p = F.shape
     if criterion == "I" and (B is None or B.shape != (K, p, p)):
         raise ValueError("I requires matched B(K,p,p)")
@@ -204,6 +226,7 @@ def box_maximin_design(
     max_rounds: int = 50,
     whiten: bool = False,
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
+    master: str = "frank_wolfe",
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215).
 
@@ -213,6 +236,10 @@ def box_maximin_design(
     """
     if criterion not in ("D", "A"):
         raise ValueError("criterion must be 'D' or 'A'")
+    if master not in ("frank_wolfe", "interior"):
+        raise ValueError("master must be 'frank_wolfe' or 'interior'")
+    if master == "interior" and criterion != "D":
+        raise ValueError("master='interior' is only supported for criterion='D'")
     if criterion == "A" and (whiten or metric_hessian_bounds is not None):
         raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
     if metric_hessian_bounds is not None and not whiten:
@@ -261,7 +288,10 @@ def box_maximin_design(
     best_w: torch.Tensor | None = None
     for rnd in range(1, max_rounds + 1):
         F_stack = torch.stack([b[3] for b in boxes], dim=0)
-        res = maximin_design(F_stack, criterion, tol=tol)
+        m_use = "frank_wolfe" if len(boxes) == 1 else master
+        res = maximin_design(F_stack, criterion, tol=tol, method=m_use) if criterion == "D" else maximin_design(F_stack, criterion, tol=tol)
+        if m_use == "interior" and not _fin(float(res["ratio_bound"])):
+            res = maximin_design(F_stack, criterion, tol=tol, method="frank_wolfe")
         w_t = res["weights"]
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()

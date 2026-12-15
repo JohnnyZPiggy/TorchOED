@@ -12,6 +12,7 @@ from torchoed import (central_composite, full_factorial, effects_coding,
                       polynomial_features, design_diagnostics, compare_designs,
                       fit_least_squares, fit_reml, predict_least_squares, predict_reml,
                       prediction_trace, d_max, maximize_desirability)
+from torchoed.solvers.compound import compound_design, front_bound
 
 
 def features(body):
@@ -137,6 +138,33 @@ def handle(path: str, body: dict) -> dict | str:
             options["blocks"] = [len(list(g)) for _, g in groupby(body["block"])]
             F = F[:, 1:]
         return json_values(design_diagnostics(F, ids, **options))
+    if path == "/api/pareto":
+        factors, model = body["factors"], body["model"]
+        levels, points = body.get("levels", 3), body.get("points", 11)
+        if any("levels" in f or "low" not in f or "high" not in f for f in factors):
+            raise ValueError("pareto needs numeric factors")
+        if (not (1 <= len(factors) <= 4) or model not in ("linear", "quadratic")
+                or type(levels) is not int or not (2 <= levels <= 7)
+                or type(points) is not int or not (2 <= points <= 41)):
+            raise ValueError("invalid pareto parameters")
+        grid_1d = torch.linspace(-1.0, 1.0, levels, dtype=torch.float64)
+        idx = full_factorial([levels] * len(factors))
+        coded = grid_1d[idx]
+        candidates = [[(f["low"] + f["high"]) / 2 + x * (f["high"] - f["low"]) / 2
+                       for x, f in zip(row, factors)] for row in coded.tolist()]
+        F = features(dict(factors=factors, model=model, runs=candidates))
+        lams = torch.linspace(0.0, 1.0, points, dtype=torch.float64)
+        sols = [compound_design(F, (float(lam), 1.0 - float(lam), 0.0), tol=1e-8) for lam in lams]
+        objs = torch.stack([s["objectives"][:2] for s in sols])
+        gaps = torch.tensor([s["gap"] for s in sols], dtype=torch.float64)
+        fb = front_bound(objs, lams, gaps)
+        ld, la = objs[:, 0], objs[:, 1]
+        return json_values({
+            "lambda": lams, "log_d": ld, "log_a": la,
+            "efficiency_D": (ld - ld.max()).exp(), "efficiency_A": (la - la.max()).exp(),
+            "delta": float(fb["delta"]), "max_gap": float(gaps.max().item()),
+            "candidates": candidates, "weights": [s["weights"] for s in sols],
+        })
     if path == "/api/export":
         out = io.StringIO(newline="")
         labels = [key for key in ("block", "whole_plot") if body.get(key) is not None]

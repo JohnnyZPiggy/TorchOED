@@ -28,8 +28,9 @@ def close(a, b, path=''):
 def test_recordings_and_regeneration():
     original = OUTPUT.read_bytes()
     entries = json.loads(original)
-    assert set(entries) == {f'{example} /api/{step}' for example in ('ChemReact', 'Oats')
+    assert set(entries) == ({f'{example} /api/{step}' for example in ('ChemReact', 'Oats')
                            for step in ('generate', 'evaluate', 'compare', 'export', 'import', 'fit', 'profile')}
+                           | {'ChemReact /api/pareto'})
     fresh = json.loads(record())
     assert {key: entry['request'] for key, entry in fresh.items()} == {key: entry['request'] for key, entry in entries.items()}
     bad = close(fresh, entries)

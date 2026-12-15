@@ -1,5 +1,4 @@
 """Tests for P11 gate §276 float32 A sensitivities and multiplicative A search (#1919)."""
-import numpy as np
 import pytest
 import torch
 
@@ -8,6 +7,7 @@ from torchoed.operators.information import _sensitivities_f32_a
 
 
 def test_oracle_276_e():
+    np = pytest.importorskip("numpy")
     F0 = torch.from_numpy(np.random.default_rng(0).standard_normal((10_000, 10)))
     scales = [torch.ones(10, dtype=torch.float64), torch.logspace(0.0, 1.0, 10, dtype=torch.float64), torch.logspace(0.0, 3.0, 10, dtype=torch.float64)]
     coeffs = [_sensitivities_f32_a(F0 * s, ((F0 * s).mT @ (F0 * s)) / 10_000)["coefficient"] for s in scales]

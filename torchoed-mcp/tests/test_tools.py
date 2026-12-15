@@ -83,7 +83,7 @@ def test_studio_replays_published_examples():
             assert type(a) is type(b) and a == b
 
     entries = json.loads((Path(__file__).resolve().parents[2] / 'studio/torchoed_studio/static/replay.json').read_text())
-    assert len(entries) == 14
+    assert len(entries) == 15
     for key, entry in entries.items():
         request = entry['request']
         original = copy.deepcopy(request)

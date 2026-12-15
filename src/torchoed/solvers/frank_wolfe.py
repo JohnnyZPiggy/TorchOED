@@ -48,15 +48,16 @@ def _init_fw_weights(F, initial_weights):
 def _away_float32(F, tol, max_iter, initial_weights):
     """Away-step D float32 search (§246, §253), float64 finish and certificate."""
     p = F.shape[1]
+    F32 = F.float()
     w = _init_fw_weights(F, initial_weights)
     target = 1.0 - max(tol, 1e-6)
     best_eff = -float("inf")
     stall = 0
     used = 0
     while used < max_iter:
-        M_hat, _ = _gram_float32(F, w, chunk=4096)
+        M_hat, _ = _gram_float32(F32, w, chunk=4096)
         try:
-            sens = _sensitivities_f32_apriori(F, M_hat)
+            sens = _sensitivities_f32_apriori(F32, M_hat)
         except torch.linalg.LinAlgError:
             break
         eff = float(sens["efficiency_lower"])

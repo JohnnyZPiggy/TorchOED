@@ -183,7 +183,7 @@ def _sensitivities_f32_apriori(F, M):
     inf = L.new_tensor(float("inf"), dtype=torch.float32)
     coefficient = torch.nextafter((C/(1-u)).float(), inf)
     factor = L.float()
-    d, lower, upper = (F.new_empty(len(F)) for _ in range(3))
+    d, lower, upper = (F.new_empty(len(F), dtype=torch.float64) for _ in range(3))
     for start in range(0, len(F), 65_536):
         end = start + 65_536
         z = torch.linalg.solve_triangular(factor, F[start:end].float().mT, upper=False)
@@ -226,7 +226,7 @@ def _sensitivities_f32_a(F, M):
     else:
         C_A, trace_lower, trace_upper = float("inf"), 0.0, float("inf")
     L32 = L.float()
-    a = F.new_empty(F.shape[0])
+    a = F.new_empty(F.shape[0], dtype=torch.float64)
     for start in range(0, F.shape[0], 65_536):
         end = start + 65_536
         z = torch.linalg.solve_triangular(L32, F[start:end].float().mT, upper=False)

@@ -1,10 +1,9 @@
 """Monotone multiplicative and Burg mirror-descent approximate-design updates (P5 gates §174, §190, §220)."""
 import torch
 
-from ..certificates.finite import _mixed_precision_certificate
 from ..certificates.screening import screen_d, screen_kiefer
 from ..criteria import a_optimality, d_optimality, i_optimality
-from ..operators.information import _gram_float32, _sensitivities_f32_a
+from ..operators.information import _gram_float32, _sensitivities_f32_a, _sensitivities_f32_apriori
 
 
 def _multiplicative_weights(F, initial_weights):
@@ -23,14 +22,17 @@ def _multiplicative_weights(F, initial_weights):
 
 def _multiplicative_float32(F, tol, max_iter, initial_weights):
     w = _multiplicative_weights(F, initial_weights)
-    p = F.shape[1]
-    best, stale, used = 0., 0, 0
+    F32, p = F.float(), F.shape[1]
+    target = 1.0 - max(tol, 1e-6)
+    best, stale, used = 0.0, 0, 0
     for _ in range(max_iter):
-        gram, coefficient = _gram_float32(F, w, chunk=4096)
-        certificate = _mixed_precision_certificate(F, gram, coefficient)
-        bound = certificate["d_efficiency_bound"]
-        eta = certificate["eta_bar"]
-        if not eta < 1 or bound >= 1 - max(tol, 10 * eta):
+        gram, _ = _gram_float32(F32, w, chunk=4096)
+        try:
+            sens = _sensitivities_f32_apriori(F32, gram)
+        except torch.linalg.LinAlgError:
+            break
+        bound = float(sens["efficiency_lower"])
+        if bound >= target:
             break
         if bound >= best + 1e-12:
             best, stale = bound, 0
@@ -38,9 +40,7 @@ def _multiplicative_float32(F, tol, max_iter, initial_weights):
             stale += 1
             if stale == 20:
                 break
-        L = torch.linalg.cholesky(gram)
-        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
-        w = w * W.square().sum(1) / p
+        w = w * sens["d"] / p
         w = w / w.sum()
         used += 1
     return w, used
@@ -48,10 +48,11 @@ def _multiplicative_float32(F, tol, max_iter, initial_weights):
 
 def _multiplicative_float32_a(F, tol, max_iter, initial_weights):
     w = _multiplicative_weights(F, initial_weights)
+    F32 = F.float()
     best, stale, used = 0.0, 0, 0
     for _ in range(max_iter):
-        gram, _ = _gram_float32(F, w, chunk=4096)
-        sens = _sensitivities_f32_a(F, gram)
+        gram, _ = _gram_float32(F32, w, chunk=4096)
+        sens = _sensitivities_f32_a(F32, gram)
         bound = sens["efficiency_lower"]
         if not (sens["coefficient"] < float("inf")) or bound >= 1.0 - max(tol, 1e-5):
             break

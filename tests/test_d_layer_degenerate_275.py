@@ -15,7 +15,7 @@ def _features_a(tv: float) -> torch.Tensor:
 
 
 def test_d_optimal_layer_degenerate_275b() -> None:
-    for tv in (0.0, 1e-6):
+    for tv in (0.0, 1e-8):
         out = d_optimal_layer(_features_b(torch.tensor(tv, dtype=D, requires_grad=True)))
         assert out["certified"] is False and out["information"].requires_grad is False
         if tv == 0.0:
@@ -39,3 +39,12 @@ def test_d_optimal_layer_no_directional_derivative_275a() -> None:
     t1, t2 = math.exp(0.5 * math.pi - 2.0 * math.pi), math.exp(-0.5 * math.pi - 2.0 * math.pi)
     assert abs(float(d_optimal_layer(_features_a(t1))["information"][0, 1].item()) / t1 - 0.50004034975879) <= 1e-6
     assert abs(float(d_optimal_layer(_features_a(t2))["information"][0, 1].item()) / t2) <= 1e-9
+
+
+def test_d_optimal_layer_rounded_zero_gap_is_not_certified(monkeypatch) -> None:
+    import torchoed.solvers.differentiable as layer
+    F = _features_b(torch.tensor(0.0, dtype=D))
+    for z in (1e-16, 1e-13, 1e-9):
+        w = torch.tensor([(1 - z) / 2, (1 - z) / 2, z], dtype=D)
+        monkeypatch.setattr(layer, "approximate_design", lambda *a, **k: {"weights": w})
+        assert d_optimal_layer(F)["certified"] is False

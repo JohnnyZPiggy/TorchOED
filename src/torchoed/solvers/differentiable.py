@@ -44,7 +44,8 @@ def d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_
         X = torch.linalg.solve_triangular(L, F.mT, upper=False).mT
         d = X.square().sum(1)
         gap = max(0., float(d.max()) - p)
-        low, high = _spectral_bracket(gap, X)
+        # rounding in d can hide a gap of this size; without it an exact zero certifies any weight
+        low, high = _spectral_bracket(gap + 64 * p * torch.finfo(F.dtype).eps, X)
         support = d >= low * p - 32 * p * torch.finfo(F.dtype).eps
         Xs = X[support]
         ws = w[support]

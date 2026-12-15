@@ -10,7 +10,19 @@
 
 ### Added
 
-- Record P11/P5 CUDA T4 profile for remaining paths: `subset` `6.5×` and `sensor` `5.0×` faster on CUDA; float32 D slower than float64 (`0.617–0.940×`); A at `m = 10⁶` away `25.9 s`, multiplicative `114.1 s`, mirror/PDHG `>150 s`; maximin interior hits memory budget at `m = 4 000`; `torch.compile` PDHG `NOT_COMPARABLE` (PR #1942, merge 6b068382).
+- Add gate §279 and `nig_node_posterior` for causal effect posteriors with unknown noise variances (PR #1966, merge 8bc8c524).
+- Add gate §278 and one-sided D-optimal derivative at degenerate optima via primal active-set QP (PR #1957, merge 6228eff8).
+- Add interior-point search for A/I maximin and fast local box optima via shared `_maximin_interior` (PR #1948, merge 4b71d3bd).
+- Compare Bhattacharyya surrogate vs exact discrete graph information: mean exact `I(d_L*)/I*` `0.9973–0.9993` over `500` instances while `L/I` is `0.50–0.70`; the surrogate certificate certifies the surrogate only (PR #1956, merge 4bd0ac02).
+- Add gate §277 and `torchoed.causal_confounding` for hidden confounding with known error covariance (PR #1954, merge 7872e3b2).
+- Record W24 G3 docs batch 9 changelog and capability matrix updates (PR #1953, merge 5b5237a9).
+- Run P16 certified integer allocations under intervention costs over `200` seeds: every certified policy beats random in effect squared error (`z` `−4.9` to `−7.8`); `graph` wins identical-graph mass on `C3` (`z` `3.1`), no `2`-SE win on `C1`/`C2` (PR #1952, merge e7126aa6).
+- Record P17 measurement design under realistic noise: worst-case gains over uniform `0.32 %–3.15 %`, average gain up to `6.78 %`, nominal design worse than uniform in the worst case at every tilt level; `N = 3 000` shot simulation agrees with exact `N·MSE` (PR #1951, merge ca4353c3).
+- Add §272 `robust_effect_allocation` and `effect_posterior` for causal total-effect OED (PR #1950, merge cddecc76).
+- Add §274 finite-shot Bayes-risk interval and allocation: gain of the optimum over uniform `0.0006 %` / `0.030 %` / `0.047 %` at `N = 30` / `300` / `3 000` (PR #1949, merge 6bf7306c).
+- Add user guides for robust design (P9), causal OED (P16), and quantum OED (P17) (PR #1932, merge 71d877d7).
+- Add §275 degenerate D-optimal layers; certificate no longer rounds a positive gap to zero (PR #1928, merge 331b6764).
+- Record P11/P5 CUDA T4 profile for remaining paths: `subset` `6.5×` and `sensor` `5.0×` faster on CUDA; float32 D slower than float64 (`0.617–0.940×`); A at `m = 10⁶` away `25.9 s`, multiplicative `114.1 s`, mirror/PDHG `>150 s`; maximin interior search exceeds its element budget at `m = 4 000` on CPU and CUDA; `torch.compile` PDHG `NOT_COMPARABLE` (PR #1942, merge 6b068382).
 - Share the interior-point maximin search for worst-case quantum allocation: `20/20` instances converge in at most `7` iterations vs `6/20` before (PR #1926, merge 32722717).
 - Add Studio trade-off front `/api/pareto`, also exposed in the MCP tool and the R bridge (PR #1894, merge 65a24cdf).
 - Add gate §276 and float32 multiplicative search for the A criterion: parity on the CPU (PR #1931, merge 44bab139).

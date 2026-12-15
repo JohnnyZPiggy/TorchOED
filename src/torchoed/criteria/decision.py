@@ -4,6 +4,7 @@ from itertools import combinations_with_replacement
 
 import torch
 
+from ..solvers.kl_risk import _kl_rule
 from ..solvers.linear_program import _solve_lp
 
 
@@ -132,7 +133,7 @@ def robust_evsi(
     prior: torch.Tensor, likelihood: torch.Tensor | list[torch.Tensor], utility: torch.Tensor, *,
     ambiguity: str, radius: float, tol: float = 1e-8, max_iter: int = 20_000,
 ) -> dict[str, torch.Tensor]:
-    """Compute certified §261 (b)-(c) TV/KL robust Bayes risk and robust gross EVSI brackets (dense LP for TV, entropic mirror descent fallback / KL); float64, not outward-rounded."""
+    """Compute certified §261 (b)-(c) TV/KL robust Bayes risk and robust gross EVSI brackets (LP for TV, interior-point search for KL, entropic mirror descent fallback); float64, not outward-rounded."""
     if not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1:
         raise ValueError("prior must be a non-empty 1D float64 tensor")
     dev, K = prior.device, prior.shape[0]
@@ -179,6 +180,21 @@ def robust_evsi(
                 pi0 = prior + (float(radius) / tv) * (pi0 - prior)
             hi_v = float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item())
             lo_v = float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item())
+            if hi_v - lo_v <= tol:
+                return lo_v, hi_v, lp_it
+        else:
+            def evaluate(z: torch.Tensor, pi: torch.Tensor) -> bool:
+                nonlocal lo_v, hi_v
+                wc = worst_case_risk(((z @ loss) * Q.T).sum(dim=0), prior, ambiguity="kl", radius=radius)
+                hi_v = min(hi_v, float(wc["value"].item()))
+                lo_v = max(lo_v, *(float((loss @ (q[:, None] * P)).amin(dim=0).sum().item()) for q in (wc["prior"], pi)))
+                return hi_v - lo_v <= tol
+
+            Q = P[:, P.amax(dim=0) > 0.0]
+            nominal = torch.nn.functional.one_hot((loss @ (prior[:, None] * Q)).argmin(dim=0), J).to(prior)
+            if evaluate(nominal, prior):
+                return lo_v, hi_v, 0
+            lp_it = _kl_rule(prior, Q, loss, float(radius), evaluate)
             if hi_v - lo_v <= tol:
                 return lo_v, hi_v, lp_it
         z = prior.new_full((Y, J), 1.0 / J)

@@ -5,7 +5,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
-from torchoed_studio.server import Handler, handle
+import torch
+from torchoed.solvers.compound import compound_design, integer_front_bound, round_compound_design
+from torchoed_studio.server import Handler, features, handle
 
 CHEMREACT = [dict(name="Time", low=80, high=90), dict(name="Temp", low=170, high=180)]
 OATS = [dict(name="Variety", levels=["Victory", "Golden Rain", "Marvellous"]),
@@ -43,6 +45,30 @@ def test_pareto_categorical_error_and_http_roundtrip():
             with pytest.raises(HTTPError) as exc:
                 urlopen(bad)
             assert exc.value.code == 400
+            small = Request(url, data=json.dumps(dict(req_body, runs=3)).encode(),
+                            headers={"Content-Type": "application/json"})
+            with pytest.raises(HTTPError) as exc:
+                urlopen(small)
+            assert exc.value.code == 400
         finally:
             server.shutdown()
             thread.join()
+
+
+def test_pareto_chemreact_runs_12():
+    req = dict(factors=CHEMREACT, model="quadratic", levels=3, points=11, runs=12)
+    out = handle("/api/pareto", req)
+    assert all(sum(c) == 12 for c in out["counts"])
+    assert all(loss >= 0.0 for loss in out["loss"])
+    F = features(dict(factors=CHEMREACT, model="quadratic", runs=out["candidates"]))
+    lams = torch.linspace(0.0, 1.0, 11, dtype=torch.float64)
+    sols = [compound_design(F, (float(lam), 1.0 - float(lam), 0.0), tol=1e-8) for lam in lams]
+    rds = [round_compound_design(F, s["weights"], 12, (float(lam), 1.0 - float(lam), 0.0), float(s["gap"]))
+           for lam, s in zip(lams, sols)]
+    robjs = torch.stack([r["objectives"][:2] for r in rds])
+    ifb = integer_front_bound(robjs, lams, torch.tensor([r["upper"] for r in rds], dtype=torch.float64))
+    assert abs(out["run_delta"] - float(ifb["delta"])) < 1e-12
+    for i, (lam, s) in enumerate(zip(lams.tolist(), sols)):
+        phi_run = lam * out["run_log_d"][i] + (1.0 - lam) * out["run_log_a"][i]
+        phi_cont = lam * out["log_d"][i] + (1.0 - lam) * out["log_a"][i]
+        assert phi_run <= phi_cont + float(s["gap"]) + 1e-12

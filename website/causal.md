@@ -51,5 +51,5 @@ print(f"Certified allocation: weights={[round(x, 4) for x in opt['weights'].toli
 ## What is certified and what is not
 
 - **Certified:** optimality of the **continuous** weight vector $\xi \in \Delta$ for the convex **surrogate** objective ($U_2$ in §265, $L(\xi)$ in §267, $v(\xi)$ in §268), in float64 without outward rounding.
-- **Not certified:** exact mutual information $I(w; D)$ or $I(G; D)$, integer sample-count allocations, or the exact posterior variance of a nonlinear path-product effect.
+- **Not certified:** exact mutual information $I(w; D)$ or $I(G; D)$, or the exact posterior variance of a nonlinear path-product effect. Integer sample-count allocations with a certified rounding loss are available in `torchoed.causal_budget.budgeted_allocation` (§273, #1927), where the certified loss refers to the surrogate objective rather than to exact information.
 - **Unidentifiable candidates:** two candidate graphs $G_k, G_l$ with identical interventional covariances $\Sigma_T(G_k) = \Sigma_T(G_l)$ across every allowed target $T \in \mathcal{T}$ have zero pairwise KL and Chernoff divergence and **no intervention in $\mathcal{T}$ can separate them** (for instance, Markov-equivalent graphs under observation-only $\mathcal{T} = \{\emptyset\}$).

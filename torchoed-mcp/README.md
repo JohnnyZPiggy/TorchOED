@@ -16,4 +16,4 @@ torchoed-mcp
 - `compare(levels, model, designs, criterion="D", seed=0)` — compare candidate designs or run sizes on a coded grid.
 - `fit(runs, y, model)` — fit an ordinary least-squares model to runs and responses.
 - `profile(runs, y, model, factor, at, grid)` — compute a 1D prediction profile trace along one factor.
-- `studio(endpoint, body)` — run a Studio generate, evaluate, compare, export, import, fit or profile step using its HTTP API JSON.
+- `studio(endpoint, body)` — run a Studio generate, evaluate, compare, export, import, fit, profile or pareto step using its HTTP API JSON.

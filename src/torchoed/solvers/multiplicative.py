@@ -4,7 +4,7 @@ import torch
 from ..certificates.finite import _mixed_precision_certificate
 from ..certificates.screening import screen_d, screen_kiefer
 from ..criteria import a_optimality, d_optimality, i_optimality
-from ..operators.information import _gram_float32
+from ..operators.information import _gram_float32, _sensitivities_f32_a
 
 
 def _multiplicative_weights(F, initial_weights):
@@ -42,6 +42,27 @@ def _multiplicative_float32(F, tol, max_iter, initial_weights):
         W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
         w = w * W.square().sum(1) / p
         w = w / w.sum()
+        used += 1
+    return w, used
+
+
+def _multiplicative_float32_a(F, tol, max_iter, initial_weights):
+    w = _multiplicative_weights(F, initial_weights)
+    best, stale, used = 0.0, 0, 0
+    for _ in range(max_iter):
+        gram, _ = _gram_float32(F, w, chunk=4096)
+        sens = _sensitivities_f32_a(F, gram)
+        bound = sens["efficiency_lower"]
+        if not (sens["coefficient"] < float("inf")) or bound >= 1.0 - max(tol, 1e-5):
+            break
+        if bound >= best + 1e-12:
+            best, stale = bound, 0
+        else:
+            stale += 1
+            if stale == 20:
+                break
+        v = w * sens["a"].clamp_min(0).sqrt()
+        w = v / v.sum()
         used += 1
     return w, used
 

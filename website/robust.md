@@ -10,7 +10,7 @@ Locally optimal designs for nonlinear models depend on a single parameter guess;
 | Parameter box (continuum) | Maximize worst-case efficiency over every point in a box | `box_maximin_design` | Certified `[lower, upper]` interval over the full parameter box | §195, §197, §202 |
 | KL prior ambiguity | Protect expected criterion over a KL ball around a nominal prior | `kl_robust_design` | Certified worst-case expected criterion over the KL ball | §186, §194 |
 | Wasserstein prior ambiguity | Protect expected criterion over a Wasserstein ball around a prior | `wasserstein_robust_design` | Certified worst-case expected criterion over the Wasserstein ball | §212 |
-| Minimax regret | Minimize worst-case efficiency loss (regret) across scenarios | `regret_robust_design` | Certified worst-case regret over the supplied scenarios | §210 |
+| Minimax regret | Minimize worst-case efficiency loss (regret) across scenarios (A and I only) | `regret_robust_design` | Certified worst-case regret over the supplied scenarios (A and I only) | §210 |
 
 ## Example: local vs. maximin D-optimal design
 
@@ -67,7 +67,7 @@ Printed output:
 
 `maximin_design` returns `ratio_bound`, which certifies optimality **only on the supplied finite scenario set**. It does not bound worst-case efficiency at parameter values between grid points.
 
-When a continuum guarantee over an entire parameter box is required, use `box_maximin_design`: it subdivides the box with interval/second-order bounds and returns a certified `[lower, upper]` interval valid for every parameter point in the box. The cost scales with the number of boxes required to tighten the continuum bound.
+When a continuum guarantee over an entire parameter box is required, use `box_maximin_design`: it subdivides the box with interval/second-order bounds and returns a certified `[lower, upper]` interval valid for every parameter point in the box. With `box_maximin_design(..., master="interior", whiten=True, metric_hessian_bounds=...)`, TorchOED certified all six published cases over the whole parameter interval, using 78 to 2 841 boxes ([reports/p9-box-interior](https://github.com/JohnnyZPiggy/TorchOED/tree/main/reports/p9-box-interior), #1906). The cost scales with the number of boxes required to tighten the continuum bound.
 
 ## Assumptions
 

@@ -773,3 +773,112 @@ def select_subset_groups(
         w = (1.0 - step) * w + step * z
 
     return {"subset": subset, "value": float(val), "upper": float(u_best), "guarantee": 0.5, "gap": float(u_best - val), "counts": counts}
+
+
+def select_subset_greedy(
+    X: torch.Tensor, k: int, *, ridge: float = 1.0, method: str = "lazy", eta: float = 0.1,
+    groups: torch.Tensor | None = None, quotas: torch.Tensor | None = None, generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Select a size-k logdet subset via plain, lazy, or stochastic greedy with §263 certificates (float64, not outward-rounded)."""
+    if (not isinstance(X, torch.Tensor) or X.ndim != 2 or min(X.shape) < 1
+            or not X.is_floating_point() or not bool(torch.isfinite(X).all())):
+        raise ValueError("X must be a finite 2-D floating-point tensor")
+    m, r = int(X.shape[0]), int(X.shape[1])
+    if (type(k) is not int or k < 0 or k > m
+            or isinstance(ridge, bool) or not isinstance(ridge, (int, float)) or ridge <= 0.0 or ridge != ridge or ridge == float("inf")
+            or method not in ("plain", "lazy", "stochastic")
+            or isinstance(eta, bool) or not isinstance(eta, (int, float)) or not (0.0 < float(eta) < 1.0)):
+        raise ValueError("invalid k, ridge, method, or eta")
+    has_matroid = groups is not None or quotas is not None
+    if has_matroid:
+        if method == "stochastic":
+            raise ValueError("stochastic greedy supports cardinality constraints only")
+        if (not isinstance(groups, torch.Tensor) or groups.dtype != torch.int64 or groups.shape != (m,)
+                or not isinstance(quotas, torch.Tensor) or quotas.dtype != torch.int64 or quotas.ndim != 1
+                or bool((groups < -1).any()) or bool((groups >= quotas.numel()).any()) or bool((quotas < 0).any())):
+            raise ValueError("groups must be int64 (m,) in {-1..T-1} and quotas int64 (T,) >= 0")
+        n_groups, n_req = int(quotas.numel()), int(quotas.sum().item())
+        if n_req > k or any(int(quotas[t].item()) > int((groups == t).sum().item()) for t in range(n_groups)):
+            raise ValueError("infeasible quotas")
+
+    Xf = X.to(dtype=torch.float64)
+    dev, lam = Xf.device, float(ridge)
+    eye_r = torch.eye(r, dtype=torch.float64, device=dev)
+    H, selected, chosen, evaluations = eye_r / lam, torch.zeros(m, dtype=torch.bool, device=dev), [], 0
+    if has_matroid:
+        b, counts, excess, g_clamped = k - n_req, torch.zeros(n_groups, dtype=torch.int64, device=dev), 0, groups.clamp_min(0)
+
+    def _add(j: int, u: torch.Tensor) -> None:
+        nonlocal H, excess
+        chosen.append(j)
+        selected[j] = True
+        H = H - torch.outer(u, u) / (1.0 + float((Xf[j] * u).sum().item()))
+        if has_matroid:
+            g = int(groups[j].item())
+            if g < 0:
+                excess += 1
+            else:
+                excess += int(int(counts[g].item()) >= int(quotas[g].item()))
+                counts[g] += 1
+
+    if method == "plain":
+        lev = Xf.square().sum(dim=1) / lam
+        for _ in range(k):
+            avail = ~selected if (not has_matroid or excess < b) else ((~selected) & (groups >= 0) & (counts < quotas)[g_clamped])
+            evaluations += int(avail.sum().item())
+            j = int(torch.log1p(lev.clamp_min(0.0)).masked_fill(~avail, float("-inf")).argmax().item())
+            u = H @ Xf[j]
+            denom = 1.0 + float((Xf[j] * u).sum().item())
+            _add(j, u)
+            lev = lev - (Xf @ u).square() / denom
+    elif method == "lazy":
+        U, evaluations, active = torch.log1p((Xf.square().sum(dim=1) / lam).clamp_min(0.0)), m, torch.ones(m, dtype=torch.bool, device=dev)
+        for _ in range(k):
+            if has_matroid and excess >= b:
+                active = active & (groups >= 0) & (counts < quotas)[g_clamped]
+            while True:
+                j = int(U.masked_fill(~active, float("-inf")).argmax().item())
+                u = H @ Xf[j]
+                dj = float(torch.log1p((Xf[j] * u).sum().clamp_min(0.0)).item())
+                evaluations += 1
+                U[j] = dj
+                other = active.clone()
+                other[j] = False
+                if not bool(other.any()):
+                    break
+                best_other = int(U.masked_fill(~other, float("-inf")).argmax().item())
+                u_other = float(U[best_other].item())
+                if dj > u_other or (dj == u_other and j < best_other):
+                    break
+            active[j] = False
+            _add(j, u)
+    else:
+        s_base = 0 if k == 0 else int(torch.ceil(torch.tensor((m / k) * float(-torch.tensor(float(eta)).log().item()))).item())
+        for _ in range(k):
+            rem = torch.nonzero(~selected, as_tuple=False).squeeze(1)
+            s_t = min(int(rem.numel()), s_base)
+            cand = rem[torch.randperm(int(rem.numel()), generator=generator, device=dev)[:s_t]]
+            deltas = torch.log1p(((Xf[cand] @ H) * Xf[cand]).sum(dim=1).clamp_min(0.0))
+            evaluations += s_t
+            j = int(cand[int(deltas.argmax().item())].item())
+            _add(j, H @ Xf[j])
+
+    subset = torch.tensor(chosen, dtype=torch.int64, device=dev)
+    objective = 0.0 if k == 0 else float(2.0 * torch.linalg.cholesky(0.5 * ((A := eye_r + (Xf[subset].T @ Xf[subset]) / lam) + A.T)).diagonal().log().sum().item())
+
+    def _cert_upper(scores: torch.Tensor) -> float:
+        n_rem = min(k, m - int(subset.numel()))
+        top_sum = 0.0 if n_rem == 0 else float(torch.topk(scores.masked_fill(selected, float("-inf")), n_rem).values.sum().item())
+        if not has_matroid:
+            return objective + top_sum
+        s_clean = scores.masked_fill(selected, 0.0)
+        return objective + min(top_sum, float((s_clean * _quota_oracle(s_clean, groups, quotas, k)).sum().item()))
+
+    upper = _cert_upper(torch.log1p(((Xf @ H) * Xf).sum(dim=1).clamp_min(0.0)).masked_fill(selected, 0.0))
+    res: dict[str, torch.Tensor | float | int | str] = {
+        "subset": subset, "objective": objective, "upper": upper, "gap": upper - objective,
+        "evaluations": evaluations, "method": method,
+    }
+    if method == "lazy":
+        res["upper_stale"] = _cert_upper(U)
+    return res

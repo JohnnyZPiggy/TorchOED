@@ -81,6 +81,7 @@ def _maximin_interior(
         ap = min(1.0, 0.99 * min(_max_step(w, dw), _max_step(s, ds)))
         ad = min(1.0, 0.99 * min(_max_step(lam, dlam), _max_step(z, dz)))
         w, s, t = w + ap * dw, s + ap * ds, t + ap * dt
+        w = w / w.sum()  # rounding drift; weighted_information accepts 64 eps
         lam, z, nu = lam + ad * dlam, z + ad * dz, nu + ad * dnu
     assert best is not None
     return best

@@ -204,6 +204,7 @@ def box_maximin_design(
     max_rounds: int = 50,
     whiten: bool = False,
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
+    master: str = "frank_wolfe",
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215).
 
@@ -213,6 +214,10 @@ def box_maximin_design(
     """
     if criterion not in ("D", "A"):
         raise ValueError("criterion must be 'D' or 'A'")
+    if master not in ("frank_wolfe", "interior"):
+        raise ValueError("master must be 'frank_wolfe' or 'interior'")
+    if master == "interior" and criterion != "D":
+        raise ValueError("master='interior' is only supported for criterion='D'")
     if criterion == "A" and (whiten or metric_hessian_bounds is not None):
         raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
     if metric_hessian_bounds is not None and not whiten:
@@ -261,7 +266,10 @@ def box_maximin_design(
     best_w: torch.Tensor | None = None
     for rnd in range(1, max_rounds + 1):
         F_stack = torch.stack([b[3] for b in boxes], dim=0)
-        res = maximin_design(F_stack, criterion, tol=tol)
+        m_use = "frank_wolfe" if len(boxes) == 1 else master
+        res = maximin_design(F_stack, criterion, tol=tol, method=m_use) if criterion == "D" else maximin_design(F_stack, criterion, tol=tol)
+        if m_use == "interior" and not _fin(float(res["ratio_bound"])):
+            res = maximin_design(F_stack, criterion, tol=tol, method="frank_wolfe")
         w_t = res["weights"]
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()

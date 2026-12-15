@@ -1,0 +1,691 @@
+{
+  "environment": {
+    "source_sha": "33a18a8be7969aea0e628a75183a8a31c334b929",
+    "gpu": "Tesla T4",
+    "nvidia_smi": "580.82.07, 15360 MiB",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cpu": "x86_64",
+    "cpu_threads": 1,
+    "host_cpus": 2
+  },
+  "rows": {
+    "f32:D:multiplicative:100000": {
+      "case": "f32:D:multiplicative:100000",
+      "cuda_float32": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 10.721045198999946,
+        "peak_rss_bytes": 1050558464,
+        "value": 12.056769068535974,
+        "efficiency_bound": 0.9999908791077907,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 44978176
+      },
+      "cpu_float32": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 39.26643413000011,
+        "peak_rss_bytes": 606662656,
+        "value": 12.056769068535974,
+        "efficiency_bound": 0.9999908791077537,
+        "iterations": 2000.0
+      },
+      "cuda_float64": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 10.074414235999939,
+        "peak_rss_bytes": 954134528,
+        "value": 12.056769068535969,
+        "efficiency_bound": 0.9999908791077428,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 34923008
+      },
+      "cpu_float64": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 36.688204310999936,
+        "peak_rss_bytes": 585347072,
+        "value": 12.05676906853597,
+        "efficiency_bound": 0.9999908791077429,
+        "iterations": 2000.0
+      },
+      "cuda_f64_over_f32": 0.94,
+      "cpu_f64_over_f32": 0.934
+    },
+    "f32:D:away:100000": {
+      "case": "f32:D:away:100000",
+      "cuda_float32": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 5.639397889000065,
+        "peak_rss_bytes": 1209847808,
+        "value": 12.056769774528576,
+        "efficiency_bound": 0.9999990784663472,
+        "iterations": 1639.0,
+        "peak_cuda_bytes": 42121728
+      },
+      "cpu_float32": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 11.18040755300035,
+        "peak_rss_bytes": 602435584,
+        "value": 12.056769774498942,
+        "efficiency_bound": 0.9999990285823611,
+        "iterations": 1612.0
+      },
+      "cuda_float64": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 3.480838448999748,
+        "peak_rss_bytes": 1034346496,
+        "value": 12.056769774527819,
+        "efficiency_bound": 0.9999990025590417,
+        "iterations": 1638.0,
+        "peak_cuda_bytes": 42122752
+      },
+      "cpu_float64": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          10
+        ],
+        "seconds": 6.328239697000299,
+        "peak_rss_bytes": 597078016,
+        "value": 12.056769774527767,
+        "efficiency_bound": 0.999999002559036,
+        "iterations": 1638.0
+      },
+      "cuda_f64_over_f32": 0.617,
+      "cpu_f64_over_f32": 0.566
+    },
+    "f32:D:multiplicative:1000000": {
+      "case": "f32:D:multiplicative:1000000",
+      "cuda_float32": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cpu_float32": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cuda_float64": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 92.474464635,
+        "peak_rss_bytes": 954339328,
+        "value": 13.531276343328445,
+        "efficiency_bound": 0.9999824341276421,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 272522240
+      },
+      "cpu_float64": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      }
+    },
+    "f32:D:away:1000000": {
+      "case": "f32:D:away:1000000",
+      "cuda_float32": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 17.788453853000192,
+        "peak_rss_bytes": 1193840640,
+        "value": 13.531279571556531,
+        "efficiency_bound": 0.9999957921829119,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 344521216
+      },
+      "cpu_float32": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 110.72082571400006,
+        "peak_rss_bytes": 899174400,
+        "value": 13.531279571557494,
+        "efficiency_bound": 0.9999957924989455,
+        "iterations": 2000.0
+      },
+      "cuda_float64": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 11.57094779299996,
+        "peak_rss_bytes": 1034035200,
+        "value": 13.531279571556619,
+        "efficiency_bound": 0.9999957920296701,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 344522240
+      },
+      "cpu_float64": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 85.8251101220003,
+        "peak_rss_bytes": 899518464,
+        "value": 13.531279571556617,
+        "efficiency_bound": 0.9999957920296717,
+        "iterations": 2000.0
+      },
+      "cuda_f64_over_f32": 0.65,
+      "cpu_f64_over_f32": 0.775
+    },
+    "approximate:A:multiplicative:1000000": {
+      "case": "approximate:A:multiplicative:1000000",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 114.0993822129999,
+        "peak_rss_bytes": 969420800,
+        "value": -2.6031807907657236,
+        "efficiency_bound": 0.9996056985236789,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 360524288
+      },
+      "cpu": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cuda_profiler": {
+        "status": "PASS",
+        "profiled_iterations": 30,
+        "family_shares_pct": {
+          "Gram": 75.89,
+          "factorization/solve": 12.95,
+          "sensitivity/reduction": 2.23,
+          "top-k": 0.0,
+          "projection": 0.0,
+          "other": 8.93
+        },
+        "sync_count": 136,
+        "syncs_per_iter": 4.533,
+        "top10_cuda_kernels_us": [
+          {
+            "name": "volta_dgemm_64x64_nt",
+            "self_cuda_us": 1142343.92
+          },
+          {
+            "name": "volta_dgemm_64x64_tt",
+            "self_cuda_us": 302785.19
+          },
+          {
+            "name": "void batch_trsm_right_kernel<double, 64, 4, 3, false, true, false>(cublasTrsmBatchParams2<double>, double, double const*, int)",
+            "self_cuda_us": 246270.39
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1})",
+            "self_cuda_us": 93232.56
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>, false>(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>)",
+            "self_cuda_us": 43557.89
+          },
+          {
+            "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4>)",
+            "self_cuda_us": 27951.44
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1})",
+            "self_cuda_us": 21648.36
+          },
+          {
+            "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4>)",
+            "self_cuda_us": 12133.84
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 3ul>, false>(int, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 3ul>)",
+            "self_cuda_us": 3025.29
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#1}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, false>(int, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#1}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>)",
+            "self_cuda_us": 2522.56
+          }
+        ],
+        "peak_cuda_bytes": 360524288,
+        "peak_rss_bytes": 1182162944
+      }
+    },
+    "approximate:A:away:1000000": {
+      "case": "approximate:A:away:1000000",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          1000000,
+          10
+        ],
+        "seconds": 25.874900990999777,
+        "peak_rss_bytes": 1043492864,
+        "value": -2.6032728519385313,
+        "efficiency_bound": 0.997958012352244,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 528534528
+      },
+      "cpu": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cuda_profiler": {
+        "status": "PASS",
+        "profiled_iterations": 30,
+        "family_shares_pct": {
+          "Gram": 64.7,
+          "factorization/solve": 3.36,
+          "sensitivity/reduction": 6.35,
+          "top-k": 0.0,
+          "projection": 0.12,
+          "other": 25.47
+        },
+        "sync_count": 606,
+        "syncs_per_iter": 20.2,
+        "top10_cuda_kernels_us": [
+          {
+            "name": "void gemv2T_kernel_val<int, int, double, double, double, double, 128, 16, 2, 2, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>, double, double)",
+            "self_cuda_us": 319222.38
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>)",
+            "self_cuda_us": 46245.38
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1})",
+            "self_cuda_us": 40997.31
+          },
+          {
+            "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4>)",
+            "self_cuda_us": 24615.91
+          },
+          {
+            "name": "volta_dgemm_64x64_tt",
+            "self_cuda_us": 23221.59
+          },
+          {
+            "name": "volta_dgemm_64x64_tn",
+            "self_cuda_us": 23213.14
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::BUnaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 2ul>, false>(int, at::native::BUnaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> >, std::array<char*, 2ul>)",
+            "self_cuda_us": 23200.44
+          },
+          {
+            "name": "void batch_trsm_right_kernel<double, 64, 4, 3, false, true, false>(cublasTrsmBatchParams2<double>, double, double const*, int)",
+            "self_cuda_us": 18884.41
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>, false>(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>)",
+            "self_cuda_us": 12376.57
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1})",
+            "self_cuda_us": 6003.53
+          }
+        ],
+        "peak_cuda_bytes": 528530944,
+        "peak_rss_bytes": 1283710976
+      }
+    },
+    "approximate:A:mirror:1000000": {
+      "case": "approximate:A:mirror:1000000",
+      "cuda": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cpu": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      }
+    },
+    "approximate:A:pdhg:1000000": {
+      "case": "approximate:A:pdhg:1000000",
+      "cuda": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cpu": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      }
+    },
+    "maximin:interior:200:1000:2": {
+      "case": "maximin:interior:200:1000:2",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          200,
+          1000,
+          2
+        ],
+        "seconds": 7.897221174000151,
+        "peak_rss_bytes": 1149501440,
+        "ratio_bound": 0.9999999320808306,
+        "worst_efficiency_lower": 0.7873919622663837,
+        "iterations": 14.0,
+        "peak_cuda_bytes": 66577920
+      },
+      "cpu": {
+        "status": "PASS",
+        "shape": [
+          200,
+          1000,
+          2
+        ],
+        "seconds": 5.179750326999965,
+        "peak_rss_bytes": 640016384,
+        "ratio_bound": 0.9999999319489976,
+        "worst_efficiency_lower": 0.7873919622671174,
+        "iterations": 14.0
+      },
+      "cpu_over_cuda": 0.656,
+      "cuda_profiler": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 120s"
+      }
+    },
+    "maximin:interior:200:4000:2": {
+      "case": "maximin:interior:200:4000:2",
+      "cuda": {
+        "status": "FAIL",
+        "error": "ValueError: output exceeds element budget/int64 limit",
+        "peak_rss_bytes": 1074737152
+      },
+      "cpu": {
+        "status": "FAIL",
+        "error": "ValueError: output exceeds element budget/int64 limit",
+        "peak_rss_bytes": 603959296
+      }
+    },
+    "maximin:fw:200:1000:2": {
+      "case": "maximin:fw:200:1000:2",
+      "cuda": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      },
+      "cpu": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 150s"
+      }
+    },
+    "maximin:fw:8:2000:6": {
+      "case": "maximin:fw:8:2000:6",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          8,
+          2000,
+          6
+        ],
+        "seconds": 66.04194594699948,
+        "peak_rss_bytes": 1203568640,
+        "ratio_bound": 0.9467861802224689,
+        "worst_efficiency_lower": 0.4617940599162707,
+        "iterations": 2000.0,
+        "peak_cuda_bytes": 10576896
+      },
+      "cpu": {
+        "status": "PASS",
+        "shape": [
+          8,
+          2000,
+          6
+        ],
+        "seconds": 29.521035667000433,
+        "peak_rss_bytes": 603959296,
+        "ratio_bound": 0.946786180222466,
+        "worst_efficiency_lower": 0.46179405991627104,
+        "iterations": 2000.0
+      },
+      "cpu_over_cuda": 0.447,
+      "cuda_profiler": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 120s"
+      }
+    },
+    "exchange": {
+      "case": "exchange",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          6561,
+          15
+        ],
+        "seconds": 55.703226398999504,
+        "peak_rss_bytes": 1221672960,
+        "objective": 40.07154432742821,
+        "peak_cuda_bytes": 14144512
+      },
+      "cpu": {
+        "status": "PASS",
+        "shape": [
+          6561,
+          15
+        ],
+        "seconds": 41.900101724000706,
+        "peak_rss_bytes": 604221440,
+        "objective": 40.071544327428214
+      },
+      "cpu_over_cuda": 0.752,
+      "cuda_profiler": {
+        "status": "NOT_RUN",
+        "error": "TimeoutExpired after 120s"
+      }
+    },
+    "sensor": {
+      "case": "sensor",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          2000,
+          500
+        ],
+        "seconds": 15.125418446999902,
+        "peak_rss_bytes": 1016836096,
+        "value": 20.925009074427724,
+        "iterations": 3604.0,
+        "peak_cuda_bytes": 200586240
+      },
+      "cpu": {
+        "status": "PASS",
+        "shape": [
+          2000,
+          500
+        ],
+        "seconds": 75.01252679000027,
+        "peak_rss_bytes": 856838144,
+        "value": 20.92500907442771,
+        "iterations": 3604.0
+      },
+      "cpu_over_cuda": 4.959,
+      "cuda_profiler": {
+        "status": "PASS",
+        "profiled_iterations": 3604,
+        "family_shares_pct": {
+          "Gram": 76.94,
+          "factorization/solve": 14.36,
+          "sensitivity/reduction": 0.98,
+          "top-k": 0.0,
+          "projection": 0.0,
+          "other": 7.73
+        },
+        "sync_count": 93286,
+        "syncs_per_iter": 25.884,
+        "top10_cuda_kernels_us": [
+          {
+            "name": "volta_dgemm_128x64_tn",
+            "self_cuda_us": 6230417.16
+          },
+          {
+            "name": "volta_dgemm_128x64_nn",
+            "self_cuda_us": 2588675.48
+          },
+          {
+            "name": "void kernel_trsm_l_mul32<double, 8, false, false, false, false>(int, int, double const*, double const*, int, double*, int, double, int)",
+            "self_cuda_us": 1774774.18
+          },
+          {
+            "name": "volta_dgemm_64x64_lower_nt",
+            "self_cuda_us": 793160.87
+          },
+          {
+            "name": "void kernel<getrf_wo_pivot_params_<double, 0, 128, 1, 32, 32, 36, 8, 1, 1> >(int, int, void*, int, void*, int, int, int, int, int, int*)",
+            "self_cuda_us": 429922.56
+          },
+          {
+            "name": "void at::native::sbtopk::gatherTopK<double, unsigned int, 1, false>(at::cuda::detail::TensorInfo<double const, unsigned int>, unsigned int, unsigned int, bool, unsigned int, unsigned int, at::cuda::detail::TensorInfo<double, unsigned int>, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, double*)",
+            "self_cuda_us": 128102.17
+          },
+          {
+            "name": "volta_dgemm_64x64_nn",
+            "self_cuda_us": 91673.58
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul>)",
+            "self_cuda_us": 65606.04
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1})",
+            "self_cuda_us": 59714.06
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1})",
+            "self_cuda_us": 55817.72
+          }
+        ],
+        "peak_cuda_bytes": 200586240,
+        "peak_rss_bytes": 5058867200
+      }
+    },
+    "subset": {
+      "case": "subset",
+      "cuda": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          32
+        ],
+        "seconds": 4.451775439000812,
+        "peak_rss_bytes": 1064873984,
+        "value": 167.4998167291762,
+        "iterations": 500.0,
+        "peak_cuda_bytes": 436699136
+      },
+      "cpu": {
+        "status": "PASS",
+        "shape": [
+          100000,
+          32
+        ],
+        "seconds": 28.773456321000594,
+        "peak_rss_bytes": 1034870784,
+        "value": 167.49981672917622,
+        "iterations": 500.0
+      },
+      "cpu_over_cuda": 6.463,
+      "cuda_profiler": {
+        "status": "PASS",
+        "profiled_iterations": 500,
+        "family_shares_pct": {
+          "Gram": 49.36,
+          "factorization/solve": 31.84,
+          "sensitivity/reduction": 6.17,
+          "top-k": 0.0,
+          "projection": 0.0,
+          "other": 12.63
+        },
+        "sync_count": 4678,
+        "syncs_per_iter": 9.356,
+        "top10_cuda_kernels_us": [
+          {
+            "name": "volta_dgemm_64x64_nt",
+            "self_cuda_us": 1640596.33
+          },
+          {
+            "name": "void batch_trsm_left_kernel<double, 64, 4, 3, false, false, false>(cublasTrsmBatchParams2<double>, double, double const*, int)",
+            "self_cuda_us": 1204591.36
+          },
+          {
+            "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::func_wrapper_t<double, at::native::sum_functor<double, double, double>::operator()(at::TensorIterator&)::{lambda(double, double)#1}>, unsigned int, double, 4, 4>)",
+            "self_cuda_us": 178085.08
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<double, double, double, at::native::binary_internal::MulFunctor<double> > const&)::{lambda(int)#1})",
+            "self_cuda_us": 115778.66
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<2, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>, false>(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<double, double>(at::TensorIteratorBase&, double)::{lambda(double)#1}, std::array<char*, 2ul>)",
+            "self_cuda_us": 113387.58
+          },
+          {
+            "name": "volta_dgemm_128x64_tn",
+            "self_cuda_us": 108511.35
+          },
+          {
+            "name": "Memcpy DtoD (Device -> Device)",
+            "self_cuda_us": 107390.92
+          },
+          {
+            "name": "void gemv2T_kernel_val<int, int, double, double, double, double, 128, 16, 2, 2, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>, double, double)",
+            "self_cuda_us": 66429.03
+          },
+          {
+            "name": "volta_dgemm_64x64_tn",
+            "self_cuda_us": 55896.23
+          },
+          {
+            "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4> >(at::native::ReduceOp<double, at::native::ArgMaxOps<double>, unsigned int, long, 4, 4>)",
+            "self_cuda_us": 34747.4
+          }
+        ],
+        "peak_cuda_bytes": 436699136,
+        "peak_rss_bytes": 1941176320
+      }
+    },
+    "compile:D:pdhg:100000": {
+      "case": "compile:D:pdhg:100000",
+      "status": "NOT_COMPARABLE",
+      "error": "RecursionError: maximum recursion depth exceeded",
+      "peak_rss_bytes": 1463037952
+    },
+    "compile:A:pdhg:100000": {
+      "case": "compile:A:pdhg:100000",
+      "status": "NOT_COMPARABLE",
+      "error": "RecursionError: maximum recursion depth exceeded",
+      "peak_rss_bytes": 1471979520
+    }
+  }
+}

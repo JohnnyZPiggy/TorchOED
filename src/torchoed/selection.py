@@ -836,22 +836,20 @@ def select_subset_greedy(
         for _ in range(k):
             if has_matroid and excess >= b:
                 active = active & (groups >= 0) & (counts < quotas)[g_clamped]
+            fresh, batch = torch.zeros(m, dtype=torch.bool, device=dev), 64
             while True:
                 j = int(U.masked_fill(~active, float("-inf")).argmax().item())
-                u = H @ Xf[j]
-                dj = float(torch.log1p((Xf[j] * u).sum().clamp_min(0.0)).item())
-                evaluations += 1
-                U[j] = dj
-                other = active.clone()
-                other[j] = False
-                if not bool(other.any()):
+                if bool(fresh[j].item()):
                     break
-                best_other = int(U.masked_fill(~other, float("-inf")).argmax().item())
-                u_other = float(U[best_other].item())
-                if dj > u_other or (dj == u_other and j < best_other):
-                    break
+                stale = active & (~fresh)
+                take = min(batch, int(stale.sum().item()))
+                idx = torch.topk(U.masked_fill(~stale, float("-inf")), take).indices
+                U[idx] = torch.log1p(((Xf[idx] @ H) * Xf[idx]).sum(dim=1).clamp_min(0.0))
+                fresh[idx] = True
+                evaluations += take
+                batch *= 2
             active[j] = False
-            _add(j, u)
+            _add(j, H @ Xf[j])
     else:
         s_base = 0 if k == 0 else int(torch.ceil(torch.tensor((m / k) * float(-torch.tensor(float(eta)).log().item()))).item())
         for _ in range(k):

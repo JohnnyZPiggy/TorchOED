@@ -20,7 +20,7 @@ from torchoed import (
 
 _MODELS = {"linear": 1, "quadratic": 2}
 _CRITERIA = {"D", "A", "I"}
-STUDIO_ENDPOINTS = ("generate", "evaluate", "compare", "export", "import", "fit", "profile")
+STUDIO_ENDPOINTS = ("generate", "evaluate", "compare", "export", "import", "fit", "profile", "pareto")
 
 
 def studio(endpoint: str, body: dict[str, Any]) -> dict[str, Any] | str:

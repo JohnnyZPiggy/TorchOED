@@ -42,7 +42,7 @@ test_that("studio replays the published Studio examples", {
   path <- file.path(dirname(reticulate::import("torchoed_studio")$`__file__`),
                     "static", "replay.json")
   entries <- jsonlite::read_json(path, simplifyVector = FALSE)
-  expect_length(entries, 14L)
+  expect_length(entries, 15L)
   .norm <- function(x) {
     if (!is.list(x)) return(x)
     if (!is.null(names(x))) return(lapply(x[order(names(x))], .norm))
@@ -56,8 +56,12 @@ test_that("studio replays the published Studio examples", {
     request <- entries[[key]]$request
     result <- toe_studio(endpoint, request)
     expect_identical(result, py$studio(endpoint, request))
-    expect_equal(.norm(result), .norm(entries[[key]]$response),
-                 tolerance = 1e-10, info = key)
+    expected <- entries[[key]]$response
+    if (endpoint == "pareto") {  # solver residual near 1e-8: compare absolutely
+      expect_lte(abs(result$max_gap - expected$max_gap), 1e-10)
+      result$max_gap <- expected$max_gap <- NULL
+    }
+    expect_equal(.norm(result), .norm(expected), tolerance = 1e-10, info = key)
   }
   expect_error(toe_studio("delete", list()), "endpoint must be one of")
 })

@@ -43,12 +43,15 @@ def _topo_order(adj: torch.Tensor) -> list[int] | None:
     return order if len(order) == q else None
 
 
-def _obs_cov(B: torch.Tensor, sigma: torch.Tensor) -> torch.Tensor:
-    inv = torch.linalg.inv(torch.eye(B.shape[0], dtype=D) - B)
-    return (inv * sigma.square()[None, :]) @ inv.T
+def _int_cov(B: torch.Tensor, sigma: torch.Tensor, targets: list[int]) -> torch.Tensor:
+    B_t, var = B.clone(), sigma.square().clone()
+    if targets:
+        B_t[targets], var[targets] = 0.0, 1.0
+    inv = torch.linalg.inv(torch.eye(B.shape[0], dtype=D) - B_t)
+    return (inv * var[None, :]) @ inv.T
 
 
-def _fit_candidate_linear(adj: torch.Tensor, sigma_obs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, bool]:
+def _fit_candidate_linear(adj: torch.Tensor, sigma_obs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     q = int(adj.shape[0])
     B_c, var_c = torch.zeros((q, q), dtype=D), torch.empty(q, dtype=D)
     for j in range(q):
@@ -58,8 +61,7 @@ def _fit_candidate_linear(adj: torch.Tensor, sigma_obs: torch.Tensor) -> tuple[t
         else:
             w = torch.linalg.solve(sigma_obs[pa][:, pa], sigma_obs[pa, j])
             B_c[j, pa], var_c[j] = w, (sigma_obs[j, j] - (sigma_obs[j, pa] @ w)).clamp_min(1e-15)
-    sig_c = var_c.sqrt()
-    return B_c, sig_c, bool((_obs_cov(B_c, sig_c) - sigma_obs).abs().max().item() <= 1e-10)
+    return B_c, var_c.sqrt()
 
 
 def _longest_path_pair(adj: torch.Tensor, order: list[int]) -> tuple[int, int, int]:
@@ -117,31 +119,63 @@ def _build_case(case_id: str, q: int, scm: str, seed: int, budget_n: int, held_o
 
     src, dst, path_len = _longest_path_pair(adj, order)
     is_linear = scm == "linear-Gaussian"
-    sigma_obs = _obs_cov(B, sigma) if is_linear else None
-    total_effect = float(torch.linalg.inv(torch.eye(q, dtype=D) - B)[dst, src].item()) if is_linear else None
+    sigma_obs = _int_cov(B, sigma, []) if is_linear else None
+    total_effect = round(float(torch.linalg.inv(torch.eye(q, dtype=D) - B)[dst, src].item()), 10) if is_linear else None
 
-    cand_rows = []
-    for idx, c_adj in enumerate(cands):
-        row: dict = {"index": idx, "is_true": idx == 0, "prior": 0.125, "adj_sha256": _tensor_sha256(c_adj),
-                     "edges": [[int(k), int(j)] for j, k in torch.nonzero(c_adj, as_tuple=False).tolist()]}
+    candidates = []
+    for c_adj in cands:
+        cand: dict = {"adj": c_adj}
         if is_linear:
-            B_c, sig_c, eq = _fit_candidate_linear(c_adj, sigma_obs)
-            row.update(B_sha256=_tensor_sha256(B_c), sigma_sha256=_tensor_sha256(sig_c), observationally_equivalent=eq)
-        cand_rows.append(row)
+            B_c, sig_c = _fit_candidate_linear(c_adj, sigma_obs)
+            cand.update(B=B_c, sigma=sig_c)
+        candidates.append(cand)
 
     return {
         "id": case_id, "q": q, "scm": scm, "seed": seed, "budget_n": budget_n, "held_out": held_out,
-        "intervention_menu": [[]] + [[j] for j in range(q)], "intervention_std": 1.0,
-        "topological_order": order, "true_edges": [[int(k), int(j)] for j, k in torch.nonzero(adj, as_tuple=False).tolist()],
-        "tensors_sha256": {"adj": _tensor_sha256(adj), "B": _tensor_sha256(B), "sigma": _tensor_sha256(sigma)},
+        "topological_order": order, "adj": adj, "B": B, "sigma": sigma,
         "effect_pair": {"source": src, "target": dst, "path_length": path_len, "true_total_effect": total_effect},
-        "candidates": cand_rows,
+        "candidates": candidates,
+    }
+
+
+def cases():
+    for spec in SPECS:
+        yield _build_case(*spec)
+
+
+def record(case: dict) -> dict:
+    q, adj, B, sigma, is_linear = case["q"], case["adj"], case["B"], case["sigma"], case["scm"] == "linear-Gaussian"
+    menu = [[]] + [[j] for j in range(q)]
+    true_covs = [_int_cov(B, sigma, t) for t in menu] if is_linear else None
+    cand_rows = []
+    for idx, cand in enumerate(case["candidates"]):
+        c_adj = cand["adj"]
+        row: dict = {"index": idx, "is_true": idx == 0, "prior": 0.125, "adj_sha256": _tensor_sha256(c_adj),
+                     "edges": [[int(k), int(j)] for j, k in torch.nonzero(c_adj, as_tuple=False).tolist()]}
+        if is_linear:
+            B_c, sig_c = cand["B"], cand["sigma"]
+            row.update(
+                observationally_equivalent=bool((_int_cov(B_c, sig_c, []) - true_covs[0]).abs().max().item() <= 1e-10),
+                interventionally_identical=all(
+                    bool((_int_cov(B_c, sig_c, t) - true_covs[i]).abs().max().item() <= 1e-10) for i, t in enumerate(menu)
+                ),
+            )
+        else:
+            row["interventionally_identical"] = None
+        cand_rows.append(row)
+    return {
+        "id": case["id"], "q": q, "scm": case["scm"], "seed": case["seed"], "budget_n": case["budget_n"],
+        "held_out": case["held_out"], "intervention_menu": menu, "intervention_std": 1.0,
+        "topological_order": case["topological_order"],
+        "true_edges": [[int(k), int(j)] for j, k in torch.nonzero(adj, as_tuple=False).tolist()],
+        "tensors_sha256": {"adj": _tensor_sha256(adj), "B": _tensor_sha256(B), "sigma": _tensor_sha256(sigma)},
+        "effect_pair": case["effect_pair"], "candidates": cand_rows,
     }
 
 
 def build_manifest() -> dict:
     return {"frozen": FROZEN, "torch_version": torch.__version__, "platform": platform.platform(),
-            "simulation_seeds": [0, 1, 2, 3, 4], "cases": [_build_case(*spec) for spec in SPECS]}
+            "simulation_seeds": [0, 1, 2, 3, 4], "cases": [record(case) for case in cases()]}
 
 
 if __name__ == "__main__":

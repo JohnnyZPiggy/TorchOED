@@ -21,9 +21,9 @@
 
 ## Fixed evaluation metrics & baselines (not computed here)
 
-- **Graph recovery:** posterior mass on the true graph and SHD of the MAP graph within the `K = 8` family.
+- **Graph recovery:** posterior mass on the candidates with `interventionally_identical = true`, and SHD as the smallest SHD to the truth within the highest-mass class of identical candidates (candidates that add a zero-weight edge from a non-descendant induce the same distribution under every intervention in the menu, so no design can separate them from the truth).
 - **Effect estimation (linear cases):** squared error of the posterior-mean total effect for `(i, j)`.
-- **Utility:** log posterior of the true graph.
+- **Utility:** log of the posterior mass on the candidates with `interventionally_identical = true`.
 - **Baselines at matched `n`:** observational only, uniform random single-node interventions, §265 parameter allocation, §267 graph allocation.
 - **Data simulation seeds:** `0, 1, 2, 3, 4` (fixed).
 

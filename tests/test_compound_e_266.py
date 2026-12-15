@@ -88,7 +88,7 @@ def test_certificate_validity_independent_oracle() -> None:
             t0 = max(float(np.linalg.eigvalsh(0.5 * (M0 + M0.T))[0]) * 0.9, 1e-8)
             z0 = np.concatenate([xi0, [t0]])
             opt = scipy_opt.minimize(neg_obj, z0, method="SLSQP", bounds=bounds, constraints=cons, options={"ftol": 1e-10, "maxiter": 200})
-            if opt.success and eig_con(opt.x) >= -1e-7 and abs(np.sum(opt.x[:m]) - 1.0) <= 1e-7:
+            if np.isfinite(opt.x).all() and np.clip(opt.x[:m], 0.0, None).sum() > 0.0:
                 xi_opt = np.clip(opt.x[:m], 0.0, None)
                 xi_opt /= xi_opt.sum()
                 M_opt = (F_np * xi_opt[:, None]).T @ F_np
@@ -112,3 +112,13 @@ def test_lambda_e_zero_consistency() -> None:
     res_c = compound_design(F, (0.6, 0.4, 0.0), tol=1e-11)
     val_c = 0.6 * float(res_c["objectives"][0].item()) + 0.4 * float(res_c["objectives"][1].item())
     assert abs(res_e["value"] - val_c) <= 1e-10
+
+
+def test_double_min_eigenvalue_q_subproblem() -> None:
+    F = torch.tensor([[1.0, 0.0], [0.0, 1.0], [0.9, 0.9]], dtype=torch.float64)
+    init = torch.tensor([0.5, 0.5, 0.0], dtype=torch.float64)
+    res_opt = compound_e_design(F, (0.0, 0.0, 1.0), init=init, max_iter=0)
+    res_id = compound_e_design(F, (0.0, 0.0, 1.0), init=init, max_iter=0, q_steps=0)
+    assert res_opt["multiplicity"] == 2 and res_id["multiplicity"] == 2
+    assert res_opt["gap"] <= 1e-12
+    assert abs(res_id["gap"] - math.log(1.62)) <= 1e-12

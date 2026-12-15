@@ -306,6 +306,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - NVIDIA L4 run 2 ([p5-approx-curves-gpu-run2](../reports/p5-approx-curves-gpu-run2/summary.md), #1220): 43/52 PASS (part (a) A curves 40/40 PASS with CUDA/CPU 2.27×–9.02×; part (b) `m = 10⁷` 3/12 PASS, 1 RUNNING, 8 NOT_RUN when reclaimed: D pairwise 78.833 s / 3616.5 MB, D away 90.659 s / 3688.5 MB, A pairwise 809.877 s / 6248.5 MB). Tesla T4 run 3 at `m = 10⁷` ([p5-approx-curves-gpu-run3](../reports/p5-approx-curves-gpu-run3/summary.md), #1236): 6/9 PASS, 3/9 RowTimeout at 1200 s; D pairwise 124.412–286.582 s, D away 115.035–285.184 s, A pairwise 597.177 s, A away 662.115 s, peak GPU memory 6248.5 MB (different GPUs, not a same-host curve).
 - Tesla T4 run 4 at `m = 10⁷` ([p5-approx-curves-gpu-run4](../reports/p5-approx-curves-gpu-run4/summary.md), PR #1259): the 3 remaining A rows completed 3/3 PASS within the 2400 s row limit (seed 1 pairwise 1627.176 s / 6168.5 MB, seed 1 away 1860.725 s / 5368.5 MB, seed 0 away 1513.948 s / 5368.5 MB; min efficiency bound `0.999999000070`).
 - Screened multiplicative and away-step D on CUDA (NVIDIA L4) to `m = 10⁷` ([p5-screen-gpu-2](../reports/p5-screen-gpu-2/), PR #1530): 18/18 PASS, `|Δ value| ≤ 1.04e-11`; at `m = 10⁷` screening speeds up multiplicative by `24.0×` and away-step by `2.69×`, and CPU beats CUDA once roughly 40 rows remain.
+- PDHG D-optimal at `m = 10⁶`, `p = 10` on Tesla T4 ([p5-pdhg-cuda-1765](../reports/p5-pdhg-cuda-1765/summary.md), #1765): **PASS** in `90` iterations (`2007.52 s`, `efficiency_bound = 0.9999994894315051`, `3.45 CU`); CUDA A-optimal is **NOT_RUN** (stopped after `>7500 s` on T4; total session `9511.0 s`).
 
 ### Limitations
 
@@ -362,10 +363,11 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 - For Pyro 1.9.2 `nmc_eig` reuse-check facts, see the Infrastructure Reference comparisons bullet above ([p7-pyro-oed-reuse](../reports/p7-pyro-oed-reuse/summary.md), #1140/#1144).
 - DAD location-finding benchmark (`K = 2`, `T = 30`) on NVIDIA L4 ([p7-dad-location](../reports/p7-dad-location/), PR #1586): **NO MATCH** as-is — sPCE `5.038 ± 0.047` vs published `10.926 ± 0.036`; Random baseline `8.270 ± 0.042` matches the published `8.303`. Run 2 with the paper optimizer on Tesla T4 ([p7-dad-location-2](../reports/p7-dad-location-2/), PR #1619): **NO MATCH** as-is — sPCE `10.488 ± 0.043` vs published `10.926 ± 0.036` (training collapse removed; Random `8.291 ± 0.043` matches `8.303`).
+- DAD location-finding Run 3 on NVIDIA L4 keeping Adam state across stages ([p7-dad-location-3](../reports/p7-dad-location-3/summary.md), #1625, PR #1861): **MATCH** on sPCE (`10.839 ± 0.040` vs published `10.926 ± 0.036`, `|Δ| = 0.0870 ≤ 0.1084`, single training seed, `14,061.58 s`, `11.06 CU` this run); sNMC remains lower than published (`11.586 ± 0.068` vs `12.382 ± 0.095`).
 
 ### Limitations
 
-- DAD location-finding remains NO MATCH as-is after the paper-optimizer re-run (#1591, PR #1619); a run with the paper's policy architecture is queued (#1625); EIG bounds are Monte Carlo estimates in float64, not interval certificates.
+- DAD Run 3 is a single training seed with a remaining sNMC gap (`11.586` vs `12.382`); EIG bounds are Monte Carlo estimates in float64, not interval certificates.
 
 ## Robust and game-theoretic design (P9 work-ahead)
 
@@ -429,6 +431,110 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 ### Limitations
 
 - Bounds are float64 bounds, not interval certificates; evaluation-set selection with a stated standard error ([Math] #1452) remains open in [capability matrix](CAPABILITY_MATRIX.md).
+
+## GPU information primitives (P11)
+
+### Method
+
+- Float32 Gram search with certified float64 verification and finish for D-optimal multiplicative and away-step solvers ([P11 gate §246, §250, §253](P11_GATE.md)); mixed-precision error bounds certify the final float64 iterate, not intermediate float32 steps.
+
+### Measurements
+
+- CPU float32 Gram search is **negative** at `m = 100,000, p = 10` (`tol = 1e-4`): multiplicative `gram="float32"` took `38.96 s` vs `31.64 s` for `float64` (`0.812×`, [p11-float32-multiplicative](../reports/p11-float32-multiplicative/summary.md)), and away-step `gram="float32"` took `8.014 s` vs `5.814 s` (`0.726×`, [p11-float32-away](../reports/p11-float32-away/summary.md)).
+- Partial NVIDIA L4 same-host profile ([p11-profile-cuda](../reports/p11-profile-cuda/summary.md)): at `m = 10⁵`, CUDA beat CPU on multiplicative D (`2.62×`) and A (`7.51×`) and lost on away D (`0.75×`) and PDHG D/A (`0.70×` / `0.81×`); at `m = 10⁶` D, CUDA beat CPU on multiplicative (`3.90×`), away (`2.38×`), and mirror (`2.53×`), with float32 search + float64 verification taking `3.83 s + 0.020 s` (bound `0.999982`) on multiplicative D. The worker exited 137 on `10⁶` D-PDHG, leaving `10⁶` A, exchange, maximin, sensor, and subset rows `NOT_RUN`.
+
+### Limitations
+
+- Float32 Gram search gives no CPU speed-up; the L4 profile is partial (`NOT_RUN` beyond `10⁶` D) and certified float32 A sensitivities remain open.
+
+## Differentiable design layers (P12)
+
+### Method
+
+- Implicit differentiation of exact/approximate D-optimal (`d_optimal_layer`, [P12 gate §248](P12_GATE.md)), entropic D-optimal (`entropic_d_layer`, [§249](P12_GATE.md)), matrix-free CG adjoint (`adjoint="cg"`, [§251](P12_GATE.md)), relaxation-rounding sensitivity bounds ([§252](P12_GATE.md)), and entropic A/I-optimal (`entropic_linear_layer`, [§255](P12_GATE.md)) layers.
+
+### Measurements
+
+- End-to-end gradient check ([p12-layer-demo](../reports/p12-layer-demo/summary.md)): autograd matches central differences to relative error `8.56e-11` (`θ ∈ {0.5, 2.0}`).
+- Unrolled vs implicit differentiation ([p12-unrolled-vs-implicit](../reports/p12-unrolled-vs-implicit/summary.md)): implicit differentiation achieves relative gradient error `2.02e-08`–`7.88e-07` with `213–281 MiB` peak RSS up to `m = 10⁵, p = 10` (`0.034 s` backward), whereas unrolled differentiation reaches up to `2.88` relative error at 100 steps and skips 1,000/10,000 steps at `m = 10⁵` (`27.2–272 GB` estimated).
+- Matrix-free CG adjoint is **negative** on CPU for `p ≤ 30` ([p12-cg-adjoint](../reports/p12-cg-adjoint/summary.md)): gradients agree with Woodbury to `8.30e-15`–`3.92e-14`, but backward takes `10.0×`–`26.1×` longer (`20.189 s` vs `1.102 s` at `m = 10⁵, p = 30`) with similar peak RSS (`1172.6` vs `1174.3 MB`) because the forward Newton pass still uses Woodbury.
+
+### Limitations
+
+- Implicit derivatives of `d_optimal_layer` are undefined at degenerate optima (active-set ties or non-unique support); degenerate-regime handling remains open.
+
+## Decision-focused design (P13)
+
+### Method
+
+- Exact finite-state/action `evsi` ([P13 gate §254](P13_GATE.md)), Gaussian-linear `gaussian_evsi` (exact `J = 2`, smoothed reparameterised, and plain MC, [§256](P13_GATE.md)), and distributionally robust `worst_case_risk` / `robust_evsi` over TV and KL balls ([§261](P13_GATE.md)).
+
+### Reference comparisons and measurements
+
+- Frozen P13 cases (`P13-C1..C3`, [p13-decision-example](../reports/p13-decision-example/summary.md)): max-net-EVSI matches max-EIG on `P13-C1` (`2.233474`), and beats max-EIG by `+1.299939` net EVSI on `P13-C2` (`0.399939` vs `-0.900000`) and `+0.057431` on `P13-C3` (`-0.018960` vs `-0.076391`).
+- Continuous pricing example ([p13-pricing](../reports/p13-pricing/summary.md)): without cost (`k = 0`), max-EVSI beats max-EIG by `1.4%` (`1.7958` vs `1.7715`); at cost `k = 0.1`, max-net-EVSI beats max-EIG by `+59.3%` (`0.9106` vs `0.5715`), and LBFGS recovers the global optimum on `16/20` (`k = 0`) and `19/20` (`k = 0.1`) starts.
+
+### Limitations
+
+- In the merged `p13-decision-example` run, all 60 TV/KL `robust_evsi` brackets hit `max_iter = 2000` and stayed loose (including negative lower ends on `P13-C1`), leaving `P13-C1` and top `P13-C2` designs unseparated.
+
+## Training-data selection (P14)
+
+### Method
+
+- Certified submodular logdet selection with token budgets (`select_subset_budget`, [P14 gate §258](P14_GATE.md)), group quotas (`select_subset_groups`, [§259](P14_GATE.md)), batched lazy/stochastic greedy (`select_subset_greedy`, [§263](P14_GATE.md)), and V-optimal selection ([P10 §219](P10_GATE.md)).
+
+### Measurements
+
+- Protocol v1 on BANKING77 / SmolLM2-135M ([p14-w87](../reports/p14-w87/summary.md)) was uninformative because the frozen-logit LoRA head did not learn: every method, including `full_pool` (`0.0140 ± 0.0028`), stayed near chance (`1/77 = 0.0130`). Protocol v2 ([p14-w87-v2](../reports/p14-w87-v2/summary.md)) replaced it with an L2-regularized L-BFGS linear probe (`full_pool` held-out accuracy `0.8263`) on the same cached features.
+
+| Method | Held-out acc (`k = 500`) | Held-out acc (`k = 2000`) | Report |
+|---|---:|---:|---|
+| `random` (3 seeds) | `0.4985 ± 0.0163` | `0.7258 ± 0.0058` | [p14-w87-v2](../reports/p14-w87-v2/summary.md) |
+| `diversity` (det.) | `0.0919` | `0.5948` | [p14-w87-v2](../reports/p14-w87-v2/summary.md) |
+| `gradient` (det.) | `0.2847` | `0.5240` | [p14-w87-v2](../reports/p14-w87-v2/summary.md) |
+| `logdet` (det.) | `0.1679` | `0.5240` | [p14-w87-v2](../reports/p14-w87-v2/summary.md) |
+| `logdet_budget` (matched tokens; `random_budget`: `0.4956` / `0.7251`) | `0.3877` (`\|S\| = 844`) | `0.6172` (`\|S\| = 2519`) | [p14-w87-cost](../reports/p14-w87-cost/summary.md) |
+| `logdet_groups` (77 clusters, 3 seeds; `lazy_groups`: `0.3830` / `0.6665`) | `0.3831 ± 0.0101` | `0.6663 ± 0.0148` | [p14-w87-groups](../reports/p14-w87-groups/summary.md) |
+| `v_opt` (det.) | `0.2802` | `0.6036` | [p14-w87-v](../reports/p14-w87-v/summary.md) |
+
+- **Plain conclusion:** random selection won on BANKING77 v2 at both `k = 500` and `k = 2000`; every information criterion tested (`logdet`, token budget, cluster quotas, and V-optimal) over-selected high-norm rows (`2.31×`–`3.71×` pool mean `‖x‖²`) and trailed `random` by `0.059`–`0.407`.
+- Synthetic scaling to `m = 10⁶` (`d = 64, k = 100`, [p14-w86-scale](../reports/p14-w86-scale/summary.md)): `plain` finishes in `9.58 s` (`1.76 GB` RSS), `stochastic (η = 0.1)` in `4.68 s`, and `lazy` matches `plain` identically with `24.2×` fewer evaluations (`4.13M` vs `100.0M`) but slower wall time (`17.08 s`) on dense data.
+- Gaussian sketch bounds ([p14-w86-scale](../reports/p14-w86-scale/summary.md)): on the full-rank `576`-dim BANKING77 pool, sketch dimensions `r ∈ {16, 64, 128}` give `ε ∈ [8.82, 46.13] ≥ 1`, so all §258 (f) distortion bounds are **void** and sketched objectives underestimate `f_true` by `31.9%`–`94.4%`.
+
+### Limitations
+
+- Certified submodular/V-optimal bounds guarantee objective value on the chosen feature matrix only, not downstream classification accuracy; sketch bounds are void whenever `r < rank(G)`.
+
+## Multi-objective design (P15)
+
+### Method
+
+- Certified weighted and `ε`-constraint D–A fronts ([P15 gate §257, §260](P15_GATE.md)), cost–information fronts ([§262](P15_GATE.md)), robust (maximin) D–A fronts ([§264](P15_GATE.md)), and adaptive D–E fronts ([§266](P15_GATE.md)).
+
+### Measurements
+
+- Certified front tolerances: D–A adaptive front reaches `δ = 9.858e-04 ≤ 1e-3` in `11` solves with `0` dominance violations, and cost–information reaches `gap = 8.439e-03 ≤ 0.01` in `18` budgets ([p15-front](../reports/p15-front/summary.md)); robust D–A reaches `δ = 7.717e-03 ≤ 0.01` in `5` solves ([p15-robust](../reports/p15-robust/summary.md)); adaptive D–E reaches `δ = 9.665e-04 ≤ 1e-3` in `20` solves ([p15-de-front](../reports/p15-de-front/summary.md)).
+- Exhaustive integer enumeration (`n = 9` on 3×3 grid, `24,310` multisets, `5,337` nonsingular, [p15-front](../reports/p15-front/summary.md)): `0` integer designs dominate any approximate front point beyond `1e-9` (max `ℓ`-space distance `0.017168`).
+
+### Limitations
+
+- Merged fronts certify continuous approximate designs (not integer run-count optima) in float64.
+
+## Causal (P16) and quantum (P17) design
+
+### Method
+
+- Causal linear-Gaussian SCM covariances and certified continuous allocations for parameter (`intervention_allocation`, [P16 gate §265](P16_GATE.md)), graph (`graph_allocation`, [§267](P16_GATE.md)), and target-effect variance (`effect_allocation`, [§268](P16_GATE.md)), with frozen cases `P16-C1..C6` ([benchmarks/p16/README.md](../benchmarks/p16/README.md)).
+- Quantum state tomography Fisher information and certified measurement allocation (`measurement_allocation`, [P17 gate §269](P17_GATE.md)) and noisy/robust allocation (`noisy_measurement_fim`, `robust_measurement_allocation`, [§270](P17_GATE.md)).
+
+### Measurements
+
+- Simulated single-qubit and two-qubit tomography ([p17-tomography](../reports/p17-tomography/summary.md)): for interior state `r_a = (0.3, −0.2, 0.5)`, the theoretical A-optimal gain is `0.3%` (`7.8387` vs `7.8600`) and `two_stage` does not beat `uniform` beyond 2 SE (`−0.3σ` to `+1.1σ`); for near-pure `r_b = (0, 0, 0.95)`, `two_stage` beats `uniform` (`+3.8σ` to `+7.2σ` noise-free; `+2.6σ` to `+4.4σ` at `η = 0.1, N ≥ 3000`; within 2 SE at `η = 0.1, N = 300`); on the two-qubit Werner state (`p = 0.8, N = 9000`), Fisher-scoring `N·MSE` matches `tr M⁻¹` (`75.53 ± 0.68` vs `75.53` A-optimal; `77.85 ± 0.72` vs `78.14` uniform; `tr J⁻¹ = 13.08`).
+
+### Limitations
+
+- P16 certificates bound continuous surrogates (Jensen `U_2`, Bhattacharyya `L`, first-order effect variance `v`) assuming known DAG/parameters (or known candidate parameters for §267); P16 W95 benchmark runs are not yet merged. P17 §269 certificates assume a known target state and fixed noise channel; §270 worst-case bounds cover a finite candidate state set.
 
 ## How to cite
 

@@ -485,6 +485,15 @@
  "g_optimality": {
   "type": "tensor"
  },
+ "gaussian_evsi": {
+  "keys": [
+   "bias_bound",
+   "gross",
+   "net",
+   "stderr"
+  ],
+  "type": "dict"
+ },
  "glm_power": {
   "keys": [
    "alpha",

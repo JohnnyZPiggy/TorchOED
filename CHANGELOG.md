@@ -10,6 +10,13 @@
 
 ### Added
 
+- Add P13 decision-focused OED example on frozen P13 cases comparing random, max-EIG, and max-net-EVSI (§254, PR #1799, merge ea9b42e2).
+- Add float32 away-step Frank–Wolfe search with §253 sensitivities and float64 finish; CPU result negative at m = 10⁵ (0.726×, PR #1801, merge 4e4c44d9).
+- Add §252 restricted-Newton A/I finish in `approximate_design` (400 × 6 A instance certified 1 − 7e-16 in 0.11 s, PR #1800, merge f7683879).
+- Add reproducible D–A Pareto fronts and integer dominance oracle example for P15 (PR #1812, merge 0a5a88eb).
+- Record W87 BANKING77 / SmolLM2-135M protocol-v2 linear-probe benchmark (full pool 0.8263, random k = 2000 0.7258, zero-shot 0.0130, PR #1816, merge 9c5e12a2).
+- Add `front_bound` and `cost_constrained_d_design` for certified multi-objective fronts (§260, PR #1814, merge 5fc05a30).
+- Add `select_subset_groups` for group-quota subset selection (§259, PR #1813, merge ba2bacac).
 - Add exact finite-case `evsi` with Bayesian optimal decision value (§254, PR #1793, merge fc323bcf).
 - Add matrix-free CG adjoint option for `entropic_d_layer`; CG backward measured 10–26× slower than Woodbury at p ≤ 30 (recorded negative, §251, PR #1798, merge 5f5a5433).
 - Add `select_subset_budget` for budget-constrained subset selection (§258, PR #1797, merge b39afa27).

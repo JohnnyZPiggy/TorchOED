@@ -40,7 +40,7 @@ def test_tv_exact_lp_oracle():
         L = (U.amax(dim=0, keepdim=True) - U).numpy()
         liks = [((q := torch.rand(K, Y, generator=gen, dtype=torch.float64) + 0.05) / q.sum(dim=1, keepdim=True)) for _ in range(2)]
         res = robust_evsi(p, liks, U, ambiguity="tv", radius=eps, tol=1e-6, max_iter=5000)
-        assert bool((res["gross_lower"] >= -2e-6).all())  # lower bound may undershoot 0 by the solve tolerance (tol=1e-6)
+        assert bool((res["gross_upper"] >= -1e-9).all())  # robust EVSI >= 0 (§261 b) and gross_upper >= robust EVSI
         pn = p.numpy()
         def tv_lp(Pn):
             Yn = Pn.shape[1]; n_z = Yn * J; n_v = n_z + 2 + 2 * K

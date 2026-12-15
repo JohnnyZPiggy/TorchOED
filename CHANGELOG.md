@@ -10,6 +10,24 @@
 
 ### Added
 
+- Add P13 decision-focused OED example on frozen P13 cases comparing random, max-EIG, and max-net-EVSI (§254, PR #1799, merge ea9b42e2).
+- Add float32 away-step Frank–Wolfe search with §253 sensitivities and float64 finish; CPU result negative at m = 10⁵ (0.726×, PR #1801, merge 4e4c44d9).
+- Add §252 restricted-Newton A/I finish in `approximate_design` (400 × 6 A instance certified 1 − 7e-16 in 0.11 s, PR #1800, merge f7683879).
+- Add reproducible D–A Pareto fronts and integer dominance oracle example for P15 (PR #1812, merge 0a5a88eb).
+- Record W87 BANKING77 / SmolLM2-135M protocol-v2 linear-probe benchmark (full pool 0.8263, random k = 2000 0.7258, zero-shot 0.0130, PR #1816, merge 9c5e12a2).
+- Add `front_bound` and `cost_constrained_d_design` for certified multi-objective fronts (§260, PR #1814, merge 5fc05a30).
+- Add `select_subset_groups` for group-quota subset selection (§259, PR #1813, merge ba2bacac).
+- Add exact finite-case `evsi` with Bayesian optimal decision value (§254, PR #1793, merge fc323bcf).
+- Add matrix-free CG adjoint option for `entropic_d_layer`; CG backward measured 10–26× slower than Woodbury at p ≤ 30 (recorded negative, §251, PR #1798, merge 5f5a5433).
+- Add `select_subset_budget` for budget-constrained subset selection (§258, PR #1797, merge b39afa27).
+- Add `compound_design` and `epsilon_constraint_design` for D/A/I multi-objective fronts (§257, PR #1796, merge 2b9d7b6b).
+- Record W87 BANKING77 / SmolLM2-135M protocol-v1 selection benchmark as uninformative (chance level) with protocol v2 pending (PR #1795, merge 9b63388d).
+- Record P15 multi-objective OED entry reuse assessment and exact D–A Pareto front smoke (PR #1794, merge b691ac1b).
+- Finish float32 Gram multiplicative D search with a float64 certificate (§246); no speed-up at m = 10⁵ (0.81×, recorded negative, PR #1779, merge 7c096ab9).
+- Add certified A/I differentiable design layer `linear_optimal_layer` (§252, PR #1776, merge e1a25175).
+- Freeze W87 P14 data-selection benchmark (PR #1780, merge bfd5bf64) and record P14 entry reuse assessment against an exact logdet oracle (PR #1778, merge c3a9c8e5).
+- Certify float32 sensitivities with a-priori intervals (§253, PR #1777, merge e89f2d75).
+- Evaluate PDHG certificates without batched broadcasting on CPU (PR #1773, merge 741fce05; CUDA confirmation #1765 pending).
 - Add the §249 entropic D-optimal design layer (PR #1741, merge 6fe695e1).
 - Certify float32 sensitivities with §250 residual intervals (PR #1754, merge 41022b9a).
 - Benchmark all sixteen frozen CPU operator cases (PR #1753, merge 2bd5938a).

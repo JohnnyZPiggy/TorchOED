@@ -11,7 +11,8 @@ import time
 
 import torch
 
-from torchoed.solvers.compound import compound_design, epsilon_constraint_design
+from torchoed.solvers.compound import compound_design, epsilon_constraint_design, front_bound
+from p15_cost_tradeoff import format_cost_markdown, run_cost_tradeoff
 
 
 def _quad1d() -> torch.Tensor:
@@ -43,6 +44,44 @@ def _solve_weighted_front(F: torch.Tensor, n_weights: int = 21) -> tuple[list[di
             "gap": float(res["gap"]), "mu": None if lam_d == 0.0 else lam_a / lam_d,
         })
     return points, r_d, r_a
+
+
+def _solve_adaptive_front(F: torch.Tensor, tau: float = 1e-3) -> tuple[list[dict], float, float, list[float], list[dict], float]:
+    tol = min(tau / 2.0, 1e-10)
+    solved: dict[float, dict] = {}
+    lam_seq: list[float] = []
+    history: list[dict] = []
+
+    def _add(lam_d: float) -> None:
+        res = compound_design(F, (lam_d, 1.0 - lam_d, 0.0), tol=tol, max_iter=50_000)
+        assert res["certified"], f"unconverged at lam={lam_d}: gap={res['gap']}"
+        solved[lam_d] = {
+            "kind": "weighted", "lambda_D": lam_d, "epsilon": None,
+            "weights": [float(v) for v in res["weights"].tolist()],
+            "ell_D": float(res["objectives"][0].item()), "ell_A": float(res["objectives"][1].item()),
+            "gap": float(res["gap"]), "mu": None if lam_d == 0.0 else (1.0 - lam_d) / lam_d,
+        }
+        lam_seq.append(lam_d)
+
+    _add(0.0); _add(1.0)
+    r_a, r_d = solved[0.0]["ell_A"], solved[1.0]["ell_D"]
+    while True:
+        lams = sorted(solved)
+        objs = torch.tensor([[solved[l]["ell_D"], solved[l]["ell_A"]] for l in lams], dtype=torch.float64)
+        gaps = torch.tensor([solved[l]["gap"] for l in lams], dtype=torch.float64)
+        fb = front_bound(objs, torch.tensor(lams, dtype=torch.float64), gaps)
+        delta, nxt = float(fb["delta"]), float(fb["next_lambda"])
+        history.append({"k": len(lams), "inserted_lambda": lam_seq[-1], "delta": delta, "next_lambda": nxt})
+        if delta <= tau or any(abs(nxt - l) <= 1e-12 for l in lams):
+            break
+        _add(nxt)
+
+    pts = []
+    for l in sorted(solved):
+        pt = dict(solved[l])
+        pt["e_D"], pt["e_A"] = math.exp(pt["ell_D"] - r_d), math.exp(pt["ell_A"] - r_a)
+        pts.append(pt)
+    return pts, r_d, r_a, lam_seq, history, history[-1]["delta"]
 
 
 def _dominance_violation(pts: list[dict], tol: float = 1e-8) -> float:
@@ -140,7 +179,8 @@ def main() -> None:
     assert abs(a_pts[10]["weights"][0] - 5.0 / 18.0) <= 1e-8
 
     F2 = _quad2d_3x3()
-    i_wpts, i_rd, i_ra = _solve_weighted_front(F2, 21)
+    i_wpts, i_rd, i_ra, i_lseq, i_dhist, i_delta = _solve_adaptive_front(F2, tau=1e-3)
+    assert i_delta <= 1e-3
     e_a_d = i_wpts[-1]["e_A"]
     i_epts = []
     for k in range(10):
@@ -159,32 +199,40 @@ def main() -> None:
     oracle = _integer_oracle_3x3(F2, i_all, i_rd, i_ra, n=9)
     assert oracle["integer_dominating_approx_beyond_1e-9"] == 0
     wall_s = time.perf_counter() - t0
+    cost_res = run_cost_tradeoff()
 
     front = {
         "analytic_quad1d": {"r_D": a_rd, "r_A": a_ra, "w_range_ok": True, "lambda_half_w_err": abs(a_pts[10]["weights"][0] - 5.0 / 18.0), "max_gap": max(pt["gap"] for pt in a_pts), "points": a_pts},
-        "industrial_quad2d_3x3": {"r_D": i_rd, "r_A": i_ra, "max_dominance_violation": i_dom_viol, "max_gap_weighted": max(pt["gap"] for pt in i_wpts), "max_gap_epsilon": max(pt["gap"] for pt in i_epts), "points": i_all},
+        "industrial_quad2d_3x3": {
+            "tau": 1e-3, "final_delta": i_delta, "lambda_sequence": i_lseq, "delta_history": i_dhist,
+            "r_D": i_rd, "r_A": i_ra, "max_dominance_violation": i_dom_viol,
+            "max_gap_weighted": max(pt["gap"] for pt in i_wpts), "max_gap_epsilon": max(pt["gap"] for pt in i_epts),
+            "points": i_all,
+        },
         "integer_oracle_n9": oracle,
+        "cost_tradeoff_262": cost_res,
     }
     (args.out / "front.json").write_text(json.dumps(front, indent=2) + "\n", encoding="utf-8")
 
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    rep_idx = sorted({0, len(i_wpts) // 2, len(i_wpts) - 1, len(i_wpts), len(i_all) - 1})
     summary = [
-        "# P15 W91 — Reproducible D–A Pareto Fronts and Integer Dominance Oracle (§257)", "",
+        "# P15 W91 — Adaptive D–A Pareto Front, Integer Dominance Oracle, and Cost–Information Front (§257, §260, §262)", "",
         f"- **Environment:** CPU `{platform.processor()}`, Python `{platform.python_version()}`, PyTorch `{torch.__version__}`, base SHA `{sha}`",
         "- **Command:** `python examples/p15_pareto_front.py --out reports/p15-front`",
-        f"- **Wall time:** `{wall_s:.2f} s`", "",
+        f"- **Wall time (D–A + integer oracle):** `{wall_s:.2f} s`", "",
         "## 1. Analytic case (§257 (d): quadratic on {-1, 0, 1})", "",
         *_rep_table(a_pts, [0, 3, 7, 10, 13, 17, 20], include_w=True), "",
         f"Every weighted point satisfies `w ∈ [1/4, 1/3]` within `1e-8`, `λ_D = 0.5` gives `w = {a_pts[10]['weights'][0]:.12f}` (error `{abs(a_pts[10]['weights'][0] - 5.0/18.0):.2e}` vs `5/18`), and the maximum §257 (b) gap is `{front['analytic_quad1d']['max_gap']:.2e}`.", "",
-        "## 2. Industrial case (2-factor quadratic on 3×3 grid)", "",
-        *_rep_table(i_all, [0, 5, 10, 15, 20, 25, 30], include_w=False), "",
-        f"Across 21 weighted points (max gap `{front['industrial_quad2d_3x3']['max_gap_weighted']:.2e}`) and 10 ε-constraint points (max gap `{front['industrial_quad2d_3x3']['max_gap_epsilon']:.2e}`), the pairwise dominance check finds max violation `{i_dom_viol:.2e}` (PASS, ≤ `1e-8`).", "",
+        "## 2. Industrial case — adaptive D–A front to δ ≤ 1e-3 (§260 (a))", "",
+        *_rep_table(i_all, rep_idx, include_w=False), "",
+        f"Adaptive §260 (a) insertion reaches `δ = {i_delta:.3e} <= 1e-3` in `{len(i_wpts)}` λ values (max weighted gap `{front['industrial_quad2d_3x3']['max_gap_weighted']:.2e}`, 10 ε-constraint points max gap `{front['industrial_quad2d_3x3']['max_gap_epsilon']:.2e}`), and the pairwise dominance check finds max violation `{i_dom_viol:.2e}` (PASS, ≤ `1e-8`).", "",
         "## 3. Exhaustive integer oracle (n = 9 on 3×3 grid)", "",
         f"- Enumerated `{oracle['total_enumerated']}` multisets (`C(17, 9)`), `{oracle['nonsingular']}` nonsingular, `{oracle['integer_pareto_count']}` integer-Pareto designs.",
         f"- Integer designs dominating any approximate front point beyond `1e-9`: `{oracle['integer_dominating_approx_beyond_1e-9']}` (PASS).",
         f"- Max Euclidean distance from integer-Pareto designs to the approximate front in ℓ-space: `{oracle['max_ell_distance_to_approx_front']:.6f}`.", "",
-        f"The exhaustive 9-run enumeration confirms that no exact integer design dominates any point on the approximate D–A front beyond `1e-9`, with a maximum ℓ-space distance of `{oracle['max_ell_distance_to_approx_front']:.6f}` from the integer Pareto set to the approximate front.", "",
-        "## 4. Scope note", "",
+        *format_cost_markdown(cost_res), "",
+        "## 5. Scope note", "",
         "The robust multi-objective variant is out of scope for W91 and requires a §257 extension.",
     ]
     (args.out / "summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")

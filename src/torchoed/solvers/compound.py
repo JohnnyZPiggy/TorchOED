@@ -356,3 +356,97 @@ def robust_compound_design(
             pi_A = pi_A * torch.exp(-eta * (eA_lo - eA_lo.min()))
             pi_A = pi_A / pi_A.sum()
             pi_A_bar = pi_A_bar + (pi_A - pi_A_bar) / (k + 2)
+
+
+def _project_simplex(v: torch.Tensor) -> torch.Tensor:
+    u, _ = torch.sort(v, descending=True)
+    cssv = torch.cumsum(u, dim=0) - 1.0
+    ind = torch.arange(1, v.numel() + 1, dtype=v.dtype, device=v.device)
+    rho = int(torch.nonzero(u - cssv / ind > 0, as_tuple=False)[-1].item())
+    theta = cssv[rho] / (rho + 1)
+    return (v - theta).clamp_min(0.0)
+
+
+def _solve_q(b: torch.Tensor, V: torch.Tensor, lam_e: float, e: float, q_steps: int) -> torch.Tensor:
+    r = int(V.shape[1])
+    if r == 1:
+        return V.new_ones((1, 1))
+    Q = torch.eye(r, dtype=V.dtype, device=V.device) / r
+    G = lam_e * float(V.square().sum(dim=1).max().item()) / e
+    if G == 0.0 or q_steps <= 0:
+        return Q
+    step = (2.0 ** 0.5) / (G * (q_steps ** 0.5))
+    best_Q, best_val = Q, float("inf")
+    for _ in range(q_steps):
+        psi = b + lam_e * ((V @ Q) * V).sum(dim=1) / e
+        i_star = int(psi.argmax().item())
+        val = float(psi[i_star].item())
+        if val < best_val:
+            best_val, best_Q = val, Q
+        v_star = V[i_star]
+        Q_next = Q - step * (lam_e / e) * torch.outer(v_star, v_star)
+        ev, Uq = torch.linalg.eigh(0.5 * (Q_next + Q_next.T))
+        Q = (Uq * _project_simplex(ev)[None, :]) @ Uq.T
+    psi = b + lam_e * ((V @ Q) * V).sum(dim=1) / e
+    return Q if float(psi.max().item()) < best_val else best_Q
+
+
+def _eval_compound_e(
+    F: torch.Tensor, xi: torch.Tensor, lam: tuple[float, float, float], eps: float | None, q_steps: int,
+) -> dict[str, torch.Tensor | float | int | tuple[float, float, float]]:
+    p = F.shape[1]
+    M = (F * xi[:, None]).T @ F
+    M_sym = 0.5 * (M + M.T)
+    L = torch.linalg.cholesky(M_sym)
+    Minv = torch.cholesky_inverse(L)
+    FM = F @ Minv
+    d, a, tr_minv = (FM * F).sum(dim=1), FM.square().sum(dim=1), Minv.diagonal().sum()
+    ell_d, ell_a = float(2.0 * L.diagonal().log().sum().item() / p), float(-tr_minv.log().item())
+    b = lam[0] * (d / p) + lam[1] * (a / tr_minv)
+    if lam[2] == 0.0:
+        ell_e, r, Q, psi = float("nan"), 0, F.new_empty((0, 0)), b
+        gap = _log(float(psi.max().item()))
+    else:
+        evals, evecs = torch.linalg.eigh(M_sym)
+        e = float(evals[0].item())
+        ell_e = _log(e)
+        eps_val = float(eps) if eps is not None else 1e-9 * float(evals[-1].item())
+        U = evecs[:, evals <= evals[0] + eps_val]
+        r = int(U.shape[1])
+        V = F @ U
+        Q = _solve_q(b, V, lam[2], e, q_steps)
+        E = U @ Q @ U.T
+        h = float((E * M_sym).sum().item())
+        psi = b + lam[2] * (((V @ Q) * V).sum(dim=1) / h)
+        gap = _log(float(psi.max().item())) + lam[2] * _log(h / e)
+    val = (lam[0] * ell_d if lam[0] > 0.0 else 0.0) + (lam[1] * ell_a if lam[1] > 0.0 else 0.0) + (lam[2] * ell_e if lam[2] > 0.0 else 0.0)
+    return {"weights": xi, "information": M, "objectives": (ell_d, ell_a, ell_e), "value": val,
+            "sensitivity": psi, "gap": gap, "multiplicity": r, "Q": Q}
+
+
+def compound_e_design(
+    F: torch.Tensor, weights: tuple[float, float, float], *, eps: float | None = None,
+    init: torch.Tensor | None = None, tol: float = 1e-8, max_iter: int = 20_000, q_steps: int = 50,
+) -> dict[str, torch.Tensor | float | int | bool]:
+    """Compute a weighted-compound D/A/E design with the §266 per-design gap certificate.
+
+    The §266 (a) certificate is valid at every iterate; float64 evaluation is not outward-rounded and no convergence claim is made.
+    """
+    if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
+            or F.shape[1] < 1 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all())):
+        raise ValueError("F must be finite float64 (m, p) with m >= p >= 1")
+    lam = tuple(float(v) for v in weights)
+    if len(lam) != 3 or any(not _finite(v) or v < 0.0 for v in lam) or abs(sum(lam) - 1.0) > 1e-12:
+        raise ValueError("weights must be 3 nonnegative finite floats summing to 1")
+    m = F.shape[0]
+    xi = F.new_full((m,), 1.0 / m) if init is None else init.to(dtype=torch.float64, device=F.device).clone()
+    cur = _eval_compound_e(F, xi, lam, eps, q_steps)
+    best, iters = cur, 0
+    while cur["gap"] > tol and iters < max_iter:
+        xi = xi * cur["sensitivity"].clamp_min(0.0).sqrt()
+        xi = xi / xi.sum()
+        iters += 1
+        cur = _eval_compound_e(F, xi, lam, eps, q_steps)
+        if cur["gap"] < best["gap"]:
+            best = cur
+    return {**best, "certified": best["gap"] <= tol, "iterations": iters}

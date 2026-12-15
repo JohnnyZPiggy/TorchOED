@@ -1,6 +1,5 @@
 """Quantum measurement Fisher information, SLD bound, and certified setting allocation (§269–§270, §274)."""
 
-import math
 import torch
 
 from .causal import _away_step_fw, _eval_effect
@@ -287,7 +286,7 @@ def finite_shot_allocation(a: torch.Tensor, b: torch.Tensor, shots: int, *, alph
 
     Applies to ||r_hat - r||^2 under pi_alpha only; float64, not outward-rounded; the interval is wide for small N.
     """
-    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not math.isfinite(float(alpha)) or float(alpha) <= 1.0:
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or float(alpha) != float(alpha) or abs(float(alpha)) == float("inf") or float(alpha) <= 1.0:
         raise ValueError("alpha must be finite and > 1")
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
         raise ValueError("shots must be an integer >= 1")
@@ -298,7 +297,7 @@ def finite_shot_allocation(a: torch.Tensor, b: torch.Tensor, shots: int, *, alph
     b_norm, bb = b.norm(dim=-1), b[:, :, None] * b[:, None, :]
     d_s = a * (1.0 - a) - b_norm.square() / h_u
     a_u = n_shots * torch.where(d_s > 0.0, 1.0 / d_s.clamp_min(1e-300), torch.zeros_like(d_s))[:, None, None] * bb
-    phi = (torch.arange(400, dtype=torch.float64, device=dev) + 0.5) * (math.pi / 400.0) - 0.5 * math.pi
+    phi = (torch.arange(400, dtype=torch.float64, device=dev) + 0.5) * (torch.pi / 400.0) - 0.5 * torch.pi
     wt = torch.cos(phi).pow(2.0 * al + 3.0)
     wt = wt / wt.sum()
     p_st = a[:, None] + b_norm[:, None] * torch.sin(phi)[None, :]

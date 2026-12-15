@@ -124,39 +124,6 @@ def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter):
     return {**best, "iterations": iters, "reason": reason}
 
 
-def _local_d_interior(Fc: torch.Tensor, tol: float = 1e-9) -> tuple[torch.Tensor, torch.Tensor, float]:
-    m, p = Fc.shape
-    F1 = Fc.unsqueeze(0)
-    iu = torch.triu_indices(p, p, device=Fc.device)
-    c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=Fc.dtype)
-
-    def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
-        L, info = torch.linalg.cholesky_ex(weighted_information(Fc, w_cur))
-        if int(info.item()) != 0:
-            return None
-        v = (2.0 * L.diagonal().log().sum() / p).unsqueeze(0)
-        Z = torch.linalg.solve_triangular(L, Fc.T, upper=False)
-        g = (Z.square().sum(0) / p).unsqueeze(0)
-        V = Z[iu[0]] * Z[iu[1]] * c[:, None]
-        B_mat = V * (lam_cur[0] / p).sqrt()
-        return v, g, B_mat.mT @ B_mat
-
-    def _eval(wn: torch.Tensor, _ln: torch.Tensor, _it: int):
-        L, info = torch.linalg.cholesky_ex(weighted_information(Fc, wn))
-        if int(info.item()) != 0:
-            return 0.0, False, None
-        Z = torch.linalg.solve_triangular(L, Fc.T, upper=False)
-        beta = float(p / Z.square().sum(0).max().item())
-        return beta, beta >= 1.0 - tol, (wn.clone(), 2.0 * L.diagonal().log().sum(), beta)
-
-    best, _, _ = _interior_maximin(1, m, dtype=Fc.dtype, device=Fc.device, oracle=_oracle, evaluate=_eval, max_iter=200)
-    if best is not None and best[2] >= 1.0 - 1e-8:
-        return best
-    res = approximate_design(Fc, "D", tol=1e-12)
-    v = res["weights"]
-    return v, d_optimality(weighted_information(Fc, v)), float(res["efficiency_bound"])
-
-
 def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None,
                    tol: float = 1e-6, max_iter: int = 10_000,
                    initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9,
@@ -325,7 +292,14 @@ def box_maximin_design(
         if Hb.shape != (m_ref,):
             raise ValueError("hessian_bounds(lo, hi) must return shape (m,)")
         if master == "interior" and criterion == "D":
-            v, loc_val, loc_bnd = _local_d_interior(Fc, tol=1e-9)
+            r = _maximin_interior(Fc[None], "D", None, Fc.new_zeros(1), Fc.new_ones(1), 1e-9, 200)
+            if r["ratio_bound"] >= 1.0 - 1e-8:
+                v = r["weights"]
+                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v)), float(r["ratio_bound"])
+            else:
+                r_loc = approximate_design(Fc, "D", tol=1e-12)
+                v = r_loc["weights"]
+                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v)), float(r_loc["efficiency_bound"])
         else:
             r_loc = approximate_design(Fc, criterion, tol=1e-12)
             v = r_loc["weights"]

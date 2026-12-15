@@ -1,27 +1,29 @@
 """Budgeted causal intervention allocation and exact discrete graph information (P16 gate §273)."""
+from collections.abc import Callable
 import itertools
 import torch
 from .causal import _away_step_fw, _build_node_blocks, _eval_allocation, _eval_effect, _pairwise_divergences
 
 _D = torch.float64
+_Objective = Callable[[torch.Tensor], tuple[float, torch.Tensor]]
 
 
 def parameter_objective(moments: list[list[torch.Tensor]], targets: list[tuple[int, ...]],
-                        sigma: torch.Tensor, tau: float = 1.0):
+                        sigma: torch.Tensor, tau: float = 1.0) -> _Objective:
     """Return concave parameter-learning surrogate F(n) -> (value, grad) (§265, §273)."""
     blocks, inv_tau2 = _build_node_blocks(moments, targets, 1, sigma)[0], 1.0 / (float(tau) ** 2)
     return lambda n: _eval_allocation(n, blocks, inv_tau2)[:2]
 
 
 def effect_objective(moments: list[list[torch.Tensor]], targets: list[tuple[int, ...]],
-                     sigma: torch.Tensor, Q: list[torch.Tensor], tau: float = 1.0):
+                     sigma: torch.Tensor, Q: list[torch.Tensor], tau: float = 1.0) -> _Objective:
     """Return concave negative effect-variance surrogate F(n) -> (value, grad) (§268, §273)."""
     blocks, inv_tau2 = _build_node_blocks(moments, targets, 1, sigma)[0], 1.0 / (float(tau) ** 2)
     active_Q = [Q[j] for j in range(sigma.shape[0]) if int(moments[0][j].shape[0]) > 0]
     return lambda n: (lambda v, b, _: (-v, b))(*_eval_effect(n, blocks, active_Q, inv_tau2))
 
 
-def graph_objective(covs: list[list[torch.Tensor]], prior: torch.Tensor):
+def graph_objective(covs: list[list[torch.Tensor]], prior: torch.Tensor) -> _Objective:
     """Return concave Bhattacharyya graph-information surrogate F(n) -> (value, grad) (§267, §273)."""
     _, c_t = _pairwise_divergences(covs, 0.5)
     log_pi = prior.log()
@@ -31,7 +33,7 @@ def graph_objective(covs: list[list[torch.Tensor]], prior: torch.Tensor):
     return _eval
 
 
-def budgeted_allocation(objective, costs: torch.Tensor, budget: float, *, tol: float = 1e-10,
+def budgeted_allocation(objective: _Objective, costs: torch.Tensor, budget: float, *, tol: float = 1e-10,
                         max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | bool]:
     """Solve budgeted relaxation and rounded integer counts; loss bounds the distance to the best integer allocation for the chosen surrogate, float64, not outward-rounded."""
     c = torch.as_tensor(costs, dtype=_D)

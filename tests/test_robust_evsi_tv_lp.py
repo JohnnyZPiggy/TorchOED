@@ -100,10 +100,15 @@ def test_large_repeated_pair_tv_lp():
 
 
 def test_p13_c1_d2_rep2_tv_lp_tight_without_mirror():
-    from benchmarks.p13.cases import cases
+    import importlib.util
+    from pathlib import Path
     from torchoed.criteria.decision import _repeat_likelihood
 
-    _, _, prior, utility, liks, _ = next(cases())
+    spec = importlib.util.spec_from_file_location("p13_cases", Path(__file__).resolve().parents[1] / "benchmarks" / "p13" / "cases.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _, _, prior, utility, liks, _ = next(mod.cases())
     P2 = _repeat_likelihood(liks[2], 2)
     for eps in (0.05, 0.1):
         res = robust_evsi(prior, P2, utility, ambiguity="tv", radius=eps, tol=1e-7, max_iter=1)

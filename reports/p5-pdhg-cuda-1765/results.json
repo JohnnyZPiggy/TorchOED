@@ -1,0 +1,30 @@
+{
+  "status": "RUNNING",
+  "library_sha": "bfd5bf64597e6cecfd411ce8f832424106caced8",
+  "driver_sha": "d8b0b0b188e5b1408bba0b2b25457b65d42b22fa",
+  "device_observed": {
+    "gpu_name": "Tesla T4",
+    "driver": "580.82.07",
+    "vram": "15360 MiB"
+  },
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "size": 1000000,
+  "seed": 1703,
+  "generator_device": "cuda",
+  "runs": {
+    "D": {
+      "cuda": {
+        "value": 13.609013730776404,
+        "efficiency_bound": 0.9999994894315051,
+        "iterations": 90.0,
+        "wall_s": 2007.5203546920002,
+        "weight_sum": 1.0000000000000009,
+        "cuda_max_mem_bytes": 376533504,
+        "vm_rss_kb": 1310572,
+        "pass": true
+      },
+      "pass": true
+    }
+  }
+}

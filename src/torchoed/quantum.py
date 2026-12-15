@@ -1,7 +1,9 @@
-"""Quantum measurement Fisher information, SLD bound, and certified setting allocation (§269–§270)."""
+"""Quantum measurement Fisher information, SLD bound, and certified setting allocation (§269–§270, §274)."""
 
+import math
 import torch
 
+from .causal import _away_step_fw, _eval_effect
 from .solvers.interior_point import _interior_maximin
 
 _PAULI = torch.tensor(
@@ -255,3 +257,78 @@ def robust_measurement_allocation(
     best["iterations"] = it
     best["converged"] = converged
     return best
+
+
+def affine_outcomes(effects: torch.Tensor, *, kraus: torch.Tensor | None = None,
+                    confusion: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+    """Affine outcome-0 model p_s(r) = a_s + b_s.r for one-qubit two-outcome settings (§274); float64, not outward-rounded."""
+    if effects.ndim != 4 or effects.shape[1:] != (2, 2, 2):
+        raise ValueError("effects must have shape (S, 2, 2, 2) for one-qubit two-outcome settings.")
+    eye = torch.eye(2, dtype=effects.dtype, device=effects.device)
+    if torch.linalg.eigvalsh(effects).min().item() < -1e-10 or (effects.sum(dim=1) - eye).abs().max().item() > 1e-10:
+        raise ValueError("POVM effects must be PSD and sum to identity within 1e-10.")
+    rho, drho = pauli_state(torch.zeros(3, dtype=torch.float64, device=effects.device), 1)
+    if kraus is not None:
+        rho, drho = apply_channel(rho, drho, kraus)
+    probs = torch.einsum("ij,soji->so", rho, effects).real
+    grads = torch.einsum("aij,soji->soa", drho, effects).real
+    if confusion is not None:
+        if (confusion.ndim != 2 or confusion.shape != (2, 2) or confusion.min().item() < 0.0
+                or (confusion.sum(dim=0) - 1.0).abs().max().item() > 1e-12):
+            raise ValueError("confusion must be column-stochastic float64 of shape (2, 2).")
+        probs = torch.einsum("mo,so->sm", confusion, probs)
+        grads = torch.einsum("mo,soa->sma", confusion, grads)
+    return probs[:, 0], grads[:, 0]
+
+
+def finite_shot_allocation(a: torch.Tensor, b: torch.Tensor, shots: int, *, alpha: float = 2.0,
+                           tol: float = 1e-12, max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | bool]:
+    """Finite-shot Bayes-risk interval [lower, upper] and allocation for ||r_hat - r||^2 under pi_alpha (§274).
+
+    Applies to ||r_hat - r||^2 under pi_alpha only; float64, not outward-rounded; the interval is wide for small N.
+    """
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not math.isfinite(float(alpha)) or float(alpha) <= 1.0:
+        raise ValueError("alpha must be finite and > 1")
+    if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
+        raise ValueError("shots must be an integer >= 1")
+    a = torch.as_tensor(a, dtype=torch.float64)
+    b = torch.as_tensor(b, dtype=torch.float64, device=a.device)
+    dev, s_count, n_shots, al = a.device, a.shape[0], int(shots), float(alpha)
+    eye3, h_u, j_pi = torch.eye(3, dtype=torch.float64, device=dev), 2.0 * al + 5.0, 2.0 * al * (al + 1.5) / (al - 1.0)
+    b_norm, bb = b.norm(dim=-1), b[:, :, None] * b[:, None, :]
+    d_s = a * (1.0 - a) - b_norm.square() / h_u
+    a_u = n_shots * torch.where(d_s > 0.0, 1.0 / d_s.clamp_min(1e-300), torch.zeros_like(d_s))[:, None, None] * bb
+    phi = (torch.arange(400, dtype=torch.float64, device=dev) + 0.5) * (math.pi / 400.0) - 0.5 * math.pi
+    wt = torch.cos(phi).pow(2.0 * al + 3.0)
+    wt = wt / wt.sum()
+    p_st = a[:, None] + b_norm[:, None] * torch.sin(phi)[None, :]
+    a_l = n_shots * (wt[None, :] / (p_st * (1.0 - p_st))).sum(dim=-1)[:, None, None] * bb
+
+    def _solve(a_blk: torch.Tensor, inv_tau2: float):
+        def _eval(xi: torch.Tensor):
+            v, g, _ = _eval_effect(xi, [a_blk], [eye3], inv_tau2)
+            return -v, g
+
+        def _line(xi: torch.Tensor, d: torch.Tensor):
+            h0, dm = inv_tau2 * eye3 + torch.tensordot(xi, a_blk, dims=([0], [0])), torch.tensordot(d, a_blk, dims=([0], [0]))
+            def _dphi(t: float) -> float:
+                ht = h0 + t * dm
+                lm = torch.linalg.cholesky(0.5 * (ht + ht.T))
+                return float((torch.cholesky_solve(torch.cholesky_solve(eye3, lm).T, lm) * dm).sum().item())
+            return _dphi
+
+        xi, neg_v, _, gap, iters = _away_step_fw(s_count, dev, _eval, _line, tol, max_iter)
+        return xi, float(-neg_v), float(gap), iters
+
+    w_u, upper, gap_u, it_u = _solve(a_u, h_u)
+    _, l_min, gap_l, it_l = _solve(a_l, j_pi)
+    raw = w_u * n_shots
+    counts = torch.floor(raw).to(torch.long)
+    rem = n_shots - int(counts.sum().item())
+    if rem > 0:
+        counts[torch.argsort(raw - counts.to(torch.float64), descending=True, stable=True)[:rem]] += 1
+    xi_c = counts.to(torch.float64) / n_shots
+    return {"weights": w_u, "upper": upper, "lower": l_min - gap_l, "counts": counts,
+            "counts_upper": float(_eval_effect(xi_c, [a_u], [eye3], h_u)[0]),
+            "counts_lower": float(_eval_effect(xi_c, [a_l], [eye3], j_pi)[0]),
+            "iterations": it_u + it_l, "converged": bool(gap_u <= tol and gap_l <= tol)}

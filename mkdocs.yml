@@ -47,8 +47,11 @@ nav:
   - PyTorch model → experiments: closed_loop.md
   - Industrial designs: industrial.md
   - Multi-objective designs: multi_objective.md
+  - Robust designs: robust.md
   - Decision-focused design: decision.md
   - Training-data selection: data_selection.md
+  - Intervention selection: causal.md
+  - Quantum measurement design: quantum.md
   - Space filling: space_filling.md
   - PyDOE comparison: pydoe.md
   - Benchmarks and validation: benchmarks.md

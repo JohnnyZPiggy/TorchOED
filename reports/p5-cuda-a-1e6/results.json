@@ -1,0 +1,186 @@
+{
+  "environment": {
+    "library_sha": "6b06838298cc060d4c8d260144b2748860dbdf64",
+    "gpu": "Tesla T4, 15360 MiB, 580.82.07",
+    "cuda_device_name": "Tesla T4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cpu": "x86_64",
+    "cpu_count": 2,
+    "seed": 0,
+    "p": 10,
+    "wall_seconds": 3426.925336963
+  },
+  "row3": {
+    "status": "NOT_RUN",
+    "reason": "#1944 had no ENGINEER_HANDOFF at CLAIM time"
+  },
+  "rows": [
+    {
+      "id": "cuda:A:away:1e5",
+      "group": "row1_samehost",
+      "device": "cuda",
+      "method": "away",
+      "m": 100000,
+      "gram": null,
+      "cap_seconds": 300,
+      "status": "PASS",
+      "seconds": 33.63362283899994,
+      "iterations": 13537,
+      "converged": false,
+      "solver_bound": 0.9999999990238456,
+      "float64_cert": {
+        "trace_inv": 2.9379384173525294,
+        "d_max": 2.9379384202204095,
+        "a_efficiency_bound": 0.9999999990238461
+      },
+      "max_memory_allocated": 60535296,
+      "peak_rss_bytes": 1060372480
+    },
+    {
+      "id": "cpu:A:away:1e5",
+      "group": "row1_samehost",
+      "device": "cpu",
+      "method": "away",
+      "m": 100000,
+      "gram": null,
+      "cap_seconds": 300,
+      "status": "PASS",
+      "seconds": 158.61007614699997,
+      "iterations": 13537,
+      "converged": false,
+      "solver_bound": 0.9999999990238447,
+      "float64_cert": {
+        "trace_inv": 2.937938417352529,
+        "d_max": 2.9379384202204037,
+        "a_efficiency_bound": 0.9999999990238478
+      },
+      "max_memory_allocated": 0,
+      "peak_rss_bytes": 633483264
+    },
+    {
+      "id": "cuda:A:multiplicative:f64:1e5",
+      "group": "row2_f32",
+      "device": "cuda",
+      "method": "multiplicative",
+      "m": 100000,
+      "gram": "float64",
+      "cap_seconds": 600,
+      "status": "PASS",
+      "seconds": 217.06923387900008,
+      "iterations": 36676,
+      "converged": false,
+      "solver_bound": 0.9999999990000016,
+      "float64_cert": {
+        "trace_inv": 2.937938417399172,
+        "d_max": 2.937938420337106,
+        "a_efficiency_bound": 0.9999999990000016
+      },
+      "max_memory_allocated": 43725312,
+      "peak_rss_bytes": 971120640
+    },
+    {
+      "id": "cuda:A:multiplicative:f32:1e5",
+      "group": "row2_f32",
+      "device": "cuda",
+      "method": "multiplicative",
+      "m": 100000,
+      "gram": "float32",
+      "cap_seconds": 600,
+      "status": "PASS",
+      "seconds": 216.91544529700013,
+      "iterations": 36676,
+      "converged": false,
+      "solver_bound": 0.999999999000002,
+      "float64_cert": {
+        "trace_inv": 2.937938417399172,
+        "d_max": 2.9379384203371055,
+        "a_efficiency_bound": 0.9999999990000017
+      },
+      "max_memory_allocated": 44977152,
+      "peak_rss_bytes": 1049137152
+    },
+    {
+      "id": "cpu:A:multiplicative:1e5",
+      "group": "row1_samehost",
+      "device": "cpu",
+      "method": "multiplicative",
+      "m": 100000,
+      "gram": null,
+      "cap_seconds": 300,
+      "status": "NOT_RUN",
+      "reason": "timeout > 300s",
+      "seconds": 300.269356067
+    },
+    {
+      "id": "cuda:A:away:1e6",
+      "group": "row1_1e6",
+      "device": "cuda",
+      "method": "away",
+      "m": 1000000,
+      "gram": null,
+      "cap_seconds": 600,
+      "status": "PASS",
+      "seconds": 81.59235365999984,
+      "iterations": 6704,
+      "converged": false,
+      "solver_bound": 0.9999999990347677,
+      "float64_cert": {
+        "trace_inv": 2.516101652280498,
+        "d_max": 2.5161016547091246,
+        "a_efficiency_bound": 0.9999999990347661
+      },
+      "max_memory_allocated": 528534528,
+      "peak_rss_bytes": 1061642240
+    },
+    {
+      "id": "cuda:A:multiplicative:f64:1e6",
+      "group": "row1_row2_1e6",
+      "device": "cuda",
+      "method": "multiplicative",
+      "m": 1000000,
+      "gram": "float64",
+      "cap_seconds": 600,
+      "status": "NOT_RUN",
+      "reason": "timeout > 600s",
+      "seconds": 600.3763174929998
+    },
+    {
+      "id": "cuda:A:multiplicative:f32:1e6",
+      "group": "row2_f32",
+      "device": "cuda",
+      "method": "multiplicative",
+      "m": 1000000,
+      "gram": "float32",
+      "cap_seconds": 600,
+      "status": "NOT_RUN",
+      "reason": "timeout > 600s",
+      "seconds": 600.4076778919998
+    },
+    {
+      "id": "cuda:A:mirror:1e6",
+      "group": "row1_1e6",
+      "device": "cuda",
+      "method": "mirror",
+      "m": 1000000,
+      "gram": null,
+      "cap_seconds": 600,
+      "status": "NOT_RUN",
+      "reason": "timeout > 600s",
+      "seconds": 600.4288494429998
+    },
+    {
+      "id": "cuda:A:pdhg:1e6",
+      "group": "row1_1e6",
+      "device": "cuda",
+      "method": "pdhg",
+      "m": 1000000,
+      "gram": null,
+      "cap_seconds": 600,
+      "status": "NOT_RUN",
+      "reason": "timeout > 600s",
+      "seconds": 600.4245889430003
+    }
+  ]
+}

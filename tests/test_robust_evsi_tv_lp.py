@@ -97,3 +97,15 @@ def test_large_repeated_pair_tv_lp():
     res = robust_evsi(p, P2, U, ambiguity="tv", radius=0.1, tol=1e-8, max_iter=1)
     lo, hi = float(res["lower"][0]), float(res["upper"][0])
     assert lo <= hi and hi - lo <= 1e-6
+
+
+def test_p13_c1_d2_rep2_tv_lp_tight_without_mirror():
+    from benchmarks.p13.cases import cases
+    from torchoed.criteria.decision import _repeat_likelihood
+
+    _, _, prior, utility, liks, _ = next(cases())
+    P2 = _repeat_likelihood(liks[2], 2)
+    for eps in (0.05, 0.1):
+        res = robust_evsi(prior, P2, utility, ambiguity="tv", radius=eps, tol=1e-7, max_iter=1)
+        lo, hi = float(res["lower"][0]), float(res["upper"][0])
+        assert lo <= hi and hi - lo <= 1e-7

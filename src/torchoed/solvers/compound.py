@@ -250,3 +250,29 @@ def cost_constrained_d_design(
         else:
             active = {v: nw for v, wt in active.items() if (nw := (1.0 + alpha) * wt - (alpha if v == v_aw else 0.0)) > 1e-15}
         iters += 1
+
+
+def cost_front_bound(
+    budgets: torch.Tensor, values: torch.Tensor, slopes: torch.Tensor, certificates: torch.Tensor,
+) -> dict[str, torch.Tensor | float]:
+    """Compute the §262 (b)-(c) certified sandwich gap U - L0 and next bisection budget."""
+    K = int(budgets.shape[0])
+    intercepts = values + certificates - slopes * budgets
+    d_slope = slopes[:, None] - slopes[None, :]
+    tri = torch.triu(torch.ones((K, K), dtype=torch.bool, device=budgets.device), diagonal=1)
+    distinct = tri & (d_slope.abs() > 1e-15)
+    intersections = (intercepts[None, :] - intercepts[:, None])[distinct] / d_slope[distinct]
+    interval_gaps = budgets.new_empty(K - 1)
+    for j in range(K - 1):
+        b0, b1 = budgets[j], budgets[j + 1]
+        inside = intersections[(intersections > b0) & (intersections < b1)]
+        pts = torch.cat((b0.reshape(1), inside, b1.reshape(1)))
+        upper = (intercepts[:, None] + slopes[:, None] * pts[None, :]).min(dim=0).values
+        lower = values[j] + (values[j + 1] - values[j]) * ((pts - b0) / (b1 - b0))
+        interval_gaps[j] = (upper - lower).max().clamp_min(0.0)
+    idx = int(interval_gaps.argmax().item())
+    return {
+        "gap": float(interval_gaps[idx].item()),
+        "interval_gaps": interval_gaps,
+        "next_budget": float((0.5 * (budgets[idx] + budgets[idx + 1])).item()),
+    }

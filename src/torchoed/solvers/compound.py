@@ -276,3 +276,83 @@ def cost_front_bound(
         "interval_gaps": interval_gaps,
         "next_budget": float((0.5 * (budgets[idx] + budgets[idx + 1])).item()),
     }
+
+
+def robust_compound_design(
+    F: torch.Tensor, v: torch.Tensor, lam: float, *, references: torch.Tensor | None = None,
+    tol: float = 1e-8, max_iter: int = 20_000,
+) -> dict[str, torch.Tensor | float | int | bool]:
+    """Compute a §264 robust (maximin over scenarios) D-A design and scenario-weighted certificate.
+
+    Uses the damped multiplicative step ξ⊙√g with η_k = 10/√(k+1); the certificate is step-independent (§264 (b)), and the undamped step misses the §264 (c) 1e-6 tolerance in 20 000 iterations.
+    """
+    if F.dtype != torch.float64 or F.ndim != 2 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all()):
+        raise ValueError("F must be finite float64 (m, p) with m >= p")
+    m, p, dev = int(F.shape[0]), int(F.shape[1]), F.device
+    if v.dtype != torch.float64 or v.ndim != 2 or v.shape[1] != m or not bool(torch.isfinite(v).all()) or not bool((v > 0.0).all()):
+        raise ValueError("v must be finite positive float64 (S, m)")
+    S, lam_f = int(v.shape[0]), float(lam)
+    if not _finite(lam_f) or not (0.0 <= lam_f <= 1.0) or max_iter < 1:
+        raise ValueError("invalid lam or max_iter")
+    if references is None:
+        from .approximate import approximate_design
+        refs = F.new_empty((S, 2, 2))
+        for s in range(S):
+            Fs = v[s].sqrt()[:, None] * F
+            rd = approximate_design(Fs, "D", tol=1e-12)
+            Md = (Fs * rd["weights"][:, None]).T @ Fs
+            Ld = torch.linalg.cholesky(0.5 * (Md + Md.T))
+            lo_d = float(2.0 * Ld.diagonal().log().sum().item() / p)
+            refs[s, 0, 0], refs[s, 0, 1] = lo_d, lo_d - _log(float(rd["efficiency_bound"]))
+            ra = approximate_design(Fs, "A", tol=1e-12)
+            Ma = (Fs * ra["weights"][:, None]).T @ Fs
+            La = torch.linalg.cholesky(0.5 * (Ma + Ma.T))
+            lo_a = -_log(float(torch.cholesky_inverse(La).diagonal().sum().item()))
+            refs[s, 1, 0], refs[s, 1, 1] = lo_a, lo_a - _log(float(ra["efficiency_bound"]))
+    else:
+        if references.dtype != torch.float64 or references.shape != (S, 2, 2) or not bool(torch.isfinite(references).all()) or bool((references[:, :, 0] > references[:, :, 1]).any()):
+            raise ValueError("references must be finite float64 (S, 2, 2) with lower <= upper")
+        refs = references.to(device=dev)
+
+    L_D_lo, L_D_hi, L_A_lo, L_A_hi = refs[:, 0, 0], refs[:, 0, 1], refs[:, 1, 0], refs[:, 1, 1]
+    xi = F.new_full((m,), 1.0 / m)
+    pi_D, pi_A = F.new_full((S,), 1.0 / S), F.new_full((S,), 1.0 / S)
+    pi_D_bar, pi_A_bar = pi_D.clone(), pi_A.clone()
+
+    for k in range(max_iter + 1):
+        M_s = torch.einsum("si,ij,ik->sjk", v * xi[None, :], F, F)
+        L_s = torch.linalg.cholesky(0.5 * (M_s + M_s.mT))
+        Minv_s = torch.cholesky_inverse(L_s)
+        FM = torch.einsum("ij,sjk->sik", F, Minv_s)
+        dD = v * (FM * F[None, :, :]).sum(dim=-1) / p
+        T_s = Minv_s.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
+        dA = v * FM.square().sum(dim=-1) / T_s[:, None]
+        ell_D, ell_A = 2.0 * L_s.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1) / p, -T_s.log()
+        eD_lo, eD_hi, eA_lo, eA_hi = ell_D - L_D_lo, ell_D - L_D_hi, ell_A - L_A_lo, ell_A - L_A_hi
+        psi_D, psi_A = float(eD_hi.min().item()), float(eA_hi.min().item())
+        phi = lam_f * psi_D + (1.0 - lam_f) * psi_A
+
+        def _cert(pD: torch.Tensor, pA: torch.Tensor) -> tuple[float, torch.Tensor]:
+            h = (lam_f * float((pD * eD_lo).sum().item()) if lam_f > 0.0 else 0.0) + ((1.0 - lam_f) * float((pA * eA_lo).sum().item()) if lam_f < 1.0 else 0.0)
+            g = (lam_f * (pD @ dD) if lam_f > 0.0 else F.new_zeros(m)) + ((1.0 - lam_f) * (pA @ dA) if lam_f < 1.0 else F.new_zeros(m))
+            return h - phi + _log1p(float(g.max().item()) - 1.0), g
+
+        G_cur, g_cur = _cert(pi_D, pi_A)
+        G_bar, _ = _cert(pi_D_bar, pi_A_bar)
+        G, out_pD, out_pA = (G_cur, pi_D, pi_A) if G_cur <= G_bar else (G_bar, pi_D_bar, pi_A_bar)
+        if G <= tol or k == max_iter:
+            return {
+                "weights": xi, "objectives": F.new_tensor([psi_D, psi_A]), "value": phi, "gap": G,
+                "pi_D": out_pD, "pi_A": out_pA, "iterations": k, "converged": G <= tol,
+            }
+        xi = xi * g_cur.clamp_min(0.0).sqrt()
+        xi = xi / xi.sum()
+        eta = 10.0 / ((k + 1) ** 0.5)
+        if lam_f > 0.0:
+            pi_D = pi_D * torch.exp(-eta * (eD_lo - eD_lo.min()))
+            pi_D = pi_D / pi_D.sum()
+            pi_D_bar = pi_D_bar + (pi_D - pi_D_bar) / (k + 2)
+        if lam_f < 1.0:
+            pi_A = pi_A * torch.exp(-eta * (eA_lo - eA_lo.min()))
+            pi_A = pi_A / pi_A.sum()
+            pi_A_bar = pi_A_bar + (pi_A - pi_A_bar) / (k + 2)

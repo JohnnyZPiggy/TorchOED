@@ -93,8 +93,6 @@ def test_agreement_against_scipy_slsqp():
 def test_contract():
     F = torch.randn(4, 15, 3, generator=torch.Generator().manual_seed(7), dtype=torch.float64)
     with pytest.raises(ValueError):
-        maximin_design(F, "A", method="interior")
-    with pytest.raises(ValueError):
         maximin_design(F, "D", initial_weights=torch.full((15,), 1.0 / 15.0, dtype=torch.float64), method="interior")
     res = maximin_design(F, "D", tol=1e-12, max_iter=2, method="interior")
     assert res["reason"] == "max_iter" and 0.0 < res["ratio_bound"] < 1.0

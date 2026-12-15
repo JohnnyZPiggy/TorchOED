@@ -87,6 +87,76 @@ def _maximin_locals(F, criterion, B, tol, max_iter):
     return torch.stack(local), F.new_tensor(bounds)
 
 
+def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter):
+    K, m, p = F.shape
+    iu = torch.triu_indices(p, p, device=F.device)
+    c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
+
+    def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
+        L, info = torch.linalg.cholesky_ex(weighted_information(F, w_cur.expand(K, -1)))
+        if bool((info != 0).any()):
+            return None
+        if criterion == "D":
+            v = (2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - local) / p
+            Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
+            g = Z.square().sum(1) / p
+            V = Z[:, iu[0]] * Z[:, iu[1]] * c[None, :, None]
+            B_mat = (V * (lam_cur / p).sqrt()[:, None, None]).reshape(-1, m)
+            return v, g, B_mat.mT @ B_mat
+        v, g, H = F.new_empty((K,)), F.new_empty((K, m)), F.new_zeros((m, m))
+        for k in range(K):
+            inv = torch.cholesky_inverse(L[k])
+            Rk = F[k] @ inv
+            RCk = Rk if criterion == "A" else Rk @ B[k]
+            ak = local[k]
+            v[k] = (-inv.diagonal().sum() if criterion == "A" else -(B[k] * inv).sum()) / ak
+            g[k] = (Rk * RCk).sum(1) / ak
+            H.add_((Rk @ F[k].T) * (RCk @ Rk.T), alpha=float(2.0 * lam_cur[k] / ak))
+        return v, g, H
+
+    def _eval(wn: torch.Tensor, ln: torch.Tensor, it: int):
+        cert = _maximin_evaluate(F, wn, criterion, B, ln, local, bounds)[1]
+        payload = dict(weights=wn.clone(), lam=ln.clone(), worst_efficiency_lower=cert["worst_efficiency_lower"],
+                       ratio_bound=cert["ratio_bound"], iterations=it, temperature=0.0, reason="max_iter")
+        return cert["ratio_bound"], cert["ratio_bound"] >= 1.0 - tol, payload
+
+    best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle, evaluate=_eval, max_iter=max_iter)
+    return {**best, "iterations": iters, "reason": reason}
+
+
+def _local_d_interior(Fc: torch.Tensor, tol: float = 1e-9) -> tuple[torch.Tensor, torch.Tensor, float]:
+    m, p = Fc.shape
+    F1 = Fc.unsqueeze(0)
+    iu = torch.triu_indices(p, p, device=Fc.device)
+    c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=Fc.dtype)
+
+    def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
+        L, info = torch.linalg.cholesky_ex(weighted_information(Fc, w_cur))
+        if int(info.item()) != 0:
+            return None
+        v = (2.0 * L.diagonal().log().sum() / p).unsqueeze(0)
+        Z = torch.linalg.solve_triangular(L, Fc.T, upper=False)
+        g = (Z.square().sum(0) / p).unsqueeze(0)
+        V = Z[iu[0]] * Z[iu[1]] * c[:, None]
+        B_mat = V * (lam_cur[0] / p).sqrt()
+        return v, g, B_mat.mT @ B_mat
+
+    def _eval(wn: torch.Tensor, _ln: torch.Tensor, _it: int):
+        L, info = torch.linalg.cholesky_ex(weighted_information(Fc, wn))
+        if int(info.item()) != 0:
+            return 0.0, False, None
+        Z = torch.linalg.solve_triangular(L, Fc.T, upper=False)
+        beta = float(p / Z.square().sum(0).max().item())
+        return beta, beta >= 1.0 - tol, (wn.clone(), 2.0 * L.diagonal().log().sum(), beta)
+
+    best, _, _ = _interior_maximin(1, m, dtype=Fc.dtype, device=Fc.device, oracle=_oracle, evaluate=_eval, max_iter=200)
+    if best is not None and best[2] >= 1.0 - 1e-8:
+        return best
+    res = approximate_design(Fc, "D", tol=1e-12)
+    v = res["weights"]
+    return v, d_optimality(weighted_information(Fc, v)), float(res["efficiency_bound"])
+
+
 def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None,
                    tol: float = 1e-6, max_iter: int = 10_000,
                    initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9,
@@ -99,9 +169,9 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     `lam` reproduces the returned certificate via `maximin_certificate(F, weights, criterion, lam=lam)`.
     method="mirror_prox" is the §180–§181 restricted adaptive entropic mirror-prox (D only);
     its weights are ≥ δ/m on every candidate, so it suits small, interior problems;
-    method="interior" runs a primal-dual interior-point search (D only, O(m²) memory,
+    method="interior" runs a primal-dual interior-point search (D, A, or I, O(m²) memory,
     meant for m up to a few thousand candidates; above that Frank–Wolfe remains);
-    the returned certificate is always the §161 enclosure at the returned design.
+    the returned certificate is always the §161–§162 enclosure at the returned design.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
@@ -110,41 +180,19 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         raise ValueError("require 0 <= tol < 1 and nonnegative integer max_iter")
     if method not in ("frank_wolfe", "mirror_prox", "interior"):
         raise ValueError("method must be 'frank_wolfe', 'mirror_prox', or 'interior'")
+    K, m, p = F.shape
+    if criterion == "I" and (B is None or B.shape != (K, p, p)):
+        raise ValueError("I requires matched B(K,p,p)")
     if method == "mirror_prox":
         if criterion != "D" or initial_weights is not None or not (0 < delta < 1):
             raise ValueError("mirror_prox requires criterion='D', initial_weights=None, 0 < delta < 1")
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
         return _maximin_mirror_prox(F, local, bounds, tol, max_iter, delta)
     if method == "interior":
-        if criterion != "D" or initial_weights is not None:
-            raise ValueError("interior requires criterion='D' and initial_weights=None")
+        if initial_weights is not None:
+            raise ValueError("interior requires initial_weights=None")
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
-        K, m, p = F.shape
-        iu = torch.triu_indices(p, p, device=F.device)
-        c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
-
-        def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
-            L, info = torch.linalg.cholesky_ex(weighted_information(F, w_cur.expand(K, -1)))
-            if bool((info != 0).any()):
-                return None
-            v = (2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - local) / p
-            Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
-            g = Z.square().sum(1) / p
-            V = Z[:, iu[0]] * Z[:, iu[1]] * c[None, :, None]
-            B_mat = (V * (lam_cur / p).sqrt()[:, None, None]).reshape(-1, m)
-            return v, g, B_mat.mT @ B_mat
-
-        def _eval(wn: torch.Tensor, ln: torch.Tensor, it: int):
-            cert = _maximin_evaluate(F, wn, "D", None, ln, local, bounds)[1]
-            payload = dict(weights=wn.clone(), lam=ln.clone(), worst_efficiency_lower=cert["worst_efficiency_lower"],
-                           ratio_bound=cert["ratio_bound"], iterations=it, temperature=0.0, reason="max_iter")
-            return cert["ratio_bound"], cert["ratio_bound"] >= 1.0 - tol, payload
-
-        best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle, evaluate=_eval, max_iter=max_iter)
-        return {**best, "iterations": iters, "reason": reason}
-    K, m, p = F.shape
-    if criterion == "I" and (B is None or B.shape != (K, p, p)):
-        raise ValueError("I requires matched B(K,p,p)")
+        return _maximin_interior(F, criterion, B, local, bounds, tol, max_iter)
     w = F.new_full((m,), 1/m) if initial_weights is None else initial_weights.clone()
     if (w.shape != (m,) or w.dtype != F.dtype or w.device != F.device
             or not bool(torch.isfinite(w).all()) or bool((w < 0).any())
@@ -238,8 +286,6 @@ def box_maximin_design(
         raise ValueError("criterion must be 'D' or 'A'")
     if master not in ("frank_wolfe", "interior"):
         raise ValueError("master must be 'frank_wolfe' or 'interior'")
-    if master == "interior" and criterion != "D":
-        raise ValueError("master='interior' is only supported for criterion='D'")
     if criterion == "A" and (whiten or metric_hessian_bounds is not None):
         raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
     if metric_hessian_bounds is not None and not whiten:
@@ -264,7 +310,7 @@ def box_maximin_design(
     m_ref: int | None = None
     p_ref: int | None = None
 
-    def make_box(lo: torch.Tensor, hi: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    def make_box(lo: torch.Tensor, hi: torch.Tensor):
         nonlocal m_ref, p_ref
         c, hw = 0.5 * (lo + hi), 0.5 * (hi - lo)
         Fc = features(c)
@@ -278,20 +324,30 @@ def box_maximin_design(
         Hb = hessian_bounds(lo, hi)
         if Hb.shape != (m_ref,):
             raise ValueError("hessian_bounds(lo, hi) must return shape (m,)")
-        v = approximate_design(Fc, criterion, tol=1e-12)["weights"]
+        if master == "interior" and criterion == "D":
+            v, loc_val, loc_bnd = _local_d_interior(Fc, tol=1e-9)
+        else:
+            r_loc = approximate_design(Fc, criterion, tol=1e-12)
+            v = r_loc["weights"]
+            loc_val = (-a_optimality(weighted_information(Fc, v)) if master == "interior" else None)
+            loc_bnd = float(r_loc["efficiency_bound"]) if master == "interior" else None
         assert isinstance(v, torch.Tensor)
         ref = Fc.T @ (v[:, None] * Fc) if criterion == "D" else v
-        return (lo, hi, hw, Fc, J0, Hb, ref)
+        return (lo, hi, hw, Fc, J0, Hb, ref, loc_val, loc_bnd)
 
     boxes = [make_box(lower.clone(), upper.clone())]
     best_lower, best_upper = float("-inf"), float("inf")
     best_w: torch.Tensor | None = None
     for rnd in range(1, max_rounds + 1):
         F_stack = torch.stack([b[3] for b in boxes], dim=0)
-        m_use = "frank_wolfe" if len(boxes) == 1 else master
-        res = maximin_design(F_stack, criterion, tol=tol, method=m_use) if criterion == "D" else maximin_design(F_stack, criterion, tol=tol)
-        if m_use == "interior" and not _fin(float(res["ratio_bound"])):
-            res = maximin_design(F_stack, criterion, tol=tol, method="frank_wolfe")
+        if master == "interior":
+            local = torch.stack([b[7] for b in boxes])
+            bounds = lower.new_tensor([b[8] for b in boxes])
+            res = _maximin_interior(F_stack, criterion, None, local, bounds, tol, 10_000)
+            if not _fin(float(res["ratio_bound"])):
+                res = maximin_design(F_stack, criterion, tol=tol, method="frank_wolfe")
+        else:
+            res = maximin_design(F_stack, criterion, tol=tol)
         w_t = res["weights"]
         assert isinstance(w_t, torch.Tensor)
         f_t = torch.tensor(float(res["worst_efficiency_lower"]), dtype=torch.float64).log().item()

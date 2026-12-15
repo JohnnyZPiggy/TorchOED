@@ -307,3 +307,103 @@ def linear_optimal_layer(F: torch.Tensor, W: torch.Tensor | None = None, *,
     M, _, _, value, _ = _linear_state(F, moment, w)
     return dict(weights=w, information=M, support=support, certified=certified,
                 gap=float(gap), margin=margin, value=value)
+
+
+def _entropic_linear_point(features, moment, log_weights, tau):
+    weights = log_weights.exp()
+    chol = torch.linalg.cholesky(features.mT @ (weights[:, None] * features))
+    whitened = torch.linalg.solve_triangular(chol, features.mT, upper=False).mT
+    half = torch.linalg.solve_triangular(chol, moment, upper=False)
+    K = torch.linalg.solve_triangular(chol, half.mT, upper=False).mT
+    evals, eigvecs = torch.linalg.eigh(0.5 * (K + K.mT))
+    rotated = whitened @ eigvecs
+    stationarity = (rotated.square() * evals).sum(1) - tau * log_weights
+    residual = (stationarity - weights @ stationarity).abs().max()
+    phi = evals.sum()
+    return weights, chol, rotated, evals, stationarity, residual, phi, phi + tau * (weights @ log_weights)
+
+
+def _entropic_linear_projected_solve(rotated, evals, weights, tau, vector):
+    left, right = torch.triu_indices(rotated.shape[1], rotated.shape[1], device=rotated.device)
+    scale = torch.where(left == right, rotated.new_tensor(1.), rotated.new_tensor(2**.5))
+    rows = rotated[:, left] * rotated[:, right] * (scale * (evals[left] + evals[right]).clamp_min(0.).sqrt())
+    weighted_rows = (weights / tau)[:, None] * rows
+    reduced = rows.mT @ weighted_rows
+    reduced.diagonal().add_(1.)
+    rhs = torch.stack((vector, torch.ones_like(vector)), dim=1)
+    scaled = rhs - rows @ torch.linalg.solve(reduced, weighted_rows.mT @ rhs)
+    weighted = weights @ scaled
+    return (scaled[:, 0] - scaled[:, 1] * (weighted[0] / weighted[1])) / tau
+
+
+class _EntropicLinearWeights(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, features, moment, tau, tol, max_iter, has_w):
+        m, p = features.shape
+        log_weights = -features.new_full((m,), m).log()
+        point = _entropic_linear_point(features, moment, log_weights, tau)
+        steps = 0
+        for _ in range(max_iter):
+            weights, _, rotated, evals, stationarity, residual, _, objective = point
+            if float(residual) <= tol * p:
+                break
+            log_dir = _entropic_linear_projected_solve(rotated, evals, weights, tau, stationarity)
+            slope = -(stationarity @ (weights * log_dir))
+            step = 1.
+            for _ in range(41):
+                trial_log = (log_weights + step * log_dir).log_softmax(0)
+                try:
+                    trial = _entropic_linear_point(features, moment, trial_log, tau)
+                except torch.linalg.LinAlgError:
+                    step *= .5
+                    continue
+                slack = 16 * torch.finfo(features.dtype).eps * objective.abs().clamp_min(1)
+                if trial[-1] <= objective + 1e-4 * step * slope or (
+                    trial[-1] <= objective + slack and trial[5] < residual / 2
+                ):
+                    log_weights, point = trial_log, trial
+                    steps += 1
+                    break
+                step *= .5
+            else:
+                break
+        weights, chol, rotated, evals, _, residual, phi, _ = point
+        ctx.save_for_backward(features, moment, weights, chol, rotated, evals)
+        ctx.tau, ctx.has_w = tau, has_w
+        diagnostics = torch.stack((phi, residual, features.new_tensor(steps)))
+        ctx.mark_non_differentiable(diagnostics)
+        return weights, diagnostics
+
+    @staticmethod
+    def backward(ctx, upstream, _diagnostics):
+        features, moment, weights, chol, rotated, evals = ctx.saved_tensors
+        adjoint = weights * _entropic_linear_projected_solve(rotated, evals, weights, ctx.tau, upstream)
+        B = torch.cholesky_inverse(chol)
+        C = B @ moment @ B
+        BRa = B @ (features.mT @ (adjoint[:, None] * features))
+        grad_F = 2 * adjoint[:, None] * (features @ C) - 2 * weights[:, None] * (features @ (C @ BRa.mT + BRa @ C))
+        return grad_F, (BRa @ B if ctx.has_w else None), None, None, None, None
+
+
+def entropic_linear_layer(F: torch.Tensor, tau: float, W: torch.Tensor | None = None, *,
+                          tol: float = 1e-12, max_iter: int = 200) -> dict[str, torch.Tensor | float | int]:
+    """Entropy-regularized A/I-optimal weights and information with Woodbury adjoint (§255).
+
+    Small ``tau`` can cause float64 weight underflow (§255 (e)); weights are never clipped silently.
+    """
+    if not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2:
+        raise ValueError("F must be a float64 matrix")
+    m, p = F.shape
+    if not 0 < p <= m:
+        raise ValueError("F must have at least one column and at least as many rows as columns")
+    if not tau > 0:
+        raise ValueError("tau must be positive")
+    if W is not None and (not isinstance(W, torch.Tensor) or W.dtype != torch.float64 or W.shape != (p, p)):
+        raise ValueError("W must be a float64 (p, p) matrix")
+    moment = torch.eye(p, dtype=F.dtype, device=F.device) if W is None else W
+    weights, diagnostics = _EntropicLinearWeights.apply(F, moment, tau, tol, max_iter, W is not None)
+    value, residual, iterations = diagnostics.tolist()
+    information = F.mT @ (weights[:, None] * F)
+    bound = max(0.0, 1.0 - tau * float(F.new_tensor(m).log()) / value)
+    return dict(weights=weights, information=information, value=value, kkt_residual=residual,
+                iterations=int(iterations), efficiency_bound=bound)

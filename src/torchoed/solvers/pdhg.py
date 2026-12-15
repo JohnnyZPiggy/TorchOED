@@ -103,7 +103,11 @@ def _pdhg_design(F, criterion, tol, max_iter, initial_weights):
         step_sum += t
         average_w += (t / step_sum) * (w - average_w)
         designs = torch.stack((best_w, w, average_w))
-        values, primal, dual = _pdhg_bounds(F, criterion, designs[1:], S, eye)
+        # Keep the Cholesky solve unbatched: broadcasting the tall RHS on CUDA
+        # produced unequal bounds even for identical current and average weights.
+        current = _pdhg_bounds(F, criterion, w, S, eye)
+        averaged = _pdhg_bounds(F, criterion, average_w, S, eye)
+        values, primal, dual = (torch.stack(pair) for pair in zip(current, averaged))
         candidates = torch.cat((best_bound[None], torch.maximum(primal, dual)))
         best_bound, index = candidates.max(dim=0)
         # Gather a scalar index on-device, including on CUDA.

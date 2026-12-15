@@ -1,0 +1,112 @@
+{
+  "frozen_driver_sha": "3cd4e4d089d10f5f0d0718c3b7c6996798442464",
+  "library_sha": "aff5c0501fb4921bc97e13e9b51f266c7494ab0a",
+  "custody": {
+    "sha256": "a841009c1b13326a1beab8c4ab8e16d3d1febd6e74936a11394205edb8364703",
+    "bytes": 18024,
+    "status": "PASS",
+    "utc": "2026-12-14T02:46:15.022706+00:00"
+  },
+  "controller": {
+    "status": "PASS",
+    "error": null,
+    "source_sha": "3cd4e4d089d10f5f0d0718c3b7c6996798442464",
+    "run_id": "p51746-pdhg-t4",
+    "created": true,
+    "cleanup_confirmed": true,
+    "commands": [
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "new",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "download",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "exec",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "stop",
+        "status": "PASS",
+        "exit_code": 0
+      },
+      {
+        "operation": "usage",
+        "status": "PASS",
+        "exit_code": 0
+      }
+    ],
+    "device_requested": "T4",
+    "device_observed": {
+      "nvidia_smi": [
+        {
+          "name": "Tesla T4",
+          "memory_total_mib": 15360,
+          "driver_version": "580.82.07"
+        }
+      ],
+      "torch": {
+        "status": "AVAILABLE",
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ]
+      }
+    },
+    "assignments_before": 0,
+    "assignments_after": 0,
+    "balance_before": 173.84,
+    "balance_after": 173.77,
+    "artifact_sha256": {
+      "g1-crossover.json": "a841009c1b13326a1beab8c4ab8e16d3d1febd6e74936a11394205edb8364703"
+    },
+    "classification": "TRANSPORT_ONLY_SCIENCE_UNREVIEWED",
+    "work_exit_code": 0,
+    "artifact_status": "PASS",
+    "driver_exit": "0\n",
+    "driver_log_tail": "Cloning into '/content/pdhg-1746-source'...\nHEAD is now at aff5c05 Record merged P9, P11 and P12 evidence (#1725) (#1740)\n\n",
+    "total_seconds": 484.78467968499996
+  },
+  "usage": "Current balance: 173.77 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+  "task_cu": 0.07,
+  "december_cu": 127.69,
+  "first_attempt": "L4 returned ALLOCATION_FAILED before an assignment was created",
+  "worker.log": [
+    "Cloning into '/content/pdhg-1746-source'...",
+    "HEAD is now at aff5c05 Record merged P9, P11 and P12 evidence (#1725) (#1740)"
+  ],
+  "allocation-command.txt": [
+    "exit=0",
+    "[colab] Creating session 'sae-p51746-pdhg-t4'...",
+    "[colab] Session READY.",
+    ""
+  ]
+}

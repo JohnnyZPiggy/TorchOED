@@ -56,6 +56,11 @@
    "screen_every",
    "KEYWORD_ONLY",
    "0"
+  ],
+  [
+   "gram",
+   "KEYWORD_ONLY",
+   "'float64'"
   ]
  ],
  "box_behnken": [

@@ -335,6 +335,28 @@
   ],
   "type": "dict"
  },
+ "entropic_d_layer": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "kkt_residual",
+   "logdet",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "entropic_linear_layer": {
+  "keys": [
+   "efficiency_bound",
+   "information",
+   "iterations",
+   "kkt_residual",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "evaluation_estimate": {
   "keys": [
    "estimate",
@@ -348,6 +370,18 @@
    "inclusion",
    "indices",
    "pair_inclusion"
+  ],
+  "type": "dict"
+ },
+ "evsi": {
+  "keys": [
+   "baseline",
+   "best",
+   "evpi",
+   "gross",
+   "net",
+   "regret",
+   "value"
   ],
   "type": "dict"
  },
@@ -634,6 +668,29 @@
  },
  "linear_gaussian_eig": {
   "type": "tensor"
+ },
+ "linear_newton_finish": {
+  "keys": [
+   "efficiency_bound",
+   "finished",
+   "first_order_efficiency",
+   "newton_steps",
+   "support",
+   "weights"
+  ],
+  "type": "dict"
+ },
+ "linear_optimal_layer": {
+  "keys": [
+   "certified",
+   "gap",
+   "information",
+   "margin",
+   "support",
+   "value",
+   "weights"
+  ],
+  "type": "dict"
  },
  "marginal_eig_bound": {
   "keys": [

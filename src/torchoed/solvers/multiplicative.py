@@ -1,18 +1,14 @@
 """Monotone multiplicative and Burg mirror-descent approximate-design updates (P5 gates §174, §190, §220)."""
 import torch
 
+from ..certificates.finite import _mixed_precision_certificate
 from ..certificates.screening import screen_d, screen_kiefer
 from ..criteria import a_optimality, d_optimality, i_optimality
+from ..operators.information import _gram_float32
 
 
-def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every=0):
-    m, p = F.shape
-    if criterion == "I":
-        if (B is None or B.dtype != F.dtype or B.device != F.device
-                or B.shape != (p, p) or not torch.allclose(B, B.mT)):
-            raise ValueError("I requires symmetric float64 B matching F")
-    elif B is not None:
-        raise ValueError("B is only used for I")
+def _multiplicative_weights(F, initial_weights):
+    m = F.shape[0]
     if initial_weights is None:
         w = F.new_full((m,), 1 / m)
     else:
@@ -22,6 +18,42 @@ def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, scre
                 or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
             raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
         w = initial_weights.clone()
+    return w
+
+
+def _multiplicative_float32(F, tol, max_iter, initial_weights):
+    w = _multiplicative_weights(F, initial_weights)
+    p = F.shape[1]
+    best, stale, used = 0., 0, 0
+    for _ in range(max_iter):
+        gram, coefficient = _gram_float32(F, w, chunk=4096)
+        certificate = _mixed_precision_certificate(F, gram, coefficient)
+        bound = certificate["d_efficiency_bound"]
+        eta = certificate["eta_bar"]
+        if not eta < 1 or bound >= 1 - max(tol, 10 * eta):
+            break
+        if bound >= best + 1e-12:
+            best, stale = bound, 0
+        else:
+            stale += 1
+            if stale == 20:
+                break
+        L = torch.linalg.cholesky(gram)
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        w = w * W.square().sum(1) / p
+        w = w / w.sum()
+        used += 1
+    return w, used
+
+def _multiplicative_design(F, criterion, B, tol, max_iter, initial_weights, screen_every=0):
+    m, p = F.shape
+    if criterion == "I":
+        if (B is None or B.dtype != F.dtype or B.device != F.device
+                or B.shape != (p, p) or not torch.allclose(B, B.mT)):
+            raise ValueError("I requires symmetric float64 B matching F")
+    elif B is not None:
+        raise ValueError("B is only used for I")
+    w = _multiplicative_weights(F, initial_weights)
     eye = torch.eye(p, dtype=F.dtype, device=F.device) if criterion == "A" else None
     if screen_every > 0:
         active = torch.arange(m, device=F.device)

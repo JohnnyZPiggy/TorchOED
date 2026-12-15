@@ -1,0 +1,115 @@
+{
+  "frozen": "2026-12-14",
+  "torch_version": "2.15.0+cpu",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cases": [
+    {
+      "id": "P13-C1",
+      "description": "Newsvendor with clipped additive demand observations",
+      "shapes": {
+        "pi": [
+          21
+        ],
+        "U": [
+          21,
+          21
+        ],
+        "P": [
+          [
+            21,
+            21
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            21,
+            21
+          ]
+        ],
+        "c": [
+          3
+        ]
+      },
+      "costs": [
+        2.0,
+        0.8,
+        0.2
+      ],
+      "sha256": "ea0d34da094cd22b0457c5a1cb98927e78581d94daef9eb8bdbf096f4d618c7a"
+    },
+    {
+      "id": "P13-C2",
+      "description": "Pricing with independent buyer-count experiments",
+      "shapes": {
+        "pi": [
+          10
+        ],
+        "U": [
+          10,
+          10
+        ],
+        "P": [
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            121
+          ]
+        ],
+        "c": [
+          3
+        ]
+      },
+      "costs": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "sha256": "f63c4e34b28af03ad05c6104c5d9852de2372a1fb6f669aeef683db96f0197ed"
+    },
+    {
+      "id": "P13-C3",
+      "description": "Seeded resource allocation with three experiments",
+      "shapes": {
+        "pi": [
+          5
+        ],
+        "U": [
+          4,
+          5
+        ],
+        "P": [
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "c": [
+          3
+        ]
+      },
+      "costs": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "sha256": "4cde51b836eac287d0d18ce98465c74652c3fce2f80225486f21530c0cc2c4fd"
+    }
+  ]
+}

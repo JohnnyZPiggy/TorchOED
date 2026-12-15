@@ -190,7 +190,9 @@ Inputs match batches exactly: SPD `M`, candidate rows `F`, symmetric PSD moment 
 
 ## Approximate designs
 
-`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, prior_batch_size: int = 32) -> dict[str, torch.Tensor | float | int]`
+`approximate_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None, tol: float = 1e-9, max_iter: int = 100_000, initial_weights: torch.Tensor | None = None, prior_batch_size: int = 32, method: str = "pairwise", screen_every: int = 0, gram: str = "float64") -> dict[str, torch.Tensor | float | int]`
+
+For multiplicative D, gram='float32' uses §246 float32 search with a float64 finish and certificate.
 
 `initial_weights` reuses a previous approximate design as the starting point for a related solve. Supply a finite nonnegative float64 tensor of shape `(m,)` on the same device as `F`, with weights summing to one within `1e-12`. Candidate rows must retain the meaning and order of the supplied weights. The solver preserves the caller's tensor and returns a fresh criterion value and efficiency certificate for the current `F`. An omitted starting point uses the existing initialization. A singular starting information matrix raises through the existing Cholesky factorization. See #777 for the recorded cold/warm example.
 
@@ -249,6 +251,15 @@ Returns closed-form Hessian operator-norm bounds `H_i` over a parameter box `[lo
 Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a parameter box (`docs/P9_GATE.md` §197), returning `lower`, `mu`, `K1`, `K2`, `affine`, `C` and `logdet_M0` as Python floats. Valid for any symmetric positive definite `M0` (defaulting to the centre D-optimal information matrix); float64 bounds, not interval certificates.
 
 `d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
+
+`linear_optimal_layer(F, W=None, *, tol=1e-12, max_iter=100_000)` returns certified A-optimal weights and information (I-optimal with W) with an implicit adjoint gradient (§252).
+`linear_newton_finish(F, W=None, *, tol=1e-12, max_iter=100_000, newton_steps=30)` refines a certified A/I-optimal design by restricted Newton on its support with a full-set efficiency certificate (§252).
+
+`evsi(prior, likelihood, utility, *, cost=0.0, repeats=1)` computes exact finite-state/action gross and net EVSI, EVPI, Bayes expected regret, posterior value, baseline and best experiment, supporting i.i.d. repetitions (§254).
+
+`entropic_d_layer(F, tau, *, tol=1e-12, max_iter=200)` gives entropy-regularized D-optimal weights and information, an implicit adjoint gradient, and D-efficiency ≥ exp(−τ log m / p) (§249).
+
+`entropic_linear_layer(F, tau, W=None, *, tol=1e-12, max_iter=200)` gives entropy-regularized A-optimal (I-optimal with W) weights and information, an implicit Woodbury adjoint gradient, and A/I-efficiency ≥ max(0, 1 − τ log m / φ) (§255).
 
 Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.
 

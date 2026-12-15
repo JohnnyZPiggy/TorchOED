@@ -79,7 +79,21 @@ def test_solve_lp_known_vertex():
     c = torch.tensor([-3.0, -2.0, 0.0, 0.0], dtype=torch.float64)
     A = torch.tensor([[1.0, 1.0, 1.0, 0.0], [2.0, 1.0, 0.0, 1.0]], dtype=torch.float64)
     b = torch.tensor([4.0, 6.0], dtype=torch.float64)
-    x, y, it = _solve_lp(c, A, b)
+    x, y, it = _solve_lp(c, A, b, 0, 1)
     assert it < 60
     torch.testing.assert_close(x, torch.tensor([2.0, 2.0, 0.0, 0.0], dtype=torch.float64), rtol=0, atol=1e-8)
     torch.testing.assert_close(y, torch.tensor([-1.0, -1.0], dtype=torch.float64), rtol=0, atol=1e-8)
+
+
+def test_large_repeated_pair_tv_lp():
+    gen = torch.Generator().manual_seed(18839)
+    K, J, Y1 = 10, 10, 121
+    p = torch.rand(K, generator=gen, dtype=torch.float64) + 0.1
+    p = p / p.sum()
+    U = torch.randn(J, K, generator=gen, dtype=torch.float64)
+    P = torch.rand(K, Y1, generator=gen, dtype=torch.float64) + 0.05
+    P = P / P.sum(dim=1, keepdim=True)
+    P2 = (P[:, :, None] * P[:, None, :]).reshape(K, Y1 * Y1)
+    res = robust_evsi(p, P2, U, ambiguity="tv", radius=0.1, tol=1e-8, max_iter=1)
+    lo, hi = float(res["lower"][0]), float(res["upper"][0])
+    assert lo <= hi and hi - lo <= 1e-6

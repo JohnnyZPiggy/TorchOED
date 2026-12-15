@@ -161,19 +161,19 @@ def robust_evsi(
             R = (P[:, :, None] * loss.T[:, None, :]).reshape(K, nz)
             c = prior.new_zeros(nv)
             c[:nz], c[nz + 1], c[nz + 2:nz + 2 + K] = prior @ R, float(radius), prior
-            A, b = prior.new_zeros((Y + 2 * K, nv)), prior.new_zeros(Y + 2 * K)
-            for y_i in range(Y):
-                A[y_i, y_i * J:(y_i + 1) * J] = 1.0
+            G, b = prior.new_zeros((2 * K, nv)), prior.new_zeros(Y + 2 * K)
             b[:Y] = 1.0
             eye_k = torch.eye(K, dtype=prior.dtype, device=dev)
-            A[Y:Y + K, :nz], A[Y:Y + K, nz:nz + 2], A[Y:Y + K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
-            A[Y + K:, :nz], A[Y + K:, nz], A[Y + K:, nz + 2:nz + 2 + K], A[Y + K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
-            x_lp, y_lp, lp_it = _solve_lp(c, A, b)
+            G[:K, :nz], G[:K, nz:nz + 2], G[:K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
+            G[K:, :nz], G[K:, nz], G[K:, nz + 2:nz + 2 + K], G[K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
+            x_lp, y_lp, lp_it = _solve_lp(c, G, b, Y, J)
             z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
             rs = z0.sum(dim=1, keepdim=True)
             z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
-            pi0 = (prior + y_lp[Y:Y + K].clamp_min(0.0) - y_lp[Y + K:].clamp_min(0.0)).clamp_min(0.0)
-            pi0 = pi0 / pi0.sum() if float(pi0.sum().item()) > 0.0 else prior.clone()
+            # Mass moved away must equal mass added (<= radius); shrinking the removal only raises the bound.
+            y1, y2 = y_lp[Y:Y + K].clamp_min(0.0), torch.minimum(y_lp[Y + K:].clamp_min(0.0), prior)
+            pi0 = prior + y1 - y2 * (y1.sum() / y2.sum().clamp_min(1e-300)).clamp_max(1.0)
+            pi0 = pi0 / pi0.sum()
             tv = 0.5 * float((pi0 - prior).abs().sum().item())
             if tv > float(radius):
                 pi0 = prior + (float(radius) / tv) * (pi0 - prior)

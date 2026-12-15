@@ -1,7 +1,6 @@
 """Decision-focused expected value of sample information (P13 gate §254, §256, §261)."""
 
 from itertools import combinations_with_replacement
-import math
 
 import torch
 
@@ -207,11 +206,11 @@ def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: tor
     if (not isinstance(beta, torch.Tensor) or beta.shape != (J, p) or beta.dtype != torch.float64
             or beta.device != dev or not bool(torch.isfinite(beta).all())):
         raise ValueError(f"beta must be a finite float64 tensor of shape ({J}, {p})")
-    if isinstance(noise_std, bool) or not isinstance(noise_std, (int, float)) or not math.isfinite(noise_std) or noise_std <= 0.0:
+    if isinstance(noise_std, bool) or not isinstance(noise_std, (int, float)) or noise_std != noise_std or noise_std == float("inf") or noise_std <= 0.0:
         raise ValueError("noise_std must be a finite positive float")
     if isinstance(samples, bool) or not isinstance(samples, int) or samples < 0:
         raise ValueError("samples must be a non-negative integer")
-    if tau is not None and (isinstance(tau, bool) or not isinstance(tau, (int, float)) or not math.isfinite(tau) or tau <= 0.0):
+    if tau is not None and (isinstance(tau, bool) or not isinstance(tau, (int, float)) or tau != tau or tau == float("inf") or tau <= 0.0):
         raise ValueError("tau must be None or a finite positive float")
     if isinstance(cost, (int, float)) and not isinstance(cost, bool):
         cost_t = X.new_full((D,), float(cost))
@@ -234,13 +233,13 @@ def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: tor
         pos = v > 0.0
         s = torch.where(pos, torch.where(pos, v, torch.ones_like(v)).sqrt(), torch.zeros_like(v))
         if float(a.item()) == 0.0:
-            gross = s / math.sqrt(2.0 * math.pi)
+            gross = s / ((2.0 * torch.pi) ** 0.5)
         else:
             safe_s0 = torch.where(pos, s, torch.ones_like(v))
             active = pos & (a <= 37.0 * safe_s0)
             safe_s = torch.where(active, s, torch.ones_like(v))
             z = torch.where(active, a / safe_s, torch.ones_like(v))
-            log_A = safe_s.log() - 0.5 * z.square() - 0.5 * math.log(2.0 * math.pi)
+            log_A = safe_s.log() - 0.5 * z.square() - 0.5 * X.new_tensor(2.0 * torch.pi).log()
             log_B = a.log() + torch.special.log_ndtr(-z)
             gross = torch.where(active, torch.exp(log_A) * (-torch.expm1((log_B - log_A).clamp_max(0.0))), torch.zeros_like(v))
         zeros = torch.zeros_like(gross)
@@ -254,10 +253,10 @@ def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: tor
     if tau is not None:
         t_val = float(tau)
         per_draw = t_val * torch.logsumexp(scores / t_val, dim=1) - t_val * torch.logsumexp(base / t_val, dim=0)
-        bias_bound = X.new_full((D,), t_val * math.log(J))
+        bias_bound = X.new_full((D,), t_val) * X.new_tensor(float(J)).log()
     else:
         per_draw = scores.amax(dim=1) - base.amax(dim=0)
         bias_bound = X.new_zeros((D,))
     gross = per_draw.mean(dim=-1)
-    stderr = per_draw.std(dim=-1, unbiased=True) / math.sqrt(samples) if samples > 1 else X.new_zeros((D,))
+    stderr = per_draw.std(dim=-1, unbiased=True) / (samples ** 0.5) if samples > 1 else X.new_zeros((D,))
     return {"gross": gross, "net": gross - cost_t, "stderr": stderr, "bias_bound": bias_bound}

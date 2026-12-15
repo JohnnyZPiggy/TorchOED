@@ -410,3 +410,63 @@ def entropic_linear_layer(F: torch.Tensor, tau: float, W: torch.Tensor | None = 
     bound = max(0.0, 1.0 - tau * float(F.new_tensor(m).log()) / value)
     return dict(weights=weights, information=information, value=value, kkt_residual=residual,
                 iterations=int(iterations), efficiency_bound=bound)
+
+
+def d_optimal_directional(F: torch.Tensor, dF: torch.Tensor, *, tol: float = 1e-12,
+                          max_iter: int = 100_000, active_tol: float = 1e-6) -> dict:
+    """One-sided directional derivative of D-optimal weights and information along dF (§278).
+
+    Conditional on ``active_tol`` (§278 (d)); carries no certificate; one-sided, so the
+    derivative along ``-dF`` requires a separate call.
+    """
+    m, p = F.shape
+    with torch.no_grad():
+        w = approximate_design(F.detach(), "D", tol=tol, max_iter=max_iter)["weights"]
+        M = F.mT @ (w[:, None] * F)
+        R = torch.linalg.inv(M)
+        d = ((F @ R) * F).sum(1)
+        S0 = d >= p * (1.0 - active_tol)
+        Fs, Gs, ws = F[S0], dF[S0], w[S0]
+        k, free = Fs.shape[0], ws > active_tol
+        H = (Fs @ R @ Fs.mT).square()
+        eig = torch.linalg.eigvalsh(H) if k else F.new_zeros(1)
+        min_eig, max_eig = float(eig[0].item()), float(eig[-1].item())
+        if k == 0 or min_eig <= 1e-10 * max_eig:
+            raise ValueError("active information matrices are linearly dependent (§275 (a))")
+        B = Gs.mT @ (ws[:, None] * Fs)
+        B = B + B.mT
+        b = 2.0 * ((Gs @ R) * Fs).sum(1) - ((Fs @ (R @ B @ R)) * Fs).sum(1)
+        J, u = free.clone(), F.new_zeros(k)
+        b_scale = max(1.0, float(b.abs().max().item()))
+        for _ in range(4 * k + 20):
+            idx = torch.nonzero(J, as_tuple=False).flatten()
+            s = idx.numel()
+            K_mat = F.new_ones((s + 1, s + 1))
+            K_mat[:s, :s], K_mat[s, s] = H[idx[:, None], idx], 0.0
+            sol = torch.linalg.solve(K_mat, torch.cat((b[idx], F.new_zeros(1))))
+            v, eta = F.new_zeros(k), float(sol[s].item())
+            v[idx] = sol[:s]
+            bad = J & (~free) & (v < -1e-14)
+            if bool(bad.any()):
+                bi = torch.nonzero(bad, as_tuple=False).flatten()
+                alphas = u[bi] / (u[bi] - v[bi])
+                pos = int(torch.argmin(alphas).item())
+                u = u + float(alphas[pos].item()) * (v - u)
+                u[bi[pos]] = 0.0
+                J[bi[pos]] = False
+                continue
+            u = torch.where(free, v, v.clamp_min(0.0))
+            rg, cand = b - H @ u - eta, (~J) & (~free)
+            if bool(cand.any()):
+                ci = torch.nonzero(cand, as_tuple=False).flatten()
+                pos = int(torch.argmax(rg[ci]).item())
+                if float(rg[ci[pos]].item()) > 1e-12 * b_scale:
+                    J[ci[pos]] = True
+                    continue
+            break
+        dweights = F.new_zeros(m)
+        dweights[S0] = u
+        dinformation = B + Fs.mT @ (u[:, None] * Fs)
+        entering = [int(i) for i in torch.nonzero(S0, as_tuple=False).flatten()[(~free) & (u > 1e-12)].tolist()]
+    return dict(dweights=dweights, dinformation=dinformation, weights=w, information=M,
+                active=S0, entering=entering, min_eigenvalue=min_eig)

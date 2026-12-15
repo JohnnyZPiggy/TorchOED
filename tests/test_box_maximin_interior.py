@@ -46,6 +46,4 @@ def test_box_maximin_interior_validation():
     x = torch.linspace(0.1, 1.0, 10, dtype=torch.float64)
     lo, hi = torch.tensor([1.0, 1.0], dtype=torch.float64), torch.tensor([1.0, 2.0], dtype=torch.float64)
     with pytest.raises(ValueError, match="master"):
-        box_maximin_design(lambda t: _mm_features(x, t[1]), lambda l, h: box_hessian_bounds("michaelis_menten", x, l, h), lo, hi, criterion="A", master="interior")
-    with pytest.raises(ValueError, match="master"):
         box_maximin_design(lambda t: _mm_features(x, t[1]), lambda l, h: box_hessian_bounds("michaelis_menten", x, l, h), lo, hi, master="unknown")

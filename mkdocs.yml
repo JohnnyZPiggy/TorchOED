@@ -49,6 +49,8 @@ nav:
   - Multi-objective designs: multi_objective.md
   - Decision-focused design: decision.md
   - Training-data selection: data_selection.md
+  - Intervention selection: causal.md
+  - Quantum measurement design: quantum.md
   - Space filling: space_filling.md
   - PyDOE comparison: pydoe.md
   - Benchmarks and validation: benchmarks.md

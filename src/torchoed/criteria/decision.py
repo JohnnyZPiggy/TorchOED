@@ -1,4 +1,4 @@
-"""Decision-focused expected value of sample information (P13 gate §254)."""
+"""Decision-focused expected value of sample information (P13 gate §254, §256, §261)."""
 
 from itertools import combinations_with_replacement
 
@@ -177,3 +177,86 @@ def robust_evsi(
     return {"lower": lower, "upper": upper, "lower_no": lower_no, "upper_no": upper_no,
             "gross_lower": lower_no - upper, "gross_upper": upper_no - lower,
             "iterations": torch.tensor([s[2] for s in sols] + [it_no], dtype=torch.int64, device=dev)}
+
+
+def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: torch.Tensor, noise_std: float,
+                  alpha: torch.Tensor, beta: torch.Tensor, *, cost: torch.Tensor | float = 0.0,
+                  tau: float | None = None, samples: int = 0,
+                  generator: torch.Generator | None = None) -> dict[str, torch.Tensor]:
+    """Gaussian-linear EVSI: exact J=2 closed form, smooth reparameterised surrogate, and plain MC (P13 gate §256).
+
+    The exact J=2 path and smoothed path (``tau`` given) are differentiable in ``design`` by autograd.
+    The plain MC path (``J > 2``, ``tau is None``) uses hard max and is non-differentiable at ties.
+    """
+    if (not isinstance(design, torch.Tensor) or design.ndim not in (2, 3) or design.dtype != torch.float64
+            or min(design.shape) < 1 or not bool(torch.isfinite(design).all())):
+        raise ValueError("design must be a finite non-empty float64 tensor of shape (n, p) or (D, n, p)")
+    X = design.unsqueeze(0) if design.ndim == 2 else design
+    D, n, p = X.shape
+    dev = X.device
+    for name, t, shape in (("prior_mean", prior_mean, (p,)), ("prior_cov", prior_cov, (p, p))):
+        if not isinstance(t, torch.Tensor) or t.shape != shape or t.dtype != torch.float64 or t.device != dev or not bool(torch.isfinite(t).all()):
+            raise ValueError(f"{name} must be a finite float64 tensor of shape {shape} on {dev}")
+    if float((prior_cov - prior_cov.T).abs().max().item()) > 1e-10 or float(torch.linalg.eigvalsh(0.5 * (prior_cov + prior_cov.T))[0].item()) < -1e-12:
+        raise ValueError("prior_cov must be symmetric positive semidefinite")
+    if (not isinstance(alpha, torch.Tensor) or alpha.ndim != 1 or alpha.shape[0] < 2 or alpha.dtype != torch.float64
+            or alpha.device != dev or not bool(torch.isfinite(alpha).all())):
+        raise ValueError("alpha must be a finite float64 tensor of shape (J,) with J >= 2")
+    J = alpha.shape[0]
+    if (not isinstance(beta, torch.Tensor) or beta.shape != (J, p) or beta.dtype != torch.float64
+            or beta.device != dev or not bool(torch.isfinite(beta).all())):
+        raise ValueError(f"beta must be a finite float64 tensor of shape ({J}, {p})")
+    if isinstance(noise_std, bool) or not isinstance(noise_std, (int, float)) or noise_std != noise_std or noise_std == float("inf") or noise_std <= 0.0:
+        raise ValueError("noise_std must be a finite positive float")
+    if isinstance(samples, bool) or not isinstance(samples, int) or samples < 0:
+        raise ValueError("samples must be a non-negative integer")
+    if tau is not None and (isinstance(tau, bool) or not isinstance(tau, (int, float)) or tau != tau or tau == float("inf") or tau <= 0.0):
+        raise ValueError("tau must be None or a finite positive float")
+    if isinstance(cost, (int, float)) and not isinstance(cost, bool):
+        cost_t = X.new_full((D,), float(cost))
+    elif isinstance(cost, torch.Tensor) and cost.dtype == torch.float64 and cost.device == dev and cost.ndim in (0, 1):
+        cost_t = cost.expand(D) if cost.ndim == 0 else cost
+    else:
+        raise ValueError(f"cost must be a float or float64 tensor of shape () or ({D},)")
+    if cost_t.shape != (D,) or not bool(torch.isfinite(cost_t).all()):
+        raise ValueError(f"cost must be finite with shape () or ({D},)")
+
+    A = prior_cov @ X.transpose(-2, -1)
+    K = X @ A + (float(noise_std) ** 2) * torch.eye(n, dtype=torch.float64, device=dev)
+    C = torch.linalg.cholesky(K)
+    L_t = torch.linalg.solve_triangular(C, A.transpose(-2, -1), upper=False)  # (D, n, p)
+
+    if J == 2 and tau is None:
+        b = beta[0] - beta[1]
+        a = ((alpha[0] - alpha[1]) + (b * prior_mean).sum()).abs()
+        v = (L_t @ b).square().sum(dim=-1)
+        pos = v > 0.0
+        s = torch.where(pos, torch.where(pos, v, torch.ones_like(v)).sqrt(), torch.zeros_like(v))
+        if float(a.item()) == 0.0:
+            gross = s / ((2.0 * torch.pi) ** 0.5)
+        else:
+            safe_s0 = torch.where(pos, s, torch.ones_like(v))
+            active = pos & (a <= 37.0 * safe_s0)
+            safe_s = torch.where(active, s, torch.ones_like(v))
+            z = torch.where(active, a / safe_s, torch.ones_like(v))
+            log_A = safe_s.log() - 0.5 * z.square() - 0.5 * X.new_tensor(2.0 * torch.pi).log()
+            log_B = a.log() + torch.special.log_ndtr(-z)
+            gross = torch.where(active, torch.exp(log_A) * (-torch.expm1((log_B - log_A).clamp_max(0.0))), torch.zeros_like(v))
+        zeros = torch.zeros_like(gross)
+        return {"gross": gross, "net": gross - cost_t, "stderr": zeros, "bias_bound": zeros.clone()}
+
+    if samples <= 0:
+        raise ValueError("samples > 0 is required for smoothed or J > 2 Gaussian EVSI")
+    xi = torch.randn((samples, n), generator=generator, device=dev, dtype=torch.float64)
+    base = alpha + beta @ prior_mean
+    scores = base[None, :, None] + (beta @ L_t.transpose(-2, -1)) @ xi.T
+    if tau is not None:
+        t_val = float(tau)
+        per_draw = t_val * torch.logsumexp(scores / t_val, dim=1) - t_val * torch.logsumexp(base / t_val, dim=0)
+        bias_bound = X.new_full((D,), t_val) * X.new_tensor(float(J)).log()
+    else:
+        per_draw = scores.amax(dim=1) - base.amax(dim=0)
+        bias_bound = X.new_zeros((D,))
+    gross = per_draw.mean(dim=-1)
+    stderr = per_draw.std(dim=-1, unbiased=True) / (samples ** 0.5) if samples > 1 else X.new_zeros((D,))
+    return {"gross": gross, "net": gross - cost_t, "stderr": stderr, "bias_bound": bias_bound}

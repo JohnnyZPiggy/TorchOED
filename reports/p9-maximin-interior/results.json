@@ -1,0 +1,124 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "model": "exp_decay (\u00a7235)",
+      "interval": [
+        1.0,
+        5.0
+      ],
+      "seconds": 4.7978093000128865,
+      "iterations": 19,
+      "reason": "certified",
+      "ratio_bound": 0.9999997139619797,
+      "worst_efficiency_lower": 0.7875405424356398,
+      "rescore": 0.7875405365156695,
+      "minimizing_param": 2.432731769632275,
+      "refined_rescore": null,
+      "published": 0.787540590680549,
+      "verdict": "MATCH",
+      "old_finite_seconds": 293.6985874000093,
+      "old_finite_verdict": "NO MATCH"
+    },
+    {
+      "model": "exp_decay (\u00a7235)",
+      "interval": [
+        1.0,
+        20.0
+      ],
+      "seconds": 6.487142900004983,
+      "iterations": 22,
+      "reason": "certified",
+      "ratio_bound": 0.9999996316346393,
+      "worst_efficiency_lower": 0.6909123687365047,
+      "rescore": 0.6909100590517303,
+      "minimizing_param": 7.117906921530144,
+      "refined_rescore": null,
+      "published": 0.690911796668888,
+      "verdict": "MATCH",
+      "old_finite_seconds": 262.99909430000116,
+      "old_finite_verdict": "NO MATCH"
+    },
+    {
+      "model": "exp_decay (\u00a7235)",
+      "interval": [
+        0.5,
+        4.0
+      ],
+      "seconds": 3.4684668999980204,
+      "iterations": 11,
+      "reason": "certified",
+      "ratio_bound": 0.9999995452966282,
+      "worst_efficiency_lower": 0.7786588855164437,
+      "rescore": 0.7786588855162646,
+      "minimizing_param": 4.0,
+      "refined_rescore": null,
+      "published": 0.77865899610687,
+      "verdict": "MATCH",
+      "old_finite_seconds": 249.3168955999863,
+      "old_finite_verdict": "NO MATCH"
+    },
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "seconds": 4.06783070001984,
+      "iterations": 13,
+      "reason": "certified",
+      "ratio_bound": 0.999999542574696,
+      "worst_efficiency_lower": 0.9779905541691774,
+      "rescore": 0.9779900557305362,
+      "minimizing_param": 1.0,
+      "refined_rescore": null,
+      "published": 0.977990429626227,
+      "verdict": "MATCH",
+      "old_finite_seconds": 294.55788989999564,
+      "old_finite_verdict": "MATCH"
+    },
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "seconds": 4.245463699975517,
+      "iterations": 10,
+      "reason": "certified",
+      "ratio_bound": 0.9999996277184028,
+      "worst_efficiency_lower": 0.8392503038849318,
+      "rescore": 0.8392462991833117,
+      "minimizing_param": 0.1,
+      "refined_rescore": null,
+      "published": 0.839248108154533,
+      "verdict": "MATCH",
+      "old_finite_seconds": 260.93211619999784,
+      "old_finite_verdict": "MATCH"
+    },
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "seconds": 6.422681399970315,
+      "iterations": 14,
+      "reason": "certified",
+      "ratio_bound": 0.999999956816247,
+      "worst_efficiency_lower": 0.7945521101473045,
+      "rescore": 0.7945483140475263,
+      "minimizing_param": 0.1,
+      "refined_rescore": null,
+      "published": 0.794550302225656,
+      "verdict": "MATCH",
+      "old_finite_seconds": 261.50867920000746,
+      "old_finite_verdict": "NO MATCH"
+    }
+  ]
+}

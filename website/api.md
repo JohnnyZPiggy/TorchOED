@@ -252,16 +252,18 @@ Piecewise-affine second-order box lower bound on `inf_B l(w, θ)` over a paramet
 
 `d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_000) -> dict[str, torch.Tensor | bool | float]`
 
+Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.
+
 `linear_optimal_layer(F, W=None, *, tol=1e-12, max_iter=100_000)` returns certified A-optimal weights and information (I-optimal with W) with an implicit adjoint gradient (§252).
 `linear_newton_finish(F, W=None, *, tol=1e-12, max_iter=100_000, newton_steps=30)` refines a certified A/I-optimal design by restricted Newton on its support with a full-set efficiency certificate (§252).
 
 `evsi(prior, likelihood, utility, *, cost=0.0, repeats=1)` computes exact finite-state/action gross and net EVSI, EVPI, Bayes expected regret, posterior value, baseline and best experiment, supporting i.i.d. repetitions (§254).
 
+`gaussian_evsi(design, prior_mean, prior_cov, noise_std, alpha, beta, *, cost=0.0, tau=None, samples=0, generator=None)` computes exact `J = 2` Gaussian-linear EVSI, smooth reparameterised EVSI (`tau > 0`), and plain Monte Carlo EVSI (`J > 2`) with autograd design gradients and bias bound `tau log J` (§256).
+
 `entropic_d_layer(F, tau, *, tol=1e-12, max_iter=200)` gives entropy-regularized D-optimal weights and information, an implicit adjoint gradient, and D-efficiency ≥ exp(−τ log m / p) (§249).
 
 `entropic_linear_layer(F, tau, W=None, *, tol=1e-12, max_iter=200)` gives entropy-regularized A-optimal (I-optimal with W) weights and information, an implicit Woodbury adjoint gradient, and A/I-efficiency ≥ max(0, 1 − τ log m / φ) (§255).
-
-Returns D-optimal `weights`, `information`, a Boolean `support` mask, `certified`, `gap` and `margin` (§248). The support certificate is evaluated in float64 up to rounding. Gradients of weights and information are available only when `certified` is true.
 
 `box_maximin_design(features, hessian_bounds, lower: torch.Tensor, upper: torch.Tensor, *, eps: float = 0.1, tol: float = 1e-6, max_boxes: int = 4096, max_rounds: int = 50) -> dict[str, torch.Tensor | float | int | str]`
 

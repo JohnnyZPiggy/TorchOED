@@ -28,6 +28,8 @@ def d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_
     """D-optimal weights and information, differentiated only when support is certified (§248).
 
     The certificate is evaluated in float64 up to rounding, without outward rounding.
+    At a degenerate optimum (non-unique weights, or a candidate with d_i = p and zero weight)
+    `certified` is False and the outputs carry no gradient; in general no directional derivative exists there (§275 (a)).
     """
     if not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2:
         raise ValueError("F must be a float64 matrix")
@@ -42,7 +44,8 @@ def d_optimal_layer(F: torch.Tensor, *, tol: float = 1e-12, max_iter: int = 100_
         X = torch.linalg.solve_triangular(L, F.mT, upper=False).mT
         d = X.square().sum(1)
         gap = max(0., float(d.max()) - p)
-        low, high = _spectral_bracket(gap, X)
+        # rounding in d can hide a gap of this size; without it an exact zero certifies any weight
+        low, high = _spectral_bracket(gap + 64 * p * torch.finfo(F.dtype).eps, X)
         support = d >= low * p - 32 * p * torch.finfo(F.dtype).eps
         Xs = X[support]
         ws = w[support]

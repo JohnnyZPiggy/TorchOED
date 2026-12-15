@@ -284,20 +284,16 @@ def robust_compound_design(
 ) -> dict[str, torch.Tensor | float | int | bool]:
     """Compute a §264 robust (maximin over scenarios) D-A design and scenario-weighted certificate.
 
-    Uses multiplicative xi updates with Hedge scenario weights (no convergence claim; float64 gaps are not outward-rounded).
+    Uses the damped multiplicative step ξ⊙√g with η_k = 10/√(k+1); the certificate is step-independent (§264 (b)), and the undamped step misses the §264 (c) 1e-6 tolerance in 20 000 iterations.
     """
-    if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
-            or F.shape[1] < 1 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all())):
-        raise ValueError("F must be finite float64 (m, p) with m >= p >= 1")
+    if F.dtype != torch.float64 or F.ndim != 2 or F.shape[0] < F.shape[1] or not bool(torch.isfinite(F).all()):
+        raise ValueError("F must be finite float64 (m, p) with m >= p")
     m, p, dev = int(F.shape[0]), int(F.shape[1]), F.device
-    if (not isinstance(v, torch.Tensor) or v.dtype != torch.float64 or v.ndim != 2
-            or v.shape[0] < 1 or v.shape[1] != m or not bool(torch.isfinite(v).all()) or not bool((v > 0.0).all())):
+    if v.dtype != torch.float64 or v.ndim != 2 or v.shape[1] != m or not bool(torch.isfinite(v).all()) or not bool((v > 0.0).all()):
         raise ValueError("v must be finite positive float64 (S, m)")
-    S = int(v.shape[0])
-    if (isinstance(lam, bool) or not isinstance(lam, (int, float)) or not _finite(float(lam))
-            or not (0.0 <= float(lam) <= 1.0) or tol < 0.0 or type(max_iter) is not int or max_iter < 1):
-        raise ValueError("invalid lam, tol, or max_iter")
-    lam_f = float(lam)
+    S, lam_f = int(v.shape[0]), float(lam)
+    if not _finite(lam_f) or not (0.0 <= lam_f <= 1.0) or max_iter < 1:
+        raise ValueError("invalid lam or max_iter")
     if references is None:
         from .approximate import approximate_design
         refs = F.new_empty((S, 2, 2))
@@ -314,9 +310,7 @@ def robust_compound_design(
             lo_a = -_log(float(torch.cholesky_inverse(La).diagonal().sum().item()))
             refs[s, 1, 0], refs[s, 1, 1] = lo_a, lo_a - _log(float(ra["efficiency_bound"]))
     else:
-        if (not isinstance(references, torch.Tensor) or references.dtype != torch.float64
-                or references.shape != (S, 2, 2) or not bool(torch.isfinite(references).all())
-                or bool((references[:, :, 0] > references[:, :, 1]).any())):
+        if references.dtype != torch.float64 or references.shape != (S, 2, 2) or not bool(torch.isfinite(references).all()) or bool((references[:, :, 0] > references[:, :, 1]).any()):
             raise ValueError("references must be finite float64 (S, 2, 2) with lower <= upper")
         refs = references.to(device=dev)
 
@@ -341,7 +335,7 @@ def robust_compound_design(
         def _cert(pD: torch.Tensor, pA: torch.Tensor) -> tuple[float, torch.Tensor]:
             h = (lam_f * float((pD * eD_lo).sum().item()) if lam_f > 0.0 else 0.0) + ((1.0 - lam_f) * float((pA * eA_lo).sum().item()) if lam_f < 1.0 else 0.0)
             g = (lam_f * (pD @ dD) if lam_f > 0.0 else F.new_zeros(m)) + ((1.0 - lam_f) * (pA @ dA) if lam_f < 1.0 else F.new_zeros(m))
-            return max(0.0, h - phi + _log1p(max(float(g.max().item()) - 1.0, -1.0 + 1e-300))), g
+            return h - phi + _log1p(float(g.max().item()) - 1.0), g
 
         G_cur, g_cur = _cert(pi_D, pi_A)
         G_bar, _ = _cert(pi_D_bar, pi_A_bar)

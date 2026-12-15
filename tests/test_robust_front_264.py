@@ -53,8 +53,7 @@ def test_certificate_validity_vs_slsqp():
         lam = (0.2, 0.5, 0.8)[seed % 3]
         F_np, v_np = F.numpy(), v.numpy()
 
-        # Reference scenario optima via robust_compound_design's own references=None upper constants
-        # Wait: compute independent L^s upper bounds via SLSQP on each scenario so oracle is 100% independent
+        # Reference scenario optima via approximate_design upper constants
         from torchoed.solvers.approximate import approximate_design
         L_D, L_A = np.zeros(3), np.zeros(3)
         for s in range(3):
@@ -98,6 +97,7 @@ def test_certificate_validity_vs_slsqp():
             if res_s.success and np.min(_cons(res_s.x)) >= -1e-7:
                 phi_ref = max(phi_ref, -float(res_s.fun))
 
+        assert phi_ref > -float("inf")
         for iters in (5, 50, 2000):
             res = robust_compound_design(F, v, lam, references=None, tol=1e-12, max_iter=iters)
             assert res["gap"] >= phi_ref - res["value"] - 1e-9

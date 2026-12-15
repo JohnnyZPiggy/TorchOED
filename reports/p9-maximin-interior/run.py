@@ -65,7 +65,7 @@ def main() -> None:
     )
     lines = [
         '# P9 published maximin cases with `method="interior"` (§235, §231, #1882)', "",
-        f"Environment: `{env}`  ",
+        f"Environment: `{env}`",
         r"Command: `.venv\Scripts\python.exe reports/p9-maximin-interior/run.py`", "",
         "Note: `ratio_bound` and `worst_efficiency_lower` certify optimality on the **200-point finite scenario grid** only; "
         "the continuum efficiency column is a dense 100,000-point rescore, not a continuum lower bound.", "",

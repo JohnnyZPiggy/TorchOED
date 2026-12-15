@@ -1,6 +1,6 @@
 # P9 published maximin cases with `method="interior"` (§235, §231, #1882)
 
-Environment: `{'cpu': 'AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD', 'python': '3.14.6', 'torch': '2.15.0+cpu', 'threads': 1}`  
+Environment: `{'cpu': 'AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD', 'python': '3.14.6', 'torch': '2.15.0+cpu', 'threads': 1}`
 Command: `.venv\Scripts\python.exe reports/p9-maximin-interior/run.py`
 
 Note: `ratio_bound` and `worst_efficiency_lower` certify optimality on the **200-point finite scenario grid** only; the continuum efficiency column is a dense 100,000-point rescore, not a continuum lower bound.

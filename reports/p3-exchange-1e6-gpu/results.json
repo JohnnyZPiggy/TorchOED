@@ -1,7 +1,8 @@
 {
   "status": "RUNNING",
+  "started_utc": "2026-12-15T07:35:54.213088+00:00",
   "source_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad",
-  "adapter_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
+  "adapter_sha": "e681ff79f2296238cadf66713e549595d051fd78",
   "rows": [
     {
       "case": "U",
@@ -61,7 +62,8 @@
       "returned_vs_shared_pass": true,
       "peak_gpu_bytes": 592449536,
       "peak_rss_kib": 1293740,
-      "worker_exit": 0
+      "worker_exit": 0,
+      "accepted_from": "2026-12-14-t4-run"
     },
     {
       "case": "U",
@@ -121,14 +123,38 @@
       "returned_vs_shared_pass": true,
       "peak_gpu_bytes": 606341632,
       "peak_rss_kib": 1232616,
-      "worker_exit": 0
+      "worker_exit": 0,
+      "accepted_from": "2026-12-14-t4-run"
     },
     {
       "case": "U",
       "m": 1000000,
       "criterion": "D",
       "path": "cuda",
-      "status": "RUNNING"
+      "status": "RUNNING",
+      "last_telemetry": {
+        "utc": "2026-12-15T07:56:56.369374+00:00",
+        "elapsed_s": 1260.77,
+        "m": 1000000,
+        "device": "cuda",
+        "pid": 530,
+        "status": "running",
+        "exit_code": null,
+        "rss_kib": 1423132,
+        "hwm_kib": 1423132,
+        "peak_rss_kib": 1423132,
+        "mem_avail_kib": 50422244,
+        "mem_total_kib": 53467172,
+        "gpu": [
+          {
+            "name": "Tesla T4",
+            "memory_used_mib": 1363,
+            "memory_total_mib": 15360,
+            "utilization_pct": 24,
+            "driver_version": "580.82.07"
+          }
+        ]
+      }
     }
   ],
   "comparisons": [],
@@ -136,7 +162,9 @@
     "nvidia_smi": [
       {
         "name": "Tesla T4",
+        "memory_used_mib": 0,
         "memory_total_mib": 15360,
+        "utilization_pct": 0,
         "driver_version": "580.82.07"
       }
     ],
@@ -153,7 +181,7 @@
   },
   "environment": {
     "python": "3.13.18",
-    "threads": 2,
+    "threads": 8,
     "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
     "torch": "2.14.1+cu130",
     "cuda": "13.0"

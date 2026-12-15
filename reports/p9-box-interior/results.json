@@ -1,0 +1,92 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "seconds": 75.75452860002406,
+      "rounds": 12,
+      "boxes": 1706,
+      "reason": "max_boxes",
+      "lower_log": -0.0312602407122121,
+      "upper_log": -0.022165312204354623,
+      "lower_exp": 0.969223308888546,
+      "upper_exp": 0.9780785333675645,
+      "rescore": 0.9779090482256682,
+      "minimizing_param": 1.0,
+      "published": 0.977990429626227,
+      "verdict": "MATCH",
+      "contains_published": true
+    },
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "seconds": 43.23487609997392,
+      "rounds": 12,
+      "boxes": 92,
+      "reason": "certified",
+      "lower_log": -0.17966592843632667,
+      "upper_log": -0.1747849387297665,
+      "lower_exp": 0.8355492980517475,
+      "upper_exp": 0.8396375748768024,
+      "rescore": 0.8389889865801193,
+      "minimizing_param": 0.1,
+      "published": 0.839248108154533,
+      "verdict": "MATCH",
+      "contains_published": true
+    },
+    {
+      "model": "michaelis_menten (\u00a7231)",
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "seconds": 97.70978959999047,
+      "rounds": 12,
+      "boxes": 1931,
+      "reason": "max_boxes",
+      "lower_log": -0.26522216798864556,
+      "upper_log": -0.228839677657907,
+      "lower_exp": 0.7670355203057821,
+      "upper_exp": 0.7954560526601305,
+      "rescore": 0.7933633957792645,
+      "minimizing_param": 0.1,
+      "published": 0.794550302225656,
+      "verdict": "NO MATCH",
+      "contains_published": true
+    },
+    {
+      "model": "exp",
+      "index": 0,
+      "seconds": 240.02259840001352,
+      "reason": "timeout_240s",
+      "verdict": "TIMEOUT"
+    },
+    {
+      "model": "exp",
+      "index": 1,
+      "seconds": 79.23289410001598,
+      "reason": "error",
+      "verdict": "FAIL",
+      "error": "ValueError: output exceeds element budget/int64 limit"
+    },
+    {
+      "model": "exp",
+      "index": 2,
+      "seconds": 240.02740469999844,
+      "reason": "timeout_240s",
+      "verdict": "TIMEOUT"
+    }
+  ]
+}

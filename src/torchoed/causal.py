@@ -360,3 +360,34 @@ def effect_posterior(means: list[torch.Tensor], covariances: list[torch.Tensor],
                     prod *= float(means[b][pa_pos[b][p[b] if b in p else r[b]]].item())
             e2 += prod
     return {"mean": float(mean), "variance": float(e2 - mean * mean)}
+
+
+def nig_node_posterior(Phi: torch.Tensor, y: torch.Tensor, a: float, b: float,
+                       tau: float = 1.0) -> dict[str, torch.Tensor | float | None]:
+    """Normal-inverse-gamma node posterior for unknown noise variance (P16 gate §279 (a)-(d)).
+
+    Prior: s_j ~ IG(a, b), w_j | s_j ~ N(0, s_j tau^2 I). Returns precision H, mean, shape A_j,
+    scale B_j, and posterior covariance B_j/(A_j - 1) H^{-1} (or None when shape <= 1, where the
+    covariance does not exist). Per-node mean/covariance pass unchanged into effect_posterior (§279 (b)).
+    For any effect with finite variance, E[theta] +- sqrt(Var[theta] / delta) is a Bayesian Chebyshev
+    interval with posterior probability >= 1 - delta (§279 (c)). For leading-order allocation with
+    unknown noise, call effect_allocation(..., sigma=torch.ones(q), Q=[s_j c_j c_j^T]) using planning
+    variances s_j, e.g. scale / (shape - 1) from a pilot (§279 (d)).
+    """
+    if Phi.ndim != 2 or Phi.dtype != torch.float64 or Phi.shape[1] < 1:
+        raise ValueError("Phi must be float64 with shape (N, p) and p >= 1")
+    if y.ndim != 1 or y.dtype != torch.float64 or y.shape[0] != Phi.shape[0]:
+        raise ValueError("y must be float64 with shape (N,) matching Phi")
+    if a <= 0.0 or b <= 0.0 or tau <= 0.0:
+        raise ValueError("a, b, and tau must be positive")
+    N, p = int(Phi.shape[0]), int(Phi.shape[1])
+    inv_tau2 = 1.0 / (float(tau) ** 2)
+    eye = torch.eye(p, dtype=torch.float64, device=Phi.device)
+    H = inv_tau2 * eye + Phi.T @ Phi
+    L = torch.linalg.cholesky(0.5 * (H + H.T))
+    mean = torch.cholesky_solve((Phi.T @ y).unsqueeze(-1), L).squeeze(-1)
+    shape = float(a) + 0.5 * N
+    resid = y - Phi @ mean
+    scale = float(b) + 0.5 * float((resid @ resid + inv_tau2 * (mean @ mean)).item())
+    cov = (scale / (shape - 1.0)) * torch.cholesky_solve(eye, L) if shape > 1.0 else None
+    return {"mean": mean, "precision": H, "shape": shape, "scale": scale, "covariance": cov}

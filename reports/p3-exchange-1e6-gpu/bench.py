@@ -1,5 +1,6 @@
-"""Frozen #1634 exact D exchange, with one subprocess per measured row."""
+"""Frozen #1634 exact D exchange retry: 10^6 CUDA + 10^5 CPU with 60s telemetry."""
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -13,9 +14,17 @@ import traceback
 
 CONTENT = Path("/content")
 OUTPUT = CONTENT / "g1-crossover.json"
+TELEMETRY = CONTENT / "telemetry.jsonl"
+PREV_RESULTS = CONTENT / "prev_results.json"
 REPO = CONTENT / "torchoed-1634"
 SOURCE = "14a946afcf7262865283fdb55a00aa0dc5e96aad"
-PATHS = ((100_000, "cuda"), (300_000, "cuda"), (1_000_000, "cuda"), (100_000, "cpu"))
+PATHS = ((1_000_000, "cuda"), (100_000, "cpu"))
+TELEMETRY_INTERVAL_S = 60.0
+SCIENCE_BUDGET_S = 6950.0
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
 
 
 def save(data):
@@ -24,6 +33,62 @@ def save(data):
         temp = dest.with_name(dest.name + ".tmp")
         temp.write_bytes(payload)
         temp.replace(dest)
+
+
+def append_telemetry(sample):
+    with TELEMETRY.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(sample, allow_nan=False) + "\n")
+        fh.flush()
+
+
+def probe_gpu():
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu,driver_version",
+             "--format=csv,noheader,nounits"], text=True, timeout=10,
+        ).strip()
+        rows = []
+        for line in out.splitlines():
+            name, used, total, util, drv = [p.strip() for p in line.split(",")]
+            rows.append(dict(name=name, memory_used_mib=int(used), memory_total_mib=int(total),
+                             utilization_pct=int(util), driver_version=drv))
+        return rows
+    except Exception as exc:
+        return [dict(error=str(exc))]
+
+
+def probe_proc_and_mem(pid):
+    rss_kib = hwm_kib = mem_avail_kib = mem_total_kib = None
+    try:
+        for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                rss_kib = int(line.split()[1])
+            elif line.startswith("VmHWM:"):
+                hwm_kib = int(line.split()[1])
+    except FileNotFoundError:
+        pass
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                mem_avail_kib = int(line.split()[1])
+            elif line.startswith("MemTotal:"):
+                mem_total_kib = int(line.split()[1])
+    except FileNotFoundError:
+        pass
+    return rss_kib, hwm_kib, mem_avail_kib, mem_total_kib
+
+
+def probe_device():
+    if "SAE_DEVICE_OBSERVED" in os.environ:
+        return json.loads(os.environ["SAE_DEVICE_OBSERVED"])
+    import torch
+
+    gpu = probe_gpu()
+    info = dict(status="AVAILABLE" if torch.cuda.is_available() else "UNAVAILABLE",
+                version=torch.__version__, cuda=torch.version.cuda)
+    if torch.cuda.is_available():
+        info.update(name=torch.cuda.get_device_name(0), capability=list(torch.cuda.get_device_capability(0)))
+    return dict(nvidia_smi=gpu, torch=info)
 
 
 def measured_row(m, device):
@@ -57,73 +122,104 @@ def measured_row(m, device):
                 peak_gpu_bytes=torch.cuda.max_memory_allocated() if device == "cuda" else 0)
 
 
-def run_row(m, device, deadline):
+def run_row(m, device, deadline, data, row):
     spool = CONTENT / f"row-{m}-{device}.log"
     peak_kib = 0
+    row_start = time.monotonic()
+    next_log = row_start
+    last_sample = None
     with spool.open("w") as log:
         proc = subprocess.Popen([sys.executable, "-u", __file__, str(m), device],
                                 stdout=log, stderr=subprocess.STDOUT)
         print(f"row {device} m={m} pid={proc.pid}", flush=True)
         while proc.poll() is None:
-            try:
-                info = Path(f"/proc/{proc.pid}/status").read_text()
-                peak_kib = max(peak_kib, *(int(line.split()[1]) for line in info.splitlines()
-                                         if line.startswith(("VmRSS:", "VmHWM:"))), 0)
-            except FileNotFoundError:
-                pass
-            if time.monotonic() >= deadline:
+            now = time.monotonic()
+            rss_kib, hwm_kib, mem_avail_kib, mem_total_kib = probe_proc_and_mem(proc.pid)
+            peak_kib = max(peak_kib, rss_kib or 0, hwm_kib or 0)
+            if now >= next_log:
+                last_sample = dict(utc=utc_now(), elapsed_s=round(now - row_start, 2), m=m, device=device,
+                                   pid=proc.pid, status="running", exit_code=None, rss_kib=rss_kib,
+                                   hwm_kib=hwm_kib, peak_rss_kib=peak_kib, mem_avail_kib=mem_avail_kib,
+                                   mem_total_kib=mem_total_kib, gpu=probe_gpu())
+                append_telemetry(last_sample)
+                row["last_telemetry"] = last_sample
+                save(data)
+                next_log = now + TELEMETRY_INTERVAL_S
+            if now >= deadline:
                 proc.kill()
                 proc.wait(timeout=10)
-                return dict(status="NOT_RUN", reason="remaining science time expired", peak_rss_kib=peak_kib)
+                exit_sample = dict(utc=utc_now(), elapsed_s=round(time.monotonic() - row_start, 2), m=m,
+                                   device=device, pid=proc.pid, status="timeout_killed",
+                                   exit_code=proc.returncode, peak_rss_kib=peak_kib, gpu=probe_gpu())
+                append_telemetry(exit_sample)
+                return dict(status="BLOCKED", reason="remaining science time expired",
+                            worker_exit=proc.returncode, peak_rss_kib=peak_kib, last_telemetry=exit_sample)
             time.sleep(2)
+    exit_sample = dict(utc=utc_now(), elapsed_s=round(time.monotonic() - row_start, 2), m=m, device=device,
+                       pid=proc.pid, status="exited", exit_code=proc.returncode, peak_rss_kib=peak_kib,
+                       gpu=probe_gpu())
+    append_telemetry(exit_sample)
     diagnostics = spool.read_text(errors="replace").splitlines()
     print("\n".join(diagnostics[-200:]), flush=True)
     if proc.returncode:
         return dict(status="BLOCKED", worker_exit=proc.returncode, peak_rss_kib=peak_kib,
-                    last_log_lines=diagnostics[-200:])
-    row = json.loads(diagnostics[-1])
-    row.update(peak_rss_kib=max(peak_kib, row["peak_rss_kib"]), worker_exit=proc.returncode)
-    return row
+                    last_telemetry=exit_sample, last_log_lines=diagnostics[-200:])
+    out = json.loads(diagnostics[-1])
+    out.update(peak_rss_kib=max(peak_kib, out["peak_rss_kib"]), worker_exit=proc.returncode,
+               last_telemetry=exit_sample)
+    return out
 
 
 def main():
     started = time.monotonic()
-    data = dict(status="RUNNING", source_sha=SOURCE, adapter_sha=os.environ["SAE_CANDIDATE_SHA"],
-                rows=[], comparisons=[], device_observed=json.loads(os.environ["SAE_DEVICE_OBSERVED"]),
+    prev_rows = []
+    if PREV_RESULTS.exists():
+        prev = json.loads(PREV_RESULTS.read_text(encoding="utf-8"))
+        for r in prev.get("rows", []):
+            if r.get("status") == "PASS" and (r.get("m"), r.get("path")) in ((100_000, "cuda"), (300_000, "cuda")):
+                prev_rows.append(dict(r, accepted_from="2026-12-14-t4-run"))
+    device_observed = probe_device()
+    data = dict(status="RUNNING", started_utc=utc_now(), source_sha=SOURCE,
+                adapter_sha=os.environ.get("SAE_CANDIDATE_SHA", "unassigned"),
+                rows=list(prev_rows), comparisons=[], device_observed=device_observed,
                 environment=dict(python=platform.python_version(), threads=os.cpu_count(),
                                  cpu=next(line.split(":", 1)[1].strip() for line in
                                           Path("/proc/cpuinfo").read_text().splitlines()
                                           if line.startswith("model name"))))
-    data["environment"].update(torch=data["device_observed"]["torch"]["version"],
-                               cuda=data["device_observed"]["torch"]["cuda"])
+    data["environment"].update(torch=device_observed["torch"]["version"], cuda=device_observed["torch"]["cuda"])
     save(data)
     try:
-        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "-q",
-                        "https://github.com/JohnnyZPiggy/TorchOED.git", str(REPO)], check=True, timeout=120)
+        if not REPO.exists():
+            subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "-q",
+                            "https://github.com/JohnnyZPiggy/TorchOED.git", str(REPO)], check=True, timeout=120)
         subprocess.run(["git", "checkout", "--detach", "-q", SOURCE], cwd=REPO, check=True, timeout=90)
         data["checkout_sha"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
         for m, device in PATHS:
             row = dict(case="U", m=m, criterion="D", path=device, status="RUNNING")
             data["rows"].append(row)
             save(data)
-            if time.monotonic() < started + 6950:
-                row.update(run_row(m, device, started + 6950))
+            if time.monotonic() < started + SCIENCE_BUDGET_S:
+                row.update(run_row(m, device, started + SCIENCE_BUDGET_S, data, row))
             else:
                 row.update(status="NOT_RUN", reason="remaining science time expired")
             save(data)
-        gpu, _, _, cpu = data["rows"]
-        if gpu["status"] == cpu["status"] == "PASS":
-            difference = cpu["shared_cpu_score"] - gpu["shared_cpu_score"]
-            match = cpu["ids"] == gpu["ids"] and abs(difference) <= 1e-10 * abs(cpu["shared_cpu_score"])
-            data["comparisons"].append(dict(case="U", m=100_000, criterion="D", ids_equal=cpu["ids"] == gpu["ids"],
-                                            ids_multiset_equal=sorted(cpu["ids"]) == sorted(gpu["ids"]),
+        gpu100 = next((r for r in data["rows"] if r.get("m") == 100_000 and r.get("path") == "cuda"), None)
+        cpu100 = next((r for r in data["rows"] if r.get("m") == 100_000 and r.get("path") == "cpu"), None)
+        if gpu100 and cpu100 and gpu100.get("status") == cpu100.get("status") == "PASS":
+            difference = cpu100["shared_cpu_score"] - gpu100["shared_cpu_score"]
+            match = cpu100["ids"] == gpu100["ids"] and abs(difference) <= 1e-10 * abs(cpu100["shared_cpu_score"])
+            data["comparisons"].append(dict(case="U", m=100_000, criterion="D",
+                                            ids_equal=cpu100["ids"] == gpu100["ids"],
+                                            ids_multiset_equal=sorted(cpu100["ids"]) == sorted(gpu100["ids"]),
                                             objective_difference=difference, status="PASS" if match else "FAIL",
-                                            cpu_over_cuda=cpu["seconds"] / gpu["seconds"], timing_comparable=True))
-        data["status"] = "PASS" if (all(row["status"] == "PASS" and row["returned_vs_shared_pass"]
-                                        for row in data["rows"]) and data["comparisons"]
+                                            timing_comparable=False,
+                                            note="100k CUDA from accepted 2026-12-14 T4 run; 100k CPU from 2026-12-15 retry"))
+        data["status"] = "PASS" if (all(r.get("status") == "PASS" and r.get("returned_vs_shared_pass")
+                                        for r in data["rows"]) and data["comparisons"]
                                      and data["comparisons"][0]["status"] == "PASS") else "BLOCKED"
     except Exception:
         data.update(status="BLOCKED", error=traceback.format_exc())
+    data["finished_utc"] = utc_now()
     data["science_seconds"] = time.monotonic() - started
     save(data)
 

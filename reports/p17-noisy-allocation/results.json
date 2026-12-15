@@ -1,0 +1,296 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "wall_seconds": 0.3093754999572411,
+  "rows": [
+    {
+      "family": "z",
+      "noise": "none",
+      "uniform_max": 6.57,
+      "uniform_mean": 6.37365,
+      "nominal_max": 6.571925595985346,
+      "nominal_mean": 5.97156674933531,
+      "nominal_weights": [
+        0.4105275867837094,
+        0.4105275867837094,
+        0.17894482643258122
+      ],
+      "average_max": 6.432332102090317,
+      "average_mean": 5.941521316956553,
+      "average_weights": [
+        0.3968988329255554,
+        0.3968988329255554,
+        0.2062023341488891
+      ],
+      "average_converged": true,
+      "average_gap": 1.7763568394002505e-15,
+      "worst_max": 6.363241989358295,
+      "worst_mean": 5.998086368249158,
+      "worst_weights": [
+        0.37582028441232757,
+        0.3758202844123283,
+        0.24835943117534418
+      ],
+      "worst_converged": true,
+      "worst_gap": 1.6190603844279394e-06,
+      "worst_iterations": 4,
+      "oracle_max": 6.359444931137385,
+      "oracle_mean": 5.882691223221135
+    },
+    {
+      "family": "z",
+      "noise": "(0.1, 0.02)",
+      "uniform_max": 10.156788186433081,
+      "uniform_mean": 9.602923986024965,
+      "nominal_max": 10.024124181152098,
+      "nominal_mean": 9.17862674250311,
+      "nominal_weights": [
+        0.3946053154762809,
+        0.3946053154762809,
+        0.21078936904743809
+      ],
+      "average_max": 9.939206896659336,
+      "average_mean": 9.159196980336437,
+      "average_weights": [
+        0.3852124984489278,
+        0.3852124984489278,
+        0.22957500310214438
+      ],
+      "average_converged": true,
+      "average_gap": 1.7763568394002505e-15,
+      "worst_max": 9.895684770607705,
+      "worst_mean": 9.196759496823638,
+      "worst_weights": [
+        0.3767775045785156,
+        0.366219399778456,
+        0.2570030956430284
+      ],
+      "worst_converged": true,
+      "worst_gap": 2.1338580680207997e-07,
+      "worst_iterations": 5,
+      "oracle_max": 9.895684770607707,
+      "oracle_mean": 9.121170904774376
+    },
+    {
+      "family": "z",
+      "noise": "(0.3, 0.05)",
+      "uniform_max": 14.625507242952738,
+      "uniform_mean": 13.856264926859541,
+      "nominal_max": 14.506281623551196,
+      "nominal_mean": 13.469619892605543,
+      "nominal_weights": [
+        0.3815772038528831,
+        0.3815772038528831,
+        0.23684559229423385
+      ],
+      "average_max": 14.43443831648284,
+      "average_mean": 13.453130073413739,
+      "average_weights": [
+        0.3741349386406576,
+        0.3741349386406576,
+        0.25173012271868483
+      ],
+      "average_converged": true,
+      "average_gap": 5.329070518200751e-15,
+      "worst_max": 14.395824662084138,
+      "worst_mean": 13.487436427342518,
+      "worst_weights": [
+        0.36655757895243063,
+        0.3595142752116556,
+        0.2739281458359138
+      ],
+      "worst_converged": true,
+      "worst_gap": 2.807777832458669e-07,
+      "worst_iterations": 5,
+      "oracle_max": 14.395824662084138,
+      "oracle_mean": 13.420855643175672
+    },
+    {
+      "family": "tilt",
+      "noise": "none",
+      "uniform_max": 6.57,
+      "uniform_mean": 6.37365,
+      "nominal_max": 6.703107250682336,
+      "nominal_mean": 6.26844046332047,
+      "nominal_weights": [
+        0.3348829578433069,
+        0.3946217304760735,
+        0.2704953116806195
+      ],
+      "average_max": 6.657544416482251,
+      "average_mean": 6.265595108518607,
+      "average_weights": [
+        0.334217485099081,
+        0.38649821126055467,
+        0.27928430364036444
+      ],
+      "average_converged": true,
+      "average_gap": 0.0,
+      "worst_max": 6.549261644925538,
+      "worst_mean": 6.314431201000327,
+      "worst_weights": [
+        0.3200697892981733,
+        0.35986040193451285,
+        0.3200698087673139
+      ],
+      "worst_converged": true,
+      "worst_gap": 1.6055503886391875e-06,
+      "worst_iterations": 4,
+      "oracle_max": 6.5340211508726895,
+      "oracle_mean": 6.120710137671138
+    },
+    {
+      "family": "tilt",
+      "noise": "(0.1, 0.02)",
+      "uniform_max": 10.099451423605446,
+      "uniform_mean": 9.56932674185951,
+      "nominal_max": 10.189016189587178,
+      "nominal_mean": 9.452505677698811,
+      "nominal_weights": [
+        0.3341188103421817,
+        0.38579358176090206,
+        0.2800876078969162
+      ],
+      "average_max": 10.153399118277868,
+      "average_mean": 9.44965545759738,
+      "average_weights": [
+        0.3333921257274561,
+        0.3792460640213361,
+        0.28736181025120794
+      ],
+      "average_converged": true,
+      "average_gap": 1.7763568394002505e-15,
+      "worst_max": 10.044117920270253,
+      "worst_mean": 9.545645989557286,
+      "worst_weights": [
+        0.3029025261134101,
+        0.3635033070472509,
+        0.33359416683933896
+      ],
+      "worst_converged": true,
+      "worst_gap": 4.849704708931313e-07,
+      "worst_iterations": 5,
+      "oracle_max": 10.044117920264297,
+      "oracle_mean": 9.323319408425082
+    },
+    {
+      "family": "tilt",
+      "noise": "(0.3, 0.05)",
+      "uniform_max": 15.213943115768746,
+      "uniform_mean": 14.123781178134756,
+      "nominal_max": 15.408107206175945,
+      "nominal_mean": 14.03443844235822,
+      "nominal_weights": [
+        0.3348069387462421,
+        0.3718459866062195,
+        0.29334707464753834
+      ],
+      "average_max": 15.347908393677677,
+      "average_mean": 14.031125138897302,
+      "average_weights": [
+        0.33365254702493213,
+        0.3663478848022219,
+        0.29999956817284595
+      ],
+      "average_converged": true,
+      "average_gap": 1.7763568394002505e-15,
+      "worst_max": 15.039813911193606,
+      "worst_mean": 14.165379437049584,
+      "worst_weights": [
+        0.3020431989007763,
+        0.3533244920397123,
+        0.3446323090595114
+      ],
+      "worst_converged": true,
+      "worst_gap": 1.4203517650912545e-05,
+      "worst_iterations": 6,
+      "oracle_max": 15.036713469915593,
+      "oracle_mean": 13.912289845904253
+    }
+  ],
+  "simulation": [
+    {
+      "state_index": 11,
+      "state": [
+        -0.22500000000000017,
+        -0.38971143170299727,
+        0.7794228634059949
+      ],
+      "policy": "uniform",
+      "counts": [
+        1000,
+        1000,
+        1000
+      ],
+      "exact_n_mse": 10.156788186433081,
+      "sim_n_mse": 10.19574038653526,
+      "sim_n_mse_se": 0.0622693691436752,
+      "frac_outside_ball": 0.00035,
+      "naive_bias_norm": 0.15737223999682384,
+      "naive_n_mse": 81.3000791112238
+    },
+    {
+      "state_index": 11,
+      "state": [
+        -0.22500000000000017,
+        -0.38971143170299727,
+        0.7794228634059949
+      ],
+      "policy": "worst",
+      "counts": [
+        1130,
+        1099,
+        771
+      ],
+      "exact_n_mse": 9.89568544438023,
+      "sim_n_mse": 9.873608507332648,
+      "sim_n_mse_se": 0.05765617583573744,
+      "frac_outside_ball": 0.0005,
+      "naive_bias_norm": 0.15749362038508288,
+      "naive_n_mse": 81.14681383608563
+    },
+    {
+      "state_index": 0,
+      "state": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "policy": "uniform",
+      "counts": [
+        1000,
+        1000,
+        1000
+      ],
+      "exact_n_mse": 9.757245331211069,
+      "sim_n_mse": 9.74968145988554,
+      "sim_n_mse_se": 0.06213040885243422,
+      "frac_outside_ball": 0.0,
+      "naive_bias_norm": 0.09279498501912706,
+      "naive_n_mse": 32.57394480000003
+    },
+    {
+      "state_index": 0,
+      "state": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "policy": "worst",
+      "counts": [
+        1130,
+        1099,
+        771
+      ],
+      "exact_n_mse": 9.24331222375405,
+      "sim_n_mse": 9.239145325699909,
+      "sim_n_mse_se": 0.05668463599473442,
+      "frac_outside_ball": 0.0,
+      "naive_bias_norm": 0.0929554341587234,
+      "naive_n_mse": 32.27835464360621
+    }
+  ]
+}

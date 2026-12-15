@@ -77,40 +77,24 @@ def main() -> None:
     evsi_at_eig, eig_max = float(gross[i_eig].item()), float(eig[i_eig].item())
     mean_evsi = float(gross.mean().item())
 
-    assert d_evsi == [1.0, 5.0, 5.0, 5.0]
-    assert abs(evsi_max - 1.7957822358935815) < 1e-9
-    assert abs(eig_at_evsi - 2.2154083994216567) < 1e-9
-    assert d_eig == [1.0, 1.0, 5.0, 5.0]
-    assert abs(evsi_at_eig - 1.7715178027992153) < 1e-9
-    assert abs(eig_max - 2.2716473911350024) < 1e-9
+    assert d_evsi == [1.0, 5.0, 5.0, 5.0] and abs(evsi_max - 1.7957822358935815) < 1e-9 and abs(eig_at_evsi - 2.2154083994216567) < 1e-9
+    assert d_eig == [1.0, 1.0, 5.0, 5.0] and abs(evsi_at_eig - 1.7715178027992153) < 1e-9 and abs(eig_max - 2.2716473911350024) < 1e-9
     assert abs(mean_evsi - 1.662228906422754) < 1e-9
 
     cost_rows = {}
     for k in (0.02, 0.05, 0.1):
         net = gross - k * xsum
         idx = int(net.argmax().item())
-        cost_rows[str(k)] = {
-            "max_net_design": xs[idx].tolist(),
-            "max_net_evsi": float(net[idx].item()),
-            "eig_design_net_evsi": float(net[i_eig].item()),
-        }
+        cost_rows[str(k)] = {"max_net_design": xs[idx].tolist(), "max_net_evsi": float(net[idx].item()), "eig_design_net_evsi": float(net[i_eig].item())}
     assert cost_rows["0.1"]["max_net_design"] == [1.0, 1.0, 1.0, 4.3]
-    assert abs(cost_rows["0.1"]["max_net_evsi"] - 0.9106478397757121) < 1e-9
-    assert abs(cost_rows["0.1"]["eig_design_net_evsi"] - 0.5715178027992152) < 1e-9
+    assert abs(cost_rows["0.1"]["max_net_evsi"] - 0.9106478397757121) < 1e-9 and abs(cost_rows["0.1"]["eig_design_net_evsi"] - 0.5715178027992152) < 1e-9
 
     grad_rows = {}
     for k, ref in ((0.0, evsi_max), (0.1, cost_rows["0.1"]["max_net_evsi"])):
         starts = _optimize_lbfgs(k, 20, alpha=ALPHA2, beta=BETA2)
         best_v, best_x = max(starts, key=lambda r: r[0])
         worst_v, worst_x = min(starts, key=lambda r: r[0])
-        grad_rows[str(k)] = {
-            "best_value": best_v,
-            "best_design": best_x,
-            "within_1e-4_count": sum(1 for v, _ in starts if best_v - v <= 1e-4),
-            "worst_value": worst_v,
-            "worst_design": worst_x,
-            "diff_to_grid": best_v - ref,
-        }
+        grad_rows[str(k)] = {"best_value": best_v, "best_design": best_x, "within_1e-4_count": sum(1 for v, _ in starts if best_v - v <= 1e-4), "worst_value": worst_v, "worst_design": worst_x, "diff_to_grid": best_v - ref}
 
     j3_starts = _optimize_lbfgs(0.0, 5, alpha=ALPHA3, beta=BETA3, tau=0.02, samples=20_000)
     j3_best_smooth, j3_best_x = max(j3_starts, key=lambda r: r[0])

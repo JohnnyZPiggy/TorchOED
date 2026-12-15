@@ -55,6 +55,9 @@ P13-C2: max-EIG (`d2 (both), rep=2`) and max-net-EVSI (`d1 (p=6), rep=1`) choose
 P13-C3: max-EIG (`d1, rep=1`) and max-net-EVSI (`d0, rep=1`) choose different experiments; max-net-EVSI improves net EVSI by `0.057431`.
 
 ## Robust Gross EVSI Brackets (§261)
+
+Note: brackets did not reach `tol` (all rows at `max_iter = 2000`); they are valid but loose bounds, and negative lower ends (`P13-C1`) reflect looseness, since robust gross EVSI ≥ 0.
+
 | Case | Experiment | Ambiguity | Nominal Gross EVSI | Robust Bracket [lower, upper] | Width | Iterations |
 |---|---|---|---:|---:|---:|---:|
 | P13-C1 | d0 (r=0), rep=1 | TV eps=0.05 | 4.233474 | [-0.859136, 5.722523] | 6.581659 | 2000 |

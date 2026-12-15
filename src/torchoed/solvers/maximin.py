@@ -13,6 +13,7 @@ from ..criteria import a_optimality, d_optimality, i_optimality
 from ..information import weighted_information
 from ..certificates.rounding import efficient_rounding
 from .approximate import approximate_design
+from .interior_point import _maximin_interior
 from .mirror_prox import _maximin_mirror_prox
 
 
@@ -98,20 +99,27 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     `lam` reproduces the returned certificate via `maximin_certificate(F, weights, criterion, lam=lam)`.
     method="mirror_prox" is the §180–§181 restricted adaptive entropic mirror-prox (D only);
     its weights are ≥ δ/m on every candidate, so it suits small, interior problems;
-    the returned certificate is the §161 enclosure at the returned design.
+    method="interior" runs a primal-dual interior-point search (D only, O(m²) memory,
+    meant for m up to a few thousand candidates; above that Frank–Wolfe remains);
+    the returned certificate is always the §161 enclosure at the returned design.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
         raise ValueError("F must be float64 (K,m,p), criterion D/A/I")
     if not 0 <= tol < 1 or type(max_iter) is not int or max_iter < 0:
         raise ValueError("require 0 <= tol < 1 and nonnegative integer max_iter")
-    if method not in ("frank_wolfe", "mirror_prox"):
-        raise ValueError("method must be 'frank_wolfe' or 'mirror_prox'")
+    if method not in ("frank_wolfe", "mirror_prox", "interior"):
+        raise ValueError("method must be 'frank_wolfe', 'mirror_prox', or 'interior'")
     if method == "mirror_prox":
         if criterion != "D" or initial_weights is not None or not (0 < delta < 1):
             raise ValueError("mirror_prox requires criterion='D', initial_weights=None, 0 < delta < 1")
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
         return _maximin_mirror_prox(F, local, bounds, tol, max_iter, delta)
+    if method == "interior":
+        if criterion != "D" or initial_weights is not None:
+            raise ValueError("interior requires criterion='D' and initial_weights=None")
+        local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
+        return _maximin_interior(F, local, bounds, tol, max_iter)
     K, m, p = F.shape
     if criterion == "I" and (B is None or B.shape != (K, p, p)):
         raise ValueError("I requires matched B(K,p,p)")

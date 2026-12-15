@@ -10,6 +10,27 @@
 
 ### Added
 
+- Add §267 `graph_allocation` for causal graph discovery in `torchoed.causal` (PR #1864, merge 121fbe56).
+- Add §266 `compound_e_design` and certified adaptive D–E front (`δ = 9.665e-4`, 20 solves, PR #1847, merge 8ba44988).
+- Add simulated qubit and two-qubit tomography evidence for P17 (two-stage beats uniform in 5 of 6 cells for `r_b`, no gain for `r_a`, PR #1867, merge a6c4300f).
+- Add §269 `torchoed.quantum` for quantum Fisher information and measurement allocation (PR #1862, merge 3978341f).
+- Record BANKING77 protocol-v2 V-optimal selection (§219): beats logdet and loses to random (`0.604` vs `0.726` at `k = 2 000`, recorded negative, PR #1865, merge 31a6063d).
+- Add §265 `scm_parent_covariances` and `intervention_allocation` for causal SCM design (PR #1859, merge 93cf17cd) and freeze simulated causal OED cases P16-C1..C6 (PR #1844, merge b6556941).
+- Add robust gross EVSI brackets to the P13 decision example (valid but loose; all rows stopped at `max_iter`, PR #1831, merge b1686a5f).
+- Add batched lazy greedy in `select_subset_greedy` and W86 scaling to `m = 10⁶` (`24×` fewer evaluations than plain but slower: `17.1 s` vs `9.6 s`; sketch bounds void for `r < rank`, PR #1860, merge befc9303).
+- Record P7 DAD location-finding run 3: `sPCE 10.839 ± 0.040` vs published `10.926 ± 0.036` (**MATCH** under the 2-sigma rule; one training seed; `sNMC 11.586` below published `12.382`; P7 exit criterion met, PR #1861, merge 69939bf0).
+- Add §256 `gaussian_evsi` for Gaussian-linear decision-focused OED (PR #1858, merge 9146f734).
+- Add CI `oracles` job running scipy oracle tests and raise `min-torch`/test timeouts (PR #1863, merge 2d5b8b6d).
+- Record BANKING77 protocol-v2 unsupervised cluster-quota logdet selection: `0.666` vs random `0.726` at `k = 2 000` (recorded negative, PR #1848, merge 59cede7f).
+- Add §264 `robust_compound_design` and robust maximin D–A front (`δ = 7.7e-3 ≤ 1e-2`, PR #1835, merge 17f71802).
+- Add §255 `entropic_linear_layer` for differentiable A/I design (PR #1827, merge bbcd6d4b).
+- Add §261 `worst_case_risk` and `robust_evsi` for TV/KL distributionally robust EVSI (PR #1815, merge c1570d19).
+- Add industrial 3² RSM D–I front (`δ = 8.43e-4`) and exhaustive `n = 8` integer enumeration (2 non-dominated values, 8 designs, PR #1828, merge de591eee).
+- Record P17 W97 entry reuse assessment and Pauli POVM Fisher smoke (PR #1846, merge 87068948).
+- Record PDHG CUDA D PASS at `m = 10⁶` on Tesla T4 (bound `0.99999949`, 90 iterations, `2 008 s`); A NOT_RUN (PR #1845, merge b367e96f).
+- Add §263 `select_subset_greedy` lazy/stochastic greedy with certificates (lazy `4 872` vs plain `39 810` evaluations on `2000 × 8`, PR #1833, merge 89d51e9e).
+- Record P14 token-budget selection under protocol v2: random under budget beats both logdet selectors at k-budgets 500 and 2000 (recorded negative for logdet, PR #1832, merge 1770a2b4).
+- Add §262 `cost_front_bound`, adaptive D–A front (`δ = 9.86e-4 ≤ 1e-3`) and cost front gap `8.44e-3` (P15 W91 exit criterion met, PR #1830, merge 18709aa2).
 - Add P13 decision-focused OED example on frozen P13 cases comparing random, max-EIG, and max-net-EVSI (§254, PR #1799, merge ea9b42e2).
 - Add float32 away-step Frank–Wolfe search with §253 sensitivities and float64 finish; CPU result negative at m = 10⁵ (0.726×, PR #1801, merge 4e4c44d9).
 - Add §252 restricted-Newton A/I finish in `approximate_design` (400 × 6 A instance certified 1 − 7e-16 in 0.11 s, PR #1800, merge f7683879).

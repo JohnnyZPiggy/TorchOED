@@ -1,4 +1,4 @@
-"""Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267)."""
+"""Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268)."""
 
 import torch
 
@@ -200,3 +200,62 @@ def graph_allocation(covs: list[list[torch.Tensor]], prior: torch.Tensor, n: flo
     upper = -(prior * torch.logsumexp(-n * torch.einsum("klt,t->kl", kl_t, xi) + log_pi[None, :], dim=1)).sum().item()
     return {"weights": xi, "lower": float(lower), "upper": float(upper), "gap": float(gap),
             "sensitivities": g, "iterations": iters, "converged": bool(gap <= tol)}
+
+
+def total_effect_gradient(B: torch.Tensor, parents: torch.Tensor, source: int,
+                          target: int) -> tuple[torch.Tensor, list[torch.Tensor]]:
+    """Total effect ``theta = [(I - B)^-1]_{target, source}`` and edge gradients ``c[b]`` (P16 gate §268 (c))."""
+    q = B.shape[0]
+    eye = torch.eye(q, dtype=torch.float64, device=B.device)
+    R = torch.linalg.solve(eye - B, eye)
+    c_list = [R[target, b] * R[torch.nonzero(parents[b], as_tuple=False).flatten(), source] for b in range(q)]
+    return R[target, source], c_list
+
+
+def _eval_effect(xi: torch.Tensor, blocks: list[torch.Tensor], active_Q: list[torch.Tensor],
+                 inv_tau2: float) -> tuple[float, torch.Tensor, float]:
+    dev, v, b = xi.device, 0.0, torch.zeros(xi.shape[0], dtype=torch.float64, device=xi.device)
+    for A_j, Q_j in zip(blocks, active_Q):
+        H_j = inv_tau2 * torch.eye(A_j.shape[-1], dtype=torch.float64, device=dev) + torch.tensordot(xi, A_j, dims=([0], [0]))
+        L_j = torch.linalg.cholesky(0.5 * (H_j + H_j.T))
+        W_j = torch.cholesky_solve(Q_j, L_j)
+        v += float(W_j.diagonal().sum().item())
+        S_j = torch.cholesky_solve(W_j.T, L_j)
+        b = b + torch.einsum("ab,tba->t", S_j, A_j)
+    return v, b, float(b.max().item()) - float((xi * b).sum().item())
+
+
+def effect_allocation(moments: list[list[torch.Tensor]], targets: list[tuple[int, ...]], n: int,
+                      sigma: torch.Tensor, Q: list[torch.Tensor], tau: float = 1.0, *, tol: float = 1e-10,
+                      max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | bool]:
+    """Certified allocation minimising target-effect surrogate variance v(xi) (P16 gate §268 (a)-(c)).
+
+    Exact surrogate variance for a linear functional, first-order variance for a path product, not a certificate
+    of the true posterior variance, and not integer counts.
+    """
+    if all(q_j.numel() == 0 or float(q_j.abs().max().item()) == 0.0 for q_j in Q):
+        raise ValueError("degenerate linearization")
+    K, dev, inv_tau2 = len(targets), sigma.device, 1.0 / (float(tau) ** 2)
+    blocks, _ = _build_node_blocks(moments, targets, n, sigma)
+    active_Q = [Q[j] for j in range(sigma.shape[0]) if int(moments[0][j].shape[0]) > 0]
+
+    def _eval(xi: torch.Tensor) -> tuple[float, torch.Tensor]:
+        v, b, _ = _eval_effect(xi, blocks, active_Q, inv_tau2)
+        return -v, b
+
+    def _line(xi: torch.Tensor, d: torch.Tensor):
+        H0 = [inv_tau2 * torch.eye(A_j.shape[-1], dtype=torch.float64, device=dev) + torch.tensordot(xi, A_j, dims=([0], [0])) for A_j in blocks]
+        D_mats = [torch.tensordot(d, A_j, dims=([0], [0])) for A_j in blocks]
+        def _dphi(t: float) -> float:
+            s = 0.0
+            for H_j, D_j, Q_j in zip(H0, D_mats, active_Q):
+                Ht = H_j + t * D_j
+                L_j = torch.linalg.cholesky(0.5 * (Ht + Ht.T))
+                S_j = torch.cholesky_solve(torch.cholesky_solve(Q_j, L_j).T, L_j)
+                s += float((S_j * D_j).sum().item())
+            return s
+        return _dphi
+
+    xi, neg_v, b, gap, iters = _away_step_fw(K, dev, _eval, _line, tol, max_iter)
+    return {"weights": xi, "value": float(-neg_v), "gap": float(gap), "sensitivities": b,
+            "iterations": iters, "converged": bool(gap <= tol)}

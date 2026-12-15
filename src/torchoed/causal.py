@@ -1,6 +1,8 @@
-"""Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268)."""
+"""Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
 import torch
+
+from .solvers.interior_point import _interior_maximin
 
 
 def scm_covariances(B: torch.Tensor, targets: list[tuple[int, ...]],
@@ -259,3 +261,102 @@ def effect_allocation(moments: list[list[torch.Tensor]], targets: list[tuple[int
     xi, neg_v, b, gap, iters = _away_step_fw(K, dev, _eval, _line, tol, max_iter)
     return {"weights": xi, "value": float(-neg_v), "gap": float(gap), "sensitivities": b,
             "iterations": iters, "converged": bool(gap <= tol)}
+
+
+def robust_effect_allocation(scenarios: list[tuple[list[list[torch.Tensor]], list[torch.Tensor]]],
+                             targets: list[tuple[int, ...]], n: int, sigma: torch.Tensor, tau: float = 1.0, *,
+                             tol: float = 1e-6, max_iter: int = 200) -> dict[str, torch.Tensor | float | int | bool]:
+    """Worst-case causal-effect allocation over finite parameter scenarios (P16 gate §272 (a)-(b)).
+
+    Finite scenarios only; float64 without outward rounding. Early stops return the best iterate with valid bounds.
+    """
+    kept = [(m, c) for m, c in scenarios if not all(cj.numel() == 0 or float(cj.abs().max().item()) == 0.0 for cj in c)]
+    if not kept:
+        raise ValueError("degenerate linearization")
+    dev, K, q, inv_tau2 = sigma.device, len(targets), sigma.shape[0], 1.0 / (float(tau) ** 2)
+    s_data, v_hi_l, v_lo_l = [], [], []
+    for moments, c in kept:
+        Q_s = [torch.outer(cj, cj) if cj.numel() > 0 else torch.zeros((0, 0), dtype=torch.float64, device=dev) for cj in c]
+        loc = effect_allocation(moments, targets, n, sigma, Q_s, tau=tau, tol=1e-10)
+        v_hi_l.append(float(loc["value"]))
+        v_lo_l.append(float(loc["value"]) - float(loc["gap"]))
+        s_data.append((_build_node_blocks(moments, targets, n, sigma)[0], [c[j] for j in range(q) if int(moments[0][j].shape[0]) > 0]))
+    L = len(kept)
+    v_hi, v_lo = torch.tensor(v_hi_l, dtype=torch.float64, device=dev), torch.tensor(v_lo_l, dtype=torch.float64, device=dev)
+
+    def _eval_one(xi: torch.Tensor, blocks_s: list[torch.Tensor], active_c: list[torch.Tensor], need_h: bool):
+        v_s, b_s = 0.0, torch.zeros(K, dtype=torch.float64, device=dev)
+        h_s = torch.zeros((K, K), dtype=torch.float64, device=dev) if need_h else None
+        for A_j, c_j in zip(blocks_s, active_c):
+            H_j = inv_tau2 * torch.eye(A_j.shape[-1], dtype=torch.float64, device=dev) + torch.tensordot(xi, A_j, dims=([0], [0]))
+            L_j, info = torch.linalg.cholesky_ex(0.5 * (H_j + H_j.T))
+            if int(info.item()) != 0:
+                return None
+            y_j = torch.linalg.solve_triangular(L_j, c_j.unsqueeze(-1), upper=False).squeeze(-1)
+            x_j = torch.linalg.solve_triangular(L_j.T, y_j.unsqueeze(-1), upper=True).squeeze(-1)
+            v_s += float((y_j @ y_j).item())
+            Ax_j = torch.einsum("tab,b->ta", A_j, x_j)
+            b_s = b_s + (Ax_j @ x_j)
+            if need_h:
+                Z_j = torch.linalg.solve_triangular(L_j, Ax_j.T, upper=False)
+                h_s = h_s + 2.0 * (Z_j.T @ Z_j)
+        return v_s, b_s, h_s
+
+    def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
+        phi, g, H = torch.empty(L, dtype=torch.float64, device=dev), torch.empty((L, K), dtype=torch.float64, device=dev), torch.zeros((K, K), dtype=torch.float64, device=dev)
+        for s, (blocks_s, active_c) in enumerate(s_data):
+            out = _eval_one(w_cur, blocks_s, active_c, True)
+            if out is None:
+                return None
+            phi[s], g[s] = -out[0] / v_hi[s], out[1] / v_hi[s]
+            H = H + (lam_cur[s] / v_hi[s]) * out[2]
+        return phi, g, 0.5 * (H + H.T)
+
+    def _eval(wn: torch.Tensor, ln: torch.Tensor, _it: int):
+        v_vals, b_mat = torch.empty(L, dtype=torch.float64, device=dev), torch.empty((L, K), dtype=torch.float64, device=dev)
+        for s, (blocks_s, active_c) in enumerate(s_data):
+            v_vals[s], b_mat[s], _ = _eval_one(wn, blocks_s, active_c, False)
+        U, b_bar = float((v_vals / v_lo).max().item()), (ln / v_hi) @ b_mat
+        low = float(((ln * v_vals / v_hi).sum() + (wn @ b_bar) - b_bar.max()).item())
+        gap = U - low
+        return -gap / U, gap <= tol * U, {"weights": wn.clone(), "ratio": U, "lower": low, "gap": gap,
+                                          "multipliers": ln.clone(), "values": v_vals.clone(), "optimal_values": v_hi.clone()}
+
+    best, iters, reason = _interior_maximin(L, K, dtype=torch.float64, device=dev, oracle=_oracle, evaluate=_eval, max_iter=max_iter)
+    best["iterations"], best["converged"] = iters, reason == "certified"
+    return best
+
+
+def effect_posterior(means: list[torch.Tensor], covariances: list[torch.Tensor], parents: torch.Tensor,
+                     source: int, target: int) -> dict[str, float]:
+    """Exact posterior mean and variance of a total causal effect in a linear-Gaussian DAG (§272 (d)).
+
+    Exact for the linear-Gaussian model with known DAG and noise variances sigma; float64, not outward-rounded.
+    """
+    if source == target:
+        raise ValueError("source and target must differ")
+    q = int(parents.shape[0])
+    children = [torch.nonzero(parents[:, a], as_tuple=False).flatten().tolist() for a in range(q)]
+    pa_pos = [{a: i for i, a in enumerate(torch.nonzero(parents[b], as_tuple=False).flatten().tolist())} for b in range(q)]
+    paths, stack = [], [(source, {})]
+    while stack:
+        node, edges = stack.pop()
+        if node == target:
+            paths.append(edges)
+        else:
+            stack.extend((nxt, {**edges, nxt: node}) for nxt in children[node])
+    if not paths:
+        return {"mean": 0.0, "variance": 0.0}
+    mean = sum(torch.tensor([float(means[b][pa_pos[b][a]].item()) for b, a in p.items()], dtype=torch.float64).prod().item() for p in paths)
+    e2 = 0.0
+    for p in paths:
+        for r in paths:
+            prod = 1.0
+            for b in set(p) | set(r):
+                if b in p and b in r:
+                    ia, id_ = pa_pos[b][p[b]], pa_pos[b][r[b]]
+                    prod *= float(means[b][ia].item()) * float(means[b][id_].item()) + float(covariances[b][ia, id_].item())
+                else:
+                    prod *= float(means[b][pa_pos[b][p[b] if b in p else r[b]]].item())
+            e2 += prod
+    return {"mean": float(mean), "variance": float(e2 - mean * mean)}

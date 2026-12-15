@@ -4,6 +4,8 @@ from itertools import combinations_with_replacement
 
 import torch
 
+from ..solvers.linear_program import _solve_lp
+
 
 def _check_simplex(t: torch.Tensor, name: str, dim: int, device: torch.device) -> None:
     if (not isinstance(t, torch.Tensor) or t.dtype != torch.float64 or t.device != device
@@ -130,7 +132,7 @@ def robust_evsi(
     prior: torch.Tensor, likelihood: torch.Tensor | list[torch.Tensor], utility: torch.Tensor, *,
     ambiguity: str, radius: float, tol: float = 1e-8, max_iter: int = 20_000,
 ) -> dict[str, torch.Tensor]:
-    """Compute certified §261 (b)-(c) TV/KL robust Bayes risk and robust gross EVSI brackets via entropic mirror descent; float64, not outward-rounded."""
+    """Compute certified §261 (b)-(c) TV/KL robust Bayes risk and robust gross EVSI brackets (dense LP for TV, entropic mirror descent fallback / KL); float64, not outward-rounded."""
     if not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1:
         raise ValueError("prior must be a non-empty 1D float64 tensor")
     dev, K = prior.device, prior.shape[0]
@@ -152,9 +154,35 @@ def robust_evsi(
     J, l_max = utility.shape[0], max(float(loss.max().item()), 1e-12)
 
     def _solve(P: torch.Tensor) -> tuple[float, float, int]:
-        z = prior.new_full((P.shape[1], J), 1.0 / J)
+        Y = P.shape[1]
+        lo_v, hi_v, lp_it = -float("inf"), float("inf"), 0
+        if ambiguity == "tv":
+            nz, nv = Y * J, Y * J + 2 + 3 * K
+            R = (P[:, :, None] * loss.T[:, None, :]).reshape(K, nz)
+            c = prior.new_zeros(nv)
+            c[:nz], c[nz + 1], c[nz + 2:nz + 2 + K] = prior @ R, float(radius), prior
+            A, b = prior.new_zeros((Y + 2 * K, nv)), prior.new_zeros(Y + 2 * K)
+            for y_i in range(Y):
+                A[y_i, y_i * J:(y_i + 1) * J] = 1.0
+            b[:Y] = 1.0
+            eye_k = torch.eye(K, dtype=prior.dtype, device=dev)
+            A[Y:Y + K, :nz], A[Y:Y + K, nz:nz + 2], A[Y:Y + K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
+            A[Y + K:, :nz], A[Y + K:, nz], A[Y + K:, nz + 2:nz + 2 + K], A[Y + K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
+            x_lp, y_lp, lp_it = _solve_lp(c, A, b)
+            z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
+            rs = z0.sum(dim=1, keepdim=True)
+            z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
+            pi0 = (prior + y_lp[Y:Y + K].clamp_min(0.0) - y_lp[Y + K:].clamp_min(0.0)).clamp_min(0.0)
+            pi0 = pi0 / pi0.sum() if float(pi0.sum().item()) > 0.0 else prior.clone()
+            tv = 0.5 * float((pi0 - prior).abs().sum().item())
+            if tv > float(radius):
+                pi0 = prior + (float(radius) / tv) * (pi0 - prior)
+            hi_v = float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item())
+            lo_v = float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item())
+            if hi_v - lo_v <= tol:
+                return lo_v, hi_v, lp_it
+        z = prior.new_full((Y, J), 1.0 / J)
         z_bar, pi_bar = z.clone(), torch.zeros_like(prior)
-        lo_v, hi_v = -float("inf"), float("inf")
         for t in range(1, max_iter + 1):
             wc = worst_case_risk(((z @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)
             pi_t = wc["prior"]
@@ -166,9 +194,9 @@ def robust_evsi(
                 hi_v = min(hi_v, float(worst_case_risk(((z_bar @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)["value"].item()))
                 lo_v = max(lo_v, float((loss @ (pi_bar[:, None] * P)).amin(dim=0).sum().item()))
             if hi_v - lo_v <= tol:
-                return lo_v, hi_v, t
+                return lo_v, hi_v, lp_it + t
             z = torch.softmax(z.clamp_min(1e-300).log() - (1.0 / (l_max * (t ** 0.5))) * ((P.T * pi_t[None, :]) @ loss.T), dim=1)
-        return lo_v, hi_v, max_iter
+        return lo_v, hi_v, lp_it + max_iter
 
     l_no, u_no, it_no = _solve(prior.new_ones((K, 1)))
     sols = [_solve(P) for P in liks]

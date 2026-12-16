@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Switch `kiefer_design` default `method` from `"multiplicative"` to `"away"` (#1975: 14/14 vs 9/14 frozen calls reach tol; pass `method="multiplicative"` for the old behaviour) (#1991).
+
 ## [0.11.0] — 2026-12-16
 
 Pre-release rehearsal consolidating phases P5–P17 since 0.10.0 (56 → 146 root exports in `torchoed.__all__`, +90 added, zero removals, torch-only core):

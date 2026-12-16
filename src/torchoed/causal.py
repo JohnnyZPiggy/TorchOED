@@ -697,7 +697,7 @@ def graph_kl_rates(
     weights: torch.Tensor, parents: torch.Tensor, alternatives: torch.Tensor,
     sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
     phi: str = "identity", kappa: float = 1.0, draws: int = 0, generator: torch.Generator | None = None,
-) -> dict[str, torch.Tensor | list]:
+) -> dict[str, torch.Tensor | list[list[list[tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None]]]]:
     """Exact (identity) or Monte Carlo (tanh) per-unit KL discrimination rates and moments (§286 (a))."""
     if (weights.ndim != 2 or weights.dtype != torch.float64 or weights.shape[0] != weights.shape[1]
             or parents.dtype != torch.bool or parents.shape != weights.shape

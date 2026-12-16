@@ -398,6 +398,21 @@ def nig_node_posterior(Phi: torch.Tensor, y: torch.Tensor, a: float, b: float,
     return {"mean": mean, "precision": H, "shape": shape, "scale": scale, "covariance": cov}
 
 
+def _topo_order(parents: torch.Tensor) -> tuple[list[list[int]], list[int]]:
+    q = int(parents.shape[0])
+    pa_idx = [torch.nonzero(parents[j], as_tuple=False).flatten().tolist() for j in range(q)]
+    children = [torch.nonzero(parents[:, j], as_tuple=False).flatten().tolist() for j in range(q)]
+    indeg, topo, ready = [len(p) for p in pa_idx], [], [j for j in range(q) if not pa_idx[j]]
+    while ready:
+        u = ready.pop(0)
+        topo.append(u)
+        for v in children[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                ready.append(v)
+    return pa_idx, topo
+
+
 def effect_bayes_risk(
     parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
     counts: torch.Tensor, source: int, target: int, *, kappa: float = 1.0,
@@ -412,16 +427,7 @@ def effect_bayes_risk(
             or counts.dtype == torch.bool or bool((counts < 0).any())
             or tau <= 0.0 or kappa <= 0.0 or draws < 2 or source == target):
         raise ValueError("invalid effect_bayes_risk inputs")
-    pa_idx = [torch.nonzero(parents[j], as_tuple=False).flatten().tolist() for j in range(q)]
-    indeg, children = [len(p) for p in pa_idx], [torch.nonzero(parents[:, j], as_tuple=False).flatten().tolist() for j in range(q)]
-    topo, ready = [], [j for j in range(q) if indeg[j] == 0]
-    while ready:
-        u = ready.pop(0)
-        topo.append(u)
-        for v in children[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                ready.append(v)
+    pa_idx, topo = _topo_order(parents)
     paths, pa_pos = _dag_paths(parents, source, target)
     if not paths:
         return {"value": 0.0, "se": 0.0}
@@ -500,3 +506,102 @@ def bayes_risk_allocation(
         best_est = effect_bayes_risk(parents, sigma, tau, targets, counts, source, target, kappa=kappa, draws=draws,
                                      generator=torch.Generator(device=sigma.device).manual_seed(seed))
     return {"counts": counts, "value": best_est["value"], "se": best_est["se"], "path": path}
+
+
+def effect_risk_moments(
+    parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
+    source: int, target: int, *, kappa: float = 1.0,
+) -> dict[str, torch.Tensor]:
+    """Exact prior path moments A_j and B_{j,T} for the causal Bayes-risk lower bound (§282 (b))."""
+    if (parents.dtype != torch.bool or parents.ndim != 2 or parents.shape[0] != parents.shape[1]
+            or sigma.dtype != torch.float64 or sigma.shape != (parents.shape[0],)
+            or bool((sigma <= 0.0).any()) or tau <= 0.0 or kappa <= 0.0 or source == target):
+        raise ValueError("invalid effect_risk_moments inputs")
+    q, dev = int(parents.shape[0]), sigma.device
+    A, B = torch.zeros(q, dtype=torch.float64, device=dev), torch.zeros((q, len(targets)), dtype=torch.float64, device=dev)
+    paths, _ = _dag_paths(parents, source, target)
+    if not paths:
+        return {"A": A, "B": B}
+    pa_idx, topo = _topo_order(parents)
+    eid = {(u, v): i for i, (u, v) in enumerate((u, v) for v in range(q) for u in pa_idx[v])}
+    E, tau2 = len(eid), float(tau) ** 2
+    mu = torch.tensor([1.0, 0.0, tau2, 0.0, 3.0 * tau2 * tau2], dtype=torch.float64, device=dev)
+    eye_E = torch.eye(E, dtype=torch.long, device=dev)
+    pvecs = [torch.tensor([1 if p.get(v) == u else 0 for (u, v) in eid], dtype=torch.long, device=dev) for p in paths]
+    D = {(j, u): torch.stack([pv - eye_E[eid[(u, j)]] for p, pv in zip(paths, pvecs) if p.get(j) == u])
+         for j in range(q) for u in pa_idx[j] if any(p.get(j) == u for p in paths)}
+    for (j, _), du in D.items():
+        A[j] += (tau2 ** du.sum(dim=-1).to(torch.float64)).sum()
+    active, s2, k2 = [j for j in range(q) if A[j].item() > 0.0], sigma * sigma, float(kappa) ** 2
+    for t_i, T in enumerate(targets):
+        T_set = set(T)
+        H: list[list[torch.Tensor | None]] = [[None] * q for _ in range(q)]
+        for s in range(q):
+            H[s][s] = torch.zeros((1, E), dtype=torch.long, device=dev)
+            for u in topo:
+                if u != s and u not in T_set:
+                    parts = [H[s][v] + eye_E[eid[(v, u)]] for v in pa_idx[u] if H[s][v] is not None]
+                    H[s][u] = torch.cat(parts, dim=0) if parts else None
+        for j in active:
+            if j in T_set:
+                continue
+            acc = 0.0
+            for s in range(q):
+                pairs = [(D[(j, u)][:, None, :] + H[s][u][None, :, :]).reshape(-1, E)
+                         for u in pa_idx[j] if (j, u) in D and H[s][u] is not None]
+                if pairs:
+                    U, cnt = torch.unique(torch.cat(pairs, dim=0), dim=0, return_counts=True)
+                    wf = cnt.to(torch.float64)
+                    val_s = sum(float((wf[st:st + 64] @ mu[U[st:st + 64, None, :] + U[None, :, :]].prod(dim=-1) @ wf).item())
+                                for st in range(0, U.shape[0], 64))
+                    acc += (k2 if s in T_set else float(s2[s].item())) * val_s
+            B[j, t_i] = acc / float(s2[j].item())
+    return {"A": A, "B": B}
+
+
+def effect_risk_lower_bound(
+    parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
+    counts: torch.Tensor, source: int, target: int, *, kappa: float = 1.0,
+) -> dict[str, float | int]:
+    """Deterministic genie lower bound B(n) <= E[Var(theta | D)] for an allocation (§282 (a))."""
+    if (counts.ndim != 1 or counts.shape[0] != len(targets) or counts.is_floating_point()
+            or counts.dtype == torch.bool or bool((counts < 0).any())):
+        raise ValueError("invalid counts")
+    m = effect_risk_moments(parents, sigma, tau, targets, source, target, kappa=kappa)
+    A, B, active = m["A"], m["B"], m["A"] > 0.0
+    if not bool(active.any()):
+        return {"bound": 0.0, "node": -1}
+    vals = torch.where(active, (A * A) / (A / (float(tau) ** 2) + B @ counts.to(torch.float64)), -1.0)
+    idx = int(torch.argmax(vals).item())
+    return {"bound": float(vals[idx].item()), "node": idx}
+
+
+def risk_lower_bound_allocation(
+    parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
+    budget: int, source: int, target: int, *, kappa: float = 1.0, max_iter: int = 2000,
+) -> dict[str, torch.Tensor | float | int]:
+    """Convex program lower bound B*(N) <= min R(n) via entropic mirror descent (§282 (c))."""
+    if budget < 0 or max_iter < 1 or len(targets) < 1:
+        raise ValueError("budget must be >= 0, max_iter >= 1, and targets non-empty")
+    m = effect_risk_moments(parents, sigma, tau, targets, source, target, kappa=kappa)
+    A, B, K, dev = m["A"], m["B"], len(targets), sigma.device
+    xi, active = torch.full((K,), 1.0 / K, dtype=torch.float64, device=dev), A > 0.0
+    if not bool(active.any()):
+        return {"weights": xi, "value": 0.0, "lower": 0.0, "gap": 0.0, "iterations": 0}
+    Aa, Ba, inv_tau2, N = A[active], B[active], 1.0 / (float(tau) ** 2), float(budget)
+    best_val, best_xi, best_low, iters = float("inf"), xi.clone(), float("-inf"), 0
+    for t in range(max_iter):
+        iters, denom = t + 1, inv_tau2 * Aa + N * (Ba @ xi)
+        vals = (Aa * Aa) / denom
+        j = int(torch.argmax(vals).item())
+        val = float(vals[j].item())
+        if val < best_val:
+            best_val, best_xi = val, xi.clone()
+        g = -N * (Aa[j] * Aa[j]) * Ba[j] / (denom[j] * denom[j])
+        best_low = max(best_low, val + float((g.min() - (xi @ g)).item()))
+        g_inf = float(g.abs().max().item())
+        if best_val - best_low <= 1e-9 * best_val or g_inf == 0.0:
+            break
+        xi = xi * torch.exp(-(0.5 / ((t + 1) ** 0.5)) * g / g_inf)
+        xi = xi / xi.sum()
+    return {"weights": best_xi, "value": best_val, "lower": best_low, "gap": best_val - best_low, "iterations": iters}

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [0.11.0] — 2026-12-16
+
+Pre-release rehearsal consolidating phases P5–P17 since 0.10.0 (56 → 146 root exports in `torchoed.__all__`, +90 added, zero removals, torch-only core):
+
+- **Core solvers & GPU scale (P3, P5, P11):** interior-point maximin for D/A/I, float32 cast-once search, CUDA T4 A-optimal `m = 10⁶` (`81.6 s`), right-side leverage solve, Kiefer Φ_q and E-optimal certified first-order solvers, candidate screening.
+- **Continuous & robust OED (P9, I1):** grid-free Bernstein certificates on cubes/balls/simplices, `box_maximin_design` with metric-whitened bounds (6/6 published MM/Exp cases certified), KL/Wasserstein/regret robust designs, 162-problem OEDBench certified catalogue.
+- **Bayesian, decision & selection (P12–P15):** differentiable D/A/I/entropic design layers, certified EVSI and robust EVSI (TV/KL/Wasserstein), training-data selection & DPP batching, compound D/A/E Pareto fronts with rounding loss and Studio `/api/pareto`.
+- **Causal & quantum OED (P16, P17):** linear-Gaussian SCM intervention/graph/effect allocation, unknown-variance NIG posteriors, hidden confounding, calibrated 3-stage causal effect workflow, quantum state/noise-robust measurement design.
+- **API & docs (P4):** modular package layout, 146 frozen signatures and return keys, provisional submodule policy, user guides for P9/P13/P14/P16/P17, held-out verification (W24 H66–H68: 2/3 MATCH).
+
 - Fix deep-tail F/t p-values with the direct incomplete-beta tail and shared continued fraction (§154).
 - Speed up F/t p-values by evaluating only the continued-fraction branch each entry uses (#719).
 - `approximate_design` solves for the leverages with a right-side triangular solve, removing the CUDA slowdown above about 4·10⁵ candidates (#709).
@@ -9,6 +19,19 @@
 - `box_certificate` and `continuous_design` report A/I `value` with the `approximate_design` sign, −tr(B M⁻¹); certificates and committed reports are unchanged (#1049).
 
 ### Added
+
+- Compare Kiefer Φ_q methods on 7 frozen non-held-out pairs × 2 tolerances: `method="away"` reaches tol in `14/14` calls (median `3.46 s`) vs `multiplicative` `9/14` (median `3.69 s`) (PR #1985, merge e1cb0a01).
+- Benchmark `maximin_design(..., method="interior")` on #944 applications (`4/4` certified vs `0/4` old default) and logistic scaling (`6/18` vs `1/18`) (PR #1984, merge 22a65f26).
+- Record W24 G3 docs batch 11 capability matrix updates (PR #1983, merge 20845a32).
+- Update technical report through Week 24 (PR #1982, merge 4f98630e).
+- Commit Week 25 goal (`docs/WEEK_GOAL.md`) (PR #1981, merge 80fb516f).
+- Add integer run counts with rounding loss and `run_delta` to Studio `/api/pareto` (ChemReact `λ = 0.5`, `12` runs: D-efficiency `0.9560`) (PR #1970, merge d853bac3).
+- Add P9 gate §281 log-parameter box bounds: six published continuum rows `6/6` MATCH in log parameters; Exp `[1, 20]` at `eps = 0.001` certified `[0.690634, 0.691226]` in `78` boxes (PR #1977, merge 861494f2).
+- Run W24 frozen held-out H66–H68 once as-is: 2/3 MATCH, H67 NO_MATCH at `max_iter` (PR #1972, merge f5eb23ea).
+- Cast `F` once in float32 search and run multiplicative D in float32 with §253 sensitivities: CPU `m = 10⁵` D `1.05×` vs float64, A ≈ parity (PR #1968, merge bd155436).
+- Add P16 end-to-end three-stage causal effect workflow: `1 000` replicates, `|z| ≤ 2.18` on all `12` case-policy pairs, coverage `0.937–0.960` (PR #1967, merge 2d2fe358).
+- Record CUDA T4 A-optimal benchmark at `m = 10⁶`: away `81.6 s` at `tol = 1e-9` (`504.0 MiB` peak); `m = 10⁵` away CUDA `4.72×` CPU; float32 Gram A `1.001×`; multiplicative/mirror/PDHG `> 600 s` at `10⁶` (PR #1965, merge bdde8171).
+- Fix P13 TV LP best-bracket tracking in `robust_evsi`: all `30` TV rows reach tol in `≤ 27` iterations (`2 033 → 23/22`), every bracket inside the previous one (PR #1955, merge a9f2df30).
 
 - Add gate §279 and `nig_node_posterior` for causal effect posteriors with unknown noise variances (PR #1966, merge 8bc8c524).
 - Add gate §278 and one-sided D-optimal derivative at degenerate optima via primal active-set QP (PR #1957, merge 6228eff8).

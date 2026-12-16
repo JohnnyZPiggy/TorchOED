@@ -32,6 +32,8 @@
 
 ## Key Findings & Next Change to Try
 
-1. At `m = 10⁶` under default `tol`, `away` is the only A-optimal method that completes within 600 s on Tesla T4, certifying float64 A-efficiency `0.999999999035` in `81.59 s` (`6 704` iterations, `528.5 MiB` peak VRAM). At `m = 10⁵`, `away` is `4.72×` faster on CUDA than same-host CPU with identical iterations.
+1. At `m = 10⁶` under default `tol = 1e-9`, `away` is the only A-optimal method that completes within 600 s on Tesla T4, certifying float64 A-efficiency `0.999999999035` in `81.59 s` (`6 704` iterations, `504.0 MiB` / `528.5 MB` peak VRAM). At `m = 10⁵`, `away` is `4.72×` faster on CUDA than same-host CPU with identical iterations.
 2. `multiplicative`, `mirror`, and `pdhg` all exceed the 600 s cap at `m = 10⁶` on T4; `gram="float32"` matches `gram="float64"` (`1.001×`, identical `36 676` iterations) at `m = 10⁵` rather than speeding up.
-3. **Next change to try:** hoist the float32 cast of `F` once outside the iteration loop and replace 4096-row chunking on CUDA with a single GPU GEMM (tracked in `#1944`), and test restricted-Newton polish or warm-started `away` for `multiplicative` / `mirror` / `pdhg` at `m = 10⁶`.
+3. Note on `results.json`: `"converged": false` is an artefact (`approximate_design` returns no `converged` key, so `res.get("converged", False)` defaults to `False`); every PASS row reached `tol = 1e-9` (certificate ≥ `1 - 1e-9`, iterations < `max_iter`).
+4. Note on `#1942` comparison: these rows use the default `tol = 1e-9`, whereas `#1942` used `tol = 1e-6` — this explains `away` `25.9 s → 81.6 s` and `multiplicative` `114 s → > 600 s` at `10⁶`; it is not a regression.
+5. **Next change to try:** hoist the float32 cast of `F` once outside the iteration loop and replace 4096-row chunking on CUDA with a single GPU GEMM (tracked in `#1944`), and test restricted-Newton polish or warm-started `away` for `multiplicative` / `mirror` / `pdhg` at `m = 10⁶`.

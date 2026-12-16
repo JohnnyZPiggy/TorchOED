@@ -9,6 +9,7 @@ GRID = "reports/i1-catalogue-grid/catalogue.json"
 BALL = "reports/i1-catalogue-ball/catalogue.json"
 BALL_CERT = "reports/i1-catalogue-ball-cert/results.json"
 SIMPLEX_CERT = "reports/i1-catalogue-simplex-cert/results.json"
+ROBUST = "reports/i1-catalogue-robust/catalogue.json"
 R_RUNNERS = (
     ("od_REX", "OptimalDesign", "reports/i1-catalogue-grid-r/results.json", "reports/i1-catalogue-grid-r/summary.md"),
     ("optFederov approximate", "AlgDesign", "reports/i1-catalogue-grid-algdesign/results.json", "reports/i1-catalogue-grid-algdesign/summary.md"),
@@ -115,6 +116,21 @@ def main() -> str:
               f"the A criterion is basis-dependent and is not run; "
               f"run: source `{sc['git_sha'][:12]}`, {sc['cpu']}, torch {sc['torch']}, "
               f"threads {sc['threads']}, {sc['total_seconds']:.0f} s. [summary.md]({BLOB}{sc_sum})."]
+    rc = json.loads((ROOT/ROBUST).read_text(encoding="utf-8"))
+    renv = rc["environment"]
+    lines += ["", "## Robust D-maximin over parameter boxes", "",
+              "Float64 box-maximin D-efficiency bounds over the candidate grid and continuous parameter box "
+              "(P9 gate §281 log-parameter mode for Michaelis-Menten and exponential decay), not interval certificates.", "",
+              "| id | model | mode | box | [exp(L), exp(U)] | rescore | published | boxes |",
+              "|---|---|---|---|---|---:|---:|---:|"]
+    for e in rc["entries"]:
+        pub = f"{e['published']:.6f}" if e["published"] is not None else "—"
+        lines.append(f"| `{e['id']}` | {e['model']} | {e['mode']} | `{e['box']}` | "
+                     f"`[{e['lower_exp']:.6f}, {e['upper_exp']:.6f}]` | {e['rescore']:.6f} | {pub} | {e['boxes']} |")
+    rc_sum = "reports/i1-catalogue-robust/summary.md"
+    lines += ["", f"Run: source `{renv['source'][:12]}`, {renv['cpu']}, Python {renv['python']}, "
+              f"torch {renv['torch']}, threads {renv['threads']}. "
+              f"[{ROBUST}]({BLOB}{ROBUST}) · [summary.md]({BLOB}{rc_sum})."]
     text = "\n".join(lines)+"\n"
     (ROOT/PAGE).write_text(text, encoding="utf-8", newline="\n")
     return text

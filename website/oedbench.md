@@ -253,3 +253,22 @@ Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certific
 | `simplex4-q8-scheffe-quadratic-I` | I | 8 | NOT_RUN | NOT_RUN | 0.999999042 | NOT_RUN | NOT_RUN | k = 7 exceeds simplex_certificate's k ≤ 6 |
 
 Float64 Bernstein bounds on the standard simplex (P4 gate §173), not interval certificates; the A criterion is basis-dependent and is not run; run: source `ccd3de0bbe4a`, AMD Ryzen 7 4800H with Radeon Graphics, torch 2.15.0+cpu, threads 8, 33 s. [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-simplex-cert/summary.md).
+
+## Robust D-maximin over parameter boxes
+
+Float64 box-maximin D-efficiency bounds over the candidate grid and continuous parameter box (P9 gate §281 log-parameter mode for Michaelis-Menten and exponential decay), not interval certificates.
+
+| id | model | mode | box | [exp(L), exp(U)] | rescore | published | boxes |
+|---|---|---|---|---|---:|---:|---:|
+| `mm-1-10` | michaelis_menten | log | `[1.0, 10.0]` | `[0.973227, 0.978086]` | 0.977913 | 0.977990 | 317 |
+| `mm-0.1-1` | michaelis_menten | log | `[0.1, 1.0]` | `[0.836691, 0.840025]` | 0.838779 | 0.839248 | 52 |
+| `mm-0.1-10` | michaelis_menten | log | `[0.1, 10.0]` | `[0.790971, 0.794913]` | 0.794103 | 0.794550 | 520 |
+| `exp-1-5` | exp_decay | log | `[1.0, 5.0]` | `[0.786377, 0.789116]` | 0.787328 | 0.787541 | 27 |
+| `exp-1-20` | exp_decay | log | `[1.0, 20.0]` | `[0.689505, 0.692164]` | 0.689862 | 0.690912 | 50 |
+| `exp-0.5-4` | exp_decay | log | `[0.5, 4.0]` | `[0.775923, 0.779399]` | 0.777956 | 0.778659 | 34 |
+| `logistic-0_1-0_3` | logistic | direct | `[[0.0, 0.0], [1.0, 3.0]]` | `[0.813692, 0.817754]` | 0.816427 | — | 807 |
+| `logistic-m0.5_0.5-2_3` | logistic | direct | `[[-0.5, 2.0], [0.5, 3.0]]` | `[0.928756, 0.932805]` | 0.931472 | — | 346 |
+| `emax-0.1-0.5` | emax | direct | `[0.1, 0.5]` | `[0.929761, 0.933626]` | 0.933255 | — | 95 |
+| `emax-0.2-1` | emax | direct | `[0.2, 1.0]` | `[0.947235, 0.951746]` | 0.951457 | — | 164 |
+
+Run: source `a544927e5d04`, AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD, Python 3.14.6, torch 2.15.0+cpu, threads 1. [reports/i1-catalogue-robust/catalogue.json](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-robust/catalogue.json) · [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-robust/summary.md).

@@ -14,7 +14,7 @@ def _quad5() -> torch.Tensor:
 
 def test_exact_first_iterate_191d():
     F = _quad5()
-    res = kiefer_design(F, -2.0, rho=0.5, max_iter=1, tol=0.0)
+    res = kiefer_design(F, -2.0, rho=0.5, max_iter=1, tol=0.0, method="multiplicative")
     raw = torch.tensor([21297.0, 11934.0, 34513.0, 11934.0, 21297.0], dtype=torch.float64).sqrt()
     expected = raw / raw.sum()
     torch.testing.assert_close(res["weights"], expected, rtol=0.0, atol=1e-14)
@@ -46,7 +46,7 @@ def test_monotonicity_and_certificate(q):
         F = torch.randn(40, 4, dtype=torch.float64, generator=torch.Generator().manual_seed(seed))
         prev_S = float("inf")
         for t in range(51):
-            res = kiefer_design(F, q, max_iter=t, tol=0.0)
+            res = kiefer_design(F, q, max_iter=t, tol=0.0, method="multiplicative")
             S = 4.0 * (res["value"] ** q)
             assert S <= prev_S * (1.0 + 1e-12)
             assert res["efficiency_bound"] <= 1.0 + 1e-12
@@ -57,7 +57,7 @@ def test_validation():
     F = _quad5()
     for q, rho in ((0.0, None), (0.5, None), (-2.0, 0.6), (-1.0, 1.0)):
         with pytest.raises(ValueError):
-            kiefer_design(F, q, rho=rho)
+            kiefer_design(F, q, rho=rho, method="multiplicative")
     with pytest.raises(ValueError):
         kiefer_design(F, -1.0, method="foo")
 
@@ -116,3 +116,10 @@ def test_away_crosscheck_and_speed_200():
         mu = kiefer_design(F, q, method="multiplicative", tol=1e-6)
         assert aw["reason"] == "certified" and aw["efficiency_bound"] >= 1.0 - 1e-6
         assert aw["iterations"] < mu["iterations"]
+
+
+def test_default_away_certifies_k3_1975():
+    x = torch.arange(401, dtype=torch.float64) / 400.0
+    F = torch.stack([torch.ones_like(x), x, x * x], dim=1)
+    res = kiefer_design(F, -2.0, tol=1e-8)
+    assert res["reason"] == "certified" and res["efficiency_bound"] >= 1.0 - 1e-8

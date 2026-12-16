@@ -100,6 +100,7 @@ def main() -> None:
     j3_best_smooth, j3_best_x = max(j3_starts, key=lambda r: r[0])
     pair = _design(torch.tensor([j3_best_x, d_eig], dtype=torch.float64))
     mc = gaussian_evsi(pair, MU0, SIG0, 1.0, ALPHA3, BETA3, samples=1_000_000, generator=torch.Generator().manual_seed(20261215))
+    det = gaussian_evsi(pair, MU0, SIG0, 1.0, ALPHA3, BETA3)
 
     result = {
         "grid_count": n_grid,
@@ -118,6 +119,12 @@ def main() -> None:
             "evsi_design_mc_stderr": float(mc["stderr"][0].item()),
             "eig_design_mc_gross": float(mc["gross"][1].item()),
             "eig_design_mc_stderr": float(mc["stderr"][1].item()),
+        },
+        "j3_deterministic": {
+            "evsi_design_gross": float(det["gross"][0].item()),
+            "evsi_design_bias_bound": float(det["bias_bound"][0].item()),
+            "eig_design_gross": float(det["gross"][1].item()),
+            "eig_design_bias_bound": float(det["bias_bound"][1].item()),
         },
         "wall_s": round(time.perf_counter() - t0, 3),
     }

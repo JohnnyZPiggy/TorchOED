@@ -11,6 +11,7 @@ Compared against tag `v0.10.0` (`ec4788e`, 56 root exports in `torchoed.__all__`
 | `torchoed.__all__` | Added 90 public exports (56 → 146) across P5–P17, including `approximate_design`, `efficient_rounding`, `round_and_polish`, `distinct_d_efficiency_bound` | Additive |
 | `box_certificate`, `continuous_design` | New since 0.10.0; A/I `value` sign set to `−tr(B M⁻¹)` matching `approximate_design` (#1049); certificates unchanged | New export / sign note |
 | API snapshots (`tests/api_signatures.json`, `tests/api_return_keys.json`) | Signature and return-key snapshots introduced after 0.10.0 (#1860); all 60 pre-existing signature entries unchanged, now covering all 146 exports | Additive |
+| `kiefer_design` | Default `method` `"multiplicative"` → `"away"` (#1975: 14/14 vs 9/14 frozen calls reach tol); pass `method="multiplicative"` for the old behaviour | Default change |
 
 ## What changes at 1.0
 

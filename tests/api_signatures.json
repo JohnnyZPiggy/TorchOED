@@ -361,6 +361,16 @@
    "reference_weights",
    "KEYWORD_ONLY",
    "None"
+  ],
+  [
+   "second_order",
+   "KEYWORD_ONLY",
+   "False"
+  ],
+  [
+   "hessian_metric",
+   "KEYWORD_ONLY",
+   "None"
   ]
  ],
  "box_affine_bound": [

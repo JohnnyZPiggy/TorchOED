@@ -32,3 +32,13 @@ The CI matrix (`.github/workflows/ci.yml`) defines the supported Python, PyTorch
 ## Migration
 
 Code written for 0.x: see [MIGRATION.md](MIGRATION.md).
+
+## Provisional submodule APIs
+
+This policy covers `torchoed.__all__` only. Functions documented in a user guide but not exported in `torchoed.__all__` are **provisional**: they may change in a minor release with a CHANGELOG entry and without the deprecation period, until they are exported in `torchoed.__all__`. Current provisional modules:
+
+- `torchoed.causal`
+- `torchoed.quantum`
+- `torchoed.selection`
+- `torchoed.solvers.compound`
+- `torchoed.criteria.decision`

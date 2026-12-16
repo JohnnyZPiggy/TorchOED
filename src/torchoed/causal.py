@@ -605,3 +605,47 @@ def risk_lower_bound_allocation(
         xi = xi * torch.exp(-(0.5 / ((t + 1) ** 0.5)) * g / g_inf)
         xi = xi / xi.sum()
     return {"weights": best_xi, "value": best_val, "lower": best_low, "gap": best_val - best_low, "iterations": iters}
+
+
+def graph_posterior(
+    X: torch.Tensor, targets: list[tuple[int, ...]], candidates: torch.Tensor,
+    sigma: torch.Tensor, tau: float, *, phi: str = "identity", prior: torch.Tensor | None = None,
+) -> dict[str, torch.Tensor]:
+    """Exact node-factorised marginal likelihood and graph posterior with unknown weights (§284 (a))."""
+    if X.ndim != 2 or X.dtype != torch.float64:
+        raise ValueError("X must be a float64 (n, q) tensor")
+    n, q, dev = int(X.shape[0]), int(X.shape[1]), X.device
+    if (len(targets) != n or candidates.dtype != torch.bool or candidates.ndim != 3
+            or candidates.shape[0] < 1 or candidates.shape[1:] != (q, q)
+            or sigma.dtype != torch.float64 or sigma.shape != (q,) or bool((sigma <= 0.0).any())
+            or tau <= 0.0 or phi not in ("identity", "tanh")):
+        raise ValueError("invalid graph_posterior inputs")
+    K = int(candidates.shape[0])
+    if prior is not None and (prior.dtype != torch.float64 or prior.shape != (K,)
+                              or bool((prior < 0.0).any()) or float(prior.sum().item()) <= 0.0):
+        raise ValueError("prior must be a non-negative float64 (K,) tensor with positive sum")
+    Z = torch.tanh(X) if phi == "tanh" else X
+    targeted = torch.zeros((n, q), dtype=torch.bool, device=dev)
+    for r, T in enumerate(targets):
+        if T:
+            targeted[r, list(T)] = True
+    log_marginal, tau_f, tau2 = torch.zeros(K, dtype=torch.float64, device=dev), float(tau), float(tau) ** 2
+    for j in range(q):
+        R = torch.nonzero(~targeted[:, j], as_tuple=False).flatten()
+        nj = int(R.numel())
+        if nj == 0:
+            continue
+        y, s2, Zr = X[R, j], float(sigma[j].item() ** 2), Z[R]
+        log_marginal = log_marginal + (-0.5 * nj * float(torch.log(2.0 * torch.pi * (sigma[j] ** 2)).item()) - float((y @ y).item()) / (2.0 * s2))
+        for k in range(K):
+            pa = torch.nonzero(candidates[k, j], as_tuple=False).flatten()
+            pj = int(pa.numel())
+            if pj == 0:
+                continue
+            F = Zr[:, pa]
+            A = torch.eye(pj, dtype=torch.float64, device=dev) + (tau2 / s2) * (F.T @ F)
+            L = torch.linalg.cholesky(0.5 * (A + A.T))
+            u = torch.linalg.solve_triangular(L, (tau_f / s2) * (F.T @ y).unsqueeze(-1), upper=False).squeeze(-1)
+            log_marginal[k] = log_marginal[k] - L.diagonal().log().sum() + 0.5 * (u @ u)
+    log_pi = torch.zeros(K, dtype=torch.float64, device=dev) if prior is None else prior.log()
+    return {"log_marginal": log_marginal, "posterior": torch.softmax(log_pi + log_marginal, dim=0)}

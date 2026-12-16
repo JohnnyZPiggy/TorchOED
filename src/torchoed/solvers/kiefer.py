@@ -59,13 +59,15 @@ def _kiefer_line_search(lam: torch.Tensor, z: torch.Tensor, q: float,
 
 def kiefer_design(F: torch.Tensor, q: float, *, rho: float | None = None, tol: float = 1e-6,
                   max_iter: int = 100_000, initial_weights: torch.Tensor | None = None,
-                  method: str = "multiplicative") -> dict[str, torch.Tensor | float | int | str]:
-    """Kiefer Phi_q (q < 0) approximate design optimizer: multiplicative (§188, §191) or away-step FW (§200).
+                  method: str = "away") -> dict[str, torch.Tensor | float | int | str]:
+    """Kiefer Phi_q (q < 0) approximate design optimizer: away-step FW (§200, default) or multiplicative (§188, §191).
 
-    For ``method="multiplicative"``, uses default exponent ``rho = 1 / (1 - q)`` (no iteration-rate claim).
-    For ``method="away"``, ignores ``rho`` and uses exact rank-one line search with away/drop steps (§200;
-    linear rate in information-matrix space per §200 (b), no iteration-count guarantee claimed). Float64;
-    returns the §184 certificate ``efficiency_bound = S / max_i d_i <= eff(w)``.
+    The default ``method="away"`` ignores ``rho`` and uses exact rank-one line search with away/drop steps (§200;
+    linear rate in information-matrix space per §200 (b), no iteration-count guarantee claimed).
+    ``rho`` applies only to ``method="multiplicative"`` (default ``rho = 1 / (1 - q)``, no iteration-rate claim);
+    ``initial_weights`` for multiplicative must be strictly positive on nonzero rows (away can return exact zeros
+    and cannot warm-start multiplicative). Float64; returns the §184 certificate
+    ``efficiency_bound = S / max_i d_i <= eff(w)``.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 2
             or min(F.shape) < 1 or not bool(torch.isfinite(F).all())):

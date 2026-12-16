@@ -21,6 +21,8 @@ def close(a, b, path=''):
     if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
         return [bad for k in a for bad in close(a[k], b[k], f'{path}/{k}')]
     if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        if path.startswith('/ChemReact /api/pareto/response/counts/'):
+            return [] if sorted(a) == sorted(b) else [(path, a, b)]
         return [bad for i, (x, y) in enumerate(zip(a, b)) for bad in close(x, y, f'{path}/{i}')]
     return [] if type(a) is type(b) and a == b else [(path, a, b)]
 

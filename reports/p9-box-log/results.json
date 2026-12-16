@@ -24,7 +24,9 @@
       "minimizing_param": 1.0,
       "published": 0.977990429626227,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 7.73580840438548e-05
     },
     {
       "mode": "old",
@@ -44,7 +46,9 @@
       "minimizing_param": 1.0,
       "published": 0.977990429626227,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 4.272870748778246e-05
     },
     {
       "mode": "log",
@@ -64,7 +68,9 @@
       "minimizing_param": 0.1,
       "published": 0.839248108154533,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.0004693099003882928
     },
     {
       "mode": "old",
@@ -84,7 +90,9 @@
       "minimizing_param": 0.1,
       "published": 0.839248108154533,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.0002591216754295189
     },
     {
       "mode": "log",
@@ -104,7 +112,9 @@
       "minimizing_param": 0.1,
       "published": 0.794550302225656,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.00044743313859407774
     },
     {
       "mode": "old",
@@ -124,7 +134,9 @@
       "minimizing_param": 0.1,
       "published": 0.794550302225656,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.00036859116732068653
     },
     {
       "mode": "log",
@@ -144,18 +156,22 @@
       "minimizing_param": 5.0,
       "published": 0.787540590680549,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.0002120929922020398
     },
     {
       "mode": "old",
       "model": "Exp (\u00a7235)",
       "interval": [
-        0
+        1.0,
+        5.0
       ],
       "grid": "\u2014",
       "seconds": 600.0219785000081,
       "reason": "timeout_600s",
-      "verdict": "TIMEOUT"
+      "verdict": "TIMEOUT",
+      "eps": 0.005
     },
     {
       "mode": "log",
@@ -175,18 +191,22 @@
       "minimizing_param": 20.0,
       "published": 0.690911796668888,
       "contains_published": true,
-      "verdict": "NO MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.0010495457230002003
     },
     {
       "mode": "old",
       "model": "Exp (\u00a7235)",
       "interval": [
-        1
+        1.0,
+        20.0
       ],
       "grid": "\u2014",
       "seconds": 600.0176936999778,
       "reason": "timeout_600s",
-      "verdict": "TIMEOUT"
+      "verdict": "TIMEOUT",
+      "eps": 0.005
     },
     {
       "mode": "log",
@@ -206,7 +226,9 @@
       "minimizing_param": 4.0,
       "published": 0.77865899610687,
       "contains_published": true,
-      "verdict": "MATCH"
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 0.0007028841916413286
     },
     {
       "mode": "old",
@@ -225,6 +247,30 @@
       "rescore": 0.7785821981899401,
       "minimizing_param": 4.0,
       "published": 0.77865899610687,
+      "contains_published": true,
+      "verdict": "MATCH",
+      "eps": 0.005,
+      "published_minus_rescore": 7.679791692982718e-05
+    },
+    {
+      "mode": "log",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        1.0,
+        20.0
+      ],
+      "eps": 0.001,
+      "grid": "1/1000",
+      "boxes": 78,
+      "rounds": 11,
+      "seconds": 485.31963320000796,
+      "reason": "certified",
+      "lower_exp": 0.6906336070916999,
+      "upper_exp": 0.6912260733310407,
+      "rescore": 0.6906575599691641,
+      "published_minus_rescore": 0.0002542366997239087,
+      "minimizing_param": 20.0,
+      "published": 0.690911796668888,
       "contains_published": true,
       "verdict": "MATCH"
     }

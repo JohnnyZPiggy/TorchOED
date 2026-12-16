@@ -227,14 +227,78 @@ def robust_evsi(
             "iterations": torch.tensor([s[2] for s in sols] + [it_no], dtype=torch.int64, device=dev)}
 
 
+def _ndtr_diff(lo: torch.Tensor, hi: torch.Tensor) -> torch.Tensor:
+    inv_s2 = 0.5 ** 0.5
+    return torch.where(
+        lo >= 0.0,
+        0.5 * (torch.special.erfc(lo * inv_s2) - torch.special.erfc(hi * inv_s2)),
+        torch.where(hi <= 0.0, 0.5 * (torch.special.erfc(-hi * inv_s2) - torch.special.erfc(-lo * inv_s2)),
+                    0.5 * (torch.special.erf(hi * inv_s2) - torch.special.erf(lo * inv_s2))),
+    )
+
+
+def _evsi_1d(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    """Exact E[max_j (a_j + b_j Z)] for Z ~ N(0, 1), vectorised over leading dims (§283 (a))."""
+    J = a.shape[-1]
+    idx = torch.arange(J, device=a.device)
+    db = b[..., :, None] - b[..., None, :]
+    da = a[..., None, :] - a[..., :, None]
+    pos, neg = db > 0.0, db < 0.0
+    ratio = torch.where(pos | neg, da / torch.where(pos | neg, db, torch.ones_like(db)), torch.zeros_like(da))
+    lo = torch.where(pos, ratio, torch.full_like(ratio, -float("inf"))).amax(dim=-1)
+    hi = torch.where(neg, ratio, torch.full_like(ratio, float("inf"))).amin(dim=-1)
+    tied_out = (db == 0.0) & ((da > 0.0) | ((da == 0.0) & (idx[None, :] < idx[:, None])))
+    active = (lo < hi) & ~tied_out.any(dim=-1)
+    lo_s, hi_s = torch.where(active, lo, torch.zeros_like(lo)), torch.where(active, hi, torch.zeros_like(hi))
+    dphi_cdf = _ndtr_diff(lo_s, hi_s)
+    inv_s2p = (2.0 * torch.pi) ** -0.5
+    dphi_pdf = ((-0.5 * lo_s.square()).exp() - (-0.5 * hi_s.square()).exp()) * inv_s2p
+    return torch.where(active, a * dphi_cdf + b * dphi_pdf, torch.zeros_like(a)).sum(dim=-1)
+
+
+def _evsi_2d_bracket(a: torch.Tensor, b: torch.Tensor) -> tuple[float, float]:
+    """Certified float64 bracket [E_lo, E_hi] for E[max_j (a_j + b_j^T Z)], Z ~ N(0, I_2) (§283 (b))."""
+    b1, b2, J, dev = b[:, 0], b[:, 1], a.shape[0], a.device
+    M = float(b1.abs().max().item())
+    if M == 0.0:
+        v = float(_evsi_1d(a, b2).item())
+        return v, v
+    chunk = max(1, 10_000_000 // (J * J))
+
+    def eval_g(xs: torch.Tensor) -> torch.Tensor:
+        return torch.cat([_evsi_1d(a[None, :] + c[:, None] * b1[None, :], b2) for c in xs.split(chunk)])
+
+    R, inv_s2p = 9.0, (2.0 * torch.pi) ** -0.5
+    P_t = 0.5 * float(torch.special.erfc(a.new_tensor(R * (0.5 ** 0.5))).item())
+    phi_R = float((-0.5 * a.new_tensor(R * R)).exp().item()) * inv_s2p
+    c_t = phi_R / P_t
+    V_t = max(0.0, R * phi_R + P_t - P_t * c_t * c_t)
+    g_tail = eval_g(a.new_tensor([-c_t, c_t]))
+    tail_lo = P_t * float((g_tail[0] + g_tail[1]).item())
+    tail_hi = tail_lo + 2.0 * M * ((P_t * V_t) ** 0.5)
+    k = 1024
+    while True:
+        h = 2.0 * R / k
+        edges = torch.linspace(-R, R, k + 1, dtype=torch.float64, device=dev)
+        lo, hi = edges[:-1], edges[1:]
+        P = _ndtr_diff(lo, hi)
+        c = ((-0.5 * lo.square()).exp() - (-0.5 * hi.square()).exp()) * inv_s2p / P
+        g_e, g_c = eval_g(edges), eval_g(c)
+        e_lo = float((P * g_c).sum().item()) + tail_lo
+        e_hi = float((P * ((hi - c) * g_e[:-1] + (c - lo) * g_e[1:]) / h).sum().item()) + tail_hi
+        if e_hi - e_lo <= 1e-10 * max(1.0, abs(e_lo)) or k >= 1 << 22:
+            return e_lo, e_hi
+        k *= 2
+
+
 def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: torch.Tensor, noise_std: float,
                   alpha: torch.Tensor, beta: torch.Tensor, *, cost: torch.Tensor | float = 0.0,
                   tau: float | None = None, samples: int = 0,
                   generator: torch.Generator | None = None) -> dict[str, torch.Tensor]:
-    """Gaussian-linear EVSI: exact J=2 closed form, smooth reparameterised surrogate, and plain MC (P13 gate §256).
+    """Gaussian-linear EVSI: exact J=2 closed form, deterministic §283 path, smooth surrogate, and MC (P13 §256, §283).
 
     The exact J=2 path and smoothed path (``tau`` given) are differentiable in ``design`` by autograd.
-    The plain MC path (``J > 2``, ``tau is None``) uses hard max and is non-differentiable at ties.
+    For ``J >= 3``, ``p <= 2``, ``tau is None``, ``samples == 0``, uses the deterministic §283 path (not differentiable at ties; float64 bracket, not outward-rounded).
     """
     if (not isinstance(design, torch.Tensor) or design.ndim not in (2, 3) or design.dtype != torch.float64
             or min(design.shape) < 1 or not bool(torch.isfinite(design).all())):
@@ -294,7 +358,23 @@ def gaussian_evsi(design: torch.Tensor, prior_mean: torch.Tensor, prior_cov: tor
         return {"gross": gross, "net": gross - cost_t, "stderr": zeros, "bias_bound": zeros.clone()}
 
     if samples <= 0:
-        raise ValueError("samples > 0 is required for smoothed or J > 2 Gaussian EVSI")
+        if tau is None and p <= 2:
+            a = alpha + beta @ prior_mean
+            max_a = float(a.amax().item())
+            gross_vals, bound_vals = [], []
+            for d_i in range(D):
+                S = L_t[d_i].T @ L_t[d_i]
+                ev, V = torch.linalg.eigh(0.5 * (S + S.T))
+                b_mat = beta @ (V * ev.clamp_min(0.0).sqrt()[None, :])
+                if p == 1:
+                    e_lo = e_hi = float(_evsi_1d(a, b_mat[:, 0]).item())
+                else:
+                    e_lo, e_hi = _evsi_2d_bracket(a, b_mat)
+                gross_vals.append(0.5 * (e_lo + e_hi) - max_a)
+                bound_vals.append(0.5 * (e_hi - e_lo))
+            gross = X.new_tensor(gross_vals)
+            return {"gross": gross, "net": gross - cost_t, "stderr": X.new_zeros((D,)), "bias_bound": X.new_tensor(bound_vals)}
+        raise ValueError("samples > 0 is required for smoothed or J > 2 with p > 2 Gaussian EVSI")
     xi = torch.randn((samples, n), generator=generator, device=dev, dtype=torch.float64)
     base = alpha + beta @ prior_mean
     scores = base[None, :, None] + (beta @ L_t.transpose(-2, -1)) @ xi.T

@@ -86,12 +86,32 @@ def box_lower_bound(
     }
 
 
+def _poly_real_roots(coeffs: torch.Tensor) -> list[float]:
+    c = coeffs.detach().to(dtype=torch.float64, device="cpu")
+    scale = float(c.abs().max().item())
+    if scale == 0.0:
+        return []
+    nz = (c.abs() > 1e-15 * scale).nonzero(as_tuple=False).flatten()
+    deg = int(nz[-1].item())
+    if deg < 1:
+        return []
+    monic = c[:deg] / c[deg]
+    comp = torch.zeros((deg, deg), dtype=torch.float64)
+    if deg > 1:
+        comp[1:, :-1] = torch.eye(deg - 1, dtype=torch.float64)
+    comp[:, -1] = -monic
+    eig = torch.linalg.eigvals(comp)
+    re, im = eig.real, eig.imag
+    return [float(r) for r, i in zip(re.tolist(), im.tolist()) if abs(i) <= 1e-9 * (1.0 + abs(r))]
+
+
 def box_hessian_bounds(
     model: str, x: torch.Tensor, lower: torch.Tensor, upper: torch.Tensor,
     *, metric: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Closed-form Hessian operator-norm bounds H_i (or metric H'_i, §204, §206) over a box (P9 gate §185, §204, §206); float64 bounds, not interval certificates."""
-    d = {"michaelis_menten": 2, "emax": 3, "exp_decay": 2, "logistic": 2}.get(model)
+    """Closed-form Hessian operator-norm bounds H_i (or metric H'_i, §204, §206, §281) over a box; float64 bounds (with 1+1e-8 margin for §281 log-parameter models paired with §281 (b) normalized features), not interval certificates."""
+    d = {"michaelis_menten": 2, "emax": 3, "exp_decay": 2, "logistic": 2,
+         "michaelis_menten_log": 2, "emax_log": 3, "exp_decay_log": 2}.get(model)
     bad = (
         d is None or x.ndim != 1 or x.shape[0] < 1 or x.dtype != torch.float64 or not torch.isfinite(x).all()
         or lower.shape != (d,) or lower.dtype != torch.float64 or lower.device != x.device or not torch.isfinite(lower).all()
@@ -106,6 +126,48 @@ def box_hessian_bounds(
                 or not torch.allclose(metric, metric.T, atol=1e-12, rtol=1e-12)
                 or int(torch.linalg.cholesky_ex(0.5 * (metric + metric.T)).info.item()) != 0):
             raise ValueError(f"metric must be symmetric positive definite float64 ({d}, {d}) on x.device")
+    if model in ("michaelis_menten_log", "emax_log", "exp_decay_log"):
+        if (x < 0.0).any().item():
+            raise ValueError("invalid box_hessian_bounds inputs")
+        C2 = torch.eye(2, dtype=torch.float64, device=x.device) if metric is None else 0.5 * (metric[-2:, -2:] + metric[-2:, -2:].T)
+        c11, c12, c22 = C2[0, 0], C2[0, 1], C2[1, 1]
+        pos = x > 0.0
+        if model in ("michaelis_menten_log", "emax_log"):
+            t = lambda a: torch.tensor(a, dtype=torch.float64, device=x.device)
+            p_c = (c11 * t([0, 0, 1, -6, 13, -12, 4, 0, 0])
+                   + c12 * t([0, 0, -2, 20, -70, 112, -84, 24, 0])
+                   + c22 * t([0, 0, 1, -14, 73, -180, 228, -144, 36]))
+            roots = [r for r in _poly_real_roots(p_c[1:] * torch.arange(1, 9, dtype=torch.float64, device=x.device)) if 0.0 < r < 1.0]
+            lx = torch.where(pos, x, torch.ones_like(x)).log()
+            s_lo = torch.where(pos, torch.sigmoid(lx - upper[-1]), torch.zeros_like(x))
+            s_hi = torch.where(pos, torch.sigmoid(lx - lower[-1]), torch.zeros_like(x))
+            def eval_p(s):
+                st = s * (1.0 - s)
+                v1, v2 = st * (1.0 - 2.0 * s), -st * (1.0 - 6.0 * s + 6.0 * s * s)
+                return c11 * v1 * v1 + 2.0 * c12 * v1 * v2 + c22 * v2 * v2
+            best = torch.maximum(eval_p(s_lo), eval_p(s_hi))
+            for r in roots:
+                rt = torch.clamp(torch.full_like(x, r), s_lo, s_hi)
+                best = torch.maximum(best, eval_p(rt))
+        else:
+            t = lambda a: torch.tensor(a, dtype=torch.float64, device=x.device)
+            q_c = (c11 * t([0, 0, 1, -2, 1, 0, 0])
+                   + c12 * t([0, 0, 2, -8, 8, -2, 0])
+                   + c22 * t([0, 0, 1, -6, 11, -6, 1]))
+            dq = torch.cat((q_c[1:] * torch.arange(1, 7, dtype=torch.float64, device=x.device), torch.zeros(1, dtype=torch.float64, device=x.device)))
+            roots = [r for r in _poly_real_roots(dq - 2.0 * q_c) if r > 0.0]
+            z_lo = torch.where(pos, (x * torch.exp(lower[-1])).clamp(max=350.0), torch.zeros_like(x))
+            z_hi = torch.where(pos, (x * torch.exp(upper[-1])).clamp(max=350.0), torch.zeros_like(x))
+            def eval_q(z):
+                ez = torch.where(z >= 350.0, torch.zeros_like(z), torch.exp(-z))
+                u1, u2 = ez * (z * (z - 1.0)), ez * (-z * (1.0 - 3.0 * z + z * z))
+                return c11 * u1 * u1 + 2.0 * c12 * u1 * u2 + c22 * u2 * u2
+            best = torch.maximum(eval_q(z_lo), eval_q(z_hi))
+            for r in roots:
+                rt = torch.clamp(torch.full_like(x, r), z_lo, z_hi)
+                best = torch.maximum(best, eval_q(rt))
+        return torch.where(pos, torch.sqrt(best.clamp(min=0.0)) * (1.0 + 1e-8), torch.zeros_like(x))
+    if metric is not None:
         Cm = 0.5 * (metric + metric.T)
         if model in ("michaelis_menten", "emax"):
             k = 1 if model == "emax" else 0

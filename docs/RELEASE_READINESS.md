@@ -43,3 +43,16 @@ to the single M5-A Draft PR's ENGINEER_HANDOFF.
 4. After an authorized upload, create a fresh venv, install CPU torch, install the version the Scientist names (currently 0.9.0) with `python -m pip install --no-deps torchoed==<version>` from pypi.org, and verify `python -c "import torchoed; print(torchoed.__version__)"` prints that version outside the checkout.
 
 TestPyPI publication is a separate rehearsal; it does not grant production publication approval.
+
+## 0.11.0 candidate
+
+- **Base SHA:** `e1cb0a01c501b86a166079c1cceb0e8f3fcab2ff` (green `main` CPU CI run [49732075573](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/49732075573); PR CI on this candidate PR).
+- **Root API diff vs `v0.10.0` (`ec4788e`):** `56 → 146` exports (`+90` added, `0` removed); signature and return-key snapshots introduced after `0.10.0` (#1860), all 60 pre-existing signature entries unchanged.
+- **Artifacts:** `torchoed-0.11.0-py3-none-any.whl` (223 313 B) and `torchoed-0.11.0.tar.gz` (195 360 B) built cleanly via `setuptools.build_meta`.
+- **Clean-venv install outside checkout:** installed local wheel (`--no-deps` with CPU `torch 2.15.0+cpu`, Python 3.14.6); verified `torchoed.__version__ == "0.11.0"`, `len(torchoed.__all__) == 146` (all 146 names frozen in `tests/test_public_api.py` and `tests/api_signatures.json`), `examples/cpu_quickstart.py` PASS, and quadratic D-optimal doc snippet PASS (`efficiency_bound = 0.9999999996`).
+- **Tag / upload:** none (Scientist-gated; README and website badges remain at `0.10.0`).
+- **Blockers before 1.0:**
+  1. Production PyPI trusted-publisher setup and release authorization (Scientist checklist above).
+  2. Public submodule API policy and signature freeze ([#1976](https://github.com/JohnnyZPiggy/TorchOED/issues/1976)).
+  3. Default-solver evidence for maximin ([#1974](https://github.com/JohnnyZPiggy/TorchOED/issues/1974)) and Kiefer Φ_q ([#1975](https://github.com/JohnnyZPiggy/TorchOED/issues/1975)).
+  4. Hosted Studio deployment decision (open P4 item).

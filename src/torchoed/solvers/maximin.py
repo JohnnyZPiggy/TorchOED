@@ -13,7 +13,7 @@ from ..criteria import a_optimality, d_optimality, i_optimality
 from ..information import weighted_information
 from ..certificates.rounding import efficient_rounding
 from .approximate import approximate_design
-from .interior_point import _interior_maximin
+from .interior_point import _interior_maximin, _maximin_active_set
 from .mirror_prox import _maximin_mirror_prox
 
 
@@ -75,8 +75,8 @@ def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: 
                 worst_efficiency_lower=after['worst_efficiency_lower'])
 
 
-def _maximin_locals(F, criterion, B, tol, max_iter):
-    local, bounds = [], []
+def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = False):
+    local, bounds, supp = [], [], []
     for j, X in enumerate(F):
         result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
                                     tol=tol, max_iter=max_iter)
@@ -84,7 +84,10 @@ def _maximin_locals(F, criterion, B, tol, max_iter):
         local.append(d_optimality(Q) if criterion == "D" else
                      -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))
         bounds.append(result['efficiency_bound'])
-    return torch.stack(local), F.new_tensor(bounds)
+        if return_support:
+            supp.append(torch.nonzero(result['weights'] > 1e-9).flatten())
+    out = (torch.stack(local), F.new_tensor(bounds))
+    return (*out, torch.cat(supp).unique() if supp else F.new_empty((0,), dtype=torch.long)) if return_support else out
 
 
 def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter):
@@ -136,8 +139,8 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     `lam` reproduces the returned certificate via `maximin_certificate(F, weights, criterion, lam=lam)`.
     method="mirror_prox" is the §180–§181 restricted adaptive entropic mirror-prox (D only);
     its weights are ≥ δ/m on every candidate, so it suits small, interior problems;
-    method="interior" runs a primal-dual interior-point search (D, A, or I, O(m²) memory,
-    meant for m up to a few thousand candidates; above that Frank–Wolfe remains);
+    method="interior" runs a primal-dual interior-point search (D, A, or I); for m > 2 000 it
+    uses an active set and evaluates the §161–§162 certificate on all m candidates;
     the returned certificate is always the §161–§162 enclosure at the returned design.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
@@ -158,6 +161,13 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     if method == "interior":
         if initial_weights is not None:
             raise ValueError("interior requires initial_weights=None")
+        if m > 2_000:
+            local, bounds, supp = _maximin_locals(F, criterion, B, local_tol, local_max_iter, return_support=True)
+            return _maximin_active_set(
+                F, criterion, B, local, bounds, supp,
+                lambda Fs, sub_tol: _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter),
+                tol,
+            )
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
         return _maximin_interior(F, criterion, B, local, bounds, tol, max_iter)
     w = F.new_full((m,), 1/m) if initial_weights is None else initial_weights.clone()

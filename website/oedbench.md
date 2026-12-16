@@ -253,3 +253,22 @@ Float64 Bernstein bounds on the unit ball (P4 gate §173), not interval certific
 | `simplex4-q8-scheffe-quadratic-I` | I | 8 | NOT_RUN | NOT_RUN | 0.999999042 | NOT_RUN | NOT_RUN | k = 7 exceeds simplex_certificate's k ≤ 6 |
 
 Float64 Bernstein bounds on the standard simplex (P4 gate §173), not interval certificates; the A criterion is basis-dependent and is not run; run: source `ccd3de0bbe4a`, AMD Ryzen 7 4800H with Radeon Graphics, torch 2.15.0+cpu, threads 8, 33 s. [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-simplex-cert/summary.md).
+
+## Robust D-maximin designs certified over parameter boxes
+
+Each certified interval `[exp(L), exp(U)]` brackets the true worst-case D-efficiency optimum over the candidate grid and the entire continuous parameter box (not only a finite scenario grid). Values are float64 bounds from `box_maximin_design(..., master="interior", whiten=True, eps=0.005, tol=1e-6)` (with §281 log-parameter bounds for Michaelis–Menten and exponential decay), not outward-rounded interval arithmetic.
+
+| id | model | mode | box | grid | [exp(L), exp(U)] | rescore | published | boxes | rounds | sec | reason |
+|---|---|---|---|---|---|---:|---:|---:|---:|---:|---|
+| `mm-1-10` | michaelis_menten | log | `[1.0, 10.0]` | 1/200 + pts (201) | `[0.973227, 0.978086]` | 0.977913 | 0.977990 | 317 | 11 | 88.04 | certified |
+| `mm-0.1-1` | michaelis_menten | log | `[0.1, 1.0]` | 1/200 + pts (202) | `[0.836691, 0.840025]` | 0.838779 | 0.839248 | 52 | 10 | 18.29 | certified |
+| `mm-0.1-10` | michaelis_menten | log | `[0.1, 10.0]` | 1/200 + pts (202) | `[0.790971, 0.794913]` | 0.794103 | 0.794550 | 520 | 12 | 168.22 | certified |
+| `exp-1-5` | exp_decay | log | `[1.0, 5.0]` | 1/1000 + pts (1002) | `[0.786377, 0.789116]` | 0.787328 | 0.787541 | 27 | 7 | 458.26 | certified |
+| `exp-1-20` | exp_decay | log | `[1.0, 20.0]` | 1/1000 + pts (1004) | `[0.689505, 0.692164]` | 0.689862 | 0.690912 | 50 | 8 | 424.83 | certified |
+| `exp-0.5-4` | exp_decay | log | `[0.5, 4.0]` | 1/1000 + pts (1002) | `[0.775923, 0.779399]` | 0.777956 | 0.778659 | 34 | 8 | 234.06 | certified |
+| `logistic-0_1-0_3` | logistic | direct | `[[0.0, 0.0], [1.0, 3.0]]` | [-1, 1] step 0.02 (101) | `[0.813692, 0.817754]` | 0.816427 | — | 807 | 16 | 143.64 | certified |
+| `logistic-m0.5_0.5-2_3` | logistic | direct | `[[-0.5, 2.0], [0.5, 3.0]]` | [-1, 1] step 0.02 (101) | `[0.928756, 0.932805]` | 0.931472 | — | 346 | 15 | 67.37 | certified |
+| `emax-0.1-0.5` | emax | direct | `[0.1, 0.5]` | [0, 1] step 0.01 (101) | `[0.929761, 0.933626]` | 0.933255 | — | 95 | 11 | 15.64 | certified |
+| `emax-0.2-1` | emax | direct | `[0.2, 1.0]` | [0, 1] step 0.01 (101) | `[0.947235, 0.951746]` | 0.951457 | — | 164 | 11 | 26.84 | certified |
+
+Run: source `a544927e5d04`, AMD Ryzen 7 4800H with Radeon Graphics, Python 3.14.6, torch 2.15.0+cpu, 1 thread/worker (3 workers, 589 s wall). [summary.md](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/i1-catalogue-robust/summary.md).

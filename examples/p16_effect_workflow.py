@@ -60,13 +60,10 @@ def _stage_counts(policy: str, stage: int, stage_n: int, targets: list[tuple[int
         base, rem = divmod(stage_n, K)
         return [base + (1 if i < rem else 0) for i in range(K)]
     _, c_list = total_effect_gradient(B_lin, parents, src, dst)
-    if all(c.numel() == 0 or float(c.abs().max().item()) == 0.0 for c in c_list):
-        base, rem = divmod(stage_n, K)
-        return [base + (1 if i < rem else 0) for i in range(K)]
     moments = scm_parent_covariances(B_lin, parents, targets, sigma, s=1.0)
     Q = [torch.outer(c, c) for c in c_list]
     F = effect_objective(moments, targets, sigma, Q, tau=1.0)
-    res = budgeted_allocation(lambda n_add: F(n_add + n_past), torch.ones(K, dtype=DT), float(stage_n), tol=1e-7)
+    res = budgeted_allocation(lambda n_add: F(n_add + n_past), torch.ones(K, dtype=DT), float(stage_n))
     return [int(x) for x in res["counts"].tolist()]
 
 
@@ -119,7 +116,7 @@ def run_case(case: dict, n_reps: int) -> dict:
             err = post["mean"] - theta_true
             raw[pol]["se"].append(err * err)
             raw[pol]["var"].append(post["variance"])
-            raw[pol]["cov"].append(1.0 if abs(err) <= 1.96 * math.sqrt(max(0.0, post["variance"])) else 0.0)
+            raw[pol]["cov"].append(1.0 if abs(err) <= 1.96 * math.sqrt(post["variance"]) else 0.0)
 
     out_pol = {}
     for pol in POLICIES:
@@ -128,7 +125,7 @@ def run_case(case: dict, n_reps: int) -> dict:
         cov, _ = _mean_se(raw[pol]["cov"])
         d_var, d_se = _mean_se([a - b for a, b in zip(raw[pol]["var"], raw["uniform"]["var"])])
         cal_m, cal_se = _mean_se([s - v for s, v in zip(raw[pol]["se"], raw[pol]["var"])])
-        z = cal_m / cal_se if cal_se > 0.0 else 0.0
+        z = cal_m / cal_se
         if abs(z) > 4.0:
             raise RuntimeError(f"Calibration failure on {case['id']} {pol}: |z|={abs(z):.2f} > 4")
         out_pol[pol] = {

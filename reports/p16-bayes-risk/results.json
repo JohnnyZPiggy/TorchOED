@@ -10,7 +10,7 @@
     ],
     "tau": 1.0,
     "kappa": 1.0,
-    "wall_seconds": 37.292327100003604,
+    "wall_seconds": 37.984707200026605,
     "command": ".venv\\Scripts\\python.exe reports/p16-bayes-risk/run.py"
   },
   "cases": [

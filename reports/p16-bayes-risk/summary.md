@@ -1,6 +1,6 @@
 # P16 W95 Bayes-Risk Allocation Benchmark (P16-C1..C3, 200 seeds, #1962)
 
-Environment: AMD Ryzen 7 4800H (`AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`), Python `3.14.6`, PyTorch `2.15.0+cpu`, 1 thread, float64, seeds `0..199`, `tau = 1.0`, `kappa = 1.0`, wall time `37.29 s`. Command: `.venv\Scripts\python.exe reports/p16-bayes-risk/run.py`.
+Environment: AMD Ryzen 7 4800H (`AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`), Python `3.14.6`, PyTorch `2.15.0+cpu`, 1 thread, float64, seeds `0..199`, `tau = 1.0`, `kappa = 1.0`, wall time `37.98 s`. Command: `.venv\Scripts\python.exe reports/p16-bayes-risk/run.py`.
 
 | Case | Policy | Counts `[obs, do(0..q-1)]` | Mean SE ± SE | Mean PostVar | Cal z | vs random z | vs effect z | Bayes risk (20k) ± SE |
 |---|---|---|---:|---:|---:|---:|---:|---:|

@@ -4,14 +4,13 @@ This note is for code written against TorchOED 0.x (latest 0.11.0). It follows t
 
 ## Changes from 0.10.0 to 0.11.0
 
-Compared via `tests/api_signatures.json` (60 → 146 frozen names) and `tests/api_return_keys.json` (74 → 146 entries); **no public name, parameter, or return key was removed**.
+Compared against tag `v0.10.0` (`ec4788e`, 56 root exports in `torchoed.__all__`): **56 → 146 (+90 added, 0 removed)**; no public name, parameter, or return key was removed.
 
 | Surface | Change | Kind |
 |---|---|---|
-| `approximate_design` | Added keyword-only parameters `method='pairwise'`, `screen_every=0`, `gram='float64'` | Additive |
-| `box_certificate`, `continuous_design` | A/I `value` sign changed to `−tr(B M⁻¹)` matching `approximate_design` (#1049); certificates unchanged | Sign change |
-| `torchoed.__all__` | Added 86 public exports (60 → 146) across P5–P17 | Additive |
-| `tests/api_return_keys.json` | Added 72 return-key entries (74 → 146); 0 existing keys changed or removed | Additive |
+| `torchoed.__all__` | Added 90 public exports (56 → 146) across P5–P17, including `approximate_design`, `efficient_rounding`, `round_and_polish`, `distinct_d_efficiency_bound` | Additive |
+| `box_certificate`, `continuous_design` | New since 0.10.0; A/I `value` sign set to `−tr(B M⁻¹)` matching `approximate_design` (#1049); certificates unchanged | New export / sign note |
+| API snapshots (`tests/api_signatures.json`, `tests/api_return_keys.json`) | Signature and return-key snapshots introduced after 0.10.0 (#1860); all 60 pre-existing signature entries unchanged, now covering all 146 exports | Additive |
 
 ## What changes at 1.0
 

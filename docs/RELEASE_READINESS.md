@@ -46,7 +46,8 @@ TestPyPI publication is a separate rehearsal; it does not grant production publi
 
 ## 0.11.0 candidate
 
-- **Base SHA:** `f5eb23ea0200b697137eb4348dc4d4e7ce6f52e5` (latest green `main` CI run: [49674741226](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/49674741226) / `8bc8c524`; `f5eb23ea` run [49700548253](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/49700548253); PR CI on this candidate PR).
+- **Base SHA:** `e1cb0a01c501b86a166079c1cceb0e8f3fcab2ff` (green `main` CPU CI run [49732075573](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/49732075573); PR CI on this candidate PR).
+- **Root API diff vs `v0.10.0` (`ec4788e`):** `56 → 146` exports (`+90` added, `0` removed); signature and return-key snapshots introduced after `0.10.0` (#1860), all 60 pre-existing signature entries unchanged.
 - **Artifacts:** `torchoed-0.11.0-py3-none-any.whl` (223 313 B) and `torchoed-0.11.0.tar.gz` (195 360 B) built cleanly via `setuptools.build_meta`.
 - **Clean-venv install outside checkout:** installed local wheel (`--no-deps` with CPU `torch 2.15.0+cpu`, Python 3.14.6); verified `torchoed.__version__ == "0.11.0"`, `len(torchoed.__all__) == 146` (all 146 names frozen in `tests/test_public_api.py` and `tests/api_signatures.json`), `examples/cpu_quickstart.py` PASS, and quadratic D-optimal doc snippet PASS (`efficiency_bound = 0.9999999996`).
 - **Tag / upload:** none (Scientist-gated; README and website badges remain at `0.10.0`).

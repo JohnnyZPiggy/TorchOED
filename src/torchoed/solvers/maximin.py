@@ -253,18 +253,17 @@ def box_maximin_design(
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
     master: str = "frank_wolfe",
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215).
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285).
 
     Certifies tau* in [lower, upper] in standardized log-efficiency units:
     ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
+    A with ``whiten=True`` uses §285 (float64 bounds, not interval certificates).
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
     if criterion not in ("D", "A"):
         raise ValueError("criterion must be 'D' or 'A'")
     if master not in ("frank_wolfe", "interior"):
         raise ValueError("master must be 'frank_wolfe' or 'interior'")
-    if criterion == "A" and (whiten or metric_hessian_bounds is not None):
-        raise ValueError("whiten and metric_hessian_bounds are not supported for criterion='A'")
     if metric_hessian_bounds is not None and not whiten:
         raise ValueError("metric_hessian_bounds requires whiten=True")
     if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
@@ -346,7 +345,11 @@ def box_maximin_design(
             ]
         else:
             L_vals = [
-                box_a_bound(b[3], b[4], b[5], w_t, b[2], reference_weights=b[6])["l_a"]
+                box_a_bound(
+                    b[3], b[4], b[5], w_t, b[2], reference_weights=b[6],
+                    second_order=whiten,
+                    hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+                )["l_a"]
                 for b in boxes
             ]
         lower_t = min(L_vals)

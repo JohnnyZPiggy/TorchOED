@@ -310,11 +310,15 @@ def box_affine_bound(
 def box_a_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, reference_weights: torch.Tensor | None = None,
+    second_order: bool = False,
+    hessian_metric: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, float]:
-    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gate §215).
+    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gates §215, §285).
 
     Float64 bounds, not interval certificates; ``H`` is the caller's §185 Hessian operator-norm bound.
     """
+    if hessian_metric is not None and not second_order:
+        raise ValueError("hessian_metric requires second_order=True")
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
         raise ValueError("invalid box_a_bound inputs")
     m, p = F0.shape
@@ -370,11 +374,52 @@ def box_a_bound(
         if (U < float("inf") and L > 0.0)
         else float("-inf")
     )
-    return {
+    out = {
         "l_a": float(l_a), "upper": float(U), "lower": float(L),
         "lower_self": float(lower_self), "lower_reference": float(lower_reference),
         "E": float(E), "eta": float(eta),
     }
+    if not second_order:
+        return out
+    A_inv = (Vw / ew) @ Vw.T
+    Phi_c = (1.0 / ew).sum()
+    u = F0 @ W
+    D_mat = torch.einsum("pq,mqd->mpd", W, J0)
+    H_W = hessian_metric(A_inv) if hessian_metric is not None else ew[0].rsqrt() * H
+    t_i = torch.linalg.matrix_norm(D_mat, ord=2) + 0.5 * H_W * R
+    C_s = (weights * (2.0 * z_norm * t_i + R * t_i * t_i)).sum()
+    B_s = (weights * (z_norm * H_W + t_i * t_i)).sum()
+    mu_s = (1.0 - R * C_s).item()
+    if mu_s > 0.0:
+        K1_s = (B_s + (C_s * C_s) / mu_s).item()
+        g = -2.0 * torch.einsum("m,mp,mpd->d", weights, u @ (A_inv / Phi_c), D_mat)
+        A_ref = F0.T @ (ref_w[:, None] * F0)
+        er, Vr = torch.linalg.eigh(0.5 * (A_ref + A_ref.T))
+        Z = (Vr / er) @ Vr.T
+        tr_Z = (1.0 / er).sum()
+        v = F0 @ Z
+        v_norm = v.norm(dim=-1)
+        a_vec = v_norm.square()
+        a0 = a_vec.max()
+        if a0.item() > 0.0:
+            T_mat = torch.einsum("pq,mqd->mpd", Z, J0)
+            b_vec = 2.0 * torch.einsum("mpd,mp->md", T_mat, v)
+            H_Z = hessian_metric(Z @ Z) if hessian_metric is not None else (1.0 / er[0]) * H
+            s_i = torch.linalg.matrix_norm(T_mat, ord=2) + 0.5 * H_Z * R
+            k_i = v_norm * H_Z + s_i * s_i
+            R2 = R * R
+            term = (a0 - a_vec - k_i * R2) / a0 - ((g[None, :] + b_vec / a0).abs() * half_widths[None, :]).sum(dim=-1)
+            L_A = (2.0 * tr_Z.log() - Phi_c.log() - a0.log() - K1_s * R2 + term.min()).item()
+        else:
+            L_A = float("-inf")
+    else:
+        K1_s, L_A = float("inf"), float("-inf")
+    out["l_a_215"] = float(l_a)
+    out["l_a_second_order"] = float(L_A)
+    out["mu_second_order"] = float(mu_s)
+    out["K1"] = float(K1_s)
+    out["l_a"] = float(min(0.0, max(l_a, L_A)))
+    return out
 
 
 def _minimum_efficiency(leaves, upper, argmin, physical, phi, leaf, tol, reference):

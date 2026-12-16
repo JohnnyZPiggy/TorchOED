@@ -99,11 +99,12 @@ def eval_case(case: dict) -> dict:
         B_true = torch.zeros((q, q), dtype=DT)
         B_true[parents] = torch.randn(n_edges, generator=g_w, dtype=DT)
         theta_true = float(torch.linalg.solve(eye_q - B_true, eye_q)[dst, src].item())
-        for p_idx, pname in enumerate(POLICIES):
-            g_d = torch.Generator().manual_seed(10_000 + seed * 10 + p_idx)
+        for pname in POLICIES:
+            g_d = torch.Generator().manual_seed(10_000 + seed)
             if pname == "random":
+                g_rand = torch.Generator().manual_seed(20_000 + seed)
                 cnts = [0] * (q + 1)
-                for pick in torch.randint(1, q + 1, (n,), generator=g_d).tolist():
+                for pick in torch.randint(1, q + 1, (n,), generator=g_rand).tolist():
                     cnts[pick] += 1
             else:
                 cnts = allocs[pname]

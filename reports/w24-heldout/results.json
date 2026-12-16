@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "library_sha": "8bc8c52464dc79fefc8072f718b7de43f73fa738",
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1,
+    "wall_seconds": 77.7462
+  },
+  "rows": [
+    {
+      "case": "H66",
+      "api": "e_optimal_design(F, method=\"adaptive\")",
+      "metric": 0.9999483792709088,
+      "verdict": "MATCH",
+      "certificate": 0.9999000033316011,
+      "iterations": 13705,
+      "reason": "tol",
+      "weight_sum": 0.9999999999999354,
+      "min_weight": 0.0,
+      "seconds": 16.5502
+    },
+    {
+      "case": "H67",
+      "api": "kiefer_design(F, -0.5)",
+      "metric": 0.9999966645331382,
+      "verdict": "NO_MATCH",
+      "certificate": 0.9999925008648681,
+      "iterations": 100000,
+      "reason": "max_iter",
+      "weight_sum": 0.9999999999999998,
+      "min_weight": 5e-324,
+      "seconds": 35.6313
+    },
+    {
+      "case": "H68",
+      "api": "maximin_design(F, \"D\")",
+      "metric": 0.9999998757316765,
+      "verdict": "MATCH",
+      "certificate": 0.9999990253681731,
+      "iterations": 3867,
+      "reason": "certified",
+      "weight_sum": 1.0,
+      "min_weight": 0.044936919265326065,
+      "seconds": 25.4419
+    }
+  ]
+}

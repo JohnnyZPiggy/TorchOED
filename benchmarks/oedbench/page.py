@@ -120,7 +120,8 @@ def main() -> str:
     renv = rc["environment"]
     lines += ["", "## Robust D-maximin over parameter boxes", "",
               "Float64 box-maximin D-efficiency bounds over the candidate grid and continuous parameter box "
-              "(P9 gate §281 log-parameter mode for Michaelis-Menten and exponential decay), not interval certificates.", "",
+              "(P9 gate §281 log-parameter mode for Michaelis-Menten and exponential decay), not interval certificates. "
+              "The true maximin D-efficiency over the candidate grid and the whole parameter box lies in [exp(L), exp(U)].", "",
               "| id | model | mode | box | [exp(L), exp(U)] | rescore | published | boxes |",
               "|---|---|---|---|---|---:|---:|---:|"]
     for e in rc["entries"]:

@@ -54,5 +54,5 @@ TestPyPI publication is a separate rehearsal; it does not grant production publi
 - **Blockers before 1.0:**
   1. Production PyPI trusted-publisher setup and release authorization (Scientist checklist above).
   2. Public submodule API policy and signature freeze ([#1976](https://github.com/JohnnyZPiggy/TorchOED/issues/1976)).
-  3. Default-solver evidence for maximin ([#1974](https://github.com/JohnnyZPiggy/TorchOED/issues/1974)) and Kiefer Φ_q ([#1975](https://github.com/JohnnyZPiggy/TorchOED/issues/1975)).
+  3. Default-solver evidence merged: maximin `interior` (#1984) and Kiefer Φ_q `away` 14/14 vs multiplicative 9/14 (#1985); default change #1991 merged.
   4. Hosted Studio deployment decision (open P4 item).

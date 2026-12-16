@@ -4,6 +4,9 @@ from collections.abc import Callable
 import torch
 
 
+from ..certificates.robust import _maximin_evaluate
+
+
 def _max_step(x: torch.Tensor, dx: torch.Tensor) -> float:
     neg = dx < 0
     return float((-x[neg] / dx[neg]).min().item()) if bool(neg.any()) else float("inf")
@@ -85,7 +88,7 @@ def _maximin_active_set(
     tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40,
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Active-set wrapper around _maximin_interior for m > 2 000 with full-set §161–§162 certificates."""
-    K, m, p = F.shape
+    _, m, p = F.shape
     dev = F.device
     S = torch.cat((torch.linspace(0, m - 1, min(n0, m), device=dev).round().long(),
                    init_support.to(device=dev, dtype=torch.long))).unique()
@@ -102,25 +105,11 @@ def _maximin_active_set(
         ws, lam = sol["weights"], sol["lam"]
         w = torch.zeros(m, dtype=F.dtype, device=dev)
         w[S] = ws
-        L = torch.linalg.cholesky(torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S]))
-        h = torch.zeros(m, dtype=F.dtype, device=dev)
-        if criterion == "D":
-            values = 2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1)
-            for k in range(K):
-                h.add_(torch.linalg.solve_triangular(L[k], F[k].T, upper=False).square().sum(0), alpha=float(lam[k] / p))
-            low = ((values - local + p * bounds.log()) / p).min()
-            high = (lam * (values - local) / p).sum() + h.max().log()
-            worst, rb, thresh = float(low.exp()), float((low - high).exp()), 1.0
-        else:
-            values = F.new_empty((K,))
-            for k in range(K):
-                inv = torch.cholesky_inverse(L[k])
-                values[k] = inv.diagonal().sum() if criterion == "A" else (B[k] * inv).sum()
-                Rk = F[k] @ inv
-                h.add_(Rk.square().sum(1) if criterion == "A" else (Rk * (Rk @ B[k])).sum(1), alpha=float(lam[k] / local[k]))
-            T, cost = (values / (bounds * local)).max(), (lam * values / local).sum()
-            worst, rb, thresh = float(1.0 / T), float(cost.square() / h.max() / T), float(cost)
-        cand = dict(weights=w, lam=lam.clone(), worst_efficiency_lower=worst,
+        sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds)
+        h = (lam[:, None] * sens / (p if criterion == "D" else local[:, None])).sum(0)
+        thresh = 1.0 if criterion == "D" else float((lam * cert["scenario_values"] / local).sum())
+        rb = cert["ratio_bound"]
+        cand = dict(weights=w, lam=lam.clone(), worst_efficiency_lower=cert["worst_efficiency_lower"],
                     ratio_bound=rb, iterations=total_iters, temperature=0.0, reason="max_iter")
         if best is None or rb > float(best["ratio_bound"]):
             best = cand

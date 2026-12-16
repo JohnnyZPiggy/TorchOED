@@ -4,6 +4,9 @@ from collections.abc import Callable
 import torch
 
 
+from ..certificates.robust import _maximin_evaluate
+
+
 def _max_step(x: torch.Tensor, dx: torch.Tensor) -> float:
     neg = dx < 0
     return float((-x[neg] / dx[neg]).min().item()) if bool(neg.any()) else float("inf")
@@ -77,3 +80,48 @@ def _interior_maximin(
         w = w / w.sum()  # rounding drift; weighted_information accepts 64 eps
         lam, z, nu = lam + ad * dlam, z + ad * dz, nu + ad * dnu
     return best, cap, "max_iter"
+
+
+def _maximin_active_set(
+    F: torch.Tensor, criterion: str, B: torch.Tensor | None, local: torch.Tensor,
+    bounds: torch.Tensor, init_support: torch.Tensor, solve_sub: Callable[[torch.Tensor, float], dict],
+    tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Active-set wrapper around _maximin_interior for m > 2 000 with full-set §161–§162 certificates."""
+    _, m, p = F.shape
+    dev = F.device
+    S = torch.cat((torch.linspace(0, m - 1, min(n0, m), device=dev).round().long(),
+                   init_support.to(device=dev, dtype=torch.long))).unique()
+    gen = torch.Generator().manual_seed(0)
+    while len(S) < m:
+        u = F.new_full((len(S),), 1.0 / len(S))
+        if not bool((torch.linalg.cholesky_ex(torch.einsum("kmi,m,kmj->kij", F[:, S], u, F[:, S])).info != 0).any()):
+            break
+        S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
+    best, total_iters = None, 0
+    for _ in range(rounds):
+        sol = solve_sub(F[:, S], tol * 0.3)
+        total_iters += int(sol["iterations"])
+        ws, lam = sol["weights"], sol["lam"]
+        w = torch.zeros(m, dtype=F.dtype, device=dev)
+        w[S] = ws
+        sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds)
+        h = (lam[:, None] * sens / (p if criterion == "D" else local[:, None])).sum(0)
+        thresh = 1.0 if criterion == "D" else float((lam * cert["scenario_values"] / local).sum())
+        rb = cert["ratio_bound"]
+        cand = dict(weights=w, lam=lam.clone(), worst_efficiency_lower=cert["worst_efficiency_lower"],
+                    ratio_bound=rb, iterations=total_iters, temperature=0.0, reason="max_iter")
+        if best is None or rb > float(best["ratio_bound"]):
+            best = cand
+        if rb >= 1.0 - tol:
+            return {**cand, "reason": "certified"}
+        keep = S[ws > 1e-9]
+        pk = torch.nonzero((h[1:-1] >= h[:-2]) & (h[1:-1] >= h[2:]) & (h[1:-1] > thresh)).flatten() + 1
+        pk_top = pk[h[pk].argsort(descending=True)[:add]]
+        v = h.topk(min(add * 5, m)).indices
+        add_idx = torch.cat((pk_top, v[h[v] > thresh]))[:add] if len(pk_top) < add else pk_top
+        S_new = torch.cat((keep, add_idx)).unique()
+        if len(S_new) == len(S) and bool((S_new == S).all()):
+            break
+        S = S_new
+    return {**best, "iterations": total_iters, "reason": "max_iter"}

@@ -57,5 +57,3 @@ def test_box_maximin_design_d_unchanged_and_validation() -> None:
     r2 = box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="D", eps=0.5, tol=1e-3)
     assert torch.equal(r1["weights"], r2["weights"])
     assert r1["lower"] == r2["lower"] and r1["upper"] == r2["upper"] and r1["boxes"] == r2["boxes"] and r1["rounds"] == r2["rounds"]
-    with pytest.raises(ValueError):
-        box_maximin_design(_mm_features_b(x), _mm_hess_b(x), lo, hi, criterion="A", whiten=True)

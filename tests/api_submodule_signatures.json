@@ -177,6 +177,85 @@
    ""
   ]
  ],
+ "torchoed.causal.effect_risk_lower_bound": [
+  [
+   "parents",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "tau",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "counts",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "source",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "target",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ]
+ ],
+ "torchoed.causal.effect_risk_moments": [
+  [
+   "parents",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "tau",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "source",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "target",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ]
+ ],
  "torchoed.causal.graph_allocation": [
   [
    "covs",
@@ -288,6 +367,53 @@
    "tau",
    "POSITIONAL_OR_KEYWORD",
    "1.0"
+  ]
+ ],
+ "torchoed.causal.risk_lower_bound_allocation": [
+  [
+   "parents",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "tau",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "budget",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "source",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "target",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ],
+  [
+   "max_iter",
+   "KEYWORD_ONLY",
+   "2000"
   ]
  ],
  "torchoed.causal.robust_effect_allocation": [

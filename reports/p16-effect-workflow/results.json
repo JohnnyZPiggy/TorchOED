@@ -1,0 +1,144 @@
+{
+  "replicates": 1000,
+  "wall_seconds": 293.81,
+  "torch_version": "2.15.0+cpu",
+  "python_version": "3.14.6",
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "cases": [
+    {
+      "case": "P16-C1",
+      "q": 5,
+      "n": 30,
+      "stages": 3,
+      "replicates": 1000,
+      "effect_pair": [
+        0,
+        1
+      ],
+      "policies": {
+        "uniform": {
+          "mse": 0.04543891916319091,
+          "mean_variance": 0.04261459989930648,
+          "coverage_95_normal": 0.937,
+          "var_diff_vs_uniform": 0.0,
+          "var_diff_se": 0.0,
+          "calibration_z": 0.8511040842716108
+        },
+        "observational": {
+          "mse": 0.025516342005805184,
+          "mean_variance": 0.028550518154685324,
+          "coverage_95_normal": 0.96,
+          "var_diff_vs_uniform": -0.014064081744621152,
+          "var_diff_se": 0.0008000489712564958,
+          "calibration_z": -1.910853946416248
+        },
+        "adaptive": {
+          "mse": 0.034270978934371386,
+          "mean_variance": 0.03237146106607158,
+          "coverage_95_normal": 0.94,
+          "var_diff_vs_uniform": -0.010243138833234895,
+          "var_diff_se": 0.0006549379067133455,
+          "calibration_z": 0.6348754218497574
+        },
+        "oracle": {
+          "mse": 0.03304494131325965,
+          "mean_variance": 0.03220233417263688,
+          "coverage_95_normal": 0.943,
+          "var_diff_vs_uniform": -0.010412265726669591,
+          "var_diff_se": 0.00066221801080522,
+          "calibration_z": 0.36256217820226305
+        }
+      }
+    },
+    {
+      "case": "P16-C2",
+      "q": 5,
+      "n": 30,
+      "stages": 3,
+      "replicates": 1000,
+      "effect_pair": [
+        1,
+        2
+      ],
+      "policies": {
+        "uniform": {
+          "mse": 0.2057902926947887,
+          "mean_variance": 0.2053293812277007,
+          "coverage_95_normal": 0.957,
+          "var_diff_vs_uniform": 0.0,
+          "var_diff_se": 0.0,
+          "calibration_z": 0.033044891709492125
+        },
+        "observational": {
+          "mse": 0.15735166702110728,
+          "mean_variance": 0.1545981715919145,
+          "coverage_95_normal": 0.941,
+          "var_diff_vs_uniform": -0.05073120963578623,
+          "var_diff_se": 0.003747146836510203,
+          "calibration_z": 0.1938076607498494
+        },
+        "adaptive": {
+          "mse": 0.16173027613372273,
+          "mean_variance": 0.1647457413363067,
+          "coverage_95_normal": 0.951,
+          "var_diff_vs_uniform": -0.04058363989139399,
+          "var_diff_se": 0.0031015155388135628,
+          "calibration_z": -0.3257246839501751
+        },
+        "oracle": {
+          "mse": 0.17038978308684893,
+          "mean_variance": 0.16578151485304266,
+          "coverage_95_normal": 0.949,
+          "var_diff_vs_uniform": -0.03954786637465804,
+          "var_diff_se": 0.0029255420313035203,
+          "calibration_z": 0.4475124640453098
+        }
+      }
+    },
+    {
+      "case": "P16-C3",
+      "q": 8,
+      "n": 48,
+      "stages": 3,
+      "replicates": 1000,
+      "effect_pair": [
+        6,
+        4
+      ],
+      "policies": {
+        "uniform": {
+          "mse": 0.06160711204914413,
+          "mean_variance": 0.05391723131598891,
+          "coverage_95_normal": 0.938,
+          "var_diff_vs_uniform": 0.0,
+          "var_diff_se": 0.0,
+          "calibration_z": 2.0472004505982677
+        },
+        "observational": {
+          "mse": 0.04919933537941499,
+          "mean_variance": 0.04758752932935036,
+          "coverage_95_normal": 0.956,
+          "var_diff_vs_uniform": -0.006329701986638557,
+          "var_diff_se": 0.000881245404644408,
+          "calibration_z": 0.39656230242944396
+        },
+        "adaptive": {
+          "mse": 0.03469055916521113,
+          "mean_variance": 0.040119824698535,
+          "coverage_95_normal": 0.956,
+          "var_diff_vs_uniform": -0.013797406617453916,
+          "var_diff_se": 0.0008545301765085129,
+          "calibration_z": -2.180250337974003
+        },
+        "oracle": {
+          "mse": 0.03469055916521113,
+          "mean_variance": 0.040119824698535,
+          "coverage_95_normal": 0.956,
+          "var_diff_vs_uniform": -0.013797406617453916,
+          "var_diff_se": 0.0008545301765085129,
+          "calibration_z": -2.180250337974003
+        }
+      }
+    }
+  ]
+}

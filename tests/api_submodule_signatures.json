@@ -305,6 +305,43 @@
    "0.5"
   ]
  ],
+ "torchoed.causal.graph_posterior": [
+  [
+   "X",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "candidates",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "tau",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "phi",
+   "KEYWORD_ONLY",
+   "'identity'"
+  ],
+  [
+   "prior",
+   "KEYWORD_ONLY",
+   "None"
+  ]
+ ],
  "torchoed.causal.intervention_allocation": [
   [
    "moments",

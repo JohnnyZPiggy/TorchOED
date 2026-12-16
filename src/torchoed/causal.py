@@ -327,14 +327,7 @@ def robust_effect_allocation(scenarios: list[tuple[list[list[torch.Tensor]], lis
     return best
 
 
-def effect_posterior(means: list[torch.Tensor], covariances: list[torch.Tensor], parents: torch.Tensor,
-                     source: int, target: int) -> dict[str, float]:
-    """Exact posterior mean and variance of a total causal effect in a linear-Gaussian DAG (§272 (d)).
-
-    Exact for the linear-Gaussian model with known DAG and noise variances sigma; float64, not outward-rounded.
-    """
-    if source == target:
-        raise ValueError("source and target must differ")
+def _dag_paths(parents: torch.Tensor, source: int, target: int) -> tuple[list[dict[int, int]], list[dict[int, int]]]:
     q = int(parents.shape[0])
     children = [torch.nonzero(parents[:, a], as_tuple=False).flatten().tolist() for a in range(q)]
     pa_pos = [{a: i for i, a in enumerate(torch.nonzero(parents[b], as_tuple=False).flatten().tolist())} for b in range(q)]
@@ -345,6 +338,18 @@ def effect_posterior(means: list[torch.Tensor], covariances: list[torch.Tensor],
             paths.append(edges)
         else:
             stack.extend((nxt, {**edges, nxt: node}) for nxt in children[node])
+    return paths, pa_pos
+
+
+def effect_posterior(means: list[torch.Tensor], covariances: list[torch.Tensor], parents: torch.Tensor,
+                     source: int, target: int) -> dict[str, float]:
+    """Exact posterior mean and variance of a total causal effect in a linear-Gaussian DAG (§272 (d)).
+
+    Exact for the linear-Gaussian model with known DAG and noise variances sigma; float64, not outward-rounded.
+    """
+    if source == target:
+        raise ValueError("source and target must differ")
+    paths, pa_pos = _dag_paths(parents, source, target)
     if not paths:
         return {"mean": 0.0, "variance": 0.0}
     mean = sum(torch.tensor([float(means[b][pa_pos[b][a]].item()) for b, a in p.items()], dtype=torch.float64).prod().item() for p in paths)
@@ -391,3 +396,129 @@ def nig_node_posterior(Phi: torch.Tensor, y: torch.Tensor, a: float, b: float,
     scale = float(b) + 0.5 * float((resid @ resid + inv_tau2 * (mean @ mean)).item())
     cov = (scale / (shape - 1.0)) * torch.cholesky_solve(eye, L) if shape > 1.0 else None
     return {"mean": mean, "precision": H, "shape": shape, "scale": scale, "covariance": cov}
+
+
+def effect_bayes_risk(
+    parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
+    counts: torch.Tensor, source: int, target: int, *, kappa: float = 1.0,
+    draws: int = 10_000, generator: torch.Generator | None = None,
+) -> dict[str, float]:
+    """Monte Carlo Rao-Blackwellized Bayes risk E[Var(theta | D)] of a nonadaptive allocation (§280 (a))."""
+    if (not isinstance(parents, torch.Tensor) or parents.dtype != torch.bool or parents.ndim != 2
+            or parents.shape[0] != parents.shape[1] or parents.shape[0] < 2):
+        raise ValueError("parents must be a bool (q, q) tensor with q >= 2")
+    q, dev = int(parents.shape[0]), sigma.device
+    if (not isinstance(sigma, torch.Tensor) or sigma.dtype != torch.float64 or sigma.shape != (q,)
+            or not bool(torch.isfinite(sigma).all()) or bool((sigma <= 0.0).any())
+            or not isinstance(targets, list) or len(targets) < 1 or not isinstance(counts, torch.Tensor)
+            or counts.ndim != 1 or counts.shape[0] != len(targets) or counts.is_floating_point()
+            or counts.dtype == torch.bool or bool((counts < 0).any())
+            or tau <= 0.0 or kappa <= 0.0 or type(draws) is not int or draws < 2
+            or source == target or not (0 <= source < q and 0 <= target < q)):
+        raise ValueError("invalid effect_bayes_risk inputs")
+    pa_idx = [torch.nonzero(parents[j], as_tuple=False).flatten().tolist() for j in range(q)]
+    indeg = [len(pa_idx[j]) for j in range(q)]
+    children = [torch.nonzero(parents[:, j], as_tuple=False).flatten().tolist() for j in range(q)]
+    topo, ready = [], [j for j in range(q) if indeg[j] == 0]
+    while ready:
+        u = ready.pop(0)
+        topo.append(u)
+        for v in children[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                ready.append(v)
+    if len(topo) != q:
+        raise ValueError("parents adjacency must be acyclic")
+    paths, pa_pos = _dag_paths(parents, source, target)
+    if not paths:
+        return {"value": 0.0, "se": 0.0}
+    cnts = [int(c) for c in counts.tolist()]
+    N, targeted, pos = sum(cnts), torch.zeros((sum(cnts), q), dtype=torch.bool, device=dev), 0
+    for c, T in zip(cnts, targets):
+        if c > 0 and T:
+            targeted[pos:pos + c, list(T)] = True
+        pos += c
+    inv_tau2, tau2 = 1.0 / (float(tau) ** 2), float(tau) ** 2
+    obs_idx = [torch.nonzero(~targeted[:, j], as_tuple=False).flatten() for j in range(q)]
+    tgt_idx = [torch.nonzero(targeted[:, j], as_tuple=False).flatten() for j in range(q)]
+    eyes = [torch.eye(len(pa_idx[j]), dtype=torch.float64, device=dev) for j in range(q)]
+    vars_chunks = []
+    for start in range(0, draws, 20_000):
+        B = min(20_000, draws - start)
+        W = [torch.randn((B, len(pa_idx[j])), dtype=torch.float64, device=dev, generator=generator) * float(tau)
+             if pa_idx[j] else None for j in range(q)]
+        X = torch.empty((B, N, q), dtype=torch.float64, device=dev) if N > 0 else None
+        if N > 0:
+            for j in topo:
+                oj, tj = obs_idx[j], tgt_idx[j]
+                if oj.numel() > 0:
+                    val = torch.randn((B, oj.numel()), dtype=torch.float64, device=dev, generator=generator) * float(sigma[j].item())
+                    if pa_idx[j]:
+                        val = val + (X[:, oj][:, :, pa_idx[j]] * W[j][:, None, :]).sum(dim=-1)
+                    X[:, oj, j] = val
+                if tj.numel() > 0:
+                    X[:, tj, j] = torch.randn((B, tj.numel()), dtype=torch.float64, device=dev, generator=generator) * float(kappa)
+        means: list[torch.Tensor | None] = [None] * q
+        covs: list[torch.Tensor | None] = [None] * q
+        for j in range(q):
+            pj, oj = len(pa_idx[j]), obs_idx[j]
+            if pj == 0:
+                continue
+            if oj.numel() == 0:
+                means[j], covs[j] = torch.zeros((B, pj), dtype=torch.float64, device=dev), tau2 * eyes[j].unsqueeze(0).expand(B, pj, pj)
+            else:
+                Phi, y, inv_s2 = X[:, oj][:, :, pa_idx[j]], X[:, oj, j], 1.0 / float(sigma[j].item() ** 2)
+                H = inv_tau2 * eyes[j].unsqueeze(0) + inv_s2 * (Phi.mT @ Phi)
+                L = torch.linalg.cholesky(0.5 * (H + H.mT))
+                covs[j], means[j] = torch.cholesky_inverse(L), torch.cholesky_solve(inv_s2 * (Phi.mT @ y.unsqueeze(-1)), L).squeeze(-1)
+        mean_b, e2_b = torch.zeros(B, dtype=torch.float64, device=dev), torch.zeros(B, dtype=torch.float64, device=dev)
+        for p_map in paths:
+            prod = torch.ones(B, dtype=torch.float64, device=dev)
+            for b_node, a_node in p_map.items():
+                prod = prod * means[b_node][:, pa_pos[b_node][a_node]]
+            mean_b = mean_b + prod
+            for r_map in paths:
+                prod2 = torch.ones(B, dtype=torch.float64, device=dev)
+                for b_node in set(p_map) | set(r_map):
+                    if b_node in p_map and b_node in r_map:
+                        ia, id_ = pa_pos[b_node][p_map[b_node]], pa_pos[b_node][r_map[b_node]]
+                        prod2 = prod2 * (means[b_node][:, ia] * means[b_node][:, id_] + covs[b_node][:, ia, id_])
+                    else:
+                        prod2 = prod2 * means[b_node][:, pa_pos[b_node][p_map[b_node] if b_node in p_map else r_map[b_node]]]
+                e2_b = e2_b + prod2
+        vars_chunks.append((e2_b - mean_b * mean_b).clamp_min(0.0))
+    all_v = torch.cat(vars_chunks)
+    return {"value": float(all_v.mean().item()), "se": float(all_v.std(unbiased=True).item() / (draws ** 0.5))}
+
+
+def bayes_risk_allocation(
+    parents: torch.Tensor, sigma: torch.Tensor, tau: float, targets: list[tuple[int, ...]],
+    budget: int, source: int, target: int, *, kappa: float = 1.0,
+    draws: int = 2_000, step: int = 1, seed: int = 0,
+) -> dict[str, torch.Tensor | float | list[float]]:
+    """Greedy nonadaptive allocation minimizing Monte Carlo Bayes risk E[Var(theta | D)] (§280 (a)-(b)).
+
+    By §280 (b), R(n) is nonincreasing but neither sub- nor supermodular, so the greedy result carries
+    no optimality certificate. Values are Monte Carlo estimates with standard errors; the §280 (c)
+    Poisson relaxation is not implemented.
+    """
+    if type(budget) is not int or budget < 0 or type(step) is not int or step < 1:
+        raise ValueError("budget must be >= 0 and step >= 1")
+    counts, path, rem, rnd = torch.zeros(len(targets), dtype=torch.long, device=sigma.device), [], budget, 0
+    if budget == 0:
+        est = effect_bayes_risk(parents, sigma, tau, targets, counts, source, target, kappa=kappa, draws=draws,
+                                generator=torch.Generator(device=sigma.device).manual_seed(seed))
+        return {"counts": counts, "value": est["value"], "se": est["se"], "path": path}
+    while rem > 0:
+        inc, best_t, best_est = min(step, rem), 0, {"value": float("inf"), "se": 0.0}
+        for t_i in range(len(targets)):
+            trial = counts.clone()
+            trial[t_i] += inc
+            est = effect_bayes_risk(parents, sigma, tau, targets, trial, source, target, kappa=kappa, draws=draws,
+                                    generator=torch.Generator(device=sigma.device).manual_seed(seed + rnd))
+            if est["value"] < best_est["value"]:
+                best_t, best_est = t_i, est
+        counts[best_t] += inc
+        path.append(best_est["value"])
+        rem, rnd = rem - inc, rnd + 1
+    return {"counts": counts, "value": best_est["value"], "se": best_est["se"], "path": path}

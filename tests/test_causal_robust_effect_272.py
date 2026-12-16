@@ -95,3 +95,20 @@ def test_diamond_posterior_and_validation():
         effect_posterior(means, covs, parents, 1, 1)
     with pytest.raises(ValueError, match="degenerate linearization"):
         robust_effect_allocation([(_chain_scenario(0.0, 0.0, [()], torch.ones(3, dtype=D), 1.0))], [()], 10, torch.ones(3, dtype=D))
+
+
+def test_true_minimax_ratio_above_one_against_slsqp():
+    opt, np = pytest.importorskip("scipy.optimize"), pytest.importorskip("numpy")
+    targets, sigma = [(), (0,), (1,), (2,)], torch.ones(3, dtype=D)
+    scenarios = [_chain_scenario(0.5, 1.2, targets, sigma, 3.0), _chain_scenario(0.4, 0.2, targets, sigma, 3.0)]
+    res = robust_effect_allocation(scenarios, targets, 10, sigma, tau=1.0, tol=1e-8)
+    assert res["converged"] and res["ratio"] >= 1.0 + 1e-3
+    v_opt, K = res["optimal_values"].numpy(), len(targets)
+    def _vals(xi_np):
+        return np.array([sum(float(cs[j].numpy() @ np.linalg.solve(
+            np.eye(int(moms[0][j].shape[0])) + sum(xi_np[t] * 10.0 * moms[t][j].numpy() for t, T in enumerate(targets) if j not in T),
+            cs[j].numpy())) for j in range(3) if int(moms[0][j].shape[0])) / v_opt[s] for s, (moms, cs) in enumerate(scenarios)])
+    cons = [{"type": "eq", "fun": lambda x: x[:K].sum() - 1.0}] + [{"type": "ineq", "fun": lambda x, s=s: x[K] - _vals(np.maximum(x[:K], 0.0))[s]} for s in range(2)]
+    sol = opt.minimize(lambda x: x[K], np.concatenate([np.full(K, 1.0 / K), [2.0]]),
+                       method="SLSQP", bounds=[(0.0, 1.0)] * K + [(0.0, None)], constraints=cons, options={"ftol": 1e-12, "maxiter": 300})
+    assert abs(res["ratio"] - float(sol.x[K])) <= 1e-6

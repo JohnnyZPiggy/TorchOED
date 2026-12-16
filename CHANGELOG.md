@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-- Switch `kiefer_design` default `method` from `"multiplicative"` to `"away"` (#1975: 14/14 vs 9/14 frozen calls reach tol; pass `method="multiplicative"` for the old behaviour) (#1991).
+- Compare active-set vs full interior-point maximin search on 7 stalled logistic cells: both certify 1/7 and `(2, 100, 1)` stalls at `|S| = 4` (inner-solver stall, negative) (PR #2007, merge 4c9fb316).
+- Add ten robust D-maximin OEDBench catalogue entries certified over continuous parameter boxes (`10/10` certified; MM/Exp in §281 log mode) (PR #1995, merge d3006f3b).
+- Switch `kiefer_design` default `method` from `"multiplicative"` to `"away"` (#1975: 14/14 vs 9/14 frozen calls reach tol; pass `method="multiplicative"` for the old behaviour) (PR #2005, merge b4144573).
+- Add §283 deterministic Gaussian EVSI for `J >= 3` actions at rank `<= 2` (PR #1996, merge 43784049).
+- Benchmark `bayes_risk_allocation` vs `random`, `effect` and `observational` on P16-C1..C3 (`200` paired replicates): `bayes_risk` does not beat `random` by 2 SE in squared error on any case despite lower Bayes risk (PR #1986, merge 7e9a231f).
+- Measure §282 certified optimality gaps of causal-effect allocations on P16-C1..C3: best certified relative gaps `17–28 %` (`B/R ≈ 0.72–0.83`) (PR #1998, merge 6abc1620).
+- Add P16 gate §282 Bayes-risk lower bound (`effect_risk_moments`, `effect_risk_lower_bound`, `risk_lower_bound_allocation`) (PR #1997, merge d8ff0035).
+- Measure float32 cast-once D/A search on CUDA T4 (`tol = 1e-6`): removes #1942 multiplicative-D slowdown (`1.000×` at `10⁵`, `1.14×` faster at `10⁶`), while float64 `away` remains fastest (`D 11.23 s`, `A 51.53 s` at `10⁶`; `0.82 CU`) (PR #1993, merge cb1db8f7).
+- Record W25 evidence batch 12 capability matrix updates and `p9-box-log` interval fix (PR #1994, merge 6d87337c).
+- Add P16 gate §280 `effect_bayes_risk` (Rao-Blackwellised MC Bayes risk) and greedy `bayes_risk_allocation` (PR #1979, merge 6860099a).
+- Add active-set wrapper around `maximin_design(..., method="interior")` for `m > 2 000` with §161–§162 certificates on all candidates (`m = 100 001` and `K = 200, m = 4 000` certified) (PR #1978, merge 1079256c).
 
 ## [0.11.0] — 2026-12-16
 

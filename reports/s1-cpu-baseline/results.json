@@ -1,0 +1,273 @@
+{
+  "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "logical_cores": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+  "command": ".venv\\Scripts\\python.exe reports/s1-cpu-baseline/run.py --session A && --session B",
+  "sessions": {
+    "A": {
+      "wall_s": 1635.12,
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f"
+    },
+    "B": {
+      "wall_s": 1180.54,
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f"
+    }
+  },
+  "rows": [
+    {
+      "row_id": "W1:float64:8t",
+      "workload": "W1",
+      "gram": "float64",
+      "threads": 8,
+      "protocol": "warmup1+5",
+      "status": "PASS",
+      "median_s": 48.889,
+      "min_s": 47.561,
+      "iterations": 19508,
+      "reason": "certified",
+      "certificate": 0.9999991,
+      "library_sha": "a61695808007c3c03dec2d8b195e4b49c5fd8ecc"
+    },
+    {
+      "row_id": "W1:float32:8t",
+      "workload": "W1",
+      "gram": "float32",
+      "threads": 8,
+      "protocol": "warmup1+5",
+      "status": "PASS",
+      "median_s": 50.312,
+      "min_s": 49.88,
+      "iterations": 19508,
+      "reason": "certified",
+      "certificate": 0.9999991,
+      "library_sha": "a61695808007c3c03dec2d8b195e4b49c5fd8ecc"
+    },
+    {
+      "row_id": "W2:float64:8t",
+      "workload": "W2",
+      "gram": "float64",
+      "threads": 8,
+      "protocol": "warmup1+5",
+      "status": "PASS",
+      "median_s": 198.17,
+      "min_s": 194.798,
+      "iterations": 23426,
+      "reason": "certified",
+      "certificate": 0.999999,
+      "library_sha": "a61695808007c3c03dec2d8b195e4b49c5fd8ecc"
+    },
+    {
+      "row_id": "W2:float32:8t",
+      "workload": "W2",
+      "gram": "float32",
+      "threads": 8,
+      "protocol": "warmup1+5",
+      "status": "FAIL",
+      "reason": "ValueError: float32 Gram requires multiplicative or away D, or multiplicative A, 2D F, B is None and no screening",
+      "library_sha": "a61695808007c3c03dec2d8b195e4b49c5fd8ecc"
+    },
+    {
+      "row_id": "W3:float64:8t",
+      "workload": "W3",
+      "gram": "float64",
+      "threads": 8,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 206.3905,
+      "min_s": 206.3823,
+      "reps_s": [
+        206.3823,
+        208.0221,
+        206.3905
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 6247,
+      "reason": "certified",
+      "certificate": 0.9999990010704368
+    },
+    {
+      "row_id": "W3:float32:8t",
+      "workload": "W3",
+      "gram": "float32",
+      "threads": 8,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 185.0977,
+      "min_s": 182.0599,
+      "reps_s": [
+        193.1131,
+        185.0977,
+        182.0599
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 6247,
+      "reason": "certified",
+      "certificate": 0.999999000654357
+    },
+    {
+      "row_id": "W4:float64:8t",
+      "workload": "W4",
+      "gram": "float64",
+      "threads": 8,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 1.5139,
+      "min_s": 1.5089,
+      "reps_s": [
+        1.5139,
+        1.595,
+        1.5089
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 30,
+      "reason": "certified",
+      "certificate": 0.9999998886138409
+    },
+    {
+      "row_id": "W5:float64:8t",
+      "workload": "W5",
+      "gram": "float64",
+      "threads": 8,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 8.6332,
+      "min_s": 8.5781,
+      "reps_s": [
+        8.5781,
+        8.7382,
+        8.6332
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 4183,
+      "reason": "certified",
+      "certificate": 0.9999999970376677
+    },
+    {
+      "row_id": "W1:float64:1t",
+      "workload": "W1",
+      "gram": "float64",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 63.2925,
+      "min_s": 63.1246,
+      "reps_s": [
+        63.2925,
+        63.1246,
+        64.0496
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 19508,
+      "reason": "certified",
+      "certificate": 0.9999991375623944
+    },
+    {
+      "row_id": "W1:float32:1t",
+      "workload": "W1",
+      "gram": "float32",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 63.9365,
+      "min_s": 63.8086,
+      "reps_s": [
+        63.9365,
+        63.8086,
+        64.1189
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 19508,
+      "reason": "certified",
+      "certificate": 0.9999991375631279
+    },
+    {
+      "row_id": "W4:float64:1t",
+      "workload": "W4",
+      "gram": "float64",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 1.4185,
+      "min_s": 1.3695,
+      "reps_s": [
+        1.3695,
+        1.4758,
+        1.4185
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 30,
+      "reason": "certified",
+      "certificate": 0.9999998886138409
+    },
+    {
+      "row_id": "W5:float64:1t",
+      "workload": "W5",
+      "gram": "float64",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "PASS",
+      "median_s": 7.7696,
+      "min_s": 7.6405,
+      "reps_s": [
+        7.6405,
+        7.7696,
+        14.143
+      ],
+      "peak_rss_inc_mb": 0.0,
+      "iterations": 4183,
+      "reason": "certified",
+      "certificate": 0.9999999970376677
+    },
+    {
+      "row_id": "W3:float64:1t",
+      "workload": "W3",
+      "gram": "float64",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "NOT_RUN",
+      "reason": "call cap 300s exceeded",
+      "elapsed_s": 306.01
+    },
+    {
+      "row_id": "W3:float32:1t",
+      "workload": "W3",
+      "gram": "float32",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "library_sha": "9f95b94b2c5ca5385298392081caa3f1b5836b9f",
+      "status": "NOT_RUN",
+      "reason": "call cap 300s exceeded",
+      "elapsed_s": 305.42
+    },
+    {
+      "row_id": "W2:float64:1t",
+      "workload": "W2",
+      "gram": "float64",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "status": "NOT_RUN",
+      "reason": "expected > 300 s per call at 1t (198.2 s at 8t)"
+    },
+    {
+      "row_id": "W2:float32:1t",
+      "workload": "W2",
+      "gram": "float32",
+      "threads": 1,
+      "protocol": "warmup1+3",
+      "status": "NOT_RUN",
+      "reason": "expected > 300 s per call at 1t; gram='float32' unsupported for away A"
+    }
+  ]
+}

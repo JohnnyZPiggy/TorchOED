@@ -167,20 +167,24 @@ def robust_evsi(
             eye_k = torch.eye(K, dtype=prior.dtype, device=dev)
             G[:K, :nz], G[:K, nz:nz + 2], G[:K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
             G[K:, :nz], G[K:, nz], G[K:, nz + 2:nz + 2 + K], G[K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
-            x_lp, y_lp, lp_it = _solve_lp(c, G, b, Y, J)
-            z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
-            rs = z0.sum(dim=1, keepdim=True)
-            z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
-            # Mass moved away must equal mass added (<= radius); shrinking the removal only raises the bound.
-            y1, y2 = y_lp[Y:Y + K].clamp_min(0.0), torch.minimum(y_lp[Y + K:].clamp_min(0.0), prior)
-            pi0 = prior + y1 - y2 * (y1.sum() / y2.sum().clamp_min(1e-300)).clamp_max(1.0)
-            pi0 = pi0 / pi0.sum()
-            tv = 0.5 * float((pi0 - prior).abs().sum().item())
-            if tv > float(radius):
-                pi0 = prior + (float(radius) / tv) * (pi0 - prior)
-            hi_v = float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item())
-            lo_v = float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item())
-            if hi_v - lo_v <= tol:
+            def check(x_lp: torch.Tensor, y_lp: torch.Tensor) -> bool:
+                nonlocal lo_v, hi_v
+                z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
+                rs = z0.sum(dim=1, keepdim=True)
+                z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
+                # Mass moved away must equal mass added (<= radius); shrinking the removal only raises the bound.
+                y1, y2 = y_lp[Y:Y + K].clamp_min(0.0), torch.minimum(y_lp[Y + K:].clamp_min(0.0), prior)
+                pi0 = prior + y1 - y2 * (y1.sum() / y2.sum().clamp_min(1e-300)).clamp_max(1.0)
+                pi0 = pi0 / pi0.sum()
+                tv = 0.5 * float((pi0 - prior).abs().sum().item())
+                if tv > float(radius):
+                    pi0 = prior + (float(radius) / tv) * (pi0 - prior)
+                hi_v = min(hi_v, float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item()))
+                lo_v = max(lo_v, float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item()))
+                return hi_v - lo_v <= tol
+
+            x_lp, y_lp, lp_it = _solve_lp(c, G, b, Y, J, check=check)
+            if check(x_lp, y_lp):
                 return lo_v, hi_v, lp_it
         else:
             def evaluate(z: torch.Tensor, pi: torch.Tensor) -> bool:

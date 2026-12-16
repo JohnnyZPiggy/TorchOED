@@ -1,4 +1,6 @@
 """Mehrotra predictor-corrector LP solver with a simplex-row block for small internal subproblems."""
+from collections.abc import Callable
+
 import torch
 
 
@@ -16,9 +18,11 @@ def _solve_lp(
     *,
     tol: float = 1e-11,
     max_iter: int = 60,
+    check: Callable[[torch.Tensor, torch.Tensor], bool] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, int]:
     """Solve min c @ x, x >= 0, with sum(x[i*width:(i+1)*width]) = b[i] for i < rows and G @ x = b[rows:].
 
+    `check(x, y)` sees each iterate with mu <= 1e-5; the search stops when it returns True and mu <= tol.
     Returns (x, y, iterations). The simplex rows are eliminated, so only a len(G) x len(G) system is factorized.
     """
     n, nz = c.numel(), rows * width
@@ -38,15 +42,20 @@ def _solve_lp(
         if (mu <= tol and float(rb.abs().max().item()) / bnorm <= tol
                 and float(rc.abs().max().item()) / cnorm <= tol):
             return x, y, it
+        if check is not None and mu <= 1e-5 and check(x, y) and mu <= tol:
+            return x, y, it
         d = x / s
         Gd = G * d
         D, C = d[:nz].reshape(rows, width).sum(1), Gd[:, :nz].reshape(len(G), rows, width).sum(2)
         H = Gd @ G.T
         q = H.diagonal().clamp_min(1e-300).rsqrt()
         M = (H - (C / D) @ C.T) * q[:, None] * q
-        M.diagonal().add_(1e-16)
-        L, info = torch.linalg.cholesky_ex(M)
-        if int(info.item()) != 0 or not bool(torch.isfinite(L).all()):
+        for ridge in (1e-16, 1e-14, 1e-12, 1e-10):
+            M.diagonal().add_(ridge)
+            L, info = torch.linalg.cholesky_ex(M)
+            if int(info.item()) == 0:
+                break
+        else:
             return x, y, it
 
         def solve(rxs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:

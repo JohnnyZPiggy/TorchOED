@@ -1,6 +1,6 @@
 # P13 Decision-Focused OED Example (§254, §261)
 
-Command: `.venv\Scripts\python.exe examples/p13_decision_focused.py` (wall time 14.17 s, down from 152.12 s; robust brackets use `robust_evsi(..., tol=1e-4, max_iter=2000)`)
+Command: `.venv\Scripts\python.exe examples/p13_decision_focused.py` (wall time 16.00 s, down from 152.12 s; robust brackets use `robust_evsi(..., tol=1e-4, max_iter=2000)`)
 Environment: AMD Ryzen 7 4800H (8 threads / 16 logical CPUs), Windows-11-10.0.26300-SP0, Python 3.14.6, PyTorch 2.15.0+cpu; `benchmarks/p13/cases.py --check` passed (3 frozen cases).
 
 ## P13-C1 — Newsvendor with clipped additive demand observations
@@ -56,7 +56,7 @@ P13-C3: max-EIG (`d1, rep=1`) and max-net-EVSI (`d0, rep=1`) choose different ex
 
 ## Robust Gross EVSI Brackets (§261)
 
-Note: TV uses the interior-point LP solver (#1891) and KL uses the interior-point dual search (#1910). All 60 brackets lie inside the previous valid brackets to 1e-9; 28 of 30 TV rows have width < 1e-6 (two stay at 0.000144 and 0.000339), and all 30 KL rows reach `tol` in at most 26 iterations (max width 0.000122).
+Note: TV uses the interior-point LP solver with best-bracket tracking (#1891, #1935) and KL uses the interior-point dual search (#1910). Every new TV bracket lies inside the previous bracket to 1e-6; all 30 TV rows reach `tol` in at most 27 iterations (max width 0.000000, down from 2 033 iterations on the two former problem rows), and all 30 KL rows reach `tol` in at most 26 iterations (max width 0.000122).
 
 | Case | Experiment | Ambiguity | Nominal Gross EVSI | Robust Bracket [lower, upper] | Width | Iterations |
 |---|---|---|---:|---:|---:|---:|
@@ -65,13 +65,13 @@ Note: TV uses the interior-point LP solver (#1891) and KL uses the interior-poin
 | P13-C1 | d1 (r=2), rep=1 | TV eps=0.05 | 1.944840 | [3.054704, 3.054704] | 0.000000 | 17 |
 | P13-C1 | d1 (r=2), rep=2 | TV eps=0.05 | 2.650095 | [3.817968, 3.817968] | 0.000000 | 23 |
 | P13-C1 | d2 (r=5), rep=1 | TV eps=0.05 | 0.935109 | [1.671674, 1.671674] | 0.000000 | 16 |
-| P13-C1 | d2 (r=5), rep=2 | TV eps=0.05 | 1.548915 | [2.478023, 2.478168] | 0.000144 | 2033 |
+| P13-C1 | d2 (r=5), rep=2 | TV eps=0.05 | 1.548915 | [2.478168, 2.478168] | 0.000000 | 23 |
 | P13-C1 | d0 (r=0), rep=1 | TV eps=0.1 | 4.233474 | [6.665260, 6.665260] | 0.000000 | 10 |
 | P13-C1 | d0 (r=0), rep=2 | TV eps=0.1 | 4.233474 | [6.665260, 6.665260] | 0.000000 | 10 |
 | P13-C1 | d1 (r=2), rep=1 | TV eps=0.1 | 1.944840 | [4.148026, 4.148026] | 0.000000 | 16 |
 | P13-C1 | d1 (r=2), rep=2 | TV eps=0.1 | 2.650095 | [4.971202, 4.971202] | 0.000000 | 21 |
-| P13-C1 | d2 (r=5), rep=1 | TV eps=0.1 | 0.935109 | [2.510920, 2.510920] | 0.000000 | 16 |
-| P13-C1 | d2 (r=5), rep=2 | TV eps=0.1 | 1.548915 | [3.469854, 3.470193] | 0.000339 | 2032 |
+| P13-C1 | d2 (r=5), rep=1 | TV eps=0.1 | 0.935109 | [2.510920, 2.510920] | 0.000000 | 15 |
+| P13-C1 | d2 (r=5), rep=2 | TV eps=0.1 | 1.548915 | [3.470193, 3.470193] | 0.000000 | 22 |
 | P13-C1 | d0 (r=0), rep=1 | KL rho=0.02 | 4.233474 | [4.894120, 4.894125] | 0.000005 | 0 |
 | P13-C1 | d0 (r=0), rep=2 | KL rho=0.02 | 4.233474 | [4.894120, 4.894125] | 0.000005 | 0 |
 | P13-C1 | d1 (r=2), rep=1 | KL rho=0.02 | 1.944840 | [2.494901, 2.494962] | 0.000061 | 24 |

@@ -167,7 +167,10 @@ def handle(path: str, body: dict) -> dict | str:
             "candidates": candidates, "weights": [s["weights"] for s in sols],
         }
         if runs is not None:
-            rds = [round_compound_design(F, s["weights"], runs, (float(lam), 1.0 - float(lam), 0.0), float(s["gap"]))
+            def _canon(w: torch.Tensor) -> torch.Tensor:
+                q = torch.round(w * 1e12) / 1e12
+                return q / q.sum()
+            rds = [round_compound_design(F, _canon(s["weights"]), runs, (float(lam), 1.0 - float(lam), 0.0), float(s["gap"]))
                    for lam, s in zip(lams, sols)]
             robjs = torch.stack([r["objectives"][:2] for r in rds])
             rld, rla = robjs[:, 0], robjs[:, 1]

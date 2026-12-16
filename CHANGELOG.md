@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Record Phase S RQ1 diagnostics on BANKING77 and CLINC150: logdet trails random by 13–33 pp; coverage explains the gap only at `k = 500`, label-distribution shift persists at `k = 2000` (PR #2024, merge a6169580).
+- Diagnose the `_maximin_interior` stall on logistic cells: the certified ratio is capped by the local `efficiency_bound`s, which `pairwise` leaves short of `1 − 1e-6` at `max_iter = 100 000` (CPU dependent) (PR #2023, merge eaba9202).
+- Commit the Phase S ROADMAP, VISION and AGENTS text and the public `docs/PAPER_PIPELINE.md` (PR #2021, merge 7df60b4e).
+- Run W25 frozen held-out H69–H70 once as-is: 2/2 MATCH (PR #2019, merge fe1fd94c).
+- Benchmark `graph_posterior` on P16-C1..C3 and nonlinear C5 (100 seeds): `balanced` beats `observational` by ≥ 2 SE on C2 and C5, no significant difference on C1 and C3 (PR #2022, merge 7f25df57).
+- Add P16 gate §284 and `graph_posterior` with unknown edge weights (linear and tanh) (PR #2018, merge 3d9df213).
 - Compare active-set vs full interior-point maximin search on 7 stalled logistic cells: both certify 1/7 and `(2, 100, 1)` stalls at `|S| = 4` (inner-solver stall, negative) (PR #2007, merge 4c9fb316).
 - Add ten robust D-maximin OEDBench catalogue entries certified over continuous parameter boxes (`10/10` certified; MM/Exp in §281 log mode) (PR #1995, merge d3006f3b).
 - Switch `kiefer_design` default `method` from `"multiplicative"` to `"away"` (#1975: 14/14 vs 9/14 frozen calls reach tol; pass `method="multiplicative"` for the old behaviour) (PR #2005, merge b4144573).

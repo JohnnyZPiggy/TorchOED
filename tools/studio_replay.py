@@ -26,7 +26,7 @@ def record():
         for path in ('evaluate', 'compare', 'export'):
             save(path, state)
         if not oats:
-            save('pareto', dict(factors=factors, model='quadratic', levels=3, points=11))
+            save('pareto', dict(factors=factors, model='quadratic', levels=3, points=11, runs=12))
         request = dict(csv=(ROOT / ('reports/w17-reml-check/Oats.csv' if oats else
                                    'reports/w17-lm-published/ChemReact.csv')).read_text(),
                        factors=factors, response='yield' if oats else 'Yield', block='Block',

@@ -12,7 +12,7 @@ from torchoed import (central_composite, full_factorial, effects_coding,
                       polynomial_features, design_diagnostics, compare_designs,
                       fit_least_squares, fit_reml, predict_least_squares, predict_reml,
                       prediction_trace, d_max, maximize_desirability)
-from torchoed.solvers.compound import compound_design, front_bound
+from torchoed.solvers.compound import compound_design, front_bound, integer_front_bound, round_compound_design
 
 
 def features(body):
@@ -140,12 +140,13 @@ def handle(path: str, body: dict) -> dict | str:
         return json_values(design_diagnostics(F, ids, **options))
     if path == "/api/pareto":
         factors, model = body["factors"], body["model"]
-        levels, points = body.get("levels", 3), body.get("points", 11)
+        levels, points, runs = body.get("levels", 3), body.get("points", 11), body.get("runs")
         if any("levels" in f or "low" not in f or "high" not in f for f in factors):
             raise ValueError("pareto needs numeric factors")
         if (not (1 <= len(factors) <= 4) or model not in ("linear", "quadratic")
                 or type(levels) is not int or not (2 <= levels <= 7)
-                or type(points) is not int or not (2 <= points <= 41)):
+                or type(points) is not int or not (2 <= points <= 41)
+                or (runs is not None and (type(runs) is not int or not (2 <= runs <= 200)))):
             raise ValueError("invalid pareto parameters")
         grid_1d = torch.linspace(-1.0, 1.0, levels, dtype=torch.float64)
         idx = full_factorial([levels] * len(factors))
@@ -159,12 +160,27 @@ def handle(path: str, body: dict) -> dict | str:
         gaps = torch.tensor([s["gap"] for s in sols], dtype=torch.float64)
         fb = front_bound(objs, lams, gaps)
         ld, la = objs[:, 0], objs[:, 1]
-        return json_values({
+        out = {
             "lambda": lams, "log_d": ld, "log_a": la,
             "efficiency_D": (ld - ld.max()).exp(), "efficiency_A": (la - la.max()).exp(),
             "delta": float(fb["delta"]), "max_gap": float(gaps.max().item()),
             "candidates": candidates, "weights": [s["weights"] for s in sols],
-        })
+        }
+        if runs is not None:
+            def _canon(w: torch.Tensor) -> torch.Tensor:
+                q = torch.round(w * 1e12) / 1e12
+                return q / q.sum()
+            rds = [round_compound_design(F, _canon(s["weights"]), runs, (float(lam), 1.0 - float(lam), 0.0), float(s["gap"]))
+                   for lam, s in zip(lams, sols)]
+            robjs = torch.stack([r["objectives"][:2] for r in rds])
+            rld, rla = robjs[:, 0], robjs[:, 1]
+            ifb = integer_front_bound(robjs, lams, torch.tensor([r["upper"] for r in rds], dtype=torch.float64))
+            out.update({
+                "counts": [r["counts"] for r in rds], "run_log_d": rld, "run_log_a": rla,
+                "run_efficiency_D": (rld - ld.max()).exp(), "run_efficiency_A": (rla - la.max()).exp(),
+                "loss": [float(r["loss"]) for r in rds], "run_delta": float(ifb["delta"]),
+            })
+        return json_values(out)
     if path == "/api/export":
         out = io.StringIO(newline="")
         labels = [key for key in ("block", "whole_plot") if body.get(key) is not None]

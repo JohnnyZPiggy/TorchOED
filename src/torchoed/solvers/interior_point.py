@@ -77,3 +77,62 @@ def _interior_maximin(
         w = w / w.sum()  # rounding drift; weighted_information accepts 64 eps
         lam, z, nu = lam + ad * dlam, z + ad * dz, nu + ad * dnu
     return best, cap, "max_iter"
+
+
+def _maximin_active_set(
+    F: torch.Tensor, criterion: str, B: torch.Tensor | None, local: torch.Tensor,
+    bounds: torch.Tensor, init_support: torch.Tensor, solve_sub: Callable[[torch.Tensor, float], dict],
+    tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40,
+) -> dict[str, torch.Tensor | float | int | str]:
+    """Active-set wrapper around _maximin_interior for m > 2 000 with full-set §161–§162 certificates."""
+    K, m, p = F.shape
+    dev = F.device
+    S = torch.cat((torch.linspace(0, m - 1, min(n0, m), device=dev).round().long(),
+                   init_support.to(device=dev, dtype=torch.long))).unique()
+    gen = torch.Generator().manual_seed(0)
+    while len(S) < m:
+        u = F.new_full((len(S),), 1.0 / len(S))
+        if not bool((torch.linalg.cholesky_ex(torch.einsum("kmi,m,kmj->kij", F[:, S], u, F[:, S])).info != 0).any()):
+            break
+        S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
+    best, total_iters = None, 0
+    for _ in range(rounds):
+        sol = solve_sub(F[:, S], tol * 0.3)
+        total_iters += int(sol["iterations"])
+        ws, lam = sol["weights"], sol["lam"]
+        w = torch.zeros(m, dtype=F.dtype, device=dev)
+        w[S] = ws
+        L = torch.linalg.cholesky(torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S]))
+        h = torch.zeros(m, dtype=F.dtype, device=dev)
+        if criterion == "D":
+            values = 2.0 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1)
+            for k in range(K):
+                h.add_(torch.linalg.solve_triangular(L[k], F[k].T, upper=False).square().sum(0), alpha=float(lam[k] / p))
+            low = ((values - local + p * bounds.log()) / p).min()
+            high = (lam * (values - local) / p).sum() + h.max().log()
+            worst, rb, thresh = float(low.exp()), float((low - high).exp()), 1.0
+        else:
+            values = F.new_empty((K,))
+            for k in range(K):
+                inv = torch.cholesky_inverse(L[k])
+                values[k] = inv.diagonal().sum() if criterion == "A" else (B[k] * inv).sum()
+                Rk = F[k] @ inv
+                h.add_(Rk.square().sum(1) if criterion == "A" else (Rk * (Rk @ B[k])).sum(1), alpha=float(lam[k] / local[k]))
+            T, cost = (values / (bounds * local)).max(), (lam * values / local).sum()
+            worst, rb, thresh = float(1.0 / T), float(cost.square() / h.max() / T), float(cost)
+        cand = dict(weights=w, lam=lam.clone(), worst_efficiency_lower=worst,
+                    ratio_bound=rb, iterations=total_iters, temperature=0.0, reason="max_iter")
+        if best is None or rb > float(best["ratio_bound"]):
+            best = cand
+        if rb >= 1.0 - tol:
+            return {**cand, "reason": "certified"}
+        keep = S[ws > 1e-9]
+        pk = torch.nonzero((h[1:-1] >= h[:-2]) & (h[1:-1] >= h[2:]) & (h[1:-1] > thresh)).flatten() + 1
+        pk_top = pk[h[pk].argsort(descending=True)[:add]]
+        v = h.topk(min(add * 5, m)).indices
+        add_idx = torch.cat((pk_top, v[h[v] > thresh]))[:add] if len(pk_top) < add else pk_top
+        S_new = torch.cat((keep, add_idx)).unique()
+        if len(S_new) == len(S) and bool((S_new == S).all()):
+            break
+        S = S_new
+    return {**best, "iterations": total_iters, "reason": "max_iter"}

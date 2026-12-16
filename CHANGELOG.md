@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [0.11.0] — 2026-12-16
+
+Pre-release rehearsal consolidating phases P5–P17 since 0.10.0 (60 → 146 root exports in `torchoed.__all__`, zero removals, torch-only core):
+
+- **Core solvers & GPU scale (P3, P5, P11):** interior-point maximin for D/A/I, float32 cast-once search, CUDA T4 A-optimal `m = 10⁶` (`81.6 s`), right-side leverage solve, Kiefer Φ_q and E-optimal certified first-order solvers, candidate screening.
+- **Continuous & robust OED (P9, I1):** grid-free Bernstein certificates on cubes/balls/simplices, `box_maximin_design` with metric-whitened bounds (6/6 published MM/Exp cases certified), KL/Wasserstein/regret robust designs, 162-problem OEDBench certified catalogue.
+- **Bayesian, decision & selection (P12–P15):** differentiable D/A/I/entropic design layers, certified EVSI and robust EVSI (TV/KL/Wasserstein), training-data selection & DPP batching, compound D/A/E Pareto fronts with rounding loss and Studio `/api/pareto`.
+- **Causal & quantum OED (P16, P17):** linear-Gaussian SCM intervention/graph/effect allocation, unknown-variance NIG posteriors, hidden confounding, calibrated 3-stage causal effect workflow, quantum state/noise-robust measurement design.
+- **API & docs (P4):** modular package layout, 146 frozen signatures and return keys, provisional submodule policy, user guides for P9/P13/P14/P16/P17, held-out verification (W24 H66–H68: 2/3 MATCH).
+
 - Fix deep-tail F/t p-values with the direct incomplete-beta tail and shared continued fraction (§154).
 - Speed up F/t p-values by evaluating only the continued-fraction branch each entry uses (#719).
 - `approximate_design` solves for the leverages with a right-side triangular solve, removing the CUDA slowdown above about 4·10⁵ candidates (#709).
@@ -9,6 +19,12 @@
 - `box_certificate` and `continuous_design` report A/I `value` with the `approximate_design` sign, −tr(B M⁻¹); certificates and committed reports are unchanged (#1049).
 
 ### Added
+
+- Run W24 frozen held-out H66–H68 once as-is: 2/3 MATCH, H67 NO_MATCH at `max_iter` (PR #1972, merge f5eb23ea).
+- Cast `F` once in float32 search and run multiplicative D in float32 with §253 sensitivities: CPU `m = 10⁵` D `1.05×` vs float64, A ≈ parity (PR #1968, merge bd155436).
+- Add P16 end-to-end three-stage causal effect workflow: `1 000` replicates, `|z| ≤ 2.18` on all `12` case-policy pairs, coverage `0.937–0.960` (PR #1967, merge 2d2fe358).
+- Record CUDA T4 A-optimal benchmark at `m = 10⁶`: away `81.6 s` at `tol = 1e-9` (`504.0 MiB` peak); `m = 10⁵` away CUDA `4.72×` CPU; float32 Gram A `1.001×`; multiplicative/mirror/PDHG `> 600 s` at `10⁶` (PR #1965, merge bdde8171).
+- Fix P13 TV LP best-bracket tracking in `robust_evsi`: all `30` TV rows reach tol in `≤ 27` iterations (`2 033 → 23/22`), every bracket inside the previous one (PR #1955, merge a9f2df30).
 
 - Add gate §279 and `nig_node_posterior` for causal effect posteriors with unknown noise variances (PR #1966, merge 8bc8c524).
 - Add gate §278 and one-sided D-optimal derivative at degenerate optima via primal active-set QP (PR #1957, merge 6228eff8).

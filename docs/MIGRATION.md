@@ -1,6 +1,17 @@
 # Migrating to TorchOED 1.0
 
-This note is for code written against TorchOED 0.x (latest 0.10.0). It follows the rules in [API_POLICY.md](API_POLICY.md).
+This note is for code written against TorchOED 0.x (latest 0.11.0). It follows the rules in [API_POLICY.md](API_POLICY.md).
+
+## Changes from 0.10.0 to 0.11.0
+
+Compared via `tests/api_signatures.json` (60 → 146 frozen names) and `tests/api_return_keys.json` (74 → 146 entries); **no public name, parameter, or return key was removed**.
+
+| Surface | Change | Kind |
+|---|---|---|
+| `approximate_design` | Added keyword-only parameters `method='pairwise'`, `screen_every=0`, `gram='float64'` | Additive |
+| `box_certificate`, `continuous_design` | A/I `value` sign changed to `−tr(B M⁻¹)` matching `approximate_design` (#1049); certificates unchanged | Sign change |
+| `torchoed.__all__` | Added 86 public exports (60 → 146) across P5–P17 | Additive |
+| `tests/api_return_keys.json` | Added 72 return-key entries (74 → 146); 0 existing keys changed or removed | Additive |
 
 ## What changes at 1.0
 

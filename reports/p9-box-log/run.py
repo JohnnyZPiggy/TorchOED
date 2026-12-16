@@ -100,23 +100,28 @@ def _write_summary(env: dict, rows: list[dict]) -> None:
 
 
 def main() -> None:
+    cases = {
+        "mm": _load("reports/p9-mm-maximin-exit/bench.py", "mm_bench").CASES,
+        "exp": _load("reports/p9-expdecay-maximin-exit/bench.py", "exp_bench").CASES,
+    }
     jobs = [(mode, kind, idx, 0.005) for kind in ("mm", "exp") for idx in range(3) for mode in ("log", "old")]
     jobs.append(("log", "exp", 1, 0.001))
     rows = []
     for mode, kind, idx, eps in jobs:
+        lo_v, hi_v = cases[kind][idx][:2]
         t0 = time.monotonic()
         try:
             p = subprocess.run([sys.executable, str(Path(__file__).resolve()), mode, kind, str(idx), str(eps)],
                                capture_output=True, text=True, timeout=600)
             if p.returncode:
                 rows.append({"mode": mode, "model": f"{'MM (§231)' if kind == 'mm' else 'Exp (§235)'}",
-                             "interval": [idx], "eps": eps, "grid": "—", "seconds": time.monotonic() - t0,
+                             "interval": [lo_v, hi_v], "eps": eps, "grid": "—", "seconds": time.monotonic() - t0,
                              "reason": "error", "verdict": "FAIL", "error": p.stderr.strip().splitlines()[-1]})
             else:
                 rows.append(json.loads(p.stdout))
         except subprocess.TimeoutExpired:
             rows.append({"mode": mode, "model": f"{'MM (§231)' if kind == 'mm' else 'Exp (§235)'}",
-                         "interval": [idx], "eps": eps, "grid": "—", "seconds": time.monotonic() - t0,
+                         "interval": [lo_v, hi_v], "eps": eps, "grid": "—", "seconds": time.monotonic() - t0,
                          "reason": "timeout_600s", "verdict": "TIMEOUT"})
         print(json.dumps(rows[-1]), flush=True)
     env = {"cpu": platform.processor(), "python": platform.python_version(),

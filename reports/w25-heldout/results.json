@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "library_sha": "4c9fb316e2f17324cc667d2a78c3aa0d19643199",
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1,
+    "wall_seconds": 0.1164
+  },
+  "rows": [
+    {
+      "case": "H69",
+      "api": "nig_node_posterior + effect_posterior",
+      "mean": 0.866096866096866,
+      "mean_ref": 0.8660968660968661,
+      "variance": 0.09302027155778347,
+      "variance_ref": 0.09302027155778343,
+      "node2": {
+        "H": 11.25,
+        "m": 1.3333333333333333,
+        "A": 7.0,
+        "B": 5.0,
+        "V": 0.07407407407407408
+      },
+      "node3": {
+        "H": 29.25,
+        "m": 0.6495726495726495,
+        "A": 8.0,
+        "B": 6.82905982905983,
+        "V": 0.03335316155828976
+      },
+      "metric": 4.475730152817395e-16,
+      "threshold": "<= 1e-12",
+      "verdict": "MATCH",
+      "seconds": 0.0017
+    },
+    {
+      "case": "H70",
+      "api": "measurement_allocation(fishers, \"A\")",
+      "weights": [
+        0.33266262468653623,
+        0.3426781163875329,
+        0.32465925892593084
+      ],
+      "tr_inv": 13.30599279521344,
+      "a_star": 13.30599279521344,
+      "metric": 1.0,
+      "threshold": ">= 1 - 1e-6",
+      "verdict": "MATCH",
+      "certificate": 0.9999999999999998,
+      "iterations": 1,
+      "converged": true,
+      "weight_sum": 1.0,
+      "min_weight": 0.32465925892593084,
+      "seconds": 0.0032
+    }
+  ]
+}

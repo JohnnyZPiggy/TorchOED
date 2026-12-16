@@ -8,6 +8,8 @@ The public API is every name in `torchoed.__all__`, its parameters (name, kind, 
 
 The names are frozen by `tests/test_public_api.py`, the signatures by `tests/test_api_signatures.py` with `tests/api_signatures.json`, and the return kinds and dict keys of every public name by `tests/test_api_return_keys.py` with `tests/api_return_keys.json`: a committed key may not disappear, and a new name or key is added to the JSON in the pull request that adds it. Regenerating either JSON is a deliberate API change and must be justified in the pull request.
 
+The submodules `torchoed.causal`, `torchoed.causal_budget`, `torchoed.causal_confounding` and `torchoed.quantum` are public. Their public functions (names without a leading underscore defined in the module) follow the same semver and deprecation rules as top-level exports; `tests/test_api_submodules.py` freezes their signatures.
+
 ## Versioning
 
 TorchOED follows Semantic Versioning 2.0.0.

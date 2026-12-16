@@ -108,7 +108,7 @@ Each row identifies a published example or a separately recorded comparison, wit
 | OptimalDesign P1–P4 approximate D, A, I | OptimalDesign 1.0.1 (`od_REX`) | Efficiency relative to R; certificate | ≥ 1 − 1e-8; certificate ≥ 1 − 1e-9 | [references](../reports/w21-optimaldesign-refs/), [PR](https://github.com/JohnnyZPiggy/TorchOED/pull/678) |
 | Efficient rounding, 5 weight vectors × 4 n | OptimalDesign 1.0.1 (`od_PUK`) | ε relative to the exhaustive maximum | 20 PASS; counts differ only where ε ties | [references](../reports/w21-optimaldesign-rounding/) |
 
-## Held-out record H1–H56
+## Held-out record H1–H68
 
 Rows retain the frozen report's wording and distinguish local checks from unavailable references. H1–H8 include both the original W3 verdict and the separate W4 record; their restart counts differ, so quality comparisons across those runs are not comparable. H39 and H31–H32 retain failed initial references alongside authorized completions. H52 is not re-judged after the fix. No held-out call was executed to prepare this report.
 
@@ -170,6 +170,20 @@ Rows retain the frozen report's wording and distinguish local checks from unavai
 | H54 | W19 | cars residual bootstrap | MATCH | [W19](../reports/w19-heldout/) |
 | H55 | W20 | chickwts Studio fit | NO MATCH | [W20](../reports/w20-heldout/) |
 | H56 | W20 | OrchardSprays Studio Latin square | NO MATCH | [W20](../reports/w20-heldout/) |
+| H57 | W21 | Approximate D vs R `od_REX` | MATCH (1.000000000000004) | [W21](../reports/w21-heldout/summary.md) |
+| H58 | W21 | Approximate A vs R `od_REX` | MATCH (1.000000000014615) | [W21](../reports/w21-heldout/summary.md) |
+| H59 | W21 | Approximate I vs R `od_REX` | MATCH (1.0000000000000004) | [W21](../reports/w21-heldout/summary.md) |
+| H60 | W22 | Local nonlinear D vs R `od_REX` | MATCH (1.0) | [W22](../reports/w22-heldout/summary.md) |
+| H61 | W22 | Local nonlinear D vs R `od_REX` | MATCH (0.9999999999999998) | [W22](../reports/w22-heldout/summary.md) |
+| H62 | W22 | Shared-prior D vs exact oracle | MATCH (1.0) | [W22](../reports/w22-heldout/summary.md) |
+| H63 | W23 | `approximate_design(F, "D")` | MATCH (1.0000000000000000) | [W23](../reports/w23-heldout/summary.md) |
+| H64 | W23 | `maximin_design(F, "D")` | NO_MATCH (0.99999881 at `max_iter` 10 000) | [W23](../reports/w23-heldout/summary.md) |
+| H65 | W23 | `maximin_design(F, "A")` | MATCH (0.9999999999999561) | [W23](../reports/w23-heldout/summary.md) |
+| H66 | W24 | `e_optimal_design(F, method="adaptive")` | MATCH (0.9999483793; cert 0.9999000033) | [W24](../reports/w24-heldout/summary.md) |
+| H67 | W24 | `kiefer_design(F, -0.5)` | NO_MATCH (0.9999966645 at `max_iter` 100 000) | [W24](../reports/w24-heldout/summary.md) |
+| H68 | W24 | `maximin_design(F, "D")` | MATCH (0.9999998757; cert 0.9999990254) | [W24](../reports/w24-heldout/summary.md) |
+
+Running total through Week 24: 68 frozen cases recorded (`H1–H68`); Weeks 21–24 (`H57–H68`) record 10/12 `MATCH` and 2/12 `NO_MATCH` (`H64`, `H67`), with W24 at 2/3 `MATCH` (#1298, PR #1972).
 
 ## GPU measurements
 
@@ -386,11 +400,23 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - `box_lower_bound` (#1230 handoff): the §176 relative bound strictly exceeds the §175 absolute bound on 19/20 tested boxes.
 - §180 three-candidate Michaelis–Menten oracle tests verify `maximin_certificate` and `maximin_design` against the exact Cauchy–Binet optimum (PR #1261).
 - On the §225 (g) Wasserstein instance at `ε = 0.25`, `wasserstein_robust_design(method="mirror_prox")` with the §227 adaptive backtracking step reaches a certified gap of `1.63e-3` against `3.20e-2` with the fixed step (PR #1598).
+- Six published standardized maximin D cases (`#1905` [p9-maximin-interior](../reports/p9-maximin-interior/summary.md), `#1906` [p9-box-interior](../reports/p9-box-interior/summary.md), `#1682`/`#1691`/`#1717` continuum reference certificates; A/I interior search merged in #1948, user guide in #1932):
+
+| Model & interval | Finite-grid `method="interior"` (s / ratio bound / old finite s & verdict) | Continuum `box_maximin_design(master="interior")` (`[exp(L), exp(U)]` / boxes / s) | Ref. continuum lower / published |
+|---|---|---|---|
+| `exp_decay` (§235) `[1.0, 5.0]` | 4.798 s / `0.999999714` (old 293.7 s, NO MATCH) | `[0.784241, 0.787984]` / 124 / 25.34 s | `0.7875401365` / `0.787540591` |
+| `exp_decay` (§235) `[1.0, 20.0]` | 6.487 s / `0.999999632` (old 263.0 s, NO MATCH) | `[0.687772, 0.691134]` / 259 / 67.19 s | `0.6909108533` / `0.690911797` |
+| `exp_decay` (§235) `[0.5, 4.0]` | 3.468 s / `0.999999545` (old 249.3 s, NO MATCH) | `[0.775162, 0.778855]` / 78 / 31.25 s | `0.7786581607` / `0.778658996` |
+| `michaelis_menten` (§231) `[1.0, 10.0]` | 4.068 s / `0.999999543` (old 294.6 s, MATCH) | `[0.973175, 0.978039]` / 2 267 / 86.98 s | `0.9779899589` / `0.977990430` |
+| `michaelis_menten` (§231) `[0.1, 1.0]` | 4.245 s / `0.999999628` (old 260.9 s, MATCH) | `[0.835549, 0.839638]` / 92 / 31.55 s | `0.8392477667` / `0.839248108` |
+| `michaelis_menten` (§231) `[0.1, 10.0]` | 6.423 s / `0.999999957` (old 261.5 s, NO MATCH) | `[0.790941, 0.794885]` / 2 841 / 207.63 s | `0.7945494909` / `0.794550302` |
+
+Each certificate scopes a different claim: the finite-grid `ratio_bound` certifies optimality only over the 200-point discrete scenario grid (`3.47–6.49 s` vs `249.3–294.6 s`, 6/6 MATCH), `box_maximin_design(master="interior")` certifies the returned design's standardized maximin efficiency bracket `[exp(L), exp(U)]` over the whole continuous parameter interval (6/6 certified and containing the published value), and `mm_efficiency_certificate`/`exp_decay_efficiency_certificate` certify the published reference designs over the continuum.
 
 ### Limitations
 
-- Bounds are float64 bounds, not interval certificates, and Hessian operator-norm bounds `H` are supplied by the caller.
-- The game-view restricted mirror-prox worst-case step from §180 is not yet practical, and no published continuum minimax design has been matched yet.
+- Bounds are float64 bounds, not interval certificates, and Hessian operator-norm bounds `H` are supplied by the caller for generic models.
+- The game-view restricted mirror-prox worst-case step from §180 remains slower than the interior-point master on smooth parameter boxes.
 
 ## Inverse problems and dynamical systems (P8)
 
@@ -436,16 +462,18 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Method
 
-- Float32 Gram search with certified float64 verification and finish for D-optimal multiplicative and away-step solvers ([P11 gate §246, §250, §253](P11_GATE.md)); mixed-precision error bounds certify the final float64 iterate, not intermediate float32 steps.
+- Float32 Gram search with certified float64 verification and finish for D-optimal multiplicative and away-step solvers ([P11 gate §246, §250, §253](P11_GATE.md)) and A-optimal multiplicative search ([§276](P11_GATE.md), PR #1931), plus cast-once float32 `F` hoisting and a float32 multiplicative-D inner loop (PR #1968); mixed-precision error bounds certify the final float64 iterate, not intermediate float32 steps.
 
 ### Measurements
 
-- CPU float32 Gram search is **negative** at `m = 100,000, p = 10` (`tol = 1e-4`): multiplicative `gram="float32"` took `38.96 s` vs `31.64 s` for `float64` (`0.812×`, [p11-float32-multiplicative](../reports/p11-float32-multiplicative/summary.md)), and away-step `gram="float32"` took `8.014 s` vs `5.814 s` (`0.726×`, [p11-float32-away](../reports/p11-float32-away/summary.md)).
+- CPU float32 Gram search is **negative** at `m = 100,000, p = 10` (`tol = 1e-4`): multiplicative `gram="float32"` took `38.96 s` vs `31.64 s` for `float64` (`0.812×`, [p11-float32-multiplicative](../reports/p11-float32-multiplicative/summary.md)), and away-step `gram="float32"` took `8.014 s` vs `5.814 s` (`0.726×`, [p11-float32-away](../reports/p11-float32-away/summary.md)). For A-optimal multiplicative search (§276, PR #1931), float32 reaches parity on CPU; after hoisting the float32 cast of `F` once (PR #1968, CPU `m = 10⁵, p = 10, tol = 1e-4`), D multiplicative is `21.6 s` vs `22.7 s` (`1.05×`), A multiplicative stays at parity (`74.4 s` vs `72.6 s`), and D away remains negative (`9.07 s` vs `4.36 s`).
 - Partial NVIDIA L4 same-host profile ([p11-profile-cuda](../reports/p11-profile-cuda/summary.md)): at `m = 10⁵`, CUDA beat CPU on multiplicative D (`2.62×`) and A (`7.51×`) and lost on away D (`0.75×`) and PDHG D/A (`0.70×` / `0.81×`); at `m = 10⁶` D, CUDA beat CPU on multiplicative (`3.90×`), away (`2.38×`), and mirror (`2.53×`), with float32 search + float64 verification taking `3.83 s + 0.020 s` (bound `0.999982`) on multiplicative D. The worker exited 137 on `10⁶` D-PDHG, leaving `10⁶` A, exchange, maximin, sensor, and subset rows `NOT_RUN`.
+- Tesla T4 remaining-rows profile ([p11-profile-cuda-2](../reports/p11-profile-cuda-2/summary.md), PR #1942): `subset` (`6.463×`) and `sensor` (`4.959×`) are faster on CUDA; at `tol = 1e-6`, `10⁶` A finishes on CUDA in `25.875 s` (`away`) and `114.099 s` (`multiplicative`), while `mirror` and `pdhg` exceed `150 s`; pre-hoisting float32 D is slower than float64 on T4 (`0.617–0.940×`), `maximin:interior:200:4000:2` fails the element budget on CPU and CUDA, and `torch.compile` on PDHG is `NOT_COMPARABLE` (`RecursionError`).
+- Tesla T4 A-optimal at `m = 10⁶` under default `tol = 1e-9` ([p5-cuda-a-1e6](../reports/p5-cuda-a-1e6/summary.md), PR #1965): `away` certifies `0.999999999035` in `81.59 s` (`6 704` iterations, `504.0 MiB` peak VRAM) and beats same-host CPU by `4.72×` at `m = 10⁵` (`33.63 s` vs `158.61 s`), while `multiplicative`, `mirror`, and `pdhg` exceed `600 s` at `10⁶` and pre-hoisting float32 Gram A shows no gain at `10⁵` (`1.001×`).
 
 ### Limitations
 
-- Float32 Gram search gives no CPU speed-up; the L4 profile is partial (`NOT_RUN` beyond `10⁶` D) and certified float32 A sensitivities remain open.
+- Float32 Gram search gives at most modest CPU parity/gain (`1.05×` for cast-once multiplicative D); CUDA timings of the cast-once float32 path (#1968) remain to be measured.
 
 ## Differentiable design layers (P12)
 
@@ -461,7 +489,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Limitations
 
-- Implicit derivatives of `d_optimal_layer` are undefined at degenerate optima (active-set ties or non-unique support); degenerate-regime handling remains open.
+- Previously, `d_optimal_layer` could certify a degenerate optimum when the computed duality gap rounded to zero under active-set ties or non-unique support; PR #1928 ([P12 gate §275](P12_GATE.md)) corrected the certificate check so positive gaps no longer round to zero and added degenerate-optimum tests, and PR #1957 ([§278](P12_GATE.md)) added one-sided directional derivatives at degenerate optima. Classical two-sided implicit derivatives remain undefined at degenerate optima.
 
 ## Decision-focused design (P13)
 
@@ -474,9 +502,11 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 - Frozen P13 cases (`P13-C1..C3`, [p13-decision-example](../reports/p13-decision-example/summary.md)): max-net-EVSI matches max-EIG on `P13-C1` (`2.233474`), and beats max-EIG by `+1.299939` net EVSI on `P13-C2` (`0.399939` vs `-0.900000`) and `+0.057431` on `P13-C3` (`-0.018960` vs `-0.076391`).
 - Continuous pricing example ([p13-pricing](../reports/p13-pricing/summary.md)): without cost (`k = 0`), max-EVSI beats max-EIG by `1.4%` (`1.7958` vs `1.7715`); at cost `k = 0.1`, max-net-EVSI beats max-EIG by `+59.3%` (`0.9106` vs `0.5715`), and LBFGS recovers the global optimum on `16/20` (`k = 0`) and `19/20` (`k = 0.1`) starts.
 
+- Refreshed robust EVSI brackets with both inner solvers ([p13-decision-example](../reports/p13-decision-example/summary.md), PRs #1891, #1910, #1930, #1955): TV uses the interior-point LP solver with best-bracket tracking (all 30 TV rows converge in `≤ 27` iterations, max width `0.000000`, down from `2 033` iterations on two rows) and KL uses the interior-point dual search (all 30 KL rows converge in `≤ 26` iterations, max width `0.000122`), cutting total script time from `152.12 s` to `16.00 s`. After subtracting cost, the best experiment stays `d0 (r=0), rep=1` on `P13-C1` and `d1 (p=6), rep=1` on `P13-C2`, but **changes on `P13-C3` in three of four ambiguity sets**: it remains `d0, rep=1` under TV `eps = 0.05` (`0.006588` vs `0.006001`) and switches to `d1, rep=1` under TV `eps = 0.1` (`0.088687` vs `0.032164`), KL `rho = 0.02` (`0.017224` vs `0.009843`), and KL `rho = 0.05` (`0.079742` vs `0.028842`).
+
 ### Limitations
 
-- In the merged `p13-decision-example` run, all 60 TV/KL `robust_evsi` brackets hit `max_iter = 2000` and stayed loose (including negative lower ends on `P13-C1`), leaving `P13-C1` and top `P13-C2` designs unseparated.
+- All 60 TV/KL brackets in `p13-decision-example` are now tight (`≤ 1.22e-4`), whereas `gaussian_evsi` remains exact only for `J = 2` actions (three or more actions remain open).
 
 ## Training-data selection (P14)
 
@@ -510,7 +540,7 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Method
 
-- Certified weighted and `ε`-constraint D–A fronts ([P15 gate §257, §260](P15_GATE.md)), cost–information fronts ([§262](P15_GATE.md)), robust (maximin) D–A fronts ([§264](P15_GATE.md)), and adaptive D–E fronts ([§266](P15_GATE.md)).
+- Certified weighted and `ε`-constraint D–A fronts ([P15 gate §257, §260](P15_GATE.md)), cost–information fronts ([§262](P15_GATE.md)), robust (maximin) D–A fronts ([§264](P15_GATE.md)), adaptive D–E fronts ([§266](P15_GATE.md)), certified integer run-count rounding (`round_compound_design`, `integer_front_bound`, [§271](P15_GATE.md), PR #1904), and the Studio `/api/pareto` trade-off front (also exposed via MCP and the R bridge, PR #1894).
 
 ### Measurements
 
@@ -525,16 +555,21 @@ The subsequent frozen curve (#767) records certified CPU/CUDA pairs 5/5, 5/5 and
 
 ### Method
 
-- Causal linear-Gaussian SCM covariances and certified continuous allocations for parameter (`intervention_allocation`, [P16 gate §265](P16_GATE.md)), graph (`graph_allocation`, [§267](P16_GATE.md)), and target-effect variance (`effect_allocation`, [§268](P16_GATE.md)), with frozen cases `P16-C1..C6` ([benchmarks/p16/README.md](../benchmarks/p16/README.md)).
-- Quantum state tomography Fisher information and certified measurement allocation (`measurement_allocation`, [P17 gate §269](P17_GATE.md)) and noisy/robust allocation (`noisy_measurement_fim`, `robust_measurement_allocation`, [§270](P17_GATE.md)).
+- Causal linear-Gaussian SCM covariances and certified continuous allocations for parameter (`intervention_allocation`, [P16 gate §265](P16_GATE.md)), graph (`graph_allocation`, [§267](P16_GATE.md)), and target-effect variance (`effect_allocation`, [§268](P16_GATE.md)), with frozen cases `P16-C1..C6` ([benchmarks/p16/README.md](../benchmarks/p16/README.md)); budgeted costs, certified integer rounding, exact discrete graph information, worst-case effect allocation, and exact posterior (`torchoed.causal_budget`, [§272–§273](P16_GATE.md), PRs #1927, #1950); hidden confounding with known error covariance (`torchoed.causal_confounding`, [§277](P16_GATE.md), PR #1954); and unknown-noise posterior (`nig_node_posterior`, [§279](P16_GATE.md), PR #1966).
+- Quantum state tomography Fisher information and certified measurement allocation (`measurement_allocation`, [P17 gate §269](P17_GATE.md)), noisy/robust allocation (`noisy_measurement_fim`, `robust_measurement_allocation`, [§270](P17_GATE.md)) using the shared interior-point maximin search (PR #1926), and finite-shot Bayes-risk intervals and allocation ([§274](P17_GATE.md), PR #1949).
 
 ### Measurements
 
+- P16 certified integer allocations under 3:1 intervention-to-observation costs (`200` seeds, [p16-costs](../reports/p16-costs/summary.md), PR #1952): relative rounding loss is `≤ 7.53e-5` across all cases; every certified policy beats `random` on Effect SE (`z = −4.9` to `−7.8`); `graph` beats `random` on `P16-C3` identical-class mass (`+0.0683 ± 0.0218`, `z = 3.14`), while `parameter` and `effect` trail `random` on `P16-C3` class mass (`z = −7.57`) because they allocate all budget to observational units.
+- P16 Bhattacharyya surrogate vs exact discrete graph information (`500` replicate-cell instances, [p16-discrete-exact](../reports/p16-discrete-exact/summary.md), PR #1956): the surrogate allocation attains mean exact `I/I*` of `0.9973–0.9993` (`76%–93%` exact hits), while `L/I` averages `0.517–0.547`; a zero surrogate rounding loss certifies only `L`, not exact `I` (worst `I/I* = 0.9633`).
+- P16 held-out `P16-C4` run once as-is (`5` seeds, [p16-heldout](../reports/p16-heldout/summary.md), PR #1929): `graph` and `random` separate the true class (`1.0000` vs `0.7500` for `observational`/`parameter`/`effect`), and `effect` does not beat `random` on realized 5-seed Effect SE (`0.0540 ± 0.0648` vs `0.0412 ± 0.0447`).
+- P16 end-to-end 3-stage workflow (`1 000` replicates, [p16-effect-workflow](../reports/p16-effect-workflow/summary.md), PR #1967): posterior calibration holds across all `12` case-policy pairs (`|z| ≤ 2.18`), empirical `1.96 sd` coverage is `0.937–0.960`, and `adaptive` reduces mean posterior variance vs `uniform` on every case (`−0.010243` on C1, `−0.040584` on C2, `−0.013797` on C3) — **meets the P16 exit criterion**.
+- P17 worst-case quantum allocation via the shared interior-point search (PR #1926): converges on `20/20` instances in `≤ 7` iterations (against `6/20` and up to `2 000` iterations without convergence before). Under realistic noise ([p17-noisy-allocation](../reports/p17-noisy-allocation/summary.md), PR #1951), worst-case gains over `uniform` are `0.3%–3.1%` (average up to `6.8%`), `nominal` is worse than `uniform` in the worst case on every `tilt` level, and `N = 3 000` simulation matches exact `N·MSE` — together with §274 (PR #1949), this **meets the P17 exit criterion** (simulator-only).
 - Simulated single-qubit and two-qubit tomography ([p17-tomography](../reports/p17-tomography/summary.md)): for interior state `r_a = (0.3, −0.2, 0.5)`, the theoretical A-optimal gain is `0.3%` (`7.8387` vs `7.8600`) and `two_stage` does not beat `uniform` beyond 2 SE (`−0.3σ` to `+1.1σ`); for near-pure `r_b = (0, 0, 0.95)`, `two_stage` beats `uniform` (`+3.8σ` to `+7.2σ` noise-free; `+2.6σ` to `+4.4σ` at `η = 0.1, N ≥ 3000`; within 2 SE at `η = 0.1, N = 300`); on the two-qubit Werner state (`p = 0.8, N = 9000`), Fisher-scoring `N·MSE` matches `tr M⁻¹` (`75.53 ± 0.68` vs `75.53` A-optimal; `77.85 ± 0.72` vs `78.14` uniform; `tr J⁻¹ = 13.08`).
 
 ### Limitations
 
-- P16 certificates bound continuous surrogates (Jensen `U_2`, Bhattacharyya `L`, first-order effect variance `v`) assuming known DAG/parameters (or known candidate parameters for §267); P16 W95 benchmark runs are not yet merged. P17 §269 certificates assume a known target state and fixed noise channel; §270 worst-case bounds cover a finite candidate state set.
+- P16 certificates bound continuous surrogates (Jensen `U_2`, Bhattacharyya `L`, first-order effect variance `v`) assuming known DAG/parameters (or known candidate parameters for §267); `P16-C6` (nonlinear) remains `NOT_RUN`. P17 §269 certificates assume a known target state and fixed noise channel; §270 worst-case bounds cover a finite candidate state set and all quantum results are simulator-only.
 
 ## How to cite
 

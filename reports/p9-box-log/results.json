@@ -1,0 +1,232 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1
+  },
+  "rows": [
+    {
+      "mode": "log",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "grid": "1/200",
+      "boxes": 317,
+      "rounds": 11,
+      "seconds": 74.52995310002007,
+      "reason": "certified",
+      "lower_exp": 0.9732265720462213,
+      "upper_exp": 0.9780861060906179,
+      "rescore": 0.9779130715421831,
+      "minimizing_param": 1.0,
+      "published": 0.977990429626227,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        1.0,
+        10.0
+      ],
+      "grid": "1/200",
+      "boxes": 2267,
+      "rounds": 13,
+      "seconds": 451.0227677000221,
+      "reason": "certified",
+      "lower_exp": 0.97317460103259,
+      "upper_exp": 0.9780391555596561,
+      "rescore": 0.9779477009187392,
+      "minimizing_param": 1.0,
+      "published": 0.977990429626227,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "log",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "grid": "1/200",
+      "boxes": 52,
+      "rounds": 10,
+      "seconds": 16.543427199998405,
+      "reason": "certified",
+      "lower_exp": 0.8366913559146539,
+      "upper_exp": 0.840025034638673,
+      "rescore": 0.8387787982541447,
+      "minimizing_param": 0.1,
+      "published": 0.839248108154533,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        0.1,
+        1.0
+      ],
+      "grid": "1/200",
+      "boxes": 92,
+      "rounds": 12,
+      "seconds": 24.31984290003311,
+      "reason": "certified",
+      "lower_exp": 0.8355492973742028,
+      "upper_exp": 0.8396375709495949,
+      "rescore": 0.8389889864791035,
+      "minimizing_param": 0.1,
+      "published": 0.839248108154533,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "log",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "grid": "1/200",
+      "boxes": 520,
+      "rounds": 12,
+      "seconds": 129.7459641000023,
+      "reason": "certified",
+      "lower_exp": 0.7909707924282201,
+      "upper_exp": 0.794913375244381,
+      "rescore": 0.794102869087062,
+      "minimizing_param": 0.1,
+      "published": 0.794550302225656,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "MM (\u00a7231)",
+      "interval": [
+        0.1,
+        10.0
+      ],
+      "grid": "1/100",
+      "boxes": 2841,
+      "rounds": 15,
+      "seconds": 402.8986452000099,
+      "reason": "certified",
+      "lower_exp": 0.7909413329648459,
+      "upper_exp": 0.7948845681758956,
+      "rescore": 0.7941817110583353,
+      "minimizing_param": 0.1,
+      "published": 0.794550302225656,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "log",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        1.0,
+        5.0
+      ],
+      "grid": "1/1000",
+      "boxes": 27,
+      "rounds": 7,
+      "seconds": 263.99960969999665,
+      "reason": "certified",
+      "lower_exp": 0.7863770078548117,
+      "upper_exp": 0.7891156957286151,
+      "rescore": 0.787328497688347,
+      "minimizing_param": 5.0,
+      "published": 0.787540590680549,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        0
+      ],
+      "grid": "\u2014",
+      "seconds": 600.0219785000081,
+      "reason": "timeout_600s",
+      "verdict": "TIMEOUT"
+    },
+    {
+      "mode": "log",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        1.0,
+        20.0
+      ],
+      "grid": "1/1000",
+      "boxes": 50,
+      "rounds": 8,
+      "seconds": 319.0398618999752,
+      "reason": "certified",
+      "lower_exp": 0.6895052865090786,
+      "upper_exp": 0.6921640988076495,
+      "rescore": 0.6898622509458878,
+      "minimizing_param": 20.0,
+      "published": 0.690911796668888,
+      "contains_published": true,
+      "verdict": "NO MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        1
+      ],
+      "grid": "\u2014",
+      "seconds": 600.0176936999778,
+      "reason": "timeout_600s",
+      "verdict": "TIMEOUT"
+    },
+    {
+      "mode": "log",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        0.5,
+        4.0
+      ],
+      "grid": "1/1000",
+      "boxes": 34,
+      "rounds": 8,
+      "seconds": 151.30129710002802,
+      "reason": "certified",
+      "lower_exp": 0.7759227408566978,
+      "upper_exp": 0.7793987097592875,
+      "rescore": 0.7779561119152286,
+      "minimizing_param": 4.0,
+      "published": 0.77865899610687,
+      "contains_published": true,
+      "verdict": "MATCH"
+    },
+    {
+      "mode": "old",
+      "model": "Exp (\u00a7235)",
+      "interval": [
+        0.5,
+        4.0
+      ],
+      "grid": "1/1000",
+      "boxes": 78,
+      "rounds": 10,
+      "seconds": 498.1047779000364,
+      "reason": "certified",
+      "lower_exp": 0.775162199933155,
+      "upper_exp": 0.7788553706664583,
+      "rescore": 0.7785821981899401,
+      "minimizing_param": 4.0,
+      "published": 0.77865899610687,
+      "contains_published": true,
+      "verdict": "MATCH"
+    }
+  ]
+}

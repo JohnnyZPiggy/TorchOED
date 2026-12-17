@@ -1,0 +1,453 @@
+{
+  "meta": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads_per_worker": 1,
+    "workers": 8,
+    "seeds": "0-99",
+    "n_seeds": 100,
+    "max_iter": 200,
+    "rate_threshold": 0.005,
+    "library_sha": "ef7f5f6d2049654ee02dc4838f3f15e9177b543b",
+    "command": ".venv\\Scripts\\python.exe reports/p16-posterior-rate/run.py --seeds 100 --workers 8",
+    "wall_seconds": 644.975,
+    "summed_per_seed_cpu_seconds": 4819.105
+  },
+  "cases": [
+    {
+      "case": "P16-C1",
+      "q": 5,
+      "budget_n": 50,
+      "phi": "identity",
+      "oracle_supergraph_dropped_indices": [
+        5,
+        7
+      ],
+      "filter_diagnostics": {
+        "rate_oracle": {
+          "dropped_counts_hist": {
+            "2": 79,
+            "3": 14,
+            "4": 6,
+            "5": 1
+          },
+          "fallback_count": 0
+        },
+        "rate_two_stage": {
+          "dropped_counts_hist": {
+            "0": 7,
+            "2": 43,
+            "3": 36,
+            "4": 14
+          },
+          "fallback_count": 0
+        },
+        "posterior_rate_two_stage": {
+          "kept_counts_hist": {
+            "2": 1,
+            "3": 21,
+            "4": 23,
+            "5": 25,
+            "6": 19,
+            "7": 11
+          },
+          "fallback_count": 0
+        }
+      },
+      "rows": [
+        {
+          "case": "P16-C1",
+          "phi": "identity",
+          "policy": "observational",
+          "true_mass_mean": 0.476705,
+          "true_mass_se": 0.03285,
+          "map_true_rate": 0.54,
+          "paired_z_vs_random": -0.021,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": -0.36,
+          "mean_log_bf": 0.1041,
+          "log_bf_se": 0.1902
+        },
+        {
+          "case": "P16-C1",
+          "phi": "identity",
+          "policy": "random",
+          "true_mass_mean": 0.477048,
+          "true_mass_se": 0.033017,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.021,
+          "paired_z_vs_rate_two_stage": -0.339,
+          "mean_log_bf": 0.1825,
+          "log_bf_se": 0.1913
+        },
+        {
+          "case": "P16-C1",
+          "phi": "identity",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.486421,
+          "true_mass_se": 0.033401,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 1.06,
+          "paired_z_vs_obs": 0.62,
+          "paired_z_vs_rate_two_stage": 0.329,
+          "mean_log_bf": 0.2273,
+          "log_bf_se": 0.1956
+        },
+        {
+          "case": "P16-C1",
+          "phi": "identity",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.481732,
+          "true_mass_se": 0.033255,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.339,
+          "paired_z_vs_obs": 0.36,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.1726,
+          "log_bf_se": 0.1907
+        },
+        {
+          "case": "P16-C1",
+          "phi": "identity",
+          "policy": "posterior_rate_two_stage",
+          "true_mass_mean": 0.486136,
+          "true_mass_se": 0.033668,
+          "map_true_rate": 0.54,
+          "paired_z_vs_random": 0.656,
+          "paired_z_vs_obs": 0.597,
+          "paired_z_vs_rate_two_stage": 0.44,
+          "mean_log_bf": 0.2127,
+          "log_bf_se": 0.1937
+        }
+      ]
+    },
+    {
+      "case": "P16-C2",
+      "q": 5,
+      "budget_n": 200,
+      "phi": "identity",
+      "oracle_supergraph_dropped_indices": [
+        2,
+        6
+      ],
+      "filter_diagnostics": {
+        "rate_oracle": {
+          "dropped_counts_hist": {
+            "2": 77,
+            "3": 22,
+            "4": 1
+          },
+          "fallback_count": 0
+        },
+        "rate_two_stage": {
+          "dropped_counts_hist": {
+            "0": 3,
+            "2": 50,
+            "3": 44,
+            "4": 3
+          },
+          "fallback_count": 0
+        },
+        "posterior_rate_two_stage": {
+          "kept_counts_hist": {
+            "3": 24,
+            "4": 40,
+            "5": 30,
+            "6": 6
+          },
+          "fallback_count": 0
+        }
+      },
+      "rows": [
+        {
+          "case": "P16-C2",
+          "phi": "identity",
+          "policy": "observational",
+          "true_mass_mean": 0.499588,
+          "true_mass_se": 0.032429,
+          "map_true_rate": 0.58,
+          "paired_z_vs_random": -0.734,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": 0.416,
+          "mean_log_bf": 0.1694,
+          "log_bf_se": 0.1958
+        },
+        {
+          "case": "P16-C2",
+          "phi": "identity",
+          "policy": "random",
+          "true_mass_mean": 0.508618,
+          "true_mass_se": 0.034225,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.734,
+          "paired_z_vs_rate_two_stage": 1.061,
+          "mean_log_bf": 0.2366,
+          "log_bf_se": 0.2047
+        },
+        {
+          "case": "P16-C2",
+          "phi": "identity",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.497003,
+          "true_mass_se": 0.033347,
+          "map_true_rate": 0.56,
+          "paired_z_vs_random": -1.282,
+          "paired_z_vs_obs": -0.218,
+          "paired_z_vs_rate_two_stage": 0.124,
+          "mean_log_bf": 0.1457,
+          "log_bf_se": 0.1967
+        },
+        {
+          "case": "P16-C2",
+          "phi": "identity",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.495602,
+          "true_mass_se": 0.033322,
+          "map_true_rate": 0.58,
+          "paired_z_vs_random": -1.061,
+          "paired_z_vs_obs": -0.416,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.125,
+          "log_bf_se": 0.1982
+        },
+        {
+          "case": "P16-C2",
+          "phi": "identity",
+          "policy": "posterior_rate_two_stage",
+          "true_mass_mean": 0.500839,
+          "true_mass_se": 0.033731,
+          "map_true_rate": 0.56,
+          "paired_z_vs_random": -0.635,
+          "paired_z_vs_obs": 0.126,
+          "paired_z_vs_rate_two_stage": 0.964,
+          "mean_log_bf": 0.1944,
+          "log_bf_se": 0.2011
+        }
+      ]
+    },
+    {
+      "case": "P16-C3",
+      "q": 8,
+      "budget_n": 100,
+      "phi": "identity",
+      "oracle_supergraph_dropped_indices": [
+        4
+      ],
+      "filter_diagnostics": {
+        "rate_oracle": {
+          "dropped_counts_hist": {
+            "1": 65,
+            "2": 19,
+            "3": 13,
+            "4": 2,
+            "5": 1
+          },
+          "fallback_count": 0
+        },
+        "rate_two_stage": {
+          "dropped_counts_hist": {
+            "0": 15,
+            "1": 39,
+            "2": 20,
+            "3": 21,
+            "4": 3,
+            "5": 2
+          },
+          "fallback_count": 0
+        },
+        "posterior_rate_two_stage": {
+          "kept_counts_hist": {
+            "2": 5,
+            "3": 22,
+            "4": 25,
+            "5": 29,
+            "6": 14,
+            "7": 5
+          },
+          "fallback_count": 0
+        }
+      },
+      "rows": [
+        {
+          "case": "P16-C3",
+          "phi": "identity",
+          "policy": "observational",
+          "true_mass_mean": 0.477306,
+          "true_mass_se": 0.032271,
+          "map_true_rate": 0.56,
+          "paired_z_vs_random": -0.689,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": -2.76,
+          "mean_log_bf": 0.1409,
+          "log_bf_se": 0.184
+        },
+        {
+          "case": "P16-C3",
+          "phi": "identity",
+          "policy": "random",
+          "true_mass_mean": 0.486742,
+          "true_mass_se": 0.033189,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.689,
+          "paired_z_vs_rate_two_stage": -1.25,
+          "mean_log_bf": 0.1871,
+          "log_bf_se": 0.1858
+        },
+        {
+          "case": "P16-C3",
+          "phi": "identity",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.505688,
+          "true_mass_se": 0.034258,
+          "map_true_rate": 0.57,
+          "paired_z_vs_random": 1.695,
+          "paired_z_vs_obs": 1.911,
+          "paired_z_vs_rate_two_stage": -0.136,
+          "mean_log_bf": 0.29,
+          "log_bf_se": 0.1897
+        },
+        {
+          "case": "P16-C3",
+          "phi": "identity",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.508044,
+          "true_mass_se": 0.033998,
+          "map_true_rate": 0.61,
+          "paired_z_vs_random": 1.25,
+          "paired_z_vs_obs": 2.76,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.2572,
+          "log_bf_se": 0.1956
+        },
+        {
+          "case": "P16-C3",
+          "phi": "identity",
+          "policy": "posterior_rate_two_stage",
+          "true_mass_mean": 0.499067,
+          "true_mass_se": 0.033807,
+          "map_true_rate": 0.6,
+          "paired_z_vs_random": 0.758,
+          "paired_z_vs_obs": 2.065,
+          "paired_z_vs_rate_two_stage": -1.384,
+          "mean_log_bf": 0.1992,
+          "log_bf_se": 0.194
+        }
+      ]
+    },
+    {
+      "case": "P16-C5",
+      "q": 5,
+      "budget_n": 100,
+      "phi": "tanh",
+      "oracle_supergraph_dropped_indices": [
+        6,
+        7
+      ],
+      "filter_diagnostics": {
+        "rate_oracle": {
+          "dropped_counts_hist": {
+            "2": 30,
+            "3": 18,
+            "4": 32,
+            "5": 11,
+            "6": 7,
+            "7": 2
+          },
+          "fallback_count": 2
+        },
+        "rate_two_stage": {
+          "dropped_counts_hist": {
+            "0": 22,
+            "2": 9,
+            "3": 6,
+            "4": 28,
+            "5": 26,
+            "6": 5,
+            "7": 4
+          },
+          "fallback_count": 4
+        },
+        "posterior_rate_two_stage": {
+          "kept_counts_hist": {
+            "5": 3,
+            "6": 11,
+            "7": 27,
+            "8": 59
+          },
+          "fallback_count": 0
+        }
+      },
+      "rows": [
+        {
+          "case": "P16-C5",
+          "phi": "tanh",
+          "policy": "observational",
+          "true_mass_mean": 0.238198,
+          "true_mass_se": 0.012634,
+          "map_true_rate": 0.28,
+          "paired_z_vs_random": -1.646,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": -0.823,
+          "mean_log_bf": -0.6157,
+          "log_bf_se": 0.0922
+        },
+        {
+          "case": "P16-C5",
+          "phi": "tanh",
+          "policy": "random",
+          "true_mass_mean": 0.255723,
+          "true_mass_se": 0.015525,
+          "map_true_rate": 0.31,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 1.646,
+          "paired_z_vs_rate_two_stage": 0.874,
+          "mean_log_bf": -0.6076,
+          "log_bf_se": 0.1079
+        },
+        {
+          "case": "P16-C5",
+          "phi": "tanh",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.270143,
+          "true_mass_se": 0.016668,
+          "map_true_rate": 0.31,
+          "paired_z_vs_random": 1.793,
+          "paired_z_vs_obs": 2.822,
+          "paired_z_vs_rate_two_stage": 1.958,
+          "mean_log_bf": -0.5196,
+          "log_bf_se": 0.1001
+        },
+        {
+          "case": "P16-C5",
+          "phi": "tanh",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.245274,
+          "true_mass_se": 0.014532,
+          "map_true_rate": 0.26,
+          "paired_z_vs_random": -0.874,
+          "paired_z_vs_obs": 0.823,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": -0.6668,
+          "log_bf_se": 0.0982
+        },
+        {
+          "case": "P16-C5",
+          "phi": "tanh",
+          "policy": "posterior_rate_two_stage",
+          "true_mass_mean": 0.248741,
+          "true_mass_se": 0.014224,
+          "map_true_rate": 0.26,
+          "paired_z_vs_random": -0.634,
+          "paired_z_vs_obs": 1.642,
+          "paired_z_vs_rate_two_stage": 0.629,
+          "mean_log_bf": -0.5876,
+          "log_bf_se": 0.0949
+        }
+      ]
+    }
+  ]
+}

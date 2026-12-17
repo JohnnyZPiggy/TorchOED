@@ -18,4 +18,5 @@ def test_maximin_cuda_cpu_subsolve_matches_cpu():
     assert res_cpu["reason"] == "certified"
     assert res_cuda["reason"] == "certified"
     assert res_cuda["weights"].device == F_cuda.device
-    assert abs(float(res_cuda["ratio_bound"]) - float(res_cpu["ratio_bound"])) <= 1e-9
+    # CUDA and CPU certificate scans round differently; both are certified at tol = 1e-6 (#2112).
+    assert abs(float(res_cuda["ratio_bound"]) - float(res_cpu["ratio_bound"])) <= 1e-7

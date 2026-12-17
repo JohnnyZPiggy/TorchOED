@@ -1,5 +1,8 @@
 """Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
+import itertools
+import math
+
 import torch
 
 from .solvers.interior_point import _interior_maximin
@@ -777,3 +780,64 @@ def graph_rate_allocation(
         if val > best_val:
             best_val, best_xi, best_rates = val, xi.clone(), cur_rates.clone()
     return {"weights": best_xi, "value": best_val, "rates": best_rates, "iterations": max_iter}
+
+
+_GL512_CACHE: tuple[torch.Tensor, torch.Tensor] | None = None
+
+
+def _gl_nodes_512() -> tuple[torch.Tensor, torch.Tensor]:
+    global _GL512_CACHE
+    if _GL512_CACHE is None:
+        k = torch.arange(1, 512, dtype=torch.float64)
+        beta = k / torch.sqrt(4.0 * k * k - 1.0)
+        J = torch.diag(beta, 1) + torch.diag(beta, -1)
+        x, V = torch.linalg.eigh(J)
+        _GL512_CACHE = (6.0 * (x + 1.0), 12.0 * (V[0] ** 2))
+    return _GL512_CACHE
+
+
+def graph_pair_information(covs: list[list[torch.Tensor]], prior: torch.Tensor, counts: torch.Tensor) -> float:
+    """Exact mutual information for K = 2 zero-mean Gaussian candidates under any prior (§294 (a)–(c))."""
+    if len(covs) != 2:
+        raise ValueError("graph_pair_information requires exactly 2 candidates")
+    p = float(prior[1].item())
+    if p <= 0.0 or p >= 1.0:
+        return 0.0
+    t, w = _gl_nodes_512()
+    z = torch.complex(torch.full_like(t, 0.5), t)
+    one_minus_z = 1.0 - z
+    log_c = torch.zeros_like(z)
+    for idx in range(len(covs[0])):
+        cnt = float(counts[idx].item())
+        if cnt == 0.0:
+            continue
+        L = torch.linalg.cholesky(covs[0][idx])
+        M = torch.linalg.solve_triangular(L, covs[1][idx], upper=False)
+        M = torch.linalg.solve_triangular(L, M.T, upper=False).T
+        lam = torch.linalg.eigvalsh(0.5 * (M + M.T)).to(device=t.device, dtype=torch.float64)
+        log_lam = torch.log(lam)[:, None]
+        term = 0.5 * (one_minus_z[None, :] * log_lam - torch.log(one_minus_z[None, :] * lam[:, None] + z[None, :]))
+        log_c = log_c + cnt * term.sum(dim=0)
+    a = math.log(p / (1.0 - p))
+    h_p = -p * math.log(p) - (1.0 - p) * math.log1p(-p)
+    integrand = torch.exp(torch.complex(torch.zeros_like(t), t * a) + log_c).real / ((0.25 + t * t) * torch.cosh(math.pi * t))
+    return float(h_p - math.sqrt(p * (1.0 - p)) * float((w * integrand).sum().item()))
+
+
+def graph_pair_allocation(covs: list[list[torch.Tensor]], prior: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]:
+    """Exact for K = 2 zero-mean Gaussian candidates (§294), cost binomial(n + T - 1, n) evaluations."""
+    if len(covs) != 2:
+        raise ValueError("graph_pair_allocation requires exactly 2 candidates")
+    T = len(covs[0])
+    allocs: list[list[int]] = []
+    vals: list[float] = []
+    for combo in itertools.combinations_with_replacement(range(T), n):
+        cnt = [0] * T
+        for idx in combo:
+            cnt[idx] += 1
+        allocs.append(cnt)
+        vals.append(graph_pair_information(covs, prior, torch.tensor(cnt, dtype=torch.float64)))
+    alloc_t = torch.tensor(allocs, dtype=torch.long)
+    val_t = torch.tensor(vals, dtype=torch.float64)
+    best = int(torch.argmax(val_t).item())
+    return {"counts": alloc_t[best], "information": float(val_t[best].item()), "allocations": alloc_t, "values": val_t}

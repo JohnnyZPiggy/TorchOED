@@ -267,11 +267,11 @@ def box_maximin_design(
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
     master: str = "frank_wolfe",
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285).
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285, §289).
 
     Certifies tau* in [lower, upper] in standardized log-efficiency units:
     ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
-    A with ``whiten=True`` uses §285 (float64 bounds, not interval certificates).
+    A with ``whiten=True`` uses §285 and §289 (float64 bounds, not interval certificates).
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
     if criterion not in ("D", "A"):
@@ -362,6 +362,7 @@ def box_maximin_design(
                 box_a_bound(
                     b[3], b[4], b[5], w_t, b[2], reference_weights=b[6],
                     second_order=whiten,
+                    tangent_dual=whiten,
                     hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
                 )["l_a"]
                 for b in boxes

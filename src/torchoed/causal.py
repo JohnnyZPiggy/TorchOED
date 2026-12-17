@@ -649,3 +649,131 @@ def graph_posterior(
             log_marginal[k] = log_marginal[k] - L.diagonal().log().sum() + 0.5 * (u @ u)
     log_pi = torch.zeros(K, dtype=torch.float64, device=dev) if prior is None else prior.log()
     return {"log_marginal": log_marginal, "posterior": torch.softmax(log_pi + log_marginal, dim=0)}
+
+
+def _pooled_graph_kl(
+    moments: list[list[list[tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None]]],
+    targets: list[tuple[int, ...]], sigma: torch.Tensor, xi: torch.Tensor, *, with_grad: bool = False,
+) -> tuple[torch.Tensor, torch.Tensor | None]:
+    K, M, q, dev, s2 = len(moments), len(targets), int(sigma.shape[0]), sigma.device, sigma.square()
+    rates = torch.zeros(K, dtype=torch.float64, device=dev)
+    all_betas: list[list[torch.Tensor | None]] = [[None] * q for _ in range(K)]
+    for k in range(K):
+        total = torch.tensor(0.0, dtype=torch.float64, device=dev)
+        for j in range(q):
+            act = [(t_i, moments[k][t_i][j]) for t_i in range(M) if moments[k][t_i][j] is not None]
+            if not act:
+                continue
+            r_j = sum((xi[t_i] for t_i, _ in act), torch.tensor(0.0, dtype=torch.float64, device=dev))
+            s_j = sum((xi[t_i] * m[2] for t_i, m in act), torch.tensor(0.0, dtype=torch.float64, device=dev))
+            pj = int(act[0][1][1].shape[0])
+            if pj == 0:
+                total = total + (s_j - r_j * s2[j]) / (2.0 * s2[j])
+            else:
+                C_j = sum((xi[t_i] * m[0] for t_i, m in act), torch.zeros((pj, pj), dtype=torch.float64, device=dev))
+                d_j = sum((xi[t_i] * m[1] for t_i, m in act), torch.zeros((pj,), dtype=torch.float64, device=dev))
+                beta = torch.linalg.pinv(C_j) @ d_j
+                total = total + (s_j - (d_j @ beta) - r_j * s2[j]) / (2.0 * s2[j])
+                all_betas[k][j] = beta
+        rates[k] = total
+    if not with_grad:
+        return rates, None
+    km = int(torch.argmin(rates).item())
+    sg = torch.zeros(M, dtype=torch.float64, device=dev)
+    for t_i in range(M):
+        acc = torch.tensor(0.0, dtype=torch.float64, device=dev)
+        for j in range(q):
+            m = moments[km][t_i][j]
+            if m is None:
+                continue
+            C_jt, d_jt, s_jt = m
+            b_j = all_betas[km][j]
+            acc = acc + ((s_jt - s2[j]) if b_j is None else (s_jt - 2.0 * (b_j @ d_jt) + (b_j @ (C_jt @ b_j)) - s2[j])) / (2.0 * s2[j])
+        sg[t_i] = acc
+    return rates, sg
+
+
+def graph_kl_rates(
+    weights: torch.Tensor, parents: torch.Tensor, alternatives: torch.Tensor,
+    sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
+    phi: str = "identity", kappa: float = 1.0, draws: int = 0, generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | list[list[list[tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None]]]]:
+    """Exact (identity) or Monte Carlo (tanh) per-unit KL discrimination rates and moments (§286 (a))."""
+    if (weights.ndim != 2 or weights.dtype != torch.float64 or weights.shape[0] != weights.shape[1]
+            or parents.dtype != torch.bool or parents.shape != weights.shape
+            or alternatives.dtype != torch.bool or alternatives.ndim != 3 or alternatives.shape[0] < 1
+            or alternatives.shape[1:] != weights.shape
+            or sigma.dtype != torch.float64 or sigma.shape != (weights.shape[0],) or bool((sigma <= 0.0).any())
+            or not targets or kappa <= 0.0 or phi not in ("identity", "tanh")):
+        raise ValueError("invalid graph_kl_rates inputs")
+    if phi == "tanh" and draws <= 0:
+        raise ValueError("draws must be positive for phi='tanh'")
+    K, q, M, dev = int(alternatives.shape[0]), int(weights.shape[0]), len(targets), weights.device
+    W_a = torch.where(parents, weights, torch.zeros_like(weights))
+    pa_alt = [[torch.nonzero(alternatives[k, j], as_tuple=False).flatten() for j in range(q)] for k in range(K)]
+    t_sets = [set(T) for T in targets]
+    if phi == "identity":
+        covs = scm_covariances(W_a, targets, sigma, s=kappa)
+        zz_list, zx_list, xx_list = covs, covs, [S.diagonal() for S in covs]
+    else:
+        pa_a, topo = _topo_order(parents)
+        zz_list, zx_list, xx_list = [], [], []
+        for T_set in t_sets:
+            zz, zx, xx = torch.zeros((q, q), dtype=torch.float64, device=dev), torch.zeros((q, q), dtype=torch.float64, device=dev), torch.zeros(q, dtype=torch.float64, device=dev)
+            for start in range(0, draws, 100_000):
+                B = min(100_000, draws - start)
+                X = torch.empty((B, q), dtype=torch.float64, device=dev)
+                for j in topo:
+                    noise = torch.randn((B,), dtype=torch.float64, device=dev, generator=generator)
+                    if j in T_set:
+                        X[:, j] = float(kappa) * noise
+                    else:
+                        X[:, j] = (torch.tanh(X[:, pa_a[j]]) @ W_a[j, pa_a[j]] if pa_a[j] else 0.0) + sigma[j] * noise
+                Z = torch.tanh(X)
+                zz, zx, xx = zz + Z.T @ Z, zx + Z.T @ X, xx + (X * X).sum(dim=0)
+            zz_list.append(zz / draws); zx_list.append(zx / draws); xx_list.append(xx / draws)
+    s2, rates = sigma.square(), torch.zeros((K, M), dtype=torch.float64, device=dev)
+    moments = [[[None for _ in range(q)] for _ in range(M)] for _ in range(K)]
+    for k in range(K):
+        for t_i, T_set in enumerate(t_sets):
+            ZZ, ZX, XX, acc = zz_list[t_i], zx_list[t_i], xx_list[t_i], torch.tensor(0.0, dtype=torch.float64, device=dev)
+            for j in range(q):
+                if j in T_set:
+                    continue
+                P = pa_alt[k][j]
+                C_jt, d_jt, s_jt = ZZ[P][:, P], ZX[P, j], XX[j]
+                moments[k][t_i][j] = (C_jt, d_jt, s_jt)
+                acc = acc + ((s_jt - s2[j]) if P.numel() == 0 else (s_jt - (d_jt @ (torch.linalg.pinv(C_jt) @ d_jt)) - s2[j])) / (2.0 * s2[j])
+            rates[k, t_i] = acc
+    return {"rates": rates, "moments": moments}
+
+
+def graph_rate_allocation(
+    weights: torch.Tensor, parents: torch.Tensor, alternatives: torch.Tensor,
+    sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
+    phi: str = "identity", kappa: float = 1.0, draws: int = 0,
+    generator: torch.Generator | None = None, max_iter: int = 2000,
+) -> dict[str, torch.Tensor | float | int]:
+    """Maximise min_k K_xi(a, b_k) over the intervention simplex by entropic mirror ascent (§286 (b)).
+
+    No optimality certificate is claimed.
+    """
+    if max_iter < 1:
+        raise ValueError("max_iter must be >= 1")
+    out = graph_kl_rates(weights, parents, alternatives, sigma, targets,
+                         phi=phi, kappa=kappa, draws=draws, generator=generator)
+    moments, M, dev = out["moments"], len(targets), weights.device
+    xi = torch.full((M,), 1.0 / M, dtype=torch.float64, device=dev)
+    cur_rates, sg = _pooled_graph_kl(moments, targets, sigma, xi, with_grad=True)
+    if bool((alternatives == parents.unsqueeze(0)).all(dim=(-2, -1)).any()) or bool((cur_rates <= 1e-14).any()):
+        raise ValueError("indistinguishable alternative (K_xi == 0 for all xi)")
+    best_xi, best_rates, best_val = xi.clone(), cur_rates.clone(), float(cur_rates.min().item())
+    for t in range(max_iter):
+        eta = 0.5 / ((t + 1) ** 0.5)
+        xi = xi * torch.exp(eta * (sg - sg.max()))
+        xi = xi / xi.sum()
+        cur_rates, sg = _pooled_graph_kl(moments, targets, sigma, xi, with_grad=(t + 1 < max_iter))
+        val = float(cur_rates.min().item())
+        if val > best_val:
+            best_val, best_xi, best_rates = val, xi.clone(), cur_rates.clone()
+    return {"weights": best_xi, "value": best_val, "rates": best_rates, "iterations": max_iter}

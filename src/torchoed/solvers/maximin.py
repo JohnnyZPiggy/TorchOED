@@ -156,6 +156,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     uses an active set and evaluates the §161–§162 certificate on all m candidates;
     the returned certificate is always the §161–§162 enclosure at the returned design.
     D/A local optima that stop short of 1 − local_tol are polished by an interior-point solve on their support, certified on all candidates.
+    On CUDA the active-set sub-solves run on the CPU (small dense problems).
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
@@ -177,11 +178,15 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
             raise ValueError("interior requires initial_weights=None")
         if m > 2_000:
             local, bounds, supp = _maximin_locals(F, criterion, B, local_tol, local_max_iter, return_support=True)
-            return _maximin_active_set(
-                F, criterion, B, local, bounds, supp,
-                lambda Fs, sub_tol: _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter),
-                tol,
-            )
+            def _solve_sub(Fs, sub_tol):
+                if Fs.device.type == "cpu":
+                    return _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter)
+                res = _maximin_interior(
+                    Fs.to("cpu"), criterion, None if B is None else B.to("cpu"),
+                    local.to("cpu"), bounds.to("cpu"), sub_tol, max_iter,
+                )
+                return {k: v.to(Fs.device) if isinstance(v, torch.Tensor) else v for k, v in res.items()}
+            return _maximin_active_set(F, criterion, B, local, bounds, supp, _solve_sub, tol)
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
         return _maximin_interior(F, criterion, B, local, bounds, tol, max_iter)
     w = F.new_full((m,), 1/m) if initial_weights is None else initial_weights.clone()

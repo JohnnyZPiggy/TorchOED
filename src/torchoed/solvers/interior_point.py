@@ -85,7 +85,7 @@ def _interior_maximin(
 def _maximin_active_set(
     F: torch.Tensor, criterion: str, B: torch.Tensor | None, local: torch.Tensor,
     bounds: torch.Tensor, init_support: torch.Tensor, solve_sub: Callable[[torch.Tensor, float], dict],
-    tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40,
+    tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40, scan: str = "float64",
 ) -> dict[str, torch.Tensor | float | int | str]:
     """Active-set wrapper around _maximin_interior for m > 2 000 with full-set §161–§162 certificates."""
     _, m, p = F.shape
@@ -105,7 +105,7 @@ def _maximin_active_set(
         ws, lam = sol["weights"], sol["lam"]
         w = torch.zeros(m, dtype=F.dtype, device=dev)
         w[S] = ws
-        sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds)
+        sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds, scan=scan)
         h = (lam[:, None] * sens / (p if criterion == "D" else local[:, None])).sum(0)
         thresh = 1.0 if criterion == "D" else float((lam * cert["scenario_values"] / local).sum())
         rb = cert["ratio_bound"]

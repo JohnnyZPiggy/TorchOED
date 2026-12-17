@@ -3,11 +3,62 @@ from collections.abc import Callable
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
-from ..operators.information import weighted_information
+from ..operators.information import (
+    _sensitivities_f32_a,
+    _sensitivities_f32_apriori,
+    weighted_information,
+)
 
 
-def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds):
+def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="float64"):
     K, _, p = F.shape
+    if scan == "float32":
+        values, sensitivities, lowers, uppers, H_list = [], [], [], [], []
+        for X in F:
+            M = weighted_information(X, weights, max_elements=max(1_000_000, X.numel()))
+            H_list.append(torch.cholesky_inverse(torch.linalg.cholesky(M)))
+            values.append(d_optimality(M) if criterion == "D" else -a_optimality(M))
+            if criterion == "D":
+                r32 = _sensitivities_f32_apriori(X, M)
+                q_k, lo_k, hi_k = r32["d"], r32["lower"], r32["upper"]
+            else:
+                r32 = _sensitivities_f32_a(X, M)
+                q_k, c_a = r32["a"], r32["coefficient"]
+                if not (0.0 <= c_a < 1.0):
+                    lo_k = torch.zeros_like(q_k)
+                    hi_k = torch.full_like(q_k, float("inf"))
+                else:
+                    lo_k = (q_k * (1.0 - c_a)).clamp_min(0.0)
+                    hi_k = q_k * (1.0 + c_a)
+            sensitivities.append(q_k)
+            lowers.append(lo_k)
+            uppers.append(hi_k)
+        values = torch.stack(values)
+        # Holds float32-derived q (float64) off S* and exact float64 sensitivities on S*.
+        sensitivity = torch.stack(sensitivities)
+        c = lam / p if criterion == "D" else lam / local
+        eps_sum = 2.0 * K * (2.0 ** -53)
+        Lw = (c[:, None] * torch.stack(lowers)).sum(0) * (1.0 - eps_sum)
+        Hw = (c[:, None] * torch.stack(uppers)).sum(0) * (1.0 + eps_sum)
+        S_star = torch.nonzero(Hw >= Lw.max()).flatten()
+        for j in range(K):
+            Xs = F[j, S_star]
+            R = Xs @ H_list[j]
+            sensitivity[j, S_star] = (Xs * R).sum(1) if criterion == "D" else (R * R).sum(1)
+        max_weighted = (c[:, None] * sensitivity[:, S_star]).sum(0).max()
+        if criterion == "D":
+            low = ((values - local + p * bounds.log()) / p).min()
+            high = (lam * (values - local) / p).sum() + max_weighted.log()
+            worst, ratio = low.exp(), (low - high).exp()
+        else:
+            T = (values / (bounds * local)).max()
+            cost = (lam * values / local).sum()
+            worst, ratio = 1 / T, cost.square() / max_weighted / T
+        return sensitivity, dict(
+            worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
+            scenario_values=values, local_values=local, local_bounds=bounds,
+            lam=lam, scan_candidates=int(S_star.numel()),
+        )
     values, sensitivities = [], []
     for j, X in enumerate(F):
         C = B[j] if criterion == "I" else torch.eye(p, dtype=F.dtype, device=F.device)

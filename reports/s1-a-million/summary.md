@@ -5,7 +5,7 @@
 - **Python / PyTorch:** 3.13.16 / 2.15.0+cpu
 - **Library SHA:** `d0ffe5b9fc06263e8b3727c6f867eeecdc86f2bc`
 - **S1-A3 F SHA-256:** `c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3`
-- **Total wall time:** 2962.38 s
+- **Total wall time:** 2962.38 s (exceeded the 30 min CPU budget because the Issue protocol's 6 × 300 s + 3 × 300 s caps allowed it — specification fault)
 
 ## Configuration Results (criterion A, tol = 1e-6, cap = 300 s)
 
@@ -18,15 +18,19 @@
 | `mirror_screen10` | 300.00 | — | — | FAIL | CAP | — |
 | `pdhg` | 300.00 | — | — | FAIL | CAP | — |
 
+Note: `multiplicative_screen10_f32` is invalid by construction (`gram="float32"` excludes screening, as the `ValueError` states) — a specification error in the Issue, not a run failure; the `CAP` rows (`pairwise`, `mirror_screen10`, `pdhg`) include process start-up and `F` generation in the 300 s cap.
+
 ## Convergence Curves (200-iter warm-start chunks, cap 300 s)
 
-### `pairwise` (projection to `1 - 1e-6`: n/a)
+Note: each curve subprocess is killed after 300 s of process wall time (including `F` generation, hashing, and every chunk's setup), while `Cum. s` sums only the solver calls (ending at 70–82 s well before `1 - 1e-6`), and each warm-started chunk restarts solver setup (first chunk 46–70 s for 200 iterations vs. 6401 `away` iterations in 63.91 s in one call).
+
+### `pairwise` (projection to `1 - 1e-6`: not meaningful (chunk restarts; see note))
 
 | Cum. s | Iterations | `efficiency_bound` | Support size |
 |---:|---:|---:|---:|
 | 69.98 | 200 | 0.97520569 | 45 |
 
-### `away_screen10` (projection to `1 - 1e-6`: ~147 s (extrapolated))
+### `away_screen10` (projection to `1 - 1e-6`: not meaningful (chunk restarts; see note))
 
 | Cum. s | Iterations | `efficiency_bound` | Support size |
 |---:|---:|---:|---:|
@@ -34,7 +38,7 @@
 | 75.15 | 400 | 0.98638781 | 51 |
 | 81.62 | 600 | 0.99420855 | 45 |
 
-### `multiplicative_screen10` (projection to `1 - 1e-6`: ~1872 s (extrapolated))
+### `multiplicative_screen10` (projection to `1 - 1e-6`: not meaningful (chunk restarts; see note))
 
 | Cum. s | Iterations | `efficiency_bound` | Support size |
 |---:|---:|---:|---:|
@@ -58,4 +62,4 @@
 
 ## Summary
 
-Certified within 300 s: `away_screen10` (63.91 s), `multiplicative_screen10` (65.12 s). Extrapolations from the last two curve points: `pairwise`: n/a; `away_screen10`: ~147 s (extrapolated); `multiplicative_screen10`: ~1872 s (extrapolated).
+Certified within 300 s: `away_screen10` (63.91 s), `multiplicative_screen10` (65.12 s). Curve extrapolations are not meaningful due to per-chunk solver restarts (see note under Convergence Curves).

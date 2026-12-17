@@ -83,6 +83,18 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
         Q = weighted_information(X, result['weights'])
         local.append(d_optimality(Q) if criterion == "D" else
                      -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))
+        if criterion in ("D", "A") and result['efficiency_bound'] < 1.0 - tol:
+            S = torch.nonzero(result['weights'] > 0).flatten()
+
+            def _eval(wn, ln, it, X=X, S=S):
+                r = approximate_design(X, criterion, tol=tol, max_iter=0,
+                                       initial_weights=X.new_zeros(X.shape[0]).index_copy_(0, S, wn))
+                return r['efficiency_bound'], r['efficiency_bound'] >= 1.0 - tol, r
+            polish = _maximin_interior(X[S][None], criterion, None, local[-1][None], X.new_ones(1), tol, max_iter, evaluate=_eval)
+            if polish['efficiency_bound'] > result['efficiency_bound']:
+                result = polish
+                Q = weighted_information(X, result['weights'])
+                local[-1] = d_optimality(Q) if criterion == "D" else -a_optimality(Q)
         bounds.append(result['efficiency_bound'])
         if return_support:
             supp.append(torch.nonzero(result['weights'] > 1e-9).flatten())
@@ -90,7 +102,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
     return (*out, torch.cat(supp).unique() if supp else F.new_empty((0,), dtype=torch.long)) if return_support else out
 
 
-def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter):
+def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=None):
     K, m, p = F.shape
     iu = torch.triu_indices(p, p, device=F.device)
     c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
@@ -123,8 +135,9 @@ def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter):
                        ratio_bound=cert["ratio_bound"], iterations=it, temperature=0.0, reason="max_iter")
         return cert["ratio_bound"], cert["ratio_bound"] >= 1.0 - tol, payload
 
-    best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle, evaluate=_eval, max_iter=max_iter)
-    return {**best, "iterations": iters, "reason": reason}
+    best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle,
+                                            evaluate=_eval if evaluate is None else evaluate, max_iter=max_iter)
+    return best if evaluate is not None else {**best, "iterations": iters, "reason": reason}
 
 
 def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | None = None,
@@ -142,6 +155,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     method="interior" runs a primal-dual interior-point search (D, A, or I); for m > 2 000 it
     uses an active set and evaluates the §161–§162 certificate on all m candidates;
     the returned certificate is always the §161–§162 enclosure at the returned design.
+    D/A local optima that stop short of 1 − local_tol are polished by an interior-point solve on their support, certified on all candidates.
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):

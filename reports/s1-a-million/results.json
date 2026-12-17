@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "cores": 16,
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "torch": "2.15.0+cpu",
+    "library_sha": "d0ffe5b9fc06263e8b3727c6f867eeecdc86f2bc",
+    "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+    "wall_total_s": 2962.38
+  },
+  "configs": [
+    {
+      "name": "pairwise",
+      "kwargs": {
+        "method": "pairwise"
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 300.0,
+      "iterations": null,
+      "efficiency_bound": null,
+      "pass": false,
+      "reason": "CAP",
+      "peak_rss_mb": null
+    },
+    {
+      "name": "away_screen10",
+      "kwargs": {
+        "method": "away",
+        "screen_every": 10
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 63.908,
+      "iterations": 6401,
+      "efficiency_bound": 0.9999990766891231,
+      "pass": true,
+      "reason": "CONVERGED",
+      "peak_rss_mb": 821.88
+    },
+    {
+      "name": "multiplicative_screen10",
+      "kwargs": {
+        "method": "multiplicative",
+        "screen_every": 10
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 65.12,
+      "iterations": 25457,
+      "efficiency_bound": 0.9999990000317708,
+      "pass": true,
+      "reason": "CONVERGED",
+      "peak_rss_mb": 693.86
+    },
+    {
+      "name": "multiplicative_screen10_f32",
+      "kwargs": {
+        "method": "multiplicative",
+        "screen_every": 10,
+        "gram": "float32"
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 0.148,
+      "iterations": null,
+      "efficiency_bound": null,
+      "pass": false,
+      "reason": "ValueError: float32 Gram requires multiplicative or away D, or multiplicative A, 2D F, B is None and no screening",
+      "peak_rss_mb": 400.2
+    },
+    {
+      "name": "mirror_screen10",
+      "kwargs": {
+        "method": "mirror",
+        "screen_every": 10
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 300.0,
+      "iterations": null,
+      "efficiency_bound": null,
+      "pass": false,
+      "reason": "CAP",
+      "peak_rss_mb": null
+    },
+    {
+      "name": "pdhg",
+      "kwargs": {
+        "method": "pdhg"
+      },
+      "f_sha256": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+      "wall_s": 300.0,
+      "iterations": null,
+      "efficiency_bound": null,
+      "pass": false,
+      "reason": "CAP",
+      "peak_rss_mb": null
+    }
+  ],
+  "curves": {
+    "pairwise": {
+      "name": "pairwise",
+      "points": [
+        {
+          "cum_s": 69.984,
+          "iterations": 200,
+          "efficiency_bound": 0.9752056920146239,
+          "support_size": 45
+        }
+      ],
+      "peak_rss_mb": null
+    },
+    "away_screen10": {
+      "name": "away_screen10",
+      "points": [
+        {
+          "cum_s": 55.778,
+          "iterations": 200,
+          "efficiency_bound": 0.9698261566980315,
+          "support_size": 49
+        },
+        {
+          "cum_s": 75.153,
+          "iterations": 400,
+          "efficiency_bound": 0.9863878116940207,
+          "support_size": 51
+        },
+        {
+          "cum_s": 81.625,
+          "iterations": 600,
+          "efficiency_bound": 0.9942085516590273,
+          "support_size": 45
+        }
+      ],
+      "peak_rss_mb": null
+    },
+    "multiplicative_screen10": {
+      "name": "multiplicative_screen10",
+      "points": [
+        {
+          "cum_s": 46.151,
+          "iterations": 200,
+          "efficiency_bound": 0.9948687111755068,
+          "support_size": 748
+        },
+        {
+          "cum_s": 51.978,
+          "iterations": 400,
+          "efficiency_bound": 0.996768262546427,
+          "support_size": 197
+        },
+        {
+          "cum_s": 57.655,
+          "iterations": 600,
+          "efficiency_bound": 0.9985634842945692,
+          "support_size": 117
+        },
+        {
+          "cum_s": 63.209,
+          "iterations": 800,
+          "efficiency_bound": 0.9994893934464646,
+          "support_size": 89
+        },
+        {
+          "cum_s": 68.846,
+          "iterations": 1000,
+          "efficiency_bound": 0.9996608188649174,
+          "support_size": 79
+        },
+        {
+          "cum_s": 74.446,
+          "iterations": 1200,
+          "efficiency_bound": 0.9996669018098975,
+          "support_size": 72
+        }
+      ],
+      "peak_rss_mb": null
+    }
+  },
+  "profile": {
+    "method": "time.perf_counter (torch.profiler exceeded 300s / >30% overhead)",
+    "total_200_s": 29.621,
+    "sensitivity_scan_s": 29.586,
+    "line_search_s": 0.008,
+    "weight_update_s": 0.027,
+    "sensitivity_scan_pct": 99.88,
+    "line_search_pct": 0.03,
+    "weight_update_pct": 0.09
+  }
+}

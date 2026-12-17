@@ -188,18 +188,22 @@ def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor
         zero, one = prior.new_tensor(0.0), prior.new_tensor(1.0)
         return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
                 "upper_bhattacharyya": zero, "ratio_certificate": one, "guarantee": one}
-    M = 1.0 / prior.min()
-    B = 2.0 * (M * M.log() - M + 1.0) / ((1.0 + M.rsqrt()) * (M.sqrt() - 1.0).square())
     w2 = prior[:, None] * prior[None, :]
     s = (w2 * (1.0 - rho)).sum().clamp(0.0, 1.0)
-    upper_bhat = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s), B * s))
     L_pi = lower if alpha == 0.5 else -(prior * torch.logsumexp(-c_b + log_pi[None, :], dim=1)).sum()
-    rho_min = torch.exp(-c_b_t.max(dim=2).values).clone()
-    rho_min.fill_diagonal_(1.0)
-    s_max = (w2 * (1.0 - rho_min.pow(counts.sum()))).sum().clamp(0.0, 1.0)
-    u_max = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s_max), B * s_max))
-    ratio_cert = torch.maximum(L_pi / H, torch.where(u_max > 0.0, L_pi / u_max, prior.new_tensor(1.0)))
-    guarantee = torch.maximum(0.5 / M, 1.0 / B)
+    M = 1.0 / prior[prior > 0.0].min()
+    if not bool(torch.isfinite(M * M.log())):
+        upper_bhat = torch.where(s > 0.0, H, prior.new_zeros(()))
+        ratio_cert, guarantee = L_pi / H, prior.new_zeros(())
+    else:
+        B = 2.0 * (M * M.log() - M + 1.0) / ((1.0 + M.rsqrt()) * (M.sqrt() - 1.0).square())
+        upper_bhat = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s), B * s))
+        rho_min = torch.exp(-c_b_t.max(dim=2).values).clone()
+        rho_min.fill_diagonal_(1.0)
+        s_max = (w2 * (1.0 - rho_min.pow(counts.sum()))).sum().clamp(0.0, 1.0)
+        u_max = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s_max), B * s_max))
+        ratio_cert = torch.maximum(L_pi / H, torch.where(u_max > 0.0, L_pi / u_max, prior.new_tensor(1.0)))
+        guarantee = torch.maximum(0.5 / M, 1.0 / B)
     return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
             "upper_bhattacharyya": upper_bhat, "ratio_certificate": ratio_cert, "guarantee": guarantee}
 

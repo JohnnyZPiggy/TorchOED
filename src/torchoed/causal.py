@@ -167,7 +167,10 @@ def _pairwise_divergences(covs: list[list[torch.Tensor]], alpha: float) -> tuple
 
 def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor, counts: torch.Tensor, *,
                              alpha: float = 0.5) -> dict[str, torch.Tensor]:
-    """Pairwise-divergence lower (L_alpha) and upper (U) bounds on I(G; D) (P16 gate §267 (a))."""
+    """Pairwise-divergence bounds on I(G; D) (P16 gates §267 (a), §296 (a)–(d)).
+
+    ``guarantee`` holds only when ``counts`` maximise ``L_pi`` over integer allocations with the same total.
+    """
     if not (0.0 < alpha < 1.0):
         raise ValueError("alpha must be in (0, 1)")
     kl_t, c_t = _pairwise_divergences(covs, alpha)
@@ -176,7 +179,33 @@ def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor
     log_pi = prior.log()
     lower = -(prior * torch.logsumexp(-chernoff + log_pi[None, :], dim=1)).sum()
     upper = -(prior * torch.logsumexp(-kl + log_pi[None, :], dim=1)).sum()
-    return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff}
+    c_b_t = c_t if alpha == 0.5 else _pairwise_divergences(covs, 0.5)[1]
+    c_b = chernoff if alpha == 0.5 else torch.einsum("klt,t->kl", c_b_t, counts)
+    rho = torch.exp(-c_b).clone()
+    rho.fill_diagonal_(1.0)
+    H = -(prior * torch.where(prior > 0.0, log_pi, prior.new_zeros(()))).sum()
+    if float(H.item()) <= 0.0:
+        zero, one = prior.new_tensor(0.0), prior.new_tensor(1.0)
+        return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
+                "upper_bhattacharyya": zero, "ratio_certificate": one, "guarantee": one}
+    w2 = prior[:, None] * prior[None, :]
+    s = (w2 * (1.0 - rho)).sum().clamp(0.0, 1.0)
+    L_pi = lower if alpha == 0.5 else -(prior * torch.logsumexp(-c_b + log_pi[None, :], dim=1)).sum()
+    M = 1.0 / prior[prior > 0.0].min()
+    if not bool(torch.isfinite(M * M.log())):
+        upper_bhat = torch.where(s > 0.0, H, prior.new_zeros(()))
+        ratio_cert, guarantee = L_pi / H, prior.new_zeros(())
+    else:
+        B = 2.0 * (M * M.log() - M + 1.0) / ((1.0 + M.rsqrt()) * (M.sqrt() - 1.0).square())
+        upper_bhat = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s), B * s))
+        rho_min = torch.exp(-c_b_t.max(dim=2).values).clone()
+        rho_min.fill_diagonal_(1.0)
+        s_max = (w2 * (1.0 - rho_min.pow(counts.sum()))).sum().clamp(0.0, 1.0)
+        u_max = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s_max), B * s_max))
+        ratio_cert = torch.maximum(L_pi / H, torch.where(u_max > 0.0, L_pi / u_max, prior.new_tensor(1.0)))
+        guarantee = torch.maximum(0.5 / M, 1.0 / B)
+    return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
+            "upper_bhattacharyya": upper_bhat, "ratio_certificate": ratio_cert, "guarantee": guarantee}
 
 
 def graph_allocation(covs: list[list[torch.Tensor]], prior: torch.Tensor, n: float, *, tol: float = 1e-10,
@@ -795,20 +824,40 @@ def _gl_nodes_512() -> tuple[torch.Tensor, torch.Tensor]:
     return _GL512_CACHE
 
 
-def _pair_g_terms(covs: list[list[torch.Tensor]]) -> torch.Tensor:
-    t, _ = _gl_nodes_512()
-    z = torch.complex(torch.full_like(t, 0.5), t)
-    one_minus_z = 1.0 - z
-    rows = []
+def _pair_eigvals(covs: list[list[torch.Tensor]]) -> list[torch.Tensor]:
+    lams = []
     for idx in range(len(covs[0])):
         L = torch.linalg.cholesky(covs[0][idx])
         M = torch.linalg.solve_triangular(L, covs[1][idx], upper=False)
         M = torch.linalg.solve_triangular(L, M.T, upper=False).T
-        lam = torch.linalg.eigvalsh(0.5 * (M + M.T)).to(device=t.device, dtype=torch.float64)
+        lams.append(torch.linalg.eigvalsh(0.5 * (M + M.T)).to(dtype=torch.float64))
+    return lams
+
+
+def _pair_g_terms(covs: list[list[torch.Tensor]], lams: list[torch.Tensor] | None = None) -> torch.Tensor:
+    t, _ = _gl_nodes_512()
+    z = torch.complex(torch.full_like(t, 0.5), t)
+    one_minus_z = 1.0 - z
+    rows = []
+    for lam_i in (_pair_eigvals(covs) if lams is None else lams):
+        lam = lam_i.to(device=t.device, dtype=torch.float64)
         log_lam = torch.log(lam)[:, None]
         term = 0.5 * (one_minus_z[None, :] * log_lam - torch.log(one_minus_z[None, :] * lam[:, None] + z[None, :]))
         rows.append(term.sum(dim=0))
     return torch.stack(rows, dim=0)
+
+
+def _pair_global_upper(lams: list[torch.Tensor], prior: torch.Tensor, n: int) -> float:
+    p = float(prior[1].item())
+    if p <= 0.0 or p >= 1.0:
+        return 0.0
+    a_max = max(float((0.5 * (1.0 / lam - 1.0 + torch.log(lam)).sum()).item()) for lam in lams)
+    b_max = max(float((0.5 * (lam - 1.0 - torch.log(lam)).sum()).item()) for lam in lams)
+    p_t = torch.tensor(p, dtype=torch.float64)
+    q_t = 1.0 - p_t
+    lp, lq = torch.log(p_t), torch.log(q_t)
+    u_n = -q_t * torch.logaddexp(lq, lp - n * a_max) - p_t * torch.logaddexp(lp, lq - n * b_max)
+    return float(u_n.item())
 
 
 def _pair_psi_and_grad(
@@ -846,15 +895,16 @@ def graph_pair_allocation(
 ) -> dict[str, torch.Tensor | float]:
     """K = 2 zero-mean Gaussian allocation by exact enumeration (§294) or real-count mirror ascent (§295).
 
-    For ``method="mirror"``, ``rounding_gap_bound`` bounds loss relative to the continuous point found;
-    not a global certificate (concavity on the simplex is open, §295 (c)).
+    U_N − Ψ(y) certifies the global additive suboptimality over all allocations with the same total (§297 (d)).
     """
     if len(covs) != 2:
         raise ValueError("graph_pair_allocation requires exactly 2 candidates")
     if method not in ("enumerate", "mirror"):
         raise ValueError("method must be 'enumerate' or 'mirror'")
     T = len(covs[0])
-    g_mat = _pair_g_terms(covs)
+    lams = _pair_eigvals(covs)
+    g_mat = _pair_g_terms(covs, lams)
+    u_n = _pair_global_upper(lams, prior, n)
     if method == "enumerate":
         allocs: list[list[int]] = []
         vals: list[float] = []
@@ -867,7 +917,11 @@ def graph_pair_allocation(
         alloc_t = torch.tensor(allocs, dtype=torch.long)
         val_t = torch.tensor(vals, dtype=torch.float64)
         best = int(torch.argmax(val_t).item())
-        return {"counts": alloc_t[best], "information": float(val_t[best].item()), "allocations": alloc_t, "values": val_t}
+        info = float(val_t[best].item())
+        return {
+            "counts": alloc_t[best], "information": info, "allocations": alloc_t, "values": val_t,
+            "global_upper_bound": u_n, "global_gap": float(u_n - info),
+        }
     n_f = float(n)
     starts = [torch.full((T,), 1.0 / T, dtype=torch.float64)] + [torch.eye(T, dtype=torch.float64)[i] for i in range(T)]
     best_val, best_xi = -float("inf"), starts[0].clone()
@@ -902,10 +956,6 @@ def graph_pair_allocation(
             e[i] = diff
             gap_bound += _pair_psi_and_grad(g_mat, prior, e)[0]
     info = _pair_psi_and_grad(g_mat, prior, y.to(torch.float64))[0]
-    return {
-        "counts": y,
-        "information": info,
-        "continuous_information": float(best_val),
-        "rounding_gap_bound": float(gap_bound),
-        "weights": best_xi,
-    }
+    return {"counts": y, "information": info, "continuous_information": float(best_val),
+            "rounding_gap_bound": float(gap_bound), "weights": best_xi,
+            "global_upper_bound": u_n, "global_gap": float(u_n - info)}

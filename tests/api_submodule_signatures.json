@@ -367,6 +367,16 @@
    "n",
    "POSITIONAL_OR_KEYWORD",
    ""
+  ],
+  [
+   "method",
+   "KEYWORD_ONLY",
+   "'enumerate'"
+  ],
+  [
+   "iters",
+   "KEYWORD_ONLY",
+   "500"
   ]
  ],
  "torchoed.causal.graph_pair_information": [

@@ -2639,6 +2639,11 @@
    "delta",
    "KEYWORD_ONLY",
    "0.5"
+  ],
+  [
+   "scan",
+   "KEYWORD_ONLY",
+   "'float64'"
   ]
  ],
  "maximin_rounding": [

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `wasserstein_robust_design(method="interior")` (§291, PR #2061).
+- Run `maximin_design`, `maximin_certificate`, and `box_maximin_design` at `m > 10⁶` candidates by sizing the internal element budget to the caller's `F` (PR #2069).
 - Add `kl_robust_design(method="interior")` (§291, PR #2054).
 - Polish D/A local optima short of `1 − local_tol` in `maximin_design` via a support-restricted interior solve, certified on all candidates (PR #2063).
 - Add P9 gate §289 and `box_a_bound(tangent_dual=True)` for O(R²) tangent-dual A-box bounds (PR #2044).

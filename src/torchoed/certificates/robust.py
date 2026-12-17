@@ -83,6 +83,35 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="flo
                 scenario_values=values, local_values=local, local_bounds=bounds, lam=lam)
 
 
+def _maximin_screen(
+    sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, p: int,
+) -> torch.Tensor:
+    """Safe candidate screening for finite-scenario standardized maximin D (§299 (f))."""
+    v_minus = (values - local + p * bounds.log()) / p
+    v_plus = (values - local) / p
+    L = v_minus.min()
+    q = (lam[:, None] * sens).sum(0).max() / p
+    g = ((lam * v_plus).sum() + q.log() - L).clamp_min(0.0)
+    t = sens.amax(1)
+    log_d = p * L + local - values
+    log_a = log_d + (p - 1) * torch.log((p - 1) / t) if p > 1 else log_d
+    pos = lam > 0
+    if bool(pos.any()):
+        s = p * g / lam[pos]
+        lo = -s - 1.0
+        hi = torch.zeros_like(s)
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            ge = (torch.exp(mid) - 1.0 - mid) >= s
+            lo = torch.where(ge, mid, lo)
+            hi = torch.where(ge, hi, mid)
+        log_a = log_a.clone()
+        log_a[pos] = torch.maximum(log_a[pos], q.log() + lo)
+    a = log_a.exp()
+    return (sens / a[:, None]).amax(0) < p * (1.0 - 1e-12)
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

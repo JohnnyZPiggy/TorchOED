@@ -11,7 +11,7 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds):
     values, sensitivities = [], []
     for j, X in enumerate(F):
         C = B[j] if criterion == "I" else torch.eye(p, dtype=F.dtype, device=F.device)
-        M = weighted_information(X, weights)
+        M = weighted_information(X, weights, max_elements=max(1_000_000, X.numel()))
         H = torch.cholesky_inverse(torch.linalg.cholesky(M))
         values.append(d_optimality(M) if criterion == "D" else
                       -a_optimality(M) if criterion == "A" else -i_optimality(M, C))

@@ -82,3 +82,71 @@ def test_boundary_three_candidates_raises() -> None:
         graph_pair_information([[eye], [eye], [eye]], torch.tensor([0.5, 0.5], dtype=DT), torch.tensor([1.0], dtype=DT))
     with pytest.raises(ValueError):
         graph_pair_allocation([[eye], [eye], [eye]], torch.tensor([0.5, 0.5], dtype=DT), n=1)
+
+
+def test_real_count_gradient_295b() -> None:
+    from torchoed.causal import _pair_g_terms, _pair_psi_and_grad
+
+    covs = [
+        [torch.eye(2, dtype=DT), torch.eye(1, dtype=DT)],
+        [torch.diag(torch.tensor([0.2, 3.0], dtype=DT)), torch.tensor([[5.0]], dtype=DT)],
+    ]
+    prior = torch.tensor([0.7, 0.3], dtype=DT)
+    counts = torch.tensor([1.7, 2.4], dtype=DT)
+    _, grad = _pair_psi_and_grad(_pair_g_terms(covs), prior, counts, need_grad=True)
+    assert grad is not None and bool((grad > 0.0).all())
+    h = 1e-4
+    for i in range(2):
+        e = torch.zeros(2, dtype=DT)
+        e[i] = h
+        fd = (graph_pair_information(covs, prior, counts + e) - graph_pair_information(covs, prior, counts - e)) / (2.0 * h)
+        assert math.isclose(float(grad[i].item()), fd, rel_tol=1e-6)
+
+
+def test_mirror_rounding_certificate_vs_enumeration_295d() -> None:
+    covs_290 = _family_290a()
+    for p in (1e-4, 1e-2):
+        prior = torch.tensor([1.0 - p, p], dtype=DT)
+        for n in (4, 8):
+            m_res = graph_pair_allocation(covs_290, prior, n, method="mirror")
+            e_res = graph_pair_allocation(covs_290, prior, n, method="enumerate")
+            assert m_res["information"] >= m_res["continuous_information"] - m_res["rounding_gap_bound"] - 1e-12
+            assert m_res["information"] <= e_res["information"] + 1e-12
+    g = torch.Generator().manual_seed(295)
+    for idx in range(6):
+        T = int(torch.randint(2, 5, (1,), generator=g).item())
+        cov_a, cov_b = [], []
+        for _ in range(T):
+            d = int(torch.randint(1, 4, (1,), generator=g).item())
+            lam = torch.exp(torch.empty(d, dtype=DT).uniform_(-4.0, 4.0, generator=g))
+            cov_a.append(torch.eye(d, dtype=DT))
+            cov_b.append(torch.diag(lam))
+        p = 0.5 if idx % 2 == 0 else 0.05
+        prior = torch.tensor([1.0 - p, p], dtype=DT)
+        m_res = graph_pair_allocation([cov_a, cov_b], prior, 6, method="mirror")
+        e_res = graph_pair_allocation([cov_a, cov_b], prior, 6, method="enumerate")
+        assert m_res["information"] >= m_res["continuous_information"] - m_res["rounding_gap_bound"] - 1e-12
+        assert m_res["information"] <= e_res["information"] + 1e-12
+
+
+def test_mirror_scale_t4_n100_295() -> None:
+    import time
+
+    covs = _family_290a()
+    g = torch.Generator().manual_seed(2950)
+    for _ in range(2):
+        lam = torch.exp(torch.empty(2, dtype=DT).uniform_(-4.0, 4.0, generator=g))
+        covs[0].append(torch.eye(2, dtype=DT))
+        covs[1].append(torch.diag(lam))
+    prior = torch.tensor([1.0 - 1e-3, 1e-3], dtype=DT)
+    t0 = time.perf_counter()
+    res = graph_pair_allocation(covs, prior, 100, method="mirror")
+    dt = time.perf_counter() - t0
+    assert dt < 10.0
+    assert int(res["counts"].sum().item()) == 100
+    assert res["information"] >= res["continuous_information"] - res["rounding_gap_bound"] - 1e-12
+
+
+def test_mirror_invalid_method_raises() -> None:
+    with pytest.raises(ValueError):
+        graph_pair_allocation(_family_290a(), torch.tensor([0.5, 0.5], dtype=DT), 4, method="newton")

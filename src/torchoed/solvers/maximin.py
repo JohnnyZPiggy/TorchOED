@@ -144,7 +144,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                    tol: float = 1e-6, max_iter: int = 10_000,
                    initial_weights: torch.Tensor | None = None, local_tol: float = 1e-9,
                    local_max_iter: int = 100_000, method: str = "frank_wolfe",
-                   delta: float = 0.5, scan: str = "float64") -> dict[str, torch.Tensor | float | int | str]:
+                   delta: float = 0.5, scan: str = "float64", screen: bool = False) -> dict[str, torch.Tensor | float | int | str]:
     """Optimize finite-scenario common weights by §163–§164 smoothed away-step Frank–Wolfe.
 
     Returns the original enclosed certificate, not a continuum or true-prior bound.
@@ -158,6 +158,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     D/A local optima that stop short of 1 − local_tol are polished by an interior-point solve on their support, certified on all candidates.
     On CUDA the active-set sub-solves run on the CPU (small dense problems).
     scan='float32' screens the full-set certificate scan in float32 with the §253/§276 certified intervals and re-evaluates the remaining candidates in float64; the certificate is the float64 one.
+    screen=True drops candidates by the §299 safe screening rule after each active-set round; the certificate then refers to the remaining candidates and bounds the full-problem optimum (§299 (d)).
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
@@ -170,6 +171,8 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         raise ValueError("scan must be 'float64' or 'float32'")
     if scan == "float32" and (method != "interior" or criterion not in ("D", "A")):
         raise ValueError("scan='float32' requires method='interior' and criterion 'D' or 'A'")
+    if screen and (method != "interior" or criterion != "D" or scan != "float64"):
+        raise ValueError("screen=True requires method='interior', criterion='D', and scan='float64'")
     K, m, p = F.shape
     if criterion == "I" and (B is None or B.shape != (K, p, p)):
         raise ValueError("I requires matched B(K,p,p)")
@@ -191,7 +194,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                     local.to("cpu"), bounds.to("cpu"), sub_tol, max_iter,
                 )
                 return {k: v.to(Fs.device) if isinstance(v, torch.Tensor) else v for k, v in res.items()}
-            return _maximin_active_set(F, criterion, B, local, bounds, supp, _solve_sub, tol, scan=scan)
+            return _maximin_active_set(F, criterion, B, local, bounds, supp, _solve_sub, tol, scan=scan, screen=screen)
         local, bounds = _maximin_locals(F, criterion, B, local_tol, local_max_iter)
         return _maximin_interior(F, criterion, B, local, bounds, tol, max_iter)
     w = F.new_full((m,), 1/m) if initial_weights is None else initial_weights.clone()

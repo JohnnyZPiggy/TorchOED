@@ -2644,6 +2644,11 @@
    "scan",
    "KEYWORD_ONLY",
    "'float64'"
+  ],
+  [
+   "screen",
+   "KEYWORD_ONLY",
+   "False"
   ]
  ],
  "maximin_rounding": [

@@ -307,18 +307,59 @@ def box_affine_bound(
             "logdet_M0": float(logdet_M0)}
 
 
+def _tangent_dual(
+    F0: torch.Tensor, J0: torch.Tensor, w_star: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor] | None:
+    """Tangent dual (Z0, Zs) at centre A-optimum w_star (P9 gate §289 (a))."""
+    S = torch.nonzero(w_star > 1e-9).flatten()
+    s = int(S.numel())
+    if s == 0:
+        return None
+    M0 = F0.T @ (w_star[:, None] * F0)
+    e0, V0 = torch.linalg.eigh(0.5 * (M0 + M0.T))
+    if e0[0].item() <= 0.0:
+        return None
+    Z0 = (V0 / e0) @ V0.T
+    Z02 = (V0 / (e0 * e0)) @ V0.T
+    Mdot_half = torch.einsum("i,ipj,iq->jpq", w_star, J0, F0)
+    Mdot = Mdot_half + Mdot_half.transpose(-1, -2)
+    FS, JS = F0[S], J0[S]
+    H_mat = 2.0 * (FS @ Z0 @ FS.T) * (FS @ Z02 @ FS.T)
+    FS_Z0, FS_Z02 = FS @ Z0, FS @ Z02
+    G_mat = -2.0 * torch.einsum("ipj,ip->ij", JS, FS_Z02) + 2.0 * torch.einsum("ip,jpq,iq->ij", FS_Z0, Mdot, FS_Z02)
+    B_mat = F0.new_zeros((s + 1, s + 1))
+    B_mat[:s, :s] = H_mat
+    B_mat[:s, s] = B_mat[s, :s] = 1.0
+    cond = torch.linalg.cond(B_mat).item()
+    if not (cond == cond and cond <= 1e12):
+        return None
+    rhs = F0.new_zeros((s + 1, J0.shape[2]))
+    rhs[:s] = -G_mat
+    try:
+        sol = torch.linalg.solve(B_mat, rhs)
+    except RuntimeError:
+        return None
+    dM = torch.einsum("ij,ip,iq->jpq", sol[:s], FS, FS) + Mdot
+    Zs = -torch.einsum("ab,jbc,cd->jad", Z0, dM, Z0)
+    return Z0, 0.5 * (Zs + Zs.transpose(-1, -2))
+
+
 def box_a_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, reference_weights: torch.Tensor | None = None,
     second_order: bool = False,
     hessian_metric: Callable[[torch.Tensor], torch.Tensor] | None = None,
+    tangent_dual: bool = False,
 ) -> dict[str, float]:
-    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gates §215, §285).
+    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gates §215, §285, §289).
 
     Float64 bounds, not interval certificates; ``H`` is the caller's §185 Hessian operator-norm bound.
+    With ``tangent_dual=True`` (requires ``second_order=True``), computes the §289 tangent-dual bound ``l_a_tangent``.
     """
     if hessian_metric is not None and not second_order:
         raise ValueError("hessian_metric requires second_order=True")
+    if tangent_dual and not second_order:
+        raise ValueError("tangent_dual requires second_order=True")
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
         raise ValueError("invalid box_a_bound inputs")
     m, p = F0.shape
@@ -418,7 +459,39 @@ def box_a_bound(
     out["l_a_second_order"] = float(L_A)
     out["mu_second_order"] = float(mu_s)
     out["K1"] = float(K1_s)
-    out["l_a"] = float(min(0.0, max(l_a, L_A)))
+    if not tangent_dual:
+        out["l_a"] = float(min(0.0, max(l_a, L_A)))
+        return out
+    L_A2 = float("-inf")
+    if mu_s > 0.0:
+        if reference_weights is None:
+            w_star = ref_w
+        else:
+            from ..approximate import approximate_design
+            w_star = approximate_design(F0, "A", tol=1e-12)["weights"]
+            assert isinstance(w_star, torch.Tensor)
+        td = _tangent_dual(F0, J0, w_star)
+        if td is not None:
+            Z0, Zs = td
+            t = Z0.diagonal().sum()
+            z = Zs.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
+            z_norm = z.norm()
+            delta = z_norm * R
+            if delta.item() < t.item():
+                Z0_norm = torch.linalg.matrix_norm(Z0, ord=2)
+                d_Z = torch.linalg.matrix_norm(Zs, ord=2).square().sum().sqrt()
+                a_i = F0 @ Z0
+                a_norm = a_i.norm(dim=-1)
+                Z0_J0 = torch.einsum("pq,mqd->mpd", Z0, J0)
+                B_i = torch.linalg.matrix_norm(Z0_J0, ord=2) + d_Z * F_i
+                E_i = d_Z * J_i + 0.5 * Z0_norm * H + 0.5 * R * d_Z * H
+                Q_i = B_i.square() + 2.0 * (a_norm + B_i * R) * E_i + (E_i * R).square()
+                beta = 2.0 * torch.einsum("mp,mpd->md", a_i, Z0_J0 + torch.einsum("dpq,mq->mpd", Zs, F0))
+                R2 = R * R
+                term2 = (t - a_norm.square() - Q_i * R2) / t - ((2.0 * z[None, :] / t - beta / t - g[None, :]).abs() * half_widths[None, :]).sum(dim=-1)
+                L_A2 = (t.log() - Phi_c.log() - K1_s * R2 - (delta / (t - delta)).square() + term2.min()).item()
+    out["l_a_tangent"] = float(L_A2)
+    out["l_a"] = float(min(0.0, max(l_a, L_A, L_A2)))
     return out
 
 

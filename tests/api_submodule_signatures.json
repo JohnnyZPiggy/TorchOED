@@ -352,6 +352,50 @@
    "None"
   ]
  ],
+ "torchoed.causal.graph_pair_allocation": [
+  [
+   "covs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "prior",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "n",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "method",
+   "KEYWORD_ONLY",
+   "'enumerate'"
+  ],
+  [
+   "iters",
+   "KEYWORD_ONLY",
+   "500"
+  ]
+ ],
+ "torchoed.causal.graph_pair_information": [
+  [
+   "covs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "prior",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "counts",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ]
+ ],
  "torchoed.causal.graph_posterior": [
   [
    "X",

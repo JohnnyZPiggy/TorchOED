@@ -1,5 +1,7 @@
 """Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
+import itertools
+
 import torch
 
 from .solvers.interior_point import _interior_maximin
@@ -777,3 +779,133 @@ def graph_rate_allocation(
         if val > best_val:
             best_val, best_xi, best_rates = val, xi.clone(), cur_rates.clone()
     return {"weights": best_xi, "value": best_val, "rates": best_rates, "iterations": max_iter}
+
+
+_GL512_CACHE: tuple[torch.Tensor, torch.Tensor] | None = None
+
+
+def _gl_nodes_512() -> tuple[torch.Tensor, torch.Tensor]:
+    global _GL512_CACHE
+    if _GL512_CACHE is None:
+        k = torch.arange(1, 512, dtype=torch.float64)
+        beta = k / torch.sqrt(4.0 * k * k - 1.0)
+        J = torch.diag(beta, 1) + torch.diag(beta, -1)
+        x, V = torch.linalg.eigh(J)
+        _GL512_CACHE = (6.0 * (x + 1.0), 12.0 * (V[0] ** 2))
+    return _GL512_CACHE
+
+
+def _pair_g_terms(covs: list[list[torch.Tensor]]) -> torch.Tensor:
+    t, _ = _gl_nodes_512()
+    z = torch.complex(torch.full_like(t, 0.5), t)
+    one_minus_z = 1.0 - z
+    rows = []
+    for idx in range(len(covs[0])):
+        L = torch.linalg.cholesky(covs[0][idx])
+        M = torch.linalg.solve_triangular(L, covs[1][idx], upper=False)
+        M = torch.linalg.solve_triangular(L, M.T, upper=False).T
+        lam = torch.linalg.eigvalsh(0.5 * (M + M.T)).to(device=t.device, dtype=torch.float64)
+        log_lam = torch.log(lam)[:, None]
+        term = 0.5 * (one_minus_z[None, :] * log_lam - torch.log(one_minus_z[None, :] * lam[:, None] + z[None, :]))
+        rows.append(term.sum(dim=0))
+    return torch.stack(rows, dim=0)
+
+
+def _pair_psi_and_grad(
+    g_mat: torch.Tensor, prior: torch.Tensor, counts: torch.Tensor, *, need_grad: bool = False,
+) -> tuple[float, torch.Tensor | None]:
+    p = float(prior[1].item())
+    T = int(g_mat.shape[0])
+    if p <= 0.0 or p >= 1.0:
+        return 0.0, (torch.zeros(T, dtype=torch.float64) if need_grad else None)
+    t, w = _gl_nodes_512()
+    c_vec = counts.to(device=t.device, dtype=torch.float64)
+    log_c = (c_vec.to(torch.complex128)[:, None] * g_mat).sum(dim=0)
+    p_t = torch.tensor(p, dtype=torch.float64)
+    a = torch.log(p_t / (1.0 - p_t))
+    h_p = -p_t * torch.log(p_t) - (1.0 - p_t) * torch.log1p(-p_t)
+    scale = torch.sqrt(p_t * (1.0 - p_t))
+    w_denom = w / ((0.25 + t * t) * torch.cosh(torch.pi * t))
+    c_rot = torch.exp(torch.complex(torch.zeros_like(t), t * a) + log_c)
+    psi = float((h_p - scale * (w_denom * c_rot.real).sum()).item())
+    if not need_grad:
+        return psi, None
+    grad = -scale * (w_denom[None, :] * (c_rot[None, :] * g_mat).real).sum(dim=1)
+    return psi, grad
+
+
+def graph_pair_information(covs: list[list[torch.Tensor]], prior: torch.Tensor, counts: torch.Tensor) -> float:
+    """Exact mutual information for K = 2 zero-mean Gaussian candidates under any prior (§294 (a)–(c), §295 (a))."""
+    if len(covs) != 2:
+        raise ValueError("graph_pair_information requires exactly 2 candidates")
+    return _pair_psi_and_grad(_pair_g_terms(covs), prior, counts)[0]
+
+
+def graph_pair_allocation(
+    covs: list[list[torch.Tensor]], prior: torch.Tensor, n: int, *, method: str = "enumerate", iters: int = 500,
+) -> dict[str, torch.Tensor | float]:
+    """K = 2 zero-mean Gaussian allocation by exact enumeration (§294) or real-count mirror ascent (§295).
+
+    For ``method="mirror"``, ``rounding_gap_bound`` bounds loss relative to the continuous point found;
+    not a global certificate (concavity on the simplex is open, §295 (c)).
+    """
+    if len(covs) != 2:
+        raise ValueError("graph_pair_allocation requires exactly 2 candidates")
+    if method not in ("enumerate", "mirror"):
+        raise ValueError("method must be 'enumerate' or 'mirror'")
+    T = len(covs[0])
+    g_mat = _pair_g_terms(covs)
+    if method == "enumerate":
+        allocs: list[list[int]] = []
+        vals: list[float] = []
+        for combo in itertools.combinations_with_replacement(range(T), n):
+            cnt = [0] * T
+            for idx in combo:
+                cnt[idx] += 1
+            allocs.append(cnt)
+            vals.append(_pair_psi_and_grad(g_mat, prior, torch.tensor(cnt, dtype=torch.float64))[0])
+        alloc_t = torch.tensor(allocs, dtype=torch.long)
+        val_t = torch.tensor(vals, dtype=torch.float64)
+        best = int(torch.argmax(val_t).item())
+        return {"counts": alloc_t[best], "information": float(val_t[best].item()), "allocations": alloc_t, "values": val_t}
+    n_f = float(n)
+    starts = [torch.full((T,), 1.0 / T, dtype=torch.float64)] + [torch.eye(T, dtype=torch.float64)[i] for i in range(T)]
+    best_val, best_xi = -float("inf"), starts[0].clone()
+    for xi0 in starts:
+        xi = xi0.clone()
+        is_vertex = int((xi > 0.0).sum().item()) == 1
+        steps = 0 if is_vertex else iters
+        for k in range(steps + 1):
+            val, grad_n = _pair_psi_and_grad(g_mat, prior, n_f * xi, need_grad=(k < steps))
+            if val > best_val:
+                best_val, best_xi = val, xi.clone()
+            if k < steps and grad_n is not None:
+                grad_xi = n_f * grad_n
+                g_max = float(grad_xi.abs().max().item())
+                if g_max > 0.0:
+                    step = (0.5 / ((k + 1) ** 0.5)) / g_max
+                    xi = xi * torch.exp(step * (grad_xi - grad_xi.max()))
+                    xi = xi / xi.sum()
+    x = n_f * best_xi
+    f = torch.floor(x).to(torch.long)
+    r = x - f.to(torch.float64)
+    y = f.clone()
+    rem = int(n - int(f.sum().item()))
+    if rem > 0:
+        for i in sorted(range(T), key=lambda idx: (-float(r[idx].item()), idx))[:rem]:
+            y[i] += 1
+    gap_bound = 0.0
+    for i in range(T):
+        diff = float(x[i].item()) - float(y[i].item())
+        if diff > 0.0:
+            e = torch.zeros(T, dtype=torch.float64)
+            e[i] = diff
+            gap_bound += _pair_psi_and_grad(g_mat, prior, e)[0]
+    info = _pair_psi_and_grad(g_mat, prior, y.to(torch.float64))[0]
+    return {
+        "counts": y,
+        "information": info,
+        "continuous_information": float(best_val),
+        "rounding_gap_bound": float(gap_bound),
+        "weights": best_xi,
+    }

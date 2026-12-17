@@ -1,6 +1,7 @@
-"""1-Wasserstein distributionally robust D-optimal design over finite scenarios (§212)."""
+"""1-Wasserstein distributionally robust D-optimal design over finite scenarios (§212, §225, §291)."""
 import torch
-from ..criteria.optimality import _scenario_stats
+from ..criteria.optimality import _cholesky_logdet, _scenario_stats
+from .kl_robust import _ftb
 
 from ..operators.projections import _w_entropic_prox
 
@@ -191,17 +192,131 @@ def _mirror_prox_design(
     }
 
 
+def _wasserstein_interior(F: torch.Tensor, logdet_opt: torch.Tensor, pi: torch.Tensor,
+                          cost: torch.Tensor, eps: float, iters: int,
+                          tol: float = 1e-8) -> dict[str, torch.Tensor | float | int]:
+    """§291 (d)-(e) primal-dual interior-point solver for 1-Wasserstein DRO D-optimal design."""
+    S, N, p = F.shape
+    wasserstein_nature(F.new_zeros((S,)), pi, cost, eps)
+    active = pi > 0
+    pi_a, D = pi[active], cost[active].T
+    Ka = int(pi_a.numel())
+    diag_pi = torch.eye(S, dtype=F.dtype, device=F.device)[:, active] * pi_a[None, :]
+    use_budget = (eps > 0.0) and (eps != float("inf"))
+    kept = (D == 0.0) if eps == 0.0 else torch.ones_like(D, dtype=torch.bool)
+
+    w, s = F.new_full((N,), 1.0 / N), F.new_ones((N,))
+    if eps == 0.0:
+        Gamma = kept.to(F.dtype) * (pi_a / kept.sum(dim=0))[None, :]
+    else:
+        c_u = float((D * (pi_a[None, :] / S)).sum())
+        mix = 1.0 if (eps == float("inf") or c_u == 0.0) else min(0.5, 0.5 * eps / c_u)
+        Gamma = (1.0 - mix) * diag_pi + mix * (pi_a[None, :] / S)
+    zeta = kept.to(F.dtype)
+    alpha, sigma = 1.0, (max(1e-6, eps - float((D * Gamma).sum())) if use_budget else 1.0)
+    t, lam, nu, ones_n = 1.0, 0.0, F.new_zeros((Ka,)), F.new_ones((N,))
+    best_val, best_up, best_w, best_Q, best_Q_bar, it = -float("inf"), float("inf"), w.clone(), pi.clone(), pi.clone(), 0
+
+    for it in range(1, iters + 1):
+        w_n = w / w.sum()
+        L = torch.linalg.cholesky((F * w_n[:, None]).transpose(-1, -2) @ F)
+        l = (_cholesky_logdet(L) - logdet_opt) / p
+        Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
+        g = (Z * Z).sum(-2) / p
+        G = g.transpose(0, 1)
+
+        nat = wasserstein_nature(l, pi, cost, eps)
+        val, Q_w = float(nat["value"]), nat["Q"]
+        if val > best_val:
+            best_val, best_w, best_Q = val, w_n.clone(), Q_w.clone()
+
+        G_c = Gamma * (pi_a / Gamma.sum(dim=0))[None, :]
+        if use_budget and (c_c := float((D * G_c).sum())) > eps:
+            beta = eps / c_c
+            G_c = beta * G_c + (1.0 - beta) * diag_pi
+            if float((D * G_c).sum()) > eps:
+                b2 = beta * (1.0 - 1e-12)
+                G_c = b2 * G_c + (1.0 - b2) * diag_pi
+        Q_c = G_c.sum(dim=1)
+        u_w, u_c = float((Q_w * l).sum() + (Q_w @ g).max().log()), float((Q_c * l).sum() + (Q_c @ g).max().log())
+        Q_cur, up = (Q_c, u_c) if u_c < u_w else (Q_w, u_w)
+        if up < best_up:
+            best_up, best_Q_bar = up, Q_cur.clone()
+        if best_up - best_val <= tol:
+            break
+
+        Q_mat, Q_g = Z.transpose(-1, -2) @ Z, Gamma.sum(dim=1)
+        r_w = G @ Q_g + s - lam
+        r_g = torch.where(kept, l[:, None] + (alpha * D if use_budget else 0.0) - zeta + nu[None, :], 0.0)
+        r_e, r_f = float(w.sum()) - 1.0, Gamma.sum(dim=0) - pi_a
+        r_d = (float((D * Gamma).sum()) + sigma - eps) if use_budget else 0.0
+        r_s, r_z, r_a = w * s - t, torch.where(kept, Gamma * zeta - t, 0.0), (alpha * sigma - t if use_budget else 0.0)
+
+        if (max(float(r_w.abs().max()), float(r_g.abs().max()), abs(r_d), abs(r_e), float(r_f.abs().max())) < 1e-2 * t
+                and max(float(r_s.abs().max()), float(r_z.abs().max()), abs(r_a)) < 0.5 * t):
+            t *= 0.2
+            r_s, r_z, r_a = w * s - t, torch.where(kept, Gamma * zeta - t, 0.0), (alpha * sigma - t if use_budget else 0.0)
+
+        A = torch.tensordot(Q_g, Q_mat * Q_mat, dims=([0], [0])) / p
+        A.diagonal().add_(s / w)
+        u_rhs = -r_w + r_s / w
+        v_rhs = torch.where(kept, -r_g - (D * ((-r_a + alpha * r_d) / sigma) if use_budget else 0.0) - r_z / Gamma.clamp_min(1e-300), 0.0)
+        W = torch.where(kept, Gamma / zeta.clamp_min(1e-300), 0.0)
+        c_col = W.sum(dim=0)
+
+        def apply_T(X: torch.Tensor) -> torch.Tensor:
+            wx = W * X
+            return wx - W * (wx.sum(dim=0, keepdim=True) / c_col[None, :])
+
+        RPRt = torch.diag(W.sum(dim=1)) - (W / c_col[None, :]) @ W.T
+        if use_budget:
+            Td = apply_T(D)
+            denom = sigma / alpha + float((D * Td).sum())
+            r_td = Td.sum(dim=1)
+            RPRt = RPRt - torch.outer(r_td, r_td) / denom
+
+        def apply_P(X: torch.Tensor) -> torch.Tensor:
+            tx = apply_T(X)
+            return tx - Td * (float((Td * X).sum()) / denom) if use_budget else tx
+
+        f_vec = -r_f
+        gamma0 = W * (f_vec[None, :] / c_col[None, :])
+        B_g0 = ((alpha / sigma) * D * float((D * gamma0).sum())) if use_budget else 0.0
+        mat = F.new_zeros((N + 1, N + 1))
+        mat[:N, :N], mat[:N, N], mat[N, :N] = A + G @ RPRt @ g, ones_n, ones_n
+        rhs_w = G @ (gamma0.sum(dim=1) + apply_P(v_rhs - B_g0).sum(dim=1)) - u_rhs
+        sol = torch.linalg.solve(mat, torch.cat((rhs_w, F.new_tensor([-r_e]))))
+        dw, dlam = sol[:N], float(sol[N])
+        dGamma = gamma0 + apply_P(v_rhs - (g @ dw)[:, None] - B_g0)
+        dg_d = float((D * dGamma).sum()) if use_budget else 0.0
+        dnu = ((W * (v_rhs - (g @ dw)[:, None] - ((alpha / sigma) * dg_d * D if use_budget else 0.0))).sum(dim=0) - f_vec) / c_col
+        ds, dzeta = -(r_s + s * dw) / w, torch.where(kept, -(r_z + zeta * dGamma) / Gamma.clamp_min(1e-300), 0.0)
+
+        step = _ftb(((w, dw), (s, ds), (Gamma[kept], dGamma[kept]), (zeta[kept], dzeta[kept])))
+        if use_budget:
+            dsigma, dalpha = -r_d - dg_d, (-r_a + alpha * r_d + alpha * dg_d) / sigma
+            if dalpha < 0.0:
+                step = min(step, 0.99 * (-alpha / dalpha))
+            if dsigma < 0.0:
+                step = min(step, 0.99 * (-sigma / dsigma))
+            alpha, sigma = alpha + step * dalpha, sigma + step * dsigma
+        w, s, lam = w + step * dw, s + step * ds, lam + step * dlam
+        Gamma, zeta, nu = Gamma + step * dGamma, zeta + step * dzeta, nu + step * dnu
+
+    return {"weights": best_w, "value": best_val, "upper": best_up, "Q": best_Q, "Q_bar": best_Q_bar, "iterations": it}
+
+
 def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: torch.Tensor,
                               cost: torch.Tensor, eps: float, *, delta: float = 1e-3,
                               iters: int = 20_000, step: float | None = None,
                               method: str = "supergradient") -> dict[str, torch.Tensor | float | int]:
-    """1-Wasserstein DRO D-efficiency by §212 supergradient or §225/§227 mirror-prox with certified duality gap.
+    """1-Wasserstein DRO D-efficiency by §212 supergradient, §225/§227 mirror-prox, or §291 interior-point.
 
     For ``method="mirror_prox"`` (§225, §227), ``step=None`` uses the §227 adaptive backtracking rule;
     the returned step-weighted lower/upper/gap certificates are valid for any positive steps.
     """
-    if method not in ("supergradient", "mirror_prox"):
-        raise ValueError("method must be 'supergradient' or 'mirror_prox'")
+    if method not in ("supergradient", "mirror_prox", "interior"):
+        raise ValueError("method must be 'supergradient', 'mirror_prox', or 'interior'")
     if F.ndim != 3 or F.dtype != torch.float64 or min(F.shape) < 1:
         raise ValueError("F must be a non-empty float64 (S, N, p) tensor")
     S, N, p = F.shape
@@ -214,6 +329,8 @@ def wasserstein_robust_design(F: torch.Tensor, logdet_opt: torch.Tensor, pi: tor
     a = float(torch.linalg.eigvalsh((F * u[:, None]).transpose(-1, -2) @ F).min().item())
     if a <= 0.0:
         raise ValueError("each scenario's candidate rows must span R^p")
+    if method == "interior":
+        return _wasserstein_interior(F, logdet_opt, pi, cost, eps, iters)
     if method == "mirror_prox":
         return _mirror_prox_design(F, logdet_opt, pi, cost, eps, delta, iters, step, a)
     if step is None:

@@ -182,8 +182,8 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
                 if Fs.device.type == "cpu":
                     return _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter)
                 res = _maximin_interior(
-                    Fs.cpu(), criterion, None if B is None else B.cpu(),
-                    local.cpu(), bounds.cpu(), sub_tol, max_iter,
+                    Fs.to("cpu"), criterion, None if B is None else B.to("cpu"),
+                    local.to("cpu"), bounds.to("cpu"), sub_tol, max_iter,
                 )
                 return {k: v.to(Fs.device) if isinstance(v, torch.Tensor) else v for k, v in res.items()}
             return _maximin_active_set(F, criterion, B, local, bounds, supp, _solve_sub, tol)

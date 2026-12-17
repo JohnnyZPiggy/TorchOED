@@ -564,12 +564,30 @@ Each certificate scopes a different claim: the finite-grid `ratio_bound` certifi
 - P16 Bhattacharyya surrogate vs exact discrete graph information (`500` replicate-cell instances, [p16-discrete-exact](../reports/p16-discrete-exact/summary.md), PR #1956): the surrogate allocation attains mean exact `I/I*` of `0.9973–0.9993` (`76%–93%` exact hits), while `L/I` averages `0.517–0.547`; a zero surrogate rounding loss certifies only `L`, not exact `I` (worst `I/I* = 0.9633`).
 - P16 held-out `P16-C4` run once as-is (`5` seeds, [p16-heldout](../reports/p16-heldout/summary.md), PR #1929): `graph` and `random` separate the true class (`1.0000` vs `0.7500` for `observational`/`parameter`/`effect`), and `effect` does not beat `random` on realized 5-seed Effect SE (`0.0540 ± 0.0648` vs `0.0412 ± 0.0447`).
 - P16 end-to-end 3-stage workflow (`1 000` replicates, [p16-effect-workflow](../reports/p16-effect-workflow/summary.md), PR #1967): posterior calibration holds across all `12` case-policy pairs (`|z| ≤ 2.18`), empirical `1.96 sd` coverage is `0.937–0.960`, and `adaptive` reduces mean posterior variance vs `uniform` on every case (`−0.010243` on C1, `−0.040584` on C2, `−0.013797` on C3) — **meets the P16 exit criterion**.
+- P16 / RQ2 surrogate regret and posterior-robust rate allocation: [P16 gate §296–§297](P16_GATE.md) surrogate-regret certificates (PR #2080); two-stage surrogate report (PR #2082); `K = 2` skewed-prior sweep finds `min r = 0.262` and pre-registered `P4 MISS` (PR #2096); [§298](P16_GATE.md) and [§300](P16_GATE.md) `graph_posterior_rate_allocation` (PR #2109); `K = 3` skewed-prior sweep verifies certificates in all `600` cells with `min r̂ = 0.452` (PR #2113).
 - P17 worst-case quantum allocation via the shared interior-point search (PR #1926): converges on `20/20` instances in `≤ 7` iterations (against `6/20` and up to `2 000` iterations without convergence before). Under realistic noise ([p17-noisy-allocation](../reports/p17-noisy-allocation/summary.md), PR #1951), worst-case gains over `uniform` are `0.3%–3.1%` (average up to `6.8%`), `nominal` is worse than `uniform` in the worst case on every `tilt` level, and `N = 3 000` simulation matches exact `N·MSE` — together with §274 (PR #1949), this **meets the P17 exit criterion** (simulator-only).
 - Simulated single-qubit and two-qubit tomography ([p17-tomography](../reports/p17-tomography/summary.md)): for interior state `r_a = (0.3, −0.2, 0.5)`, the theoretical A-optimal gain is `0.3%` (`7.8387` vs `7.8600`) and `two_stage` does not beat `uniform` beyond 2 SE (`−0.3σ` to `+1.1σ`); for near-pure `r_b = (0, 0, 0.95)`, `two_stage` beats `uniform` (`+3.8σ` to `+7.2σ` noise-free; `+2.6σ` to `+4.4σ` at `η = 0.1, N ≥ 3000`; within 2 SE at `η = 0.1, N = 300`); on the two-qubit Werner state (`p = 0.8, N = 9000`), Fisher-scoring `N·MSE` matches `tr M⁻¹` (`75.53 ± 0.68` vs `75.53` A-optimal; `77.85 ± 0.72` vs `78.14` uniform; `tr J⁻¹ = 13.08`).
 
 ### Limitations
 
 - P16 certificates bound continuous surrogates (Jensen `U_2`, Bhattacharyya `L`, first-order effect variance `v`) assuming known DAG/parameters (or known candidate parameters for §267); `P16-C6` (nonlinear) remains `NOT_RUN`. P17 §269 certificates assume a known target state and fixed noise channel; §270 worst-case bounds cover a finite candidate state set and all quantum results are simulator-only.
+
+## Certified designs at m = 10⁶ (Phase S RQ3)
+
+### Method
+
+- Active-set `maximin_design(method="interior")` with full-set [P3 gate §161–§162](P3_GATE.md) certificates; CPU sub-solves for CUDA inputs (PR #2094); `scan="float32"` certificate scans with [§253](P3_GATE.md)/[§276](P3_GATE.md) certified intervals (PR #2098); [§299](P3_GATE.md) safe candidate screening for maximin D (PR #2111); [§301](P3_GATE.md) A-optimal screening in `screen_kiefer` (PR #2122); frozen S1 benchmark inputs with Linux x86-64 hashes (`benchmarks/s1/`, PR #2097).
+
+### Measurements
+
+- CPU S1 baseline (PR #2097): `S1-M2` certifies in `70.2 s` (D) and `144.3 s` (A); on `S1-A3` (A, `m = 10⁶`), no method certified at `screen_every=0`.
+- CUDA Tesla T4 baseline and `scan="float32"` verdict (PR #2112): `1.23×` speedup on D and `1.01×` on A, with A wall time dominated by local solves.
+- Supporting profiles and screening checks: maximin time split at `m = 1 000 001` (PR #2081); A local-solve comparison (PR #2095); [§299](P3_GATE.md) screens `0` candidates at `K = 60` (PR #2111); [§301](P3_GATE.md) leaves `S1-A2`/`S1-A3` iteration counts unchanged (PR #2122 handoff).
+
+### Limitations
+
+- [Math] #2106/#2117: no `λ`-weighted safe deletion rule exists in general at positive gap (explicit two-scenario counterexample).
+- Frozen `benchmarks/s1/` input hashes are host-dependent (Windows/AMD AVX2 `torch.exp` differs by 1 ULP from Linux x86-64 Intel AVX-512/Colab).
 
 ## How to cite
 

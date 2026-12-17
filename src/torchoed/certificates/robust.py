@@ -1,6 +1,5 @@
 """Finite-scenario maximin certificate evaluation (P3 gate §161)."""
 from collections.abc import Callable
-import math
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
@@ -25,7 +24,7 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="flo
             else:
                 r32 = _sensitivities_f32_a(X, M)
                 q_k, c_a = r32["a"], r32["coefficient"]
-                if not math.isfinite(c_a) or c_a >= 1.0:
+                if not (0.0 <= c_a < 1.0):
                     lo_k = torch.zeros_like(q_k)
                     hi_k = torch.full_like(q_k, float("inf"))
                 else:

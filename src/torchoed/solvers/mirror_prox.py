@@ -13,7 +13,7 @@ def _maximin_mirror_prox(F, local, bounds, tol, max_iter, delta):
 
     def op(v_, l_):
         w_ = delta * u + (1 - delta) * v_
-        L = torch.linalg.cholesky(weighted_information(F, w_.expand(K, -1)))
+        L = torch.linalg.cholesky(weighted_information(F, w_.expand(K, -1), max_elements=max(1_000_000, F.numel())))
         l_val = (2 * L.diagonal(dim1=-2, dim2=-1).log().sum(-1) - local) / p
         Z = torch.linalg.solve_triangular(L, F.transpose(-1, -2), upper=False)
         d = (Z * Z).sum(-2) / p

@@ -80,7 +80,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
     for j, X in enumerate(F):
         result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
                                     tol=tol, max_iter=max_iter)
-        Q = weighted_information(X, result['weights'])
+        Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
         local.append(d_optimality(Q) if criterion == "D" else
                      -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))
         if criterion in ("D", "A") and result['efficiency_bound'] < 1.0 - tol:
@@ -93,7 +93,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
             polish = _maximin_interior(X[S][None], criterion, None, local[-1][None], X.new_ones(1), tol, max_iter, evaluate=_eval)
             if polish['efficiency_bound'] > result['efficiency_bound']:
                 result = polish
-                Q = weighted_information(X, result['weights'])
+                Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
                 local[-1] = d_optimality(Q) if criterion == "D" else -a_optimality(Q)
         bounds.append(result['efficiency_bound'])
         if return_support:
@@ -108,7 +108,7 @@ def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=No
     c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
 
     def _oracle(w_cur: torch.Tensor, lam_cur: torch.Tensor):
-        L, info = torch.linalg.cholesky_ex(weighted_information(F, w_cur.expand(K, -1)))
+        L, info = torch.linalg.cholesky_ex(weighted_information(F, w_cur.expand(K, -1), max_elements=max(1_000_000, F.numel())))
         if bool((info != 0).any()):
             return None
         if criterion == "D":
@@ -198,7 +198,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
             if criterion == "A" else -(B*torch.cholesky_inverse(L)).sum((-2, -1)))
         return (value-local)/p if criterion == "D" else value/local
     while True:
-        M = weighted_information(F, w.expand(K, -1))
+        M = weighted_information(F, w.expand(K, -1), max_elements=max(1_000_000, F.numel()))
         z = objective(M)
         logsum = torch.logsumexp(-z/t, 0)
         lam = torch.softmax(-z/t, 0)
@@ -220,7 +220,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
             continue
         u = (g >= g.max()-1e-12*g.max().abs()).to(F.dtype)
         u /= u.sum()
-        U = weighted_information(F, u.expand(K, -1))
+        U = weighted_information(F, u.expand(K, -1), max_elements=max(1_000_000, F.numel()))
         active = w > 0
         gmin = g[active].min()
         v = (active & (g <= gmin+1e-12*gmin.abs())).to(F.dtype)
@@ -230,7 +230,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         if fw:
             V, d, alpha_max, slope, drop = M, u-w, w.new_tensor(1.), G, active
         else:
-            V = weighted_information(F, v.expand(K, -1))
+            V = weighted_information(F, v.expand(K, -1), max_elements=max(1_000_000, F.numel()))
             d = w-v
             neg = d < 0
             alpha_max = (-w[neg]/d[neg]).min()
@@ -318,15 +318,15 @@ def box_maximin_design(
             r = _maximin_interior(Fc[None], "D", None, Fc.new_zeros(1), Fc.new_ones(1), 1e-9, 200)
             if r["ratio_bound"] >= 1.0 - 1e-8:
                 v = r["weights"]
-                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v)), float(r["ratio_bound"])
+                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v, max_elements=max(1_000_000, Fc.numel()))), float(r["ratio_bound"])
             else:
                 r_loc = approximate_design(Fc, "D", tol=1e-12)
                 v = r_loc["weights"]
-                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v)), float(r_loc["efficiency_bound"])
+                loc_val, loc_bnd = d_optimality(weighted_information(Fc, v, max_elements=max(1_000_000, Fc.numel()))), float(r_loc["efficiency_bound"])
         else:
             r_loc = approximate_design(Fc, criterion, tol=1e-12)
             v = r_loc["weights"]
-            loc_val = (-a_optimality(weighted_information(Fc, v)) if master == "interior" else None)
+            loc_val = (-a_optimality(weighted_information(Fc, v, max_elements=max(1_000_000, Fc.numel()))) if master == "interior" else None)
             loc_bnd = float(r_loc["efficiency_bound"]) if master == "interior" else None
         assert isinstance(v, torch.Tensor)
         ref = Fc.T @ (v[:, None] * Fc) if criterion == "D" else v

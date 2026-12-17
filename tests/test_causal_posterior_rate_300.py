@@ -1,6 +1,5 @@
 import math
 
-import numpy as np
 import pytest
 import torch
 
@@ -45,6 +44,7 @@ def test_supergraph_exclusion():
 
 
 def test_weight_uncertainty_quadrature_oracle():
+    np = pytest.importorskip("numpy")
     graphs = _pair_graphs()
     prior = torch.tensor([0.5, 0.5], dtype=torch.float64)
     means = graphs.to(torch.float64)

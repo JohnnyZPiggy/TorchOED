@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add `kl_robust_design(method="interior")` (§291, PR #2054).
+- Polish D/A local optima short of `1 − local_tol` in `maximin_design` via a support-restricted interior solve, certified on all candidates (PR #2063).
+- Add P9 gate §289 and `box_a_bound(tangent_dual=True)` for O(R²) tangent-dual A-box bounds (PR #2044).
+- Add P9 gate §285, `box_a_bound(second_order=True, hessian_metric=...)`, and allow `box_maximin_design(criterion="A", whiten=True)` (PR #2042).
+- Pin `torch==2.15.0` in the `ax` and `botorch` CI jobs (PR #2041).
 - Record Phase S RQ1 diagnostics on BANKING77 and CLINC150: logdet trails random by 13–33 pp; coverage explains the gap only at `k = 500`, label-distribution shift persists at `k = 2000` (PR #2024, merge a6169580).
 - Diagnose the `_maximin_interior` stall on logistic cells: the certified ratio is capped by the local `efficiency_bound`s, which `pairwise` leaves short of `1 − 1e-6` at `max_iter = 100 000` (CPU dependent) (PR #2023, merge eaba9202).
 - Commit the Phase S ROADMAP, VISION and AGENTS text and the public `docs/PAPER_PIPELINE.md` (PR #2021, merge 7df60b4e).

@@ -71,7 +71,7 @@ def screen_maximin(
 
 
 def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Tensor:
-    """Return a bool mask of candidates certified zero in every Kiefer Phi_q-optimal design (§193 (c)-(e))."""
+    """Return a bool mask of candidates certified zero in every Kiefer Phi_q-optimal design (§193 (c)-(e); §301 for A, r = 1)."""
     if isinstance(q, bool) or not isinstance(q, (int, float)) or q != q or abs(q) == float("inf") or q >= 0.0:
         raise ValueError("screen_kiefer requires finite q < 0")
     r, m = -float(q), F.shape[0]
@@ -98,7 +98,17 @@ def screen_kiefer(F: torch.Tensor, weights: torch.Tensor, q: float) -> torch.Ten
         alpha = 0.5 * (2.0 + z + (z * (z + 4.0)).sqrt())
         t_k = (FU2 / lam).sum(dim=-1)
         mask_c = (d.sqrt() + (alpha - 1.0) * (lam.min() ** -0.5) * t_k.sqrt()).square() < (S * S / D) * (1.0 - 1e-9)
-        return mask_c | mask_d
+        beta = (D / S - 1.0).clamp_min(0.0)
+        lmin, lmax = lam.min(), lam.max()
+        z301 = beta * lmax * S
+        ell301 = 2.0 / (2.0 + z301 + (z301 * (z301 + 4.0)).sqrt())
+        B = torch.minimum(
+            (lmax / lmin).sqrt() * (1.0 / ell301 - 1.0),
+            (S * beta * lmax * lmax / (ell301 * lmin)).sqrt(),
+        )
+        tau = torch.maximum(S / ((1.0 + beta) * (1.0 + B).square()), 1.0 / lmax)
+        mask_e = d < tau * (1.0 - 1e-9) if bool(torch.isfinite(tau)) else torch.zeros_like(mask_c)
+        return mask_c | mask_d | mask_e
     return mask_d
 
 

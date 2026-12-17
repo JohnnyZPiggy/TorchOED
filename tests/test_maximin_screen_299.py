@@ -69,7 +69,7 @@ def test_end_to_end_exp_decay_screening():
 def test_screen_validation_errors():
     F = torch.randn((2, 20, 2), dtype=torch.float64)
     with pytest.raises(ValueError):
-        maximin_design(F, "A", method="interior", screen=True)
+        maximin_design(F, "I", method="interior", screen=True)
     with pytest.raises(ValueError):
         maximin_design(F, "D", method="interior", scan="float32", screen=True)
     with pytest.raises(ValueError):

@@ -4,6 +4,7 @@ import torch
 
 from torchoed.approximate import approximate_design
 from torchoed.certificates.robust import _tangent_dual, box_a_bound, box_hessian_bounds
+from torchoed.robust import box_maximin_design
 
 
 def _mm_fj(x: torch.Tensor, b: float) -> tuple[torch.Tensor, torch.Tensor]:
@@ -123,3 +124,40 @@ def test_tangent_dual_order_and_tightness_mm() -> None:
     w3[[54, 102, 399]] = 1.0 / 3.0
     res8 = box_a_bound(F0, J0, H8, w3, torch.tensor([r8], dtype=torch.float64), second_order=True, tangent_dual=True)
     assert res8["l_a_tangent"] > res8["l_a_second_order"]
+
+
+def test_box_maximin_a_whiten_uses_289() -> None:
+    x = torch.arange(1, 101, dtype=torch.float64) / 100.0
+
+    def features(th: torch.Tensor) -> torch.Tensor:
+        bx = th[0] + x
+        return torch.stack([x / bx, -x / (bx * bx)], dim=-1)
+
+    def hess(lo: torch.Tensor, _hi: torch.Tensor) -> torch.Tensor:
+        bx = lo[0] + x
+        return torch.hypot(2.0 * x / (bx**3), 6.0 * x / (bx**4))
+
+    res = box_maximin_design(
+        features,
+        hess,
+        torch.tensor([0.5], dtype=torch.float64),
+        torch.tensor([0.6], dtype=torch.float64),
+        criterion="A",
+        whiten=True,
+        master="interior",
+        eps=0.1,
+    )
+    assert res["reason"] == "certified"
+    assert float(res["lower"]) <= float(res["upper"])
+    w = res["weights"]
+    assert isinstance(w, torch.Tensor)
+    grid = torch.linspace(0.5, 0.6, 2001, dtype=torch.float64)
+    worst = float("inf")
+    prev_w = None
+    for b in grid.tolist():
+        Fb = features(torch.tensor([b], dtype=torch.float64))
+        phi_w = torch.linalg.inv(Fb.T @ (w[:, None] * Fb)).trace().item()
+        opt = approximate_design(Fb, "A", tol=1e-12, initial_weights=prev_w)
+        prev_w = opt["weights"]
+        worst = min(worst, math.log(-float(opt["value"]) / phi_w))
+    assert float(res["lower"]) <= worst + 1e-9

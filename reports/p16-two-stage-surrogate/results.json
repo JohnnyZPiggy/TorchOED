@@ -1,0 +1,267 @@
+{
+  "meta": {
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "threads": 1,
+    "seeds": "0-99",
+    "n_seeds": 100,
+    "library_sha": "7658704cc8857fc8f2962f7210c721dd87bd351e",
+    "command": ".venv\\Scripts\\python.exe reports/p16-two-stage-surrogate/run.py --seeds 100 --out C:\\Users\\zhangru\\.gemini\\antigravity\\brain\\bde52141-363b-40ee-87ef-5e4de38a34b3\\scratch\\results_2076.json --library-sha 02b2eb821f62d8bb774c217c555fb1031c103e4c",
+    "wall_seconds": 1254.305
+  },
+  "cases": [
+    {
+      "case": "P16-C1",
+      "q": 5,
+      "budget_n": 50,
+      "rows": [
+        {
+          "case": "P16-C1",
+          "policy": "observational",
+          "true_mass_mean": 0.476705,
+          "true_mass_se": 0.03285,
+          "map_true_rate": 0.54,
+          "paired_z_vs_random": -0.021,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": -0.36,
+          "mean_log_bf": 0.1041,
+          "log_bf_se": 0.1902
+        },
+        {
+          "case": "P16-C1",
+          "policy": "random",
+          "true_mass_mean": 0.477048,
+          "true_mass_se": 0.033017,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.021,
+          "paired_z_vs_rate_two_stage": -0.339,
+          "mean_log_bf": 0.1825,
+          "log_bf_se": 0.1913
+        },
+        {
+          "case": "P16-C1",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.486421,
+          "true_mass_se": 0.033401,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 1.06,
+          "paired_z_vs_obs": 0.62,
+          "paired_z_vs_rate_two_stage": 0.329,
+          "mean_log_bf": 0.2273,
+          "log_bf_se": 0.1956
+        },
+        {
+          "case": "P16-C1",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.481732,
+          "true_mass_se": 0.033255,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.339,
+          "paired_z_vs_obs": 0.36,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.1726,
+          "log_bf_se": 0.1907
+        },
+        {
+          "case": "P16-C1",
+          "policy": "surrogate_two_stage",
+          "true_mass_mean": 0.503224,
+          "true_mass_se": 0.034054,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 2.195,
+          "paired_z_vs_obs": 1.966,
+          "paired_z_vs_rate_two_stage": 2.04,
+          "mean_log_bf": 0.3266,
+          "log_bf_se": 0.1999
+        },
+        {
+          "case": "P16-C1",
+          "policy": "surrogate_oracle",
+          "true_mass_mean": 0.472291,
+          "true_mass_se": 0.032585,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": -0.297,
+          "paired_z_vs_obs": -0.417,
+          "paired_z_vs_rate_two_stage": -0.595,
+          "mean_log_bf": 0.1117,
+          "log_bf_se": 0.1916
+        }
+      ],
+      "surrogate_two_stage_certificates": {
+        "ratio_certificate_median": 0.207595,
+        "ratio_certificate_min": 0.014813,
+        "guarantee_mean": 0.010364
+      }
+    },
+    {
+      "case": "P16-C2",
+      "q": 5,
+      "budget_n": 200,
+      "rows": [
+        {
+          "case": "P16-C2",
+          "policy": "observational",
+          "true_mass_mean": 0.499588,
+          "true_mass_se": 0.032429,
+          "map_true_rate": 0.58,
+          "paired_z_vs_random": -0.734,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": 0.416,
+          "mean_log_bf": 0.1694,
+          "log_bf_se": 0.1958
+        },
+        {
+          "case": "P16-C2",
+          "policy": "random",
+          "true_mass_mean": 0.508618,
+          "true_mass_se": 0.034225,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.734,
+          "paired_z_vs_rate_two_stage": 1.061,
+          "mean_log_bf": 0.2366,
+          "log_bf_se": 0.2047
+        },
+        {
+          "case": "P16-C2",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.497003,
+          "true_mass_se": 0.033347,
+          "map_true_rate": 0.56,
+          "paired_z_vs_random": -1.282,
+          "paired_z_vs_obs": -0.218,
+          "paired_z_vs_rate_two_stage": 0.124,
+          "mean_log_bf": 0.1457,
+          "log_bf_se": 0.1967
+        },
+        {
+          "case": "P16-C2",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.495602,
+          "true_mass_se": 0.033322,
+          "map_true_rate": 0.58,
+          "paired_z_vs_random": -1.061,
+          "paired_z_vs_obs": -0.416,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.125,
+          "log_bf_se": 0.1982
+        },
+        {
+          "case": "P16-C2",
+          "policy": "surrogate_two_stage",
+          "true_mass_mean": 0.520911,
+          "true_mass_se": 0.03461,
+          "map_true_rate": 0.6,
+          "paired_z_vs_random": 0.973,
+          "paired_z_vs_obs": 2.226,
+          "paired_z_vs_rate_two_stage": 3.128,
+          "mean_log_bf": 0.2874,
+          "log_bf_se": 0.211
+        },
+        {
+          "case": "P16-C2",
+          "policy": "surrogate_oracle",
+          "true_mass_mean": 0.503354,
+          "true_mass_se": 0.03262,
+          "map_true_rate": 0.59,
+          "paired_z_vs_random": -0.436,
+          "paired_z_vs_obs": 0.594,
+          "paired_z_vs_rate_two_stage": 0.746,
+          "mean_log_bf": 0.1704,
+          "log_bf_se": 0.1953
+        }
+      ],
+      "surrogate_two_stage_certificates": {
+        "ratio_certificate_median": 0.260064,
+        "ratio_certificate_min": 0.003543,
+        "guarantee_mean": 0.003881
+      }
+    },
+    {
+      "case": "P16-C3",
+      "q": 8,
+      "budget_n": 100,
+      "rows": [
+        {
+          "case": "P16-C3",
+          "policy": "observational",
+          "true_mass_mean": 0.477306,
+          "true_mass_se": 0.032271,
+          "map_true_rate": 0.56,
+          "paired_z_vs_random": -0.689,
+          "paired_z_vs_obs": 0.0,
+          "paired_z_vs_rate_two_stage": -2.76,
+          "mean_log_bf": 0.1409,
+          "log_bf_se": 0.184
+        },
+        {
+          "case": "P16-C3",
+          "policy": "random",
+          "true_mass_mean": 0.486742,
+          "true_mass_se": 0.033189,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.0,
+          "paired_z_vs_obs": 0.689,
+          "paired_z_vs_rate_two_stage": -1.25,
+          "mean_log_bf": 0.1871,
+          "log_bf_se": 0.1858
+        },
+        {
+          "case": "P16-C3",
+          "policy": "rate_oracle",
+          "true_mass_mean": 0.505688,
+          "true_mass_se": 0.034258,
+          "map_true_rate": 0.57,
+          "paired_z_vs_random": 1.695,
+          "paired_z_vs_obs": 1.911,
+          "paired_z_vs_rate_two_stage": -0.136,
+          "mean_log_bf": 0.29,
+          "log_bf_se": 0.1897
+        },
+        {
+          "case": "P16-C3",
+          "policy": "rate_two_stage",
+          "true_mass_mean": 0.508044,
+          "true_mass_se": 0.033998,
+          "map_true_rate": 0.61,
+          "paired_z_vs_random": 1.25,
+          "paired_z_vs_obs": 2.76,
+          "paired_z_vs_rate_two_stage": 0.0,
+          "mean_log_bf": 0.2572,
+          "log_bf_se": 0.1956
+        },
+        {
+          "case": "P16-C3",
+          "policy": "surrogate_two_stage",
+          "true_mass_mean": 0.521056,
+          "true_mass_se": 0.034427,
+          "map_true_rate": 0.6,
+          "paired_z_vs_random": 1.85,
+          "paired_z_vs_obs": 2.666,
+          "paired_z_vs_rate_two_stage": 0.717,
+          "mean_log_bf": 0.337,
+          "log_bf_se": 0.1982
+        },
+        {
+          "case": "P16-C3",
+          "policy": "surrogate_oracle",
+          "true_mass_mean": 0.505451,
+          "true_mass_se": 0.035233,
+          "map_true_rate": 0.55,
+          "paired_z_vs_random": 0.941,
+          "paired_z_vs_obs": 1.493,
+          "paired_z_vs_rate_two_stage": -0.132,
+          "mean_log_bf": 0.2614,
+          "log_bf_se": 0.1986
+        }
+      ],
+      "surrogate_two_stage_certificates": {
+        "ratio_certificate_median": 0.239201,
+        "ratio_certificate_min": 0.013748,
+        "guarantee_mean": 0.012537
+      }
+    }
+  ]
+}

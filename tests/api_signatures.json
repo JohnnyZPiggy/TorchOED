@@ -371,6 +371,11 @@
    "hessian_metric",
    "KEYWORD_ONLY",
    "None"
+  ],
+  [
+   "tangent_dual",
+   "KEYWORD_ONLY",
+   "False"
   ]
  ],
  "box_affine_bound": [

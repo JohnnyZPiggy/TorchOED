@@ -305,6 +305,53 @@
    "0.5"
   ]
  ],
+ "torchoed.causal.graph_kl_rates": [
+  [
+   "weights",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "parents",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "alternatives",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "phi",
+   "KEYWORD_ONLY",
+   "'identity'"
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ],
+  [
+   "draws",
+   "KEYWORD_ONLY",
+   "0"
+  ],
+  [
+   "generator",
+   "KEYWORD_ONLY",
+   "None"
+  ]
+ ],
  "torchoed.causal.graph_posterior": [
   [
    "X",
@@ -340,6 +387,58 @@
    "prior",
    "KEYWORD_ONLY",
    "None"
+  ]
+ ],
+ "torchoed.causal.graph_rate_allocation": [
+  [
+   "weights",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "parents",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "alternatives",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "phi",
+   "KEYWORD_ONLY",
+   "'identity'"
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ],
+  [
+   "draws",
+   "KEYWORD_ONLY",
+   "0"
+  ],
+  [
+   "generator",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "max_iter",
+   "KEYWORD_ONLY",
+   "2000"
   ]
  ],
  "torchoed.causal.intervention_allocation": [

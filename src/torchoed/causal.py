@@ -1,7 +1,6 @@
 """Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
 import itertools
-import math
 
 import torch
 
@@ -818,10 +817,11 @@ def graph_pair_information(covs: list[list[torch.Tensor]], prior: torch.Tensor, 
         log_lam = torch.log(lam)[:, None]
         term = 0.5 * (one_minus_z[None, :] * log_lam - torch.log(one_minus_z[None, :] * lam[:, None] + z[None, :]))
         log_c = log_c + cnt * term.sum(dim=0)
-    a = math.log(p / (1.0 - p))
-    h_p = -p * math.log(p) - (1.0 - p) * math.log1p(-p)
-    integrand = torch.exp(torch.complex(torch.zeros_like(t), t * a) + log_c).real / ((0.25 + t * t) * torch.cosh(math.pi * t))
-    return float(h_p - math.sqrt(p * (1.0 - p)) * float((w * integrand).sum().item()))
+    p_t = torch.tensor(p, dtype=torch.float64)
+    a = torch.log(p_t / (1.0 - p_t))
+    h_p = -p_t * torch.log(p_t) - (1.0 - p_t) * torch.log1p(-p_t)
+    integrand = torch.exp(torch.complex(torch.zeros_like(t), t * a) + log_c).real / ((0.25 + t * t) * torch.cosh(torch.pi * t))
+    return float((h_p - torch.sqrt(p_t * (1.0 - p_t)) * (w * integrand).sum()).item())
 
 
 def graph_pair_allocation(covs: list[list[torch.Tensor]], prior: torch.Tensor, n: int) -> dict[str, torch.Tensor | float]:

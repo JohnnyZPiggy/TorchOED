@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `kl_robust_design(method="interior")` (§291, PR #2054).
+- Polish D/A local optima short of `1 − local_tol` in `maximin_design` via a support-restricted interior solve, certified on all candidates (PR #2063).
 - Add P9 gate §289 and `box_a_bound(tangent_dual=True)` for O(R²) tangent-dual A-box bounds (PR #2044).
 - Add P9 gate §285, `box_a_bound(second_order=True, hessian_metric=...)`, and allow `box_maximin_design(criterion="A", whiten=True)` (PR #2042).
 - Pin `torch==2.15.0` in the `ax` and `botorch` CI jobs (PR #2041).

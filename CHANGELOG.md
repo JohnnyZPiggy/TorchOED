@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Record K = 3 skewed-prior regret sweep: §296 certificates hold in every cell, min r̂ = 0.452 at p = 1e-4 (PR #2113, merge 7a3b587e).
+- Record S1 CUDA baseline and float32 scan verdict: 1.23× CUDA D, 1.01× A; A dominated by local solves (PR #2112, merge e81c523a).
+- Add gate §299 and `maximin_design(screen=True)` safe screening for D (0 screened at K = 60) (PR #2111, merge aa9c7aae).
+- Add gates §298 and §300 and `torchoed.causal.graph_posterior_rate_allocation` (PR #2109, merge f76b103b).
+- Add `maximin_design(scan="float32")` with §253/§276 interval screening of the certificate scan (PR #2098, merge c61233ac).
+- Add frozen S1 solver cases (`benchmarks/s1/`, Linux x86-64 hashes, `--check`) and CPU baseline (PR #2097, merge 08cc2f5e).
+- Record K = 2 nonuniform-prior regret sweep: §296/§297 certificates hold in every cell; P4 (min r ≥ 0.40) MISS, min r = 0.262 at p = 10⁻⁵ (PR #2096, merge 88af0292).
+- Compare `approximate_design` methods on maximin A locals at m = 10⁶: only `pairwise` certifies; no faster method (PR #2095, merge d0ffe5b9).
+- Run `maximin_design` active-set sub-solves on the CPU for CUDA inputs (PR #2094, merge 33aa9778).
+- Record surrogate two-stage vs rate two-stage report (100 seeds): beats `rate_two_stage` by ≥ 2 SE on C1 and C2, no loss on C1–C3 (PR #2082, merge fabd9880).
+- Record active-set maximin time split at m = 1 000 001 on a T4: D sub-solves 60 % of CUDA wall (2.72× slower than 1 CPU thread), A locals 56.8 % (PR #2081, merge b9dceaf3).
+- Add gates §296–§297: `graph_information_bounds` keys `upper_bhattacharyya`, `ratio_certificate`, `guarantee`, and `graph_pair_allocation` keys `global_upper_bound`, `global_gap` (PR #2080, merge 02b2e600).
+- Wire §289 tangent dual into `box_maximin_design` A with `whiten=True` (PR #2079).
+- Add `graph_pair_allocation(method="mirror")` (§295, PR #2071, merge db050468).
+- Add `graph_pair_information` and `graph_pair_allocation` (§294, PR #2064).
 - Add `wasserstein_robust_design(method="interior")` (§291, PR #2061).
 - Run `maximin_design`, `maximin_certificate`, and `box_maximin_design` at `m > 10⁶` candidates by sizing the internal element budget to the caller's `F` (PR #2069).
 - Add `kl_robust_design(method="interior")` (§291, PR #2054).

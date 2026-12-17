@@ -433,6 +433,68 @@
    "None"
   ]
  ],
+ "torchoed.causal.graph_posterior_rate_allocation": [
+  [
+   "graphs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "prior",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "weight_means",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "weight_covs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "phi",
+   "KEYWORD_ONLY",
+   "'identity'"
+  ],
+  [
+   "kappa",
+   "KEYWORD_ONLY",
+   "1.0"
+  ],
+  [
+   "weight_draws",
+   "KEYWORD_ONLY",
+   "64"
+  ],
+  [
+   "draws",
+   "KEYWORD_ONLY",
+   "0"
+  ],
+  [
+   "generator",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "max_iter",
+   "KEYWORD_ONLY",
+   "2000"
+  ]
+ ],
  "torchoed.causal.graph_rate_allocation": [
   [
    "weights",

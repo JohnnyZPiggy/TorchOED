@@ -810,6 +810,154 @@ def graph_rate_allocation(
     return {"weights": best_xi, "value": best_val, "rates": best_rates, "iterations": max_iter}
 
 
+def graph_posterior_rate_allocation(
+    graphs: torch.Tensor, prior: torch.Tensor, weight_means: torch.Tensor,
+    weight_covs: list[torch.Tensor], sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
+    phi: str = "identity", kappa: float = 1.0, weight_draws: int = 64, draws: int = 0,
+    generator: torch.Generator | None = None, max_iter: int = 2000,
+) -> dict[str, torch.Tensor | float | int]:
+    """Maximise the §300 posterior-robust stage-2 rate F(ξ) by entropic mirror ascent (Monte Carlo over weights, §300 (d)).
+
+    No optimality certificate is claimed; `se` is the §300 (d) standard error of `value`.
+    """
+    if weight_draws < 2 or max_iter < 1:
+        raise ValueError("weight_draws must be >= 2 and max_iter >= 1")
+    if graphs.ndim != 3 or graphs.shape[1] != graphs.shape[2] or graphs.dtype != torch.bool:
+        raise ValueError("graphs must be a (K, q, q) bool tensor")
+    K, q, _ = graphs.shape
+    if (
+        prior.ndim != 1 or prior.shape[0] != K
+        or bool((prior < 0).any()) or abs(float(prior.sum().item()) - 1.0) > 1e-12
+    ):
+        raise ValueError("prior must be a (K,) nonnegative tensor summing to 1")
+    if weight_means.shape != (K, q, q) or len(weight_covs) != K:
+        raise ValueError("weight_means must have shape (K, q, q) and len(weight_covs) == K")
+
+    dev = weight_means.device
+    active: list[tuple[float, list]] = []
+    for a in range(K):
+        pi_a = float(prior[a].item())
+        if pi_a <= 0.0:
+            continue
+        edges = torch.nonzero(graphs[a], as_tuple=False)
+        e_a = edges.shape[0]
+        cov = weight_covs[a].to(dtype=torch.float64, device=dev)
+        if cov.shape != (e_a, e_a):
+            raise ValueError(f"weight_covs[{a}] must have shape ({e_a}, {e_a})")
+        B_a = [
+            b for b in range(K)
+            if b != a and float(prior[b].item()) > 0.0 and bool((graphs[a] & ~graphs[b]).any())
+        ]
+        if not B_a:
+            continue
+        if e_a > 0:
+            m_a = weight_means[a, edges[:, 0], edges[:, 1]].to(dtype=torch.float64, device=dev)
+            evals, evecs = torch.linalg.eigh(cov)
+            sqrt_cov = (evecs * torch.sqrt(evals.clamp(min=0.0)).unsqueeze(0)) @ evecs.T
+            z = torch.randn((weight_draws, e_a), dtype=torch.float64, device=dev, generator=generator)
+            w_samples = m_a.unsqueeze(0) + z @ sqrt_cov.T
+        moms_a = []
+        alts = graphs[B_a]
+        for r in range(weight_draws):
+            W = torch.zeros((q, q), dtype=torch.float64, device=dev)
+            if e_a > 0:
+                W[edges[:, 0], edges[:, 1]] = w_samples[r]
+            moms_a.append(
+                graph_kl_rates(
+                    W, graphs[a], alts, sigma, targets,
+                    phi=phi, kappa=kappa, draws=draws, generator=generator,
+                )["moments"]
+            )
+        active.append((pi_a, moms_a))
+    if not active:
+        raise ValueError("no distinguishable competitor")
+
+    M, s2 = len(targets), sigma.to(dtype=torch.float64, device=dev).square()
+    # Pre-stack moments across R replicates for each (a, k, j) to keep mirror ascent fast.
+    stacked: list[tuple[float, list[list[tuple[list[int], torch.Tensor, torch.Tensor | None, torch.Tensor | None]]]]] = []
+    for pi_a, moms_a in active:
+        Ka = len(moms_a[0])
+        per_k = []
+        for k in range(Ka):
+            per_j = []
+            for j in range(q):
+                act = [t_i for t_i in range(M) if moms_a[0][k][t_i][j] is not None]
+                if not act:
+                    per_j.append(([], torch.empty(0, dtype=torch.float64, device=dev), None, None))
+                    continue
+                s_stack = torch.stack([torch.stack([moms_a[r][k][t_i][j][2] for t_i in act]) for r in range(weight_draws)])
+                pj = int(moms_a[0][k][act[0]][j][1].shape[0])
+                if pj == 0:
+                    per_j.append((act, s_stack, None, None))
+                else:
+                    C_stack = torch.stack([torch.stack([moms_a[r][k][t_i][j][0] for t_i in act]) for r in range(weight_draws)])
+                    d_stack = torch.stack([torch.stack([moms_a[r][k][t_i][j][1] for t_i in act]) for r in range(weight_draws)])
+                    per_j.append((act, s_stack, C_stack, d_stack))
+            per_k.append(per_j)
+        stacked.append((pi_a, per_k))
+
+    def _eval(xi_cur: torch.Tensor, with_grad: bool) -> tuple[float, float, torch.Tensor | None]:
+        val, var_sum = 0.0, 0.0
+        sg_sum = torch.zeros_like(xi_cur) if with_grad else None
+        for pi_a, per_k in stacked:
+            Ka = len(per_k)
+            rates = torch.zeros((Ka, weight_draws), dtype=torch.float64, device=dev)
+            betas: list[list[torch.Tensor | None]] = [[None] * q for _ in range(Ka)]
+            for k, per_j in enumerate(per_k):
+                tot = torch.zeros(weight_draws, dtype=torch.float64, device=dev)
+                for j, (act, s_st, C_st, d_st) in enumerate(per_j):
+                    if not act:
+                        continue
+                    w_a = xi_cur[act]
+                    r_j = w_a.sum()
+                    s_j = (s_st * w_a).sum(dim=1)
+                    if C_st is None:
+                        tot = tot + (s_j - r_j * s2[j]) / (2.0 * s2[j])
+                    else:
+                        C_j = (C_st * w_a[None, :, None, None]).sum(dim=1)
+                        d_j = (d_st * w_a[None, :, None]).sum(dim=1)
+                        beta = (torch.linalg.pinv(C_j) @ d_j.unsqueeze(-1)).squeeze(-1)
+                        tot = tot + (s_j - (d_j * beta).sum(dim=1) - r_j * s2[j]) / (2.0 * s2[j])
+                        betas[k][j] = beta
+                rates[k] = tot
+            zt, km = rates.min(dim=0)
+            val += pi_a * float(zt.mean().item())
+            s2_z = 0.0 if bool((zt == zt[0]).all()) else float(zt.var(unbiased=True).item())
+            var_sum += (pi_a * pi_a) * s2_z / weight_draws
+            if with_grad:
+                sg_a = torch.zeros_like(xi_cur)
+                for k, per_j in enumerate(per_k):
+                    mask = km == k
+                    if not bool(mask.any()):
+                        continue
+                    for j, (act, s_st, C_st, d_st) in enumerate(per_j):
+                        if not act:
+                            continue
+                        b_j = betas[k][j]
+                        if b_j is None:
+                            contrib = (s_st[mask] - s2[j]).sum(dim=0) / (2.0 * s2[j])
+                        else:
+                            bm = b_j[mask]
+                            c_quad = torch.einsum("ri,rtij,rj->rt", bm, C_st[mask], bm)
+                            d_lin = torch.einsum("ri,rti->rt", bm, d_st[mask])
+                            contrib = (s_st[mask] - 2.0 * d_lin + c_quad - s2[j]).sum(dim=0) / (2.0 * s2[j])
+                        sg_a[act] = sg_a[act] + contrib
+                sg_sum = sg_sum + (pi_a / weight_draws) * sg_a
+        return val, var_sum ** 0.5, sg_sum
+
+    xi = torch.full((M,), 1.0 / M, dtype=torch.float64, device=dev)
+    best_val, best_se, sg = _eval(xi, with_grad=True)
+    best_xi = xi.clone()
+    for t in range(max_iter):
+        eta = 0.5 / ((t + 1) ** 0.5)
+        xi = xi * torch.exp(eta * (sg - sg.max()))
+        xi = xi / xi.sum()
+        val, se, sg = _eval(xi, with_grad=(t + 1 < max_iter))
+        if val > best_val:
+            best_val, best_se, best_xi = val, se, xi.clone()
+    return {"weights": best_xi, "value": best_val, "se": best_se, "iterations": max_iter}
+
+
 _GL512_CACHE: tuple[torch.Tensor, torch.Tensor] | None = None
 
 

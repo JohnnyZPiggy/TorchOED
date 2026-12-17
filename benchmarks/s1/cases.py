@@ -12,6 +12,14 @@ import torch
 FROZEN = "2026-12-17"
 D = torch.float64
 
+FROZEN_SHA256 = {
+    "S1-A1": "3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5",
+    "S1-A2": "d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9",
+    "S1-A3": "c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3",
+    "S1-M1": "fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f",
+    "S1-M2": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+}
+
 APPROX_CASES = [
     ("S1-A1", 10_000, 10, 261001),
     ("S1-A2", 100_000, 10, 261002),
@@ -76,8 +84,18 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Print SHA-256 digests of frozen cases.")
     args = parser.parse_args()
     if args.check:
+        mismatches = []
         for rec in all_cases():
-            print(f"{rec['id']} shape={tuple(rec['shape'])} seed={rec['seed']} sha256={rec['sha256']}")
+            expected = FROZEN_SHA256[rec["id"]]
+            status = "OK" if rec["sha256"] == expected else "MISMATCH"
+            print(f"{rec['id']} shape={tuple(rec['shape'])} seed={rec['seed']} sha256={rec['sha256']} [{status}]")
+            if rec["sha256"] != expected:
+                mismatches.append((rec["id"], expected, rec["sha256"]))
+        if mismatches:
+            for cid, exp, got in mismatches:
+                print(f"ERROR: {cid} expected {exp}, got {got}", file=sys.stderr)
+            raise SystemExit(1)
+        print(f"Verified {len(FROZEN_SHA256)} frozen S1 inputs.")
 
 
 if __name__ == "__main__":

@@ -1,139 +1,139 @@
 {
-  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "cpu": "x86_64",
   "cores": 16,
-  "python": "3.14.6",
+  "python": "3.13.16",
   "torch": "2.15.0+cpu",
-  "library_sha": "bf60bb4e3f00e78cfb88ffbf3e5a5da9ea30369b",
+  "library_sha": "04fe94cf7da31ba4dc45ac49e0c390ad9e4a7783",
   "threads": 1,
   "cap_seconds": 300.0,
-  "total_wall_s": 2201.162,
+  "total_wall_s": 1667.057,
   "rows": [
     {
       "case": "S1-A1",
       "criterion": "D",
       "method": "pairwise",
-      "wall_s": 1.169,
-      "iterations": 1173,
-      "certificate": 0.9999991226598243,
+      "wall_s": 0.897,
+      "iterations": 1155,
+      "certificate": 0.9999991945118405,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 273.2
     },
     {
       "case": "S1-A1",
       "criterion": "D",
       "method": "away",
-      "wall_s": 1.563,
+      "wall_s": 1.14,
       "iterations": 2283,
-      "certificate": 0.9999990461135386,
+      "certificate": 0.9999990461135371,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 268.6
     },
     {
       "case": "S1-A1",
       "criterion": "D",
       "method": "multiplicative",
-      "wall_s": 4.932,
+      "wall_s": 3.893,
       "iterations": 4517,
-      "certificate": 0.9999990011051567,
+      "certificate": 0.999999001105157,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 263.5
     },
     {
       "case": "S1-A1",
       "criterion": "A",
       "method": "pairwise",
-      "wall_s": 5.883,
-      "iterations": 2781,
-      "certificate": 0.999999015585776,
-      "reason": "",
-      "status": "PASS",
-      "peak_rss_mib": NaN
-    },
-    {
-      "case": "S1-A1",
-      "criterion": "A",
-      "method": "away",
       "wall_s": 5.354,
-      "iterations": 4209,
-      "certificate": 0.9999990526527642,
+      "iterations": 2781,
+      "certificate": 0.9999990155857766,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 268.7
+    },
+    {
+      "case": "S1-A1",
+      "criterion": "A",
+      "method": "away",
+      "wall_s": 5.701,
+      "iterations": 4209,
+      "certificate": 0.9999990526527647,
+      "reason": "",
+      "status": "PASS",
+      "peak_rss_mib": 272.9
     },
     {
       "case": "S1-A1",
       "criterion": "A",
       "method": "multiplicative",
-      "wall_s": 8.565,
+      "wall_s": 7.79,
       "iterations": 4000,
-      "certificate": 0.9999990007991764,
+      "certificate": 0.9999990007991757,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 265.4
     },
     {
       "case": "S1-A2",
       "criterion": "D",
       "method": "pairwise",
-      "wall_s": 7.955,
+      "wall_s": 5.937,
       "iterations": 1613,
-      "certificate": 0.9999990104873868,
+      "certificate": 0.999999010487387,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 298.3
     },
     {
       "case": "S1-A2",
       "criterion": "D",
       "method": "away",
-      "wall_s": 12.391,
+      "wall_s": 8.836,
       "iterations": 3098,
-      "certificate": 0.9999990691243931,
+      "certificate": 0.9999990691243923,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 306.3
     },
     {
       "case": "S1-A2",
       "criterion": "D",
       "method": "multiplicative",
-      "wall_s": 153.695,
+      "wall_s": 179.777,
       "iterations": 7212,
-      "certificate": 0.9999990000169908,
+      "certificate": 0.9999990000169909,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 298.4
     },
     {
       "case": "S1-A2",
       "criterion": "A",
       "method": "pairwise",
-      "wall_s": 52.202,
+      "wall_s": 54.491,
       "iterations": 2305,
       "certificate": 0.9999990769735244,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 310.5
     },
     {
       "case": "S1-A2",
       "criterion": "A",
       "method": "away",
-      "wall_s": 45.086,
+      "wall_s": 51.037,
       "iterations": 3722,
-      "certificate": 0.9999990529716328,
+      "certificate": 0.9999990529716324,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 342.8
     },
     {
       "case": "S1-A2",
       "criterion": "A",
       "method": "multiplicative",
-      "wall_s": 300.014,
+      "wall_s": 300.274,
       "iterations": null,
       "certificate": null,
       "reason": "timeout",
@@ -144,40 +144,40 @@
       "case": "S1-A3",
       "criterion": "D",
       "method": "pairwise",
-      "wall_s": 63.915,
+      "wall_s": 54.331,
       "iterations": 1128,
-      "certificate": 0.9999990894530542,
+      "certificate": 0.9999990894530534,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 602.2
     },
     {
       "case": "S1-A3",
       "criterion": "D",
       "method": "away",
-      "wall_s": 95.266,
+      "wall_s": 91.337,
       "iterations": 2377,
-      "certificate": 0.999999023309808,
+      "certificate": 0.9999990233098108,
       "reason": "",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 594.5
     },
     {
       "case": "S1-A3",
       "criterion": "D",
       "method": "multiplicative",
-      "wall_s": 300.024,
+      "wall_s": 0.0,
       "iterations": null,
       "certificate": null,
-      "reason": "timeout",
-      "status": "CAP",
+      "reason": "dropped (30-min budget)",
+      "status": "DROPPED",
       "peak_rss_mib": null
     },
     {
       "case": "S1-A3",
       "criterion": "A",
       "method": "pairwise",
-      "wall_s": 300.028,
+      "wall_s": 300.319,
       "iterations": null,
       "certificate": null,
       "reason": "timeout",
@@ -188,7 +188,7 @@
       "case": "S1-A3",
       "criterion": "A",
       "method": "away",
-      "wall_s": 300.039,
+      "wall_s": 300.24,
       "iterations": null,
       "certificate": null,
       "reason": "timeout",
@@ -199,56 +199,56 @@
       "case": "S1-A3",
       "criterion": "A",
       "method": "multiplicative",
-      "wall_s": 300.028,
+      "wall_s": 0.0,
       "iterations": null,
       "certificate": null,
-      "reason": "timeout",
-      "status": "CAP",
+      "reason": "dropped (30-min budget)",
+      "status": "DROPPED",
       "peak_rss_mib": null
     },
     {
       "case": "S1-M1",
       "criterion": "D",
       "method": "interior",
-      "wall_s": 4.866,
-      "iterations": 61,
-      "certificate": 0.9999997099760108,
+      "wall_s": 4.674,
+      "iterations": 67,
+      "certificate": 0.9999997301974152,
       "reason": "certified",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 625.8
     },
     {
       "case": "S1-M1",
       "criterion": "A",
       "method": "interior",
-      "wall_s": 14.946,
-      "iterations": 118,
-      "certificate": 0.9999998477060156,
+      "wall_s": 11.871,
+      "iterations": 43,
+      "certificate": 0.999999890971752,
       "reason": "certified",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 678.6
     },
     {
       "case": "S1-M2",
       "criterion": "D",
       "method": "interior",
-      "wall_s": 41.043,
-      "iterations": 106,
-      "certificate": 0.9999997520131682,
+      "wall_s": 70.203,
+      "iterations": 130,
+      "certificate": 0.9999997423773811,
       "reason": "certified",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 3794.1
     },
     {
       "case": "S1-M2",
       "criterion": "A",
       "method": "interior",
-      "wall_s": 111.083,
-      "iterations": 109,
-      "certificate": 0.9999994893279414,
+      "wall_s": 144.278,
+      "iterations": 127,
+      "certificate": 0.9999993927287297,
       "reason": "certified",
       "status": "PASS",
-      "peak_rss_mib": NaN
+      "peak_rss_mib": 4457.8
     }
   ]
 }

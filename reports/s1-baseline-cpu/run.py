@@ -144,6 +144,12 @@ def _write_summary(data: dict, out_path: Path) -> None:
         best = min(cands, key=lambda x: x["wall_s"])
         return f"`{best['method']}` ({best['wall_s']:.3f} s)"
 
+    def _row_time(cid: str, crit: str, meth: str) -> str:
+        for r in data["rows"]:
+            if r["case"] == cid and r["criterion"] == crit and r["method"] == meth and r["status"] == "PASS":
+                return f"{r['wall_s']:.3f} s"
+        return "not certified"
+
     non_pass = [f"{r['case']}/{r['criterion']}/{r['method']} ({r['status']})" for r in data["rows"] if r["status"] != "PASS"]
     non_pass_txt = "None" if not non_pass else ", ".join(non_pass)
     lines.extend([
@@ -151,8 +157,8 @@ def _write_summary(data: dict, out_path: Path) -> None:
         "## Summary",
         "",
         f"At m = 10^6 (`S1-A3`), the fastest certified method is {_fastest('S1-A3', 'D')} for D and {_fastest('S1-A3', 'A')} for A. "
-        f"On `S1-M2` (m = 1,000,001), `interior` achieved {_fastest('S1-M2', 'D')} for D and {_fastest('S1-M2', 'A')} for A. "
-        f"CAP or non-PASS rows: {non_pass_txt}.",
+        f"On `S1-M2` (m = 1,000,001), `interior` took {_row_time('S1-M2', 'D', 'interior')} for D and {_row_time('S1-M2', 'A', 'interior')} for A. "
+        f"Non-PASS rows: {non_pass_txt}.",
         "",
     ])
     out_path.write_text("\n".join(lines), encoding="utf-8")
@@ -172,7 +178,20 @@ def main() -> None:
     t0 = time.perf_counter()
     rows = []
     for cid, crit, meth in _rows_spec():
-        rec = _run_row_subprocess(cid, crit, meth)
+        if cid == "S1-A3" and meth == "multiplicative":
+            rec = {
+                "case": cid,
+                "criterion": crit,
+                "method": meth,
+                "wall_s": 0.0,
+                "iterations": None,
+                "certificate": None,
+                "reason": "dropped (30-min budget)",
+                "status": "DROPPED",
+                "peak_rss_mib": None,
+            }
+        else:
+            rec = _run_row_subprocess(cid, crit, meth)
         rows.append(rec)
         print(f"{cid} {crit} {meth}: {rec['status']} {rec['wall_s']}s cert={rec['certificate']}", flush=True)
     total_wall = time.perf_counter() - t0

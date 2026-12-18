@@ -4,7 +4,14 @@ from collections.abc import Callable
 import torch
 
 
-from ..certificates.robust import _maximin_evaluate, _maximin_screen, _maximin_screen_a
+from ..certificates.robust import (
+    _maximin_evaluate,
+    _maximin_lazy_upper,
+    _maximin_screen,
+    _maximin_screen_a,
+)
+
+_LAZY_MIN_M = 10_000
 
 
 def _max_step(x: torch.Tensor, dx: torch.Tensor) -> float:
@@ -101,6 +108,9 @@ def _maximin_active_set(
         S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
     alive = torch.ones(m, dtype=torch.bool, device=dev) if screen else None
     idx = torch.arange(m, device=dev) if screen else None
+    use_lazy = screen and m >= _LAZY_MIN_M
+    s_anc = Dm_anc = M_anc = lam_anc = None
+    lazy_evals: list[int] = []
     best, total_iters = None, 0
     for _ in range(rounds):
         sol = solve_sub(F[:, S], tol * 0.3)
@@ -109,13 +119,44 @@ def _maximin_active_set(
         w = torch.zeros(m, dtype=F.dtype, device=dev)
         w[S] = ws
         if screen:
-            all_alive = bool(alive.all())
-            sens_alive, cert = _maximin_evaluate(
-                F if all_alive else F[:, idx], w if all_alive else w[idx],
-                criterion, B, lam, local, bounds, scan=scan,
-            )
-            h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
-            h[idx] = (lam[:, None] * sens_alive / (p if criterion == "D" else local[:, None])).sum(0)
+            did_lazy = False
+            if use_lazy and s_anc is not None:
+                N = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
+                u = _maximin_lazy_upper(s_anc, Dm_anc, lam_anc, lam, M_anc, N, criterion)
+                idx0 = S[alive[S]]
+                sens0, cert0 = _maximin_evaluate(
+                    F[:, idx0], w[idx0], criterion, B, lam, local, bounds, scan=scan,
+                )
+                x0 = sens0 if criterion == "D" else sens0 / local[:, None]
+                L = (lam[:, None] * x0).sum(0).max()
+                thresh0 = 1.0 if criterion == "D" else float((lam * cert0["scenario_values"] / local).sum())
+                tau = torch.minimum(L, L.new_tensor(thresh0 * p if criterion == "D" else thresh0))
+                idx1 = torch.cat((idx0, idx[u >= tau])).unique()
+                if idx1.numel() <= int(idx.numel()) // 2:
+                    sens_eval, cert = _maximin_evaluate(
+                        F[:, idx1], w[idx1], criterion, B, lam, local, bounds, scan=scan,
+                    )
+                    eval_idx = idx1
+                    h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
+                    h[idx1] = (lam[:, None] * sens_eval / (p if criterion == "D" else local[:, None])).sum(0)
+                    did_lazy = True
+            if not did_lazy:
+                all_alive = bool(alive.all())
+                sens_eval, cert = _maximin_evaluate(
+                    F if all_alive else F[:, idx], w if all_alive else w[idx],
+                    criterion, B, lam, local, bounds, scan=scan,
+                )
+                eval_idx = idx
+                x_eval = sens_eval if criterion == "D" else sens_eval / local[:, None]
+                score_eval = (lam[:, None] * x_eval).sum(0)
+                h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
+                h[idx] = score_eval / p if criterion == "D" else score_eval
+                if use_lazy:
+                    s_anc = score_eval
+                    Dm_anc = x_eval.amax(0)
+                    M_anc = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
+                    lam_anc = lam.clone()
+            lazy_evals.append(int(eval_idx.numel()))
         else:
             sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds, scan=scan)
             h = (lam[:, None] * sens / (p if criterion == "D" else local[:, None])).sum(0)
@@ -125,18 +166,23 @@ def _maximin_active_set(
                     ratio_bound=rb, iterations=total_iters, temperature=0.0, reason="max_iter")
         if screen:
             cand["screened"] = int((~alive).sum().item())
+            cand["lazy_evaluated"] = lazy_evals[-1]
+            cand["_lazy_evals"] = list(lazy_evals)
         if best is None or rb > float(best["ratio_bound"]):
             best = cand
         if rb >= 1.0 - tol:
             return {**cand, "reason": "certified"}
         if screen:
             if criterion == "D":
-                drop = _maximin_screen(sens_alive, cert["scenario_values"], local, bounds, lam, p)
+                drop = _maximin_screen(sens_eval, cert["scenario_values"], local, bounds, lam, p)
             else:
                 M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
-                drop = _maximin_screen_a(sens_alive, cert["scenario_values"], local, bounds, lam, M)
+                drop = _maximin_screen_a(sens_eval, cert["scenario_values"], local, bounds, lam, M)
             if bool(drop.any()):
-                alive[idx[drop]] = False
+                alive[eval_idx[drop]] = False
+                if s_anc is not None:
+                    kept = alive[idx]
+                    s_anc, Dm_anc = s_anc[kept], Dm_anc[kept]
                 idx = alive.nonzero().flatten()
         keep = S[ws > 1e-9]
         pk = torch.nonzero((h[1:-1] >= h[:-2]) & (h[1:-1] >= h[2:]) & (h[1:-1] > thresh)).flatten() + 1

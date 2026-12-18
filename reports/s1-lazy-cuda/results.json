@@ -1,0 +1,266 @@
+{
+  "issue": 2149,
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "cuda_available": true,
+    "gpu_name": "Tesla T4",
+    "gpu_count": 1,
+    "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+    "git_sha": "c541066d03d087fee0293e73e01ff5d618eb140e"
+  },
+  "s1_check": {
+    "cmd": [
+      "/usr/bin/python3",
+      "benchmarks/s1/cases.py",
+      "--check"
+    ],
+    "returncode": 0,
+    "wall_s": 7.943,
+    "stdout": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.\n",
+    "stderr": ""
+  },
+  "step1_pytest": {
+    "cmd": [
+      "/usr/bin/python3",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_maximin_lazy_306.py",
+      "tests/test_maximin_screen_299.py",
+      "tests/test_maximin_screen_a_302.py"
+    ],
+    "returncode": 0,
+    "wall_s": 34.251,
+    "stdout": "..............                                                           [100%]\n14 passed in 31.91s\n",
+    "stderr": ""
+  },
+  "step2": [
+    {
+      "case": "S1-M1",
+      "criterion": "D",
+      "screen": false,
+      "cuda": {
+        "wall_s": 4.4733,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 63,
+        "screened": null,
+        "ratio_bound": 0.9999998691842567,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 5.6829,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 71,
+        "screened": null,
+        "ratio_bound": 0.9999999316859172,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 6.25016605138029e-08
+    },
+    {
+      "case": "S1-M1",
+      "criterion": "D",
+      "screen": true,
+      "cuda": {
+        "wall_s": 4.1273,
+        "rounds": 3,
+        "lazy_evals": [
+          100001,
+          15816,
+          14113
+        ],
+        "iterations": 63,
+        "screened": 0,
+        "ratio_bound": 0.9999998691842571,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 5.061,
+        "rounds": 3,
+        "lazy_evals": [
+          100001,
+          15852,
+          14029
+        ],
+        "iterations": 71,
+        "screened": 0,
+        "ratio_bound": 0.9999999316859166,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 6.250165951460218e-08
+    },
+    {
+      "case": "S1-M1",
+      "criterion": "A",
+      "screen": false,
+      "cuda": {
+        "wall_s": 16.8671,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 56,
+        "screened": null,
+        "ratio_bound": 0.9999999455682583,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 12.1796,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 49,
+        "screened": null,
+        "ratio_bound": 0.9999998803508056,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 6.521745277154878e-08
+    },
+    {
+      "case": "S1-M1",
+      "criterion": "A",
+      "screen": true,
+      "cuda": {
+        "wall_s": 16.8495,
+        "rounds": 2,
+        "lazy_evals": [
+          100001,
+          3413
+        ],
+        "iterations": 56,
+        "screened": 0,
+        "ratio_bound": 0.9999999455682584,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 11.667,
+        "rounds": 2,
+        "lazy_evals": [
+          100001,
+          3143
+        ],
+        "iterations": 49,
+        "screened": 0,
+        "ratio_bound": 0.9999998803508051,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 6.521745332666029e-08
+    },
+    {
+      "case": "S1-M2",
+      "criterion": "D",
+      "screen": false,
+      "cuda": {
+        "wall_s": 18.379,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 121,
+        "screened": null,
+        "ratio_bound": 0.9999997118906984,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 44.022,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 159,
+        "screened": null,
+        "ratio_bound": 0.9999997228917297,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 1.1001031308133236e-08
+    },
+    {
+      "case": "S1-M2",
+      "criterion": "D",
+      "screen": true,
+      "cuda": {
+        "wall_s": 13.4954,
+        "rounds": 4,
+        "lazy_evals": [
+          1000001,
+          130404,
+          160432,
+          146437
+        ],
+        "iterations": 121,
+        "screened": 0,
+        "ratio_bound": 0.9999997118906983,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 30.7701,
+        "rounds": 4,
+        "lazy_evals": [
+          1000001,
+          130407,
+          160463,
+          144318
+        ],
+        "iterations": 159,
+        "screened": 0,
+        "ratio_bound": 0.9999997228917294,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 1.1001031197110933e-08
+    },
+    {
+      "case": "S1-M2",
+      "criterion": "A",
+      "screen": false,
+      "cuda": {
+        "wall_s": 86.6348,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 172,
+        "screened": null,
+        "ratio_bound": 0.9999995295793846,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 131.0763,
+        "rounds": null,
+        "lazy_evals": null,
+        "iterations": 260,
+        "screened": null,
+        "ratio_bound": 0.99999911479347,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 4.14785914615301e-07
+    },
+    {
+      "case": "S1-M2",
+      "criterion": "A",
+      "screen": true,
+      "cuda": {
+        "wall_s": 81.0209,
+        "rounds": 3,
+        "lazy_evals": [
+          1000001,
+          63563,
+          40247
+        ],
+        "iterations": 172,
+        "screened": 0,
+        "ratio_bound": 0.9999995295793823,
+        "reason": "certified"
+      },
+      "cpu": {
+        "wall_s": 120.524,
+        "rounds": 3,
+        "lazy_evals": [
+          1000001,
+          63360,
+          40878
+        ],
+        "iterations": 260,
+        "screened": 0,
+        "ratio_bound": 0.9999991147934704,
+        "reason": "certified"
+      },
+      "delta_ratio_bound": 4.1478591195076575e-07
+    }
+  ]
+}

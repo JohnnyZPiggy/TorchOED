@@ -149,6 +149,45 @@ def _maximin_screen_a(
     return ((c / d)[:, None] * sens).amax(0) < 1.0 - 1e-12
 
 
+def _maximin_weight_bounds(
+    criterion: str, sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, ratio_bound: float | torch.Tensor, p: int,
+) -> torch.Tensor:
+    """Upper bounds eps_i >= w*_i on every maximin optimum (§303 (a))."""
+    inf = torch.full((sens.shape[1],), float("inf"), dtype=sens.dtype, device=sens.device)
+    if criterion == "D":
+        s = (lam[:, None] * sens).sum(0)
+        pq = s.max()
+        g = (-torch.as_tensor(ratio_bound, dtype=sens.dtype, device=sens.device).log()).clamp_min(0.0)
+        denom = (pq - s).clamp_min(1e-300)
+        return torch.where(s < pq, pq * (-torch.expm1(-g)) / denom, inf)
+    U, t = local, values
+    C = (lam * t / U).sum()
+    s = ((lam / U)[:, None] * sens).sum(0)
+    S = s.max()
+    T = (t / (bounds * U)).max()
+    r = S / C
+    G = (T - C * C / S).clamp_min(0.0)
+    denom = (S - s).clamp_min(1e-300)
+    return torch.where(s < S, (r * r * G / denom).clamp(max=1.0), inf)
+
+
+def _maximin_deletion_gamma(
+    eps_R: torch.Tensor, d_R: torch.Tensor, a: torch.Tensor,
+) -> torch.Tensor:
+    """Certified deletion factor gamma for removing candidates R (§303 (b)/(e))."""
+    if eps_R.numel() == 0:
+        return torch.ones((), dtype=d_R.dtype, device=d_R.device)
+    e = eps_R.clamp(max=1.0)
+    E = e.sum()
+    if bool(E >= 1.0):
+        return torch.zeros((), dtype=d_R.dtype, device=d_R.device)
+    c = d_R / a[:, None]
+    B = (c * e).sum(-1)
+    L = ((c - 1.0).clamp_min(0.0) * e).sum(-1)
+    return torch.maximum(1.0 - B, 1.0 - L / (1.0 - E)).clamp(0.0, 1.0).min()
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

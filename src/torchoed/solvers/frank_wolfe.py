@@ -255,6 +255,8 @@ def _frank_wolfe_design(
             w[k] += t
             if away and t == lo:
                 w[k] = 0.
+            if abs(float(w.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+                w /= w.sum()
             if rank_updates:
                 H, d = _d_away_update(F, H, d, k, t)
             elif ai_away:

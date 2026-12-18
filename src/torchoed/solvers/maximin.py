@@ -77,9 +77,11 @@ def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: 
 
 def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = False):
     local, bounds, supp = [], [], []
+    w_prev = None
+    warm = criterion in ("D", "A") and F.shape[1] > 2_000
     for j, X in enumerate(F):
         result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
-                                    tol=tol, max_iter=max_iter)
+                                    tol=tol, max_iter=max_iter, initial_weights=w_prev if warm else None)
         Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
         local.append(d_optimality(Q) if criterion == "D" else
                      -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))
@@ -95,6 +97,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
                 result = polish
                 Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
                 local[-1] = d_optimality(Q) if criterion == "D" else -a_optimality(Q)
+        w_prev = result['weights']
         bounds.append(result['efficiency_bound'])
         if return_support:
             supp.append(torch.nonzero(result['weights'] > 1e-9).flatten())

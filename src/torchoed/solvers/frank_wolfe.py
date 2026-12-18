@@ -84,6 +84,43 @@ def _away_float32(F, tol, max_iter, initial_weights):
     return w / w.sum(), used
 
 
+_LAZY_MIN_M = 10_000
+
+
+def _rho_a(M_prev: torch.Tensor, M: torch.Tensor) -> float:
+    return float(torch.linalg.svdvals(torch.linalg.solve(M, M_prev))[0].square())
+
+
+def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M):
+    if keys is None:
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        s = (W @ V).square().sum(1)
+        a = int(s.argmax())
+        b = int(support[s[support].argmin()])
+        return a, b, float(s[a]), float(s[b]), s.clone(), 1.0, True, F.shape[0]
+    R_scale *= _rho_a(M_prev, M)
+    idx0 = torch.unique(torch.cat((support, keys.argmax().unsqueeze(0))))
+    W0 = torch.linalg.solve_triangular(L.mT, F[idx0], upper=True, left=False)
+    best = (W0 @ V).square().sum(1).max()
+    idx = torch.nonzero(R_scale * keys * (1.0 + 1e-9) >= best * (1.0 - 1e-9), as_tuple=False).flatten()
+    if idx.numel() > F.shape[0] // 2:
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        s = (W @ V).square().sum(1)
+        a = int(s.argmax())
+        b = int(support[s[support].argmin()])
+        return a, b, float(s[a]), float(s[b]), s.clone(), 1.0, True, F.shape[0]
+    cand = torch.unique(torch.cat((idx, idx0)))
+    Wc = torch.linalg.solve_triangular(L.mT, F[cand], upper=True, left=False)
+    sc = (Wc @ V).square().sum(1)
+    keys[cand] = sc / R_scale
+    a_pos = int(sc.argmax())
+    a = int(cand[a_pos])
+    sup_pos = torch.searchsorted(cand, support)
+    b_pos = int(sc[sup_pos].argmin())
+    b = int(support[b_pos])
+    return a, b, float(sc[a_pos]), float(sc[sup_pos[b_pos]]), keys, R_scale, False, int(cand.numel())
+
+
 def _frank_wolfe_design(
     F, criterion, B, tol, max_iter, initial_weights, method, screen_every, p,
     screen_d, screen_kiefer, _d_rank_update,
@@ -109,28 +146,42 @@ def _frank_wolfe_design(
     rank_updates = criterion == "D"
     ai_away = criterion in ("A", "I") and method == "away"
     ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
+    lazy_a = criterion == "A" and method == "pairwise" and not ai_updates and F.shape[0] >= _LAZY_MIN_M
+    keys, R_scale, M_prev = None, 1.0, None
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
             initial_support = support
         refresh = (not rank_updates and not ai_updates) or H is None or iteration % 50 == 0
-        if refresh:
+        if lazy_a:
             X = F[support]
             M = X.mT @ (w[support, None] * X)
             L = torch.linalg.cholesky(M)
-            W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
-            d = W.square().sum(1)
-            if rank_updates or ai_updates:
-                H = torch.cholesky_inverse(L)
-        if criterion == "D":
-            s, tau = d, F.new_tensor(p)
-        elif not ai_updates or refresh:
             V = torch.linalg.solve_triangular(L, C, upper=False)
-            Gt = W @ V
-            s, tau = Gt.square().sum(1), V.square().sum()
-            if ai_updates:
-                R = F @ H
-        beta = float(tau / s.max())
+            tau = V.square().sum()
+            a, b, s_max, s_b, keys, R_scale, did_full, _ = _lazy_a_scan(
+                F, L, V, support, keys, R_scale, M_prev, M,
+            )
+            M_prev = M
+            beta = float(tau) / s_max
+        else:
+            if refresh:
+                X = F[support]
+                M = X.mT @ (w[support, None] * X)
+                L = torch.linalg.cholesky(M)
+                W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+                d = W.square().sum(1)
+                if rank_updates or ai_updates:
+                    H = torch.cholesky_inverse(L)
+            if criterion == "D":
+                s, tau = d, F.new_tensor(p)
+            elif not ai_updates or refresh:
+                V = torch.linalg.solve_triangular(L, C, upper=False)
+                Gt = W @ V
+                s, tau = Gt.square().sum(1), V.square().sum()
+                if ai_updates:
+                    R = F @ H
+            beta = float(tau / s.max())
         if rank_updates and beta < 1 - tol and iteration < max_iter:
             gap = 64 * torch.finfo(F.dtype).eps * s.abs().max()
             if (s >= s.max() - gap).sum() > 1:
@@ -157,24 +208,38 @@ def _frank_wolfe_design(
                 H = None
                 continue
         if beta >= 1 - tol or iteration == max_iter:
-            if not refresh:
-                # Only a fresh Cholesky evaluation may certify termination.
-                H = None
-                continue
-            value = (d_optimality(M) if criterion == "D" else
-                     a_optimality(M) if criterion == "A" else i_optimality(M, B))
-            if active is not None:
-                w_full = F_orig.new_zeros(F_orig.shape[0])
-                w_full[active] = w
-                W_full = torch.linalg.solve_triangular(L.mT, F_orig, upper=True, left=False)
-                if criterion == "D":
-                    eff_full = float(p / W_full.square().sum(1).max())
+            if lazy_a and not did_full:
+                W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+                s_full = (W @ V).square().sum(1)
+                beta = float(tau / s_full.max())
+                if beta < 1 - tol and iteration < max_iter:
+                    keys, R_scale = s_full.clone(), 1.0
+                    a = int(s_full.argmax())
+                    b = int(support[s_full[support].argmin()])
+                    s_max, s_b = float(s_full[a]), float(s_full[b])
                 else:
-                    V_full = torch.linalg.solve_triangular(L, C, upper=False)
-                    eff_full = float(V_full.square().sum() / (W_full @ V_full).square().sum(1).max())
-                return dict(weights=w_full, value=value, efficiency_bound=eff_full, iterations=iteration)
-            return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
-        a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
+                    value = a_optimality(M)
+                    return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
+            else:
+                if not refresh:
+                    # Only a fresh Cholesky evaluation may certify termination.
+                    H = None
+                    continue
+                value = (d_optimality(M) if criterion == "D" else
+                         a_optimality(M) if criterion == "A" else i_optimality(M, B))
+                if active is not None:
+                    w_full = F_orig.new_zeros(F_orig.shape[0])
+                    w_full[active] = w
+                    W_full = torch.linalg.solve_triangular(L.mT, F_orig, upper=True, left=False)
+                    if criterion == "D":
+                        eff_full = float(p / W_full.square().sum(1).max())
+                    else:
+                        V_full = torch.linalg.solve_triangular(L, C, upper=False)
+                        eff_full = float(V_full.square().sum() / (W_full @ V_full).square().sum(1).max())
+                    return dict(weights=w_full, value=value, efficiency_bound=eff_full, iterations=iteration)
+                return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
+        if not lazy_a:
+            a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()
         if method == "away":
             away = len(support) > 1 and bool(tau-s[b] > s[a]-tau)
             k = b if away else a
@@ -190,6 +255,8 @@ def _frank_wolfe_design(
             w[k] += t
             if away and t == lo:
                 w[k] = 0.
+            if abs(float(w.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+                w /= w.sum()
             if rank_updates:
                 H, d = _d_away_update(F, H, d, k, t)
             elif ai_away:
@@ -209,7 +276,13 @@ def _frank_wolfe_design(
                     screen_gap *= 2
                 next_screen = iteration + screen_gap
             continue
-        if ai_updates:
+        if lazy_a:
+            Wab = torch.linalg.solve_triangular(L.mT, F[[a, b]], upper=True, left=False)
+            Gtab = Wab @ V
+            da, db = Wab[0].square().sum(), Wab[1].square().sum()
+            dab = Wab[0] @ Wab[1]
+            sa, sb, gt_ab = F.new_tensor(s_max), F.new_tensor(s_b), Gtab[0] @ Gtab[1]
+        elif ai_updates:
             da, db, dab = F[a] @ R[a], F[b] @ R[b], F[a] @ R[b]
             z = R[a] @ R[b] if criterion == "A" else R[a] @ (B @ R[b])
         else:
@@ -219,8 +292,10 @@ def _frank_wolfe_design(
         if criterion == "D":
             root = float(e1 / (2 * e2)) if e2 > 0 else float("inf")
         else:
-            q = s[b] - s[a]
-            c2 = s[a] * db + s[b] * da - 2 * (z if ai_updates else Gt[a] @ Gt[b]) * dab
+            sa_val = sa if lazy_a else s[a]
+            sb_val = sb if lazy_a else s[b]
+            q = sb_val - sa_val
+            c2 = sa_val * db + sb_val * da - 2 * (gt_ab if lazy_a else (z if ai_updates else Gt[a] @ Gt[b])) * dab
             discriminant = c2.square() - (c2 * e1 + q * e2) * q
             denominator = c2 + discriminant.clamp_min(0).sqrt()
             root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")

@@ -1,0 +1,98 @@
+{
+  "issue": 2158,
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "pr_2152_merged_in_main": false,
+  "step1_pytest_rc": 0,
+  "step1_pytest_out": "..                                                                       [100%]\n2 passed in 1.88s",
+  "libraries": {
+    "main": {
+      "label": "main",
+      "sha": "c6e5d536712c86be68a423e0d3fb7e7d4526e4ea",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "rows": [
+        {
+          "crit": "D",
+          "screen": false,
+          "wall_s": 19.479982483999947,
+          "locals_s": 2.8504871709999406,
+          "ratio_bound": 0.9999997118906984,
+          "reason": "certified"
+        },
+        {
+          "crit": "D",
+          "screen": true,
+          "wall_s": 19.90162864900003,
+          "locals_s": 2.8521853649999684,
+          "ratio_bound": 0.9999997118906984,
+          "reason": "certified"
+        },
+        {
+          "crit": "A",
+          "screen": false,
+          "wall_s": 88.498038253,
+          "locals_s": 61.57961699899988,
+          "ratio_bound": 0.9999995295793846,
+          "reason": "certified"
+        },
+        {
+          "crit": "A",
+          "screen": true,
+          "wall_s": 89.27298969699996,
+          "locals_s": 61.633671891000176,
+          "ratio_bound": 0.9999995295793846,
+          "reason": "certified"
+        }
+      ]
+    },
+    "warm_2145": {
+      "label": "warm_2145",
+      "sha": "9adf3e3070c88473a4eea4c5b29874fb134bebc7",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "rows": [
+        {
+          "crit": "D",
+          "screen": false,
+          "wall_s": 28.85330918100044,
+          "locals_s": 4.669099189999997,
+          "ratio_bound": 0.9999997157596722,
+          "reason": "certified"
+        },
+        {
+          "crit": "D",
+          "screen": true,
+          "wall_s": 29.824292115999924,
+          "locals_s": 4.600547273999837,
+          "ratio_bound": 0.9999997157596722,
+          "reason": "certified"
+        },
+        {
+          "crit": "A",
+          "screen": false,
+          "wall_s": 135.0490804379997,
+          "locals_s": 108.54333021000002,
+          "ratio_bound": 0.9999992048526333,
+          "reason": "certified"
+        },
+        {
+          "crit": "A",
+          "screen": true,
+          "wall_s": 134.98407717300006,
+          "locals_s": 108.54332354000007,
+          "ratio_bound": 0.9999992048526333,
+          "reason": "certified"
+        }
+      ]
+    },
+    "warm_plus_lazy": "NOT_RUN (PR #2152 not yet merged into main)"
+  }
+}

@@ -112,6 +112,43 @@ def _maximin_screen(
     return (sens / a[:, None]).amax(0) < p * (1.0 - 1e-12)
 
 
+def _maximin_screen_a(
+    sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, M: torch.Tensor,
+) -> torch.Tensor:
+    """Safe candidate screening for finite-scenario standardized maximin A (§302 (f))."""
+    ev = torch.linalg.eigvalsh(M)
+    L, H = ev[:, 0], ev[:, -1]
+    if bool((L <= 0).any()):
+        return torch.zeros(sens.shape[1], dtype=torch.bool, device=sens.device)
+    U, t = local, values
+    C = (lam * t / U).sum()
+    S = ((lam / U)[:, None] * sens).sum(0).max()
+    T = (t / (bounds * U)).max()
+    r = S / C
+    G = (T - C * C / S).clamp_min(0.0)
+    kappa = H / L
+    h = torch.zeros_like(lam)
+    B = torch.full_like(lam, float("inf"))
+    pos = lam > 0
+    if bool(pos.any()):
+        z = r * U[pos] * H[pos] * G / lam[pos]
+        fin = torch.isfinite(z)
+        hp = torch.zeros_like(z)
+        zf = z[fin]
+        hp[fin] = 2.0 / (2.0 + zf + torch.sqrt(zf * (zf + 4.0)))
+        h[pos] = hp
+        Bp = torch.full_like(z, float("inf"))
+        pos_h = fin & (hp > 0)
+        Bp[pos_h] = torch.sqrt(kappa[pos][pos_h]) * (1.0 / hp[pos_h] - 1.0)
+        B[pos] = Bp
+    tuh = T * U * H
+    alpha = torch.maximum(1.0 / tuh, r * h)
+    c = torch.minimum(torch.minimum(kappa / (alpha * alpha), (1.0 + B).square() / (r * r)), tuh * tuh)
+    d = torch.maximum(bounds * U, t * h / r)
+    return ((c / d)[:, None] * sens).amax(0) < 1.0 - 1e-12
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

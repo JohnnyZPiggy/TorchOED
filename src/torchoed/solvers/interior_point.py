@@ -4,7 +4,7 @@ from collections.abc import Callable
 import torch
 
 
-from ..certificates.robust import _maximin_evaluate, _maximin_screen
+from ..certificates.robust import _maximin_evaluate, _maximin_screen, _maximin_screen_a
 
 
 def _max_step(x: torch.Tensor, dx: torch.Tensor) -> float:
@@ -115,7 +115,7 @@ def _maximin_active_set(
                 criterion, B, lam, local, bounds, scan=scan,
             )
             h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
-            h[idx] = (lam[:, None] * sens_alive / p).sum(0)
+            h[idx] = (lam[:, None] * sens_alive / (p if criterion == "D" else local[:, None])).sum(0)
         else:
             sens, cert = _maximin_evaluate(F, w, criterion, B, lam, local, bounds, scan=scan)
             h = (lam[:, None] * sens / (p if criterion == "D" else local[:, None])).sum(0)
@@ -130,7 +130,11 @@ def _maximin_active_set(
         if rb >= 1.0 - tol:
             return {**cand, "reason": "certified"}
         if screen:
-            drop = _maximin_screen(sens_alive, cert["scenario_values"], local, bounds, lam, p)
+            if criterion == "D":
+                drop = _maximin_screen(sens_alive, cert["scenario_values"], local, bounds, lam, p)
+            else:
+                M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
+                drop = _maximin_screen_a(sens_alive, cert["scenario_values"], local, bounds, lam, M)
             if bool(drop.any()):
                 alive[idx[drop]] = False
                 idx = alive.nonzero().flatten()

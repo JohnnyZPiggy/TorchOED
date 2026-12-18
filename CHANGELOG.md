@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add gate §305 and `global_upper`/`global_ratio` in `torchoed.causal.graph_information_bounds` (PR #2140, merge af2b56cc).
+- Verify CUDA tests for #2114 and #2116 on Tesla T4: 16/16 PASS (`|Δ ratio_bound|` 1.33e-8; S1 A screening 0 screened) (PR #2142, merge 0fbffd86).
+- Record S1 maximin restricted intermediate scans: P1 MISS (1.150×, negative) (PR #2139, merge e6eecdce).
+- Add gate §302 and `maximin_design(criterion="A", screen=True)` safe screening (0 screened at K = 60) (PR #2138, merge fd5d5d2d).
+- Record §300 posterior-robust two-stage vs MAP plug-in: P1 MISS (`z = +0.63` vs `rate_two_stage` on C5), P2 HIT, P3 MISS (PR #2130, merge 691617a7).
+- Add Phase S RQ3 section and P16 measurements to `docs/TECH_REPORT.md` (PR #2129, merge 29f10ed).
+- Record S1-A3 A-optimal designs at m = 10⁶: `away`/`multiplicative` with `screen_every=10` certify in 63.9 s / 65.1 s; `pairwise` spends 99.88 % of iteration time in the scan (PR #2121, merge 246c97f).
+- Add gate §301 and sharp safe A screening in `screen_kiefer` (PR #2122, merge ef7f5f6).
+- Relax CUDA tolerance to 1e-7 in maximin screening tests (PR #2119).
 - Record K = 3 skewed-prior regret sweep: §296 certificates hold in every cell, min r̂ = 0.452 at p = 1e-4 (PR #2113, merge 7a3b587e).
 - Record S1 CUDA baseline and float32 scan verdict: 1.23× CUDA D, 1.01× A; A dominated by local solves (PR #2112, merge e81c523a).
 - Add gate §299 and `maximin_design(screen=True)` safe screening for D (0 screened at K = 60) (PR #2111, merge aa9c7aae).

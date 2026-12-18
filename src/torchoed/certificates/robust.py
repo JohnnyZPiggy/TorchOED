@@ -188,6 +188,28 @@ def _maximin_deletion_gamma(
     return torch.maximum(1.0 - B, 1.0 - L / (1.0 - E)).clamp(0.0, 1.0).min()
 
 
+def _maximin_lazy_upper(
+    s: torch.Tensor, Dm: torch.Tensor, lam: torch.Tensor, lam_new: torch.Tensor,
+    M: torch.Tensor, N: torch.Tensor, criterion: str,
+) -> torch.Tensor:
+    """Per-candidate upper bounds u_i >= score'_i for lazy maximin scans (§306 (e))."""
+    if criterion == "D":
+        Lc = torch.linalg.cholesky(M)
+        X = torch.linalg.solve_triangular(Lc, N, upper=False)
+        C = torch.linalg.solve_triangular(Lc, X.mT, upper=False).mT
+        rho = 1.0 / torch.linalg.eigvalsh(0.5 * (C + C.mT))[..., 0]
+    else:
+        rho = torch.linalg.svdvals(torch.linalg.solve(N, M))[..., 0].square()
+    b = lam_new * rho
+    cs = torch.stack((rho.new_zeros(()), rho.new_ones(()), rho.max()))
+    es = (b[None, :] - cs[:, None] * lam[None, :]).clamp_min(0.0).sum(-1)
+    u = torch.minimum(
+        torch.minimum(cs[0] * s + es[0] * Dm, cs[1] * s + es[1] * Dm),
+        cs[2] * s + es[2] * Dm,
+    )
+    return u * (1.0 + 1e-9)
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

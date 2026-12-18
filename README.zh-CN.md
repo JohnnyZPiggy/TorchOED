@@ -25,11 +25,11 @@ TorchOED 是基于 PyTorch 的开源科学计算框架，融合最优实验设�
 
 ## 🔬 科研成果
 
-| **10,000,000** | **32.35×** | **99.9999%** | **162** |
-|:---:|:---:|:---:|:---:|
-| 已求解候选点规模 | A100 加速比¹ | 效率目标¹² | 标准基准问题 |
+| **10,000,000** | **32.35×** | **99.9999%** | **162** | **146** |
+|:---:|:---:|:---:|:---:|:---:|
+| 已求解候选点规模 | A100 加速比¹ | 效率目标¹² | 标准基准问题 | 公开 API 函数 |
 
-main 开发分支科研成果 · 2026 年 12 月 8 日。
+main 开发分支科研成果 · 2026 年 12 月 18 日。
 
 ## ⚡ cuOED · GPU 高性能优化
 
@@ -53,8 +53,23 @@ main 开发分支科研成果 · 2026 年 12 月 8 日。
 | 🖥️ **TorchOED Studio** | 设计、评价、比较、导出、最小二乘、REML、预测分析。 |
 | 📊 **OEDBench** | 162 个基准问题：18 个连续立方体、99 个有限立方体/单纯形、45 个球体网格。R OptimalDesign 在初次运行与延长时限重测中匹配全部 144 个有限候选问题，证书违反数为 0。 |
 | 🤖 **MCP Server & R Bridge** | 无状态 MCP 设计分析工具与 reticulate R 接口，均复现 14 个已公开 Studio 工作流步骤。 |
+| 🔁 **可微与决策导向 OED** | D/A/I 隐式微分与熵正则设计层；带证书的 EVSI，以及 TV、KL、Wasserstein 球上的鲁棒 EVSI。 |
+| 🎚️ **多目标 OED** | 带证书的 D–A、D–E、成本–信息与鲁棒 Pareto 前沿，含整数化损失界；Studio 权衡前沿。 |
+| 📚 **训练数据选择** | 带证书的 log-det 选择，支持 token 预算、分组配额及惰性/随机贪婪，可扩展至 10⁶ 行。 |
+| 🧬 **因果 OED** | 线性高斯 SCM 的干预、图结构与效应分配，隐藏混杂及后验鲁棒两阶段设计。 |
+| ⚛️ **量子 OED** | 量子层析 Fisher 信息，抗噪声与有限测量次数的测量分配。 |
+| 🧪 **反问题与在线实验** | 传感器布置、采样时间、输入设计与群体 PK/PD；A/B 检验功效、CUPED、随机化与序贯检验。 |
 
-[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
+[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [🧬 因果](https://johnnyzpiggy.github.io/TorchOED/causal/) · [⚛️ 量子](https://johnnyzpiggy.github.io/TorchOED/quantum/) · [🎚️ 多目标](https://johnnyzpiggy.github.io/TorchOED/multi_objective/)
+
+## 🆕 最新进展 · 2026 年 12 月
+
+Phase S 研究计划于 2026 年 12 月 16 日启动，聚焦百万候选点上的带证书设计、后验鲁棒因果设计与代理遗憾图。
+
+- **百万候选点带证书 Maximin：** §306 惰性证书扫描使 S1-M2 D-最优 Maximin 设计在 CPU 上提速 1.52 倍、在 Tesla T4 上提速 1.36 倍；局部子问题热启动使 A-最优 CPU 时间缩短 23.1%。
+- **T4 上的百万级 A-最优：** Away-step 求解器在 81.6 秒内证明效率 0.999999999，显存占用 504 MiB。
+- **因果 OED：** 三阶段效应工作流在 1,000 次重复中 12 组案例–策略全部校准，自适应分配在每个案例上都降低了后验方差。
+- **`main` 上的 0.11.0 版本：** 整合 P5–P17 各阶段，公开函数 146 个，无任何移除。
 
 ## 📦 安装
 
@@ -106,7 +121,7 @@ print(result["ids"].tolist())
 
 ## 📊 可复现科研证据
 
-[A100 性能曲线](reports/p5-approx-curves-gpu/summary.md) · [L4 千万级实验](reports/p5-approx-curves-gpu-run2/summary.md) · [T4 第三轮](reports/p5-approx-curves-gpu-run3/summary.md) · [T4 第四轮](reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [技术报告](docs/TECH_REPORT.md)
+[A100 性能曲线](reports/p5-approx-curves-gpu/summary.md) · [L4 千万级实验](reports/p5-approx-curves-gpu-run2/summary.md) · [T4 第三轮](reports/p5-approx-curves-gpu-run3/summary.md) · [T4 第四轮](reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [技术报告](docs/TECH_REPORT.md) · [S1 惰性扫描](reports/s1-lazy-cuda/summary.md) · [T4 百万级 A-最优](reports/p5-cuda-a-1e6/summary.md) · [因果工作流](reports/p16-effect-workflow/summary.md)
 
 ## 🤖 科研开发流程
 
@@ -114,7 +129,7 @@ print(result["ids"].tolist())
 
 ## 🧭 项目状态
 
-TestPyPI 预发行版本：**0.10.0**。最新研发功能及科研成果可从 `main` 分支获取。参见[详细路线图](docs/ROADMAP.md)与[🧩 功能矩阵](docs/CAPABILITY_MATRIX.md)。
+TestPyPI 预发行版本：**0.10.0**。`main` 分支为 **0.11.0**，整合 P5–P17 各阶段；Phase S 研究计划自 2026 年 12 月 16 日起推进。参见[详细路线图](docs/ROADMAP.md)与[🧩 功能矩阵](docs/CAPABILITY_MATRIX.md)。
 
 ## 📄 许可证
 

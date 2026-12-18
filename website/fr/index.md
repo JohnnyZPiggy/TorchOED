@@ -9,15 +9,15 @@
 TorchOED est un cadre de calcul scientifique libre fondé sur PyTorch, réunissant la planification optimale des expériences, l’optimisation mathématique et le calcul GPU. Son API tensorielle unifie les plans classiques et industriels, les expériences guidées par un modèle, l’optimisation robuste et le gain d’information bayésien.
 
 !!! info "État du projet"
-    Préversion TestPyPI **0.10.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. Résultats scientifiques de la branche `main`.
+    Préversion TestPyPI **0.10.0** · `main` **0.11.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. Résultats scientifiques de la branche `main`.
 
 ## 🔬 Résultats scientifiques
 
-| **10,000,000** | **32.35×** | **99.9999%** | **162** |
-|:---:|:---:|:---:|:---:|
-| Points candidats résolus | Accélération A100¹ | Objectif d’efficacité¹² | Problèmes de référence |
+| **10,000,000** | **32.35×** | **99.9999%** | **162** | **146** |
+|:---:|:---:|:---:|:---:|:---:|
+| Points candidats résolus | Accélération A100¹ | Objectif d’efficacité¹² | Problèmes de référence | Fonctions d’API publiques |
 
-Résultats de la branche de développement main · 8 décembre 2026.
+Résultats de la branche de développement main · 18 décembre 2026.
 
 ## ⚡ cuOED · Optimisation accélérée sur GPU
 
@@ -41,12 +41,27 @@ Résultats de la branche de développement main · 8 décembre 2026.
 | 🖥️ **TorchOED Studio** | Conception interactive, évaluation, comparaison, exportation, moindres carrés, REML et profilage des prédictions. |
 | 📊 **OEDBench** | 162 problèmes : 18 cubes continus, 99 grilles cube/simplexe et 45 grilles dans la boule. R OptimalDesign concorde sur les 144 problèmes finis après les essais initiaux et les reprises à durée prolongée, avec zéro violation de certificat. |
 | 🤖 **MCP Server & R Bridge** | Outils MCP sans état et interface R via reticulate ; chacun reproduit les 14 étapes publiées des scénarios Studio. |
+| 🔁 **OED différentiable et orientée décision** | Couches de plans D/A/I par différentiation implicite et couches entropiques ; EVSI certifiée et EVSI robuste sur boules TV, KL et Wasserstein. |
+| 🎚️ **OED multi-objectif** | Fronts de Pareto certifiés D–A, D–E, coût–information et robustes, avec bornes d’arrondi entier ; front de compromis dans Studio. |
+| 📚 **Sélection de données d’entraînement** | Sélection log-det certifiée avec budgets de tokens, quotas par groupe et glouton paresseux ou stochastique, jusqu’à 10⁶ lignes. |
+| 🧬 **OED causale** | Allocation d’interventions, de graphes et d’effets pour SCM linéaires gaussiens, confusion cachée et plans en deux étapes robustes a posteriori. |
+| ⚛️ **OED quantique** | Information de Fisher en tomographie, allocation de mesures robuste au bruit et à nombre de tirs fini. |
+| 🧪 **Problèmes inverses et expérimentation** | Placement de capteurs, temps d’échantillonnage, conception d’entrées et PK/PD de population ; puissance A/B, CUPED, randomisation et tests séquentiels. |
 
-[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/)
+[🎮 Studio demo](https://johnnyzpiggy.github.io/TorchOED/studio/?replay) · [📘 API](https://johnnyzpiggy.github.io/TorchOED/api/) · [🔗 R Bridge](https://johnnyzpiggy.github.io/TorchOED/r_bridge/) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [🧬 Causal](https://johnnyzpiggy.github.io/TorchOED/causal/) · [⚛️ Quantique](https://johnnyzpiggy.github.io/TorchOED/quantum/) · [🎚️ Multi-objectif](https://johnnyzpiggy.github.io/TorchOED/multi_objective/)
+
+## 🆕 Dernières avancées · décembre 2026
+
+Le programme de recherche de la phase S a démarré le 16 décembre 2026 : plans certifiés à un million de candidats, plans causaux robustes a posteriori et cartes de regret des substituts.
+
+- **Maximin certifié à 10⁶ candidats :** le balayage paresseux du certificat (§306) certifie le plan maximin D-optimal S1-M2 1,52× plus vite sur CPU et 1,36× plus vite sur Tesla T4 ; le démarrage à chaud des sous-problèmes locaux réduit de 23,1 % le temps CPU en A-optimalité.
+- **A-optimalité à 10⁶ sur T4 :** le solveur away-step certifie une efficacité de 0,999999999 en 81,6 s avec 504 MiB de mémoire GPU.
+- **OED causale :** le flux d’estimation d’effet en trois étapes est calibré sur les 12 paires cas–politique pour 1 000 répétitions, et l’allocation adaptative réduit la variance a posteriori dans chaque cas.
+- **Version 0.11.0 sur `main` :** phases P5–P17 consolidées, 146 fonctions publiques, aucune suppression.
 
 ## 📊 Résultats reproductibles
 
-[Courbes A100](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [Essai L4 à dix millions](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 essai 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 essai 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Rapport technique](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md)
+[Courbes A100](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md) · [Essai L4 à dix millions](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md) · [T4 essai 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md) · [T4 essai 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md) · [📊 OEDBench](https://johnnyzpiggy.github.io/TorchOED/oedbench/) · [Rapport technique](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/TECH_REPORT.md) · [Balayage paresseux S1](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s1-lazy-cuda/summary.md) · [A-optimal 10⁶ sur T4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-cuda-a-1e6/summary.md) · [Flux causal](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p16-effect-workflow/summary.md)
 
 ## 📦 Installation
 

@@ -165,11 +165,29 @@ def _pairwise_divergences(covs: list[list[torch.Tensor]], alpha: float) -> tuple
     return kl_t, c_t
 
 
+def _concave_relaxation_upper(f_grad, T: int, N: float, dtype: torch.dtype, device: torch.device,
+                              iters: int = 200) -> float:
+    x = torch.full((T,), N / T, dtype=dtype, device=device)
+    best = float("inf")
+    for t in range(iters):
+        val, g = f_grad(x)
+        j = int(g.argmax().item())
+        cert = float(val) + N * float(g[j].item()) - float((x * g).sum().item())
+        if cert < best:
+            best = cert
+        gamma = 2.0 / (t + 2.0)
+        x = (1.0 - gamma) * x
+        x[j] = x[j] + gamma * N
+    return best
+
+
 def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor, counts: torch.Tensor, *,
                              alpha: float = 0.5) -> dict[str, torch.Tensor]:
-    """Pairwise-divergence bounds on I(G; D) (P16 gates §267 (a), §296 (a)–(d)).
+    """Pairwise-divergence bounds on I(G; D) (P16 gates §267 (a), §296 (a)–(d), §305).
 
     ``guarantee`` holds only when ``counts`` maximise ``L_pi`` over integer allocations with the same total.
+    ``global_upper`` (§305) bounds max_n I(n) over all integer allocations with total ``counts.sum()``;
+    ``global_ratio`` is the certified regret ratio of ``counts``.
     """
     if not (0.0 < alpha < 1.0):
         raise ValueError("alpha must be in (0, 1)")
@@ -187,14 +205,26 @@ def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor
     if float(H.item()) <= 0.0:
         zero, one = prior.new_tensor(0.0), prior.new_tensor(1.0)
         return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
-                "upper_bhattacharyya": zero, "ratio_certificate": one, "guarantee": one}
+                "upper_bhattacharyya": zero, "ratio_certificate": one, "guarantee": one,
+                "global_upper": zero, "global_ratio": one}
     w2 = prior[:, None] * prior[None, :]
     s = (w2 * (1.0 - rho)).sum().clamp(0.0, 1.0)
     L_pi = lower if alpha == 0.5 else -(prior * torch.logsumexp(-c_b + log_pi[None, :], dim=1)).sum()
+    N_tot, T_menu = float(counts.sum().item()), kl_t.shape[2]
+
+    def _f_grad(x: torch.Tensor) -> tuple[float, torch.Tensor]:
+        z = log_pi[None, :] - torch.einsum("klt,t->kl", kl_t, x)
+        val = -(prior * torch.logsumexp(z, dim=1)).sum().item()
+        g = torch.einsum("k,kl,klt->t", prior, torch.softmax(z, dim=1), kl_t)
+        return val, g
+
+    C_F = prior.new_tensor(_concave_relaxation_upper(_f_grad, T_menu, N_tot, prior.dtype, prior.device))
     M = 1.0 / prior[prior > 0.0].min()
     if not bool(torch.isfinite(M * M.log())):
         upper_bhat = torch.where(s > 0.0, H, prior.new_zeros(()))
         ratio_cert, guarantee = L_pi / H, prior.new_zeros(())
+        global_upper = torch.minimum(H, C_F)
+        global_ratio = torch.where(global_upper > 0.0, L_pi / global_upper, prior.new_tensor(1.0))
     else:
         B = 2.0 * (M * M.log() - M + 1.0) / ((1.0 + M.rsqrt()) * (M.sqrt() - 1.0).square())
         upper_bhat = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s), B * s))
@@ -204,8 +234,23 @@ def graph_information_bounds(covs: list[list[torch.Tensor]], prior: torch.Tensor
         u_max = torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s_max), B * s_max))
         ratio_cert = torch.maximum(L_pi / H, torch.where(u_max > 0.0, L_pi / u_max, prior.new_tensor(1.0)))
         guarantee = torch.maximum(0.5 / M, 1.0 / B)
+
+        def _s_grad(x: torch.Tensor) -> tuple[float, torch.Tensor]:
+            e = torch.exp(-torch.einsum("klt,t->kl", c_b_t, x))
+            val = (w2 * (1.0 - e)).sum().item()
+            g = torch.einsum("kl,kl,klt->t", w2, e, c_b_t)
+            return val, g
+
+        C_s = prior.new_tensor(_concave_relaxation_upper(_s_grad, T_menu, N_tot, prior.dtype, prior.device))
+        s_bar = torch.minimum(C_s, s_max)
+        global_upper = torch.minimum(
+            torch.minimum(H, torch.minimum(torch.log1p(2.0 * M * s_bar), B * s_bar)),
+            torch.minimum(C_F, u_max),
+        )
+        global_ratio = torch.where(global_upper > 0.0, L_pi / global_upper, prior.new_tensor(1.0))
     return {"lower": lower, "upper": upper, "kl": kl, "chernoff": chernoff,
-            "upper_bhattacharyya": upper_bhat, "ratio_certificate": ratio_cert, "guarantee": guarantee}
+            "upper_bhattacharyya": upper_bhat, "ratio_certificate": ratio_cert, "guarantee": guarantee,
+            "global_upper": global_upper, "global_ratio": global_ratio}
 
 
 def graph_allocation(covs: list[list[torch.Tensor]], prior: torch.Tensor, n: float, *, tol: float = 1e-10,

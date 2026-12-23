@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Record same-host Tesla T4 re-measure of S1-M2 after #2175 and #2187 (`reports/s1-certified-lazy-gpu/`): D `screen=True`/`screen=False` = 0.669× (CUDA) and 0.754× (CPU, 1 thread), all 8 rows certified; CUDA A still slower than 1-thread CPU A (82.7 s vs 55.1 s); P5, W26 G1 (PR #2204, merge 477172fa).
+- Wire §313 cubic A-box bound into `box_maximin_design(..., hessians_center=, hessian_lipschitz=)`: Michaelis–Menten boxes 52→40, 116→50, 148→59 at eps 0.1, 0.01, 0.001, all certified; P9 (PR #2201, merge b76f042b).
+- Add gate §315 and `ratio_bound_certified` (D) in `maximin_design(method="interior")` for m > 2 000: assembly-error-aware certified ratio, S1-M2 0.999999167496 ≥ 1 − 1e-6 (5.4 s certificate cost); P3, 1.0 hardening (PR #2200, merge 58008a85).
+- Add gate §307 proved float64 margins (ε_a, ε_ρ, η_t) for the §304 lazy A scan, replacing the ad-hoc 1e-9: recorded cost S1-A2 7.6 s vs 5.3 s, S1-A3 67.6 s vs 50.3 s (loose ‖X‖₂ bound); P3/P5 (PR #2199, merge 5291bf80).
 - Add `graph_mass_allocation`, the MC expected-posterior-mass two-stage policy (§309 (b)): matches report #2171 on P16-C5 seeds 0–9 (10/10); P16, W26 G2 (PR #2190, merge f594efea).
 - Add gate §313 cubic-remainder A-box bound (`box_a_bound(..., hessians0=, hessian_lipschitz=)`, key `l_a_cubic`): Michaelis–Menten k = 8 bound −0.000162387, ≈ 39× tighter than §289; P9 (PR #2189, merge fee85a2c).
 - Add gate §312 and nonnegative MC rate with delta-method SE in `graph_rate_allocation` (keyword `z`, keys `unresolved`, `se`): P16-C5 at 20 000 draws no longer raises (2 of 7 alternatives unresolved); P16, 1.0 bug (PR #2188, merge b05431c3).

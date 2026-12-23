@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Keep `_maximin_locals` warm start on CPU only (cold on CUDA) per #2174 (PR #2175, merge 74ebb0c3).
+- Record GPU T4 same-host diagnosis of warm-started `_maximin_locals` on S1-M2: CUDA A locals 1.759× slower (three scenarios explode to 754–1 554 iterations on the `ai_updates` path), CUDA D 1.636×, CPU A 0.575× faster; 0.29 CU (PR #2174, merge 84a6048a).
+- Update homepages (8 files) with December progress (PR #2173, merge e80153aa).
+- Record MC expected-posterior-mass allocation on tanh P16-C5: `mc_mass_two_stage` z = +2.08 vs `rate_two_stage`, +0.63 vs `random`; fresh-CRN gain +0.0122 ± 0.0010 (PR #2171, merge 4a44806e).
+- Fix: renormalise `away` weights on drift (`|Σw − 1| > 16 eps`), returned weights always pass `weighted_information` (PR #2169, merge 86fb7f4c).
+- Add gate §304 and certified lazy A sensitivity scan in pairwise Frank–Wolfe: S1-A2 identical 2 305 iterations and `efficiency_bound`, 8.63× (AMD) / 6.77× (Intel, Architect recompute) less CPU time; S1-A3 (m = 10⁶) certified in 49.1 s where `main` capped at 300 s (PR #2168, merge 54269a54).
+- Add gate §308 and record S1 deletion feasibility: deletion NO on all four S1 rows (recorded negative) (PR #2161, merge 384feefb).
 - Record CUDA T4 warm-started `_maximin_locals` slowdown: slower on CUDA (S1-M2 A 88.50 → 135.05 s, D 19.48 → 28.85 s, certified; negative, diagnosis queued) (PR #2162, merge 68b732d7).
 - Add gate §309 and record joint-BC falsification and C5 pilot: bound holds 120/120 but vacuous on C5 (Ĵ ≈ 2.03 vs error ≈ 0.49); `joint_bc_two_stage` `z = +0.30` vs `rate_two_stage` (negative for W26 G2) (PR #2160, merge af95cdec).
 - Warm-start `_maximin_locals` with `w_prev`: CPU S1-M2 A −23.1 % (110.15 → 84.73 s), all certified (PR #2159, merge 77dee921).

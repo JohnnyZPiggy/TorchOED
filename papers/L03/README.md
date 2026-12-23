@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Mixed-Precision Screening: Low-Precision Scans with Float64 Decisions in Optimal Experimental Design*
 
-**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — 12 verified closest works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — 14 verified closest works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
 
 ## Candidate claims (hypotheses, not established contributions)
 
@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|
 | H1, H2 | P11 §246, §250, §253, §276 | PR #2098 | `c61233ac` | `docs/P11_GATE.md` §246–§276; `tests/test_maximin_float32_scan.py` (`maximin_design(scan="float32")`) | PROVED / OBSERVED |
 | H1 | P3 §310, §311 | PR #2187 | `31775e4f` | `docs/P3_GATE.md` §310–§311; `tests/test_maximin_lazy_certified_311.py` | PROVED |
-| H1 | P5 §307 | PR #2199 | `5291bf80` | `docs/P5_GATE.md` §307; `tests/test_lazy_margin_307.py` (S1-A2 7.6 s vs 5.3 s, S1-A3 67.6 s vs 50.3 s) | PROVED (conditional) / OBSERVED |
+| H1 | P5 §307 | PR #2199 | `5291bf80` | `docs/P5_GATE.md` §307; PR #2199 handoff, `docs/CAPABILITY_MATRIX.md` P3 row (certified §307 margin vs earlier ad-hoc `1e-9` margin, cost of certification: S1-A2 `7.6 s` vs `5.3 s`, S1-A3 `67.6 s` vs `50.3 s` — slowdown, not a float32 effect) | PROVED (conditional) / OBSERVED |
 | H3 | — | PR #1942 | `6b068382` | `reports/p11-profile-cuda-2/summary.md` (earlier CUDA float32 profile before cast-once fix) | OBSERVED |
 | H3 | — | PR #1993 | `cb1db8f7` | `reports/p11-cuda-float32-cast/summary.md` (`f32/f64` wall ratios: D `mult` 1e6 `0.877×`, D `away` 1e5–1e6 `1.290–1.991×`, A `mult` 1e6 `0.981×`) | OBSERVED |
 | H3 | — | PR #2046 | `8e95ca55` | `reports/s1-cpu-baseline/summary.md` (Ryzen 7 4800H: W1 `away` D `0.97×` 8t / `0.99×` 1t; W3 `mult` D `1.12×` 8t) | OBSERVED |

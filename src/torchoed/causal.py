@@ -1132,6 +1132,213 @@ def _pair_global_upper(lams: list[torch.Tensor], prior: torch.Tensor, n: int) ->
     return float(u_n.item())
 
 
+def _sample_batch(
+    W_batch: torch.Tensor, sigma: torch.Tensor, order: list[int],
+    targets: list[tuple[int, ...]], Z: torch.Tensor, phi: str,
+) -> torch.Tensor:
+    D, n, q = Z.shape
+    X = torch.zeros((D, n, q), dtype=torch.float64, device=Z.device)
+    is_tanh = phi == "tanh"
+    targeted = torch.zeros((n, q), dtype=torch.bool, device=Z.device)
+    for r, T in enumerate(targets):
+        if T:
+            targeted[r, list(T)] = True
+    for j in order:
+        t_j = targeted[:, j]
+        if bool(t_j.any()):
+            X[:, t_j, j] = Z[:, t_j, j]
+        if bool((~t_j).any()):
+            obs = ~t_j
+            z_prev = torch.tanh(X[:, obs, :]) if is_tanh else X[:, obs, :]
+            X[:, obs, j] = torch.einsum("dmq,dq->dm", z_prev, W_batch[:, j, :]) + sigma[j] * Z[:, obs, j]
+    return X
+
+
+def _sample_weights_batch(
+    nodes: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]],
+    q: int, z_w: torch.Tensor,
+) -> torch.Tensor:
+    D = int(z_w.shape[0])
+    W = torch.zeros((D, q, q), dtype=torch.float64, device=z_w.device)
+    off = 0
+    for j, (pa, mu, _, sqrt_cov) in enumerate(nodes):
+        k = int(pa.numel())
+        if k > 0:
+            W[:, j, pa] = mu.unsqueeze(0) + z_w[:, off:off + k] @ sqrt_cov.T
+            off += k
+    return W
+
+
+def _log_pred(
+    nodes: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]],
+    X: torch.Tensor, targets: list[tuple[int, ...]], sigma: torch.Tensor, phi: str,
+) -> torch.Tensor:
+    """Exact integrated stage-2 log predictive density (§309 (b), omitting intervention terms)."""
+    D, n, q = X.shape
+    Z = torch.tanh(X) if phi == "tanh" else X
+    targeted = torch.zeros((n, q), dtype=torch.bool, device=X.device)
+    for r, T in enumerate(targets):
+        if T:
+            targeted[r, list(T)] = True
+    log2pi = torch.log(torch.tensor(2.0 * torch.pi, dtype=torch.float64, device=X.device))
+    total = torch.zeros(D, dtype=torch.float64, device=X.device)
+    for j, (pa, mu, S, _) in enumerate(nodes):
+        R = torch.nonzero(~targeted[:, j], as_tuple=False).flatten()
+        m = int(R.numel())
+        if m == 0:
+            continue
+        s2 = sigma[j].square()
+        y = X[:, R, j]
+        if int(pa.numel()) == 0:
+            total = total - 0.5 * (m * (log2pi + torch.log(s2)) + (y * y).sum(dim=1) / s2)
+        else:
+            H = Z[:, R, :][:, :, pa]
+            resid = y - torch.einsum("dmk,k->dm", H, mu)
+            HS = torch.einsum("dmk,kl->dml", H, S)
+            V = torch.einsum("dmk,dnk->dmn", HS, H)
+            V.diagonal(dim1=-2, dim2=-1).add_(s2)
+            L = torch.linalg.cholesky(V)
+            sol = torch.linalg.solve_triangular(L, resid.unsqueeze(-1), upper=False).squeeze(-1)
+            logdet = 2.0 * torch.log(L.diagonal(dim1=-2, dim2=-1)).sum(dim=1)
+            total = total - 0.5 * (m * log2pi + logdet + (sol * sol).sum(dim=1))
+    return total
+
+
+def _prepare_crn(
+    pi: torch.Tensor, nodes_list: list, n: int, q: int, draws: int,
+    generator: torch.Generator | None,
+) -> tuple[torch.Tensor, list[tuple[int, torch.Tensor, torch.Tensor]], torch.Tensor]:
+    a_d = torch.multinomial(pi, draws, replacement=True, generator=generator)
+    graph_weights = []
+    for a in range(int(pi.shape[0])):
+        mask = a_d == a
+        cnt = int(mask.sum().item())
+        if cnt == 0:
+            continue
+        e_a = sum(int(pa.numel()) for pa, _, _, _ in nodes_list[a])
+        z_w = torch.randn((cnt, e_a), generator=generator, dtype=torch.float64, device=pi.device)
+        graph_weights.append((a, mask, _sample_weights_batch(nodes_list[a], q, z_w)))
+    Z = torch.randn((draws, n, q), generator=generator, dtype=torch.float64, device=pi.device)
+    return a_d, graph_weights, Z
+
+
+def _eval_u_hat(
+    alloc: tuple[int, ...],
+    crn: tuple[torch.Tensor, list[tuple[int, torch.Tensor, torch.Tensor]], torch.Tensor],
+    pi: torch.Tensor, nodes_list: list, orders: list[list[int]],
+    sigma: torch.Tensor, menu: list[tuple[int, ...]], phi: str,
+) -> tuple[float, float]:
+    a_d, graph_weights, Z = crn
+    D, K = int(Z.shape[0]), int(pi.shape[0])
+    targets = [t for t, c in zip(menu, alloc) for _ in range(c)]
+    X = torch.empty_like(Z)
+    for a, mask, W_a in graph_weights:
+        X[mask] = _sample_batch(W_a, sigma, orders[a], targets, Z[mask], phi)
+    log_pi = torch.log(pi.clamp_min(1e-300))
+    logits = torch.full((D, K), -float("inf"), dtype=torch.float64, device=pi.device)
+    for b in range(K):
+        if float(pi[b].item()) > 0.0:
+            logits[:, b] = log_pi[b] + _log_pred(nodes_list[b], X, targets, sigma, phi)
+    mass = torch.softmax(logits, dim=1)[torch.arange(D, device=pi.device), a_d]
+    return float(mass.mean().item()), float(mass.std(unbiased=True).item()) / (D ** 0.5)
+
+
+def graph_mass_allocation(
+    graphs: torch.Tensor, prior: torch.Tensor, weight_means: torch.Tensor,
+    weight_covs: list[torch.Tensor], sigma: torch.Tensor, targets: list[tuple[int, ...]],
+    n: int, *, phi: str = "identity",
+    starts: list[torch.Tensor | list[int] | tuple[int, ...]] | None = None,
+    draws: int = 400, step: int = 5, generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | float | int]:
+    """Choose stage-2 counts by MC expected true-graph posterior mass (U_hat, §309 (b))."""
+    if graphs.ndim != 3 or graphs.shape[1] != graphs.shape[2] or graphs.dtype != torch.bool:
+        raise ValueError("graphs must be a (K, q, q) bool tensor")
+    K, q, _ = graphs.shape
+    if (
+        prior.ndim != 1 or prior.shape[0] != K
+        or bool((prior < 0).any()) or abs(float(prior.sum().item()) - 1.0) > 1e-12
+    ):
+        raise ValueError("prior must be a (K,) nonnegative tensor summing to 1")
+    if weight_means.shape != (K, q, q) or len(weight_covs) != K:
+        raise ValueError("weight_means must have shape (K, q, q) and len(weight_covs) == K")
+    if sigma.dtype != torch.float64 or sigma.shape != (q,) or bool((sigma <= 0.0).any()):
+        raise ValueError("sigma must be a positive float64 tensor of shape (q,)")
+    if not targets or phi not in ("identity", "tanh") or n < 1 or draws < 2 or step < 1:
+        raise ValueError("invalid graph_mass_allocation arguments")
+    dev, M = weight_means.device, len(targets)
+    pi = prior.to(dtype=torch.float64, device=dev)
+    sig = sigma.to(dtype=torch.float64, device=dev)
+    empty_pa = torch.empty(0, dtype=torch.long, device=dev)
+    empty_v = torch.empty(0, dtype=torch.float64, device=dev)
+    empty_m = torch.empty((0, 0), dtype=torch.float64, device=dev)
+    orders, nodes_list = [], []
+    for a in range(K):
+        _, topo = _topo_order(graphs[a])
+        orders.append(topo)
+        edges = torch.nonzero(graphs[a], as_tuple=False)
+        e_a = int(edges.shape[0])
+        cov = weight_covs[a].to(dtype=torch.float64, device=dev)
+        if cov.shape != (e_a, e_a):
+            raise ValueError(f"weight_covs[{a}] must have shape ({e_a}, {e_a})")
+        nodes, off = [], 0
+        for j in range(q):
+            pa = torch.nonzero(graphs[a, j], as_tuple=False).flatten()
+            k = int(pa.numel())
+            if k == 0:
+                nodes.append((empty_pa, empty_v, empty_m, empty_m))
+            else:
+                mu = weight_means[a, j, pa].to(dtype=torch.float64, device=dev)
+                S = cov[off:off + k, off:off + k]
+                evals, evecs = torch.linalg.eigh(0.5 * (S + S.T))
+                sqrt_cov = (evecs * torch.sqrt(evals.clamp(min=0.0)).unsqueeze(0)) @ evecs.T
+                nodes.append((pa, mu, S, sqrt_cov))
+                off += k
+        nodes_list.append(nodes)
+    if starts is None:
+        quot, rem = divmod(n, M)
+        start_list = [tuple(quot + (1 if i < rem else 0) for i in range(M))]
+    else:
+        if not starts:
+            raise ValueError("starts must be non-empty")
+        start_list = []
+        for s in starts:
+            ct = tuple(int(v) for v in (s.tolist() if isinstance(s, torch.Tensor) else s))
+            if len(ct) != M or any(v < 0 for v in ct) or sum(ct) != n:
+                raise ValueError("each start must be nonnegative integers summing to n")
+            start_list.append(ct)
+    crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)
+    cache: dict[tuple[int, ...], tuple[float, float]] = {}
+
+    def get_u(cnts: tuple[int, ...]) -> tuple[float, float]:
+        if cnts not in cache:
+            cache[cnts] = _eval_u_hat(cnts, crn, pi, nodes_list, orders, sig, targets, phi)
+        return cache[cnts]
+
+    best_s, (best_su, best_sse) = start_list[0], get_u(start_list[0])
+    for c in start_list[1:]:
+        uc, sec = get_u(c)
+        if uc > best_su:
+            best_s, best_su, best_sse = c, uc, sec
+    best_c, best_u, best_se = best_s, best_su, best_sse
+    for i in range(M):
+        if best_s[i] < step:
+            continue
+        for j in range(M):
+            if i == j:
+                continue
+            cand = list(best_s)
+            cand[i] -= step
+            cand[j] += step
+            ct = tuple(cand)
+            uc, sec = get_u(ct)
+            if uc > best_u:
+                best_c, best_u, best_se = ct, uc, sec
+    return {
+        "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
+        "value": best_u, "se": best_se, "evaluated": len(cache),
+    }
+
+
 def _pair_psi_and_grad(
     g_mat: torch.Tensor, prior: torch.Tensor, counts: torch.Tensor, *, need_grad: bool = False,
 ) -> tuple[float, torch.Tensor | None]:

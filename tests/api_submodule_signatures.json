@@ -352,6 +352,68 @@
    "None"
   ]
  ],
+ "torchoed.causal.graph_mass_allocation": [
+  [
+   "graphs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "prior",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "weight_means",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "weight_covs",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "sigma",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "targets",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "n",
+   "POSITIONAL_OR_KEYWORD",
+   ""
+  ],
+  [
+   "phi",
+   "KEYWORD_ONLY",
+   "'identity'"
+  ],
+  [
+   "starts",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "draws",
+   "KEYWORD_ONLY",
+   "400"
+  ],
+  [
+   "step",
+   "KEYWORD_ONLY",
+   "5"
+  ],
+  [
+   "generator",
+   "KEYWORD_ONLY",
+   "None"
+  ]
+ ],
  "torchoed.causal.graph_pair_allocation": [
   [
    "covs",

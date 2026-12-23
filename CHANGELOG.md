@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Record CUDA T4 warm-started `_maximin_locals` slowdown: slower on CUDA (S1-M2 A 88.50 → 135.05 s, D 19.48 → 28.85 s, certified; negative, diagnosis queued) (PR #2162, merge 68b732d7).
+- Add gate §309 and record joint-BC falsification and C5 pilot: bound holds 120/120 but vacuous on C5 (Ĵ ≈ 2.03 vs error ≈ 0.49); `joint_bc_two_stage` `z = +0.30` vs `rate_two_stage` (negative for W26 G2) (PR #2160, merge af95cdec).
+- Warm-start `_maximin_locals` with `w_prev`: CPU S1-M2 A −23.1 % (110.15 → 84.73 s), all certified (PR #2159, merge 77dee921).
+- Add gate §306 and lazy certificate scan in `maximin_design(..., screen=True)`: **W26 G1 met** (S1-M2 D CPU 24.845 s vs 37.850 s = 0.656×, identical `ratio_bound`, certified) (PR #2152, merge 291f4632).
+- Record GPU T4 §306 lazy certificate scan: S1-M2 D 1.362×, A 1.069×, 0.62 CU (PR #2153, merge c6e5d536).
+- Record K = 3 §305 `global_ratio` vs §296 regret map: P1/P2/P4 HIT, P3 MISS (median `global_ratio/r̂` 0.311 at p = 1e-4) (PR #2151, merge 4151a538).
+- Add gate §303 and maximin weight bounds / deletion `gamma` (PR #2141, merge 08bb1498).
 - Add gate §305 and `global_upper`/`global_ratio` in `torchoed.causal.graph_information_bounds` (PR #2140, merge af2b56cc).
 - Verify CUDA tests for #2114 and #2116 on Tesla T4: 16/16 PASS (`|Δ ratio_bound|` 1.33e-8; S1 A screening 0 screened) (PR #2142, merge 0fbffd86).
 - Record S1 maximin restricted intermediate scans: P1 MISS (1.150×, negative) (PR #2139, merge e6eecdce).

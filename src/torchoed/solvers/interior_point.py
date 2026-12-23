@@ -129,7 +129,8 @@ def _maximin_active_set(
                 ])
                 idx0 = S[alive[S]]
                 sens0, cert0 = _maximin_evaluate(
-                    F[:, idx0], w[idx0], criterion, B, lam, local, bounds, scan=scan, infos=N,
+                    F[:, idx0], w[idx0], criterion, B, lam, local, bounds,
+                    scan=scan, infos=N, return_infos=True,
                 )
                 _, h_envs = _score_envelope(N, cert0["inverses"], criterion)
                 u = _maximin_lazy_upper(
@@ -154,7 +155,7 @@ def _maximin_active_set(
                 all_alive = bool(alive.all())
                 sens_eval, cert = _maximin_evaluate(
                     F if all_alive else F[:, idx], w if all_alive else w[idx],
-                    criterion, B, lam, local, bounds, scan=scan,
+                    criterion, B, lam, local, bounds, scan=scan, return_infos=use_lazy,
                 )
                 eval_idx = idx
                 x_eval = sens_eval if criterion == "D" else sens_eval / local[:, None]

@@ -1,6 +1,5 @@
 """Finite-scenario maximin certificate evaluation (P3 gate §161)."""
 from collections.abc import Callable
-import math
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
@@ -11,7 +10,9 @@ from ..operators.information import (
 )
 
 
-def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="float64", infos=None):
+def _maximin_evaluate(
+    F, weights, criterion, B, lam, local, bounds, *, scan="float64", infos=None, return_infos=False,
+):
     K, _, p = F.shape
     if scan == "float32":
         values, sensitivities, lowers, uppers, H_list = [], [], [], [], []
@@ -82,11 +83,14 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="flo
         cost = (lam*values/local).sum()
         S = (lam[:, None]*sensitivity/local[:, None]).sum(0).max()
         worst, ratio = 1/T, cost.square()/S/T
-    return sensitivity, dict(
+    out = dict(
         worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
-        scenario_values=values, local_values=local, local_bounds=bounds,
-        lam=lam, infos=torch.stack(Ms), inverses=torch.stack(Hs),
+        scenario_values=values, local_values=local, local_bounds=bounds, lam=lam,
     )
+    if return_infos:
+        out["infos"] = torch.stack(Ms)
+        out["inverses"] = torch.stack(Hs)
+    return sensitivity, out
 
 
 def _maximin_screen(
@@ -211,6 +215,10 @@ def _down(x):
     return x * (1.0 - _ROUND_OMEGA)
 
 
+def _isfinite_f(x: float) -> bool:
+    return x == x and x != float("inf") and x != float("-inf")
+
+
 def _score_envelope(
     Ms: torch.Tensor, Hs: torch.Tensor, criterion: str,
 ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -226,7 +234,7 @@ def _score_envelope(
     denom = _down(1.0 - e)
     ok = torch.isfinite(e) & (e < 1.0) & (denom > 0.0) & torch.isfinite(norm_m) & torch.isfinite(norm_h)
     K = _up(norm_m * _up(norm_h / denom.clamp_min(1e-300)))
-    rp = math.sqrt(p)
+    rp = p ** 0.5
     b = _up(e + _up(_up(g * rp) * _up(_up(1.0 + e) * K)))
     if criterion == "A":
         l = _down(_down((1.0 - _U64) * (1.0 - g)) * _down((1.0 - b).clamp_min(0.0)).square())
@@ -256,14 +264,14 @@ def _spd_test(A_mid: torch.Tensor, A_rad: torch.Tensor) -> bool:
         return False
     q = _up(((eye - Y @ C).abs() / (1.0 - _U64) + g * (Y.abs() @ C.abs())).norm())
     qf = float(q)
-    if not math.isfinite(qf) or qf >= 1.0:
+    if not _isfinite_f(qf) or qf >= 1.0:
         return False
     V = _up(_up(Y.norm()) / _down(1.0 - qf))
     r_cc = A_mid - C @ C.mT
     e_cc = _up((r_cc.abs() / (1.0 - _U64) + g * (C.abs() @ C.abs().mT)).norm())
     E = float(_up(e_cc + _up(A_rad.norm())))
     bound = float(_down(1.0 / _up(V * V)))
-    return math.isfinite(E) and math.isfinite(bound) and E < bound
+    return _isfinite_f(E) and _isfinite_f(bound) and E < bound
 
 
 def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Tensor | None:
@@ -282,7 +290,7 @@ def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Te
             X = torch.linalg.solve_triangular(Lc, Nk, upper=False)
             C = torch.linalg.solve_triangular(Lc, X.mT, upper=False).mT
             lam0 = float(torch.linalg.eigvalsh(0.5 * (C + C.mT))[0])
-            if not math.isfinite(lam0) or lam0 <= 0.0:
+            if not _isfinite_f(lam0) or lam0 <= 0.0:
                 return None
             for eps in (1e-9, 1e-6):
                 t = lam0 * (1.0 - eps)
@@ -295,13 +303,13 @@ def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Te
                 return None
             Yn = torch.cholesky_inverse(Ln)
             qn = float(_up(((eye - Yn @ Nk).abs() / (1.0 - _U64) + gp * (Yn.abs() @ Nk.abs())).norm()))
-            if not math.isfinite(qn) or qn >= 1.0:
+            if not _isfinite_f(qn) or qn >= 1.0:
                 return None
             hn = _up(_up(Yn.norm()) / _down(1.0 - qn))
             X = torch.cholesky_solve(Mk, Ln)
             rmnx = _up(((Mk - Nk @ X).abs() / (1.0 - _U64) + gp * (Nk.abs() @ X.abs())).norm())
             s_hat = float(torch.linalg.svdvals(X)[0])
-            if not math.isfinite(s_hat) or s_hat < 0.0:
+            if not _isfinite_f(s_hat) or s_hat < 0.0:
                 return None
             xtx = X.mT @ X
             xa2 = X.abs().mT @ X.abs()
@@ -311,7 +319,7 @@ def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Te
                 if _spd_test(s2 * eye - xtx, gp2 * (s2 * eye + xa2)):
                     found = float(_up(_up(s + _up(hn * rmnx)).square()))
                     break
-        if found is None or not math.isfinite(found):
+        if found is None or not _isfinite_f(found):
             return None
         rhos.append(found)
     return M.new_tensor(rhos)
@@ -341,7 +349,7 @@ def _maximin_lazy_upper(
         return u * (1.0 + 1e-9)
     l_f, h_f = float(l_anc), float(h_new)
     if (
-        not math.isfinite(l_f) or l_f <= 0.0 or not math.isfinite(h_f) or h_f <= 0.0
+        not _isfinite_f(l_f) or l_f <= 0.0 or not _isfinite_f(h_f) or h_f <= 0.0
         or not bool(torch.isfinite(s).all()) or not bool(torch.isfinite(Dm).all())
         or bool((s < 0).any()) or bool((Dm < 0).any())
         or bool((lam < 0).any()) or bool((lam_new < 0).any())

@@ -6,7 +6,7 @@
 
 ## Candidate claims (hypotheses, not established contributions)
 
-1. **H1 (Surrogate regret ratio & skewed-prior map):** A computable lower bound on the decision regret ratio $I(n_L)/I^*$ of a Bhattacharyya-surrogate-optimal allocation relative to the exact information-optimal allocation (§296/§298) exposes regimes where the ratio is not bounded away from 0 under skewed priors ($r \to 0$ as $p \to 0$), and characterizes the empirical regret map for $K = 2$ and $K = 3$ Gaussian families.
+1. **H1 (Surrogate regret ratio & skewed-prior map):** A computable lower bound on the surrogate-regret (information) ratio $I(n_L)/I^*$ of a Bhattacharyya-surrogate-optimal allocation relative to the exact information-optimal allocation (§296/§298) exposes regimes where the ratio is not bounded away from 0 under skewed priors ($r \to 0$ as $p \to 0$), and characterizes the empirical regret map for $K = 2$ and $K = 3$ Gaussian families.
 2. **H2 (Posterior-robust stage-2 rate & global upper bound):** The posterior-robust stage-2 rate objective $F(\xi)$ (§300) for graph discrimination with unknown edge weights is concave and admits a supergradient estimator, and the concave-relaxation global upper bound $U^*$ (§305) certifies $L_\pi(n_L)/U^*$ for $K \ge 2$ candidate graphs.
 3. **H3 (Finite-$n$ joint Bhattacharyya bound & MC expected-mass policy):** With shared posterior weight uncertainty across stage-2 units, per-unit Bhattacharyya products fail to bound Bayes error while the joint Bhattacharyya bound $J(n)$ (§309) holds; the Monte Carlo expected-posterior-mass policy `graph_mass_allocation` beats `rate_two_stage` on tanh P16-C5 ($z = +2.08$). Negative results are explicitly retained (#2151 P3 MISS; #2160 P2 MISS).
 
@@ -22,7 +22,7 @@
 | H2 | §305 | #2140, #2151 | `af2b56c`, `4151a53` | `reports/s-rq2-k3-global/summary.md` (600/600 dominate §296; **P3 MISS**: median 0.3107 < 0.35 at $p = 10^{-4}$) | PROVED (bound); OBSERVED (P3 MISS) |
 | H2 | §312 | #2188 | `b05431c` | `docs/P16_GATE.md` §312 (nonnegative MC §286 rate and delta-method SE) | PROVED |
 | H3 | §309 | #2160 | `af95cde` | `reports/p16-joint-bc/summary.md` (120/120 falsification pass; **P2 MISS** $z = +0.30$ vs `rate_two_stage`) | PROVED (bound); OBSERVED (P2 MISS) |
-| H3 | — | #2171, #2190 | `4a44806`, `f594efe` | `reports/p16-mc-mass/summary.md` (`mc_mass_two_stage` $z = +2.08$ vs `rate_two_stage` on tanh C5; fresh-CRN $+0.01218 \pm 0.00102$) | OBSERVED |
+| H3 | — | #2171, #2190 | `4a44806`, `f594efe` | `reports/p16-mc-mass/summary.md` (`mc_mass_two_stage` $z = +2.08$ vs `rate_two_stage` on tanh C5; fresh-CRN `mc_mass_two_stage − balanced`: $+0.01218 \pm 0.00102$) | OBSERVED |
 | H3 | — | PR #2203 (#2180) | *open / under review* | C1–C3 no-loss check for `graph_mass_allocation` | NOT_RUN (pending merge) |
 
 ## What M2–M4 still need

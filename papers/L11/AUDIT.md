@@ -33,11 +33,11 @@
    - *Relation:* Asymptotic rate ancestor of **H2** (§286/§300); ignores finite-$n$ skewed-prior surrogate regret (**H1**) and shared posterior weight uncertainty (**H3**).
 
 2. **Naghshvar & Javidi (2013)** — *Active sequential hypothesis testing*, Ann. Statist. 41(6), 2703–2738, DOI `10.1214/13-AOS1144`.
-   - *Contribution:* Establishes non-asymptotic bounds and asymptotic optimality for active sequential multihypothesis testing using extrinsic Jensen–Shannon divergence.
+   - *Contribution:* Derives lower and upper bounds on total cost and proposes asymptotically optimal heuristic policies for active sequential multihypothesis testing.
    - *Assumptions:* Known discrete/finite hypotheses without continuous nuisance weights; sequential stopping.
    - *Relation:* Close to **H2/H3**; does not analyze Bhattacharyya-surrogate regret ratio collapse as prior $p \to 0$ (**H1**) or shared-weight posterior DAG discrimination.
 
-3. **Nitinawarat, Atia & Veeravalli (2013)** — *Controlled sensing for multihypothesis testing*, IEEE Trans. Autom. Control 58(10), DOI `10.1109/TAC.2013.2261188`.
+3. **Nitinawarat, Atia & Veeravalli (2013)** — *Controlled sensing for multihypothesis testing*, IEEE Trans. Autom. Control 58(10), 2451–2464, DOI `10.1109/TAC.2013.2261188`.
    - *Contribution:* Derives Chernoff-type asymptotic error-exponent optimal allocation rules for controlled sensing across multiple hypotheses.
    - *Assumptions:* Known hypothesis distributions, asymptotic sample size $N \to \infty$.
    - *Relation:* Background for rate-optimal allocation (**H2**); does not treat finite-$n$ unknown-weight posteriors or posterior-mass regret.

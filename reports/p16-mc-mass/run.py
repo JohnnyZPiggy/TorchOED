@@ -96,7 +96,7 @@ def _eval_u_hat(
 
 
 def _run_seed(args: tuple) -> dict:
-    cid, q, n, sigma_list, order, cands_list, seed, D, step, max_greedy = args
+    cid, q, n, sigma_list, order, cands_list, seed, D, step, max_greedy, no_greedy = args
     torch.set_num_threads(1)
     t0 = time.perf_counter()
     sigma = torch.tensor(sigma_list, dtype=DT)
@@ -168,61 +168,67 @@ def _run_seed(args: tuple) -> dict:
         ts_mc_c = c_bal
 
     # 2. mc_mass_greedy: start at balanced, <= max_greedy 5-unit moves with gain > 2 paired SE
-    cur_c = c_bal
-    _, _, cur_mass = get_u(cur_c)
     greedy_steps = 0
-    for _ in range(max_greedy):
-        best_move = None
-        best_gain = 0.0
-        best_se = float("inf")
-        best_mass = None
-        for i in range(M):
-            if cur_c[i] < step:
-                continue
-            for j in range(M):
-                if i == j:
+    gr_mc_c = None
+    if not no_greedy:
+        cur_c = c_bal
+        _, _, cur_mass = get_u(cur_c)
+        for _ in range(max_greedy):
+            best_move = None
+            best_gain = 0.0
+            best_se = float("inf")
+            best_mass = None
+            for i in range(M):
+                if cur_c[i] < step:
                     continue
-                cand = list(cur_c)
-                cand[i] -= step
-                cand[j] += step
-                ct = tuple(cand)
-                _, _, cm = get_u(ct)
-                diff = cm - cur_mass
-                gain = float(diff.mean().item())
-                se = float(diff.std(unbiased=True).item()) / math.sqrt(D)
-                if gain > best_gain:
-                    best_gain, best_se, best_move, best_mass = gain, se, ct, cm
-        if best_move is not None and best_gain > 2.0 * best_se:
-            cur_c = best_move
-            cur_mass = best_mass
-            greedy_steps += 1
-        else:
-            break
-    gr_mc_c = cur_c
+                for j in range(M):
+                    if i == j:
+                        continue
+                    cand = list(cur_c)
+                    cand[i] -= step
+                    cand[j] += step
+                    ct = tuple(cand)
+                    _, _, cm = get_u(ct)
+                    diff = cm - cur_mass
+                    gain = float(diff.mean().item())
+                    se = float(diff.std(unbiased=True).item()) / math.sqrt(D)
+                    if gain > best_gain:
+                        best_gain, best_se, best_move, best_mass = gain, se, ct, cm
+            if best_move is not None and best_gain > 2.0 * best_se:
+                cur_c = best_move
+                cur_mass = best_mass
+                greedy_steps += 1
+            else:
+                break
+        gr_mc_c = cur_c
 
     # 3. Winner's-curse check on fresh CRN (seed 8_000_000 + seed, D)
     crn_fresh = _prepare_crn(pi, node_posts, n2, q, D, 8_000_000 + seed)
     _, _, f_bal = _eval_u_hat(c_bal, crn_fresh, pi, node_posts, orders, sigma, menu, phi)
     _, _, f_ts = _eval_u_hat(ts_mc_c, crn_fresh, pi, node_posts, orders, sigma, menu, phi)
-    _, _, f_gr = _eval_u_hat(gr_mc_c, crn_fresh, pi, node_posts, orders, sigma, menu, phi)
     wc_ts = float((f_ts - f_bal).mean().item())
-    wc_gr = float((f_gr - f_bal).mean().item())
+    wc_gr = None
+    if gr_mc_c is not None:
+        _, _, f_gr = _eval_u_hat(gr_mc_c, crn_fresh, pi, node_posts, orders, sigma, menu, phi)
+        wc_gr = float((f_gr - f_bal).mean().item())
 
     ts_T = T1 + _BASE._expand_targets(menu, list(c_ts))
     pr_T = T1 + _BASE._expand_targets(menu, list(c_pr))
     mc_ts_T = T1 + _BASE._expand_targets(menu, list(ts_mc_c))
-    mc_gr_T = T1 + _BASE._expand_targets(menu, list(gr_mc_c))
 
-    metrics = {}
-    for p, T in (
+    eval_pairs = [
         ("observational", obs_T),
         ("random", rnd_T),
         ("rate_oracle", ora_T),
         ("rate_two_stage", ts_T),
         ("posterior_rate_two_stage", pr_T),
         ("mc_mass_two_stage", mc_ts_T),
-        ("mc_mass_greedy", mc_gr_T),
-    ):
+    ]
+    if gr_mc_c is not None:
+        eval_pairs.append(("mc_mass_greedy", T1 + _BASE._expand_targets(menu, list(gr_mc_c))))
+
+    metrics = {}
+    for p, T in eval_pairs:
         X = _BASE._sample_from_noise(W_true, sigma, order, T, Z, phi)
         res = graph_posterior(X, T, cands, sigma, tau=1.0, phi=phi, prior=prior)
         post, lm = res["posterior"], res["log_marginal"]
@@ -306,37 +312,25 @@ def _mean_se(xs: list[float]) -> tuple[float, float]:
     return m, sd / math.sqrt(n)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true")
-    ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--d", type=int, default=400)
-    ap.add_argument("--step", type=int, default=5)
-    ap.add_argument("--max-greedy", type=int, default=10)
-    args = ap.parse_args()
-
-    if args.check:
-        sys.exit(0 if _check() else 1)
-
-    assert _check(), "2D quadrature check failed"
+def _run_case(case: dict, args, sha: str, host: dict) -> dict:
     t_start = time.perf_counter()
-    c5 = {c["id"]: c for c in p16_cases()}["P16-C5"]
+    cid = case["id"]
     base_args = (
-        c5["id"], int(c5["q"]), int(c5["budget_n"]), c5["sigma"].to(DT).tolist(),
-        list(c5["topological_order"]),
-        torch.stack([c["adj"].bool() for c in c5["candidates"]], dim=0).tolist(),
+        cid, int(case["q"]), int(case["budget_n"]), case["sigma"].to(DT).tolist(),
+        list(case["topological_order"]),
+        torch.stack([c["adj"].bool() for c in case["candidates"]], dim=0).tolist(),
     )
 
     # Worker-invariance check on seeds 0-1 (1 vs 2 workers)
-    inv_tasks = [base_args + (s, args.d, args.step, args.max_greedy) for s in (0, 1)]
+    inv_tasks = [base_args + (s, args.d, args.step, args.max_greedy, args.no_greedy) for s in (0, 1)]
     r1 = _run_pool(_run_seed, inv_tasks, 1)
     r2 = _run_pool(_run_seed, inv_tasks, 2)
     for a, b in zip(r1, r2):
-        assert a["metrics"] == b["metrics"], f"worker invariance failed on seed {a['seed']}"
+        assert a["metrics"] == b["metrics"], f"worker invariance failed on {cid} seed {a['seed']}"
         assert a["wc_ts"] == b["wc_ts"] and a["wc_gr"] == b["wc_gr"]
-    print("Worker invariance (seeds 0-1, 1 vs 2 workers): PASS")
+    print(f"{cid}: Worker invariance (seeds 0-1, 1 vs 2 workers): PASS", flush=True)
 
-    tasks = [base_args + (s, args.d, args.step, args.max_greedy) for s in range(100)]
+    tasks = [base_args + (s, args.d, args.step, args.max_greedy, args.no_greedy) for s in range(100)]
     rows = _run_pool(_run_seed, tasks, args.workers)
     wall_s = time.perf_counter() - t_start
     cpu_s = sum(r["cpu_s"] for r in rows)
@@ -346,8 +340,9 @@ def main() -> None:
         "rate_two_stage", "posterior_rate_two_stage",
         "mc_mass_two_stage", "mc_mass_greedy",
     )
+    active_policies = policies[:-1] if args.no_greedy else policies
     table = {}
-    for p in policies:
+    for p in active_policies:
         ms = [r["metrics"][p]["mass"] for r in rows]
         maps = [r["metrics"][p]["map"] for r in rows]
         lbfs = [r["metrics"][p]["lbf"] for r in rows]
@@ -366,31 +361,34 @@ def main() -> None:
             "vs_random": {"diff": d_rnd, "se": se_rnd, "z": z_rnd},
             "vs_rate_two_stage": {"diff": d_ts, "se": se_ts, "z": z_ts},
         }
+    if args.no_greedy:
+        table["mc_mass_greedy"] = "NOT_RUN (cost; #2180 ruling)"
 
     wc_ts_m, wc_ts_se = _mean_se([r["wc_ts"] for r in rows])
-    wc_gr_m, wc_gr_se = _mean_se([r["wc_gr"] for r in rows])
-    p1 = (table["mc_mass_two_stage"]["vs_rate_two_stage"]["z"] >= 2.0) or (
-        table["mc_mass_greedy"]["vs_rate_two_stage"]["z"] >= 2.0
-    )
-    p2 = (table["mc_mass_two_stage"]["vs_random"]["z"] > -2.0) and (
-        table["mc_mass_greedy"]["vs_random"]["z"] > -2.0
-    )
-    p3 = (wc_ts_m > 0.0) and (wc_gr_m > 0.0)
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    winners_curse = {"mc_mass_two_stage": {"mean": wc_ts_m, "se": wc_ts_se}}
+    if args.no_greedy:
+        winners_curse["mc_mass_greedy"] = "NOT_RUN (cost; #2180 ruling)"
+        p1 = table["mc_mass_two_stage"]["vs_rate_two_stage"]["z"] >= 2.0
+        p2 = table["mc_mass_two_stage"]["vs_random"]["z"] > -2.0
+        p3 = wc_ts_m > 0.0
+    else:
+        wc_gr_m, wc_gr_se = _mean_se([r["wc_gr"] for r in rows])
+        winners_curse["mc_mass_greedy"] = {"mean": wc_gr_m, "se": wc_gr_se}
+        p1 = (table["mc_mass_two_stage"]["vs_rate_two_stage"]["z"] >= 2.0) or (
+            table["mc_mass_greedy"]["vs_rate_two_stage"]["z"] >= 2.0
+        )
+        p2 = (table["mc_mass_two_stage"]["vs_random"]["z"] > -2.0) and (
+            table["mc_mass_greedy"]["vs_random"]["z"] > -2.0
+        )
+        p3 = (wc_ts_m > 0.0) and (wc_gr_m > 0.0)
 
     out = {
         "library_sha": sha,
-        "host": {
-            "cpu": platform.processor(), "os": platform.platform(),
-            "python": platform.python_version(), "torch": torch.__version__,
-        },
+        "host": host,
         "config": {"D": args.d, "step": args.step, "max_greedy": args.max_greedy, "workers": args.workers},
         "wall_s": wall_s, "cpu_s": cpu_s,
         "table": table,
-        "winners_curse": {
-            "mc_mass_two_stage": {"mean": wc_ts_m, "se": wc_ts_se},
-            "mc_mass_greedy": {"mean": wc_gr_m, "se": wc_gr_se},
-        },
+        "winners_curse": winners_curse,
         "mean_greedy_steps": sum(r["greedy_steps"] for r in rows) / len(rows),
         "mean_evals": sum(r["n_evals"] for r in rows) / len(rows),
         "predictions": {
@@ -399,46 +397,93 @@ def main() -> None:
             "P3_fresh_crn_gain_pos": "HIT" if p3 else "MISS",
         },
     }
-    (ROOT / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    if cid != "P16-C5":
+        out["predictions"] = {
+            "P4_no_loss_vs_random": "HIT" if table["mc_mass_two_stage"]["vs_random"]["z"] > -2.0 else "MISS",
+            "P5_nonneg_vs_rate_two_stage": "HIT" if table["mc_mass_two_stage"]["vs_rate_two_stage"]["z"] >= 0.0 else "MISS",
+        }
+    return out
 
-    lines = [
-        "# P16 W95 / RQ2: MC expected-posterior-mass allocation on tanh P16-C5 (#2165)",
-        "",
-        f"- **Library SHA:** `{sha}`",
-        f"- **Host:** {out['host']['cpu']}, {out['host']['os']}, Python {out['host']['python']}, torch {out['host']['torch']}",
-        f"- **Config:** D = {args.d}, step = {args.step}, max_greedy = {args.max_greedy}, workers = {args.workers}",
-        f"- **Runtime:** wall {wall_s:.2f} s, CPU {cpu_s:.2f} s (mean evals/seed {out['mean_evals']:.1f}, mean greedy steps {out['mean_greedy_steps']:.2f})",
-        "",
-        "## P16-C5 (tanh, n = 100, 100 seeds)",
-        "",
-        "| Policy | True-graph mass | MAP = true | log BF | vs `random` (Δ ± SE, z) | vs `rate_two_stage` (Δ ± SE, z) |",
-        "|---|---:|---:|---:|---:|---:|",
-    ]
-    for p in policies:
-        t = table[p]
-        vr, vt = t["vs_random"], t["vs_rate_two_stage"]
-        lines.append(
-            f"| `{p}` | {t['mass_mean']:.4f} ± {t['mass_se']:.4f} | {t['map_rate']:.2f} | "
-            f"{t['lbf_mean']:.3f} ± {t['lbf_se']:.3f} | "
-            f"{vr['diff']:+.4f} ± {vr['se']:.4f} ({vr['z']:+.2f}) | "
-            f"{vt['diff']:+.4f} ± {vt['se']:.4f} ({vt['z']:+.2f}) |"
-        )
-    lines += [
-        "",
-        "## Winner's-curse check (fresh CRN, seed `8_000_000 + seed`, D = 400)",
-        "",
-        f"- `mc_mass_two_stage` − `balanced`: **{wc_ts_m:+.5f} ± {wc_ts_se:.5f}**",
-        f"- `mc_mass_greedy` − `balanced`: **{wc_gr_m:+.5f} ± {wc_gr_se:.5f}**",
-        "",
-        "## Predictions",
-        "",
-        f"- **P1 (W26 G2, z ≥ +2 vs `rate_two_stage`):** **{out['predictions']['P1_W26_G2']}**",
-        f"- **P2 (no loss vs `random`, z > −2 for both):** **{out['predictions']['P2_no_loss_vs_random']}**",
-        f"- **P3 (fresh-CRN gain > 0 in mean):** **{out['predictions']['P3_fresh_crn_gain_pos']}**",
-        "",
-    ]
-    (ROOT / "summary.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Done in {wall_s:.2f}s wall ({cpu_s:.2f}s CPU). Predictions: {out['predictions']}")
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--cases", type=str, default="P16-C5")
+    ap.add_argument("--no-greedy", action="store_true")
+    ap.add_argument("--out", type=str, default="")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--d", type=int, default=400)
+    ap.add_argument("--step", type=int, default=5)
+    ap.add_argument("--max-greedy", type=int, default=10)
+    args = ap.parse_args()
+
+    if args.check:
+        sys.exit(0 if _check() else 1)
+
+    assert _check(), "2D quadrature check failed"
+    case_map = {c["id"]: c for c in p16_cases()}
+    case_ids = [c.strip() for c in args.cases.split(",") if c.strip()]
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    host = {
+        "cpu": platform.processor(), "os": platform.platform(),
+        "python": platform.python_version(), "torch": torch.__version__,
+    }
+
+    if case_ids == ["P16-C5"] and not args.no_greedy and not args.out:
+        out = _run_case(case_map["P16-C5"], args, sha, host)
+        (ROOT / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+        table, wc_ts_m, wc_ts_se = out["table"], out["winners_curse"]["mc_mass_two_stage"]["mean"], out["winners_curse"]["mc_mass_two_stage"]["se"]
+        wc_gr_m, wc_gr_se = out["winners_curse"]["mc_mass_greedy"]["mean"], out["winners_curse"]["mc_mass_greedy"]["se"]
+        wall_s, cpu_s = out["wall_s"], out["cpu_s"]
+        policies = tuple(table.keys())
+        lines = [
+            "# P16 W95 / RQ2: MC expected-posterior-mass allocation on tanh P16-C5 (#2165)",
+            "",
+            f"- **Library SHA:** `{sha}`",
+            f"- **Host:** {host['cpu']}, {host['os']}, Python {host['python']}, torch {host['torch']}",
+            f"- **Config:** D = {args.d}, step = {args.step}, max_greedy = {args.max_greedy}, workers = {args.workers}",
+            f"- **Runtime:** wall {wall_s:.2f} s, CPU {cpu_s:.2f} s (mean evals/seed {out['mean_evals']:.1f}, mean greedy steps {out['mean_greedy_steps']:.2f})",
+            "",
+            "## P16-C5 (tanh, n = 100, 100 seeds)",
+            "",
+            "| Policy | True-graph mass | MAP = true | log BF | vs `random` (Δ ± SE, z) | vs `rate_two_stage` (Δ ± SE, z) |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for p in policies:
+            t = table[p]
+            vr, vt = t["vs_random"], t["vs_rate_two_stage"]
+            lines.append(
+                f"| `{p}` | {t['mass_mean']:.4f} ± {t['mass_se']:.4f} | {t['map_rate']:.2f} | "
+                f"{t['lbf_mean']:.3f} ± {t['lbf_se']:.3f} | "
+                f"{vr['diff']:+.4f} ± {vr['se']:.4f} ({vr['z']:+.2f}) | "
+                f"{vt['diff']:+.4f} ± {vt['se']:.4f} ({vt['z']:+.2f}) |"
+            )
+        lines += [
+            "",
+            "## Winner's-curse check (fresh CRN, seed `8_000_000 + seed`, D = 400)",
+            "",
+            f"- `mc_mass_two_stage` − `balanced`: **{wc_ts_m:+.5f} ± {wc_ts_se:.5f}**",
+            f"- `mc_mass_greedy` − `balanced`: **{wc_gr_m:+.5f} ± {wc_gr_se:.5f}**",
+            "",
+            "## Predictions",
+            "",
+            f"- **P1 (W26 G2, z ≥ +2 vs `rate_two_stage`):** **{out['predictions']['P1_W26_G2']}**",
+            f"- **P2 (no loss vs `random`, z > −2 for both):** **{out['predictions']['P2_no_loss_vs_random']}**",
+            f"- **P3 (fresh-CRN gain > 0 in mean):** **{out['predictions']['P3_fresh_crn_gain_pos']}**",
+            "",
+        ]
+        (ROOT / "summary.md").write_text("\n".join(lines), encoding="utf-8")
+        print(f"Done in {wall_s:.2f}s wall ({cpu_s:.2f}s CPU). Predictions: {out['predictions']}")
+        return
+
+    results = {}
+    for cid in case_ids:
+        res = _run_case(case_map[cid], args, sha, host)
+        results[cid] = res
+        print(f"{cid}: done in {res['wall_s']:.2f}s wall ({res['cpu_s']:.2f}s CPU). Predictions: {res['predictions']}", flush=True)
+    out_path = Path(args.out) if args.out else (ROOT / "results_c1c3.json")
+    out_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {out_path}", flush=True)
 
 
 if __name__ == "__main__":

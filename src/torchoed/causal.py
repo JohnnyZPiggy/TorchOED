@@ -1227,7 +1227,7 @@ def _eval_u_hat(
     crn: tuple[torch.Tensor, list[tuple[int, torch.Tensor, torch.Tensor]], torch.Tensor],
     pi: torch.Tensor, nodes_list: list, orders: list[list[int]],
     sigma: torch.Tensor, menu: list[tuple[int, ...]], phi: str,
-) -> tuple[float, float]:
+) -> tuple[float, float, torch.Tensor]:
     a_d, graph_weights, Z = crn
     D, K = int(Z.shape[0]), int(pi.shape[0])
     targets = [t for t, c in zip(menu, alloc) for _ in range(c)]
@@ -1240,7 +1240,27 @@ def _eval_u_hat(
         if float(pi[b].item()) > 0.0:
             logits[:, b] = log_pi[b] + _log_pred(nodes_list[b], X, targets, sigma, phi)
     mass = torch.softmax(logits, dim=1)[torch.arange(D, device=pi.device), a_d]
-    return float(mass.mean().item()), float(mass.std(unbiased=True).item()) / (D ** 0.5)
+    return float(mass.mean().item()), float(mass.std(unbiased=True).item()) / (D ** 0.5), mass
+
+
+def _eb_regret_bound(
+    h: tuple[int, ...], masses: dict[tuple[int, ...], torch.Tensor],
+    draws: int, P: int, alpha_eff: float,
+) -> float:
+    if len(masses) <= 1:
+        return 0.0
+    L = float(torch.log(torch.tensor(2.0 * P / alpha_eff, dtype=torch.float64)).item())
+    m_h = masses[h]
+    g = 0.0
+    for a, m_a in masses.items():
+        if a == h:
+            continue
+        diff = m_a - m_h
+        x_ah = float(diff.mean().item())
+        v_ah = float(diff.var(unbiased=True).item())
+        b_ah = (2.0 * v_ah * L / draws) ** 0.5 + 14.0 * L / (3.0 * (draws - 1))
+        g = max(g, x_ah + b_ah)
+    return g
 
 
 def graph_mass_allocation(
@@ -1249,7 +1269,8 @@ def graph_mass_allocation(
     n: int, *, phi: str = "identity",
     starts: list[torch.Tensor | list[int] | tuple[int, ...]] | None = None,
     draws: int = 400, step: int = 5, generator: torch.Generator | None = None,
-) -> dict[str, torch.Tensor | float | int]:
+    alpha: float | None = None, epsilon: float | None = None,
+) -> dict[str, torch.Tensor | float | int | bool]:
     """Choose stage-2 counts by MC expected true-graph posterior mass (U_hat, §309 (b))."""
     if graphs.ndim != 3 or graphs.shape[1] != graphs.shape[2] or graphs.dtype != torch.bool:
         raise ValueError("graphs must be a (K, q, q) bool tensor")
@@ -1265,6 +1286,12 @@ def graph_mass_allocation(
         raise ValueError("sigma must be a positive float64 tensor of shape (q,)")
     if not targets or phi not in ("identity", "tanh") or n < 1 or draws < 2 or step < 1:
         raise ValueError("invalid graph_mass_allocation arguments")
+    if epsilon is not None and alpha is None:
+        raise ValueError("epsilon requires alpha")
+    if alpha is not None and not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must be in (0, 1)")
+    if epsilon is not None and not (epsilon > 0.0):
+        raise ValueError("epsilon must be positive")
     dev, M = weight_means.device, len(targets)
     pi = prior.to(dtype=torch.float64, device=dev)
     sig = sigma.to(dtype=torch.float64, device=dev)
@@ -1306,36 +1333,88 @@ def graph_mass_allocation(
             if len(ct) != M or any(v < 0 for v in ct) or sum(ct) != n:
                 raise ValueError("each start must be nonnegative integers summing to n")
             start_list.append(ct)
-    crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)
-    cache: dict[tuple[int, ...], tuple[float, float]] = {}
+    def _run_look(
+        crn_look: tuple[torch.Tensor, list[tuple[int, torch.Tensor, torch.Tensor]], torch.Tensor],
+        visited: set[tuple[int, ...]],
+    ) -> tuple[tuple[int, ...], float, float, dict[tuple[int, ...], tuple[float, float, torch.Tensor]]]:
+        cache: dict[tuple[int, ...], tuple[float, float, torch.Tensor]] = {}
 
-    def get_u(cnts: tuple[int, ...]) -> tuple[float, float]:
-        if cnts not in cache:
-            cache[cnts] = _eval_u_hat(cnts, crn, pi, nodes_list, orders, sig, targets, phi)
-        return cache[cnts]
+        def get_u(cnts: tuple[int, ...]) -> tuple[float, float, torch.Tensor]:
+            if cnts not in cache:
+                cache[cnts] = _eval_u_hat(cnts, crn_look, pi, nodes_list, orders, sig, targets, phi)
+                visited.add(cnts)
+            return cache[cnts]
 
-    best_s, (best_su, best_sse) = start_list[0], get_u(start_list[0])
-    for c in start_list[1:]:
-        uc, sec = get_u(c)
-        if uc > best_su:
-            best_s, best_su, best_sse = c, uc, sec
-    best_c, best_u, best_se = best_s, best_su, best_sse
-    for i in range(M):
-        if best_s[i] < step:
-            continue
-        for j in range(M):
-            if i == j:
+        best_s, (best_su, best_sse, _) = start_list[0], get_u(start_list[0])
+        for c in start_list[1:]:
+            uc, sec, _ = get_u(c)
+            if uc > best_su:
+                best_s, best_su, best_sse = c, uc, sec
+        best_c, best_u, best_se = best_s, best_su, best_sse
+        for i in range(M):
+            if best_s[i] < step:
                 continue
-            cand = list(best_s)
-            cand[i] -= step
-            cand[j] += step
-            ct = tuple(cand)
-            uc, sec = get_u(ct)
-            if uc > best_u:
-                best_c, best_u, best_se = ct, uc, sec
+            for j in range(M):
+                if i == j:
+                    continue
+                cand = list(best_s)
+                cand[i] -= step
+                cand[j] += step
+                ct = tuple(cand)
+                uc, sec, _ = get_u(ct)
+                if uc > best_u:
+                    best_c, best_u, best_se = ct, uc, sec
+        for ct in list(visited):
+            if ct not in cache:
+                uc, sec, _ = get_u(ct)
+                if uc > best_u:
+                    best_c, best_u, best_se = ct, uc, sec
+        return best_c, best_u, best_se, cache
+
+    if alpha is None:
+        crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)
+        best_c, best_u, best_se, cache = _run_look(crn, set())
+        return {
+            "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
+            "value": best_u, "se": best_se, "evaluated": len(cache),
+        }
+    comb = 1
+    k_c = min(M - 1, n)
+    for i in range(1, k_c + 1):
+        comb = comb * (n + M - 1 - k_c + i) // i
+    N = min(len(start_list) * (1 + M * (M - 1)), comb)
+    P = max(1, N * (N - 1))
+    if epsilon is None:
+        crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)
+        best_c, best_u, best_se, cache = _run_look(crn, set())
+        g_val = _eb_regret_bound(best_c, {c: v[2] for c, v in cache.items()}, draws, P, alpha)
+        return {
+            "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
+            "value": best_u, "se": best_se, "evaluated": len(cache),
+            "regret_bound": g_val, "envelope_size": N,
+        }
+    full_crn = _prepare_crn(pi, nodes_list, n, q, draws * 64, generator)
+    a_full, gw_full, Z_full = full_crn
+    visited: set[tuple[int, ...]] = set()
+    best_c, best_u, best_se, cache, g_val, d_used = start_list[0], 0.0, 0.0, {}, float("inf"), draws
+    for r in range(7):
+        d_used = draws * (1 << r)
+        alpha_r = alpha / ((r + 1) * (r + 2))
+        gw_r = []
+        for a, mask, W_a in gw_full:
+            m_r = mask[:d_used]
+            cnt_r = int(m_r.sum().item())
+            if cnt_r > 0:
+                gw_r.append((a, m_r, W_a[:cnt_r]))
+        best_c, best_u, best_se, cache = _run_look((a_full[:d_used], gw_r, Z_full[:d_used]), visited)
+        g_val = _eb_regret_bound(best_c, {c: v[2] for c, v in cache.items()}, d_used, P, alpha_r)
+        if g_val <= epsilon:
+            break
     return {
         "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
         "value": best_u, "se": best_se, "evaluated": len(cache),
+        "regret_bound": g_val, "envelope_size": N,
+        "draws_used": d_used, "certified": bool(g_val <= epsilon),
     }
 
 

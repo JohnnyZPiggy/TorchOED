@@ -412,6 +412,16 @@
    "generator",
    "KEYWORD_ONLY",
    "None"
+  ],
+  [
+   "alpha",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "epsilon",
+   "KEYWORD_ONLY",
+   "None"
   ]
  ],
  "torchoed.causal.graph_pair_allocation": [

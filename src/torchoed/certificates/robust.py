@@ -325,6 +325,77 @@ def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Te
     return M.new_tensor(rhos)
 
 
+def _certified_b_metric(B: torch.Tensor) -> tuple[float, float] | None:
+    """Certified metric bounds (b >= ||B||_2, l <= lambda_min(B)) for I (§319 (c))."""
+    if not bool(torch.isfinite(B).all()):
+        return None
+    p = B.shape[-1]
+    eye = torch.eye(p, dtype=B.dtype, device=B.device)
+    b = float(_up(B.norm()))
+    if not _isfinite_f(b) or b <= 0.0:
+        return None
+    lam_hat = float(torch.linalg.eigvalsh(0.5 * (B + B.mT))[0])
+    l = lam_hat * (1.0 - 1e-6)
+    if not _isfinite_f(l) or l <= 0.0:
+        return None
+    if not _spd_test(B - l * eye, _gamma(2) * (B.abs() + l * eye)):
+        return None
+    return b, l
+
+
+def _certified_rho_i(
+    M_prev: torch.Tensor, M: torch.Tensor, B: torch.Tensor, b: float, l: float,
+) -> float:
+    """Certified Cholesky-free I step factor rho_bar_I >= rho_I (§319 (b)-(d))."""
+    if not (_isfinite_f(b) and _isfinite_f(l) and b > 0.0 and l > 0.0):
+        return float("inf")
+    p = M.shape[-1]
+    gp, g2, gp3 = _gamma(p), _gamma(2), _gamma(2 * p + 3)
+    eye = torch.eye(p, dtype=M.dtype, device=M.device)
+    Lm, info = torch.linalg.cholesky_ex(M)
+    if int(info.item()) != 0 or not bool(torch.isfinite(Lm).all()):
+        return float("inf")
+    Y = torch.cholesky_inverse(Lm)
+    if not bool(torch.isfinite(Y).all()):
+        return float("inf")
+    Fr = float(_up(((eye - Y @ M).abs() / (1.0 - _U64) + gp * (Y.abs() @ M.abs())).norm()))
+    if not _isfinite_f(Fr) or Fr >= 1.0:
+        return float("inf")
+    H = float(_up(_up(Y.norm()) / _down(1.0 - Fr)))
+    D_hat = torch.cholesky_solve(M_prev, Lm)
+    if not bool(torch.isfinite(D_hat).all()):
+        return float("inf")
+    R = float(_up(((M_prev - M @ D_hat).abs() / (1.0 - _U64) + gp * (M.abs() @ D_hat.abs())).norm()))
+    e = float(_up(H * R))
+    t = float(_up(float(_up(b / l)) ** 0.5 * e))
+    if not _isfinite_f(t):
+        return float("inf")
+    G_hat = D_hat.mT @ (B @ D_hat)
+    B_abs, D_abs = B.abs(), D_hat.abs()
+    G_abs = D_abs.mT @ (B_abs @ D_abs)
+    LB, info_b = torch.linalg.cholesky_ex(B)
+    if int(info_b.item()) != 0 or not bool(torch.isfinite(LB).all()):
+        return float("inf")
+    Z = torch.linalg.solve_triangular(LB, G_hat, upper=False)
+    S = torch.linalg.solve_triangular(LB, Z.mT, upper=False).mT
+    if not bool(torch.isfinite(S).all()):
+        return float("inf")
+    q_hat = float(torch.linalg.eigvalsh(0.5 * (S + S.mT))[-1])
+    if not _isfinite_f(q_hat) or q_hat <= 0.0:
+        return float("inf")
+    for eps in (1e-9, 1e-6):
+        q = q_hat * (1.0 + eps)
+        if q <= 0.0 or not _isfinite_f(q):
+            continue
+        A_hat = q * B - G_hat
+        A_s = 0.5 * (A_hat + A_hat.mT)
+        Delta = _up(gp3 * (q * B_abs + G_abs) + g2 * A_s.abs())
+        if _spd_test(A_s, Delta):
+            rho_bar = float(_up(_up(float(_up(q ** 0.5)) + t) ** 2))
+            return rho_bar if _isfinite_f(rho_bar) else float("inf")
+    return float("inf")
+
+
 def _maximin_lazy_upper(
     s: torch.Tensor, Dm: torch.Tensor, lam: torch.Tensor, lam_new: torch.Tensor,
     M: torch.Tensor, N: torch.Tensor, criterion: str,

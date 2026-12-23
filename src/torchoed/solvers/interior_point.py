@@ -7,6 +7,7 @@ import torch
 from ..certificates.robust import (
     _maximin_evaluate,
     _maximin_lazy_upper,
+    _maximin_ratio_certified_a,
     _maximin_ratio_certified_d,
     _maximin_screen,
     _maximin_screen_a,
@@ -188,6 +189,8 @@ def _maximin_active_set(
             out = {**cand, "reason": "certified"}
             if criterion == "D":
                 out["ratio_bound_certified"] = _maximin_ratio_certified_d(F, w, lam, local, bounds)
+            elif criterion == "A":
+                out["ratio_bound_certified"] = _maximin_ratio_certified_a(F, w, lam, local, bounds)
             return out
         if screen:
             if criterion == "D":
@@ -217,4 +220,6 @@ def _maximin_active_set(
         out["screened"] = int((~alive).sum().item())
     if criterion == "D":
         out["ratio_bound_certified"] = _maximin_ratio_certified_d(F, out["weights"], out["lam"], local, bounds)
+    elif criterion == "A":
+        out["ratio_bound_certified"] = _maximin_ratio_certified_a(F, out["weights"], out["lam"], local, bounds)
     return out

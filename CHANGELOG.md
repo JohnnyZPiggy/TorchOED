@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add S5 policy: manuscripts developed in `papers/` of this public repository (Scientist decision #2198; PR #2215, merge a93c01a5).
+- Add gate §316 and cubic-remainder D-box bound (`box_affine_bound(..., hessians_center=, hessian_lipschitz=)` for D), wired into `box_maximin_design` for D with any `whiten`: MM eps 0.1 boxes 39→36, certified; P9 (PR #2217, merge 9ea3696e).
+- Add gate §314 and lazy I sensitivity scan in pairwise Frank–Wolfe: Gaussian I m = 10⁵, p = 10 skips 98.8 % of candidates, 4.4–5.35× faster, identical iterates; P3/P5 (PR #2214, merge efbdb8eb).
+- Record `reports/p16-mc-mass/` C1–C3 (`--no-greedy`, D = 400, seeds 0–99): `mc_mass_two_stage` z vs `random` +1.98 / −0.23 / +1.42, z vs `rate_two_stage` +1.95 / +1.90 / +0.29, P4/P5 6/6 HIT; with C5 (#2190), **W26 G2 met**; P16 W95, W26 G2 (PR #2203, merge f2cbf10f).
+
 - Record same-host Tesla T4 re-measure of S1-M2 after #2175 and #2187 (`reports/s1-certified-lazy-gpu/`): D `screen=True`/`screen=False` = 0.669× (CUDA) and 0.754× (CPU, 1 thread), all 8 rows certified; CUDA A still slower than 1-thread CPU A (82.7 s vs 55.1 s); P5, W26 G1 (PR #2204, merge 477172fa).
 - Wire §313 cubic A-box bound into `box_maximin_design(..., hessians_center=, hessian_lipschitz=)`: Michaelis–Menten boxes 52→40, 116→50, 148→59 at eps 0.1, 0.01, 0.001, all certified; P9 (PR #2201, merge b76f042b).
 - Add gate §315 and `ratio_bound_certified` (D) in `maximin_design(method="interior")` for m > 2 000: assembly-error-aware certified ratio, S1-M2 0.999999167496 ≥ 1 − 1e-6 (5.4 s certificate cost); P3, 1.0 hardening (PR #2200, merge 58008a85).

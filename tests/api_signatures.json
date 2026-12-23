@@ -428,6 +428,16 @@
    "hessian_metric",
    "KEYWORD_ONLY",
    "None"
+  ],
+  [
+   "hessians0",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "hessian_lipschitz",
+   "KEYWORD_ONLY",
+   "None"
   ]
  ],
  "box_behnken": [

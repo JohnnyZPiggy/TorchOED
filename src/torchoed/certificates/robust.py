@@ -707,16 +707,132 @@ def box_hessian_bounds(
     return scale * best
 
 
+def _box_d_cubic(
+    F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
+    half_widths: torch.Tensor, hessians0: torch.Tensor, hessian_lipschitz: torch.Tensor,
+    ew: torch.Tensor, Vw: torch.Tensor,
+) -> float:
+    """Cubic-remainder D-box lower bound on inf_B l(w, theta) (P9 gate §316)."""
+    d = half_widths.numel()
+    p = F0.shape[1]
+    R = half_widths.norm()
+    R2 = R * R
+    R3 = R2 * R
+    W = (Vw * ew.rsqrt()) @ Vw.T
+    W_norm = ew[0].rsqrt()
+    a = F0 @ W
+    WJ = torch.einsum("pq,mqd->mpd", W, J0)
+    u = a.norm(dim=-1)
+    v = torch.linalg.matrix_norm(WJ, ord=2)
+    z = 0.5 * W_norm * H
+    t = W_norm * hessian_lipschitz / 6.0
+    G = (weights * (2.0 * u * v + (v * v + 2.0 * u * z) * R + 2.0 * v * z * R2 + z * z * R3)).sum()
+    D = (weights * (2.0 * u * t + 2.0 * v * z + z * z * R)).sum()
+    eta = G * R
+    if eta.item() >= 1.0:
+        return float("-inf")
+
+    def _lin_quad(h: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        bh = torch.einsum("mpd,d->mp", WJ, h)
+        qh = 0.5 * torch.einsum("pq,mqjk,j,k->mp", W, hessians0, h, h)
+        ab = torch.einsum("m,mp,mq->pq", weights, a, bh)
+        Ah = ab + ab.T
+        aq = torch.einsum("m,mp,mq->pq", weights, a, qh)
+        Bh = torch.einsum("m,mp,mq->pq", weights, bh, bh) + aq + aq.T
+        aA = a @ Ah
+        lin = 2.0 * (a * bh).sum(dim=-1) - (aA * a).sum(dim=-1)
+        quad = (
+            (bh * bh).sum(dim=-1)
+            + 2.0 * (a * qh).sum(dim=-1)
+            - 2.0 * (bh * aA).sum(dim=-1)
+            + (aA * aA).sum(dim=-1)
+            - ((a @ Bh) * a).sum(dim=-1)
+        )
+        return lin, quad
+
+    if d == 1:
+        b1 = WJ[:, :, 0]
+        q1 = 0.5 * (hessians0[:, :, 0, 0] @ W)
+        ab1 = torch.einsum("m,mp,mq->pq", weights, a, b1)
+        A1 = ab1 + ab1.T
+        aq1 = torch.einsum("m,mp,mq->pq", weights, a, q1)
+        B1 = torch.einsum("m,mp,mq->pq", weights, b1, b1) + aq1 + aq1.T
+        l_c = torch.linalg.matrix_norm(A1, ord=2)
+        m_c = torch.linalg.matrix_norm(B1, ord=2)
+        V2 = torch.linalg.matrix_norm(A1 @ A1 - B1, ord=2)
+    else:
+        l_c = (2.0 * weights * u * v).sum()
+        m_c = (weights * (v * v + 2.0 * u * z)).sum()
+        V2 = l_c * l_c + m_c
+
+    n = m_c + D * R
+    K = D + n * (G + l_c) + G.pow(3) / (1.0 - eta)
+
+    x0 = a.square().sum(dim=-1)
+    eye = torch.eye(d, dtype=F0.dtype, device=F0.device)
+    beta = F0.new_empty((F0.shape[0], d))
+    S = F0.new_empty((F0.shape[0], d, d))
+    for j in range(d):
+        lin_j, quad_j = _lin_quad(eye[j])
+        beta[:, j] = lin_j
+        S[:, j, j] = quad_j
+    for j in range(d):
+        for k in range(j + 1, d):
+            _, quad_jk = _lin_quad(eye[j] + eye[k])
+            off_jk = 0.5 * (quad_jk - S[:, j, j] - S[:, k, k])
+            S[:, j, k] = off_jk
+            S[:, k, j] = off_jk
+
+    Pbar = u + v * R + z * R2
+    U = torch.stack((u, v, z), dim=-1)
+    V = torch.stack((torch.ones_like(l_c), l_c, V2))
+    rem = torch.zeros_like(u)
+    for j in range(3):
+        for k in range(3):
+            for s in range(3):
+                if j + k + s >= 3:
+                    rem = rem + U[:, j] * V[k] * U[:, s] * R.pow(j + k + s - 3)
+    T = K * Pbar.square() + t * (2.0 * Pbar + t * R3) / (1.0 - eta) + rem
+
+    if d == 1:
+        r0 = half_widths[0]
+        b0 = beta[:, 0]
+        s0 = S[:, 0, 0]
+        max_P = torch.maximum(x0 - b0 * r0 + s0 * r0 * r0, x0 + b0 * r0 + s0 * r0 * r0)
+        h_star = torch.where(s0 < 0.0, -b0 / (2.0 * s0), torch.zeros_like(s0))
+        valid = (s0 < 0.0) & (h_star.abs() <= r0)
+        max_P = torch.where(valid, torch.maximum(max_P, x0 + b0 * h_star + s0 * h_star * h_star), max_P)
+    else:
+        lin = (beta.abs() * half_widths[None, :]).sum(dim=-1)
+        r2 = half_widths.square()
+        diag_S = S.diagonal(dim1=-2, dim2=-1)
+        off = (
+            (S.abs() * torch.outer(half_widths, half_widths)[None, :, :]).sum(dim=(-1, -2))
+            - (diag_S.abs() * r2[None, :]).sum(dim=-1)
+        )
+        q_box = (diag_S.clamp_min(0.0) * r2[None, :]).sum(dim=-1) + off
+        q_eig = torch.linalg.eigvalsh(S)[:, -1].clamp_min(0.0) * R2
+        max_P = x0 + lin + torch.minimum(q_box, q_eig)
+
+    X = (max_P + T * R3).max().clamp_min(float(p))
+    return float(-torch.log(X / float(p)).item())
+
+
 def box_affine_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, M0: torch.Tensor | None = None, whiten: bool = False,
     hessian_metric: Callable[[torch.Tensor], torch.Tensor] | None = None,
+    hessians0: torch.Tensor | None = None,
+    hessian_lipschitz: torch.Tensor | None = None,
 ) -> dict[str, float]:
-    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d), §202, §204).
+    """Piecewise-affine second-order box lower bound on inf_B l(w, theta) (P9 gate §197 (b)-(d), §202, §204, §316).
 
     Float64 bounds, not interval certificates; valid for any symmetric positive definite M0 (§197 (c)).
     With ``whiten=True`` (§202), ``hessian_metric`` supplies the §204 metric bound H'(C) instead of ||W|| H.
+    With ``hessians0`` and ``hessian_lipschitz``, also evaluates the §316 cubic-remainder bound.
     """
+    if (hessians0 is None) != (hessian_lipschitz is None):
+        raise ValueError("hessians0 and hessian_lipschitz must both be provided or both omitted")
     if hessian_metric is not None and not whiten:
         raise ValueError("hessian_metric requires whiten=True")
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
@@ -728,6 +844,12 @@ def box_affine_bound(
             or weights.shape != (m,) or weights.dtype != torch.float64 or weights.device != dev or not torch.isfinite(weights).all() or (weights < 0).any().item() or abs(weights.sum().item() - 1.0) > 1e-12
             or half_widths.shape != (J0.shape[2],) or half_widths.dtype != torch.float64 or half_widths.device != dev or not torch.isfinite(half_widths).all() or (half_widths < 0).any().item()):
         raise ValueError("invalid box_affine_bound inputs")
+    if hessians0 is not None:
+        assert hessian_lipschitz is not None
+        d = J0.shape[2]
+        if (hessians0.shape != (m, p, d, d) or hessians0.dtype != torch.float64 or hessians0.device != dev or not torch.isfinite(hessians0).all()
+                or hessian_lipschitz.shape != (m,) or hessian_lipschitz.dtype != torch.float64 or hessian_lipschitz.device != dev or not torch.isfinite(hessian_lipschitz).all() or (hessian_lipschitz < 0).any().item()):
+            raise ValueError("invalid box_affine_bound cubic inputs")
     Mw = F0.T @ (weights[:, None] * F0)
     ew, Vw = torch.linalg.eigh(0.5 * (Mw + Mw.T))
     if ew[0].item() <= 0.0:
@@ -782,9 +904,15 @@ def box_affine_bound(
         lower = (logdet_Mw - logdet_M0 + affine_raw - (K1 + K2) * (R.item() ** 2)) / p
     else:
         K1, lower = float("inf"), float("-inf")
-    return {"lower": float(lower), "mu": float(mu), "K1": float(K1), "K2": float(K2),
-            "affine": float(affine_raw / p), "C": float(diff.norm(dim=-1).max().item() / p),
-            "logdet_M0": float(logdet_M0)}
+    out = {"lower": float(lower), "mu": float(mu), "K1": float(K1), "K2": float(K2),
+           "affine": float(affine_raw / p), "C": float(diff.norm(dim=-1).max().item() / p),
+           "logdet_M0": float(logdet_M0)}
+    if hessians0 is not None:
+        assert hessian_lipschitz is not None
+        lower_cubic = _box_d_cubic(F0, J0, H, weights, half_widths, hessians0, hessian_lipschitz, ew, Vw)
+        out["lower_cubic"] = lower_cubic
+        out["lower"] = max(out["lower"], lower_cubic)
+    return out
 
 
 def _tangent_dual(

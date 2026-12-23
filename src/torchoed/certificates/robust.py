@@ -375,6 +375,143 @@ def _maximin_lazy_upper(
     return _up(_up(_up(1.0 + gK) * h_f) * B_i)
 
 
+def _assemble_information_explicit(
+    X: torch.Tensor, w: torch.Tensor, b: int = 16,
+) -> tuple[torch.Tensor, torch.Tensor, int]:
+    """Blocked + balanced-tree information assembly and nonnegative sum envelope (§315 (a))."""
+    m, p = X.shape
+    q = (m + b - 1) // b
+    pad = q * b - m
+    G = w[:, None] * X
+    Ga = G.abs()
+    Xa = X.abs()
+    if pad:
+        z = X.new_zeros((pad, p))
+        G = torch.cat((G, z), dim=0)
+        X = torch.cat((X, z), dim=0)
+        Ga = torch.cat((Ga, z), dim=0)
+        Xa = torch.cat((Xa, z), dim=0)
+    M_blk = torch.einsum("qbi,qbj->qij", G.view(q, b, p), X.view(q, b, p))
+    H_blk = torch.einsum("qbi,qbj->qij", Ga.view(q, b, p), Xa.view(q, b, p))
+    if q > 1:
+        p2 = 1 << (q - 1).bit_length()
+        if p2 > q:
+            zp = X.new_zeros((p2 - q, p, p))
+            M_blk = torch.cat((M_blk, zp), dim=0)
+            H_blk = torch.cat((H_blk, zp), dim=0)
+        while M_blk.shape[0] > 1:
+            M_blk = M_blk[0::2] + M_blk[1::2]
+            H_blk = H_blk[0::2] + H_blk[1::2]
+    M_raw, H_raw = M_blk[0], H_blk[0]
+    M_hat = torch.triu(M_raw) + torch.triu(M_raw, diagonal=1).mT
+    H_hat = torch.triu(H_raw) + torch.triu(H_raw, diagonal=1).mT
+    d = (b - 1) + (q - 1).bit_length()
+    return M_hat, H_hat, d
+
+
+def _maximin_ratio_certified_d(
+    F: torch.Tensor, w: torch.Tensor, lam: torch.Tensor,
+    local: torch.Tensor, bounds: torch.Tensor,
+) -> float:
+    """Certified D maximin ratio over all m candidates (§315 (b)–(d)).
+
+    Uses uniform scalar rounding allowance omega=1e-12 and libm elementary bounds
+    ``log_{up,down}(x) = log(x) +- 4u(1 + |log x|)`` and ``exp_down(y) = exp(y)(1 - 4u)``,
+    assuming libm accuracy <= 1 ulp. Fails closed by returning 0.0.
+    """
+    def _sup(x: float) -> float:
+        return x + _ROUND_OMEGA * abs(x)
+
+    def _sdown(x: float) -> float:
+        return x - _ROUND_OMEGA * abs(x)
+
+    def _log_up(x: float) -> float:
+        v = float(torch.log(torch.tensor(x, dtype=torch.float64)).item())
+        return _sup(v + 4.0 * _U64 * (1.0 + abs(v)))
+
+    def _log_down(x: float) -> float:
+        v = float(torch.log(torch.tensor(x, dtype=torch.float64)).item())
+        return _sdown(v - 4.0 * _U64 * (1.0 + abs(v)))
+
+    def _exp_down(y: float) -> float:
+        return float(torch.exp(torch.tensor(y, dtype=torch.float64)).item()) * (1.0 - 4.0 * _U64)
+
+    K, m, p = F.shape
+    if (
+        K < 1 or m < 1 or p < 1
+        or not bool(torch.isfinite(w).all()) or bool((w < 0).any())
+        or not bool(torch.isfinite(lam).all()) or bool((lam < 0).any())
+        or not bool(torch.isfinite(local).all()) or not bool(torch.isfinite(bounds).all())
+        or bool((bounds <= 0).any())
+    ):
+        return 0.0
+    gp = _gamma(p)
+    eye = torch.eye(p, dtype=F.dtype, device=F.device)
+    g_vec = F.new_zeros((m,))
+    nL = float("inf")
+    dU_sum = 0.0
+    for k in range(K):
+        M_hat, H_hat, d = _assemble_information_explicit(F[k], w)
+        gd2 = _gamma(d + 2)
+        if not _isfinite_f(gd2) or gd2 >= 1.0:
+            return 0.0
+        eps_k = float(_up(gd2 * float(H_hat.norm()) / _down(1.0 - gd2)))
+        L, info = torch.linalg.cholesky_ex(M_hat)
+        if int(info.item()) != 0 or not bool(torch.isfinite(L).all()):
+            return 0.0
+        diag = torch.diagonal(L)
+        if not bool(torch.isfinite(diag).all()) or bool((diag <= 0).any()):
+            return 0.0
+        H = torch.cholesky_inverse(L)
+        if not bool(torch.isfinite(H).all()):
+            return 0.0
+        l_env, _ = _score_envelope(M_hat[None], H[None], "D")
+        l_k = float(l_env[0])
+        if not _isfinite_f(l_k) or l_k <= 0.0:
+            return 0.0
+        r_inv = (eye - H @ M_hat).abs() / (1.0 - _U64) + gp * (H.abs() @ M_hat.abs())
+        e_k = float(_up(r_inv.norm()))
+        if not _isfinite_f(e_k) or e_k >= 1.0:
+            return 0.0
+        J_k = float(_up(_up(float(H.norm())) / _down(1.0 - e_k)))
+        r_ll = (M_hat - L @ L.mT).abs() / (1.0 - _U64) + gp * (L.abs() @ L.abs().mT)
+        r_k = float(_up(r_ll.norm()))
+        jr = float(_up(J_k * r_k))
+        delta_k = float(_up(J_k * eps_k))
+        if not _isfinite_f(jr) or jr >= 1.0 or not _isfinite_f(delta_k) or delta_k >= 1.0:
+            return 0.0
+        J_L = float(_up(J_k / _down(1.0 - jr)))
+        delta_L = float(_up(J_L * _up(eps_k + r_k)))
+        if not _isfinite_f(delta_L) or delta_L >= 1.0:
+            return 0.0
+        sl_down = 0.0
+        sl_up = 0.0
+        for dj in diag:
+            df = float(dj)
+            sl_down = _sdown(sl_down + _log_down(df))
+            sl_up = _sup(sl_up + _log_up(df))
+        c_k = float(local[k])
+        b_k = float(bounds[k])
+        vL_k = _sdown(_sdown(2.0 * sl_down + p * _log_down(1.0 - delta_L)) - c_k)
+        vU_k = _sup(_sup(2.0 * sl_up + p * _log_up(1.0 + delta_L)) - c_k)
+        nL = min(nL, _sdown(vL_k / p + _log_down(b_k)))
+        dU_sum = _sup(dU_sum + _sup(float(lam[k]) * vU_k / p))
+        x_hat = (F[k] * (F[k] @ H)).sum(dim=-1)
+        denom_x = float(_down(l_k * _down(1.0 - delta_k)))
+        if not _isfinite_f(denom_x) or denom_x <= 0.0 or not bool(torch.isfinite(x_hat).all()) or bool((x_hat < 0).any()):
+            return 0.0
+        g_vec = _up(g_vec + _up(float(lam[k]) * _up(x_hat / denom_x)))
+    gU = float(_up(float(g_vec.max()) / p))
+    if not _isfinite_f(gU) or gU <= 0.0:
+        return 0.0
+    dU = _sup(dU_sum + _log_up(gU))
+    diff = _sdown(nL - dU)
+    if not _isfinite_f(diff):
+        return 0.0
+    ratio = _exp_down(diff)
+    return float(ratio) if _isfinite_f(ratio) and ratio > 0.0 else 0.0
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

@@ -91,3 +91,18 @@ def test_lazy_i_selection_identity_and_certification(monkeypatch):
     assert lazy["efficiency_bound"] >= 1.0 - tol
     rel_diff = abs(lazy["value"] - ref["value"]) / abs(ref["value"])
     assert rel_diff <= 1.1 * tol
+
+
+def test_lazy_i_reanchor_matches_non_lazy(monkeypatch):
+    # No non-certifying full rescan triggered within 10 seeds (3142..3151, m=1000, tol in {1e-6, 1e-4, 1e-2});
+    # assert weights and efficiency_bound match non-lazy to 1e-12.
+    gen = torch.Generator().manual_seed(3142)
+    F = torch.randn((5_000, 5), generator=gen, dtype=torch.float64)
+    Bc = torch.randn((5, 5), generator=gen, dtype=torch.float64)
+    B = Bc @ Bc.mT + torch.eye(5, dtype=torch.float64)
+    monkeypatch.setattr(fw, "_LAZY_MIN_M", 10**12)
+    ref = approximate_design(F, "I", B=B, method="pairwise", tol=1e-6)
+    monkeypatch.setattr(fw, "_LAZY_MIN_M", 0)
+    lazy = approximate_design(F, "I", B=B, method="pairwise", tol=1e-6)
+    assert torch.allclose(lazy["weights"], ref["weights"], atol=1e-12, rtol=1e-12)
+    assert abs(lazy["efficiency_bound"] - ref["efficiency_bound"]) <= 1e-12

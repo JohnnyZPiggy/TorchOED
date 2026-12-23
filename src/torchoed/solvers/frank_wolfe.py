@@ -195,7 +195,7 @@ def _lazy_i_scan(F, L, C, V, support, keys, R_scale, M_prev, M, step_info):
     if not _isfinite(J) or not _isfinite(R_scale) or R_scale > 2.0:
         return full_eval()
     idx0 = torch.unique(torch.cat((support, keys.argmax().unsqueeze(0))))
-    _, lo0, hi0, ok0 = _i_bounds(F[idx0], M, L, C, V, J, c_fro)
+    _, lo0, _, ok0 = _i_bounds(F[idx0], M, L, C, V, J, c_fro)
     if not ok0:
         return full_eval()
     best = lo0.max()
@@ -370,7 +370,8 @@ def _frank_wolfe_design(
                 s_full = (W @ V).square().sum(1)
                 beta = float(tau / s_full.max())
                 if beta < 1 - tol and iteration < max_iter:
-                    keys, R_scale = s_full.clone(), 1.0
+                    keys = s_full.clone() if criterion == "A" else None
+                    R_scale = 1.0
                     lazy_state["P"], lazy_state["n"] = 1.0, 0
                     a = int(s_full.argmax())
                     b = int(support[s_full[support].argmin()])

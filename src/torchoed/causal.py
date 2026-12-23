@@ -1,7 +1,6 @@
 """Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
 import itertools
-import math
 
 import torch
 
@@ -1250,7 +1249,7 @@ def _eb_regret_bound(
 ) -> float:
     if len(masses) <= 1:
         return 0.0
-    L = math.log(2.0 * P / alpha_eff)
+    L = float(torch.log(torch.tensor(2.0 * P / alpha_eff, dtype=torch.float64)).item())
     m_h = masses[h]
     g = 0.0
     for a, m_a in masses.items():
@@ -1259,7 +1258,7 @@ def _eb_regret_bound(
         diff = m_a - m_h
         x_ah = float(diff.mean().item())
         v_ah = float(diff.var(unbiased=True).item())
-        b_ah = math.sqrt(2.0 * v_ah * L / draws) + 14.0 * L / (3.0 * (draws - 1))
+        b_ah = (2.0 * v_ah * L / draws) ** 0.5 + 14.0 * L / (3.0 * (draws - 1))
         g = max(g, x_ah + b_ah)
     return g
 
@@ -1379,7 +1378,11 @@ def graph_mass_allocation(
             "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
             "value": best_u, "se": best_se, "evaluated": len(cache),
         }
-    N = min(len(start_list) * (1 + M * (M - 1)), math.comb(n + M - 1, M - 1))
+    comb = 1
+    k_c = min(M - 1, n)
+    for i in range(1, k_c + 1):
+        comb = comb * (n + M - 1 - k_c + i) // i
+    N = min(len(start_list) * (1 + M * (M - 1)), comb)
     P = max(1, N * (N - 1))
     if epsilon is None:
         crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)

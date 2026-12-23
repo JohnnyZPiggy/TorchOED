@@ -769,6 +769,53 @@ def _pooled_graph_kl(
     return rates, sg
 
 
+def _pooled_rate_se(
+    samples: list[torch.Tensor], alternatives: torch.Tensor, targets: list[tuple[int, ...]],
+    sigma: torch.Tensor, xi: torch.Tensor, phi: str,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Residual-form pooled rate S and delta-method SE using pinv (§312 (b)–(c))."""
+    K, M, q, dev, s2 = int(alternatives.shape[0]), len(targets), int(sigma.shape[0]), sigma.device, sigma.square()
+    t_sets = [set(T) for T in targets]
+    z_list = [torch.tanh(X) if phi == "tanh" else X for X in samples]
+    rates = torch.zeros(K, dtype=torch.float64, device=dev)
+    se = torch.zeros(K, dtype=torch.float64, device=dev)
+    for k in range(K):
+        u_list = [torch.zeros(int(X.shape[0]), dtype=torch.float64, device=dev) for X in samples]
+        total = torch.tensor(0.0, dtype=torch.float64, device=dev)
+        for j in range(q):
+            act = [t_i for t_i in range(M) if j not in t_sets[t_i]]
+            if not act:
+                continue
+            P = torch.nonzero(alternatives[k, j], as_tuple=False).flatten()
+            r_j = sum((xi[t_i] for t_i in act), torch.tensor(0.0, dtype=torch.float64, device=dev))
+            if P.numel() == 0:
+                beta = None
+            else:
+                pj = int(P.numel())
+                C_j = torch.zeros((pj, pj), dtype=torch.float64, device=dev)
+                d_j = torch.zeros((pj,), dtype=torch.float64, device=dev)
+                for t_i in act:
+                    Zt = z_list[t_i][:, P]
+                    dt = float(samples[t_i].shape[0])
+                    C_j = C_j + xi[t_i] * ((Zt.T @ Zt) / dt)
+                    d_j = d_j + xi[t_i] * ((Zt.T @ samples[t_i][:, j]) / dt)
+                beta = torch.linalg.pinv(C_j) @ d_j
+            acc = torch.tensor(0.0, dtype=torch.float64, device=dev)
+            for t_i in act:
+                e_tj = samples[t_i][:, j] if beta is None else samples[t_i][:, j] - z_list[t_i][:, P] @ beta
+                e2 = e_tj.square()
+                acc = acc + xi[t_i] * e2.mean()
+                u_list[t_i] = u_list[t_i] + e2 / (2.0 * s2[j])
+            total = total + (acc - r_j * s2[j]) / (2.0 * s2[j])
+        rates[k] = total
+        se2 = sum(
+            (xi[t_i].square() * u_list[t_i].var(correction=1) / float(u_list[t_i].shape[0]) for t_i in range(M)),
+            torch.tensor(0.0, dtype=torch.float64, device=dev),
+        )
+        se[k] = se2.clamp_min(0.0).sqrt()
+    return rates, se
+
+
 def graph_kl_rates(
     weights: torch.Tensor, parents: torch.Tensor, alternatives: torch.Tensor,
     sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
@@ -793,9 +840,10 @@ def graph_kl_rates(
         zz_list, zx_list, xx_list = covs, covs, [S.diagonal() for S in covs]
     else:
         pa_a, topo = _topo_order(parents)
-        zz_list, zx_list, xx_list = [], [], []
+        zz_list, zx_list, xx_list, samples = [], [], [], []
         for T_set in t_sets:
             zz, zx, xx = torch.zeros((q, q), dtype=torch.float64, device=dev), torch.zeros((q, q), dtype=torch.float64, device=dev), torch.zeros(q, dtype=torch.float64, device=dev)
+            chunks = []
             for start in range(0, draws, 100_000):
                 B = min(100_000, draws - start)
                 X = torch.empty((B, q), dtype=torch.float64, device=dev)
@@ -807,6 +855,8 @@ def graph_kl_rates(
                         X[:, j] = (torch.tanh(X[:, pa_a[j]]) @ W_a[j, pa_a[j]] if pa_a[j] else 0.0) + sigma[j] * noise
                 Z = torch.tanh(X)
                 zz, zx, xx = zz + Z.T @ Z, zx + Z.T @ X, xx + (X * X).sum(dim=0)
+                chunks.append(X)
+            samples.append(torch.cat(chunks, dim=0))
             zz_list.append(zz / draws); zx_list.append(zx / draws); xx_list.append(xx / draws)
     s2, rates = sigma.square(), torch.zeros((K, M), dtype=torch.float64, device=dev)
     moments = [[[None for _ in range(q)] for _ in range(M)] for _ in range(K)]
@@ -821,38 +871,67 @@ def graph_kl_rates(
                 moments[k][t_i][j] = (C_jt, d_jt, s_jt)
                 acc = acc + ((s_jt - s2[j]) if P.numel() == 0 else (s_jt - (d_jt @ (torch.linalg.pinv(C_jt) @ d_jt)) - s2[j])) / (2.0 * s2[j])
             rates[k, t_i] = acc
-    return {"rates": rates, "moments": moments}
+    out_dict: dict[str, torch.Tensor | list[torch.Tensor] | list[list[list[tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None]]]] = {
+        "rates": rates, "moments": moments,
+    }
+    if phi == "tanh":
+        out_dict["samples"] = samples
+    return out_dict
 
 
 def graph_rate_allocation(
     weights: torch.Tensor, parents: torch.Tensor, alternatives: torch.Tensor,
     sigma: torch.Tensor, targets: list[tuple[int, ...]], *,
     phi: str = "identity", kappa: float = 1.0, draws: int = 0,
-    generator: torch.Generator | None = None, max_iter: int = 2000,
+    generator: torch.Generator | None = None, max_iter: int = 2000, z: float = 1.645,
 ) -> dict[str, torch.Tensor | float | int]:
     """Maximise min_k K_xi(a, b_k) over the intervention simplex by entropic mirror ascent (§286 (b)).
 
+    For ``phi='tanh'``, alternatives with ``S - z * se <= 0`` at uniform weights are flagged
+    ``unresolved``, excluded from the max-min, and are not shown indistinguishable (§312 (d)).
     No optimality certificate is claimed.
     """
     if max_iter < 1:
         raise ValueError("max_iter must be >= 1")
     out = graph_kl_rates(weights, parents, alternatives, sigma, targets,
                          phi=phi, kappa=kappa, draws=draws, generator=generator)
-    moments, M, dev = out["moments"], len(targets), weights.device
+    moments, M, K, dev = out["moments"], len(targets), int(alternatives.shape[0]), weights.device
     xi = torch.full((M,), 1.0 / M, dtype=torch.float64, device=dev)
-    cur_rates, sg = _pooled_graph_kl(moments, targets, sigma, xi, with_grad=True)
-    if bool((alternatives == parents.unsqueeze(0)).all(dim=(-2, -1)).any()) or bool((cur_rates <= 1e-14).any()):
-        raise ValueError("indistinguishable alternative (K_xi == 0 for all xi)")
+    if phi == "tanh":
+        samples = out["samples"]
+        s_u, se_u = _pooled_rate_se(samples, alternatives, targets, sigma, xi, phi)
+        unresolved = (s_u - float(z) * se_u) <= 0.0
+        if bool(unresolved.all()):
+            raise ValueError("no alternative resolved at this draw count; increase draws")
+        res_idx = torch.nonzero(~unresolved, as_tuple=False).flatten().tolist()
+        sub_moments = [moments[i] for i in res_idx]
+        cur_rates, sg = _pooled_graph_kl(sub_moments, targets, sigma, xi, with_grad=True)
+    else:
+        unresolved = torch.zeros(K, dtype=torch.bool, device=dev)
+        sub_moments = moments
+        cur_rates, sg = _pooled_graph_kl(moments, targets, sigma, xi, with_grad=True)
+        if bool((alternatives == parents.unsqueeze(0)).all(dim=(-2, -1)).any()) or bool((cur_rates <= 1e-14).any()):
+            raise ValueError("indistinguishable alternative (K_xi == 0 for all xi)")
     best_xi, best_rates, best_val = xi.clone(), cur_rates.clone(), float(cur_rates.min().item())
     for t in range(max_iter):
         eta = 0.5 / ((t + 1) ** 0.5)
         xi = xi * torch.exp(eta * (sg - sg.max()))
         xi = xi / xi.sum()
-        cur_rates, sg = _pooled_graph_kl(moments, targets, sigma, xi, with_grad=(t + 1 < max_iter))
+        cur_rates, sg = _pooled_graph_kl(sub_moments, targets, sigma, xi, with_grad=(t + 1 < max_iter))
         val = float(cur_rates.min().item())
         if val > best_val:
             best_val, best_xi, best_rates = val, xi.clone(), cur_rates.clone()
-    return {"weights": best_xi, "value": best_val, "rates": best_rates, "iterations": max_iter}
+    if phi == "tanh":
+        s_all, se_all = _pooled_rate_se(samples, alternatives, targets, sigma, best_xi, phi)
+        se_out = torch.where(unresolved, torch.full_like(se_all, float("nan")), se_all)
+        rates_out = s_all.clamp_min(0.0)
+    else:
+        se_out = torch.zeros(K, dtype=torch.float64, device=dev)
+        rates_out = best_rates
+    return {
+        "weights": best_xi, "value": best_val, "rates": rates_out,
+        "iterations": max_iter, "unresolved": unresolved, "se": se_out,
+    }
 
 
 def graph_posterior_rate_allocation(

@@ -282,12 +282,14 @@ def box_maximin_design(
     whiten: bool = False,
     metric_hessian_bounds: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
     master: str = "frank_wolfe",
+    hessians_center: Callable[[torch.Tensor], torch.Tensor] | None = None,
+    hessian_lipschitz: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285, §289).
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285, §289, §313).
 
     Certifies tau* in [lower, upper] in standardized log-efficiency units:
     ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
-    A with ``whiten=True`` uses §285 and §289 (float64 bounds, not interval certificates).
+    A with ``whiten=True`` uses §285 and §289 (and §313 when ``hessians_center`` and ``hessian_lipschitz`` are given).
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
     if criterion not in ("D", "A"):
@@ -296,6 +298,10 @@ def box_maximin_design(
         raise ValueError("master must be 'frank_wolfe' or 'interior'")
     if metric_hessian_bounds is not None and not whiten:
         raise ValueError("metric_hessian_bounds requires whiten=True")
+    if (hessians_center is None) != (hessian_lipschitz is None):
+        raise ValueError("hessians_center and hessian_lipschitz must both be provided or both omitted")
+    if hessians_center is not None and (criterion != "A" or not whiten):
+        raise ValueError("hessians_center and hessian_lipschitz require criterion='A' and whiten=True")
     if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
             or lower.ndim != 1 or lower.shape[0] < 1 or upper.shape != lower.shape
             or lower.dtype != torch.float64 or upper.dtype != torch.float64
@@ -330,6 +336,17 @@ def box_maximin_design(
         Hb = hessian_bounds(lo, hi)
         if Hb.shape != (m_ref,):
             raise ValueError("hessian_bounds(lo, hi) must return shape (m,)")
+        if hessians_center is not None:
+            assert hessian_lipschitz is not None
+            d_dim = int(lo.shape[0])
+            H0 = hessians_center(c)
+            if H0.shape != (m_ref, p_ref, d_dim, d_dim) or H0.dtype != torch.float64:
+                raise ValueError("hessians_center(theta) must return float64 (m, p, d, d)")
+            HL = hessian_lipschitz(lo, hi)
+            if HL.shape != (m_ref,) or HL.dtype != torch.float64:
+                raise ValueError("hessian_lipschitz(lo, hi) must return float64 (m,)")
+        else:
+            H0, HL = None, None
         if master == "interior" and criterion == "D":
             r = _maximin_interior(Fc[None], "D", None, Fc.new_zeros(1), Fc.new_ones(1), 1e-9, 200)
             if r["ratio_bound"] >= 1.0 - 1e-8:
@@ -346,7 +363,7 @@ def box_maximin_design(
             loc_bnd = float(r_loc["efficiency_bound"]) if master == "interior" else None
         assert isinstance(v, torch.Tensor)
         ref = Fc.T @ (v[:, None] * Fc) if criterion == "D" else v
-        return (lo, hi, hw, Fc, J0, Hb, ref, loc_val, loc_bnd)
+        return (lo, hi, hw, Fc, J0, Hb, ref, loc_val, loc_bnd, H0, HL)
 
     boxes = [make_box(lower.clone(), upper.clone())]
     best_lower, best_upper = float("-inf"), float("inf")
@@ -380,6 +397,8 @@ def box_maximin_design(
                     second_order=whiten,
                     tangent_dual=whiten,
                     hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+                    hessians0=b[9],
+                    hessian_lipschitz=b[10],
                 )["l_a"]
                 for b in boxes
             ]

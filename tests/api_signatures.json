@@ -608,6 +608,16 @@
    "master",
    "KEYWORD_ONLY",
    "'frank_wolfe'"
+  ],
+  [
+   "hessians_center",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
+   "hessian_lipschitz",
+   "KEYWORD_ONLY",
+   "None"
   ]
  ],
  "c_optimality": [

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add `graph_mass_allocation`, the MC expected-posterior-mass two-stage policy (§309 (b)): matches report #2171 on P16-C5 seeds 0–9 (10/10); P16, W26 G2 (PR #2190, merge f594efea).
+- Add gate §313 cubic-remainder A-box bound (`box_a_bound(..., hessians0=, hessian_lipschitz=)`, key `l_a_cubic`): Michaelis–Menten k = 8 bound −0.000162387, ≈ 39× tighter than §289; P9 (PR #2189, merge fee85a2c).
+- Add gate §312 and nonnegative MC rate with delta-method SE in `graph_rate_allocation` (keyword `z`, keys `unresolved`, `se`): P16-C5 at 20 000 draws no longer raises (2 of 7 alternatives unresolved); P16, 1.0 bug (PR #2188, merge b05431c3).
+- Add gates §310/§311 and certified lazy maximin skip test: float64 kernel envelopes (`cholesky_inverse`) and certified step factors ρ̄ replace the ad-hoc `1e-9` margin; S1-M2 D `screen=True`/`screen=False` = 0.719×, certified, with unchanged `lazy_evaluated` counts; Architect recompute 800/800 envelope rows and 80/80 ρ̄ against mpmath; P3/P5, W26 G1 (PR #2187, merge 31775e4f).
 - Keep `_maximin_locals` warm start on CPU only (cold on CUDA) per #2174 (PR #2175, merge 74ebb0c3).
 - Record GPU T4 same-host diagnosis of warm-started `_maximin_locals` on S1-M2: CUDA A locals 1.759× slower (three scenarios explode to 754–1 554 iterations on the `ai_updates` path), CUDA D 1.636×, CPU A 0.575× faster; 0.29 CU (PR #2174, merge 84a6048a).
 - Update homepages (8 files) with December progress (PR #2173, merge e80153aa).

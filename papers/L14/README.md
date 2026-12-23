@@ -1,0 +1,30 @@
+# L14 — When Information-Optimal Data Selection Fails
+
+**Working title:** *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*
+
+**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — verified 13 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+
+## Candidate claims (hypotheses, not established contributions)
+
+1. **H1 (Identified failure regime & mechanism):** On frozen embedding linear-probe classification (BANKING77 and CLINC150 with SmolLM2-135M features), information-optimal subset selection consistently loses to uniform random sampling in downstream held-out accuracy at $k \in \{500, 2000\}$: `logdet` by −33.2/−20.0 pp on BANKING77 and −13.5/−15.7 pp on CLINC150; `v_opt` (run on BANKING77 only, #1865) by −21.8 pp at $k = 500$ and −12.2 pp at $k = 2000$; and `diversity` by −40.8, −12.9, −14.2, −6.1 pp. These losses are associated with high-norm / high-leverage outlier selection (D3/D4) and label-distribution shift (D2).
+2. **H2 (Quota repairs do not fix the failure — negative):** Neither unsupervised cluster quotas (`logdet_groups`, `lazy_groups`) nor exact ground-truth class quotas (§287 `logdet_cover`, `logdet_prop`) eliminate the loss relative to random / stratified random sampling, demonstrating that within-class outlier amplification persists even after removing label shift.
+3. **H3 (Pre-training diagnostics):** Four label-free or pool-based diagnostics (D1 class coverage, D2 label TV distance, D3 feature-norm ratio, D4 leverage ratio) were measured on BANKING77 and CLINC150. D3 and D4 separate `logdet` from `random` across all four cells before training; D1 saturates at $k = 2000$ (causing a 1/4 miss on the pre-registered sign check). Prospective predictive thresholds on unseen datasets are **NOT_RUN**.
+
+## Evidence map
+
+| Claim | Gate § | PR | Merge SHA | Report / test path | Status |
+|---|---|---|---|---|---|
+| H1 | — | #1816 | `9c5e12a` | `reports/p14-w87/` (protocol v2 linear-probe head, BANKING77) | OBSERVED |
+| H1 | §219 | #1865 | `31a6063` | `reports/p14-w87-v/summary.md` (`v_opt`: 0.2802 / 0.6036 vs `random` 0.4985 / 0.7258; rel $\|x\|^2$ 2.31–2.97×) | OBSERVED |
+| H1, H3 | — | #2024 | `a616958` | `reports/s-rq1-diagnostics/summary.md` (BANKING77 & CLINC150, 3/4 sign-check hits; `logdet`-only D3 1.29–1.90×, D4 1.78–4.42×; `diversity` reaches D3 1.19×, D4 4.74×) | OBSERVED |
+| H2 | §259 | #1848 | `59cede7` | `reports/p14-w87-groups/summary.md` (cluster quotas recover part of gap but still trail `random`: 0.3831 vs 0.4985; 0.6663 vs 0.7258) | OBSERVED (negative) |
+| H2 | §287 | #2033 | `b37ba0a` | `reports/s-rq1-stratified/summary.md` (`logdet_prop` trails `strat_random` by 11.5–28.6 pp, $z = -33.72$ to $-49.95$; P2 0/4 MISS, P3 0/4 MISS) | PROVED (coverage limit); OBSERVED (negative repair) |
+| H3 | — | — | — | Prospective out-of-sample failure predictor on unseen dataset/backbone | NOT_RUN |
+
+*Note:* Phase S RQ1 is defined in `docs/ROADMAP.md` (S2.1 with S3.4).
+
+## What M2–M4 still need
+
+- **M2 (Claims & mathematics locked):** `[Math]` analysis connecting within-class leverage/norm amplification under linear-probe misspecification to downstream classification error (extending §287 beyond coverage loss, which saturates at $k = 2000$); decide whether to keep L14 separate from L15 or merge overlaps.
+- **M3 (Complete draft):** Short LaTeX draft synthesizing the §287 coverage-limit theorem, the BANKING77/CLINC150 failure tables, the negative cluster- and class-quota repairs, and the honest D1–D4 diagnostic scope (including the D1 miss at $k = 2000$).
+- **M4 (Reproducibility & verification):** Frozen protocol testing at least one additional embedding backbone or non-intent dataset (to rule out SmolLM2-135M-specific anisotropy), plus a pre-registered prospective test of D3/D4 as a pre-training failure warning (and comparing against norm-clipped or shrunk-leverage variants such as SLEV / TypiClust).

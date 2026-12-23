@@ -1246,7 +1246,8 @@ def _eval_u_hat(
 def graph_mass_allocation(
     graphs: torch.Tensor, prior: torch.Tensor, weight_means: torch.Tensor,
     weight_covs: list[torch.Tensor], sigma: torch.Tensor, targets: list[tuple[int, ...]],
-    n: int, *, phi: str = "identity", starts: list | None = None,
+    n: int, *, phi: str = "identity",
+    starts: list[torch.Tensor | list[int] | tuple[int, ...]] | None = None,
     draws: int = 400, step: int = 5, generator: torch.Generator | None = None,
 ) -> dict[str, torch.Tensor | float | int]:
     """Choose stage-2 counts by MC expected true-graph posterior mass (U_hat, §309 (b))."""

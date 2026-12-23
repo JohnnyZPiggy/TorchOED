@@ -106,7 +106,8 @@ def test_end_to_end_315():
     assert "ratio_bound_certified" in res
     assert 0.0 < float(res["ratio_bound_certified"]) <= float(res["ratio_bound"])
     res_a = maximin_design(F, "A", method="interior", screen=True)
-    assert "ratio_bound_certified" not in res_a
+    assert "ratio_bound_certified" in res_a
+    assert 0.0 < float(res_a["ratio_bound_certified"]) <= float(res_a["ratio_bound"])
 
 
 def test_fail_closed_315():

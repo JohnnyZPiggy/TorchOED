@@ -545,6 +545,11 @@
    "max_iter",
    "KEYWORD_ONLY",
    "2000"
+  ],
+  [
+   "z",
+   "KEYWORD_ONLY",
+   "1.645"
   ]
  ],
  "torchoed.causal.intervention_allocation": [

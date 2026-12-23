@@ -1,7 +1,6 @@
 """Linear-Gaussian SCM covariances and certified intervention allocation (P16 gates §265, §267, §268, §272)."""
 
 import itertools
-import math
 
 import torch
 
@@ -1181,17 +1180,17 @@ def _log_pred(
     for r, T in enumerate(targets):
         if T:
             targeted[r, list(T)] = True
-    log2pi = math.log(2.0 * math.pi)
+    log2pi = torch.log(torch.tensor(2.0 * torch.pi, dtype=torch.float64, device=X.device))
     total = torch.zeros(D, dtype=torch.float64, device=X.device)
     for j, (pa, mu, S, _) in enumerate(nodes):
         R = torch.nonzero(~targeted[:, j], as_tuple=False).flatten()
         m = int(R.numel())
         if m == 0:
             continue
-        s2 = float(sigma[j].item() ** 2)
+        s2 = sigma[j].square()
         y = X[:, R, j]
         if int(pa.numel()) == 0:
-            total = total - 0.5 * (m * (log2pi + math.log(s2)) + (y * y).sum(dim=1) / s2)
+            total = total - 0.5 * (m * (log2pi + torch.log(s2)) + (y * y).sum(dim=1) / s2)
         else:
             H = Z[:, R, :][:, :, pa]
             resid = y - torch.einsum("dmk,k->dm", H, mu)
@@ -1241,7 +1240,7 @@ def _eval_u_hat(
         if float(pi[b].item()) > 0.0:
             logits[:, b] = log_pi[b] + _log_pred(nodes_list[b], X, targets, sigma, phi)
     mass = torch.softmax(logits, dim=1)[torch.arange(D, device=pi.device), a_d]
-    return float(mass.mean().item()), float(mass.std(unbiased=True).item()) / math.sqrt(D)
+    return float(mass.mean().item()), float(mass.std(unbiased=True).item()) / (D ** 0.5)
 
 
 def graph_mass_allocation(

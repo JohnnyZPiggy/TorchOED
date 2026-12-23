@@ -78,7 +78,7 @@ def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: 
 def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = False):
     local, bounds, supp = [], [], []
     w_prev = None
-    warm = criterion in ("D", "A") and F.shape[1] > 2_000
+    warm = criterion in ("D", "A") and F.shape[1] > 2_000 and F.device.type == "cpu"
     for j, X in enumerate(F):
         result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
                                     tol=tol, max_iter=max_iter, initial_weights=w_prev if warm else None)

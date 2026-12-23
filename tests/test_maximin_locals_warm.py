@@ -25,3 +25,16 @@ def test_maximin_locals_warm_matches_cold_oracle(criterion):
         Q = weighted_information(X, cold["weights"], max_elements=max(1_000_000, X.numel()))
         ref = d_optimality(Q) if criterion == "D" else -a_optimality(Q)
         assert local[j].item() == pytest.approx(ref.item(), rel=1e-9)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")
+def test_maximin_locals_cuda_uses_cold_path_a():
+    F = _exp_decay_F(K=4, m=5_001).cuda()
+    tol, max_iter = 1e-9, 100_000
+    local, bounds = _maximin_locals(F, "A", None, tol, max_iter)
+    assert bool((bounds >= 1.0 - tol).all())
+    for j, X in enumerate(F):
+        cold = approximate_design(X, "A", tol=tol, max_iter=max_iter)
+        Q = weighted_information(X, cold["weights"], max_elements=max(1_000_000, X.numel()))
+        ref = -a_optimality(Q)
+        assert local[j].item() == pytest.approx(ref.item(), rel=1e-12)

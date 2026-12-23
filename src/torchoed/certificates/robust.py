@@ -687,22 +687,141 @@ def _tangent_dual(
     return Z0, 0.5 * (Zs + Zs.transpose(-1, -2))
 
 
+def _box_a_cubic(
+    F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
+    half_widths: torch.Tensor, hessians0: torch.Tensor, hessian_lipschitz: torch.Tensor,
+    P: torch.Tensor, W: torch.Tensor, tr_P: torch.Tensor, g: torch.Tensor,
+    Z0: torch.Tensor, Zs: torch.Tensor,
+) -> float:
+    """Cubic-remainder A-box lower bound on inf_B log(Phi_A*(theta)/Phi_A(w, theta)) (§313)."""
+    t = Z0.diagonal().sum()
+    if t.item() <= 0.0:
+        return float("-inf")
+    u = Zs.diagonal(dim1=-2, dim2=-1).sum(dim=-1) / t
+    R = half_widths.norm()
+    R2, R3 = R * R, R * R * R
+    eta = u.norm() * R
+    if eta.item() >= 1.0:
+        return float("-inf")
+    # (b) Trace constant in the normalised metric
+    u_tilde_norm = (F0 @ W).norm(dim=-1)
+    j_i = torch.linalg.matrix_norm(torch.einsum("pq,mqd->mpd", W, J0), ord=2)
+    W_norm = torch.linalg.matrix_norm(W, ord=2)
+    H_p = W_norm * H
+    L_p = W_norm * hessian_lipschitz
+    p_tr = u_tilde_norm + j_i * R + 0.5 * H_p * R2
+    q_tr = j_i + H_p * R
+    a1 = 2.0 * (weights * p_tr * q_tr).sum()
+    a2 = 2.0 * (weights * (q_tr.square() + p_tr * H_p)).sum()
+    a3 = 2.0 * (weights * (3.0 * q_tr * H_p + p_tr * L_p)).sum()
+    delta = (1.0 - a1 * R).item()
+    if delta <= 0.0:
+        return float("-inf")
+    a_c, b_c, d_c = a1 / delta, a2 / delta, a3 / delta
+    K = (d_c + 9.0 * a_c * b_c + 14.0 * a_c.pow(3)) / 6.0
+    # Centre Hessian V of F(h) = log tr M(w, c + h)^-1
+    MJ_half = torch.einsum("m,mpd,mq->dpq", weights, J0, F0)
+    M_j = MJ_half + MJ_half.transpose(-1, -2)
+    PM_j = torch.einsum("ab,jbc->jac", P, M_j)
+    t_mm = torch.einsum("jab,kbc,ca->jk", PM_j, PM_j, P)
+    Mjk1 = torch.einsum("m,mpjk,mq->jkpq", weights, hessians0, F0)
+    Mjk2 = torch.einsum("m,mpj,mqk->jkpq", weights, J0, J0)
+    M_jk = (Mjk1 + Mjk1.transpose(-1, -2)) + (Mjk2 + Mjk2.transpose(-1, -2))
+    t_mjk = torch.einsum("ab,jkba->jk", P @ P, M_jk)
+    V = 0.5 * ((t_mm + t_mm.T - t_mjk) / tr_P - torch.outer(g, g))
+    V = 0.5 * (V + V.T)
+    # (a) Second-order-exact majorant for ||Z(h) f_i(c + h)||^2
+    A_norm = torch.linalg.matrix_norm(Z0, ord=2)
+    z_norm = torch.linalg.matrix_norm(Zs, ord=2).square().sum().sqrt()
+    F_i = F0.norm(dim=-1)
+    J_i = torch.linalg.matrix_norm(J0, ord=2)
+    a_i = F0 @ Z0
+    a_norm = a_i.norm(dim=-1)
+    s_i = a_norm.square()
+    B_i = A_norm * J_i + z_norm * F_i
+    D_i = 0.5 * A_norm * H + z_norm * J_i
+    E_i = A_norm * hessian_lipschitz / 6.0 + 0.5 * z_norm * H
+    b = torch.einsum("pq,mqd->mpd", Z0, J0) + torch.einsum("dpq,mq->mpd", Zs, F0)
+    beta = 2.0 * torch.einsum("mp,mpd->md", a_i, b)
+    zj_jk = torch.einsum("mp,jpq,mqk->mjk", a_i, Zs, J0)
+    S = (
+        torch.einsum("mpj,mpk->mjk", b, b)
+        + torch.einsum("mp,pq,mqjk->mjk", a_i, Z0, hessians0)
+        + zj_jk + zj_jk.transpose(-1, -2)
+    )
+    S = 0.5 * (S + S.transpose(-1, -2))
+    T_i = 2.0 * B_i * D_i + D_i.square() * R + 2.0 * (a_norm + B_i * R + D_i * R2) * E_i + E_i.square() * R3
+    # (c) Combined bound
+    d = half_widths.numel()
+    Ctr = 2.0 * u.norm().pow(3) / (3.0 * (1.0 - eta).pow(3))
+    base = 2.0 * t.log() - tr_P.log()
+    uu = torch.outer(u, u)
+    beta_norm = beta.norm(dim=-1)
+    S_eig = torch.linalg.eigvalsh(S)
+    S_norm = S_eig.abs().amax(dim=-1)
+    sf_i = s_i + beta_norm * R + S_eig[:, -1].clamp_min(0.0) * R2 + T_i * R3
+
+    def _qmin(l_vec: torch.Tensor, Q_mat: torch.Tensor) -> torch.Tensor:
+        if d == 1:
+            lv = l_vec[..., 0]
+            qv = Q_mat[..., 0, 0]
+            end = qv * R2 - lv.abs() * R
+            quad = torch.where(
+                (qv > 0.0) & (lv.abs() <= 2.0 * qv * R),
+                -(lv * lv) / (4.0 * qv.clamp_min(1e-300)),
+                end,
+            )
+            return torch.minimum(end, quad)
+        lam_min = torch.linalg.eigvalsh(0.5 * (Q_mat + Q_mat.transpose(-1, -2)))[..., 0]
+        return -(l_vec.abs() * half_widths).sum(dim=-1) + lam_min.clamp_max(0.0) * R2
+
+    best = torch.full((F0.shape[0],), float("-inf"), dtype=F0.dtype, device=F0.device)
+    m1 = s_i > 0.0
+    if bool(m1.any()):
+        s1 = s_i[m1]
+        p1 = beta_norm[m1] / s1
+        q1 = S_norm[m1] / s1
+        k1 = T_i[m1] / s1
+        J_c = k1 + p1 * (q1 + k1 * R) + 0.5 * (q1 + k1 * R).square() * R + (p1 + q1 * R + k1 * R2).pow(3) / 3.0
+        bs1 = beta[m1] / s1[:, None]
+        l1 = 2.0 * u[None, :] - bs1 - g[None, :]
+        Q1 = -uu[None, :, :] - S[m1] / s1[:, None, None] + 0.5 * torch.einsum("mi,mj->mij", bs1, bs1) - V[None, :, :]
+        best[m1] = base - s1.log() + _qmin(l1, Q1) - (Ctr + J_c + K) * R3
+    m2 = sf_i > 0.0
+    if bool(m2.any()):
+        s2 = sf_i[m2]
+        l2 = 2.0 * u[None, :] - beta[m2] / s2[:, None] - g[None, :]
+        Q2 = -uu[None, :, :] - S[m2] / s2[:, None, None] - V[None, :, :]
+        L2 = base - s2.log() - (s_i[m2] - s2) / s2 + _qmin(l2, Q2) - (Ctr + T_i[m2] / s2 + K) * R3
+        best[m2] = torch.maximum(best[m2], L2)
+    return float(best[m2].min().item()) if bool(m2.any()) else float("-inf")
+
+
 def box_a_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, reference_weights: torch.Tensor | None = None,
     second_order: bool = False,
     hessian_metric: Callable[[torch.Tensor], torch.Tensor] | None = None,
     tangent_dual: bool = False,
+    hessians0: torch.Tensor | None = None,
+    hessian_lipschitz: torch.Tensor | None = None,
 ) -> dict[str, float]:
-    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gates §215, §285, §289).
+    """Lower bound on inf_B log eff_A(w, theta) = log(Phi*(theta) / Phi(w, theta)) (P9 gates §215, §285, §289, §313).
 
     Float64 bounds, not interval certificates; ``H`` is the caller's §185 Hessian operator-norm bound.
     With ``tangent_dual=True`` (requires ``second_order=True``), computes the §289 tangent-dual bound ``l_a_tangent``.
+    With ``hessians0`` and ``hessian_lipschitz`` (requires ``tangent_dual=True``), also computes the §313 bound ``l_a_cubic``.
     """
     if hessian_metric is not None and not second_order:
         raise ValueError("hessian_metric requires second_order=True")
     if tangent_dual and not second_order:
         raise ValueError("tangent_dual requires second_order=True")
+    has_cubic = hessians0 is not None or hessian_lipschitz is not None
+    if has_cubic:
+        if hessians0 is None or hessian_lipschitz is None:
+            raise ValueError("hessians0 and hessian_lipschitz must both be provided")
+        if not tangent_dual:
+            raise ValueError("hessians0 and hessian_lipschitz require tangent_dual=True")
     if F0.ndim != 2 or F0.shape[0] < 1 or F0.shape[1] < 1 or F0.dtype != torch.float64 or not torch.isfinite(F0).all():
         raise ValueError("invalid box_a_bound inputs")
     m, p = F0.shape
@@ -716,6 +835,16 @@ def box_a_bound(
     )
     if bad:
         raise ValueError("invalid box_a_bound inputs")
+    if has_cubic:
+        d = J0.shape[2]
+        assert hessians0 is not None and hessian_lipschitz is not None
+        if (
+            hessians0.shape != (m, p, d, d) or hessians0.dtype != torch.float64 or hessians0.device != dev
+            or not bool(torch.isfinite(hessians0).all())
+            or hessian_lipschitz.shape != (m,) or hessian_lipschitz.dtype != torch.float64 or hessian_lipschitz.device != dev
+            or not bool(torch.isfinite(hessian_lipschitz).all()) or bool((hessian_lipschitz < 0).any())
+        ):
+            raise ValueError("invalid cubic box_a_bound inputs")
     A = F0.T @ (weights[:, None] * F0)
     ew, Vw = torch.linalg.eigh(0.5 * (A + A.T))
     if ew[0].item() <= 0.0:
@@ -834,7 +963,18 @@ def box_a_bound(
                 term2 = (t - a_norm.square() - Q_i * R2) / t - ((2.0 * z[None, :] / t - beta / t - g[None, :]).abs() * half_widths[None, :]).sum(dim=-1)
                 L_A2 = (t.log() - Phi_c.log() - K1_s * R2 - (delta / (t - delta)).square() + term2.min()).item()
     out["l_a_tangent"] = float(L_A2)
-    out["l_a"] = float(min(0.0, max(l_a, L_A, L_A2)))
+    if not has_cubic:
+        out["l_a"] = float(min(0.0, max(l_a, L_A, L_A2)))
+        return out
+    assert hessians0 is not None and hessian_lipschitz is not None
+    L_A3 = float("-inf")
+    if mu_s > 0.0 and td is not None:
+        L_A3 = _box_a_cubic(
+            F0, J0, H, weights, half_widths, hessians0, hessian_lipschitz,
+            A_inv, W, Phi_c, g, td[0], td[1],
+        )
+    out["l_a_cubic"] = float(L_A3)
+    out["l_a"] = float(min(0.0, max(l_a, L_A, L_A2, L_A3)))
     return out
 
 

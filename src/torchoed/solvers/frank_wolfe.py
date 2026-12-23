@@ -1,6 +1,4 @@
 """Pairwise and away-step Frank-Wolfe approximate designs."""
-import math
-
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
@@ -90,6 +88,10 @@ _LAZY_MIN_M = 10_000
 _F64_U = 2.0**-53
 
 
+def _isfinite(x: float) -> bool:
+    return x == x and abs(x) != float("inf")
+
+
 def _gamma(j: int) -> float:
     return (j * _F64_U) / (1.0 - j * _F64_U) if j * _F64_U < 1.0 else float("inf")
 
@@ -98,7 +100,7 @@ def _lazy_eps_a(N: torch.Tensor, Lc: torch.Tensor) -> float:
     p = N.shape[0]
     B = torch.cholesky_inverse(Lc)
     e = float(torch.linalg.matrix_norm(torch.eye(p, dtype=N.dtype, device=N.device) - B @ N, ord="fro"))
-    if not math.isfinite(e) or e >= 1.0:
+    if not _isfinite(e) or e >= 1.0:
         return float("inf")
     H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e)
     K = H * float(torch.linalg.matrix_norm(N, ord="fro"))
@@ -106,7 +108,7 @@ def _lazy_eps_a(N: torch.Tensor, Lc: torch.Tensor) -> float:
     if p * g >= 1.0:
         return float("inf")
     d = K * (g * (3.0 + g) * p / (1.0 - p * g))
-    if not math.isfinite(d) or d >= 1.0:
+    if not _isfinite(d) or d >= 1.0:
         return float("inf")
     gp = _gamma(p)
     return max((1.0 + gp) / ((1.0 - d) ** 2) - 1.0, 1.0 - (1.0 - gp) / ((1.0 + d) ** 2))
@@ -119,9 +121,9 @@ def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: flo
     s1 = float(torch.linalg.matrix_norm(X, ord=1))
     sinf = float(torch.linalg.matrix_norm(X, ord=float("inf")))
     sfro = float(torch.linalg.matrix_norm(X, ord="fro"))
-    S = min(math.sqrt(s1 * sinf), sfro)
+    S = min((s1 * sinf) ** 0.5, sfro)
     rho_hat = float(torch.linalg.svdvals(X)[0].square())
-    if not math.isfinite(rho_hat) or rho_hat <= 0.0:
+    if not _isfinite(rho_hat) or rho_hat <= 0.0:
         return float("inf")
     return max(0.0, ((S + e_t) ** 2) / rho_hat - 1.0)
 
@@ -143,21 +145,21 @@ def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M, state=None):
     p = M.shape[0]
     B = torch.cholesky_inverse(L)
     e = float(torch.linalg.matrix_norm(torch.eye(p, dtype=M.dtype, device=M.device) - B @ M, ord="fro"))
-    H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e) if math.isfinite(e) and e < 1.0 else float("inf")
+    H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e) if _isfinite(e) and e < 1.0 else float("inf")
     eps_a = _lazy_eps_a(M, L)
     X = torch.linalg.solve(M, M_prev)
     rho_hat = float(torch.linalg.svdvals(X)[0].square())
     R_scale *= rho_hat
-    eps_rho = _lazy_eps_rho(M, M_prev, X, H) if math.isfinite(H) else float("inf")
+    eps_rho = _lazy_eps_rho(M, M_prev, X, H) if _isfinite(H) else float("inf")
     P = state["P"] * (1.0 + eps_rho)
     n = state["n"] + 1
     gn = _gamma(n)
     one_plus_eta = (
         P / ((1.0 - eps_a) * ((1.0 - _F64_U) ** 2) * (1.0 - gn))
-        if math.isfinite(eps_a) and eps_a < 1.0 and math.isfinite(gn) and gn < 1.0
+        if _isfinite(eps_a) and eps_a < 1.0 and _isfinite(gn) and gn < 1.0
         else float("inf")
     )
-    if not (math.isfinite(eps_a) and math.isfinite(eps_rho) and math.isfinite(one_plus_eta) and one_plus_eta <= 2.0):
+    if not (_isfinite(eps_a) and _isfinite(eps_rho) and _isfinite(one_plus_eta) and one_plus_eta <= 2.0):
         state["P"], state["n"] = 1.0, 0
         W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
         s = (W @ V).square().sum(1)

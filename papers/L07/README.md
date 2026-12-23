@@ -1,0 +1,36 @@
+# L07 — Certified Active-Set Maximin Optimal Design
+
+**Working title:** *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*
+
+**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — verified 16 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+
+## Candidate claims (hypotheses, not established contributions)
+
+1. **H1 (Enclosed normalizer certificates):** A finite-scenario standardized maximin D/A optimality certificate (§161/§162) is computable directly from qualified local solves without exact local optima, using only the current scenario matrices, sensitivities, and any simplex multiplier $\lambda$.
+2. **H2 (Safe maximin screening & deletion loss):** Candidate screening rules for finite-scenario standardized maximin D (§299) and A (§302) safely eliminate provably suboptimal candidates at any positive duality gap without uniqueness assumptions, and the joint optimal-mass bound (§303/§308) certifies deletion loss.
+3. **H3 (Certified lazy scan & assembly-aware ratio):** A lazy full-set certificate scan with outward float64 kernel/step-factor envelopes (§310/§311) preserves the floating scan maximum while skipping most candidates, and an assembly-error-aware certified D ratio (§315) still certifies $10^{-6}$ at $m = 10^6$.
+4. **H4 (Empirical scale at $m = 10^6$):** Certified finite-scenario standardized maximin D and A designs at $m = 10^6$ candidates are solved with certified tolerance $10^{-6}$ on both CPU and GPU (T4), with measured `screen=True` vs `screen=False` wall-time ratios (lazy scan enabled in both runs).
+
+## Evidence map
+
+| Claim | Gate § | PR | Merge SHA | Report / test path | Status |
+|---|---|---|---|---|---|
+| H1 | §161, §162 | PR #853 (evaluator PR #882) | `428881e6` (`980ae43e`) | `docs/P3_GATE.md` §161–§162 (exact rational oracles) | PROVED |
+| H1 | §163 | PR #895, PR #925 | `e4e814a7`, `f2806169` | `docs/P3_GATE.md` §163 (smoothed FW) | PROVED |
+| H1 | §164 | PR #967 | `1df6a984` | `docs/P3_GATE.md` §164 (away-step FW) | PROVED |
+| H1 | §165 | PR #972 | `28500d14` | `docs/P3_GATE.md` §165 (rounding) | PROVED |
+| H2 | §299 | #2111 | `aa9c7aa` | `docs/P3_GATE.md` §299 (`maximin_design(screen=True)`) | PROVED |
+| H2 | §302 | #2138 | `fd5d5d2` | `docs/P3_GATE.md` §302 (`maximin_design(A, screen=True)`) | PROVED |
+| H2 | §303, §308 | #2141, #2161 | `08bb149`, `384feef` | `reports/s1-deletion-308/summary.md` (NO on S1-M1/M2 at $\delta' \le 10^{-7}$) | PROVED (bound); OBSERVED (negative feasibility) |
+| H3 | §306 | #2152, #2153 | `291f463`, `c6e5d53` | `docs/P3_GATE.md` §306; `reports/s1-lazy-cuda/` | PROVED |
+| H3 | §310, §311 | #2187 | `31775e4` | `docs/P3_GATE.md` §310–§311; `tests/test_maximin_lazy_certified_311.py` | PROVED |
+| H3 | §315 | #2200 | `58008a8` | `docs/P3_GATE.md` §315 (`ratio_bound_certified` = `0.999999167496` on S1-M2) | PROVED (conditional on arithmetic); OBSERVED |
+| H4 | — | #1978, #2007 | `1079256`, `4c9fb31` | `reports/p3-maximin-active-set-stalls/summary.md` (1/7 vs 1/7 certified on stalled logistic) | OBSERVED |
+| H4 | §311 | #2204 | `477172f` | `reports/s1-certified-lazy-gpu/summary.md` (`screen=True` vs `screen=False` with lazy scan on in both runs — T4 D: `0.669×`, CPU D: `0.754×`; A: `0.927×`/`0.834×`) | OBSERVED |
+| H4 | §311 | #2187 | `31775e4` | CPU S1-M2 D `screen=True/False` `0.719×` (cited in #2207) | OBSERVED |
+
+## What M2–M4 still need
+
+- **M2 (Claims & mathematics locked):** `[Math]` follow-up on certified A-criterion assembly-aware ratio (§315 notes the A interval route is proved but not yet wired in code); clarify how `cholesky_inverse` vs triangular-solve bounds interact with vendor BLAS/CUDA kernels when claiming hardware-independent outward certification.
+- **M3 (Complete draft):** LaTeX manuscript integrating H1–H4, proofs of §161/§162/§299/§302/§311/§315, and honest scope (finite scenarios, not continuum parameter sets; negative §308 deletion feasibility on S1-M1/M2; CUDA A currently slower than 1-thread CPU A at `82.685 s` vs `55.072 s`).
+- **M4 (Reproducibility & verification):** Frozen benchmark script reproducing S1-M1/M2 tables (CPU and T4 GPU), including `benchmarks/s1/cases.py --check` Linux x86-64 frozen hashes; optional comparison against an SDP baseline (e.g., Duarte–Sagnol–Wong formulation) on small/medium $m$ to quantify exact scalability crossover.

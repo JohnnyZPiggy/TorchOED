@@ -285,11 +285,12 @@ def box_maximin_design(
     hessians_center: Callable[[torch.Tensor], torch.Tensor] | None = None,
     hessian_lipschitz: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
 ) -> dict[str, torch.Tensor | float | int | str]:
-    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285, §289, §313).
+    """Branch-and-bound maximin D- or A-optimal design over a parameter box (P9 gate §195 (b), §197 (d), §204, §215, §285, §289, §313, §316).
 
     Certifies tau* in [lower, upper] in standardized log-efficiency units:
     ``(log det M - phi) / p`` for D, ``log(Phi* / Phi)`` for A.
     A with ``whiten=True`` uses §285 and §289 (and §313 when ``hessians_center`` and ``hessian_lipschitz`` are given).
+    D uses §316 when ``hessians_center`` and ``hessian_lipschitz`` are given (any ``whiten``).
     Float64 bounds, not interval certificates; worst-case O(eps^-d) boxes (§197 (e)).
     """
     if criterion not in ("D", "A"):
@@ -300,8 +301,8 @@ def box_maximin_design(
         raise ValueError("metric_hessian_bounds requires whiten=True")
     if (hessians_center is None) != (hessian_lipschitz is None):
         raise ValueError("hessians_center and hessian_lipschitz must both be provided or both omitted")
-    if hessians_center is not None and (criterion != "A" or not whiten):
-        raise ValueError("hessians_center and hessian_lipschitz require criterion='A' and whiten=True")
+    if hessians_center is not None and criterion == "A" and not whiten:
+        raise ValueError("hessians_center and hessian_lipschitz require whiten=True for criterion='A'")
     if (not isinstance(lower, torch.Tensor) or not isinstance(upper, torch.Tensor)
             or lower.ndim != 1 or lower.shape[0] < 1 or upper.shape != lower.shape
             or lower.dtype != torch.float64 or upper.dtype != torch.float64
@@ -387,6 +388,8 @@ def box_maximin_design(
                 box_affine_bound(
                     b[3], b[4], b[5], w_t, b[2], M0=b[6], whiten=whiten,
                     hessian_metric=(None if metric_hessian_bounds is None else (lambda C, lo=b[0], hi=b[1]: metric_hessian_bounds(lo, hi, C))),
+                    hessians0=b[9],
+                    hessian_lipschitz=b[10],
                 )["lower"]
                 for b in boxes
             ]

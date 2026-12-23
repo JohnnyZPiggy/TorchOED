@@ -73,8 +73,8 @@ def test_box_maximin_cubic_arg_errors():
             _mm_features, _mm_h_bounds, lo, hi, criterion="A", whiten=True,
             hessian_lipschitz=_mm_h_lip,
         )
-    with pytest.raises(ValueError, match="criterion='A'"):
+    with pytest.raises(ValueError, match="whiten=True"):
         box_maximin_design(
-            _mm_features, _mm_h_bounds, lo, hi, criterion="D", whiten=True,
+            _mm_features, _mm_h_bounds, lo, hi, criterion="A", whiten=False,
             hessians_center=_mm_h_center, hessian_lipschitz=_mm_h_lip,
         )

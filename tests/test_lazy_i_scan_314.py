@@ -91,3 +91,21 @@ def test_lazy_i_selection_identity_and_certification(monkeypatch):
     assert lazy["efficiency_bound"] >= 1.0 - tol
     rel_diff = abs(lazy["value"] - ref["value"]) / abs(ref["value"])
     assert rel_diff <= 1.1 * tol
+
+
+def test_lazy_i_reanchor_matches_non_lazy(monkeypatch):
+    # Check both certification and value agreement within tol across platforms
+    # (different BLAS/randn streams can stop at nearby iterates with dw ~ sqrt(tol)).
+    gen = torch.Generator().manual_seed(3142)
+    F = torch.randn((5_000, 5), generator=gen, dtype=torch.float64)
+    Bc = torch.randn((5, 5), generator=gen, dtype=torch.float64)
+    B = Bc @ Bc.mT + torch.eye(5, dtype=torch.float64)
+    tol = 1e-6
+    monkeypatch.setattr(fw, "_LAZY_MIN_M", 10**12)
+    ref = approximate_design(F, "I", B=B, method="pairwise", tol=tol)
+    monkeypatch.setattr(fw, "_LAZY_MIN_M", 0)
+    lazy = approximate_design(F, "I", B=B, method="pairwise", tol=tol)
+    assert ref["efficiency_bound"] >= 1.0 - tol
+    assert lazy["efficiency_bound"] >= 1.0 - tol
+    assert abs(lazy["value"] - ref["value"]) / abs(ref["value"]) <= 1.1 * tol
+    assert abs(lazy["efficiency_bound"] - ref["efficiency_bound"]) <= 1.1 * tol

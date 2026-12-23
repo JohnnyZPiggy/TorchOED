@@ -1,4 +1,6 @@
 """Pairwise and away-step Frank-Wolfe approximate designs."""
+import math
+
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
@@ -85,25 +87,90 @@ def _away_float32(F, tol, max_iter, initial_weights):
 
 
 _LAZY_MIN_M = 10_000
+_F64_U = 2.0**-53
+
+
+def _gamma(j: int) -> float:
+    return (j * _F64_U) / (1.0 - j * _F64_U) if j * _F64_U < 1.0 else float("inf")
+
+
+def _lazy_eps_a(N: torch.Tensor, Lc: torch.Tensor) -> float:
+    p = N.shape[0]
+    B = torch.cholesky_inverse(Lc)
+    e = float(torch.linalg.matrix_norm(torch.eye(p, dtype=N.dtype, device=N.device) - B @ N, ord="fro"))
+    if not math.isfinite(e) or e >= 1.0:
+        return float("inf")
+    H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e)
+    K = H * float(torch.linalg.matrix_norm(N, ord="fro"))
+    g = _gamma(p + 1)
+    if p * g >= 1.0:
+        return float("inf")
+    d = K * (g * (3.0 + g) * p / (1.0 - p * g))
+    if not math.isfinite(d) or d >= 1.0:
+        return float("inf")
+    gp = _gamma(p)
+    return max((1.0 + gp) / ((1.0 - d) ** 2) - 1.0, 1.0 - (1.0 - gp) / ((1.0 + d) ** 2))
+
+
+def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: float) -> float:
+    gp = _gamma(N.shape[0])
+    r = (M_prev - N @ X).abs() / (1.0 - _F64_U) + gp * (N.abs() @ X.abs())
+    e_t = H * float(torch.linalg.matrix_norm(r, ord="fro"))
+    s1 = float(torch.linalg.matrix_norm(X, ord=1))
+    sinf = float(torch.linalg.matrix_norm(X, ord=float("inf")))
+    sfro = float(torch.linalg.matrix_norm(X, ord="fro"))
+    S = min(math.sqrt(s1 * sinf), sfro)
+    rho_hat = float(torch.linalg.svdvals(X)[0].square())
+    if not math.isfinite(rho_hat) or rho_hat <= 0.0:
+        return float("inf")
+    return max(0.0, ((S + e_t) ** 2) / rho_hat - 1.0)
 
 
 def _rho_a(M_prev: torch.Tensor, M: torch.Tensor) -> float:
     return float(torch.linalg.svdvals(torch.linalg.solve(M, M_prev))[0].square())
 
 
-def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M):
+def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M, state=None):
+    if state is None:
+        state = {"P": 1.0, "n": 0}
     if keys is None:
+        state["P"], state["n"] = 1.0, 0
         W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
         s = (W @ V).square().sum(1)
         a = int(s.argmax())
         b = int(support[s[support].argmin()])
         return a, b, float(s[a]), float(s[b]), s.clone(), 1.0, True, F.shape[0]
-    R_scale *= _rho_a(M_prev, M)
+    p = M.shape[0]
+    B = torch.cholesky_inverse(L)
+    e = float(torch.linalg.matrix_norm(torch.eye(p, dtype=M.dtype, device=M.device) - B @ M, ord="fro"))
+    H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e) if math.isfinite(e) and e < 1.0 else float("inf")
+    eps_a = _lazy_eps_a(M, L)
+    X = torch.linalg.solve(M, M_prev)
+    rho_hat = float(torch.linalg.svdvals(X)[0].square())
+    R_scale *= rho_hat
+    eps_rho = _lazy_eps_rho(M, M_prev, X, H) if math.isfinite(H) else float("inf")
+    P = state["P"] * (1.0 + eps_rho)
+    n = state["n"] + 1
+    gn = _gamma(n)
+    one_plus_eta = (
+        P / ((1.0 - eps_a) * ((1.0 - _F64_U) ** 2) * (1.0 - gn))
+        if math.isfinite(eps_a) and eps_a < 1.0 and math.isfinite(gn) and gn < 1.0
+        else float("inf")
+    )
+    if not (math.isfinite(eps_a) and math.isfinite(eps_rho) and math.isfinite(one_plus_eta) and one_plus_eta <= 2.0):
+        state["P"], state["n"] = 1.0, 0
+        W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
+        s = (W @ V).square().sum(1)
+        a = int(s.argmax())
+        b = int(support[s[support].argmin()])
+        return a, b, float(s[a]), float(s[b]), s.clone(), 1.0, True, F.shape[0]
+    state["P"], state["n"] = P, n
     idx0 = torch.unique(torch.cat((support, keys.argmax().unsqueeze(0))))
     W0 = torch.linalg.solve_triangular(L.mT, F[idx0], upper=True, left=False)
     best = (W0 @ V).square().sum(1).max()
-    idx = torch.nonzero(R_scale * keys * (1.0 + 1e-9) >= best * (1.0 - 1e-9), as_tuple=False).flatten()
+    idx = torch.nonzero(R_scale * keys * one_plus_eta >= best / (1.0 + eps_a), as_tuple=False).flatten()
     if idx.numel() > F.shape[0] // 2:
+        state["P"], state["n"] = 1.0, 0
         W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)
         s = (W @ V).square().sum(1)
         a = int(s.argmax())
@@ -147,7 +214,7 @@ def _frank_wolfe_design(
     ai_away = criterion in ("A", "I") and method == "away"
     ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
     lazy_a = criterion == "A" and method == "pairwise" and not ai_updates and F.shape[0] >= _LAZY_MIN_M
-    keys, R_scale, M_prev = None, 1.0, None
+    keys, R_scale, M_prev, lazy_state = None, 1.0, None, {"P": 1.0, "n": 0}
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
@@ -160,7 +227,7 @@ def _frank_wolfe_design(
             V = torch.linalg.solve_triangular(L, C, upper=False)
             tau = V.square().sum()
             a, b, s_max, s_b, keys, R_scale, did_full, _ = _lazy_a_scan(
-                F, L, V, support, keys, R_scale, M_prev, M,
+                F, L, V, support, keys, R_scale, M_prev, M, lazy_state,
             )
             M_prev = M
             beta = float(tau) / s_max
@@ -214,6 +281,7 @@ def _frank_wolfe_design(
                 beta = float(tau / s_full.max())
                 if beta < 1 - tol and iteration < max_iter:
                     keys, R_scale = s_full.clone(), 1.0
+                    lazy_state["P"], lazy_state["n"] = 1.0, 0
                     a = int(s_full.argmax())
                     b = int(support[s_full[support].argmin()])
                     s_max, s_b = float(s_full[a]), float(s_full[b])

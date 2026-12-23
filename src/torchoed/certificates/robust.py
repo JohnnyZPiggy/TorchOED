@@ -419,8 +419,6 @@ def _maximin_ratio_certified_d(
     ``log_{up,down}(x) = log(x) +- 4u(1 + |log x|)`` and ``exp_down(y) = exp(y)(1 - 4u)``,
     assuming libm accuracy <= 1 ulp. Fails closed by returning 0.0.
     """
-    import math
-
     def _sup(x: float) -> float:
         return x + _ROUND_OMEGA * abs(x)
 
@@ -428,15 +426,15 @@ def _maximin_ratio_certified_d(
         return x - _ROUND_OMEGA * abs(x)
 
     def _log_up(x: float) -> float:
-        v = math.log(x)
+        v = float(torch.log(torch.tensor(x, dtype=torch.float64)).item())
         return _sup(v + 4.0 * _U64 * (1.0 + abs(v)))
 
     def _log_down(x: float) -> float:
-        v = math.log(x)
+        v = float(torch.log(torch.tensor(x, dtype=torch.float64)).item())
         return _sdown(v - 4.0 * _U64 * (1.0 + abs(v)))
 
     def _exp_down(y: float) -> float:
-        return math.exp(y) * (1.0 - 4.0 * _U64)
+        return float(torch.exp(torch.tensor(y, dtype=torch.float64)).item()) * (1.0 - 4.0 * _U64)
 
     K, m, p = F.shape
     if (

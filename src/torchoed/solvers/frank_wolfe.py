@@ -132,6 +132,89 @@ def _rho_a(M_prev: torch.Tensor, M: torch.Tensor) -> float:
     return float(torch.linalg.svdvals(torch.linalg.solve(M, M_prev))[0].square())
 
 
+def _rho_i(
+    M_prev: torch.Tensor,
+    M: torch.Tensor,
+    f_j: torch.Tensor,
+    f_l: torch.Tensor,
+    alpha: float,
+    C: torch.Tensor,
+) -> float:
+    if alpha == 0.0:
+        return 1.0
+    U = torch.stack((f_j, f_l), dim=1)
+    UH = U * U.new_tensor((alpha, -alpha))
+    P = C.mT @ torch.linalg.solve(M, UH)
+    Q = torch.linalg.solve_triangular(C, U, upper=False)
+    Z, _ = torch.linalg.qr(torch.cat((P, Q), dim=1), mode="reduced")
+    r = Z.shape[1]
+    K = torch.eye(r, dtype=M.dtype, device=M.device) - (Z.mT @ P) @ (Z.mT @ Q).mT
+    val = float(torch.linalg.svdvals(K)[0].square())
+    return max(1.0, val) if r < M.shape[0] else val
+
+
+def _i_bounds(
+    F_sub: torch.Tensor, M: torch.Tensor, L: torch.Tensor, C: torch.Tensor, V: torch.Tensor,
+    J: float, c_fro: float,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, bool]:
+    gp = _gamma(M.shape[0])
+    W = torch.linalg.solve_triangular(L.mT, F_sub, upper=True, left=False)
+    s = (W @ V).square().sum(1)
+    Z = torch.linalg.solve_triangular(L.mT, torch.linalg.solve_triangular(L, F_sub.mT, upper=False), upper=True)
+    y_norm = (C.mT @ Z).norm(dim=0)
+    r = ((F_sub.mT - M @ Z).abs() / (1.0 - _F64_U) + gp * (M.abs() @ Z.abs())).norm(dim=0)
+    e = gp * (C.abs().mT @ Z.abs()).norm(dim=0)
+    eta = e + c_fro * J * r
+    lo = (y_norm - eta).clamp_min(0.0).square() * (1.0 - 1e-12)
+    hi = (y_norm + eta).square() * (1.0 + 1e-12)
+    ok = (
+        _isfinite(J) and bool(torch.isfinite(lo).all()) and bool(torch.isfinite(hi).all())
+        and bool((J * r < 1.0).all())
+    )
+    return s, lo, hi, ok
+
+
+def _lazy_i_scan(F, L, C, V, support, keys, R_scale, M_prev, M, step_info):
+    p = M.shape[0]
+    B_inv = torch.cholesky_inverse(L)
+    e = float(torch.linalg.matrix_norm(torch.eye(p, dtype=M.dtype, device=M.device) - B_inv @ M, ord="fro"))
+    J = float(torch.linalg.matrix_norm(B_inv, ord="fro")) / (1.0 - e) if _isfinite(e) and e < 1.0 else float("inf")
+    c_fro = float(torch.linalg.matrix_norm(C, ord="fro"))
+
+    def full_eval():
+        s, _, hi, _ = _i_bounds(F, M, L, C, V, J, c_fro)
+        a = int(s.argmax())
+        b = int(support[s[support].argmin()])
+        return a, b, float(s[a]), float(s[b]), hi.clone(), 1.0, True, F.shape[0]
+
+    if keys is None or step_info is None:
+        return full_eval()
+    f_j, f_l, alpha = step_info
+    rho = _rho_i(M_prev, M, f_j, f_l, alpha, C) * (1.0 + 1e-9)
+    R_scale *= rho
+    if not _isfinite(J) or not _isfinite(R_scale) or R_scale > 2.0:
+        return full_eval()
+    idx0 = torch.unique(torch.cat((support, keys.argmax().unsqueeze(0))))
+    _, lo0, hi0, ok0 = _i_bounds(F[idx0], M, L, C, V, J, c_fro)
+    if not ok0:
+        return full_eval()
+    best = lo0.max()
+    idx = torch.nonzero(R_scale * keys >= best, as_tuple=False).flatten()
+    if idx.numel() > F.shape[0] // 2:
+        return full_eval()
+    cand = torch.unique(torch.cat((idx, idx0)))
+    sc, _, hic, okc = _i_bounds(F[cand], M, L, C, V, J, c_fro)
+    if not okc:
+        return full_eval()
+    keys[cand] = hic / R_scale
+    a_pos = int(sc.argmax())
+    a = int(cand[a_pos])
+    sup_pos = torch.searchsorted(cand, support)
+    b_pos = int(sc[sup_pos].argmin())
+    b = int(support[b_pos])
+    return a, b, float(sc[a_pos]), float(sc[sup_pos[b_pos]]), keys, R_scale, False, int(cand.numel())
+
+
 def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M, state=None):
     if state is None:
         state = {"P": 1.0, "n": 0}
@@ -215,8 +298,8 @@ def _frank_wolfe_design(
     rank_updates = criterion == "D"
     ai_away = criterion in ("A", "I") and method == "away"
     ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
-    lazy_a = criterion == "A" and method == "pairwise" and not ai_updates and F.shape[0] >= _LAZY_MIN_M
-    keys, R_scale, M_prev, lazy_state = None, 1.0, None, {"P": 1.0, "n": 0}
+    lazy_a = criterion in ("A", "I") and method == "pairwise" and not ai_updates and F.shape[0] >= _LAZY_MIN_M
+    keys, R_scale, M_prev, lazy_state, last_step = None, 1.0, None, {"P": 1.0, "n": 0}, None
     while True:
         support = (w > 0).nonzero().flatten()
         if iteration == 0:
@@ -228,9 +311,14 @@ def _frank_wolfe_design(
             L = torch.linalg.cholesky(M)
             V = torch.linalg.solve_triangular(L, C, upper=False)
             tau = V.square().sum()
-            a, b, s_max, s_b, keys, R_scale, did_full, _ = _lazy_a_scan(
-                F, L, V, support, keys, R_scale, M_prev, M, lazy_state,
-            )
+            if criterion == "I":
+                a, b, s_max, s_b, keys, R_scale, did_full, _ = _lazy_i_scan(
+                    F, L, C, V, support, keys, R_scale, M_prev, M, last_step,
+                )
+            else:
+                a, b, s_max, s_b, keys, R_scale, did_full, _ = _lazy_a_scan(
+                    F, L, V, support, keys, R_scale, M_prev, M, lazy_state,
+                )
             M_prev = M
             beta = float(tau) / s_max
         else:
@@ -288,7 +376,7 @@ def _frank_wolfe_design(
                     b = int(support[s_full[support].argmin()])
                     s_max, s_b = float(s_full[a]), float(s_full[b])
                 else:
-                    value = a_optimality(M)
+                    value = a_optimality(M) if criterion == "A" else i_optimality(M, B)
                     return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
             else:
                 if not refresh:
@@ -370,6 +458,8 @@ def _frank_wolfe_design(
             denominator = c2 + discriminant.clamp_min(0).sqrt()
             root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")
         alpha = min(root, float(w[b]))
+        if lazy_a and criterion == "I":
+            last_step = (F[a], F[b], alpha)
         w[a] += alpha
         w[b] -= alpha
         if rank_updates:

@@ -9,7 +9,9 @@ from ..certificates.robust import (
     _maximin_lazy_upper,
     _maximin_screen,
     _maximin_screen_a,
+    _score_envelope,
 )
+from ..operators.information import weighted_information
 
 _LAZY_MIN_M = 10_000
 
@@ -108,8 +110,8 @@ def _maximin_active_set(
         S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
     alive = torch.ones(m, dtype=torch.bool, device=dev) if screen else None
     idx = torch.arange(m, device=dev) if screen else None
-    use_lazy = screen and m >= _LAZY_MIN_M
-    s_anc = Dm_anc = M_anc = lam_anc = None
+    use_lazy = screen and m >= _LAZY_MIN_M and scan == "float64"
+    s_anc = Dm_anc = M_anc = H_anc = l_anc = lam_anc = None
     lazy_evals: list[int] = []
     best, total_iters = None, 0
     for _ in range(rounds):
@@ -121,25 +123,33 @@ def _maximin_active_set(
         if screen:
             did_lazy = False
             if use_lazy and s_anc is not None:
-                N = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
-                u = _maximin_lazy_upper(s_anc, Dm_anc, lam_anc, lam, M_anc, N, criterion)
+                N = torch.stack([
+                    weighted_information(F[k, S], ws, max_elements=max(1_000_000, F[k, S].numel()))
+                    for k in range(F.shape[0])
+                ])
                 idx0 = S[alive[S]]
                 sens0, cert0 = _maximin_evaluate(
-                    F[:, idx0], w[idx0], criterion, B, lam, local, bounds, scan=scan,
+                    F[:, idx0], w[idx0], criterion, B, lam, local, bounds, scan=scan, infos=N,
                 )
-                x0 = sens0 if criterion == "D" else sens0 / local[:, None]
-                L = (lam[:, None] * x0).sum(0).max()
-                thresh0 = 1.0 if criterion == "D" else float((lam * cert0["scenario_values"] / local).sum())
-                tau = torch.minimum(L, L.new_tensor(thresh0 * p if criterion == "D" else thresh0))
-                idx1 = torch.cat((idx0, idx[u >= tau])).unique()
-                if idx1.numel() <= int(idx.numel()) // 2:
-                    sens_eval, cert = _maximin_evaluate(
-                        F[:, idx1], w[idx1], criterion, B, lam, local, bounds, scan=scan,
-                    )
-                    eval_idx = idx1
-                    h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
-                    h[idx1] = (lam[:, None] * sens_eval / (p if criterion == "D" else local[:, None])).sum(0)
-                    did_lazy = True
+                _, h_envs = _score_envelope(N, cert0["inverses"], criterion)
+                u = _maximin_lazy_upper(
+                    s_anc, Dm_anc, lam_anc, lam, M_anc, N, criterion,
+                    l_anc, float(h_envs.max()),
+                )
+                if u is not None:
+                    x0 = sens0 if criterion == "D" else sens0 / local[:, None]
+                    L = (lam[:, None] * x0).sum(0).max()
+                    thresh0 = 1.0 if criterion == "D" else float((lam * cert0["scenario_values"] / local).sum())
+                    tau = torch.minimum(L, L.new_tensor(thresh0 * p if criterion == "D" else thresh0))
+                    idx1 = torch.cat((idx0, idx[u >= tau])).unique()
+                    if idx1.numel() <= int(idx.numel()) // 2:
+                        sens_eval, cert = _maximin_evaluate(
+                            F[:, idx1], w[idx1], criterion, B, lam, local, bounds, scan=scan, infos=N,
+                        )
+                        eval_idx = idx1
+                        h = torch.full((m,), float("-inf"), dtype=F.dtype, device=dev)
+                        h[idx1] = (lam[:, None] * sens_eval / (p if criterion == "D" else local[:, None])).sum(0)
+                        did_lazy = True
             if not did_lazy:
                 all_alive = bool(alive.all())
                 sens_eval, cert = _maximin_evaluate(
@@ -154,7 +164,9 @@ def _maximin_active_set(
                 if use_lazy:
                     s_anc = score_eval
                     Dm_anc = x_eval.amax(0)
-                    M_anc = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
+                    M_anc = cert["infos"]
+                    H_anc = cert["inverses"]
+                    l_anc = float(_score_envelope(M_anc, H_anc, criterion)[0].min())
                     lam_anc = lam.clone()
             lazy_evals.append(int(eval_idx.numel()))
         else:

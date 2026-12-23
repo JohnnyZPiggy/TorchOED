@@ -1,5 +1,6 @@
 """Finite-scenario maximin certificate evaluation (P3 gate §161)."""
 from collections.abc import Callable
+import math
 import torch
 
 from ..criteria import a_optimality, d_optimality, i_optimality
@@ -10,7 +11,7 @@ from ..operators.information import (
 )
 
 
-def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="float64"):
+def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="float64", infos=None):
     K, _, p = F.shape
     if scan == "float32":
         values, sensitivities, lowers, uppers, H_list = [], [], [], [], []
@@ -59,11 +60,13 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="flo
             scenario_values=values, local_values=local, local_bounds=bounds,
             lam=lam, scan_candidates=int(S_star.numel()),
         )
-    values, sensitivities = [], []
+    values, sensitivities, Ms, Hs = [], [], [], []
     for j, X in enumerate(F):
         C = B[j] if criterion == "I" else torch.eye(p, dtype=F.dtype, device=F.device)
-        M = weighted_information(X, weights, max_elements=max(1_000_000, X.numel()))
+        M = weighted_information(X, weights, max_elements=max(1_000_000, X.numel())) if infos is None else infos[j]
         H = torch.cholesky_inverse(torch.linalg.cholesky(M))
+        Ms.append(M)
+        Hs.append(H)
         values.append(d_optimality(M) if criterion == "D" else
                       -a_optimality(M) if criterion == "A" else -i_optimality(M, C))
         R = X @ H
@@ -79,8 +82,11 @@ def _maximin_evaluate(F, weights, criterion, B, lam, local, bounds, *, scan="flo
         cost = (lam*values/local).sum()
         S = (lam[:, None]*sensitivity/local[:, None]).sum(0).max()
         worst, ratio = 1/T, cost.square()/S/T
-    return sensitivity, dict(worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
-                scenario_values=values, local_values=local, local_bounds=bounds, lam=lam)
+    return sensitivity, dict(
+        worst_efficiency_lower=float(worst), ratio_bound=float(ratio),
+        scenario_values=values, local_values=local, local_bounds=bounds,
+        lam=lam, infos=torch.stack(Ms), inverses=torch.stack(Hs),
+    )
 
 
 def _maximin_screen(
@@ -188,26 +194,177 @@ def _maximin_deletion_gamma(
     return torch.maximum(1.0 - B, 1.0 - L / (1.0 - E)).clamp(0.0, 1.0).min()
 
 
+_U64 = 2.0 ** -53
+# Uniform rounding allowance: covers gamma_n for n <= 9 000 ops per formula (K <= 100, p <= 10).
+_ROUND_OMEGA = 1e-12
+
+
+def _gamma(n: int) -> float:
+    return n * _U64 / (1.0 - n * _U64)
+
+
+def _up(x):
+    return x * (1.0 + _ROUND_OMEGA)
+
+
+def _down(x):
+    return x * (1.0 - _ROUND_OMEGA)
+
+
+def _score_envelope(
+    Ms: torch.Tensor, Hs: torch.Tensor, criterion: str,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """A posteriori score envelopes (l, h) for cholesky_inverse (§311 (a); omega=1e-12 covers n<=9000)."""
+    p = Ms.shape[-1]
+    g = _gamma(p)
+    eye = torch.eye(p, dtype=Ms.dtype, device=Ms.device)
+    r_hat = eye - Hs @ Ms
+    r_rad = r_hat.abs() / (1.0 - _U64) + g * (Hs.abs() @ Ms.abs())
+    e = _up(r_rad.flatten(-2).norm(dim=-1))
+    norm_m = _up(Ms.flatten(-2).norm(dim=-1))
+    norm_h = _up(Hs.flatten(-2).norm(dim=-1))
+    denom = _down(1.0 - e)
+    ok = torch.isfinite(e) & (e < 1.0) & (denom > 0.0) & torch.isfinite(norm_m) & torch.isfinite(norm_h)
+    K = _up(norm_m * _up(norm_h / denom.clamp_min(1e-300)))
+    rp = math.sqrt(p)
+    b = _up(e + _up(_up(g * rp) * _up(_up(1.0 + e) * K)))
+    if criterion == "A":
+        l = _down(_down((1.0 - _U64) * (1.0 - g)) * _down((1.0 - b).clamp_min(0.0)).square())
+        h = _up(_up((1.0 + _U64) * (1.0 + g)) * _up(1.0 + b).square())
+    else:
+        d1 = _up(K.clamp_min(0.0).sqrt() * _up(b + _up(g * _up(1.0 + b))))
+        d2 = _up(K * _up(e + _up(_up(_up(1.0 + e) * rp) * _up(2.0 * g + g * g))))
+        d = torch.minimum(d1, d2)
+        l = _down(1.0 - d)
+        h = _up(1.0 + d)
+    bad = ~ok | ~torch.isfinite(l) | ~torch.isfinite(h) | (l <= 0.0)
+    l = torch.where(bad, torch.zeros_like(l), l)
+    h = torch.where(bad, torch.full_like(h, float("inf")), h)
+    return l, h
+
+
+def _spd_test(A_mid: torch.Tensor, A_rad: torch.Tensor) -> bool:
+    """Certified positive-definiteness test on an interval matrix (§311 (b); omega=1e-12)."""
+    p = A_mid.shape[-1]
+    g = _gamma(p)
+    C, info = torch.linalg.cholesky_ex(A_mid)
+    if int(info.item()) != 0 or not bool(torch.isfinite(C).all()):
+        return False
+    eye = torch.eye(p, dtype=A_mid.dtype, device=A_mid.device)
+    Y = torch.linalg.solve_triangular(C, eye, upper=False)
+    if not bool(torch.isfinite(Y).all()):
+        return False
+    q = _up(((eye - Y @ C).abs() / (1.0 - _U64) + g * (Y.abs() @ C.abs())).norm())
+    qf = float(q)
+    if not math.isfinite(qf) or qf >= 1.0:
+        return False
+    V = _up(_up(Y.norm()) / _down(1.0 - qf))
+    r_cc = A_mid - C @ C.mT
+    e_cc = _up((r_cc.abs() / (1.0 - _U64) + g * (C.abs() @ C.abs().mT)).norm())
+    E = float(_up(e_cc + _up(A_rad.norm())))
+    bound = float(_down(1.0 / _up(V * V)))
+    return math.isfinite(E) and math.isfinite(bound) and E < bound
+
+
+def _certified_rho(M: torch.Tensor, N: torch.Tensor, criterion: str) -> torch.Tensor | None:
+    """Certified upper step factors rho_bar >= rho per scenario (§311 (c); omega=1e-12)."""
+    K, p, _ = M.shape
+    gp, g2, gp2 = _gamma(p), _gamma(2), _gamma(p + 2)
+    eye = torch.eye(p, dtype=M.dtype, device=M.device)
+    rhos: list[float] = []
+    for k in range(K):
+        Mk, Nk = M[k], N[k]
+        found = None
+        if criterion == "D":
+            Lc, info = torch.linalg.cholesky_ex(Mk)
+            if int(info.item()) != 0:
+                return None
+            X = torch.linalg.solve_triangular(Lc, Nk, upper=False)
+            C = torch.linalg.solve_triangular(Lc, X.mT, upper=False).mT
+            lam0 = float(torch.linalg.eigvalsh(0.5 * (C + C.mT))[0])
+            if not math.isfinite(lam0) or lam0 <= 0.0:
+                return None
+            for eps in (1e-9, 1e-6):
+                t = lam0 * (1.0 - eps)
+                if t > 0.0 and _spd_test(Nk - t * Mk, g2 * (Nk.abs() + t * Mk.abs())):
+                    found = _up(1.0 / t)
+                    break
+        else:
+            Ln, info = torch.linalg.cholesky_ex(Nk)
+            if int(info.item()) != 0:
+                return None
+            Yn = torch.cholesky_inverse(Ln)
+            qn = float(_up(((eye - Yn @ Nk).abs() / (1.0 - _U64) + gp * (Yn.abs() @ Nk.abs())).norm()))
+            if not math.isfinite(qn) or qn >= 1.0:
+                return None
+            hn = _up(_up(Yn.norm()) / _down(1.0 - qn))
+            X = torch.cholesky_solve(Mk, Ln)
+            rmnx = _up(((Mk - Nk @ X).abs() / (1.0 - _U64) + gp * (Nk.abs() @ X.abs())).norm())
+            s_hat = float(torch.linalg.svdvals(X)[0])
+            if not math.isfinite(s_hat) or s_hat < 0.0:
+                return None
+            xtx = X.mT @ X
+            xa2 = X.abs().mT @ X.abs()
+            for eps in (1e-9, 1e-6):
+                s = s_hat * (1.0 + eps)
+                s2 = s * s
+                if _spd_test(s2 * eye - xtx, gp2 * (s2 * eye + xa2)):
+                    found = float(_up(_up(s + _up(hn * rmnx)).square()))
+                    break
+        if found is None or not math.isfinite(found):
+            return None
+        rhos.append(found)
+    return M.new_tensor(rhos)
+
+
 def _maximin_lazy_upper(
     s: torch.Tensor, Dm: torch.Tensor, lam: torch.Tensor, lam_new: torch.Tensor,
     M: torch.Tensor, N: torch.Tensor, criterion: str,
-) -> torch.Tensor:
-    """Per-candidate upper bounds u_i >= score'_i for lazy maximin scans (§306 (e))."""
-    if criterion == "D":
-        Lc = torch.linalg.cholesky(M)
-        X = torch.linalg.solve_triangular(Lc, N, upper=False)
-        C = torch.linalg.solve_triangular(Lc, X.mT, upper=False).mT
-        rho = 1.0 / torch.linalg.eigvalsh(0.5 * (C + C.mT))[..., 0]
-    else:
-        rho = torch.linalg.svdvals(torch.linalg.solve(N, M))[..., 0].square()
-    b = lam_new * rho
+    l_anc: float | None = None, h_new: float | None = None,
+) -> torch.Tensor | None:
+    """Per-candidate upper bounds for lazy maximin scans (§310–§311; omega=1e-12 covers n<=9000 ops)."""
+    if l_anc is None or h_new is None:
+        if criterion == "D":
+            Lc = torch.linalg.cholesky(M)
+            X = torch.linalg.solve_triangular(Lc, N, upper=False)
+            C = torch.linalg.solve_triangular(Lc, X.mT, upper=False).mT
+            rho = 1.0 / torch.linalg.eigvalsh(0.5 * (C + C.mT))[..., 0]
+        else:
+            rho = torch.linalg.svdvals(torch.linalg.solve(N, M))[..., 0].square()
+        b = lam_new * rho
+        cs = torch.stack((rho.new_zeros(()), rho.new_ones(()), rho.max()))
+        es = (b[None, :] - cs[:, None] * lam[None, :]).clamp_min(0.0).sum(-1)
+        u = torch.minimum(
+            torch.minimum(cs[0] * s + es[0] * Dm, cs[1] * s + es[1] * Dm),
+            cs[2] * s + es[2] * Dm,
+        )
+        return u * (1.0 + 1e-9)
+    l_f, h_f = float(l_anc), float(h_new)
+    if (
+        not math.isfinite(l_f) or l_f <= 0.0 or not math.isfinite(h_f) or h_f <= 0.0
+        or not bool(torch.isfinite(s).all()) or not bool(torch.isfinite(Dm).all())
+        or bool((s < 0).any()) or bool((Dm < 0).any())
+        or bool((lam < 0).any()) or bool((lam_new < 0).any())
+    ):
+        return None
+    gK = _gamma(int(lam.numel()))
+    denom_l = _down(_down(1.0 - gK) * l_f)
+    if denom_l <= 0.0:
+        return None
+    rho = _certified_rho(M, N, criterion)
+    if rho is None:
+        return None
+    S_i = _up(s / denom_l)
+    D_i = _up(Dm / l_f)
+    b = _up(lam_new * rho)
     cs = torch.stack((rho.new_zeros(()), rho.new_ones(()), rho.max()))
-    es = (b[None, :] - cs[:, None] * lam[None, :]).clamp_min(0.0).sum(-1)
-    u = torch.minimum(
-        torch.minimum(cs[0] * s + es[0] * Dm, cs[1] * s + es[1] * Dm),
-        cs[2] * s + es[2] * Dm,
+    es = _up((b[None, :] - _down(cs[:, None] * lam[None, :])).clamp_min(0.0).sum(-1))
+    B_i = torch.minimum(
+        torch.minimum(_up(_up(cs[0] * S_i) + _up(es[0] * D_i)),
+                      _up(_up(cs[1] * S_i) + _up(es[1] * D_i))),
+        _up(_up(cs[2] * S_i) + _up(es[2] * D_i)),
     )
-    return u * (1.0 + 1e-9)
+    return _up(_up(_up(1.0 + gK) * h_f) * B_i)
 
 
 def box_lower_bound(

@@ -512,6 +512,98 @@ def _maximin_ratio_certified_d(
     return float(ratio) if _isfinite_f(ratio) and ratio > 0.0 else 0.0
 
 
+def _maximin_ratio_certified_a(
+    F: torch.Tensor, w: torch.Tensor, lam: torch.Tensor,
+    local: torch.Tensor, bounds: torch.Tensor,
+) -> float:
+    """Certified A maximin ratio over all m candidates (§317 (a)–(d)).
+
+    Scalars use omega=1e-12 allowance (_sup/_sdown); diagonal sum uses _gamma(p-1),
+    k-reductions use _up/_down per step (trace route, symmetric H). Fails closed to 0.0.
+    """
+    def _sup(x: float) -> float:
+        return x + _ROUND_OMEGA * abs(x)
+
+    def _sdown(x: float) -> float:
+        return x - _ROUND_OMEGA * abs(x)
+
+    K, m, p = F.shape
+    if (
+        K < 1 or m < 1 or p < 1
+        or not bool(torch.isfinite(w).all()) or bool((w < 0).any())
+        or not bool(torch.isfinite(lam).all()) or bool((lam < 0).any())
+        or not bool(torch.isfinite(local).all()) or bool((local <= 0).any())
+        or not bool(torch.isfinite(bounds).all()) or bool((bounds <= 0).any())
+    ):
+        return 0.0
+    gp = _gamma(p)
+    gp1 = _gamma(p - 1) if p > 1 else 0.0
+    eye = torch.eye(p, dtype=F.dtype, device=F.device)
+    cL_lo = 0.0
+    sU_vec = F.new_zeros((m,))
+    tU_hi = 0.0
+    for k in range(K):
+        M_hat, H_hat, d = _assemble_information_explicit(F[k], w)
+        gd2 = _gamma(d + 2)
+        if not _isfinite_f(gd2) or gd2 >= 1.0:
+            return 0.0
+        eps_k = float(_up(gd2 * float(H_hat.norm()) / _down(1.0 - gd2)))
+        L, info = torch.linalg.cholesky_ex(M_hat)
+        if int(info.item()) != 0 or not bool(torch.isfinite(L).all()):
+            return 0.0
+        H = torch.cholesky_inverse(L)
+        if not bool(torch.isfinite(H).all()):
+            return 0.0
+        H = torch.triu(H) + torch.triu(H, 1).mT
+        r_inv = (eye - H @ M_hat).abs() / (1.0 - _U64) + gp * (H.abs() @ M_hat.abs())
+        e_k = float(_up(r_inv.norm()))
+        if not _isfinite_f(e_k) or e_k >= 1.0:
+            return 0.0
+        J_k = float(_up(_up(float(H.norm())) / _down(1.0 - e_k)))
+        delta_k = float(_up(J_k * eps_k))
+        if not _isfinite_f(delta_k) or delta_k >= 1.0:
+            return 0.0
+        hd = torch.diagonal(H)
+        t_val = float(hd.sum().item())
+        b_tr = float(_up(gp1 * float(_up(hd.abs().sum().item()))))
+        tL, tU = _sdown(t_val - b_tr), _sup(t_val + b_tr)
+        if not _isfinite_f(tL) or not _isfinite_f(tU) or tL <= 0.0:
+            return 0.0
+        GL = float(_down(tL / _up(1.0 + e_k)))
+        GU = float(_up(tU / _down(1.0 - e_k)))
+        CL_k = float(_down(GL / _up(1.0 + delta_k)))
+        CU_k = float(_up(GU / _down(1.0 - delta_k)))
+        a_k, b_k, lam_k = float(local[k]), min(float(bounds[k]), 1.0), float(lam[k])
+        ellL_k = _sdown(b_k * a_k)
+        if not _isfinite_f(ellL_k) or ellL_k <= 0.0:
+            return 0.0
+        tU_hi = max(tU_hi, _sup(CU_k / ellL_k))
+        if lam_k == 0.0:
+            continue
+        cL_lo = _sdown(cL_lo + _sdown(_sdown(lam_k * CL_k) / a_k))
+        l_env, _ = _score_envelope(M_hat[None], H[None], "A")
+        l_A = float(l_env[0])
+        if not _isfinite_f(l_A) or l_A <= 0.0:
+            return 0.0
+        x_hat = (F[k] @ H).square().sum(dim=-1)
+        if not bool(torch.isfinite(x_hat).all()) or bool((x_hat < 0).any()):
+            return 0.0
+        one_m_d = _down(1.0 - delta_k)
+        denom_s = float(_down(l_A * _down(one_m_d * one_m_d)))
+        if not _isfinite_f(denom_s) or denom_s <= 0.0:
+            return 0.0
+        sU_k = _up(x_hat / denom_s)
+        sU_vec = _up(sU_vec + _up(lam_k * _up(sU_k / a_k)))
+    max_sU = float(sU_vec.max().item())
+    denU = _sup(max_sU * tU_hi)
+    if not _isfinite_f(cL_lo) or not _isfinite_f(denU) or cL_lo <= 0.0 or denU <= 0.0:
+        return 0.0
+    ratio = _sdown(_sdown(cL_lo * cL_lo) / denU)
+    if not _isfinite_f(ratio) or ratio <= 0.0:
+        return 0.0
+    return float(min(ratio, 1.0))
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

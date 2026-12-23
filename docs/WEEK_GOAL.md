@@ -22,4 +22,4 @@ The Engineer runs each once at week end, as-is; they are never tests, developmen
 - Never put unverified mathematics into a START. All numerical claims float64 unless a row states float32 search with a float64 certificate; frozen S1 inputs are hashed on Linux x86-64. Core runtime torch only; R/Julia dev-only via `r-oracle.yml`; no new dependency.
 - Pre-registered predictions are reported as run (HIT/MISS); no re-tuning against them. Calibration claims are Bayesian (prior-predictive).
 - GPU: one task in flight, ≤ 60 CU per task, monthly budget 200 CU, target ≥ 150, hard stop 185; December ≈ 147 CU before #2089.
-- Out of scope: manuscript text (needs the Scientist's private workspace), papers in the public repository, release/tag/PyPI (Scientist action), P6 (needs the Scientist's app-store decision), Issue #13.
+- Out of scope: formal submission, arXiv posting, venue and authorship decisions (manuscripts in `papers/` are authorized by Scientist decision 2026-12-23, #2198), release/tag/PyPI (Scientist action), P6 (needs the Scientist's app-store decision), Issue #13.

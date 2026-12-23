@@ -422,6 +422,11 @@
    "epsilon",
    "KEYWORD_ONLY",
    "None"
+  ],
+  [
+   "cs",
+   "KEYWORD_ONLY",
+   "'bernstein'"
   ]
  ],
  "torchoed.causal.graph_pair_allocation": [

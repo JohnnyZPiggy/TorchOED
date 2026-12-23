@@ -1263,6 +1263,37 @@ def _eb_regret_bound(
     return g
 
 
+_BETTING_GRID = (0.01, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9)
+
+
+def _betting_regret_bound(
+    h: tuple[int, ...], masses: dict[tuple[int, ...], torch.Tensor],
+    P: int, alpha: float,
+) -> float:
+    """Variance-adaptive anytime-valid paired regret bound (§320 (a)/(c))."""
+    if len(masses) <= 1:
+        return 0.0
+    m_h = masses[h]
+    dev = m_h.device
+    D = int(m_h.numel())
+    L = torch.log(torch.tensor(8.0 * P / alpha, dtype=torch.float64, device=dev))
+    lam = torch.tensor(_BETTING_GRID, dtype=torch.float64, device=dev)
+    psi = -torch.log1p(-lam) - lam
+    denom = torch.arange(1, D + 1, dtype=torch.float64, device=dev)
+    g = 0.0
+    for a, m_a in masses.items():
+        if a == h:
+            continue
+        x = (m_a - m_h).to(dtype=torch.float64)
+        S = torch.cumsum(x, dim=0)
+        h_t = (S - x) / denom
+        Q_D = (x - h_t).square().sum()
+        x_bar = S[-1] / D
+        r_D = ((2.0 * L + psi * (0.5 * Q_D)) / (D * lam)).min()
+        g = max(g, float((x_bar + r_D).item()))
+    return g
+
+
 def graph_mass_allocation(
     graphs: torch.Tensor, prior: torch.Tensor, weight_means: torch.Tensor,
     weight_covs: list[torch.Tensor], sigma: torch.Tensor, targets: list[tuple[int, ...]],
@@ -1270,6 +1301,7 @@ def graph_mass_allocation(
     starts: list[torch.Tensor | list[int] | tuple[int, ...]] | None = None,
     draws: int = 400, step: int = 5, generator: torch.Generator | None = None,
     alpha: float | None = None, epsilon: float | None = None,
+    cs: str = "bernstein",
 ) -> dict[str, torch.Tensor | float | int | bool]:
     """Choose stage-2 counts by MC expected true-graph posterior mass (U_hat, §309 (b))."""
     if graphs.ndim != 3 or graphs.shape[1] != graphs.shape[2] or graphs.dtype != torch.bool:
@@ -1292,6 +1324,8 @@ def graph_mass_allocation(
         raise ValueError("alpha must be in (0, 1)")
     if epsilon is not None and not (epsilon > 0.0):
         raise ValueError("epsilon must be positive")
+    if cs not in ("bernstein", "betting"):
+        raise ValueError("cs must be 'bernstein' or 'betting'")
     dev, M = weight_means.device, len(targets)
     pi = prior.to(dtype=torch.float64, device=dev)
     sig = sigma.to(dtype=torch.float64, device=dev)
@@ -1387,7 +1421,11 @@ def graph_mass_allocation(
     if epsilon is None:
         crn = _prepare_crn(pi, nodes_list, n, q, draws, generator)
         best_c, best_u, best_se, cache = _run_look(crn, set())
-        g_val = _eb_regret_bound(best_c, {c: v[2] for c, v in cache.items()}, draws, P, alpha)
+        masses_map = {c: v[2] for c, v in cache.items()}
+        if cs == "betting":
+            g_val = _betting_regret_bound(best_c, masses_map, P, alpha)
+        else:
+            g_val = _eb_regret_bound(best_c, masses_map, draws, P, alpha)
         return {
             "counts": torch.tensor(best_c, dtype=torch.long, device=dev),
             "value": best_u, "se": best_se, "evaluated": len(cache),
@@ -1407,7 +1445,11 @@ def graph_mass_allocation(
             if cnt_r > 0:
                 gw_r.append((a, m_r, W_a[:cnt_r]))
         best_c, best_u, best_se, cache = _run_look((a_full[:d_used], gw_r, Z_full[:d_used]), visited)
-        g_val = _eb_regret_bound(best_c, {c: v[2] for c, v in cache.items()}, d_used, P, alpha_r)
+        masses_map = {c: v[2] for c, v in cache.items()}
+        if cs == "betting":
+            g_val = _betting_regret_bound(best_c, masses_map, P, alpha)
+        else:
+            g_val = _eb_regret_bound(best_c, masses_map, d_used, P, alpha_r)
         if g_val <= epsilon:
             break
     return {

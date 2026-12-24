@@ -121,7 +121,7 @@ def main() -> None:
                 "iterations": int(sol["iterations"]),
             }
             if screen:
-                row["screened"] = int(sol.get("screened", 0))
+                row["screened"] = int(sol["screened"])
             runs.append(row)
             case_rows[screen] = row
             print(json.dumps(row), flush=True)

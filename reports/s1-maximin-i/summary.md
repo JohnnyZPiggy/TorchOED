@@ -20,6 +20,10 @@
 - S1-M1: **1.0234×** (`47.184 / 46.105`)
 - S1-M2: **0.9705×** (`329.461 / 339.461`)
 
+The §323 I safe screen removed **0** candidates on both cases (`screened = 0`). Iterations and every bound are identical between the two settings, so `screen=True` did not change the solve. The 1.023× and 0.971× ratios are run-to-run timing variation; P3 is a HIT on timing noise, not a speed-up.
+
+Note: `run.py` line 124 was edited after the run (without re-running) to read `sol["screened"]` instead of `sol.get("screened", 0)` so a missing key cannot read as `0`. The results above are from run SHA `e839cb07441e606248cd77f6a7f1e52084e4d817`.
+
 ## Pre-registered Predictions
 
 - **P1:** **HIT** — S1-M2 I with `screen=True` returned `reason == "certified"` (`ratio_bound = 0.9999998070299468 >= 1 - 1e-6`).
@@ -33,4 +37,4 @@ not same-host (no prior S1-M2 D/A CPU `results.json` was run in this Colab sessi
 
 ## Next change to try
 
-Enable the §324 certified lazy maximin I scan (#2275) on S1-M1/S1-M2 and warm-start the active-set interior sub-solves (#2278).
+First, find out why the §323 (d) bound screens nothing on S1 I — for example, log at the final iterate the smallest margin (`threshold - upper envelope`) over candidates. After that, evaluate the §324 certified lazy maximin I scan (#2275) on S1-M1/S1-M2 and warm-start the active-set interior sub-solves (#2278).

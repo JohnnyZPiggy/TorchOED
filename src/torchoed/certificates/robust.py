@@ -122,13 +122,11 @@ def _maximin_screen(
     return (sens / a[:, None]).amax(0) < p * (1.0 - 1e-12)
 
 
-def _maximin_screen_a(
+def _maximin_screen_a_ev(
     sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
-    bounds: torch.Tensor, lam: torch.Tensor, M: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, L: torch.Tensor, H: torch.Tensor,
 ) -> torch.Tensor:
-    """Safe candidate screening for finite-scenario standardized maximin A (§302 (f))."""
-    ev = torch.linalg.eigvalsh(M)
-    L, H = ev[:, 0], ev[:, -1]
+    """Safe candidate screening from eigenvalue bounds L, H (§302 (f), §323 (d))."""
     if bool((L <= 0).any()):
         return torch.zeros(sens.shape[1], dtype=torch.bool, device=sens.device)
     U, t = local, values
@@ -157,6 +155,29 @@ def _maximin_screen_a(
     c = torch.minimum(torch.minimum(kappa / (alpha * alpha), (1.0 + B).square() / (r * r)), tuh * tuh)
     d = torch.maximum(bounds * U, t * h / r)
     return ((c / d)[:, None] * sens).amax(0) < 1.0 - 1e-12
+
+
+def _maximin_screen_a(
+    sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, M: torch.Tensor,
+) -> torch.Tensor:
+    """Safe candidate screening for finite-scenario standardized maximin A (§302 (f))."""
+    ev = torch.linalg.eigvalsh(M)
+    return _maximin_screen_a_ev(sens, values, local, bounds, lam, ev[:, 0], ev[:, -1])
+
+
+def _maximin_screen_i(
+    sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
+    bounds: torch.Tensor, lam: torch.Tensor, M: torch.Tensor, B: torch.Tensor,
+) -> torch.Tensor:
+    """Safe candidate screening for finite-scenario standardized maximin I (§323 (d))."""
+    evM = torch.linalg.eigvalsh(M)
+    evB = torch.linalg.eigvalsh(B)
+    if bool((evB[:, 0] <= 0).any()) or bool((evM[:, 0] <= 0).any()):
+        return torch.zeros(sens.shape[1], dtype=torch.bool, device=sens.device)
+    L = evM[:, 0] / evB[:, -1]
+    H = evM[:, -1] / evB[:, 0]
+    return _maximin_screen_a_ev(sens, values, local, bounds, lam, L, H)
 
 
 def _maximin_weight_bounds(

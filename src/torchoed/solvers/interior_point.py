@@ -12,6 +12,7 @@ from ..certificates.robust import (
     _maximin_ratio_certified_i,
     _maximin_screen,
     _maximin_screen_a,
+    _maximin_screen_i,
     _score_envelope,
 )
 from ..operators.information import weighted_information
@@ -113,7 +114,7 @@ def _maximin_active_set(
         S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
     alive = torch.ones(m, dtype=torch.bool, device=dev) if screen else None
     idx = torch.arange(m, device=dev) if screen else None
-    use_lazy = screen and m >= _LAZY_MIN_M and scan == "float64"
+    use_lazy = screen and m >= _LAZY_MIN_M and scan == "float64" and criterion in ("D", "A")
     s_anc = Dm_anc = M_anc = H_anc = l_anc = lam_anc = None
     lazy_evals: list[int] = []
     best, total_iters = None, 0
@@ -198,9 +199,12 @@ def _maximin_active_set(
         if screen:
             if criterion == "D":
                 drop = _maximin_screen(sens_eval, cert["scenario_values"], local, bounds, lam, p)
-            else:
+            elif criterion == "A":
                 M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
                 drop = _maximin_screen_a(sens_eval, cert["scenario_values"], local, bounds, lam, M)
+            else:
+                M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
+                drop = _maximin_screen_i(sens_eval, cert["scenario_values"], local, bounds, lam, M, B)
             if bool(drop.any()):
                 alive[eval_idx[drop]] = False
                 if s_anc is not None:

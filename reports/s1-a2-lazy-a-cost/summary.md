@@ -24,7 +24,7 @@ Note: on S1-A2, `head_wall_s` (9.266 s) includes local Python profiling wrapper 
 | `_lazy_eps_rho` residual (excl. `_svd_norm_upper`) | 0.322 | 4.8% |
 | `torch.linalg.solve` | 0.214 | 3.2% |
 | `_lazy_eps_a` | 0.210 | 3.2% |
-| Scan / other (`solve_triangular`, `cholesky_inverse`, indexing) | 4.519 | 67.8% |
+| Scan / other (residual: total minus measured parts; contains p×p B/e/H setup and candidate `solve_triangular` scan over all m candidates) | 4.519 | 67.8% |
 | **Total `_lazy_a_scan`** | **6.664** | **100.0%** |
 
 ## Pre-registered Predictions
@@ -35,4 +35,4 @@ Note: on S1-A2, `head_wall_s` (9.266 s) includes local Python profiling wrapper 
 
 ## Next change to try
 
-Inside the certification overhead on S1-A2, **`_svd_norm_upper` (1.398 s, 21.0% of `_lazy_a_scan`)** is by far the largest part (ahead of `_lazy_eps_rho` residual at 0.322 s, `solve` at 0.214 s, and `_lazy_eps_a` at 0.210 s). Avoid calling `_svd_norm_upper` when the cheaper closed-form bound `min(sqrt(s1 * sinf), sfro)` already certifies `one_plus_eta <= 2.0`, or only invoke `_svd_norm_upper` when `min(sqrt(s1 * sinf), sfro)` is loose enough to inflate `P`.
+The largest profile part is **"Scan / other" (4.519 s, 67.8% of `_lazy_a_scan`)**, a residual (total minus measured parts) covering the p×p B/e/H setup and the candidate `solve_triangular` scan over all m candidates. The uncertified run pays this residual too, so the certification-specific target is `_svd_norm_upper` (1.398 s, 21.0% of `_lazy_a_scan`). Because `rho_hat` now comes from that SVD and near `X ≈ I` the cheap bounds give `ε_ρ ≈ 3e-5` to `0.17` per step (`sqrt(s1·sinf)`) or `≈ p − 1` (Frobenius) versus `≈ 1.2e-11` for §321 (forcing re-anchors within a few steps), do not replace the SVD with a cheap bound — profile the candidate `solve_triangular` scan inside the residual first.

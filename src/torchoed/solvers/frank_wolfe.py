@@ -117,6 +117,45 @@ def _lazy_eps_a(N: torch.Tensor, Lc: torch.Tensor) -> float:
     return max((1.0 + gp) / ((1.0 - d) ** 2) - 1.0, 1.0 - (1.0 - gp) / ((1.0 + d) ** 2))
 
 
+def _svd_norm_upper(X: torch.Tensor) -> tuple[float, float]:
+    """Certified spectral norm upper bound and s_max for square X (§321 (a)-(b))."""
+    omega = 1e-12
+    up = lambda x: x * (1.0 + omega)
+    down = lambda x: x * (1.0 - omega)
+    p = X.shape[0]
+    U, s, Vh = torch.linalg.svd(X)
+    s_max = float(s[0])
+    if (
+        not bool(torch.isfinite(U).all())
+        or not bool(torch.isfinite(s).all())
+        or not bool(torch.isfinite(Vh).all())
+        or not _isfinite(s_max)
+        or float(s.min()) < 0.0
+    ):
+        return float("inf"), s_max
+    g = up(_gamma(p))
+    if not _isfinite(g) or g >= 1.0:
+        return float("inf"), s_max
+    k = up(g / down(1.0 - g))
+    inv_u = down(1.0 - _F64_U)
+
+    def _env_fro(A: torch.Tensor, B: torch.Tensor, C: torch.Tensor, D: torch.Tensor) -> float:
+        R = A @ B - C @ D
+        W = up(up(R.abs() / inv_u) + up(k * up(A.abs() @ B.abs() + C.abs() @ D.abs())))
+        return up(float(torch.linalg.matrix_norm(W, ord="fro")))
+
+    V = Vh.mT
+    Z = torch.diag(s)
+    I = torch.eye(p, dtype=X.dtype, device=X.device)
+    e = _env_fro(X, V, U, Z)
+    f = _env_fro(V.mT, V, I, I)
+    h = _env_fro(U.mT, U, I, I)
+    if not (_isfinite(e) and _isfinite(f) and _isfinite(h)) or f >= 1.0:
+        return float("inf"), s_max
+    s_svd = up(up(up(s_max * up(up(1.0 + h) ** 0.5)) + e) / down(down(1.0 - f) ** 0.5))
+    return (s_svd if _isfinite(s_svd) else float("inf")), s_max
+
+
 def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: float) -> float:
     gp = _gamma(N.shape[0])
     r = (M_prev - N @ X).abs() / (1.0 - _F64_U) + gp * (N.abs() @ X.abs())
@@ -124,8 +163,9 @@ def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: flo
     s1 = float(torch.linalg.matrix_norm(X, ord=1))
     sinf = float(torch.linalg.matrix_norm(X, ord=float("inf")))
     sfro = float(torch.linalg.matrix_norm(X, ord="fro"))
-    S = min((s1 * sinf) ** 0.5, sfro)
-    rho_hat = float(torch.linalg.svdvals(X)[0].square())
+    s_svd, s_max = _svd_norm_upper(X)
+    S = min(s_svd, min((s1 * sinf) ** 0.5, sfro))
+    rho_hat = s_max * s_max
     if not _isfinite(rho_hat) or rho_hat <= 0.0:
         return float("inf")
     return max(0.0, ((S + e_t) ** 2) / rho_hat - 1.0)

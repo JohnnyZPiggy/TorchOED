@@ -24,6 +24,12 @@ from torchoed.solvers import frank_wolfe as fw
 
 def _cpu_model() -> str:
     try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.lower().startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    try:
         out = subprocess.check_output(
             ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"],
             text=True,
@@ -42,11 +48,19 @@ def _git_sha() -> str:
 
 
 def _check_s1() -> str:
-    return subprocess.check_output(
+    proc = subprocess.run(
         [sys.executable, str(REPO_ROOT / "benchmarks" / "s1" / "cases.py"), "--check"],
         cwd=REPO_ROOT,
         text=True,
-    ).strip()
+        capture_output=True,
+        check=False,
+    )
+    out = (proc.stdout + ("\n" + proc.stderr if proc.stderr.strip() else "")).strip()
+    for name in ("S1-A1", "S1-A2", "S1-A3"):
+        assert any(name in line and "[OK]" in line for line in out.splitlines()), (
+            f"{name} not [OK]:\n{out}"
+        )
+    return out
 
 
 def _run_uncertified(F: torch.Tensor) -> tuple[dict, float, float]:

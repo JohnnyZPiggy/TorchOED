@@ -42,7 +42,10 @@ def _init_fw_weights(F, initial_weights):
             or not bool(torch.isfinite(initial_weights).all())
             or bool((initial_weights < 0).any()) or abs(float(initial_weights.sum()) - 1) > 1e-12):
         raise ValueError("initial_weights must match F and be finite nonnegative float64 (m,) summing to 1")
-    return initial_weights.clone()
+    w = initial_weights.clone()
+    if abs(float(w.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+        w /= w.sum()
+    return w
 
 
 def _away_float32(F, tol, max_iter, initial_weights):
@@ -392,6 +395,8 @@ def _frank_wolfe_design(
                     s_max, s_b = float(s_full[a]), float(s_full[b])
                 else:
                     value = a_optimality(M) if criterion == "A" else i_optimality(M, B)
+                    if abs(float(w.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+                        w /= w.sum()
                     return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
             else:
                 if not refresh:
@@ -409,7 +414,11 @@ def _frank_wolfe_design(
                     else:
                         V_full = torch.linalg.solve_triangular(L, C, upper=False)
                         eff_full = float(V_full.square().sum() / (W_full @ V_full).square().sum(1).max())
+                    if abs(float(w_full.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+                        w_full /= w_full.sum()
                     return dict(weights=w_full, value=value, efficiency_bound=eff_full, iterations=iteration)
+                if abs(float(w.sum()) - 1.0) > 16 * torch.finfo(F.dtype).eps:
+                    w /= w.sum()
                 return dict(weights=w, value=value, efficiency_bound=beta, iterations=iteration)
         if not lazy_a:
             a, b = torch.stack((s.argmax(), support[s[support].argmin()])).tolist()

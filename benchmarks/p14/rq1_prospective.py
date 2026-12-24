@@ -30,6 +30,15 @@ OUT_DIR = ROOT / "reports" / "s-rq1-prospective"
 CMD = r"..\.sae-p14-w87\venv\Scripts\python.exe benchmarks/p14/rq1_prospective.py"
 
 
+def _cpu_model() -> str:
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+            return str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+    except Exception:
+        return platform.processor() or "unknown"
+
+
 def _fmt_text(title: str, content: str) -> str:
     t = title.strip()
     return f"{t}\n{content}" if t else content
@@ -72,7 +81,7 @@ def _extract_dbpedia14(cache_dir: Path, batch_size: int = 128) -> dict:
         MODEL, revision=MODEL_REV, dtype=torch.float32, cache_dir=str(cache_dir)
     )
     model.eval()
-    t0, feats = time.perf_counter(), {}
+    t0, cpu0, feats = time.perf_counter(), time.process_time(), {}
     with torch.inference_mode():
         for name, (texts, _) in splits.items():
             chunks = []
@@ -100,6 +109,7 @@ def _extract_dbpedia14(cache_dir: Path, batch_size: int = 128) -> dict:
         "h_test": feats["held_out"],
         "y_test": splits["held_out"][1],
         "extract_seconds": time.perf_counter() - t0,
+        "extract_cpu_seconds": time.process_time() - cpu0,
         "hashes": {k: _tensor_le_sha256(feats[k]) for k in ("pool", "validation", "held_out")},
     }
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -150,12 +160,15 @@ def _write_summary(out: dict) -> None:
         "",
         f"Library `{out['library_sha'][:12]}`; {env['cpu']} ({env['threads']} threads), Python {env['python']}, "
         f"torch {env['torch']}, transformers {env['transformers']}, datasets {env['datasets']}; "
-        f"wall {out['wall_seconds']:.1f} s (feature extraction {out['extract_seconds']:.1f} s); `{out['command']}`.",
+        f"wall {out['wall_seconds']:.1f} s / CPU {out['eval_cpu_seconds']:.1f} s "
+        f"(feature extraction wall {out['extract_seconds']:.1f} s"
+        + (f" / CPU {out['extract_cpu_seconds']:.1f} s" if out.get("extract_cpu_seconds") is not None else ", CPU not recorded in initial cache")
+        + f"); `{out['command']}`.",
         f"Model `{MODEL}@{MODEL_REV[:12]}`; DBpedia-14 `{DBP_DATASET}@{DBP_REV[:12]}` "
         f"(card license `{DBP_LICENSE}`, 14 topic classes, pool 15 000 / val 1 000 / test 4 500; "
         f"split seed {SEED}; index hashes `{EXPECTED_INDEX_SHA['pool'][:8]}` / "
         f"`{EXPECTED_INDEX_SHA['validation'][:8]}` / `{EXPECTED_INDEX_SHA['held_out'][:8]}`). "
-        f"Selected `alpha = {res['selected_alpha']:g}`.",
+        f"Selected `alpha = {res['selected_alpha']:g}` (top edge of pre-registered grid).",
         "",
         "| Dataset | k | Selector | Held-out acc | D1 coverage | D2 TV | D3 norm ratio | D4 lev ratio |",
         "|---|---:|---|---:|---:|---:|---:|---:|",
@@ -196,20 +209,30 @@ def _write_summary(out: dict) -> None:
 
 def main() -> None:
     torch.set_num_threads(4)
+    threads = torch.get_num_threads()
     t0 = time.perf_counter()
     dbp = _extract_dbpedia14(DEFAULT_CACHE)
+    eval_t0, eval_cpu0 = time.perf_counter(), time.process_time()
     res = _eval_dataset("dbpedia14", dbp, NUM_CLASSES)
+    eval_wall = time.perf_counter() - eval_t0
+    eval_cpu = time.process_time() - eval_cpu0
     preds = _score_predictions(res)
+    for cell in res["cells"].values():
+        if "prediction" in cell:
+            cell["legacy_d1_rule_2013"] = cell.pop("prediction")
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True).strip()
     out = {
         "library_sha": sha,
         "command": CMD,
         "wall_seconds": time.perf_counter() - t0,
+        "eval_wall_seconds": eval_wall,
+        "eval_cpu_seconds": eval_cpu,
         "extract_seconds": float(dbp["extract_seconds"]),
+        "extract_cpu_seconds": float(dbp["extract_cpu_seconds"]) if "extract_cpu_seconds" in dbp else None,
         "environment": {
-            "cpu": "AMD Ryzen 7 4800H",
+            "cpu": _cpu_model(),
             "processor": platform.processor(),
-            "threads": 4,
+            "threads": threads,
             "python": platform.python_version(),
             "torch": torch.__version__,
             "transformers": transformers.__version__,

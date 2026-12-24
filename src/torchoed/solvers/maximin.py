@@ -78,8 +78,10 @@ def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: 
 def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = False):
     local, bounds, supp = [], [], []
     w_prev = None
-    warm = criterion in ("D", "A") and F.shape[1] > 2_000 and F.device.type == "cpu"
-    for j, X in enumerate(F):
+    cpu_a = criterion == "A" and F.device.type != "cpu"
+    warm = criterion in ("D", "A") and F.shape[1] > 2_000 and (F.device.type == "cpu" or cpu_a)
+    for j in range(F.shape[0]):
+        X = F[j].to("cpu") if cpu_a else F[j]
         result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
                                     tol=tol, max_iter=max_iter, initial_weights=w_prev if warm else None)
         Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
@@ -101,8 +103,8 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
         bounds.append(result['efficiency_bound'])
         if return_support:
             supp.append(torch.nonzero(result['weights'] > 1e-9).flatten())
-    out = (torch.stack(local), F.new_tensor(bounds))
-    return (*out, torch.cat(supp).unique() if supp else F.new_empty((0,), dtype=torch.long)) if return_support else out
+    out = (torch.stack(local).to(F.device), F.new_tensor(bounds))
+    return (*out, torch.cat(supp).unique().to(F.device) if supp else F.new_empty((0,), dtype=torch.long)) if return_support else out
 
 
 def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=None):

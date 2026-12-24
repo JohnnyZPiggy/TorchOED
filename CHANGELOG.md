@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add gate §318 and `graph_mass_allocation(alpha=, epsilon=)` with `regret_bound`, `envelope_size` and the §318 (d) doubling rule (`draws_used`, `certified`): quadrature case (28 starts) G = 0.1256 at D = 400 and 0.0043 at D = 6 400, ε = 0.01 certified at D = 6 400; P16 W95 (PR #2232, merge dfd9cff6).
+- Add gate §317 and certified maximin A ratio (`ratio_bound_certified` for A): S1-M2 A 0.999999273764, certificate adds 5.6 s of 70.7 s on 1 CPU thread; P3, S RQ3 (PR #2231, merge 356141db).
+- Fix: §314 lazy-I re-anchor after a non-certifying rescan (correctness only; no timing change); P3/P5 (PR #2230, merge 9a76587e).
+- Record `reports/s1-cuda-a-profile/` (Tesla T4, 0.40 CU): CUDA A S1-M2 83.0 s, 60 A local solves 59.4 s (71.6 %) vs 44.4 s on 1-thread CPU, CUDA D 17.6 s; P5, S RQ3 (PR #2229, merge 0611b51a).
+- Add S5 literature and novelty audits for L07, L11 and L14 (`papers/L07/`, `papers/L11/`, `papers/L14/`) (PR #2218, merge 3453002c; PR #2219, merge 8ee673f4; PR #2220, merge 7952cb7b).
+
 - Add S5 policy: manuscripts developed in `papers/` of this public repository (Scientist decision #2198; PR #2215, merge a93c01a5).
 - Add gate §316 and cubic-remainder D-box bound (`box_affine_bound(..., hessians_center=, hessian_lipschitz=)` for D), wired into `box_maximin_design` for D with any `whiten`: MM eps 0.1 boxes 39→36, certified; P9 (PR #2217, merge 9ea3696e).
 - Add gate §314 and lazy I sensitivity scan in pairwise Frank–Wolfe: Gaussian I m = 10⁵, p = 10 skips 98.8 % of candidates, 4.4–5.35× faster, identical iterates; P3/P5 (PR #2214, merge efbdb8eb).

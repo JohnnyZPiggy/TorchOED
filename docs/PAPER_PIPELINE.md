@@ -8,7 +8,7 @@ Maturity: M0 idea · M1 literature reviewed · M2 plausible distinct contributio
 |---|---|---|---|---|---|---|
 | L01 | Directional differentiability of D-optimal designs | Applied mathematics | P12 §275 (#1928), §278 (#1957) | M0 | literature audit (reserve, with L02) | — |
 | L02 | Certified implicit differentiation for OED | Optimization | P12 §248–§252 | M0 | literature audit (reserve, with L01) | — |
-| L03 | Certified mixed-precision screening | Numerical analysis | P11 float32 reports (#1942, #1993); `papers/L03/` (PR #2234) | M1 | M2: §321 certified lazy A speed (#2255) and the float32 verdict | — |
+| L03 | Certified mixed-precision screening | Numerical analysis | P11 float32 reports (#1942, #1993); `papers/L03/` (PR #2234) | M2 (proposed in #TBD) | M3: independent verification of the core claims | — |
 | L04 | Matrix-free optimality certificates for sensor placement | Applied mathematics | P8 §244, §245, §247 | M0 | evidence mapping | not prioritised |
 | L05 | Probabilistic efficiency bounds for Bayesian inverse problems | Probability/statistics | to be mapped | M0 | evidence mapping | not prioritised |
 | L06 | Certified continuous-domain robust design | Operations research | P9 §202, §204, §281, §285; catalogue #1918 | M0 | evidence mapping | not prioritised |
@@ -19,7 +19,7 @@ Maturity: M0 idea · M1 literature reviewed · M2 plausible distinct contributio
 | L11 | Loose information bounds and near-optimal decisions | Information theory/statistics | #1956, [Math] #1964; `papers/L11/` (PR #2219) | M1 | M2: §318/§320 certificates on the P16 cases | — |
 | L12 | Certified finite-shot Bayesian quantum design | Applied mathematics | P17 exit (#1949, #1951) | M0 | evidence mapping | not prioritised |
 | L13 | Bayesian causal effect estimation under unknown noise | Probability/statistics | P16 §279 (#1966), #1967 | M0 | evidence mapping | not prioritised |
-| L14 | When information-optimal data selection fails | AI | P14 #1816, #1848, #1865; `papers/L14/` (PR #2220) | M1 | M2: RQ1 second dataset | — |
+| L14 | When information-optimal data selection fails | AI | P14 #1816, #1848, #1865; `papers/L14/` (PR #2220) | M2 (proposed in #TBD) | M3: independent verification of the core claims | — |
 | L15 | Task-aware information-optimal data selection | AI | P14 (with L14) | M0 | after the L14 milestone | — |
 | L16 | Scalable information optimization on GPUs | Scientific computing | P5 and P11 GPU reports | M0 | RQ3 audit; W26 baselines | — |
 | L17 | Scientist-agent engineering for scientific software | AI for Science | repository history | M0 | deferred to W30 | not prioritised |

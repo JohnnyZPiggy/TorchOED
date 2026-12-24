@@ -29,3 +29,21 @@
 - **M2 (Claims & mathematics locked):** Wait on `[Math]` #2212 (tighter certified `‖X‖₂` to remove the #2199 §307 slowdown on lazy A) and `[Math]` #2195 (certified `ρ̄_I` for §314 lazy I). Clarify hardware rounding assumptions (`cholesky_inverse` residual envelope vs vendor BLAS/CUDA kernels).
 - **M3 (Complete draft):** LaTeX manuscript covering §246/§250/§253/§276/§307/§310/§311, exact per-method CPU/CUDA tables, and explicit negative results (no `1.5×` speedup for `away` D or `maximin` A).
 - **M4 (Reproducibility & verification):** Frozen benchmark script for S1-M2 and P11 cast-once workloads with Linux x86-64 frozen hashes (`benchmarks/s1/cases.py --check`) and SHA-256 artifact manifests.
+
+## M2 case — plausible distinct contribution
+
+**Claim:** Pairing low-precision or lazy sensitivity scans with outward-rounded float64 certification margins (including the §321 SVD-residual bound on `‖X̂‖₂`) preserves exact optimality/skip decisions with quantified overhead and explicit negative regimes on CPU and CUDA.
+
+**Closest prior work (from `AUDIT.md`):**
+- **Item 4 — Higham (2002):** standard `γ_n` and Cholesky rounding-error bounds; does not derive active-set/Frank–Wolfe skip-margin certificates for OED candidate scans.
+- **Item 6 — Rump (2006):** rigorous positive-definiteness verification via floating-point Cholesky; certifies definiteness of a matrix rather than lazy OED step-factor bounds across iterations.
+- **Item 14 — Pronzato (2013):** safe support delimitation for Kiefer's `Φ_p`-class criteria; assumes exact arithmetic with no floating-point residual envelope.
+
+**Evidence:**
+- §321 certified lazy A SVD-residual bound ([`docs/P5_GATE.md`](../../docs/P5_GATE.md), PR #2265, merge `fcc6b15e`): `ε_ρ` falls from `3.5e-8–0.84` to `≈ 1.2e-11` (Architect recompute: 20 pairs, cert/exact − 1 `≈ 1.2e-11`); S1-A3 `101.1 s` vs `98.3 s` uncertified (`1.028×`, 1 re-anchor vs 18 at base); S1-A2 `11.74 s` vs `9.65 s` (`1.217×`, MISS, follow-up #2276).
+- Float32 cast-once and scan reports already cited above: [`reports/p11-cuda-float32-cast/summary.md`](../../reports/p11-cuda-float32-cast/summary.md) (#1993) and [`reports/s1-baseline-cuda/summary.md`](../../reports/s1-baseline-cuda/summary.md) (#2112).
+
+**What is NOT yet shown:**
+- S1-A2 certified lazy A is a `1.217×` MISS vs uncertified (#2265, follow-up #2276 in progress).
+- Float32 `away` D is slower on T4 (`f32/f64` wall ratio `1.290–1.991×`, #1993), and `scan="float32"` gives only `1.01×` on S1-M2 A (#2112).
+- Vendor BLAS/CUDA kernel rounding assumptions are not yet formalized independently of IEEE-754 standard models.

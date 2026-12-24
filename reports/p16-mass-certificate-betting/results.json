@@ -1,0 +1,3809 @@
+{
+  "issue": 2243,
+  "git_sha": "d3426cd433de32e01eb7149482f605ee922ca065",
+  "host": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "protocol": {
+    "cases": [
+      "P16-C1",
+      "P16-C2",
+      "P16-C3",
+      "P16-C5"
+    ],
+    "k_per_case": {
+      "P16-C1": 20,
+      "P16-C2": 5,
+      "P16-C3": 5,
+      "P16-C5": 5
+    },
+    "run2_cases": [
+      "P16-C1",
+      "P16-C5"
+    ],
+    "run2_not_run_cases": [
+      "P16-C2",
+      "P16-C3"
+    ],
+    "draws": 400,
+    "cap": 25600,
+    "alpha": 0.05,
+    "epsilons": [
+      0.05,
+      0.02
+    ],
+    "step": 5,
+    "starts": "default",
+    "cs_methods": [
+      "bernstein",
+      "betting"
+    ],
+    "crn_seed_rule": "7_000_000 + seed",
+    "workers": 6,
+    "reused_2227_bernstein": false,
+    "reason_rerun_bernstein": "stacked on PR #2246 (different library SHA than #2227)"
+  },
+  "wall_seconds": 991.047,
+  "per_case": {
+    "P16-C1": {
+      "k": 20,
+      "envelope_size": 31,
+      "betting_over_bernstein_fixed_median": 0.4894073061085279,
+      "by_cs": {
+        "bernstein": {
+          "k": 20,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.14140428922604176,
+          "fixed_max_regret_bound": 0.16019867200612672,
+          "fixed_seconds_total": 14.312,
+          "doubling": {
+            "0.05": {
+              "k": 20,
+              "certified_count": 20,
+              "certified_frac": 1.0,
+              "median_draws_used": 1600.0,
+              "max_draws_used": 3200,
+              "median_regret_bound": 0.044215365661874756,
+              "max_regret_bound": 0.04980783391386333,
+              "seconds_total": 130.21
+            },
+            "0.02": {
+              "k": 20,
+              "certified_count": 20,
+              "certified_frac": 1.0,
+              "median_draws_used": 6400.0,
+              "max_draws_used": 6400,
+              "median_regret_bound": 0.014577216965837221,
+              "max_regret_bound": 0.01987401403094935,
+              "seconds_total": 399.505
+            }
+          }
+        },
+        "betting": {
+          "k": 20,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.06920429226230823,
+          "fixed_max_regret_bound": 0.08711846865221805,
+          "fixed_seconds_total": 15.507,
+          "doubling": {
+            "0.05": {
+              "k": 20,
+              "certified_count": 20,
+              "certified_frac": 1.0,
+              "median_draws_used": 800.0,
+              "max_draws_used": 800,
+              "median_regret_bound": 0.03829210861788754,
+              "max_regret_bound": 0.043936359383662575,
+              "seconds_total": 45.209
+            },
+            "0.02": {
+              "k": 20,
+              "certified_count": 20,
+              "certified_frac": 1.0,
+              "median_draws_used": 1600.0,
+              "max_draws_used": 3200,
+              "median_regret_bound": 0.014970597346102229,
+              "max_regret_bound": 0.019874133178458236,
+              "seconds_total": 149.187
+            }
+          }
+        }
+      },
+      "seconds_total": 754.407
+    },
+    "P16-C2": {
+      "k": 5,
+      "envelope_size": 31,
+      "betting_over_bernstein_fixed_median": 0.495946159558633,
+      "by_cs": {
+        "bernstein": {
+          "k": 5,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.14134278685134938,
+          "fixed_max_regret_bound": 0.14494550791715888,
+          "fixed_seconds_total": 320.153,
+          "doubling": {}
+        },
+        "betting": {
+          "k": 5,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.07009841232024118,
+          "fixed_max_regret_bound": 0.07273981838291606,
+          "fixed_seconds_total": 314.949,
+          "doubling": {}
+        }
+      },
+      "seconds_total": 635.305
+    },
+    "P16-C3": {
+      "k": 5,
+      "envelope_size": 73,
+      "betting_over_bernstein_fixed_median": 0.49624675356406794,
+      "by_cs": {
+        "bernstein": {
+          "k": 5,
+          "envelope_size": 73,
+          "fixed_median_regret_bound": 0.17258340192002425,
+          "fixed_max_regret_bound": 0.18681698373684225,
+          "fixed_seconds_total": 368.581,
+          "doubling": {}
+        },
+        "betting": {
+          "k": 5,
+          "envelope_size": 73,
+          "fixed_median_regret_bound": 0.08564395292185477,
+          "fixed_max_regret_bound": 0.10323491407385207,
+          "fixed_seconds_total": 368.55,
+          "doubling": {}
+        }
+      },
+      "seconds_total": 737.354
+    },
+    "P16-C5": {
+      "k": 5,
+      "envelope_size": 31,
+      "betting_over_bernstein_fixed_median": 0.49516252371997976,
+      "by_cs": {
+        "bernstein": {
+          "k": 5,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.13562311035954727,
+          "fixed_max_regret_bound": 0.14155251777500655,
+          "fixed_seconds_total": 63.674,
+          "doubling": {
+            "0.05": {
+              "k": 5,
+              "certified_count": 5,
+              "certified_frac": 1.0,
+              "median_draws_used": 1600.0,
+              "max_draws_used": 3200,
+              "median_regret_bound": 0.0428170254651497,
+              "max_regret_bound": 0.045859634525622986,
+              "seconds_total": 502.54
+            },
+            "0.02": {
+              "k": 5,
+              "certified_count": 5,
+              "certified_frac": 1.0,
+              "median_draws_used": 6400.0,
+              "max_draws_used": 6400,
+              "median_regret_bound": 0.012299193077167515,
+              "max_regret_bound": 0.01670399851259135,
+              "seconds_total": 1787.373
+            }
+          }
+        },
+        "betting": {
+          "k": 5,
+          "envelope_size": 31,
+          "fixed_median_regret_bound": 0.06715548160038676,
+          "fixed_max_regret_bound": 0.0699355842924354,
+          "fixed_seconds_total": 52.425,
+          "doubling": {
+            "0.05": {
+              "k": 5,
+              "certified_count": 5,
+              "certified_frac": 1.0,
+              "median_draws_used": 800.0,
+              "max_draws_used": 800,
+              "median_regret_bound": 0.03350705278399528,
+              "max_regret_bound": 0.03987415804312396,
+              "seconds_total": 149.016
+            },
+            "0.02": {
+              "k": 5,
+              "certified_count": 5,
+              "certified_frac": 1.0,
+              "median_draws_used": 1600.0,
+              "max_draws_used": 3200,
+              "median_regret_bound": 0.016496356565368554,
+              "max_regret_bound": 0.01942018933880168,
+              "seconds_total": 376.906
+            }
+          }
+        }
+      },
+      "seconds_total": 2932.057
+    }
+  },
+  "predictions": {
+    "B1": {
+      "description": "median D=400 regret_bound with betting <= 0.7 x bernstein in >= 3 of 4 cases",
+      "cases_meeting_ratio": 4,
+      "verdict": "HIT"
+    },
+    "B2": {
+      "description": "at eps=0.05, betting certifies at least as many seeds as bernstein in every tested case",
+      "per_case": {
+        "P16-C1": true,
+        "P16-C5": true
+      },
+      "verdict": "HIT"
+    }
+  },
+  "rows": [
+    {
+      "case": "P16-C1",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.15924430529232386,
+            "envelope_size": 31,
+            "value": 0.5886422588641785,
+            "se": 0.014268228485238399,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.5406
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04834763026153059,
+              "envelope_size": 31,
+              "value": 0.5727663289464867,
+              "se": 0.00707062053806633,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.7203
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.01645363623890159,
+              "envelope_size": 31,
+              "value": 0.578860785969696,
+              "se": 0.003567998948492422,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.4937
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.08609913845740108,
+            "envelope_size": 31,
+            "value": 0.5886422588641785,
+            "se": 0.014268228485238399,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.7692
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.04137176449580923,
+              "envelope_size": 31,
+              "value": 0.5626084165767176,
+              "se": 0.01007476414332113,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 1.9581
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.01626127098299013,
+              "envelope_size": 31,
+              "value": 0.5774406843735498,
+              "se": 0.005008685234739106,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 10.3403
+            }
+          }
+        }
+      },
+      "seconds_total": 40.8491
+    },
+    {
+      "case": "P16-C1",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14270681890121117,
+            "envelope_size": 31,
+            "value": 0.8565910545281343,
+            "se": 0.013018900918234485,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.5875
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04648534585933534,
+              "envelope_size": 31,
+              "value": 0.856727466003948,
+              "se": 0.0065819966557861525,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.8838
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.00957978485316025,
+              "envelope_size": 31,
+              "value": 0.8550439154085503,
+              "se": 0.003294991939825736,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.6338
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06955568438496516,
+            "envelope_size": 31,
+            "value": 0.8565910545281343,
+            "se": 0.013018900918234485,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6439
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03009856338884242,
+              "envelope_size": 31,
+              "value": 0.8580884001913863,
+              "se": 0.009188340336670684,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 2.0551
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.018721864893600892,
+              "envelope_size": 31,
+              "value": 0.856727466003948,
+              "se": 0.0065819966557861525,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.7945
+            }
+          }
+        }
+      },
+      "seconds_total": 35.6239
+    },
+    {
+      "case": "P16-C1",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13677867945998626,
+            "envelope_size": 31,
+            "value": 0.7444555398138651,
+            "se": 0.013536046856212198,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.5946
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04980783391386333,
+              "envelope_size": 31,
+              "value": 0.7162484380503742,
+              "se": 0.006897860643659606,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 4.9078
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.011866247142853753,
+              "envelope_size": 31,
+              "value": 0.7123907747322069,
+              "se": 0.0034939811726978367,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 22.5016
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06508213042019027,
+            "envelope_size": 31,
+            "value": 0.7444555398138651,
+            "se": 0.013536046856212198,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.6345
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.0406007842789949,
+              "envelope_size": 31,
+              "value": 0.729417389354725,
+              "se": 0.009272208580936584,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.0645
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.01076474646258798,
+              "envelope_size": 31,
+              "value": 0.717745151593729,
+              "se": 0.004839354597174656,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 10.3929
+            }
+          }
+        }
+      },
+      "seconds_total": 41.1223
+    },
+    {
+      "case": "P16-C1",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13503602107940005,
+            "envelope_size": 31,
+            "value": 0.4464752662275772,
+            "se": 0.011759233041726045,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.6017
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04812434457006974,
+              "envelope_size": 31,
+              "value": 0.44473753418366657,
+              "se": 0.005996912897670432,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                4,
+                9
+              ],
+              "seconds": 5.0287
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.015518118850459409,
+              "envelope_size": 31,
+              "value": 0.4427711715680468,
+              "se": 0.002955048844349147,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 22.7859
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06609705344691638,
+            "envelope_size": 31,
+            "value": 0.4464752662275772,
+            "se": 0.011759233041726045,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.5817
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03911649102336913,
+              "envelope_size": 31,
+              "value": 0.44594872319552054,
+              "se": 0.008375559873261038,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.1184
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.011626462571417008,
+              "envelope_size": 31,
+              "value": 0.4443273598991969,
+              "se": 0.004191662883195679,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 10.4699
+            }
+          }
+        }
+      },
+      "seconds_total": 41.6105
+    },
+    {
+      "case": "P16-C1",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.16019867200612672,
+            "envelope_size": 31,
+            "value": 0.65805076775896,
+            "se": 0.013246790427210864,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              4,
+              9
+            ],
+            "seconds": 0.5761
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.045828598002704675,
+              "envelope_size": 31,
+              "value": 0.6545316241960699,
+              "se": 0.006852956992887936,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 4.8
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.013176412054827388,
+              "envelope_size": 31,
+              "value": 0.6475037001323721,
+              "se": 0.003466054165631903,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 22.4818
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.08711846865221805,
+            "envelope_size": 31,
+            "value": 0.65805076775896,
+            "se": 0.013246790427210864,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              4,
+              9
+            ],
+            "seconds": 0.644
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03562000344658737,
+              "envelope_size": 31,
+              "value": 0.6560121512890383,
+              "se": 0.009512556014749415,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 1.9933
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.019642441262961982,
+              "envelope_size": 31,
+              "value": 0.6545316241960699,
+              "se": 0.006852956992887936,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 4.8108
+            }
+          }
+        }
+      },
+      "seconds_total": 35.3288
+    },
+    {
+      "case": "P16-C1",
+      "seed": 5,
+      "crn_seed": 7000005,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14191991335470625,
+            "envelope_size": 31,
+            "value": 0.6075029924436882,
+            "se": 0.015762363081526044,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.5727
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04509313983068777,
+              "envelope_size": 31,
+              "value": 0.6096041646516965,
+              "se": 0.007923987525375476,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.9003
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.011093337079282284,
+              "envelope_size": 31,
+              "value": 0.6108151199365589,
+              "se": 0.003961854577647269,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.6482
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06846943771662774,
+            "envelope_size": 31,
+            "value": 0.6075029924436882,
+            "se": 0.015762363081526044,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6401
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.04281632812009741,
+              "envelope_size": 31,
+              "value": 0.6048127714389013,
+              "se": 0.011459919066097408,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 2.0791
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.017425259650871647,
+              "envelope_size": 31,
+              "value": 0.6096041646516965,
+              "se": 0.007923987525375476,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.8117
+            }
+          }
+        }
+      },
+      "seconds_total": 35.6742
+    },
+    {
+      "case": "P16-C1",
+      "seed": 6,
+      "crn_seed": 7000006,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13930788740374775,
+            "envelope_size": 31,
+            "value": 0.7802584629553826,
+            "se": 0.011856647944508646,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6799
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.03931677394711535,
+              "envelope_size": 31,
+              "value": 0.7646721875534941,
+              "se": 0.006483254382001773,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.9651
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.016502433954841855,
+              "envelope_size": 31,
+              "value": 0.7531379677370942,
+              "se": 0.004800340977560304,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 10.3919
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06712865211285457,
+            "envelope_size": 31,
+            "value": 0.7802584629553826,
+            "se": 0.011856647944508646,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.7033
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.02762353683725908,
+              "envelope_size": 31,
+              "value": 0.764034440535919,
+              "se": 0.009263381934909541,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 2.2676
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.01270700310371686,
+              "envelope_size": 31,
+              "value": 0.7646721875534941,
+              "se": 0.006483254382001773,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 5.4905
+            }
+          }
+        }
+      },
+      "seconds_total": 24.519
+    },
+    {
+      "case": "P16-C1",
+      "seed": 7,
+      "crn_seed": 7000007,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13275640288413598,
+            "envelope_size": 31,
+            "value": 0.7342999989521215,
+            "se": 0.012670279138173961,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.7154
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.03960146360527855,
+              "envelope_size": 31,
+              "value": 0.7304004157062384,
+              "se": 0.0065058799121265835,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 5.0324
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.018671084707524717,
+              "envelope_size": 31,
+              "value": 0.7161628795418159,
+              "se": 0.00479995676765895,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 10.4709
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06186983278960623,
+            "envelope_size": 31,
+            "value": 0.7342999989521215,
+            "se": 0.012670279138173961,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.7298
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.028265294539914186,
+              "envelope_size": 31,
+              "value": 0.7299945644492388,
+              "se": 0.009314237265262773,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 2.2721
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.012980456850674903,
+              "envelope_size": 31,
+              "value": 0.7304004157062384,
+              "se": 0.0065058799121265835,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 5.5745
+            }
+          }
+        }
+      },
+      "seconds_total": 24.8152
+    },
+    {
+      "case": "P16-C1",
+      "seed": 8,
+      "crn_seed": 7000008,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13899597076650966,
+            "envelope_size": 31,
+            "value": 0.6337337348580719,
+            "se": 0.014814578071155746,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.7699
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04649551996761824,
+              "envelope_size": 31,
+              "value": 0.6418963953067803,
+              "se": 0.0070785063754096895,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 5.0389
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.01453683793170549,
+              "envelope_size": 31,
+              "value": 0.6328294868870937,
+              "se": 0.0035987986437895523,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 22.4447
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06917022682567292,
+            "envelope_size": 31,
+            "value": 0.6337337348580719,
+            "se": 0.014814578071155746,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 1.4257
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.037467726212405954,
+              "envelope_size": 31,
+              "value": 0.6311428420423874,
+              "se": 0.010205253938396214,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 3.3579
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.019874133178458236,
+              "envelope_size": 31,
+              "value": 0.6418963953067803,
+              "se": 0.0070785063754096895,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 5.9131
+            }
+          }
+        }
+      },
+      "seconds_total": 38.9736
+    },
+    {
+      "case": "P16-C1",
+      "seed": 9,
+      "crn_seed": 7000009,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1408886650973773,
+            "envelope_size": 31,
+            "value": 0.4966805611199409,
+            "se": 0.011164882177980655,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.7171
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.045351067192329814,
+              "envelope_size": 31,
+              "value": 0.4997225317008895,
+              "se": 0.005409424759333203,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 4.6798
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.015260668125257075,
+              "envelope_size": 31,
+              "value": 0.5006318041243998,
+              "se": 0.00267585282268657,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 24.3184
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07039903571842614,
+            "envelope_size": 31,
+            "value": 0.4966805611199409,
+            "se": 0.011164882177980655,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.9445
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03660447822439308,
+              "envelope_size": 31,
+              "value": 0.502034631957594,
+              "se": 0.007579430027885186,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.4587
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.01874729909332954,
+              "envelope_size": 31,
+              "value": 0.4997225317008895,
+              "se": 0.005409424759333203,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 5.5582
+            }
+          }
+        }
+      },
+      "seconds_total": 38.7014
+    },
+    {
+      "case": "P16-C1",
+      "seed": 10,
+      "crn_seed": 7000010,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13725843937118273,
+            "envelope_size": 31,
+            "value": 0.6600966427293204,
+            "se": 0.014192208947654272,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6606
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.047676158534879075,
+              "envelope_size": 31,
+              "value": 0.6771492080288527,
+              "se": 0.006842106245105827,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.849
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.013284917254241843,
+              "envelope_size": 31,
+              "value": 0.6665322592579315,
+              "se": 0.0034827014530045474,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 24.5692
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06614232087434455,
+            "envelope_size": 31,
+            "value": 0.6600966427293204,
+            "se": 0.014192208947654272,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.8497
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.041121235319591234,
+              "envelope_size": 31,
+              "value": 0.669486720917162,
+              "se": 0.009709138915223361,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.4385
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.010296023406377655,
+              "envelope_size": 31,
+              "value": 0.6686589457944696,
+              "se": 0.004907188513419463,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 11.6483
+            }
+          }
+        }
+      },
+      "seconds_total": 45.0406
+    },
+    {
+      "case": "P16-C1",
+      "seed": 11,
+      "crn_seed": 7000011,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1432097365842201,
+            "envelope_size": 31,
+            "value": 0.6716498479027001,
+            "se": 0.013552730421275824,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6114
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.043337591493061746,
+              "envelope_size": 31,
+              "value": 0.6665623457432548,
+              "se": 0.006850638902788318,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 4.8767
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.008713153102278558,
+              "envelope_size": 31,
+              "value": 0.660406454938365,
+              "se": 0.0034759448309050938,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 24.7103
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07119779743505292,
+            "envelope_size": 31,
+            "value": 0.6716498479027001,
+            "se": 0.013552730421275824,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.8005
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.030532546970129984,
+              "envelope_size": 31,
+              "value": 0.6672467721969917,
+              "se": 0.009638416430482275,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 2.3928
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.0168990068909239,
+              "envelope_size": 31,
+              "value": 0.6665623457432548,
+              "se": 0.006850638902788318,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 5.419
+            }
+          }
+        }
+      },
+      "seconds_total": 38.8323
+    },
+    {
+      "case": "P16-C1",
+      "seed": 12,
+      "crn_seed": 7000012,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1454339227828492,
+            "envelope_size": 31,
+            "value": 0.5684247596560861,
+            "se": 0.014108108489571674,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.9526
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04773806752023695,
+              "envelope_size": 31,
+              "value": 0.5706231176084506,
+              "se": 0.0070172942018076655,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 7.0492
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.011360948058685481,
+              "envelope_size": 31,
+              "value": 0.5742241095532438,
+              "se": 0.0034708726263801525,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 23.781
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07192348433499374,
+            "envelope_size": 31,
+            "value": 0.5684247596560861,
+            "se": 0.014108108489571674,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.9469
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.04349009819260331,
+              "envelope_size": 31,
+              "value": 0.5720657511274506,
+              "se": 0.009881987162105236,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 2.359
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.01020638585172614,
+              "envelope_size": 31,
+              "value": 0.5744307090802981,
+              "se": 0.004923700657753665,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 11.2002
+            }
+          }
+        }
+      },
+      "seconds_total": 46.3117
+    },
+    {
+      "case": "P16-C1",
+      "seed": 13,
+      "crn_seed": 7000013,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13827999251826353,
+            "envelope_size": 31,
+            "value": 0.724278209201841,
+            "se": 0.014436987855481306,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.9463
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.03729003649959531,
+              "envelope_size": 31,
+              "value": 0.7260731382559772,
+              "se": 0.00704080969565825,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 6.961
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.018579653527579083,
+              "envelope_size": 31,
+              "value": 0.7288915948062601,
+              "se": 0.004907168374898709,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 12.0497
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.0677964937328314,
+            "envelope_size": 31,
+            "value": 0.724278209201841,
+            "se": 0.014436987855481306,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.7987
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.02442635550311368,
+              "envelope_size": 31,
+              "value": 0.7152488563373999,
+              "se": 0.010317428822174741,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 2.4013
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.010726494933248107,
+              "envelope_size": 31,
+              "value": 0.7260731382559772,
+              "se": 0.00704080969565825,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 5.3747
+            }
+          }
+        }
+      },
+      "seconds_total": 28.5575
+    },
+    {
+      "case": "P16-C1",
+      "seed": 14,
+      "crn_seed": 7000014,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14279909839702223,
+            "envelope_size": 31,
+            "value": 0.6392626301894621,
+            "se": 0.013473119246557932,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.819
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.030427059299298453,
+              "envelope_size": 31,
+              "value": 0.6140361745332141,
+              "se": 0.004851271666296771,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 11.5439
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.014050512060881312,
+              "envelope_size": 31,
+              "value": 0.6188071528756722,
+              "se": 0.0034361375066359833,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.8008
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06923835769894354,
+            "envelope_size": 31,
+            "value": 0.6392626301894621,
+            "se": 0.013473119246557932,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6987
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.04079538596583326,
+              "envelope_size": 31,
+              "value": 0.6232083891071768,
+              "se": 0.009388366562125293,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.2798
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.015513382642401865,
+              "envelope_size": 31,
+              "value": 0.6140361745332141,
+              "se": 0.004851271666296771,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 10.9096
+            }
+          }
+        }
+      },
+      "seconds_total": 49.0726
+    },
+    {
+      "case": "P16-C1",
+      "seed": 15,
+      "crn_seed": 7000015,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1460445751939809,
+            "envelope_size": 31,
+            "value": 0.6215052769841327,
+            "se": 0.01298985222717367,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.8146
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.041404151223949616,
+              "envelope_size": 31,
+              "value": 0.6282793585511935,
+              "se": 0.006592404983332308,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 5.4689
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.01987401403094935,
+              "envelope_size": 31,
+              "value": 0.619820953549672,
+              "se": 0.0047949031870688896,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 11.5243
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07265244796518641,
+            "envelope_size": 31,
+            "value": 0.6215052769841327,
+            "se": 0.01298985222717367,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.7204
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03979131965625178,
+              "envelope_size": 31,
+              "value": 0.6241067117481787,
+              "se": 0.009437429289240023,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.3674
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.014427812049802594,
+              "envelope_size": 31,
+              "value": 0.6282793585511935,
+              "se": 0.006592404983332308,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 5.2691
+            }
+          }
+        }
+      },
+      "seconds_total": 26.1909
+    },
+    {
+      "case": "P16-C1",
+      "seed": 16,
+      "crn_seed": 7000016,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14606022204307695,
+            "envelope_size": 31,
+            "value": 0.5897607441756388,
+            "se": 0.013744198182549692,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.7635
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.026543323596361516,
+              "envelope_size": 31,
+              "value": 0.6021695749116595,
+              "se": 0.004864533025704567,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 11.8138
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.014815350195313598,
+              "envelope_size": 31,
+              "value": 0.5991953369224043,
+              "se": 0.0034460677759358778,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.1541
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07359057516692205,
+            "envelope_size": 31,
+            "value": 0.5897607441756388,
+            "se": 0.013744198182549692,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.796
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.041312240441764715,
+              "envelope_size": 31,
+              "value": 0.5954525157119737,
+              "se": 0.009850185281402513,
+              "evaluated": 6,
+              "counts": [
+                5,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.2054
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.011838814211902577,
+              "envelope_size": 31,
+              "value": 0.6021695749116595,
+              "se": 0.004864533025704567,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 10.072
+            }
+          }
+        }
+      },
+      "seconds_total": 47.8315
+    },
+    {
+      "case": "P16-C1",
+      "seed": 17,
+      "crn_seed": 7000017,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14086959969543736,
+            "envelope_size": 31,
+            "value": 0.40505895430300753,
+            "se": 0.011021944845032484,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.8315
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.02747064281430387,
+              "envelope_size": 31,
+              "value": 0.3998014159239881,
+              "se": 0.003875110861987156,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 11.6893
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.014617595999968954,
+              "envelope_size": 31,
+              "value": 0.3980998567824645,
+              "se": 0.0027724991409402476,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 22.2968
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06798176581842437,
+            "envelope_size": 31,
+            "value": 0.40505895430300753,
+            "se": 0.011021944845032484,
+            "evaluated": 6,
+            "counts": [
+              5,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "seconds": 0.7706
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03710395126261802,
+              "envelope_size": 31,
+              "value": 0.4059549432330236,
+              "se": 0.007849590944745239,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 2.1355
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.012577154932640564,
+              "envelope_size": 31,
+              "value": 0.3998014159239881,
+              "se": 0.003875110861987156,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 9.6289
+            }
+          }
+        }
+      },
+      "seconds_total": 47.379
+    },
+    {
+      "case": "P16-C1",
+      "seed": 18,
+      "crn_seed": 7000018,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14948122380209267,
+            "envelope_size": 31,
+            "value": 0.6364666758678316,
+            "se": 0.015061647204382009,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.8249
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.030698482655621084,
+              "envelope_size": 31,
+              "value": 0.6319275792325948,
+              "se": 0.005321020188469305,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 11.8149
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.01685331408609382,
+              "envelope_size": 31,
+              "value": 0.6335261678433842,
+              "se": 0.003755522606242446,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 21.7639
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07625929779249672,
+            "envelope_size": 31,
+            "value": 0.6364666758678316,
+            "se": 0.015061647204382009,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              4,
+              9,
+              4
+            ],
+            "seconds": 0.6929
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.043936359383662575,
+              "envelope_size": 31,
+              "value": 0.626178158645485,
+              "se": 0.010694700207760798,
+              "evaluated": 6,
+              "counts": [
+                0,
+                9,
+                4,
+                4,
+                4,
+                4
+              ],
+              "seconds": 2.015
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.01575021518616699,
+              "envelope_size": 31,
+              "value": 0.6319275792325948,
+              "se": 0.005321020188469305,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                4,
+                9,
+                4
+              ],
+              "seconds": 9.5376
+            }
+          }
+        }
+      },
+      "seconds_total": 46.6732
+    },
+    {
+      "case": "P16-C1",
+      "seed": 19,
+      "crn_seed": 7000019,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.12695483698589827,
+            "envelope_size": 31,
+            "value": 0.6984709691734239,
+            "se": 0.014104135174204429,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.732
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.025647508312411627,
+              "envelope_size": 31,
+              "value": 0.7010318106116133,
+              "se": 0.006874608779249424,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 5.1864
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.005013427220517279,
+              "envelope_size": 31,
+              "value": 0.7062007686807916,
+              "se": 0.004841844810454697,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 10.6843
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.054794944377816596,
+            "envelope_size": 31,
+            "value": 0.6984709691734239,
+            "se": 0.014104135174204429,
+            "evaluated": 6,
+            "counts": [
+              0,
+              4,
+              4,
+              9,
+              4,
+              4
+            ],
+            "seconds": 0.7155
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.01606167763311216,
+              "envelope_size": 31,
+              "value": 0.7002226047802188,
+              "se": 0.009881824180800277,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 1.989
+            },
+            "0.02": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.01606167763311216,
+              "envelope_size": 31,
+              "value": 0.7002226047802188,
+              "se": 0.009881824180800277,
+              "evaluated": 6,
+              "counts": [
+                0,
+                4,
+                4,
+                9,
+                4,
+                4
+              ],
+              "seconds": 1.9711
+            }
+          }
+        }
+      },
+      "seconds_total": 21.2996
+    },
+    {
+      "case": "P16-C2",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13673247603464891,
+            "envelope_size": 31,
+            "value": 0.684254547659207,
+            "se": 0.014874677008486981,
+            "evaluated": 31,
+            "counts": [
+              17,
+              22,
+              17,
+              17,
+              16,
+              11
+            ],
+            "seconds": 65.9923
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06735646132686506,
+            "envelope_size": 31,
+            "value": 0.684254547659207,
+            "se": 0.014874677008486981,
+            "evaluated": 31,
+            "counts": [
+              17,
+              22,
+              17,
+              17,
+              16,
+              11
+            ],
+            "seconds": 62.6548
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 128.6972
+    },
+    {
+      "case": "P16-C2",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14134278685134938,
+            "envelope_size": 31,
+            "value": 0.6405527426218436,
+            "se": 0.013392351785616976,
+            "evaluated": 31,
+            "counts": [
+              17,
+              17,
+              17,
+              12,
+              16,
+              21
+            ],
+            "seconds": 63.781
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07009841232024118,
+            "envelope_size": 31,
+            "value": 0.6405527426218436,
+            "se": 0.013392351785616976,
+            "evaluated": 31,
+            "counts": [
+              17,
+              17,
+              17,
+              12,
+              16,
+              21
+            ],
+            "seconds": 63.2483
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 127.0704
+    },
+    {
+      "case": "P16-C2",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13083288211900762,
+            "envelope_size": 31,
+            "value": 0.8172017537062866,
+            "se": 0.012453792106071487,
+            "evaluated": 31,
+            "counts": [
+              22,
+              17,
+              17,
+              17,
+              11,
+              16
+            ],
+            "seconds": 64.2703
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06675754732668576,
+            "envelope_size": 31,
+            "value": 0.8172017537062866,
+            "se": 0.012453792106071487,
+            "evaluated": 31,
+            "counts": [
+              22,
+              17,
+              17,
+              17,
+              11,
+              16
+            ],
+            "seconds": 63.4534
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 127.7638
+    },
+    {
+      "case": "P16-C2",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14344377910605002,
+            "envelope_size": 31,
+            "value": 0.6029090871055603,
+            "se": 0.014617063336452305,
+            "evaluated": 31,
+            "counts": [
+              17,
+              12,
+              17,
+              17,
+              21,
+              16
+            ],
+            "seconds": 63.4494
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07083286963817756,
+            "envelope_size": 31,
+            "value": 0.6029090871055603,
+            "se": 0.014617063336452305,
+            "evaluated": 31,
+            "counts": [
+              17,
+              12,
+              17,
+              17,
+              21,
+              16
+            ],
+            "seconds": 62.8639
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 126.3516
+    },
+    {
+      "case": "P16-C2",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14494550791715888,
+            "envelope_size": 31,
+            "value": 0.676842748422593,
+            "se": 0.014058507593397825,
+            "evaluated": 31,
+            "counts": [
+              12,
+              17,
+              17,
+              17,
+              16,
+              21
+            ],
+            "seconds": 62.6597
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.07273981838291606,
+            "envelope_size": 31,
+            "value": 0.676842748422593,
+            "se": 0.014058507593397825,
+            "evaluated": 31,
+            "counts": [
+              12,
+              17,
+              17,
+              17,
+              16,
+              21
+            ],
+            "seconds": 62.7285
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 125.4222
+    },
+    {
+      "case": "P16-C3",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.18681698373684225,
+            "envelope_size": 73,
+            "value": 0.6106606400304799,
+            "se": 0.01349344788061517,
+            "evaluated": 73,
+            "counts": [
+              6,
+              1,
+              6,
+              6,
+              6,
+              5,
+              5,
+              10,
+              5
+            ],
+            "seconds": 72.0886
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.10323491407385207,
+            "envelope_size": 73,
+            "value": 0.6106606400304799,
+            "se": 0.01349344788061517,
+            "evaluated": 73,
+            "counts": [
+              6,
+              1,
+              6,
+              6,
+              6,
+              5,
+              5,
+              10,
+              5
+            ],
+            "seconds": 72.8525
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 144.9846
+    },
+    {
+      "case": "P16-C3",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.17258340192002425,
+            "envelope_size": 73,
+            "value": 0.5780808059893541,
+            "se": 0.013689173727274361,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              11,
+              5,
+              0,
+              5,
+              5
+            ],
+            "seconds": 73.4773
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.08564395292185477,
+            "envelope_size": 73,
+            "value": 0.5780808059893541,
+            "se": 0.013689173727274361,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              11,
+              5,
+              0,
+              5,
+              5
+            ],
+            "seconds": 74.2002
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 147.7277
+    },
+    {
+      "case": "P16-C3",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.16926240852320415,
+            "envelope_size": 73,
+            "value": 0.8567059169870263,
+            "se": 0.01124483176541571,
+            "evaluated": 73,
+            "counts": [
+              1,
+              11,
+              6,
+              6,
+              6,
+              5,
+              5,
+              5,
+              5
+            ],
+            "seconds": 74.378
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.08230678887885688,
+            "envelope_size": 73,
+            "value": 0.8567059169870263,
+            "se": 0.01124483176541571,
+            "evaluated": 73,
+            "counts": [
+              1,
+              11,
+              6,
+              6,
+              6,
+              5,
+              5,
+              5,
+              5
+            ],
+            "seconds": 73.7155
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 148.137
+    },
+    {
+      "case": "P16-C3",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.16288362336006781,
+            "envelope_size": 73,
+            "value": 0.5905888889670919,
+            "se": 0.013552371057518123,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              1,
+              5,
+              5,
+              10,
+              5
+            ],
+            "seconds": 74.5328
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.08049986345284155,
+            "envelope_size": 73,
+            "value": 0.5905888889670919,
+            "se": 0.013552371057518123,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              1,
+              5,
+              5,
+              10,
+              5
+            ],
+            "seconds": 74.1678
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 148.7428
+    },
+    {
+      "case": "P16-C3",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1832980247644234,
+            "envelope_size": 73,
+            "value": 0.7921654498553403,
+            "se": 0.013540111832443472,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              5,
+              5,
+              10,
+              0
+            ],
+            "seconds": 74.1039
+          },
+          "doubling": {}
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.09673495953942557,
+            "envelope_size": 73,
+            "value": 0.7921654498553403,
+            "se": 0.013540111832443472,
+            "evaluated": 73,
+            "counts": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              5,
+              5,
+              10,
+              0
+            ],
+            "seconds": 73.614
+          },
+          "doubling": {}
+        }
+      },
+      "seconds_total": 147.762
+    },
+    {
+      "case": "P16-C5",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13302336133666717,
+            "envelope_size": 31,
+            "value": 0.4294742607210521,
+            "se": 0.012685037880010089,
+            "evaluated": 31,
+            "counts": [
+              14,
+              9,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 13.6115
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04292107269254126,
+              "envelope_size": 31,
+              "value": 0.44376048191202827,
+              "se": 0.006225055769029189,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 89.0876
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.012299193077167515,
+              "envelope_size": 31,
+              "value": 0.44514164997486083,
+              "se": 0.003143953051421055,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 356.1905
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06685810637939839,
+            "envelope_size": 31,
+            "value": 0.4294742607210521,
+            "se": 0.012685037880010089,
+            "evaluated": 31,
+            "counts": [
+              14,
+              9,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 11.9181
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.033096832887566985,
+              "envelope_size": 31,
+              "value": 0.43300468679913395,
+              "se": 0.00892002954605506,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 35.5863
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.017301840942820213,
+              "envelope_size": 31,
+              "value": 0.44376048191202827,
+              "se": 0.006225055769029189,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 79.8617
+            }
+          }
+        }
+      },
+      "seconds_total": 586.2813
+    },
+    {
+      "case": "P16-C5",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.14155251777500655,
+            "envelope_size": 31,
+            "value": 0.3211086553408481,
+            "se": 0.011174751308009259,
+            "evaluated": 31,
+            "counts": [
+              4,
+              14,
+              8,
+              8,
+              8,
+              8
+            ],
+            "seconds": 13.6451
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.02981384939946703,
+              "envelope_size": 31,
+              "value": 0.3171342559760182,
+              "se": 0.0038992344691900814,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                8,
+                3,
+                8,
+                13
+              ],
+              "seconds": 183.5639
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.01670399851259135,
+              "envelope_size": 31,
+              "value": 0.3164437934601069,
+              "se": 0.002710267428863252,
+              "evaluated": 31,
+              "counts": [
+                9,
+                14,
+                8,
+                3,
+                8,
+                8
+              ],
+              "seconds": 361.4902
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.0699355842924354,
+            "envelope_size": 31,
+            "value": 0.3211086553408481,
+            "se": 0.011174751308009259,
+            "evaluated": 31,
+            "counts": [
+              4,
+              14,
+              8,
+              8,
+              8,
+              8
+            ],
+            "seconds": 10.3729
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03987415804312396,
+              "envelope_size": 31,
+              "value": 0.3129077077368745,
+              "se": 0.007752585688984094,
+              "evaluated": 31,
+              "counts": [
+                4,
+                9,
+                8,
+                8,
+                8,
+                13
+              ],
+              "seconds": 28.3707
+            },
+            "0.02": {
+              "draws_used": 3200,
+              "certified": true,
+              "regret_bound": 0.014956476895344012,
+              "envelope_size": 31,
+              "value": 0.3171342559760182,
+              "se": 0.0038992344691900814,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                8,
+                3,
+                8,
+                13
+              ],
+              "seconds": 106.4336
+            }
+          }
+        }
+      },
+      "seconds_total": 703.9004
+    },
+    {
+      "case": "P16-C5",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13203297834586009,
+            "envelope_size": 31,
+            "value": 0.27948934630513617,
+            "se": 0.00839622476755192,
+            "evaluated": 31,
+            "counts": [
+              9,
+              9,
+              3,
+              8,
+              8,
+              13
+            ],
+            "seconds": 13.4471
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.04133710537381661,
+              "envelope_size": 31,
+              "value": 0.28779382258269925,
+              "se": 0.00435023754287234,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 77.3771
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.011675293006056308,
+              "envelope_size": 31,
+              "value": 0.2848043267178867,
+              "se": 0.002170855167924967,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 356.4252
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06612862180712169,
+            "envelope_size": 31,
+            "value": 0.27948934630513617,
+            "se": 0.00839622476755192,
+            "evaluated": 31,
+            "counts": [
+              9,
+              9,
+              3,
+              8,
+              8,
+              13
+            ],
+            "seconds": 11.8748
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.0333673310604421,
+              "envelope_size": 31,
+              "value": 0.28800365189883237,
+              "se": 0.006251217085161519,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 28.5597
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.016496356565368554,
+              "envelope_size": 31,
+              "value": 0.28779382258269925,
+              "se": 0.00435023754287234,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 65.102
+            }
+          }
+        }
+      },
+      "seconds_total": 552.8097
+    },
+    {
+      "case": "P16-C5",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.1375972438195379,
+            "envelope_size": 31,
+            "value": 0.3464498743328943,
+            "se": 0.012540347946268852,
+            "evaluated": 31,
+            "counts": [
+              9,
+              14,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 11.8618
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.0428170254651497,
+              "envelope_size": 31,
+              "value": 0.3408365329708468,
+              "se": 0.006267385495168053,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 76.8116
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.012233674339980807,
+              "envelope_size": 31,
+              "value": 0.34232165478126303,
+              "se": 0.0030958808721448204,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 358.2607
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06899625661066626,
+            "envelope_size": 31,
+            "value": 0.3464498743328943,
+            "se": 0.012540347946268852,
+            "evaluated": 31,
+            "counts": [
+              9,
+              14,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 9.1165
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.03350705278399528,
+              "envelope_size": 31,
+              "value": 0.34386689933583603,
+              "se": 0.009034201419304097,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 28.4891
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.016422593512668122,
+              "envelope_size": 31,
+              "value": 0.3408365329708468,
+              "se": 0.006267385495168053,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 62.6163
+            }
+          }
+        }
+      },
+      "seconds_total": 547.1809
+    },
+    {
+      "case": "P16-C5",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "by_cs": {
+        "bernstein": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.13562311035954727,
+            "envelope_size": 31,
+            "value": 0.41082423661730316,
+            "se": 0.011074079569188443,
+            "evaluated": 31,
+            "counts": [
+              14,
+              9,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 11.1086
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.045859634525622986,
+              "envelope_size": 31,
+              "value": 0.40741709991012615,
+              "se": 0.005612053159106617,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 75.6999
+            },
+            "0.02": {
+              "draws_used": 6400,
+              "certified": true,
+              "regret_bound": 0.012629878023443834,
+              "envelope_size": 31,
+              "value": 0.40428743996912603,
+              "se": 0.002818211631592055,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 355.0065
+            }
+          }
+        },
+        "betting": {
+          "fixed": {
+            "draws": 400,
+            "regret_bound": 0.06715548160038676,
+            "envelope_size": 31,
+            "value": 0.41082423661730316,
+            "se": 0.011074079569188443,
+            "evaluated": 31,
+            "counts": [
+              14,
+              9,
+              3,
+              8,
+              8,
+              8
+            ],
+            "seconds": 9.1432
+          },
+          "doubling": {
+            "0.05": {
+              "draws_used": 800,
+              "certified": true,
+              "regret_bound": 0.035130712584953136,
+              "envelope_size": 31,
+              "value": 0.41754674973570355,
+              "se": 0.007953417096038588,
+              "evaluated": 31,
+              "counts": [
+                14,
+                9,
+                3,
+                8,
+                8,
+                8
+              ],
+              "seconds": 28.0097
+            },
+            "0.02": {
+              "draws_used": 1600,
+              "certified": true,
+              "regret_bound": 0.01942018933880168,
+              "envelope_size": 31,
+              "value": 0.40741709991012615,
+              "se": 0.005612053159106617,
+              "evaluated": 31,
+              "counts": [
+                9,
+                9,
+                3,
+                8,
+                8,
+                13
+              ],
+              "seconds": 62.8928
+            }
+          }
+        }
+      },
+      "seconds_total": 541.8846
+    }
+  ]
+}

@@ -31,7 +31,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Unweighted deterministic `logdet` and `diversity` selection on frozen LLM embeddings loses to uniform random sampling across both intent benchmarks and a prospective non-intent benchmark (DBpedia-14), and pre-registered norm/leverage diagnostics (D3/D4) predict that failure before probe training.
+**Claim:** Unweighted deterministic `logdet` and `diversity` selection on frozen LLM embeddings loses to uniform random sampling across both intent benchmarks and a prospective non-intent benchmark (DBpedia-14), and on one prospective dataset with one frozen backbone (SmolLM2-135M), pre-registered norm/leverage diagnostics (D3/D4) flagged that failure before probe training (4/4 warnings; observational association).
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 3 — Ma, Mahoney & Yu (2015):** analyzes randomized importance-weighted leverage sampling in linear regression; does not study unweighted deterministic `logdet`/`diversity` multiclass selection or class-quota ablations.

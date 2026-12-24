@@ -242,6 +242,7 @@ def _isfinite_f(x: float) -> bool:
 
 def _score_envelope(
     Ms: torch.Tensor, Hs: torch.Tensor, criterion: str,
+    metrics: list[tuple[float, float] | None] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """A posteriori score envelopes (l, h) for cholesky_inverse (§311 (a); omega=1e-12 covers n<=9000)."""
     p = Ms.shape[-1]
@@ -260,6 +261,28 @@ def _score_envelope(
     if criterion == "A":
         l = _down(_down((1.0 - _U64) * (1.0 - g)) * _down((1.0 - b).clamp_min(0.0)).square())
         h = _up(_up((1.0 + _U64) * (1.0 + g)) * _up(1.0 + b).square())
+    elif criterion == "I":
+        K_sc = Ms.shape[0]
+        if metrics is None:
+            l = torch.zeros(K_sc, dtype=Ms.dtype, device=Ms.device)
+            h = torch.full((K_sc,), float("inf"), dtype=Ms.dtype, device=Ms.device)
+            return l, h
+        g_i = _up(p * _U64 / _down(1.0 - p * _U64))
+        c_list = []
+        mbad = torch.zeros(K_sc, dtype=torch.bool, device=Ms.device)
+        for k in range(K_sc):
+            mk = metrics[k]
+            if mk is None or not (_isfinite_f(mk[0]) and _isfinite_f(mk[1]) and mk[0] > 0.0 and mk[1] > 0.0):
+                c_list.append(0.0)
+                mbad[k] = True
+            else:
+                c_list.append(float(_up((_up(mk[0] / mk[1])) ** 0.5)))
+        c = Ms.new_tensor(c_list)
+        beta = _up(c * b)
+        d = _up(_up(_up(2.0 * g_i + g_i * g_i) * rp) * _up(c.square()))
+        l = _down(_down(_down(1.0 - _U64) * _down(1.0 - d)) * _down((1.0 - beta).clamp_min(0.0)).square())
+        h = _up(_up(_up(1.0 + _U64) * _up(1.0 + d)) * _up(1.0 + beta).square())
+        ok = ok & ~mbad & torch.isfinite(c) & torch.isfinite(beta) & torch.isfinite(d) & (beta < 1.0) & (d < 1.0)
     else:
         d1 = _up(K.clamp_min(0.0).sqrt() * _up(b + _up(g * _up(1.0 + b))))
         d2 = _up(K * _up(e + _up(_up(_up(1.0 + e) * rp) * _up(2.0 * g + g * g))))
@@ -421,9 +444,12 @@ def _maximin_lazy_upper(
     s: torch.Tensor, Dm: torch.Tensor, lam: torch.Tensor, lam_new: torch.Tensor,
     M: torch.Tensor, N: torch.Tensor, criterion: str,
     l_anc: float | None = None, h_new: float | None = None,
+    B: torch.Tensor | None = None, metrics: list[tuple[float, float] | None] | None = None,
 ) -> torch.Tensor | None:
-    """Per-candidate upper bounds for lazy maximin scans (§310–§311; omega=1e-12 covers n<=9000 ops)."""
+    """Per-candidate upper bounds for lazy maximin scans (§310–§311, §324; omega=1e-12 covers n<=9000 ops)."""
     if l_anc is None or h_new is None:
+        if criterion == "I":
+            return None
         if criterion == "D":
             Lc = torch.linalg.cholesky(M)
             X = torch.linalg.solve_triangular(Lc, N, upper=False)
@@ -451,9 +477,20 @@ def _maximin_lazy_upper(
     denom_l = _down(_down(1.0 - gK) * l_f)
     if denom_l <= 0.0:
         return None
-    rho = _certified_rho(M, N, criterion)
-    if rho is None:
-        return None
+    if criterion == "I":
+        if B is None or metrics is None or any(m is None for m in metrics):
+            return None
+        rho_list = [
+            _certified_rho_i(M[k], N[k], B[k], metrics[k][0], metrics[k][1])
+            for k in range(M.shape[0])
+        ]
+        if any(not _isfinite_f(r) for r in rho_list):
+            return None
+        rho = M.new_tensor(rho_list)
+    else:
+        rho = _certified_rho(M, N, criterion)
+        if rho is None:
+            return None
     S_i = _up(s / denom_l)
     D_i = _up(Dm / l_f)
     b = _up(lam_new * rho)

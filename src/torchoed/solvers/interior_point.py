@@ -5,6 +5,7 @@ import torch
 
 
 from ..certificates.robust import (
+    _certified_b_metric,
     _maximin_evaluate,
     _maximin_lazy_upper,
     _maximin_ratio_certified_a,
@@ -114,7 +115,12 @@ def _maximin_active_set(
         S = torch.cat((S, torch.randint(0, m, (min(n0, m),), generator=gen).to(device=dev))).unique()
     alive = torch.ones(m, dtype=torch.bool, device=dev) if screen else None
     idx = torch.arange(m, device=dev) if screen else None
-    use_lazy = screen and m >= _LAZY_MIN_M and scan == "float64" and criterion in ("D", "A")
+    use_lazy = screen and m >= _LAZY_MIN_M and scan == "float64" and criterion in ("D", "A", "I")
+    metrics = (
+        [_certified_b_metric(B[k]) for k in range(B.shape[0])]
+        if use_lazy and criterion == "I" and B is not None
+        else None
+    )
     s_anc = Dm_anc = M_anc = H_anc = l_anc = lam_anc = None
     lazy_evals: list[int] = []
     best, total_iters = None, 0
@@ -136,10 +142,10 @@ def _maximin_active_set(
                     F[:, idx0], w[idx0], criterion, B, lam, local, bounds,
                     scan=scan, infos=N, return_infos=True,
                 )
-                _, h_envs = _score_envelope(N, cert0["inverses"], criterion)
+                _, h_envs = _score_envelope(N, cert0["inverses"], criterion, metrics=metrics)
                 u = _maximin_lazy_upper(
                     s_anc, Dm_anc, lam_anc, lam, M_anc, N, criterion,
-                    l_anc, float(h_envs.max()),
+                    l_anc, float(h_envs.max()), B=B, metrics=metrics,
                 )
                 if u is not None:
                     x0 = sens0 if criterion == "D" else sens0 / local[:, None]
@@ -171,7 +177,7 @@ def _maximin_active_set(
                     Dm_anc = x_eval.amax(0)
                     M_anc = cert["infos"]
                     H_anc = cert["inverses"]
-                    l_anc = float(_score_envelope(M_anc, H_anc, criterion)[0].min())
+                    l_anc = float(_score_envelope(M_anc, H_anc, criterion, metrics=metrics)[0].min())
                     lam_anc = lam.clone()
             lazy_evals.append(int(eval_idx.numel()))
         else:

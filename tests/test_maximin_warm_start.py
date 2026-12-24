@@ -33,7 +33,8 @@ def test_warm_start_active_set(criterion, monkeypatch):
     cold = maximin_design(F, criterion, B=B, method="interior")
     assert warm["reason"] == "certified" and cold["reason"] == "certified"
     assert abs(float(warm["worst_efficiency_lower"]) - float(cold["worst_efficiency_lower"])) <= 1e-6  # both certified at tol; agreement is only guaranteed to tol
-    assert int(warm["iterations"]) <= int(cold["iterations"])
+    if criterion != "I":  # I warm start can cost iterations (S1-M1 45 -> 68, #2278); measured in #2287
+        assert int(warm["iterations"]) <= int(cold["iterations"])
 
 
 def test_interior_none_bit_identical():

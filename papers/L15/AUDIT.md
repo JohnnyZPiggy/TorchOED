@@ -7,20 +7,22 @@
 
 | Database / Tool | Query | Date | Notes |
 |---|---|---|---|
-| Web search (`search_web`) | `"The Equivalence of Two Extremum Problems" Kiefer Wolfowitz 1960 DOI pages` | 2026-12-24 | Resolved Kiefer & Wolfowitz (1960) |
-| Web search (`search_web`) | `"General Equivalence Theory for Optimum Designs" Kiefer 1974 Annals of Statistics DOI pages` | 2026-12-24 | Resolved Kiefer (1974) |
-| Web search (`search_web`) | `"Optimal Design of Experiments" Pukelsheim 1993 2006 SIAM DOI` | 2026-12-24 | Resolved Pukelsheim (2006 reissue) |
-| Web search (`search_web`) | `"Optimum Experimental Designs, with SAS" Atkinson Donev Tobias 2007 Oxford DOI` | 2026-12-24 | Resolved Atkinson, Donev & Tobias (2007) |
-| Web search (`search_web`) | `"Bayesian Experimental Design: A Review" Chaloner Verdinelli 1995 Statistical Science DOI pages` | 2026-12-24 | Resolved Chaloner & Verdinelli (1995) |
-| Web search (`search_web`) | `"Understanding Black-box Predictions via Influence Functions" "1703.04730" PMLR 70 pages` | 2026-12-24 | Resolved Koh & Liang (2017) |
-| Web search (`search_web`) | `"Coresets for Data-efficient Training of Machine Learning Models" "PMLR 119" pages 6950` | 2026-12-24 | Resolved Mirzasoleiman et al. (2020) |
-| Web search (`search_web`) | `"Coresets via Bilevel Optimization for Continual Learning and Streaming" Borsos 2020 NeurIPS arXiv` | 2026-12-24 | Resolved Borsos, Mutný & Krause (2020) |
-| Web search (`search_web`) | `"GLISTER: Generalization based Data Subset Selection" Killamsetty 2021 AAAI arXiv` | 2026-12-24 | Resolved Killamsetty et al. (2021, AAAI) |
-| Web search (`search_web`) | `"GRAD-MATCH" "Killamsetty" PMLR 139 pages 5464` | 2026-12-24 | Resolved Killamsetty et al. (2021, ICML) |
-| Web search (`search_web`) | `"Gone Fishing: Neural Active Learning with Fisher Embeddings" Ash 2021 NeurIPS arXiv` | 2026-12-24 | Resolved Ash et al. (2021, BAIT) |
-| Web search (`search_web`) | `"LESS: Selecting Influential Data for Targeted Instruction Tuning" Xia 2024 ICML arXiv` | 2026-12-24 | Resolved Xia et al. (2024, LESS) |
+| Publisher page via `search_web` (`siam.org`) | `"10.1137/1.9780898719109" Pukelsheim "Optimal Design of Experiments" SIAM` | 2026-12-24 | Resolved Pukelsheim (2006 reissue) DOI `10.1137/1.9780898719109` on SIAM publisher page |
+| Publisher page via `search_web` (`oup.com`) | `"10.1093/oso/9780199296590.001.0001" Atkinson Donev Tobias "Optimum Experimental Designs, with SAS"` | 2026-12-24 | Resolved Atkinson, Donev & Tobias (2007) DOI `10.1093/oso/9780199296590.001.0001` on OUP publisher page |
+| arXiv / PMLR / Project Euclid via `search_web` | `"The Equivalence of Two Extremum Problems" Kiefer Wolfowitz 1960 DOI pages` | 2026-12-24 | Resolved Kiefer & Wolfowitz (1960) |
+| arXiv / PMLR / Project Euclid via `search_web` | `"General Equivalence Theory for Optimum Designs" Kiefer 1974 Annals of Statistics DOI pages` | 2026-12-24 | Resolved Kiefer (1974) |
+| arXiv / PMLR / Project Euclid via `search_web` | `"Bayesian Experimental Design: A Review" Chaloner Verdinelli 1995 Statistical Science DOI pages` | 2026-12-24 | Resolved Chaloner & Verdinelli (1995) |
+| arXiv / PMLR via `search_web` | `"Understanding Black-box Predictions via Influence Functions" "1703.04730" PMLR 70 pages` | 2026-12-24 | Resolved Koh & Liang (2017) |
+| arXiv / PMLR via `search_web` | `"Coresets for Data-efficient Training of Machine Learning Models" "PMLR 119" pages 6950` | 2026-12-24 | Resolved Mirzasoleiman et al. (2020) |
+| arXiv / NeurIPS via `search_web` | `"Coresets via Bilevel Optimization for Continual Learning and Streaming" Borsos 2020 NeurIPS arXiv` | 2026-12-24 | Resolved Borsos, Mutný & Krause (2020) |
+| arXiv / AAAI via `search_web` | `"GLISTER: Generalization based Data Subset Selection" Killamsetty 2021 AAAI arXiv` | 2026-12-24 | Resolved Killamsetty et al. (2021, AAAI) |
+| arXiv / PMLR via `search_web` | `"GRAD-MATCH" "Killamsetty" PMLR 139 pages 5464` | 2026-12-24 | Resolved Killamsetty et al. (2021, ICML) |
+| arXiv / NeurIPS via `search_web` | `"Gone Fishing: Neural Active Learning with Fisher Embeddings" Ash 2021 NeurIPS arXiv` | 2026-12-24 | Resolved Ash et al. (2021, BAIT) |
+| arXiv / ICML via `search_web` | `"LESS: Selecting Influential Data for Targeted Instruction Tuning" Xia 2024 ICML arXiv` | 2026-12-24 | Resolved Xia et al. (2024, LESS) |
+| Crossref / Google Scholar | — | 2026-12-24 | Not directly queried; publisher/DOI and arXiv pages verified via `search_web` |
+| zbMATH / MathSciNet | — | 2026-12-24 | Inaccessible from this environment (no direct API or credentials) |
 
-*Note:* All 12 entries in `references.bib` were verified via publisher/PMLR/Project Euclid/arXiv pages returned by `search_web`.
+*Note:* All 12 entries in `references.bib` were verified via publisher (SIAM, OUP), PMLR, Project Euclid, or arXiv pages returned by `search_web`; Crossref/Google Scholar were not directly queried, and zbMATH/MathSciNet were inaccessible.
 
 ## 2. Closest Prior Works (12 verified)
 
@@ -69,7 +71,7 @@
    - *Assumptions:* Access to a clean labeled validation set representing the downstream task.
    - *Relation:* Direct task-targeted alternative to **H1**; unlike `v_opt`, GLISTER uses labeled validation targets directly rather than unlabeled covariate matrix `B`.
 
-10. **Killamsetty, Sivasubramanian, Mirzasoleiman, Ramakrishnan, De & Iyer (2021)** — *GRAD-MATCH: Gradient Matching based Data Subset Selection for Efficient Deep Model Training*, ICML 2021, PMLR 139:5464–5474, `arXiv:2103.00123`.
+10. **Killamsetty, Sivasubramanian, Ramakrishnan, De & Iyer (2021)** — *GRAD-MATCH: Gradient Matching based Data Subset Selection for Efficient Deep Model Training*, ICML 2021, PMLR 139:5464–5474, `arXiv:2103.00123`.
     - *Contribution:* Selects weighted data subsets via orthogonal matching pursuit so subset gradients match the full training or validation gradient, with convergence guarantees.
     - *Assumptions:* Access to per-example gradients of training/validation losses; iterative re-selection during training.
     - *Relation:* Key modern task-aware baseline missing from TorchOED's **H1** experiments (listed as M4 need).

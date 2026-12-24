@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Record `reports/p16-mass-certificate-betting/`, §318 vs §320 on the same seeds: D = 400 median G ratio betting/bernstein 0.489–0.496× in 4/4 cases; median draws 800 vs 1 600 at ε = 0.05 and 1 600 vs 6 400 at ε = 0.02 on C1/C5; P16 W95, S RQ2 (PR #2251, merge 674f4126).
+- Record `reports/s1-cuda-a-cpu-locals/` (Tesla T4, 0.22 CU): CUDA A S1-M2 74.2 s vs 86.5 s base, locals 48.7 s vs 60.0 s, CPU A on the same VM 82.2 s; P5, S RQ3 (PR #2253, merge c232cdd3).
+- Run maximin A local solves on CPU for CUDA inputs; P5 (PR #2247, merge 2403bd84).
+- Record `reports/p16-mass-certificate/`, the §318 certificate on P16 C1–C3 and C5: at D = 400 median G is 0.135–0.173, ε = 0.05 certified 20/20 seeds on C1 and 5/5 on C5 at median 1 600 draws (C2/C3 doubling NOT_RUN); P16 W95, S RQ2 (PR #2249, merge 7228d881).
+- Add gate §320 and `graph_mass_allocation(cs="betting")`, a variance-adaptive anytime-valid paired certificate: quadrature case (28 starts) G = 0.0626 vs 0.1256 (§318) at D = 400, ε = 0.01 certified at D = 3 200 vs 6 400; P16 W95 (PR #2246, merge 88576cbd).
+- Add S5 literature and novelty audit for L03 (`papers/L03/`) (PR #2234, merge 59d8c152).
+- Add gate §319 and the certified Cholesky-free I step factor for the §314 lazy scan: Gaussian I m = 10⁵, 1 thread 1.621 s vs 2.575 s non-lazy (1.59×), `inf` in 0/270 steps; P3/P5 (PR #2245, merge 6686853b).
 - Add gate §318 and `graph_mass_allocation(alpha=, epsilon=)` with `regret_bound`, `envelope_size` and the §318 (d) doubling rule (`draws_used`, `certified`): quadrature case (28 starts) G = 0.1256 at D = 400 and 0.0043 at D = 6 400, ε = 0.01 certified at D = 6 400; P16 W95 (PR #2232, merge dfd9cff6).
 - Add gate §317 and certified maximin A ratio (`ratio_bound_certified` for A): S1-M2 A 0.999999273764, certificate adds 5.6 s of 70.7 s on 1 CPU thread; P3, S RQ3 (PR #2231, merge 356141db).
 - Fix: §314 lazy-I re-anchor after a non-certifying rescan (correctness only; no timing change); P3/P5 (PR #2230, merge 9a76587e).

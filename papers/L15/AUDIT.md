@@ -7,8 +7,8 @@
 
 | Database / Tool | Query | Date | Notes |
 |---|---|---|---|
-| Publisher page via `search_web` (`siam.org`) | `"10.1137/1.9780898719109" Pukelsheim "Optimal Design of Experiments" SIAM` | 2026-12-24 | Resolved Pukelsheim (2006 reissue) DOI `10.1137/1.9780898719109` on SIAM publisher page |
-| Publisher page via `search_web` (`oup.com`) | `"10.1093/oso/9780199296590.001.0001" Atkinson Donev Tobias "Optimum Experimental Designs, with SAS"` | 2026-12-24 | Resolved Atkinson, Donev & Tobias (2007) DOI `10.1093/oso/9780199296590.001.0001` on OUP publisher page |
+| Crossref API / `doi.org` | `https://api.crossref.org/works/10.1137/1.9780898719109` | 2026-12-24 | Resolved *Optimal Design of Experiments* (SIAM); `doi.org` returned HTTP 302 to `https://epubs.siam.org/doi/book/10.1137/1.9780898719109` (publisher HEAD returned HTTP 403) |
+| Crossref API / `doi.org` | `https://api.crossref.org/works/10.1093/oso/9780199296590.001.0001` | 2026-12-24 | Resolved *Optimum Experimental Designs, with SAS* (OUP); `doi.org` returned HTTP 302 to `https://academic.oup.com/book/52852` (publisher HEAD returned HTTP 403) |
 | arXiv / PMLR / Project Euclid via `search_web` | `"The Equivalence of Two Extremum Problems" Kiefer Wolfowitz 1960 DOI pages` | 2026-12-24 | Resolved Kiefer & Wolfowitz (1960) |
 | arXiv / PMLR / Project Euclid via `search_web` | `"General Equivalence Theory for Optimum Designs" Kiefer 1974 Annals of Statistics DOI pages` | 2026-12-24 | Resolved Kiefer (1974) |
 | arXiv / PMLR / Project Euclid via `search_web` | `"Bayesian Experimental Design: A Review" Chaloner Verdinelli 1995 Statistical Science DOI pages` | 2026-12-24 | Resolved Chaloner & Verdinelli (1995) |
@@ -19,10 +19,10 @@
 | arXiv / PMLR via `search_web` | `"GRAD-MATCH" "Killamsetty" PMLR 139 pages 5464` | 2026-12-24 | Resolved Killamsetty et al. (2021, ICML) |
 | arXiv / NeurIPS via `search_web` | `"Gone Fishing: Neural Active Learning with Fisher Embeddings" Ash 2021 NeurIPS arXiv` | 2026-12-24 | Resolved Ash et al. (2021, BAIT) |
 | arXiv / ICML via `search_web` | `"LESS: Selecting Influential Data for Targeted Instruction Tuning" Xia 2024 ICML arXiv` | 2026-12-24 | Resolved Xia et al. (2024, LESS) |
-| Crossref / Google Scholar | — | 2026-12-24 | Not directly queried; publisher/DOI and arXiv pages verified via `search_web` |
+| Crossref API / Google Scholar | `https://api.crossref.org/works/<doi>` | 2026-12-24 | Crossref API and `doi.org` redirects queried directly for both monograph DOIs (resolved above); Google Scholar not directly accessible |
 | zbMATH / MathSciNet | — | 2026-12-24 | Inaccessible from this environment (no direct API or credentials) |
 
-*Note:* All 12 entries in `references.bib` were verified via publisher (SIAM, OUP), PMLR, Project Euclid, or arXiv pages returned by `search_web`; Crossref/Google Scholar were not directly queried, and zbMATH/MathSciNet were inaccessible.
+*Note:* All 12 entries in `references.bib` were verified via publisher/DOI metadata (SIAM, OUP via Crossref API and `doi.org` 302 redirects), PMLR, Project Euclid, or arXiv pages; Google Scholar and zbMATH/MathSciNet were inaccessible from this environment.
 
 ## 2. Closest Prior Works (12 verified)
 

@@ -32,7 +32,7 @@ def test_warm_start_active_set(criterion, monkeypatch):
     monkeypatch.setattr(mm, "_maximin_interior", cold_sub)
     cold = maximin_design(F, criterion, B=B, method="interior")
     assert warm["reason"] == "certified" and cold["reason"] == "certified"
-    assert abs(float(warm["worst_efficiency_lower"]) - float(cold["worst_efficiency_lower"])) <= 1e-8
+    assert abs(float(warm["worst_efficiency_lower"]) - float(cold["worst_efficiency_lower"])) <= 1e-6  # both certified at tol; agreement is only guaranteed to tol
     assert int(warm["iterations"]) <= int(cold["iterations"])
 
 

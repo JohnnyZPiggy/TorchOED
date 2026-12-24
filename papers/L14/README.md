@@ -28,3 +28,21 @@
 - **M2 (Claims & mathematics locked):** `[Math]` analysis connecting within-class leverage/norm amplification under linear-probe misspecification to downstream classification error (extending §287 beyond coverage loss, which saturates at $k = 2000$); decide whether to keep L14 separate from L15 or merge overlaps.
 - **M3 (Complete draft):** Short LaTeX draft synthesizing the §287 coverage-limit theorem, the BANKING77/CLINC150 failure tables, the negative cluster- and class-quota repairs, and the honest D1–D4 diagnostic scope (including the D1 miss at $k = 2000$).
 - **M4 (Reproducibility & verification):** Frozen protocol testing at least one additional embedding backbone or non-intent dataset (to rule out SmolLM2-135M-specific anisotropy), plus a pre-registered prospective test of D3/D4 as a pre-training failure warning (and comparing against norm-clipped or shrunk-leverage variants such as SLEV / TypiClust).
+
+## M2 case — plausible distinct contribution
+
+**Claim:** Unweighted deterministic `logdet` and `diversity` selection on frozen LLM embeddings loses to uniform random sampling across both intent benchmarks and a prospective non-intent benchmark (DBpedia-14), and on one prospective dataset with one frozen backbone (SmolLM2-135M), pre-registered norm/leverage diagnostics (D3/D4) flagged that failure before probe training (4/4 warnings; observational association).
+
+**Closest prior work (from `AUDIT.md`):**
+- **Item 3 — Ma, Mahoney & Yu (2015):** analyzes randomized importance-weighted leverage sampling in linear regression; does not study unweighted deterministic `logdet`/`diversity` multiclass selection or class-quota ablations.
+- **Item 6 — Wang, Yang & Stufken (2019):** IBOSS selects extreme covariates assuming well-specified linear regression; does not test failure on frozen LLM embeddings or report D3/D4 warning diagnostics.
+- **Item 12 — Hacohen, Dekel & Weinshall (2022):** documents low-budget active-learning failure via density/typicality on images; does not evaluate `logdet_prop` exact class quotas or prospective D3/D4 thresholds on text embeddings.
+
+**Evidence:**
+- Prospective DBpedia-14 test ([`reports/s-rq1-prospective/summary.md`](../../reports/s-rq1-prospective/summary.md), #2258, PR #2273, merge `75df8880`): P1 **HIT**, P2 **HIT**, P3 **4/4 HIT**; `logdet` −5.01 pp (`k=500`, D3 `1.26×`, D4 `1.72×`) and −3.40 pp (`k=2000`, D3 `1.21×`, D4 `1.59×`); `diversity` −9.79 pp (`k=500`, D3 `1.44×`, D4 `3.20×`) and −2.95 pp (`k=2000`, D3 `1.26×`, D4 `2.26×`).
+- First-dataset RQ1 evidence cited above: [`reports/s-rq1-diagnostics/summary.md`](../../reports/s-rq1-diagnostics/summary.md) (#2024) and [`reports/s-rq1-stratified/summary.md`](../../reports/s-rq1-stratified/summary.md) (#2033).
+
+**What is NOT yet shown:**
+- D1 (class coverage) saturates at `k = 2000` (causing a 1/4 miss on the sign check in #2024).
+- On DBpedia-14 (#2273), `alpha = 0.1` hit the top edge of the pre-registered grid, and initial feature-extraction CPU time was not recorded.
+- Only one frozen backbone (`SmolLM2-135M`) is tested; relationships are observational associations, not yet confirmed on other backbones or corrective selectors (#2284, #2285).

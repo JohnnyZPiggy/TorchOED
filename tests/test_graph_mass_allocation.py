@@ -151,3 +151,61 @@ def test_graph_mass_allocation_regret_certificate_318() -> None:
         alpha=0.05, epsilon=1e-6,
     )
     assert r_cap["certified"] is False and r_cap["draws_used"] == 20 * 64
+
+
+def test_graph_mass_allocation_betting_cs_320() -> None:
+    from torchoed.causal import _betting_regret_bound, _eval_u_hat, _prepare_crn, _topo_order
+    # 1. §320 (e) exact check: x = (1/2, -1/2) -> Q_2 = 13/16; D=400, v=0.01 alternating path
+    grid = (0.01, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9)
+    L = math.log(8.0 * 42 / 0.05)
+    def _math_r(xs):
+        s, q = 0.0, 0.0
+        for t, xv in enumerate(xs, 1):
+            ht = s / t
+            q += (xv - ht) ** 2
+            s += xv
+        D = len(xs)
+        return q, s / D, min((2.0 * L + (-math.log1p(-l) - l) * (0.5 * q)) / (D * l) for l in grid)
+    q2, xm2, _ = _math_r([0.5, -0.5])
+    assert q2 == 13.0 / 16.0 and xm2 == 0.0
+    xs_alt = [((-1.0) ** (t + 1)) * math.sqrt(0.01) for t in range(1, 401)]
+    _, xm_alt, r_math = _math_r(xs_alt)
+    got_alt = _betting_regret_bound((0,), {(0,): torch.zeros(400, dtype=torch.float64), (1,): torch.tensor(xs_alt, dtype=torch.float64)}, 42, 0.05)
+    assert abs(got_alt - (xm_alt + r_math)) <= 1e-12
+    assert abs(r_math - 0.0569) <= 5e-4
+
+    # 2. Hand recompute of G with cs="betting" on quadrature case
+    graphs, prior, wm, wc, sigma = _quadrature_case()
+    menu, c0 = [(), (0,), (1,)], (2, 2, 2)
+    r_def = graph_mass_allocation(graphs, prior, wm, wc, sigma, menu, 6, starts=[c0], draws=50, step=1, generator=torch.Generator().manual_seed(11), alpha=0.05)
+    r_eb = graph_mass_allocation(graphs, prior, wm, wc, sigma, menu, 6, starts=[c0], draws=50, step=1, generator=torch.Generator().manual_seed(11), alpha=0.05, cs="bernstein")
+    r_bet = graph_mass_allocation(graphs, prior, wm, wc, sigma, menu, 6, starts=[c0], draws=50, step=1, generator=torch.Generator().manual_seed(11), alpha=0.05, cs="betting")
+    # 3. Default unchanged
+    assert r_def.keys() == r_eb.keys() and torch.equal(r_def["counts"], r_eb["counts"])
+    assert all(r_def[k] == r_eb[k] for k in r_def if k != "counts")
+
+    orders, nodes_list = [], []
+    empty_pa, empty_v, empty_m = torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float64), torch.empty((0, 0), dtype=torch.float64)
+    for a in range(2):
+        _, topo = _topo_order(graphs[a]); orders.append(topo); nodes, off = [], 0
+        for j in range(2):
+            pa = torch.nonzero(graphs[a, j], as_tuple=False).flatten(); k = int(pa.numel())
+            if k == 0:
+                nodes.append((empty_pa, empty_v, empty_m, empty_m))
+            else:
+                S = wc[a][off:off + k, off:off + k]
+                evals, evecs = torch.linalg.eigh(0.5 * (S + S.T))
+                nodes.append((pa, wm[a, j, pa], S, (evecs * torch.sqrt(evals.clamp(min=0.0)).unsqueeze(0)) @ evecs.T)); off += k
+        nodes_list.append(nodes)
+    crn = _prepare_crn(prior, nodes_list, 6, 2, 50, torch.Generator().manual_seed(11))
+    ev = {c0} | {tuple(c0[m] + (-1 if m == i else (1 if m == j else 0)) for m in range(3)) for i in range(3) if c0[i] >= 1 for j in range(3) if i != j}
+    masses = {c: _eval_u_hat(c, crn, prior, nodes_list, orders, sigma, menu, "identity")[2] for c in ev}
+    h = tuple(r_bet["counts"].tolist()); mh = masses[h].tolist()
+    g_hand = max(0.0, max(_math_r([u - v for u, v in zip(ma.tolist(), mh)])[1] + _math_r([u - v for u, v in zip(ma.tolist(), mh)])[2] for a, ma in masses.items() if a != h))
+    assert abs(r_bet["regret_bound"] - g_hand) <= 1e-12
+
+    # 4. Doubling rule: betting vs bernstein at epsilon=0.2
+    r_ok_eb = graph_mass_allocation(graphs, prior, wm, wc, sigma, menu, 6, starts=[c0], draws=50, step=1, generator=torch.Generator().manual_seed(11), alpha=0.05, epsilon=0.2, cs="bernstein")
+    r_ok_bt = graph_mass_allocation(graphs, prior, wm, wc, sigma, menu, 6, starts=[c0], draws=50, step=1, generator=torch.Generator().manual_seed(11), alpha=0.05, epsilon=0.2, cs="betting")
+    assert r_ok_bt["certified"] is True and r_ok_bt["draws_used"] <= r_ok_eb["draws_used"]
+    assert set(r_ok_bt.keys()) == set(r_ok_eb.keys())

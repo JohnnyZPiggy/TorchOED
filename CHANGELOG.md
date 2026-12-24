@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add gate §322 and certified maximin I ratio (`ratio_bound_certified` for I): S1-M1 I (K = 60, m = 100 001, B_k = I₂ + 0.5·e₁e₁ᵀ, 1 CPU thread) `ratio_bound` 0.999999783853, certified 0.999999783696, certificate 1.426 s of 24.09 s; P3, S RQ3 (PR #2264, merge a0bdd294).
+- Fix: Frank–Wolfe normalises warm-start and returned weights so `weights must sum to 1` no longer appears after chained warm starts (found by #2253 GPU report); P3, 1.0 hardening (PR #2262, merge 40101124).
 - Record `reports/p16-mass-certificate-betting/`, §318 vs §320 on the same seeds: D = 400 median G ratio betting/bernstein 0.489–0.496× in 4/4 cases; median draws 800 vs 1 600 at ε = 0.05 and 1 600 vs 6 400 at ε = 0.02 on C1/C5; P16 W95, S RQ2 (PR #2251, merge 674f4126).
 - Record `reports/s1-cuda-a-cpu-locals/` (Tesla T4, 0.22 CU): CUDA A S1-M2 74.2 s vs 86.5 s base, locals 48.7 s vs 60.0 s, CPU A on the same VM 82.2 s; P5, S RQ3 (PR #2253, merge c232cdd3).
 - Run maximin A local solves on CPU for CUDA inputs; P5 (PR #2247, merge 2403bd84).

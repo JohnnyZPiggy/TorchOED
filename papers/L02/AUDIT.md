@@ -1,0 +1,91 @@
+# L02 Literature and Novelty Audit
+
+**Date:** 2026-12-24
+**Scope:** Certified implicit differentiation for OED layers: restricted KKT derivatives, entropy-regularized D/A/I layers with $\tau \log m$ gap bounds, and matrix-free $D$-preconditioned CG adjoints with a-posteriori gradient-error stopping rules.
+
+## 1. Search Log
+
+| Database / Tool | Query | Date | Notes |
+|---|---|---|---|
+| Web search (`search_web`) | `"Blondel" "Efficient and Modular Implicit Differentiation" NeurIPS 2022 arXiv DOI` | 2026-12-24 | Resolved Blondel et al. (2022) |
+| Web search (`search_web`) | `"OptNet" Amos Kolter ICML 2017 "Differentiable Convex Optimization Layers" Agrawal NeurIPS 2019 arXiv DOI` | 2026-12-24 | Resolved Amos & Kolter (2017), Agrawal et al. (2019) |
+| Web search (`search_web`) | `"Differentiating Through a Cone Program" Agrawal 2019 arXiv DOI` | 2026-12-24 | Resolved Agrawal et al. (2019b) |
+| Web search (`search_web`) | `"Gould" "Deep Declarative Networks" TPAMI 2021 DOI arXiv` | 2026-12-24 | Resolved Gould, Hartley & Campbell (2022) |
+| Web search (`search_web`) | `"Hyperparameter optimization with approximate gradient" Pedregosa ICML 2016 "On the Iteration Complexity of Hypergradient Computation" Grazzi 2020 arXiv` | 2026-12-24 | Resolved Pedregosa (2016), Grazzi et al. (2020) |
+| Web search (`search_web`) | `"Meta-Learning with Implicit Gradients" Rajeswaran NeurIPS 2019 arXiv DOI` | 2026-12-24 | Resolved Rajeswaran et al. (2019) |
+| Web search (`search_web`) | `"Optimizing Millions of Hyperparameters by Implicit Differentiation" Lorraine Vicol Duvenaud AISTATS 2020 arXiv DOI` | 2026-12-24 | Resolved Lorraine, Vicol & Duvenaud (2020) |
+| Web search (`search_web`) | `"Implicit differentiation of Lasso-type models for hyperparameter optimization" Bertrand ICML 2020 arXiv DOI` | 2026-12-24 | Resolved Bertrand et al. (2020) |
+| Web search (`search_web`) | `"Bolte" "Nonsmooth implicit differentiation for machine-learning" NeurIPS 2021 arXiv DOI` | 2026-12-24 | Resolved Bolte et al. (2021) |
+| Web search (`search_web`) | `"Huan" "Marzouk" "Simulation-based optimal Bayesian experimental design" JCP 2013 DOI` | 2026-12-24 | Resolved Huan & Marzouk (2013) |
+| Web search (`search_web`) | `"differentiable" "optimal experimental design" OR "Bayesian experimental design" arXiv Foster` | 2026-12-24 | Resolved Foster et al. (2020), `arXiv:1911.00294`; Nesterov (2005) reused from `papers/L07/references.bib` |
+
+*Note:* zbMATH and MathSciNet were not accessible from this environment; all 14 entries in `references.bib` were verified via publisher/arXiv search results (Nesterov 2005 reused from `papers/L07/references.bib`).
+
+## 2. Closest Prior Works (14 verified)
+
+1. **Amos & Kolter (2017)** — *OptNet: Differentiable Optimization as a Layer in Neural Networks*, ICML 2017, `arXiv:1703.00443`.
+   - *Contribution:* Differentiates through quadratic program KKT systems inside neural networks.
+   - *Relation:* Canonical differentiable optimization layer; handles dense QPs, not the low-rank $G = D + UU^\top$ structure or certified stopping rules of **H1**/**H2**.
+
+2. **Agrawal et al. (2019)** — *Differentiable Convex Optimization Layers*, NeurIPS 2019, `arXiv:1910.12430`.
+   - *Contribution:* General disciplined convex programming layers (`cvxpylayers`) using canonicalized cone-program differentiation.
+   - *Relation:* General baseline for **H1**; does not exploit OED's $q = p(p+1)/2$ symmetric-vectorization structure or $\tau \log m$ entropic bounds.
+
+3. **Agrawal et al. (2019b)** — *Differentiating Through a Cone Program*, J. Appl. Numer. Optim. 1(2), 107–115, `arXiv:1904.09043`.
+   - *Contribution:* Implicit differentiation of conic program residual maps via LSQR/matrix-free linear solves.
+   - *Relation:* Closest generic matrix-free adjoint precursor to **H2**; lacks the OED-specific spectral bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ and explicit gradient-error certificate.
+
+4. **Gould, Hartley & Campbell (2022)** — *Deep Declarative Networks*, IEEE TPAMI 44(8), 3988–4004, DOI `10.1109/TPAMI.2021.3059462`, `arXiv:1909.04866`.
+   - *Contribution:* Unifies implicitly defined optimization layers via the implicit function theorem for equality- and inequality-constrained problems.
+   - *Relation:* General framework for **H1**; no OED-specific support certificates or adjoint stopping rules.
+
+5. **Blondel et al. (2022)** — *Efficient and Modular Implicit Differentiation*, NeurIPS 2022, DOI `10.52202/068431-0378`, `arXiv:2105.15183`.
+   - *Contribution:* Modular JAXopt implicit differentiation of fixed points and KKT conditions via autodiff, including a Jacobian-precision bound showing the Jacobian error is bounded by the solution error.
+   - *Relation:* Closest modern software/methodology reference for **H1**; bounds Jacobian error via solution error rather than providing an OED-specific a-posteriori feature-gradient error certificate for matrix-free CG residuals.
+
+6. **Pedregosa (2016)** — *Hyperparameter Optimization with Approximate Gradient*, ICML 2016, `arXiv:1602.02355`.
+   - *Contribution:* Proves convergence of bilevel optimization using approximate hypergradients with summable errors.
+   - *Relation:* Direct motivation for **H2**'s stopping tolerance on adjoint error; does not derive OED-specific spectral or tangent-coercivity bounds.
+
+7. **Rajeswaran et al. (2019)** — *Meta-Learning with Implicit Gradients*, NeurIPS 2019, `arXiv:1909.04630`.
+   - *Contribution:* Applies implicit differentiation with conjugate-gradient solves (iMAML) to meta-learning without unrolling.
+   - *Relation:* Uses CG for implicit gradients; no certified a-posteriori gradient-error stopping rule or low-rank preconditioner analysis.
+
+8. **Lorraine, Vicol & Duvenaud (2020)** — *Optimizing Millions of Hyperparameters by Implicit Differentiation*, AISTATS 2020, `arXiv:1911.02590`.
+   - *Contribution:* Scalable Neumann-series approximation to the inverse Hessian for implicit differentiation.
+   - *Relation:* Contrasts with **H2**: Neumann approximations trade accuracy for speed without a certified stopping bound, whereas §251 uses preconditioned CG with recomputed residual bounds.
+
+9. **Bertrand et al. (2020)** — *Implicit Differentiation of Lasso-Type Models for Hyperparameter Optimization*, ICML 2020, PMLR 119:810–821, `arXiv:2002.08943`.
+   - *Contribution:* Support-restricted implicit differentiation exploiting sparsity of Lasso solutions.
+   - *Relation:* Direct structural analogue to **H1**'s restricted KKT system (§248, §252) on the design support $S$.
+
+10. **Grazzi et al. (2020)** — *On the Iteration Complexity of Hypergradient Computation*, ICML 2020, `arXiv:2006.16218`.
+    - *Contribution:* Non-asymptotic iteration complexity bounds comparing ITD and AID (including AID-CG) for contractive fixed-point lower levels.
+    - *Relation:* Closest theoretical hypergradient-error paper to **H2**; §251 replaces generic contraction bounds with exact spectral bounds for $D^{-1/2}(D + UU^\top)D^{-1/2}$ and an a-posteriori feature-gradient bound.
+
+11. **Bolte et al. (2021)** — *Nonsmooth Implicit Differentiation for Machine Learning and Optimization*, NeurIPS 2021, 34:13537–13549, `arXiv:2106.04350`.
+    - *Contribution:* Conservative-Jacobian framework extending implicit differentiation to nonsmooth optimization mappings.
+    - *Relation:* Complements **H1** at degenerate optima where smooth IFT fails (see L01).
+
+12. **Huan & Marzouk (2013)** — *Simulation-based optimal Bayesian experimental design for nonlinear systems*, J. Comput. Phys. 232, 288–317, DOI `10.1016/j.jcp.2012.08.013`, `arXiv:1108.4146`.
+    - *Contribution:* Gradient-based simulation-driven Bayesian OED using Monte Carlo expected information gain and polynomial chaos surrogates.
+    - *Relation:* Representative differentiable-OED application area; does not differentiate exact/entropic finite-candidate optimal-design layers.
+
+13. **Foster, Jankowiak, O'Meara, Teh & Rainforth (2020)** — *A Unified Stochastic Gradient Approach to Designing Bayesian-Optimal Experiments*, AISTATS 2020, `arXiv:1911.00294`.
+    - *Contribution:* Single-loop differentiable stochastic-gradient optimization of variational expected-information-gain bounds for Bayesian optimal experimental design.
+    - *Relation:* Second differentiable-OED reference; optimizes continuous design parameters via variational EIG rather than differentiating exact/entropic finite-candidate D/A/I information-matrix layers.
+
+14. **Nesterov (2005)** — *Smooth minimization of non-smooth functions*, Math. Program. 103, 127–152, DOI `10.1007/s10107-004-0552-5`.
+    - *Contribution:* Standard entropy-smoothing framework establishing the $\tau \log m$ approximation bound over the simplex.
+    - *Relation:* Directly accounts for the $\tau \log m$ entropic gap bound component of **H1** (§249), which is **known**.
+
+## 3. Claim-by-Claim Verdict Table
+
+| Claim | Closest Prior Work | Precise Difference | Verdict |
+|---|---|---|---|
+| **H1:** Certified implicit derivatives for D/A/I design layers (§248, §249, §252, §255) | Amos & Kolter (2017); Agrawal et al. (2019); Bertrand et al. (2020); Blondel et al. (2022); Nesterov (2005) | Implicit differentiation of KKT systems, entropy-regularized problems, and the $\tau \log m$ entropic smoothing bound (Nesterov 2005) are **known**. Exploiting the exact rank-$q$ ($q = p(p+1)/2$) Hessian factorization $H = UU^\top$ with Woodbury adjoints and computable D/A/I support certificates is specialized to OED. | **PARTIAL** (generic IFT/Woodbury and $\tau \log m$ bound KNOWN; OED-specific factorization & certificates PLAUSIBLY NEW) |
+| **H2:** Matrix-free CG adjoint with spectral iteration bound and a-posteriori gradient-error stopping rule (§251) | Grazzi et al. (2020); Pedregosa (2016); Agrawal et al. (2019b) | AID-CG and approximate hypergradient theory are **known**. The exact spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$, the $\le \min(m, q+1)$ distinct-eigenvalue bound, and the tangent-coercivity a-posteriori feature-gradient bound $E_{\text{grad}}$ using recomputed residuals are specific to the entropic D layer. | **PARTIAL** (AID-CG KNOWN; OED spectral & $E_{\text{grad}}$ stopping rule PLAUSIBLY NEW) |
+
+## 4. Gap Statement
+
+General differentiable optimization frameworks (Amos & Kolter 2017; Agrawal et al. 2019; Gould et al. 2022; Blondel et al. 2022) and hypergradient analyses (Pedregosa 2016; Grazzi et al. 2020) provide modular implicit differentiation and asymptotic/contraction error bounds, but do not exploit the low-rank $q = p(p+1)/2$ structure of finite-candidate D/A/I optimal design layers. L02 specializes both the forward regularization gap ($\tau \log m$) and the backward adjoint: a Woodbury solve for moderate $q$ and a matrix-free $D$-preconditioned CG adjoint (§251) equipped with an exact-arithmetic spectral iteration bound and a computable a-posteriori feature-gradient error stopping rule.

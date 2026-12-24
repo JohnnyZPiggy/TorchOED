@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "issue": 2257,
+    "git_sha": "674f4126322ebd08e8113b7004a1ee11c614fdd6",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "workers": 8,
+    "wall_seconds_cap": 1800.0,
+    "wall_seconds_elapsed_at_stop": 1975.0,
+    "cpu_seconds_sum_completed": 5759.1,
+    "draws": 400,
+    "alpha": 0.05,
+    "step": 5,
+    "cs": "betting",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "epsilons": [
+      0.05,
+      0.02
+    ],
+    "note": "Assembled from worker stdout after a manual stop. Stopped at ~32.9 min wall (cap exceeded by 175 s: the eps=0.02 batch started before the 1800 s cap and was killed by hand) after all 10 eps=0.05 runs and 4/5 P16-C2 eps=0.02 runs finished; remaining 6 eps=0.02 runs marked NOT_RUN per Issue #2257 time-cap rule."
+  },
+  "summary": {
+    "P16-C2": {
+      "0.05": {
+        "status": "RUN",
+        "k": 5,
+        "certified_count": 5,
+        "median_draws_used": 800.0,
+        "max_draws_used": 800,
+        "median_regret_bound": 0.034022,
+        "max_regret_bound": 0.039164,
+        "wall_seconds_sum": 1377.36,
+        "cpu_seconds_sum": 1364.91
+      },
+      "0.02": {
+        "status": "PARTIAL_NOT_RUN_CAP",
+        "k": 4,
+        "certified_count": 4,
+        "median_draws_used": 1600.0,
+        "max_draws_used": 1600,
+        "median_regret_bound": 0.017928,
+        "max_regret_bound": 0.018577,
+        "wall_seconds_sum": 3252.0,
+        "cpu_seconds_sum": 3070.17
+      }
+    },
+    "P16-C3": {
+      "0.05": {
+        "status": "RUN",
+        "k": 5,
+        "certified_count": 5,
+        "median_draws_used": 800.0,
+        "max_draws_used": 1600,
+        "median_regret_bound": 0.039636,
+        "max_regret_bound": 0.049042,
+        "wall_seconds_sum": 1336.91,
+        "cpu_seconds_sum": 1324.02
+      },
+      "0.02": {
+        "status": "NOT_RUN",
+        "k": 0,
+        "note": "30-min wall cap reached"
+      }
+    }
+  },
+  "predictions": {
+    "C1'": {
+      "description": "at eps=0.05, >= 4 of 5 seeds are certified in each of C2 and C3",
+      "per_case": {
+        "P16-C2": true,
+        "P16-C3": true
+      },
+      "verdict": "HIT"
+    },
+    "C2'": {
+      "description": "at eps=0.05, median draws_used <= 1600 in both C2 and C3",
+      "per_case": {
+        "P16-C2": true,
+        "P16-C3": true
+      },
+      "verdict": "HIT"
+    },
+    "not_run_due_to_wall_cap": [
+      "P16-C2 seed=4 eps=0.02",
+      "P16-C3 seeds=0..4 eps=0.02"
+    ]
+  },
+  "rows": [
+    {
+      "case": "P16-C2",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.032493,
+      "seconds": 275.34,
+      "cpu_seconds": 272.66
+    },
+    {
+      "case": "P16-C2",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.033758,
+      "seconds": 277.15,
+      "cpu_seconds": 275.19
+    },
+    {
+      "case": "P16-C2",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.034022,
+      "seconds": 275.69,
+      "cpu_seconds": 272.92
+    },
+    {
+      "case": "P16-C2",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.036571,
+      "seconds": 273.85,
+      "cpu_seconds": 271.39
+    },
+    {
+      "case": "P16-C2",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.039164,
+      "seconds": 275.33,
+      "cpu_seconds": 272.75
+    },
+    {
+      "case": "P16-C3",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "epsilon": 0.05,
+      "draws_used": 1600,
+      "certified": true,
+      "regret_bound": 0.035432,
+      "seconds": 450.77,
+      "cpu_seconds": 446.36
+    },
+    {
+      "case": "P16-C3",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.037921,
+      "seconds": 296.12,
+      "cpu_seconds": 293.28
+    },
+    {
+      "case": "P16-C3",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.049042,
+      "seconds": 298.17,
+      "cpu_seconds": 294.73
+    },
+    {
+      "case": "P16-C3",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.039636,
+      "seconds": 146.42,
+      "cpu_seconds": 145.42
+    },
+    {
+      "case": "P16-C3",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "epsilon": 0.05,
+      "draws_used": 800,
+      "certified": true,
+      "regret_bound": 0.043495,
+      "seconds": 145.43,
+      "cpu_seconds": 144.23
+    },
+    {
+      "case": "P16-C2",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "epsilon": 0.02,
+      "draws_used": 1600,
+      "certified": true,
+      "regret_bound": 0.015604,
+      "seconds": 812.11,
+      "cpu_seconds": 765.05
+    },
+    {
+      "case": "P16-C2",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "epsilon": 0.02,
+      "draws_used": 1600,
+      "certified": true,
+      "regret_bound": 0.018455,
+      "seconds": 818.86,
+      "cpu_seconds": 773.31
+    },
+    {
+      "case": "P16-C2",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "epsilon": 0.02,
+      "draws_used": 1600,
+      "certified": true,
+      "regret_bound": 0.017401,
+      "seconds": 802.56,
+      "cpu_seconds": 758.39
+    },
+    {
+      "case": "P16-C2",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "epsilon": 0.02,
+      "draws_used": 1600,
+      "certified": true,
+      "regret_bound": 0.018577,
+      "seconds": 818.47,
+      "cpu_seconds": 773.42
+    }
+  ]
+}

@@ -163,7 +163,7 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
     D/A local optima that stop short of 1 − local_tol are polished by an interior-point solve on their support, certified on all candidates.
     On CUDA the active-set sub-solves run on the CPU (small dense problems).
     scan='float32' screens the full-set certificate scan in float32 with the §253/§276 certified intervals and re-evaluates the remaining candidates in float64; the certificate is the float64 one.
-    screen=True uses §299 (D) or §302 (A) safe screening after each active-set round; the certificate then refers to the remaining candidates and bounds the full-problem optimum (§299 (d), §302 (d)).
+    screen=True uses §299 (D), §302 (A) or §323 (I) safe screening after each active-set round; the certificate then refers to the remaining candidates and bounds the full-problem optimum (§299 (d), §302 (d), §323 (b)).
     """
     if (not isinstance(F, torch.Tensor) or F.dtype != torch.float64 or F.ndim != 3
             or F.shape[0] < 1 or criterion not in ("D", "A", "I")):
@@ -176,8 +176,8 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
         raise ValueError("scan must be 'float64' or 'float32'")
     if scan == "float32" and (method != "interior" or criterion not in ("D", "A")):
         raise ValueError("scan='float32' requires method='interior' and criterion 'D' or 'A'")
-    if screen and (method != "interior" or criterion not in ("D", "A") or scan != "float64"):
-        raise ValueError("screen=True requires method='interior', criterion 'D' or 'A', and scan='float64'")
+    if screen and (method != "interior" or criterion not in ("D", "A", "I") or scan != "float64"):
+        raise ValueError("screen=True requires method='interior', criterion 'D', 'A' or 'I', and scan='float64'")
     K, m, p = F.shape
     if criterion == "I" and (B is None or B.shape != (K, p, p)):
         raise ValueError("I requires matched B(K,p,p)")

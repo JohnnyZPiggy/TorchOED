@@ -34,3 +34,24 @@
 - **M2 (Claims & mathematics locked):** `[Math]` follow-up on certified A-criterion assembly-aware ratio (§315 notes the A interval route is proved but not yet wired in code); clarify how `cholesky_inverse` vs triangular-solve bounds interact with vendor BLAS/CUDA kernels when claiming hardware-independent outward certification.
 - **M3 (Complete draft):** LaTeX manuscript integrating H1–H4, proofs of §161/§162/§299/§302/§311/§315, and honest scope (finite scenarios, not continuum parameter sets; negative §308 deletion feasibility on S1-M1/M2; CUDA A currently slower than 1-thread CPU A at `82.685 s` vs `55.072 s`).
 - **M4 (Reproducibility & verification):** Frozen benchmark script reproducing S1-M1/M2 tables (CPU and T4 GPU), including `benchmarks/s1/cases.py --check` Linux x86-64 frozen hashes; optional comparison against an SDP baseline (e.g., Duarte–Sagnol–Wong formulation) on small/medium $m$ to quantify exact scalability crossover.
+
+## M2 case — plausible distinct contribution
+
+**Claim:** Combining enclosed-normalizer finite-scenario standardized maximin certificates, safe multi-scenario D/A/I screening at positive gap, and outward float64 lazy scans certifies $10^{-6}$ maximin designs at $m = 10^6$ on CPU and GPU without exact local optima or exact arithmetic.
+
+**Closest prior work (from `AUDIT.md`):**
+- **Item 3 — Harman & Pronzato (2007):** tightens single-scenario D-optimal point elimination in exact arithmetic; no multi-scenario maximin, enclosed local normalizers, or A/I screening.
+- **Item 6 — Sagnol & Pronzato (2023):** fast safe screening for single-criterion Bayesian c/L (incl. A) design via quadratic Lasso; no D-optimality, no maximin, and no outward floating-point lazy scan.
+- **Item 16 — Rump (2010):** rigorous verified linear algebra and SPD tests; does not compose a posteriori `cholesky_inverse` score envelopes, step factors, and assembly bounds into a maximin lazy-scan certificate.
+
+**Evidence:**
+- §317 certified A ratio ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2231, `356141db`).
+- §322 certified I ratio ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2264, `a0bdd294`; S1-M1 I certified `0.999999783696`).
+- §323 I safe screening ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2272, `19f7f867`).
+- Existing §311/#2187, §315/#2200, and #2204 rows in the evidence map above.
+- Pending (not yet merged): §324 lazy maximin I scan (PR #2280) and the S1 I screening report (PR #2281).
+
+**What is NOT yet shown:**
+- §308 deletion feasibility is negative on S1-M1/M2 (NO at $\delta' \le 10^{-7}$).
+- CUDA A is slower than 1-thread CPU A (#2204: `82.685 s` vs `55.072 s`; #2274 outer-loop profile).
+- No SDP baseline comparison is included yet.

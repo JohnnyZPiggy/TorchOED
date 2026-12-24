@@ -1,0 +1,172 @@
+{
+  "issue": 2259,
+  "git_sha": "ff3086a511aa6f5c34f751249b790d3da8172633",
+  "case": "S1-M2",
+  "shape": [
+    60,
+    1000001,
+    2
+  ],
+  "cases_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+  "env": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu_name": "Tesla T4",
+    "driver": "580.82.07",
+    "cpu_threads": 1
+  },
+  "tests": {
+    "command": "PYTHONPATH=src /usr/bin/python3 -m pytest tests/test_maximin_locals_warm.py tests/test_fw_initial_weights_sum.py -v",
+    "returncode": 0,
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3\ncachedir: .pytest_cache\nrootdir: /content/TorchOED\nconfigfile: pyproject.toml\nplugins: langsmith-0.17.0, anyio-4.16.0, platformdirs-4.15.1, typeguard-4.7.0\ncollecting ... collected 10 items\n\ntests/test_maximin_locals_warm.py::test_maximin_locals_cpu_matches_cold_oracle[D] PASSED [ 10%]\ntests/test_maximin_locals_warm.py::test_maximin_locals_cpu_matches_cold_oracle[A] PASSED [ 20%]\ntests/test_maximin_locals_warm.py::test_maximin_locals_cuda_a_runs_on_cpu_and_returns_cuda PASSED [ 30%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[pairwise-D] PASSED [ 40%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[pairwise-A] PASSED [ 50%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[pairwise-I] PASSED [ 60%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[away-D] PASSED [ 70%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[away-A] PASSED [ 80%]\ntests/test_fw_initial_weights_sum.py::test_unnormalised_warm_start_returns_unit_sum_weights[away-I] PASSED [ 90%]\ntests/test_fw_initial_weights_sum.py::test_normalised_warm_start_is_bit_identical PASSED [100%]\n\n======================== 10 passed in 140.93s (0:02:20) ========================\n",
+    "stderr": "",
+    "gpu_name": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "git_sha": "ff3086a511aa6f5c34f751249b790d3da8172633",
+    "note": "Re-run on fresh T4 session s2259t at same SHA/env because initial run.py invocation omitted PYTHONPATH=src."
+  },
+  "cuda_a": {
+    "device": "cuda",
+    "criterion": "A",
+    "method": "interior",
+    "screen": true,
+    "wall_s": 71.035587222,
+    "iterations": 181,
+    "ratio_bound": 0.9999994675791818,
+    "ratio_bound_certified": 0.9999994674663414,
+    "worst_efficiency_lower": 0.6078174925785198,
+    "reason": "certified",
+    "screened": 0,
+    "lazy_evaluated": 40475,
+    "lazy_evals": [
+      1000001,
+      63315,
+      40475
+    ],
+    "phases": {
+      "_maximin_locals": {
+        "calls": 1,
+        "inclusive_s": 46.08373278799996
+      },
+      "_maximin_active_set": {
+        "calls": 1,
+        "inclusive_s": 24.951773590000016
+      },
+      "solve_sub": {
+        "calls": 3,
+        "inclusive_s": 16.15991472500008
+      },
+      "cert_eval_outer": {
+        "calls": 5,
+        "inclusive_s": 3.360461837999935
+      },
+      "cert_eval_sub": {
+        "calls": 0,
+        "inclusive_s": 0.0
+      },
+      "cert_eval_total": {
+        "calls": 5,
+        "inclusive_s": 3.360461837999935
+      },
+      "_maximin_screen_a": {
+        "calls": 2,
+        "inclusive_s": 0.016814200999988316
+      },
+      "_maximin_ratio_certified_a": {
+        "calls": 1,
+        "inclusive_s": 4.836984585999971
+      },
+      "_maximin_lazy_upper": {
+        "calls": 2,
+        "inclusive_s": 0.42234144699995113
+      },
+      "_score_envelope": {
+        "calls": 3,
+        "inclusive_s": 0.005414083999994546
+      }
+    },
+    "wall_minus_locals_s": 24.95185443400004,
+    "solve_sub_plus_cert_outer_s": 19.520376563000013,
+    "solve_sub_plus_cert_outer_frac": 0.7823216753140818,
+    "other_outer_s": 0.1499235530001215
+  },
+  "cpu_a": {
+    "device": "cpu",
+    "criterion": "A",
+    "method": "interior",
+    "screen": true,
+    "wall_s": 75.94239140600001,
+    "iterations": 181,
+    "ratio_bound": 0.9999994675791818,
+    "ratio_bound_certified": 0.9999994674663425,
+    "worst_efficiency_lower": 0.6078174925785196,
+    "reason": "certified",
+    "screened": 0,
+    "lazy_evaluated": 40475,
+    "lazy_evals": [
+      1000001,
+      63315,
+      40475
+    ],
+    "phases": {
+      "_maximin_locals": {
+        "calls": 1,
+        "inclusive_s": 44.78633722300003
+      },
+      "_maximin_active_set": {
+        "calls": 1,
+        "inclusive_s": 31.15600363499999
+      },
+      "solve_sub": {
+        "calls": 3,
+        "inclusive_s": 16.229659270000013
+      },
+      "cert_eval_outer": {
+        "calls": 5,
+        "inclusive_s": 6.112498458000005
+      },
+      "cert_eval_sub": {
+        "calls": 0,
+        "inclusive_s": 0.0
+      },
+      "cert_eval_total": {
+        "calls": 5,
+        "inclusive_s": 6.112498458000005
+      },
+      "_maximin_screen_a": {
+        "calls": 2,
+        "inclusive_s": 0.7236946579999994
+      },
+      "_maximin_ratio_certified_a": {
+        "calls": 1,
+        "inclusive_s": 6.890465848000019
+      },
+      "_maximin_lazy_upper": {
+        "calls": 2,
+        "inclusive_s": 0.20536933999994744
+      },
+      "_score_envelope": {
+        "calls": 3,
+        "inclusive_s": 0.0032713069999772415
+      }
+    },
+    "wall_minus_locals_s": 31.15605418299998,
+    "solve_sub_plus_cert_outer_s": 22.342157728000018,
+    "solve_sub_plus_cert_outer_frac": 0.7171048553443207,
+    "other_outer_s": 0.9910953020000193
+  },
+  "h1": {
+    "prediction": "On CUDA, solve_sub plus outer certificate evaluations account for >= 60% of (wall - locals).",
+    "fraction": 0.7823216753140818,
+    "verdict": "HIT"
+  },
+  "colab_cu": {
+    "balance_start": 349.37,
+    "balance_end": 349.31,
+    "task_used": 0.06,
+    "active_assignments_end": 0
+  }
+}

@@ -77,7 +77,7 @@
     - *Contribution:* Uses the duality gap of an iterate to derive a safe criterion eliminating non-optimal support points in D-optimal design algorithms.
     - *Relation:* Direct precursor to **H1** (§248 (c)): eliminating non-support points from a duality gap is **known**, whereas §248 (c) adds the exact-support/uniqueness certificate and bounds required for differentiability.
 
-14. **Harman & Pronzato (2007)** — *Improvements on removing non-optimal support points in D-optimum design algorithms*, Statist. Probab. Lett. 77(1), 90–94, DOI `10.1016/j.spl.2006.05.015`.
+14. **Harman & Pronzato (2007)** — *Improvements on removing non-optimal support points in D-optimum design algorithms*, Statist. Probab. Lett. 77(1), 90–94, DOI `10.1016/j.spl.2006.05.014`.
     - *Contribution:* Tightens Pronzato's (2003) gap-based elimination inequality for removing non-optimal candidate points in D-optimal design.
     - *Relation:* Direct precursor to **H1** (§248 (c)); eliminates non-support points safely, but does not certify strict complementarity or uniqueness for the restricted KKT derivative.
 

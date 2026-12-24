@@ -189,8 +189,16 @@ def _lazy_i_scan(F, L, C, V, support, keys, R_scale, M_prev, M, step_info):
 
     if keys is None or step_info is None:
         return full_eval()
-    f_j, f_l, alpha = step_info
-    rho = _rho_i(M_prev, M, f_j, f_l, alpha, C) * (1.0 + 1e-9)
+    if len(step_info) == 6:
+        _, _, alpha, B_mat, b_val, l_val = step_info
+        if alpha == 0.0:
+            rho = 1.0
+        else:
+            from ..certificates.robust import _certified_rho_i
+            rho = _certified_rho_i(M_prev, M, B_mat, b_val, l_val)
+    else:
+        f_j, f_l, alpha = step_info
+        rho = _rho_i(M_prev, M, f_j, f_l, alpha, C) * (1.0 + 1e-9)
     R_scale *= rho
     if not _isfinite(J) or not _isfinite(R_scale) or R_scale > 2.0:
         return full_eval()
@@ -299,6 +307,12 @@ def _frank_wolfe_design(
     ai_away = criterion in ("A", "I") and method == "away"
     ai_updates = (criterion in ("A", "I") and F.device.type == "cuda" and method == "pairwise") or ai_away
     lazy_a = criterion in ("A", "I") and method == "pairwise" and not ai_updates and F.shape[0] >= _LAZY_MIN_M
+    b_metric = None
+    if lazy_a and criterion == "I":
+        from ..certificates.robust import _certified_b_metric
+        b_metric = _certified_b_metric(B)
+        if b_metric is None:
+            lazy_a = False
     keys, R_scale, M_prev, lazy_state, last_step = None, 1.0, None, {"P": 1.0, "n": 0}, None
     while True:
         support = (w > 0).nonzero().flatten()
@@ -459,8 +473,8 @@ def _frank_wolfe_design(
             denominator = c2 + discriminant.clamp_min(0).sqrt()
             root = float(-q / denominator) if discriminant >= 0 and denominator > 0 else float("inf")
         alpha = min(root, float(w[b]))
-        if lazy_a and criterion == "I":
-            last_step = (F[a], F[b], alpha)
+        if lazy_a and criterion == "I" and b_metric is not None:
+            last_step = (F[a], F[b], alpha, B, b_metric[0], b_metric[1])
         w[a] += alpha
         w[b] -= alpha
         if rank_updates:

@@ -12,11 +12,11 @@ Maturity: M0 idea · M1 literature reviewed · M2 plausible distinct contributio
 | L04 | Matrix-free optimality certificates for sensor placement | Applied mathematics | P8 §244, §245, §247 | M0 | evidence mapping | not prioritised |
 | L05 | Probabilistic efficiency bounds for Bayesian inverse problems | Probability/statistics | to be mapped | M0 | evidence mapping | not prioritised |
 | L06 | Certified continuous-domain robust design | Operations research | P9 §202, §204, §281, §285; catalogue #1918 | M0 | evidence mapping | not prioritised |
-| L07 | Certified active-set maximin design | Optimization | #1924 (PR #1978), #1992 (PR #2007); `papers/L07/` (PR #2218) | M2 (proposed in #TBD) | M3: independent verification of the core claims | — |
+| L07 | Certified active-set maximin design | Optimization | #1924 (PR #1978), #1992 (PR #2007); `papers/L07/` (PR #2218) | M2 (proposed in #2291) | M3: independent verification of the core claims | — |
 | L08 | Distributionally robust value of sample information | Operations research | P13 §261 | M0 | evidence mapping | not prioritised |
 | L09 | Optimal input design over continuous frequency domains | Control | to be mapped | M0 | evidence mapping | not prioritised |
 | L10 | Certified approximation of multi-objective frontiers | Optimization | P15 §257–§266, §271 | M0 | evidence mapping | not prioritised |
-| L11 | Loose information bounds and near-optimal decisions | Information theory/statistics | #1956, [Math] #1964; `papers/L11/` (PR #2219) | M2 (proposed in #TBD) | M3: independent verification of the core claims | — |
+| L11 | Loose information bounds and near-optimal decisions | Information theory/statistics | #1956, [Math] #1964; `papers/L11/` (PR #2219) | M2 (proposed in #2291) | M3: independent verification of the core claims | — |
 | L12 | Certified finite-shot Bayesian quantum design | Applied mathematics | P17 exit (#1949, #1951) | M0 | evidence mapping | not prioritised |
 | L13 | Bayesian causal effect estimation under unknown noise | Probability/statistics | P16 §279 (#1966), #1967 | M0 | evidence mapping | not prioritised |
 | L14 | When information-optimal data selection fails | AI | P14 #1816, #1848, #1865; `papers/L14/` (PR #2220) | M2 (proposed in #2289) | M3: independent verification of the core claims | — |

@@ -8,7 +8,7 @@ Maturity: M0 idea · M1 literature reviewed · M2 plausible distinct contributio
 |---|---|---|---|---|---|---|
 | L01 | Directional differentiability of D-optimal designs | Applied mathematics | P12 §275 (#1928), §278 (#1957) | M0 | literature audit (reserve, with L02) | — |
 | L02 | Certified implicit differentiation for OED | Optimization | P12 §248–§252 | M0 | literature audit (reserve, with L01) | — |
-| L03 | Certified mixed-precision screening | Numerical analysis | P11 float32 reports (#1942, #1993) | M0 | RQ3 audit; W26 baselines | — |
+| L03 | Certified mixed-precision screening | Numerical analysis | P11 float32 reports (#1942, #1993); `papers/L03/` (PR #2234) | M1 | M2: §321 certified lazy A speed (#2255) and the float32 verdict | — |
 | L04 | Matrix-free optimality certificates for sensor placement | Applied mathematics | P8 §244, §245, §247 | M0 | evidence mapping | not prioritised |
 | L05 | Probabilistic efficiency bounds for Bayesian inverse problems | Probability/statistics | to be mapped | M0 | evidence mapping | not prioritised |
 | L06 | Certified continuous-domain robust design | Operations research | P9 §202, §204, §281, §285; catalogue #1918 | M0 | evidence mapping | not prioritised |

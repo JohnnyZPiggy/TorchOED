@@ -7,7 +7,7 @@
 ## Candidate claims (hypotheses, not established contributions)
 
 1. **H1 (Million-candidate certified solves):** Approximate and finite-scenario standardized maximin D/A designs at `m = 10^6` candidates are solved with float64 certificates on commodity GPUs (Tesla T4) and CPU using PyTorch-only kernels.
-2. **H2 (Honest GPU vs CPU characterization, including negatives):** Phase-split profiling identifies where CUDA accelerates (large scans, multiplicative D/A, maximin D) and where CUDA loses (e.g., maximin A dominated by small per-scenario local solves, `82.7 s` CUDA vs `55.1 s` 1-thread CPU in #2204).
+2. **H2 (Honest GPU vs CPU characterization, including negatives):** Phase-split profiling identifies where CUDA accelerates (large scans, multiplicative D/A (T4, m = 10⁶: #1468, #1119), maximin D) and where CUDA loses (e.g., maximin A dominated by small per-scenario local solves, `82.7 s` CUDA vs `55.1 s` 1-thread CPU in #2204).
 3. **H3 (Reproducible frozen benchmark S1):** Frozen solver-level benchmark cases (`benchmarks/s1/`) with Linux x86-64 input hashes and same-host CPU/GPU baselines enable repeatable scaling and ablation studies.
 
 ## Evidence map

@@ -41,7 +41,7 @@
    - *Assumptions:* Single-scenario D-optimality, nonsingular information matrix, exact arithmetic.
    - *Relation:* Direct precursor to **H2**; restricted to single-scenario D-optimality, no multi-scenario maximin or A-criterion screening.
 
-3. **Harman & Pronzato (2007)** — *Improvements on removing non-optimal support points in D-optimum design algorithms*, Statistics & Probability Letters 77(1), 90–94, DOI `10.1016/j.spl.2006.05.015` (`arXiv:0706.4394`).
+3. **Harman & Pronzato (2007)** — *Improvements on removing non-optimal support points in D-optimum design algorithms*, Statistics & Probability Letters 77(1), 90–94, DOI `10.1016/j.spl.2006.05.014` (`arXiv:0706.4394`).
    - *Contribution:* Tightens Pronzato (2003) using the variance-function excess $\epsilon = \max_x d(\xi, x) - p$ to derive a sharp lower bound on $d(\xi, x_*)$ for any D-optimal support point.
    - *Assumptions:* Single-scenario D-optimality, compact candidate space, exact arithmetic.
    - *Relation:* Closest classical screening rule to **H2**; does not handle finite-scenario maximin D/A, non-optimal local normalizers, or deletion-loss bounds.

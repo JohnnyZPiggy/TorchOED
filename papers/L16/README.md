@@ -19,7 +19,7 @@
 | H1, H2 | P11 §246–§253 | PR #1993 | `cb1db8f7` | `reports/p11-cuda-float32-cast/summary.md` (T4 cast-once D/A at `10^5`/`10^6`, `tol=1e-6`: `away` f64 `11.23 s` D, `51.53 s` A at `10^6`) | OBSERVED |
 | H1 | P3 §161–§162 | PR #2072 | `8b829a54` | `reports/p3-maximin-million-cuda/summary.md` (active-set maximin at `m = 10^6`: T4 `34.64 s` D / `109.06 s` A; same-host CPU `47.76 s` D / `136.54 s` A) | OBSERVED |
 | H2 | P3 §161–§162 | PR #2081 | `b9dceafc` | `reports/p3-maximin-million-profile/summary.md` (CUDA vs CPU phase split at `m = 10^6`) | OBSERVED |
-| H1 | P5 §304 | PR #2168 | `54269a54` | `docs/P5_GATE.md` §304 (CPU S1-A3 `m = 10^6` certified in `49.1 s` vs `300 s` cap) | PROVED / OBSERVED |
+| H1 | P5 §304 | PR #2168 | `54269a54` | `docs/CAPABILITY_MATRIX.md` (PR #2168 entry; CPU S1-A3 `m = 10^6` certified in `49.1 s` vs `300 s` cap) | PROVED / OBSERVED |
 | H1 | P3 §315 | PR #2200 | `58008a85` | `docs/P3_GATE.md` §315 (rounding-certified maximin D ratio) | PROVED |
 | H1 | P3 §317 | PR #2231 | `356141db` | `docs/P3_GATE.md` §317 (rounding-certified maximin A ratio) | PROVED |
 | H1, H2 | P3 §310, §311 | PR #2187, PR #2204 | `31775e4f`, `477172fa` | `reports/s1-certified-lazy-gpu/summary.md` (lazy skip test; same-host T4 S1-M2 D `screen=True` `12.781 s` CUDA vs `28.870 s` 1-thread CPU, `screen=True/False` `0.669×` CUDA / `0.754×` CPU; S1-M2 A `82.685 s` CUDA vs `55.072 s` 1-thread CPU) | PROVED / OBSERVED |

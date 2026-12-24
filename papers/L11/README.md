@@ -33,7 +33,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Exact infimum-zero regret analysis for Bhattacharyya surrogates under skewed priors, together with certified posterior-robust and concave-relaxation bounds for two-stage causal graph discrimination, exposes when loose information surrogates fail and bounds decision regret with explicit negative regimes.
+**Claim:** Exact infimum-zero regret analysis for Bhattacharyya surrogates under skewed priors, together with certified posterior-robust and concave-relaxation bounds for two-stage causal graph discrimination, and anytime-valid finite-draw regret certificates (§318/§320) for `graph_mass_allocation`, exposes when loose information surrogates fail and bounds decision regret with explicit negative regimes.
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 6 — Kolchinsky & Tracey (2017):** pairwise-KL upper bounds on mixture entropy for fixed known mixing weights; does not wrap them in an allocation regret certificate or map skewed-prior tightness.

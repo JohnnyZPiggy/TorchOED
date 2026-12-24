@@ -37,7 +37,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Combining enclosed-normalizer finite-scenario standardized maximin certificates, safe multi-scenario D/A/I screening at positive gap, and outward float64 lazy scans certifies $10^{-6}$ maximin designs at $m = 10^6$ on CPU and GPU without exact local optima or exact arithmetic.
+**Claim:** Combining enclosed-normalizer finite-scenario standardized maximin certificates, safe multi-scenario D/A/I screening at positive gap, and outward float64 lazy scans certifies $10^{-6}$ maximin D designs at $m = 10^6$ on CPU and GPU and certified A and I ratios at $m = 10^6$ on 1 CPU thread, without exact local optima or exact arithmetic.
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 3 — Harman & Pronzato (2007):** tightens single-scenario D-optimal point elimination in exact arithmetic; no multi-scenario maximin, enclosed local normalizers, or A/I screening.
@@ -49,9 +49,10 @@
 - §322 certified I ratio ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2264, `a0bdd294`; S1-M1 I certified `0.999999783696`).
 - §323 I safe screening ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2272, `19f7f867`).
 - Existing §311/#2187, §315/#2200, and #2204 rows in the evidence map above.
-- Pending (not yet merged): §324 lazy maximin I scan (PR #2280) and the S1 I screening report (PR #2281).
+- §324 certified lazy maximin I scan ([`docs/P3_GATE.md`](../../docs/P3_GATE.md), PR #2280, `c87fa544`) and S1 I screening report ([`reports/s1-maximin-i/summary.md`](../../reports/s1-maximin-i/summary.md), PR #2281, `c79ad155`; S1-M2 I certified `0.9999998068743485`).
 
 **What is NOT yet shown:**
+- §323 I safe screening removed `0` candidates on S1-M1 and S1-M2 (#2281); `screen=True` did not change the solve.
 - §308 deletion feasibility is negative on S1-M1/M2 (NO at $\delta' \le 10^{-7}$).
 - CUDA A is slower than 1-thread CPU A (#2204: `82.685 s` vs `55.072 s`; #2274 outer-loop profile).
 - No SDP baseline comparison is included yet.

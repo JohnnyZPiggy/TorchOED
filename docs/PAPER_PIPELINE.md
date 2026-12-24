@@ -21,7 +21,7 @@ Maturity: M0 idea · M1 literature reviewed · M2 plausible distinct contributio
 | L13 | Bayesian causal effect estimation under unknown noise | Probability/statistics | P16 §279 (#1966), #1967 | M0 | evidence mapping | not prioritised |
 | L14 | When information-optimal data selection fails | AI | P14 #1816, #1848, #1865; `papers/L14/` (PR #2220) | M2 (proposed in #2289) | M3: independent verification of the core claims | — |
 | L15 | Task-aware information-optimal data selection | AI | P14 (with L14); `papers/L15/` (PR #2252) | M1 | M2: tighten certified stopping bound for V-/I-opt (H2); run `v_opt` on CLINC150 + second backbone/target `B` | — |
-| L16 | Scalable information optimization on GPUs | Scientific computing | P5 and P11 GPU reports; `papers/L16/` (PR #2235) | M1 | M2: track [Math] #2212 (certified `‖X‖₂` for lazy A) and #2195 (certified `ρ̄_I` for §314 lazy I) | — |
+| L16 | Scalable information optimization on GPUs | Scientific computing | P5 and P11 GPU reports; `papers/L16/` (PR #2235) | M1 | M2: case from the S1 CUDA evidence (#2204, #2274, #2287) | — |
 | L17 | Scientist-agent engineering for scientific software | AI for Science | repository history | M0 | deferred to W30 | not prioritised |
 | L18 | TorchOED: a PyTorch-native OED framework | Scientific software | `docs/TECH_REPORT.md` | M0 | consolidated technical report | release (Scientist) |
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Record `reports/s1-cuda-a-outer-profile/` (Tesla T4, 0.06 CU): S1-M2 A outer loop 24.95 s; `solve_sub` 16.16 s (64.8 %), CPU-bound and equal on CUDA and CPU; `_maximin_ratio_certified_a` 4.84 s (19.4 %); 10/10 #2238 CUDA tests pass; P5, S RQ3 (PR #2274, merge c8f51a55).
+- Add gate §321 certified SVD-residual bound on ‖X̂‖₂ for the §307 lazy A step factor: ε_ρ falls from 3.5e-8–0.84 to ≈ 1.2e-11 (Architect recompute: 20 pairs, cert/exact − 1 ≈ 1.2e-11); S1-A3 101.1 s vs 98.3 s uncertified (1.028×, 1 re-anchor vs 18 at base), S1-A2 11.74 s vs 9.65 s (1.217×, MISS, follow-up #2276); P3/P5, S RQ3 (PR #2265, merge fcc6b15e).
 - Add gate §322 and certified maximin I ratio (`ratio_bound_certified` for I): S1-M1 I (K = 60, m = 100 001, B_k = I₂ + 0.5·e₁e₁ᵀ, 1 CPU thread) `ratio_bound` 0.999999783853, certified 0.999999783696, certificate 1.426 s of 24.09 s; P3, S RQ3 (PR #2264, merge a0bdd294).
 - Fix: Frank–Wolfe normalises warm-start and returned weights so `weights must sum to 1` no longer appears after chained warm starts (found by #2253 GPU report); P3, 1.0 hardening (PR #2262, merge 40101124).
 - Record `reports/p16-mass-certificate-betting/`, §318 vs §320 on the same seeds: D = 400 median G ratio betting/bernstein 0.489–0.496× in 4/4 cases; median draws 800 vs 1 600 at ε = 0.05 and 1 600 vs 6 400 at ε = 0.02 on C1/C5; P16 W95, S RQ2 (PR #2251, merge 674f4126).

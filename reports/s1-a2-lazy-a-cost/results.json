@@ -1,0 +1,55 @@
+{
+  "issue": 2276,
+  "git_sha": "03e1e897424745c48e66ab6820857822a8970e60",
+  "base_sha": "fdf23d4d2c74112ad154e95023a96214dbe0c3d4",
+  "env": {
+    "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.13.16",
+    "torch": "2.15.0+cpu",
+    "num_threads": 1
+  },
+  "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=83e6361c4249ffa7c9870813719a15302fe0137ca95003d6053e4870c3017044 [MISMATCH]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=4ffe9df139e71db1f88964c497a3adb276ff10f35e91b9f3e9ca1f436e15b635 [MISMATCH]\n\n/home/zhangru/venv-s1-cpu/lib/python3.13/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nERROR: S1-M1 expected fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f, got 83e6361c4249ffa7c9870813719a15302fe0137ca95003d6053e4870c3017044\nERROR: S1-M2 expected ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6, got 4ffe9df139e71db1f88964c497a3adb276ff10f35e91b9f3e9ca1f436e15b635",
+  "total_wall_s": 258.482875084,
+  "total_cpu_s": 154.793006836,
+  "results": {
+    "S1-A2": {
+      "base_wall_s": 11.044986365,
+      "head_wall_s": 9.266212369000002,
+      "head_cpu_s": 8.537076821000001,
+      "uncertified_wall_s": 6.925520410000004,
+      "uncertified_cpu_s": 6.572597651999999,
+      "head_over_uncertified": 1.3379806599977944,
+      "head_iterations": 4041,
+      "uncertified_iterations": 4041,
+      "head_efficiency_bound": 0.9999999990916505,
+      "max_weight_diff_vs_base": 0.0
+    },
+    "S1-A3": {
+      "base_wall_s": 71.81947385799998,
+      "head_wall_s": 69.44041688,
+      "head_cpu_s": 65.891306856,
+      "uncertified_wall_s": 66.17029278599998,
+      "uncertified_cpu_s": 62.635587067,
+      "head_over_uncertified": 1.0494198220427386,
+      "head_iterations": 6658,
+      "uncertified_iterations": 6658,
+      "head_efficiency_bound": 0.9999999990384348,
+      "max_weight_diff_vs_base": 0.0
+    }
+  },
+  "profile_s1_a2_head": {
+    "scan_calls": 4042,
+    "scan_total_s": 6.663912216999762,
+    "lazy_eps_a_s": 0.21024543700015386,
+    "solve_s": 0.21438436099955993,
+    "svd_norm_upper_s": 1.3984961100000817,
+    "eps_rho_total_s": 1.720254581000276,
+    "eps_rho_residual_s": 0.3217584710001944,
+    "other_scan_s": 4.519027837999772
+  },
+  "predictions": {
+    "P1": "MISS",
+    "P2": "HIT",
+    "P3": "HIT"
+  }
+}

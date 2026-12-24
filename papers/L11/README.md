@@ -30,3 +30,23 @@
 - **M2 (Claims & mathematics locked):** Resolve the #2151 P3 tightness gap in skewed-prior small-$N$ $K = 3$ regimes (where $H(\pi)$ and $C_F$ remain loose) via a `[Math]` proposal, or document tightness limitations as a theorem; confirm whether #1964 has any open proof gap beyond §286/§298/§300/§305/§309/§312.
 - **M3 (Complete draft):** Short LaTeX draft covering the §298 infimum-zero theorem, §296/§305 regret maps (including #2151 P3 MISS), §300 posterior-robust rate, §309 shared-weight obstruction, and the `mc_mass_two_stage` C5 result with honest uncertainty bounds.
 - **M4 (Reproducibility & verification):** Frozen benchmark outcome for PR #2203 (C1–C3 no-loss check) merged to `main`; independent fresh-seed confirmation on a second nonlinear graph family beyond P16-C5 if claiming generalization beyond tanh C5.
+
+## M2 case — plausible distinct contribution
+
+**Claim:** Exact infimum-zero regret analysis for Bhattacharyya surrogates under skewed priors, together with certified posterior-robust and concave-relaxation bounds for two-stage causal graph discrimination, and anytime-valid finite-draw regret certificates (§318/§320) for `graph_mass_allocation`, exposes when loose information surrogates fail and bounds decision regret with explicit negative regimes.
+
+**Closest prior work (from `AUDIT.md`):**
+- **Item 6 — Kolchinsky & Tracey (2017):** pairwise-KL upper bounds on mixture entropy for fixed known mixing weights; does not wrap them in an allocation regret certificate or map skewed-prior tightness.
+- **Item 9 — Foster et al. (2019):** amortized variational lower bounds on EIG for BOED; maximizes surrogates without certifying worst-case decision regret when bounds are loose under skewed priors.
+- **Item 13 — Agrawal et al. (2019):** budgeted causal structure design via submodular MI surrogates; does not optimize posterior-robust KL rates with unknown edge weights (§300) or joint shared-weight error bounds (§309).
+
+**Evidence:**
+- §318 certificate ([`docs/P16_GATE.md`](../../docs/P16_GATE.md), PR #2232, `dfd9cff`) and report (PR #2249, `7228d88`).
+- §320 tightened certificate ([`docs/P16_GATE.md`](../../docs/P16_GATE.md), PR #2246, `88576cb`).
+- §318 vs §320 comparison report (PR #2251, `674f4126`).
+- C2/C3 doubling evaluation (PR #2270, `5c2f7aa7`).
+
+**What is NOT yet shown:**
+- #2151 P3 tightness MISS (`median 0.3107 < 0.35` at $p = 10^{-4}$), open as the RQ2 `[Math]` Issue named in #83 (`#2288`).
+- C2/C3 $\varepsilon = 0.02$ rows are `NOT_RUN` at the cap (#2270).
+- P2 MISS in #2160 (`z = +0.30` vs `rate_two_stage`).

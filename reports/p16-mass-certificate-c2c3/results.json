@@ -25,7 +25,7 @@
       0.05,
       0.02
     ],
-    "note": "Stopped at ~32.9 min wall after all 10 eps=0.05 runs and 4/5 P16-C2 eps=0.02 runs finished; remaining 6 eps=0.02 runs marked NOT_RUN per Issue #2257 time-cap rule."
+    "note": "Assembled from worker stdout after a manual stop. Stopped at ~32.9 min wall (cap exceeded by 175 s: the eps=0.02 batch started before the 1800 s cap and was killed by hand) after all 10 eps=0.05 runs and 4/5 P16-C2 eps=0.02 runs finished; remaining 6 eps=0.02 runs marked NOT_RUN per Issue #2257 time-cap rule."
   },
   "summary": {
     "P16-C2": {

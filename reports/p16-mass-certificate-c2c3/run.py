@@ -261,5 +261,80 @@ def main() -> None:
     print(f"DONE wall={wall_total:.2f}s cpu_sum={cpu_sum:.2f}s C1'={c1v} C2'={c2v}", flush=True)
 
 
+def assemble_from_stdout(log_path: Path, wall_elapsed: float) -> dict:
+    """Assemble partial results.json from worker stdout after a manual stop."""
+    import re
+
+    pat = re.compile(
+        r"^(?P<case>P16-C[23]) seed=(?P<seed>\d+) eps=(?P<eps>[\d.]+) "
+        r"cert=(?P<cert>True|False) draws=(?P<draws>\d+) "
+        r"regret=(?P<regret>[\d.]+) wall=(?P<wall>[\d.]+)s cpu=(?P<cpu>[\d.]+)s$"
+    )
+    rows: list[dict] = []
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        m = pat.match(line.strip())
+        if m:
+            seed = int(m.group("seed"))
+            rows.append({
+                "case": m.group("case"),
+                "seed": seed,
+                "crn_seed": 7_000_000 + seed,
+                "epsilon": float(m.group("eps")),
+                "draws_used": int(m.group("draws")),
+                "certified": m.group("cert") == "True",
+                "regret_bound": float(m.group("regret")),
+                "seconds": float(m.group("wall")),
+                "cpu_seconds": float(m.group("cpu")),
+            })
+    summary, preds = _summarize(rows, [])
+    for cid in CASE_IDS:
+        for eps in EPSILONS:
+            s = summary[cid][str(eps)]
+            if s["k"] == 0:
+                s["note"] = "30-min wall cap reached"
+            elif s["k"] < len(SEEDS):
+                s["status"] = "PARTIAL_NOT_RUN_CAP"
+    missing = [
+        f"{cid} seed={s} eps={e}"
+        for cid in CASE_IDS
+        for e in EPSILONS
+        for s in SEEDS
+        if not any(r["case"] == cid and r["seed"] == s and r["epsilon"] == e for r in rows)
+    ]
+    if missing:
+        preds["not_run_due_to_wall_cap"] = missing
+    return {
+        "meta": {
+            "issue": 2257,
+            "git_sha": _git_sha(),
+            "cpu": _cpu_model(),
+            "platform": platform.platform(),
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "workers": min(8, os.cpu_count() or 1),
+            "wall_seconds_cap": WALL_CAP_S,
+            "wall_seconds_elapsed_at_stop": wall_elapsed,
+            "cpu_seconds_sum_completed": round(sum(r["cpu_seconds"] for r in rows), 3),
+            "draws": DRAWS,
+            "alpha": ALPHA,
+            "step": STEP,
+            "cs": "betting",
+            "seeds": list(SEEDS),
+            "epsilons": list(EPSILONS),
+            "note": (
+                "Assembled from worker stdout after a manual stop; "
+                f"cap exceeded by {wall_elapsed - WALL_CAP_S:.0f} s."
+            ),
+        },
+        "summary": summary,
+        "predictions": preds,
+        "rows": rows,
+    }
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 4 and sys.argv[1] == "--assemble":
+        out = assemble_from_stdout(Path(sys.argv[2]), float(sys.argv[3]))
+        (ROOT / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    else:
+        main()

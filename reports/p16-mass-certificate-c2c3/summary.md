@@ -8,7 +8,8 @@
 - **Summed CPU seconds (14 completed worker runs):** 5759.10 s
 - **Parameters:** `draws=400`, `alpha=0.05`, `step=5`, `cs="betting"`, cap `400*2^6`, seeds `0..4`, CRN `7_000_000 + seed`.
 - **Bernstein reference:** not re-run; see #2251 (`reports/p16-mass-certificate-betting/`) for D = 400.
-- **Time cap note:** All 10 `ε = 0.05` runs finished (`k = 5` per case). Under `ε = 0.02`, 4/5 P16-C2 seeds finished; P16-C2 seed 4 and P16-C3 seeds 0–4 were stopped at the 30-min wall cap and marked `NOT_RUN`.
+- **Provenance note:** `results.json` and `summary.md` were assembled from worker stdout after a manual stop (see `assemble_from_stdout` in `run.py`).
+- **Time cap note:** The 1800 s cap was exceeded by 175 s: the `ε = 0.02` batch started before the cap and was killed by hand at 1975.0 s wall. All 10 `ε = 0.05` runs finished (`k = 5` per case). Under `ε = 0.02`, 4/5 P16-C2 seeds finished; P16-C2 seed 4 and P16-C3 seeds 0–4 were marked `NOT_RUN`.
 
 ## Per-case summary
 

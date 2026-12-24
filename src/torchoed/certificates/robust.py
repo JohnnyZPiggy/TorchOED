@@ -675,6 +675,117 @@ def _maximin_ratio_certified_a(
     return float(min(ratio, 1.0))
 
 
+def _maximin_ratio_certified_i(
+    F: torch.Tensor, B: torch.Tensor, w: torch.Tensor, lam: torch.Tensor,
+    local: torch.Tensor, bounds: torch.Tensor,
+) -> float:
+    """Certified I maximin ratio over all m candidates (§322 (a)-(c)).
+
+    Mirrors _maximin_ratio_certified_a with B-weighted trace and sensitivity enclosures.
+    Fails closed to 0.0 on any invalid input or non-positive denominator.
+    """
+    def _sup(x: float) -> float:
+        return x + _ROUND_OMEGA * abs(x)
+
+    def _sdown(x: float) -> float:
+        return x - _ROUND_OMEGA * abs(x)
+
+    K, m, p = F.shape
+    if (
+        K < 1 or m < 1 or p < 1
+        or B.shape != (K, p, p) or not bool(torch.isfinite(B).all())
+        or not bool(torch.isfinite(w).all()) or bool((w < 0).any())
+        or not bool(torch.isfinite(lam).all()) or bool((lam < 0).any())
+        or not bool(torch.isfinite(local).all()) or bool((local <= 0).any())
+        or not bool(torch.isfinite(bounds).all()) or bool((bounds <= 0).any())
+    ):
+        return 0.0
+    gp = _gamma(p)
+    gp21 = _gamma(p * p + 1)
+    eye = torch.eye(p, dtype=F.dtype, device=F.device)
+    cL_lo = 0.0
+    sU_vec = F.new_zeros((m,))
+    tU_hi = 0.0
+    for k in range(K):
+        M_hat, H_hat, d = _assemble_information_explicit(F[k], w)
+        gd2 = _gamma(d + 2)
+        if not _isfinite_f(gd2) or gd2 >= 1.0:
+            return 0.0
+        eps_k = float(_up(gd2 * float(H_hat.norm()) / _down(1.0 - gd2)))
+        L, info = torch.linalg.cholesky_ex(M_hat)
+        if int(info.item()) != 0 or not bool(torch.isfinite(L).all()):
+            return 0.0
+        H = torch.cholesky_inverse(L)
+        if not bool(torch.isfinite(H).all()):
+            return 0.0
+        H = torch.triu(H) + torch.triu(H, 1).mT
+        r_inv = (eye - H @ M_hat).abs() / (1.0 - _U64) + gp * (H.abs() @ M_hat.abs())
+        e_k = float(_up(r_inv.norm()))
+        if not _isfinite_f(e_k) or e_k >= 1.0:
+            return 0.0
+        J_k = float(_up(_up(float(H.norm())) / _down(1.0 - e_k)))
+        delta_k = float(_up(J_k * eps_k))
+        if not _isfinite_f(delta_k) or delta_k >= 1.0:
+            return 0.0
+        Bk = B[k]
+        metric = _certified_b_metric(Bk)
+        if metric is None:
+            return 0.0
+        b_norm_k, _ = metric
+        t_val = float((Bk * H.mT).sum().item())
+        A_val = float(_up((Bk.abs() * H.mT.abs()).sum().item()))
+        E_val = float(_up(gp21 * A_val))
+        tL = max(0.0, _sdown(t_val - E_val))
+        tU = _sup(t_val + E_val)
+        d_hi = _up(_up(1.0 + e_k) * _up(1.0 + delta_k))
+        d_lo = _down(_down(1.0 - e_k) * _down(1.0 - delta_k))
+        if not (_isfinite_f(tL) and _isfinite_f(tU) and _isfinite_f(d_hi) and _isfinite_f(d_lo)
+                and d_hi > 0.0 and d_lo > 0.0):
+            return 0.0
+        CL_k = float(_down(tL / d_hi))
+        CU_k = float(_up(tU / d_lo))
+        a_k, b_k, lam_k = float(local[k]), min(float(bounds[k]), 1.0), float(lam[k])
+        ellL_k = _sdown(b_k * a_k)
+        if not _isfinite_f(ellL_k) or ellL_k <= 0.0:
+            return 0.0
+        tU_hi = max(tU_hi, _sup(CU_k / ellL_k))
+        if lam_k == 0.0:
+            continue
+        cL_lo = _sdown(cL_lo + _sdown(_sdown(lam_k * CL_k) / a_k))
+        Fk = F[k]
+        r = Fk @ H
+        y = r @ Bk
+        x = (y * r).sum(dim=-1)
+        if not (bool(torch.isfinite(r).all()) and bool(torch.isfinite(y).all())
+                and bool(torch.isfinite(x).all())):
+            return 0.0
+        d_vec = _up(gp * (Fk.abs() @ H.abs()))
+        g_vec = _up(gp * (r.abs() @ Bk.abs()))
+        E_x = _up((g_vec * r.abs()).sum(dim=-1) + _up(gp * (y.abs() * r.abs()).sum(dim=-1)))
+        xU = _up(x + E_x)
+        if not bool(torch.isfinite(xU).all()) or bool((xU < 0).any()):
+            return 0.0
+        F_norm = _up(Fk.norm(dim=-1))
+        D_norm = _up(d_vec.norm(dim=-1))
+        one_m_d = _down(1.0 - delta_k)
+        if not _isfinite_f(one_m_d) or one_m_d <= 0.0:
+            return 0.0
+        err_factor = float(_up(e_k + _up(delta_k / one_m_d)))
+        W_vec = _up(float(_up(b_norm_k ** 0.5)) * _up(D_norm + _up(_up(F_norm * J_k) * err_factor)))
+        sU_k = _up(_up(_up(xU.sqrt()) + W_vec).square())
+        if not bool(torch.isfinite(sU_k).all()):
+            return 0.0
+        sU_vec = _up(sU_vec + _up(lam_k * _up(sU_k / a_k)))
+    max_sU = float(sU_vec.max().item())
+    denU = _sup(max_sU * tU_hi)
+    if not _isfinite_f(cL_lo) or not _isfinite_f(denU) or cL_lo <= 0.0 or denU <= 0.0:
+        return 0.0
+    ratio = _sdown(_sdown(cL_lo * cL_lo) / denU)
+    if not _isfinite_f(ratio) or ratio <= 0.0:
+        return 0.0
+    return float(min(ratio, 1.0))
+
+
 def box_lower_bound(
     F0: torch.Tensor, J0: torch.Tensor, H: torch.Tensor, weights: torch.Tensor,
     half_widths: torch.Tensor, *, q: torch.Tensor | None = None, b0: float | None = None,

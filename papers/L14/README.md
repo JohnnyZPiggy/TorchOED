@@ -31,7 +31,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Unweighted deterministic `logdet` and `diversity` selection on frozen LLM embeddings loses to uniform random sampling across both intent benchmarks and a prospective non-intent benchmark (DBpedia-14), and on one prospective dataset with one frozen backbone (SmolLM2-135M), pre-registered norm/leverage diagnostics (D3/D4) flagged that failure before probe training (4/4 warnings; observational association).
+**Claim:** Unweighted deterministic `logdet` and `diversity` selection on frozen LLM embeddings loses to uniform random sampling across both intent benchmarks and two prospective non-intent benchmarks (DBpedia-14, LexGLUE LEDGAR), and on two prospective datasets (DBpedia-14, LexGLUE LEDGAR) with one frozen backbone (SmolLM2-135M), pre-registered norm/leverage diagnostics (D3/D4) flagged that failure before probe training (4/4 warnings on each; observational association).
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 3 — Ma, Mahoney & Yu (2015):** analyzes randomized importance-weighted leverage sampling in linear regression; does not study unweighted deterministic `logdet`/`diversity` multiclass selection or class-quota ablations.
@@ -40,9 +40,11 @@
 
 **Evidence:**
 - Prospective DBpedia-14 test ([`reports/s-rq1-prospective/summary.md`](../../reports/s-rq1-prospective/summary.md), #2258, PR #2273, merge `75df8880`): P1 **HIT**, P2 **HIT**, P3 **4/4 HIT**; `logdet` −5.01 pp (`k=500`, D3 `1.26×`, D4 `1.72×`) and −3.40 pp (`k=2000`, D3 `1.21×`, D4 `1.59×`); `diversity` −9.79 pp (`k=500`, D3 `1.44×`, D4 `3.20×`) and −2.95 pp (`k=2000`, D3 `1.26×`, D4 `2.26×`).
+- Prospective LexGLUE LEDGAR test ([`reports/s-rq1-prospective-3/summary.md`](../../reports/s-rq1-prospective-3/summary.md), #2284, PR #2294, merge `fdba0026`): P1 **HIT**, P2 **HIT**, P3 **4/4 HIT**; `logdet` −9.94 pp (`k=500`, D3 `1.45×`, D4 `2.43×`) and −8.22 pp (`k=2000`, D3 `1.32×`, D4 `1.95×`); `diversity` −10.96 pp (`k=500`) and −7.49 pp (`k=2000`); α = 0.01 (grid interior).
+- Corrective test, negative ([`reports/s-rq1-normalized/summary.md`](../../reports/s-rq1-normalized/summary.md), #2285, PR #2292, merge `5c61a980`): `logdet` on unit-norm rows does not close the gap (P1 1/6 MISS, P2 5/6 MISS); its D3 ratio is < 1.2 in 6/6 cells (P3 HIT), so a low norm ratio alone does not remove the failure.
 - First-dataset RQ1 evidence cited above: [`reports/s-rq1-diagnostics/summary.md`](../../reports/s-rq1-diagnostics/summary.md) (#2024) and [`reports/s-rq1-stratified/summary.md`](../../reports/s-rq1-stratified/summary.md) (#2033).
 
 **What is NOT yet shown:**
 - D1 (class coverage) saturates at `k = 2000` (causing a 1/4 miss on the sign check in #2024).
 - On DBpedia-14 (#2273), `alpha = 0.1` hit the top edge of the pre-registered grid, and initial feature-extraction CPU time was not recorded.
-- Only one frozen backbone (`SmolLM2-135M`) is tested; relationships are observational associations, not yet confirmed on other backbones or corrective selectors (#2284, #2285).
+- Only one frozen backbone (`SmolLM2-135M`) is tested; relationships are observational associations, not yet confirmed on other backbones; the unit-norm corrective selector failed (#2292) and the leverage-cap selector is being tested (#2297).

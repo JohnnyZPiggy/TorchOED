@@ -3,7 +3,7 @@
 - **Code SHA run:** `c79ad1558331ba899fc151930e7336cbcfbff272`
 - **Host / environment:** `AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD` (AMD Ryzen 7 4800H), Python `3.14.6`, PyTorch `2.15.0+cpu`, `torch.set_num_threads(1)`.
 - **Total time:** **336.287 s wall** / **328.719 s CPU** (within the 30-min cap).
-- **Frozen S1 check (`benchmarks/s1/cases.py --check`, exit `1`):** mismatch expected on Windows AMD AVX2 `torch 2.15.0+cpu` per the frozen-input rule in #83 (1 ULP `torch.exp` difference on S1-M1/M2). Exact output recorded in `results.json`.
+- **Frozen S1 check (`benchmarks/s1/cases.py --check`, exit `1`):** all 5 S1 inputs print `[MISMATCH]` on this Windows AMD AVX2 `torch 2.15.0+cpu` host (the #83 frozen-input rule notes a 1-ULP AMD AVX2 `torch.exp` difference on S1-M1/M2); exact output in `results.json`. The numbers here are diagnostic only, not a certificate-level comparison. A re-run on a verified-input host (Architect review of PR #2295) gave the same screened = 0 and the same 0/3/57 term split.
 - **Mask assertion:** `torch.equal(mask_re, mask_orig)` passed on every call across all 3 cases.
 - **Inputs:** `S1-M1` (`m = 100,001`), `S1-M2` (`m = 1,000,001`), `K = 60`, `p = 2`, `B_k = I_2 + 0.5 e_1 e_1^T` for I (no `B` for A).
 - **Prior A screening count quoted (`#2185`/`#2187`, `reports/s1-certified-lazy-gpu/results.json`):** `screened = 0` on S1-M2 A with `screen=True` on both CUDA (`lazy_evaluated = 40,247`) and 1-thread CPU (`lazy_evaluated = 40,475`).
@@ -106,8 +106,9 @@
 
 ## Verdict
 
-Across S1-M1 I and S1-M2 I, the `(T·U·H)²` term (term 2) is associated with keeping `stat_min >= 1` (`1687.4154` on S1-M1 I and `3030.8683` on S1-M2 I): the 3 high-`λ` scenarios (`k = 0, 19, 59`) are tightly bounded by `(1+B)²/r²` (term 1, `c/d = 0.003–0.045`), whereas the 57 nearly-inactive scenarios (`λ_k ~ 1e-10–1e-8`) have `B` blowing up to `10^3–10^7` and fall back to `(T·U·H)²` (term 2, `c/d` up to `63.30` at `k=58`), dominating the `amax(0)` over scenarios; S1-M2 I shows the same 3/57 split as S1-M2 A (`k = 0, 20, 59`, max `c/d = 60.03`, `stat_min = 2881.9086`), with the `B_k` factor in §323 raising `κ_k` and `(T·U·H)²` slightly.
+Across S1-M1 I and S1-M2 I, the `(T·U·H)²` term (term 2) is associated with keeping `stat_min >= 1` (`1687.4154` on S1-M1 I and `3030.8683` on S1-M2 I): the 3 high-`λ` scenarios (`k = 0, 19, 59`) are tightly bounded by `(1+B)²/r²` (term 1, `c/d = 0.003–0.045`), whereas the 57 nearly-inactive scenarios (`λ_k ≤ 7e-6`) have `B` blowing up to `10^3–10^7` and fall back to `(T·U·H)²` (term 2, `c/d` up to `63.30` at `k=58`), dominating the `amax(0)` over scenarios; S1-M2 I shows the same 3/57 split as S1-M2 A (`k = 0, 20, 59`, max `c/d = 60.03`, `stat_min = 2881.9086`), with the `B_k` factor in §323 raising `κ_k` by about 1.5× and `(T·U·H)²` by about 6 % at `k = 58`.
 
 ## Next change to try
 
 Tighten the `(T·U·H)²` fallback (term 2) for nearly-inactive scenarios (`λ_k ≈ 0`), since those 57 scenarios push `c/d` to `~60–63` and dominate the `amax(0)` screening statistic on both I and A.
+Reviewer check (verified-input host): with only the 3 term-1 scenarios the statistic minimum is 1.0958 on S1-M1 I (0 candidates below 1) and 1.83–1.93 on later S1-M2 A calls, so tightening term 2 is necessary but may not be sufficient.

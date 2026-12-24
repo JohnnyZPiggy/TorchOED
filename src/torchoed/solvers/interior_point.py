@@ -35,11 +35,21 @@ def _interior_maximin(
     oracle: Callable[[torch.Tensor, torch.Tensor], tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None],
     evaluate: Callable[[torch.Tensor, torch.Tensor, int], tuple[float, bool, object]],
     max_iter: int,
+    w0: torch.Tensor | None = None,
+    lam0: torch.Tensor | None = None,
 ) -> tuple[object, int, str]:
     """Mehrotra predictor-corrector search for max_{w in Delta_m} min_k phi_k(w) with concave phi_k."""
     cap = min(max_iter, 200)
-    w = torch.full((m,), 1.0 / m, dtype=dtype, device=device)
-    lam = torch.full((K,), 1.0 / K, dtype=dtype, device=device)
+    if w0 is None:
+        w = torch.full((m,), 1.0 / m, dtype=dtype, device=device)
+    else:
+        w = 0.5 * w0.to(dtype=dtype, device=device) + 0.5 / m
+        w = w / w.sum()
+    if lam0 is None:
+        lam = torch.full((K,), 1.0 / K, dtype=dtype, device=device)
+    else:
+        lam = 0.5 * lam0.to(dtype=dtype, device=device) + 0.5 / K
+        lam = lam / lam.sum()
     init = oracle(w, lam)
     if init is None:
         return evaluate(w, lam, 0)[2], 0, "numerical"
@@ -98,7 +108,7 @@ def _interior_maximin(
 
 def _maximin_active_set(
     F: torch.Tensor, criterion: str, B: torch.Tensor | None, local: torch.Tensor,
-    bounds: torch.Tensor, init_support: torch.Tensor, solve_sub: Callable[[torch.Tensor, float], dict],
+    bounds: torch.Tensor, init_support: torch.Tensor, solve_sub: Callable[..., dict],
     tol: float, *, n0: int = 200, add: int = 200, rounds: int = 40, scan: str = "float64",
     screen: bool = False,
 ) -> dict[str, torch.Tensor | float | int | str]:
@@ -124,12 +134,20 @@ def _maximin_active_set(
     s_anc = Dm_anc = M_anc = H_anc = l_anc = lam_anc = None
     lazy_evals: list[int] = []
     best, total_iters = None, 0
+    w_prev = lam_prev = None
     for _ in range(rounds):
-        sol = solve_sub(F[:, S], tol * 0.3)
+        if w_prev is None:
+            sol = solve_sub(F[:, S], tol * 0.3)
+        else:
+            ws0 = w_prev[S]
+            ws0_sum = float(ws0.sum())
+            w0 = ws0 / ws0_sum if ws0_sum > 0.0 else F.new_full((len(S),), 1.0 / len(S))
+            sol = solve_sub(F[:, S], tol * 0.3, w0, lam_prev)
         total_iters += int(sol["iterations"])
         ws, lam = sol["weights"], sol["lam"]
         w = torch.zeros(m, dtype=F.dtype, device=dev)
         w[S] = ws
+        w_prev, lam_prev = w, lam
         if screen:
             did_lazy = False
             if use_lazy and s_anc is not None:

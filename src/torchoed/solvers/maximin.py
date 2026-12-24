@@ -107,7 +107,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
     return (*out, torch.cat(supp).unique().to(F.device) if supp else F.new_empty((0,), dtype=torch.long)) if return_support else out
 
 
-def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=None):
+def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=None, w0=None, lam0=None):
     K, m, p = F.shape
     iu = torch.triu_indices(p, p, device=F.device)
     c = torch.where(iu[0] == iu[1], 1.0, 2.0 ** 0.5).to(dtype=F.dtype)
@@ -141,7 +141,8 @@ def _maximin_interior(F, criterion, B, local, bounds, tol, max_iter, evaluate=No
         return cert["ratio_bound"], cert["ratio_bound"] >= 1.0 - tol, payload
 
     best, iters, reason = _interior_maximin(K, m, dtype=F.dtype, device=F.device, oracle=_oracle,
-                                            evaluate=_eval if evaluate is None else evaluate, max_iter=max_iter)
+                                            evaluate=_eval if evaluate is None else evaluate, max_iter=max_iter,
+                                            w0=w0, lam0=lam0)
     return best if evaluate is not None else {**best, "iterations": iters, "reason": reason}
 
 
@@ -191,12 +192,14 @@ def maximin_design(F: torch.Tensor, criterion: str = "D", *, B: torch.Tensor | N
             raise ValueError("interior requires initial_weights=None")
         if m > 2_000:
             local, bounds, supp = _maximin_locals(F, criterion, B, local_tol, local_max_iter, return_support=True)
-            def _solve_sub(Fs, sub_tol):
+            def _solve_sub(Fs, sub_tol, w0=None, lam0=None):
                 if Fs.device.type == "cpu":
-                    return _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter)
+                    return _maximin_interior(Fs, criterion, B, local, bounds, sub_tol, max_iter, w0=w0, lam0=lam0)
                 res = _maximin_interior(
                     Fs.to("cpu"), criterion, None if B is None else B.to("cpu"),
                     local.to("cpu"), bounds.to("cpu"), sub_tol, max_iter,
+                    w0=None if w0 is None else w0.to("cpu"),
+                    lam0=None if lam0 is None else lam0.to("cpu"),
                 )
                 return {k: v.to(Fs.device) if isinstance(v, torch.Tensor) else v for k, v in res.items()}
             return _maximin_active_set(F, criterion, B, local, bounds, supp, _solve_sub, tol, scan=scan, screen=screen)

@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Implicit Differentiation and Matrix-Free Adjoints for Optimal Experimental Design Layers*
 
-**Status:** Current maturity **M0** (reserve evidence exists). **Proposed maturity: M1** (literature reviewed — verified 12 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** Current maturity **M0** (reserve evidence exists). **Proposed maturity: M1** (literature reviewed — verified 14 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
 
 ## Candidate claims (hypotheses, not established contributions)
 
@@ -16,7 +16,7 @@
 | H1 | §248 | #1731 (Issue #1723, [Math] #1708) | `9a33eff` | `docs/P12_GATE.md` §248 | PROVED (exact arithmetic) |
 | H1 | §249 | #1741 (Issue #1735, [Math] #1707) | `6fe695e` | `docs/P12_GATE.md` §249 | PROVED / OBSERVED |
 | H2 | §251 | #1798 (Issue #1749, [Math] #1739) | `5f5a543` | `docs/P12_GATE.md` §251 | PROVED (exact-arithmetic bound; residual recomputed) |
-| H1 | §252 | #1776 ([Math] #1729) | `e1a2517` | `docs/P12_GATE.md` §252 | PROVED / OBSERVED (float64 flooring required) |
+| H1 | §252 | #1776 (Issue #1757, [Math] #1729) | `e1a2517` | `docs/P12_GATE.md` §252 | PROVED / OBSERVED (float64 flooring required) |
 | H1 | §255 | #1827 (Issue #1770, [Math] #1768) | `bbcd6d4` | `docs/P12_GATE.md` §255 | PROVED / OBSERVED |
 
 ## What M2–M4 still need

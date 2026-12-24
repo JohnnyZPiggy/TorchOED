@@ -2,7 +2,7 @@
 
 **Working title:** *Support-Certified and One-Sided Directional Differentiability of D-Optimal Designs on Finite Candidate Sets*
 
-**Status:** Current maturity **M0** (reserve evidence exists). **Proposed maturity: M1** (literature reviewed — verified 12 closest prior works with DOIs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** Current maturity **M0** (reserve evidence exists). **Proposed maturity: M1** (literature reviewed — verified 15 closest prior works with DOIs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
 
 ## Candidate claims (hypotheses, not established contributions)
 

@@ -17,10 +17,11 @@
 | Web search (`search_web`) | `"Implicit differentiation of Lasso-type models for hyperparameter optimization" Bertrand ICML 2020 arXiv DOI` | 2026-12-24 | Resolved Bertrand et al. (2020) |
 | Web search (`search_web`) | `"Bolte" "Nonsmooth implicit differentiation for machine-learning" NeurIPS 2021 arXiv DOI` | 2026-12-24 | Resolved Bolte et al. (2021) |
 | Web search (`search_web`) | `"Huan" "Marzouk" "Simulation-based optimal Bayesian experimental design" JCP 2013 DOI` | 2026-12-24 | Resolved Huan & Marzouk (2013) |
+| Web search (`search_web`) | `"differentiable" "optimal experimental design" OR "Bayesian experimental design" arXiv Foster` | 2026-12-24 | Resolved Foster et al. (2020), `arXiv:1911.00294`; Nesterov (2005) reused from `papers/L07/references.bib` |
 
-*Note:* zbMATH and MathSciNet were not accessible from this environment; all 12 entries in `references.bib` were verified via publisher/arXiv search results.
+*Note:* zbMATH and MathSciNet were not accessible from this environment; all 14 entries in `references.bib` were verified via publisher/arXiv search results (Nesterov 2005 reused from `papers/L07/references.bib`).
 
-## 2. Closest Prior Works (12 verified)
+## 2. Closest Prior Works (14 verified)
 
 1. **Amos & Kolter (2017)** — *OptNet: Differentiable Optimization as a Layer in Neural Networks*, ICML 2017, `arXiv:1703.00443`.
    - *Contribution:* Differentiates through quadratic program KKT systems inside neural networks.
@@ -39,8 +40,8 @@
    - *Relation:* General framework for **H1**; no OED-specific support certificates or adjoint stopping rules.
 
 5. **Blondel et al. (2022)** — *Efficient and Modular Implicit Differentiation*, NeurIPS 2022, DOI `10.52202/068431-0378`, `arXiv:2105.15183`.
-   - *Contribution:* Modular JAXopt implicit differentiation of fixed points and KKT conditions via autodiff.
-   - *Relation:* Closest modern software/methodology reference for **H1**; assumes accurate solves or generic linear solvers without an a-posteriori OED feature-gradient error bound.
+   - *Contribution:* Modular JAXopt implicit differentiation of fixed points and KKT conditions via autodiff, including a Jacobian-precision bound showing the Jacobian error is bounded by the solution error.
+   - *Relation:* Closest modern software/methodology reference for **H1**; bounds Jacobian error via solution error rather than providing an OED-specific a-posteriori feature-gradient error certificate for matrix-free CG residuals.
 
 6. **Pedregosa (2016)** — *Hyperparameter Optimization with Approximate Gradient*, ICML 2016, `arXiv:1602.02355`.
    - *Contribution:* Proves convergence of bilevel optimization using approximate hypergradients with summable errors.
@@ -70,11 +71,19 @@
     - *Contribution:* Gradient-based simulation-driven Bayesian OED using Monte Carlo expected information gain and polynomial chaos surrogates.
     - *Relation:* Representative differentiable-OED application area; does not differentiate exact/entropic finite-candidate optimal-design layers.
 
+13. **Foster, Jankowiak, O'Meara, Teh & Rainforth (2020)** — *A Unified Stochastic Gradient Approach to Designing Bayesian-Optimal Experiments*, AISTATS 2020, `arXiv:1911.00294`.
+    - *Contribution:* Single-loop differentiable stochastic-gradient optimization of variational expected-information-gain bounds for Bayesian optimal experimental design.
+    - *Relation:* Second differentiable-OED reference; optimizes continuous design parameters via variational EIG rather than differentiating exact/entropic finite-candidate D/A/I information-matrix layers.
+
+14. **Nesterov (2005)** — *Smooth minimization of non-smooth functions*, Math. Program. 103, 127–152, DOI `10.1007/s10107-004-0552-5`.
+    - *Contribution:* Standard entropy-smoothing framework establishing the $\tau \log m$ approximation bound over the simplex.
+    - *Relation:* Directly accounts for the $\tau \log m$ entropic gap bound component of **H1** (§249), which is **known**.
+
 ## 3. Claim-by-Claim Verdict Table
 
 | Claim | Closest Prior Work | Precise Difference | Verdict |
 |---|---|---|---|
-| **H1:** Certified implicit derivatives for D/A/I design layers (§248, §249, §252, §255) | Amos & Kolter (2017); Agrawal et al. (2019); Bertrand et al. (2020); Blondel et al. (2022) | Implicit differentiation of KKT systems and entropy-regularized problems is **known**. Exploiting the exact rank-$q$ ($q = p(p+1)/2$) Hessian factorization $H = UU^\top$ with Woodbury adjoints, $\tau \log m$ gap bounds, and computable D/A/I support certificates is specialized to OED. | **PARTIAL** (generic IFT/Woodbury KNOWN; OED-specific factorization & certificates PLAUSIBLY NEW) |
+| **H1:** Certified implicit derivatives for D/A/I design layers (§248, §249, §252, §255) | Amos & Kolter (2017); Agrawal et al. (2019); Bertrand et al. (2020); Blondel et al. (2022); Nesterov (2005) | Implicit differentiation of KKT systems, entropy-regularized problems, and the $\tau \log m$ entropic smoothing bound (Nesterov 2005) are **known**. Exploiting the exact rank-$q$ ($q = p(p+1)/2$) Hessian factorization $H = UU^\top$ with Woodbury adjoints and computable D/A/I support certificates is specialized to OED. | **PARTIAL** (generic IFT/Woodbury and $\tau \log m$ bound KNOWN; OED-specific factorization & certificates PLAUSIBLY NEW) |
 | **H2:** Matrix-free CG adjoint with spectral iteration bound and a-posteriori gradient-error stopping rule (§251) | Grazzi et al. (2020); Pedregosa (2016); Agrawal et al. (2019b) | AID-CG and approximate hypergradient theory are **known**. The exact spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$, the $\le \min(m, q+1)$ distinct-eigenvalue bound, and the tangent-coercivity a-posteriori feature-gradient bound $E_{\text{grad}}$ using recomputed residuals are specific to the entropic D layer. | **PARTIAL** (AID-CG KNOWN; OED spectral & $E_{\text{grad}}$ stopping rule PLAUSIBLY NEW) |
 
 ## 4. Gap Statement

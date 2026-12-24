@@ -32,7 +32,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Pairing low-precision or lazy sensitivity scans with outward-rounded float64 certification margins (including the §321 SVD-residual bound on `‖X̂‖₂`) preserves exact optimality/skip decisions with quantified overhead and explicit negative regimes on CPU and CUDA.
+**Claim:** Pairing low-precision or lazy sensitivity scans with outward-rounded float64 certification margins (including the §321 SVD-residual bound on `‖X̂‖₂`) preserves skip decisions (no false skip) with quantified overhead and explicit negative regimes on CPU and CUDA.
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 4 — Higham (2002):** standard `γ_n` and Cholesky rounding-error bounds; does not derive active-set/Frank–Wolfe skip-margin certificates for OED candidate scans.
@@ -40,7 +40,7 @@
 - **Item 14 — Pronzato (2013):** safe support delimitation for Kiefer's `Φ_p`-class criteria; assumes exact arithmetic with no floating-point residual envelope.
 
 **Evidence:**
-- §321 certified lazy A SVD-residual bound ([`docs/P5_GATE.md`](../../docs/P5_GATE.md), PR #2265, merge `fcc6b15e`): `ε_ρ` falls from `3.5e-8–0.84` to `≈ 1.2e-11` (Architect recompute: 20 pairs, cert/exact − 1 `≈ 1.2e-11`); S1-A3 `101.1 s` vs `98.3 s` uncertified (`1.028×`, 1 re-anchor vs 18 at base); S1-A2 `11.74 s` vs `9.65 s` (`1.217×`, MISS, follow-up #2276).
+- §321 certified lazy A SVD-residual bound ([`docs/P5_GATE.md`](../../docs/P5_GATE.md) §321; numbers from [`CHANGELOG.md`](../../CHANGELOG.md) and the PR #2265 benchmark table, merge `fcc6b15e`): `ε_ρ` falls from `3.5e-8–0.84` to `≈ 1.2e-11` (Architect recompute: 20 pairs, cert/exact − 1 `≈ 1.2e-11`); S1-A3 `101.1 s` vs `98.3 s` uncertified (`1.028×`, 1 re-anchor vs 18 at base); S1-A2 `11.74 s` vs `9.65 s` (`1.217×`, MISS, follow-up #2276).
 - Float32 cast-once and scan reports already cited above: [`reports/p11-cuda-float32-cast/summary.md`](../../reports/p11-cuda-float32-cast/summary.md) (#1993) and [`reports/s1-baseline-cuda/summary.md`](../../reports/s1-baseline-cuda/summary.md) (#2112).
 
 **What is NOT yet shown:**

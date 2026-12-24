@@ -1,10 +1,13 @@
 {
-  "library_sha": "112bca31d28c2c8b51d32c198eef7aae3e284a44",
+  "library_sha": "6ea628c019106a587fc539e5f8475939484d9aff",
   "command": "..\\.sae-p14-w87\\venv\\Scripts\\python.exe benchmarks/p14/rq1_prospective.py",
-  "wall_seconds": 1036.3475237000093,
+  "wall_seconds": 48.363119799993,
+  "eval_wall_seconds": 48.25472539999464,
+  "eval_cpu_seconds": 147.59375,
   "extract_seconds": 966.4154954999976,
+  "extract_cpu_seconds": null,
   "environment": {
-    "cpu": "AMD Ryzen 7 4800H",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
     "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
     "threads": 4,
     "python": "3.14.6",
@@ -96,22 +99,22 @@
         {
           "alpha": 0.0001,
           "val_acc": 0.752,
-          "train_seconds": 2.072656799995457
+          "train_seconds": 6.29316669999389
         },
         {
           "alpha": 0.001,
           "val_acc": 0.761,
-          "train_seconds": 1.9952578000084031
+          "train_seconds": 1.884855800002697
         },
         {
           "alpha": 0.01,
           "val_acc": 0.769,
-          "train_seconds": 1.2855945999908727
+          "train_seconds": 1.232596800007741
         },
         {
           "alpha": 0.1,
           "val_acc": 0.772,
-          "train_seconds": 0.5988612999935867
+          "train_seconds": 0.5976064999995288
         }
       ],
       "selected_alpha": 0.1,
@@ -188,7 +191,7 @@
             "D3_norm_ratio": 1.4397180816936324,
             "D4_lev_ratio": 3.2033637519527134
           },
-          "prediction": {
+          "legacy_d1_rule_2013": {
             "predicted_sign": "+",
             "observed_sign": "-",
             "hit": false,
@@ -267,7 +270,7 @@
             "D3_norm_ratio": 1.2609744261548859,
             "D4_lev_ratio": 2.263221274283932
           },
-          "prediction": {
+          "legacy_d1_rule_2013": {
             "predicted_sign": "+",
             "observed_sign": "-",
             "hit": false,

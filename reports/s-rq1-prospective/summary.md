@@ -1,7 +1,7 @@
 # Phase S RQ1 — Prospective Pre-Registered Test on DBpedia-14 (#2258)
 
-Library `112bca31d28c`; AMD Ryzen 7 4800H (4 threads), Python 3.14.6, torch 2.15.0+cpu, transformers 5.27.1, datasets 5.2.0; wall 1036.3 s (feature extraction 966.4 s); `..\.sae-p14-w87\venv\Scripts\python.exe benchmarks/p14/rq1_prospective.py`.
-Model `HuggingFaceTB/SmolLM2-135M@93efa2f097d5`; DBpedia-14 `fancyzhx/dbpedia_14@9abd46cf7fc8` (card license `cc-by-sa-3.0`, 14 topic classes, pool 15 000 / val 1 000 / test 4 500; split seed 1487; index hashes `5fab0161` / `9fe7726e` / `8af87a4e`). Selected `alpha = 0.1`.
+Library `6ea628c01910`; AMD Ryzen 7 4800H with Radeon Graphics (4 threads), Python 3.14.6, torch 2.15.0+cpu, transformers 5.27.1, datasets 5.2.0; wall 48.4 s / CPU 147.6 s (feature extraction wall 966.4 s, CPU not recorded in initial cache); `..\.sae-p14-w87\venv\Scripts\python.exe benchmarks/p14/rq1_prospective.py`.
+Model `HuggingFaceTB/SmolLM2-135M@93efa2f097d5`; DBpedia-14 `fancyzhx/dbpedia_14@9abd46cf7fc8` (card license `cc-by-sa-3.0`, 14 topic classes, pool 15 000 / val 1 000 / test 4 500; split seed 1487; index hashes `5fab0161` / `9fe7726e` / `8af87a4e`). Selected `alpha = 0.1` (top edge of pre-registered grid).
 
 | Dataset | k | Selector | Held-out acc | D1 coverage | D2 TV | D3 norm ratio | D4 lev ratio |
 |---|---:|---|---:|---:|---:|---:|---:|

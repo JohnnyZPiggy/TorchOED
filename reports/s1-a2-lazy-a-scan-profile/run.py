@@ -96,6 +96,8 @@ def _profile_s1_a2(F: torch.Tensor) -> tuple[dict, dict, float, float]:
             ctx["cause"], ctx["st"], ctx["t0"] = "failed_margin", "f", t
         elif not ctx["nz"]:
             ctx["st"], ctx["t0"] = "c", t
+            out = o_trsm(A, B, *args, **kwargs); t1 = time.perf_counter(); close(t1)
+            ctx["st"], ctx["t0"] = "d", t1; return out
         elif ctx["idx_n"] > ctx["m"] // 2:
             close(t); ctx["cause"], ctx["st"], ctx["t0"] = "idx_gt_half_m", "f", t
         else:

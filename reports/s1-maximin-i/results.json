@@ -1,0 +1,88 @@
+{
+  "issue": 2268,
+  "git_sha": "e839cb07441e606248cd77f6a7f1e52084e4d817",
+  "env": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu_model": "Tesla T4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "num_threads": 1
+  },
+  "frozen_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+  "total_wall_s": 774.673859975,
+  "total_cpu_s": 758.4995644190001,
+  "runs": [
+    {
+      "case": "S1-M1",
+      "m": 100001,
+      "K": 60,
+      "p": 2,
+      "screen": false,
+      "status": "OK",
+      "wall_s": 46.105120865,
+      "cpu_s": 45.683872234999995,
+      "reason": "certified",
+      "ratio_bound": 0.9999995972834321,
+      "ratio_bound_certified": 0.9999995971261931,
+      "worst_efficiency_lower": 0.6171698400473487,
+      "iterations": 213
+    },
+    {
+      "case": "S1-M1",
+      "m": 100001,
+      "K": 60,
+      "p": 2,
+      "screen": true,
+      "status": "OK",
+      "wall_s": 47.18416604899994,
+      "cpu_s": 46.752349384999995,
+      "reason": "certified",
+      "ratio_bound": 0.9999995972834321,
+      "ratio_bound_certified": 0.9999995971261931,
+      "worst_efficiency_lower": 0.6171698400473487,
+      "iterations": 213,
+      "screened": 0
+    },
+    {
+      "case": "S1-M2",
+      "m": 1000001,
+      "K": 60,
+      "p": 2,
+      "screen": false,
+      "status": "OK",
+      "wall_s": 339.460506444,
+      "cpu_s": 336.949057165,
+      "reason": "certified",
+      "ratio_bound": 0.9999998070299468,
+      "ratio_bound_certified": 0.9999998068743485,
+      "worst_efficiency_lower": 0.617169853212301,
+      "iterations": 558
+    },
+    {
+      "case": "S1-M2",
+      "m": 1000001,
+      "K": 60,
+      "p": 2,
+      "screen": true,
+      "status": "OK",
+      "wall_s": 329.46125519099996,
+      "cpu_s": 327.244064786,
+      "reason": "certified",
+      "ratio_bound": 0.9999998070299468,
+      "ratio_bound_certified": 0.9999998068743485,
+      "worst_efficiency_lower": 0.617169853212301,
+      "iterations": 558,
+      "screened": 0
+    }
+  ],
+  "screen_true_over_false_wall_ratio": {
+    "S1-M1": 1.023404020285718,
+    "S1-M2": 0.9705436978288089
+  },
+  "predictions": {
+    "P1": "HIT",
+    "P2": "HIT",
+    "P3": "HIT",
+    "P4": "HIT"
+  }
+}

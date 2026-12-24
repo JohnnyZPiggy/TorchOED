@@ -156,7 +156,7 @@ def _svd_norm_upper(X: torch.Tensor) -> tuple[float, float]:
     return (s_svd if _isfinite(s_svd) else float("inf")), s_max
 
 
-def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: float) -> float:
+def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: float) -> tuple[float, float]:
     gp = _gamma(N.shape[0])
     r = (M_prev - N @ X).abs() / (1.0 - _F64_U) + gp * (N.abs() @ X.abs())
     e_t = H * float(torch.linalg.matrix_norm(r, ord="fro"))
@@ -167,8 +167,8 @@ def _lazy_eps_rho(N: torch.Tensor, M_prev: torch.Tensor, X: torch.Tensor, H: flo
     S = min(s_svd, min((s1 * sinf) ** 0.5, sfro))
     rho_hat = s_max * s_max
     if not _isfinite(rho_hat) or rho_hat <= 0.0:
-        return float("inf")
-    return max(0.0, ((S + e_t) ** 2) / rho_hat - 1.0)
+        return float("inf"), rho_hat
+    return max(0.0, ((S + e_t) ** 2) / rho_hat - 1.0), rho_hat
 
 
 def _rho_a(M_prev: torch.Tensor, M: torch.Tensor) -> float:
@@ -282,9 +282,12 @@ def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M, state=None):
     H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e) if _isfinite(e) and e < 1.0 else float("inf")
     eps_a = _lazy_eps_a(M, L)
     X = torch.linalg.solve(M, M_prev)
-    rho_hat = float(torch.linalg.svdvals(X)[0].square())
+    if _isfinite(H):
+        eps_rho, rho_hat = _lazy_eps_rho(M, M_prev, X, H)
+    else:
+        rho_hat = float(torch.linalg.svdvals(X)[0].square())
+        eps_rho = float("inf")
     R_scale *= rho_hat
-    eps_rho = _lazy_eps_rho(M, M_prev, X, H) if _isfinite(H) else float("inf")
     P = state["P"] * (1.0 + eps_rho)
     n = state["n"] + 1
     gn = _gamma(n)

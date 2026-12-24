@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Record `reports/s-rq1-prospective-3/`, a third prospective non-intent RQ1 dataset (LexGLUE LEDGAR, cc-by-4.0): `logdet` −9.94 pp (k = 500) and −8.22 pp (k = 2 000) vs `random`, P1 HIT, P2 HIT, P3 4/4 HIT; S RQ1, P14 (PR #2294, merge fdba0026).
+- Record `reports/s-rq1-normalized/`: `logdet` on unit-norm features does not close the gap to `random` (P1 1/6 MISS, P2 5/6 MISS, P3 6/6 HIT) on BANKING77, CLINC150 and DBpedia-14; negative; S RQ1, P14 (PR #2292, merge 5c61a980).
+- Compute the §321 lazy A step factor and `rho_hat` from one SVD per step: S1-A2 9.27 s vs 6.93 s uncertified (1.338×, P1 MISS), S1-A3 1.049× (P2 HIT); the largest scan part is the uncertified-shared residual (67.8 %); P5, S RQ3 (PR #2290, merge fb47992a).
 - Record `reports/s1-cuda-a-outer-profile/` (Tesla T4, 0.06 CU): S1-M2 A outer loop 24.95 s; `solve_sub` 16.16 s (64.8 %), CPU-bound and equal on CUDA and CPU; `_maximin_ratio_certified_a` 4.84 s (19.4 %); 10/10 #2238 CUDA tests pass; P5, S RQ3 (PR #2274, merge c8f51a55).
 - Add gate §321 certified SVD-residual bound on ‖X̂‖₂ for the §307 lazy A step factor: ε_ρ falls from 3.5e-8–0.84 to ≈ 1.2e-11 (Architect recompute: 20 pairs, cert/exact − 1 ≈ 1.2e-11); S1-A3 101.1 s vs 98.3 s uncertified (1.028×, 1 re-anchor vs 18 at base), S1-A2 11.74 s vs 9.65 s (1.217×, MISS, follow-up #2276); P3/P5, S RQ3 (PR #2265, merge fcc6b15e).
 - Add gate §322 and certified maximin I ratio (`ratio_bound_certified` for I): S1-M1 I (K = 60, m = 100 001, B_k = I₂ + 0.5·e₁e₁ᵀ, 1 CPU thread) `ratio_bound` 0.999999783853, certified 0.999999783696, certificate 1.426 s of 24.09 s; P3, S RQ3 (PR #2264, merge a0bdd294).

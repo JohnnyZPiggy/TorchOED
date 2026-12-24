@@ -1,0 +1,1915 @@
+{
+  "issue": 2227,
+  "git_sha": "dfd9cff696f01554a20f808d4396b6c916fea50f",
+  "host": {
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "protocol": {
+    "cases": [
+      "P16-C1",
+      "P16-C2",
+      "P16-C3",
+      "P16-C5"
+    ],
+    "k_run1_fixed": {
+      "P16-C1": 20,
+      "P16-C2": 5,
+      "P16-C3": 5,
+      "P16-C5": 5
+    },
+    "k_run2_doubling": {
+      "P16-C1": 20,
+      "P16-C2": 0,
+      "P16-C3": 0,
+      "P16-C5": 5
+    },
+    "draws": 400,
+    "cap": 25600,
+    "alpha": 0.05,
+    "epsilons": [
+      0.05,
+      0.02
+    ],
+    "step": 5,
+    "starts": "default",
+    "crn_seed_rule": "7_000_000 + seed",
+    "time_cap_note": "P16-C2/C3 Run 2 (eps=0.05) exceeded 12 min on k=1 (fixed D=400 alone is 45.8 s / 38.5 s per seed on average) and was cancelled per the 30-min CPU cap."
+  },
+  "wall_seconds_combined": 962.948,
+  "per_case": {
+    "P16-C1": {
+      "k": 20,
+      "envelope_size": 31,
+      "fixed_median_regret_bound": 0.14140428922604176,
+      "fixed_max_regret_bound": 0.16019867200612672,
+      "fixed_seconds_total": 16.67,
+      "doubling": {
+        "0.05": {
+          "k": 20,
+          "certified_count": 20,
+          "certified_frac": 1.0,
+          "median_draws_used": 1600.0,
+          "max_draws_used": 3200,
+          "median_regret_bound": 0.044215365661874756,
+          "max_regret_bound": 0.04980783391386333,
+          "seconds_total": 153.152
+        },
+        "0.02": {
+          "k": 20,
+          "certified_count": 20,
+          "certified_frac": 1.0,
+          "median_draws_used": 6400.0,
+          "max_draws_used": 6400,
+          "median_regret_bound": 0.014577216965837221,
+          "max_regret_bound": 0.01987401403094935,
+          "seconds_total": 490.833
+        }
+      },
+      "seconds_total": 661.188
+    },
+    "P16-C2": {
+      "k": 5,
+      "envelope_size": 31,
+      "fixed_median_regret_bound": 0.14134278685134938,
+      "fixed_max_regret_bound": 0.14494550791715888,
+      "fixed_seconds_total": 228.957,
+      "doubling": {},
+      "seconds_total": 229.14
+    },
+    "P16-C3": {
+      "k": 5,
+      "envelope_size": 73,
+      "fixed_median_regret_bound": 0.17258340192002425,
+      "fixed_max_regret_bound": 0.18681698373684225,
+      "fixed_seconds_total": 192.668,
+      "doubling": {},
+      "seconds_total": 192.854
+    },
+    "P16-C5": {
+      "k": 5,
+      "envelope_size": 31,
+      "fixed_median_regret_bound": 0.13562311035954727,
+      "fixed_max_regret_bound": 0.14155251777500655,
+      "fixed_seconds_total": 75.923,
+      "doubling": {
+        "0.05": {
+          "k": 5,
+          "certified_count": 5,
+          "certified_frac": 1.0,
+          "median_draws_used": 1600.0,
+          "max_draws_used": 3200,
+          "median_regret_bound": 0.0428170254651497,
+          "max_regret_bound": 0.045859634525622986,
+          "seconds_total": 632.38
+        },
+        "0.02": {
+          "k": 5,
+          "certified_count": 5,
+          "certified_frac": 1.0,
+          "median_draws_used": 6400.0,
+          "max_draws_used": 6400,
+          "median_regret_bound": 0.012299193077167515,
+          "max_regret_bound": 0.01670399851259135,
+          "seconds_total": 2361.399
+        }
+      },
+      "seconds_total": 3069.871
+    }
+  },
+  "predictions": {
+    "R1": {
+      "description": "median regret_bound > 0.05 at D=400 in every case",
+      "verdict": "HIT"
+    },
+    "R2": {
+      "description": "eps=0.05 certifies >=50% of seeds in >=2 of 4 cases within cap",
+      "cases_certified_ge_50pct": 2,
+      "verdict": "HIT"
+    }
+  },
+  "rows": [
+    {
+      "case": "P16-C1",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.15924430529232386,
+        "envelope_size": 31,
+        "value": 0.5886422588641785,
+        "se": 0.014268228485238399,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.5664
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04834763026153059,
+          "envelope_size": 31,
+          "value": 0.5727663289464867,
+          "se": 0.00707062053806633,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 4.8928
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.01645363623890159,
+          "envelope_size": 31,
+          "value": 0.578860785969696,
+          "se": 0.003567998948492422,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 28.4218
+        }
+      },
+      "seconds_total": 33.9063
+    },
+    {
+      "case": "P16-C1",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14270681890121117,
+        "envelope_size": 31,
+        "value": 0.8565910545281343,
+        "se": 0.013018900918234485,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.5773
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04648534585933534,
+          "envelope_size": 31,
+          "value": 0.856727466003948,
+          "se": 0.0065819966557861525,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 5.1383
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.00957978485316025,
+          "envelope_size": 31,
+          "value": 0.8550439154085503,
+          "se": 0.003294991939825736,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 29.1046
+        }
+      },
+      "seconds_total": 34.8436
+    },
+    {
+      "case": "P16-C1",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13677867945998626,
+        "envelope_size": 31,
+        "value": 0.7444555398138651,
+        "se": 0.013536046856212198,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          9,
+          4,
+          4
+        ],
+        "seconds": 0.5562
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04980783391386333,
+          "envelope_size": 31,
+          "value": 0.7162484380503742,
+          "se": 0.006897860643659606,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 5.0769
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.011866247142853753,
+          "envelope_size": 31,
+          "value": 0.7123907747322069,
+          "se": 0.0034939811726978367,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 28.5276
+        }
+      },
+      "seconds_total": 34.1815
+    },
+    {
+      "case": "P16-C1",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13503602107940005,
+        "envelope_size": 31,
+        "value": 0.4464752662275772,
+        "se": 0.011759233041726045,
+        "evaluated": 6,
+        "counts": [
+          5,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "seconds": 0.5912
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04812434457006974,
+          "envelope_size": 31,
+          "value": 0.44473753418366657,
+          "se": 0.005996912897670432,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            4,
+            9
+          ],
+          "seconds": 5.1371
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.015518118850459409,
+          "envelope_size": 31,
+          "value": 0.4427711715680468,
+          "se": 0.002955048844349147,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 28.9822
+        }
+      },
+      "seconds_total": 34.7332
+    },
+    {
+      "case": "P16-C1",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.16019867200612672,
+        "envelope_size": 31,
+        "value": 0.65805076775896,
+        "se": 0.013246790427210864,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          4,
+          9
+        ],
+        "seconds": 0.555
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.045828598002704675,
+          "envelope_size": 31,
+          "value": 0.6545316241960699,
+          "se": 0.006852956992887936,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 5.1002
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.013176412054827388,
+          "envelope_size": 31,
+          "value": 0.6475037001323721,
+          "se": 0.003466054165631903,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 29.2454
+        }
+      },
+      "seconds_total": 34.9213
+    },
+    {
+      "case": "P16-C1",
+      "seed": 5,
+      "crn_seed": 7000005,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14191991335470625,
+        "envelope_size": 31,
+        "value": 0.6075029924436882,
+        "se": 0.015762363081526044,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.5716
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04509313983068777,
+          "envelope_size": 31,
+          "value": 0.6096041646516965,
+          "se": 0.007923987525375476,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 5.2649
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.011093337079282284,
+          "envelope_size": 31,
+          "value": 0.6108151199365589,
+          "se": 0.003961854577647269,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 29.3623
+        }
+      },
+      "seconds_total": 35.2225
+    },
+    {
+      "case": "P16-C1",
+      "seed": 6,
+      "crn_seed": 7000006,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13930788740374775,
+        "envelope_size": 31,
+        "value": 0.7802584629553826,
+        "se": 0.011856647944508646,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 1.0722
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.03931677394711535,
+          "envelope_size": 31,
+          "value": 0.7646721875534941,
+          "se": 0.006483254382001773,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 6.28
+        },
+        "0.02": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.016502433954841855,
+          "envelope_size": 31,
+          "value": 0.7531379677370942,
+          "se": 0.004800340977560304,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 14.25
+        }
+      },
+      "seconds_total": 21.6392
+    },
+    {
+      "case": "P16-C1",
+      "seed": 7,
+      "crn_seed": 7000007,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13275640288413598,
+        "envelope_size": 31,
+        "value": 0.7342999989521215,
+        "se": 0.012670279138173961,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          9,
+          4,
+          4
+        ],
+        "seconds": 0.9596
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.03960146360527855,
+          "envelope_size": 31,
+          "value": 0.7304004157062384,
+          "se": 0.0065058799121265835,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 6.3607
+        },
+        "0.02": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.018671084707524717,
+          "envelope_size": 31,
+          "value": 0.7161628795418159,
+          "se": 0.00479995676765895,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 14.4841
+        }
+      },
+      "seconds_total": 21.8524
+    },
+    {
+      "case": "P16-C1",
+      "seed": 8,
+      "crn_seed": 7000008,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13899597076650966,
+        "envelope_size": 31,
+        "value": 0.6337337348580719,
+        "se": 0.014814578071155746,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.8908
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04649551996761824,
+          "envelope_size": 31,
+          "value": 0.6418963953067803,
+          "se": 0.0070785063754096895,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 6.4532
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.01453683793170549,
+          "envelope_size": 31,
+          "value": 0.6328294868870937,
+          "se": 0.0035987986437895523,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 29.7212
+        }
+      },
+      "seconds_total": 37.0898
+    },
+    {
+      "case": "P16-C1",
+      "seed": 9,
+      "crn_seed": 7000009,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1408886650973773,
+        "envelope_size": 31,
+        "value": 0.4966805611199409,
+        "se": 0.011164882177980655,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.8758
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.045351067192329814,
+          "envelope_size": 31,
+          "value": 0.4997225317008895,
+          "se": 0.005409424759333203,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 6.351
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.015260668125257075,
+          "envelope_size": 31,
+          "value": 0.5006318041243998,
+          "se": 0.00267585282268657,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 29.1085
+        }
+      },
+      "seconds_total": 36.3565
+    },
+    {
+      "case": "P16-C1",
+      "seed": 10,
+      "crn_seed": 7000010,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13725843937118273,
+        "envelope_size": 31,
+        "value": 0.6600966427293204,
+        "se": 0.014192208947654272,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.8477
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.047676158534879075,
+          "envelope_size": 31,
+          "value": 0.6771492080288527,
+          "se": 0.006842106245105827,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 6.3847
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.013284917254241843,
+          "envelope_size": 31,
+          "value": 0.6665322592579315,
+          "se": 0.0034827014530045474,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 29.762
+        }
+      },
+      "seconds_total": 37.0178
+    },
+    {
+      "case": "P16-C1",
+      "seed": 11,
+      "crn_seed": 7000011,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1432097365842201,
+        "envelope_size": 31,
+        "value": 0.6716498479027001,
+        "se": 0.013552730421275824,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.8994
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.043337591493061746,
+          "envelope_size": 31,
+          "value": 0.6665623457432548,
+          "se": 0.006850638902788318,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 6.3565
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.008713153102278558,
+          "envelope_size": 31,
+          "value": 0.660406454938365,
+          "se": 0.0034759448309050938,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 29.4769
+        }
+      },
+      "seconds_total": 36.7561
+    },
+    {
+      "case": "P16-C1",
+      "seed": 12,
+      "crn_seed": 7000012,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1454339227828492,
+        "envelope_size": 31,
+        "value": 0.5684247596560861,
+        "se": 0.014108108489571674,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          9,
+          4,
+          4
+        ],
+        "seconds": 1.0229
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04773806752023695,
+          "envelope_size": 31,
+          "value": 0.5706231176084506,
+          "se": 0.0070172942018076655,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 7.0639
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.011360948058685481,
+          "envelope_size": 31,
+          "value": 0.5742241095532438,
+          "se": 0.0034708726263801525,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 28.9654
+        }
+      },
+      "seconds_total": 37.0774
+    },
+    {
+      "case": "P16-C1",
+      "seed": 13,
+      "crn_seed": 7000013,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13827999251826353,
+        "envelope_size": 31,
+        "value": 0.724278209201841,
+        "se": 0.014436987855481306,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          9,
+          4,
+          4
+        ],
+        "seconds": 0.9713
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.03729003649959531,
+          "envelope_size": 31,
+          "value": 0.7260731382559772,
+          "se": 0.00704080969565825,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 7.0386
+        },
+        "0.02": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.018579653527579083,
+          "envelope_size": 31,
+          "value": 0.7288915948062601,
+          "se": 0.004907168374898709,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 14.51
+        }
+      },
+      "seconds_total": 22.5609
+    },
+    {
+      "case": "P16-C1",
+      "seed": 14,
+      "crn_seed": 7000014,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14279909839702223,
+        "envelope_size": 31,
+        "value": 0.6392626301894621,
+        "se": 0.013473119246557932,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.984
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.030427059299298453,
+          "envelope_size": 31,
+          "value": 0.6140361745332141,
+          "se": 0.004851271666296771,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 14.2007
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.014050512060881312,
+          "envelope_size": 31,
+          "value": 0.6188071528756722,
+          "se": 0.0034361375066359833,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 26.2867
+        }
+      },
+      "seconds_total": 41.4972
+    },
+    {
+      "case": "P16-C1",
+      "seed": 15,
+      "crn_seed": 7000015,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1460445751939809,
+        "envelope_size": 31,
+        "value": 0.6215052769841327,
+        "se": 0.01298985222717367,
+        "evaluated": 6,
+        "counts": [
+          5,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "seconds": 0.9105
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.041404151223949616,
+          "envelope_size": 31,
+          "value": 0.6282793585511935,
+          "se": 0.006592404983332308,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 6.6988
+        },
+        "0.02": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.01987401403094935,
+          "envelope_size": 31,
+          "value": 0.619820953549672,
+          "se": 0.0047949031870688896,
+          "evaluated": 6,
+          "counts": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "seconds": 14.562
+        }
+      },
+      "seconds_total": 22.1973
+    },
+    {
+      "case": "P16-C1",
+      "seed": 16,
+      "crn_seed": 7000016,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14606022204307695,
+        "envelope_size": 31,
+        "value": 0.5897607441756388,
+        "se": 0.013744198182549692,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.9341
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.026543323596361516,
+          "envelope_size": 31,
+          "value": 0.6021695749116595,
+          "se": 0.004864533025704567,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 14.4731
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.014815350195313598,
+          "envelope_size": 31,
+          "value": 0.5991953369224043,
+          "se": 0.0034460677759358778,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 25.5433
+        }
+      },
+      "seconds_total": 40.9793
+    },
+    {
+      "case": "P16-C1",
+      "seed": 17,
+      "crn_seed": 7000017,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14086959969543736,
+        "envelope_size": 31,
+        "value": 0.40505895430300753,
+        "se": 0.011021944845032484,
+        "evaluated": 6,
+        "counts": [
+          5,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "seconds": 0.9491
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.02747064281430387,
+          "envelope_size": 31,
+          "value": 0.3998014159239881,
+          "se": 0.003875110861987156,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 14.5502
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.014617595999968954,
+          "envelope_size": 31,
+          "value": 0.3980998567824645,
+          "se": 0.0027724991409402476,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 25.5567
+        }
+      },
+      "seconds_total": 41.0795
+    },
+    {
+      "case": "P16-C1",
+      "seed": 18,
+      "crn_seed": 7000018,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14948122380209267,
+        "envelope_size": 31,
+        "value": 0.6364666758678316,
+        "se": 0.015061647204382009,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          4,
+          9,
+          4
+        ],
+        "seconds": 0.9788
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.030698482655621084,
+          "envelope_size": 31,
+          "value": 0.6319275792325948,
+          "se": 0.005321020188469305,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 14.5438
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.01685331408609382,
+          "envelope_size": 31,
+          "value": 0.6335261678433842,
+          "se": 0.003755522606242446,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            4,
+            9,
+            4
+          ],
+          "seconds": 22.1953
+        }
+      },
+      "seconds_total": 37.7428
+    },
+    {
+      "case": "P16-C1",
+      "seed": 19,
+      "crn_seed": 7000019,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.12695483698589827,
+        "envelope_size": 31,
+        "value": 0.6984709691734239,
+        "se": 0.014104135174204429,
+        "evaluated": 6,
+        "counts": [
+          0,
+          4,
+          4,
+          9,
+          4,
+          4
+        ],
+        "seconds": 0.9562
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.025647508312411627,
+          "envelope_size": 31,
+          "value": 0.7010318106116133,
+          "se": 0.006874608779249424,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 5.7863
+        },
+        "0.02": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.005013427220517279,
+          "envelope_size": 31,
+          "value": 0.7062007686807916,
+          "se": 0.004841844810454697,
+          "evaluated": 6,
+          "counts": [
+            0,
+            4,
+            4,
+            9,
+            4,
+            4
+          ],
+          "seconds": 12.7671
+        }
+      },
+      "seconds_total": 19.5337
+    },
+    {
+      "case": "P16-C2",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13673247603464891,
+        "envelope_size": 31,
+        "value": 0.684254547659207,
+        "se": 0.014874677008486981,
+        "evaluated": 31,
+        "counts": [
+          17,
+          22,
+          17,
+          17,
+          16,
+          11
+        ],
+        "seconds": 48.6087
+      },
+      "doubling": {},
+      "seconds_total": 48.6486
+    },
+    {
+      "case": "P16-C2",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14134278685134938,
+        "envelope_size": 31,
+        "value": 0.6405527426218436,
+        "se": 0.013392351785616976,
+        "evaluated": 31,
+        "counts": [
+          17,
+          17,
+          17,
+          12,
+          16,
+          21
+        ],
+        "seconds": 49.1548
+      },
+      "doubling": {},
+      "seconds_total": 49.1894
+    },
+    {
+      "case": "P16-C2",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13083288211900762,
+        "envelope_size": 31,
+        "value": 0.8172017537062866,
+        "se": 0.012453792106071487,
+        "evaluated": 31,
+        "counts": [
+          22,
+          17,
+          17,
+          17,
+          11,
+          16
+        ],
+        "seconds": 49.2407
+      },
+      "doubling": {},
+      "seconds_total": 49.2756
+    },
+    {
+      "case": "P16-C2",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14344377910605002,
+        "envelope_size": 31,
+        "value": 0.6029090871055603,
+        "se": 0.014617063336452305,
+        "evaluated": 31,
+        "counts": [
+          17,
+          12,
+          17,
+          17,
+          21,
+          16
+        ],
+        "seconds": 41.2077
+      },
+      "doubling": {},
+      "seconds_total": 41.2445
+    },
+    {
+      "case": "P16-C2",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14494550791715888,
+        "envelope_size": 31,
+        "value": 0.676842748422593,
+        "se": 0.014058507593397825,
+        "evaluated": 31,
+        "counts": [
+          12,
+          17,
+          17,
+          17,
+          16,
+          21
+        ],
+        "seconds": 40.7449
+      },
+      "doubling": {},
+      "seconds_total": 40.7816
+    },
+    {
+      "case": "P16-C3",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.18681698373684225,
+        "envelope_size": 73,
+        "value": 0.6106606400304799,
+        "se": 0.01349344788061517,
+        "evaluated": 73,
+        "counts": [
+          6,
+          1,
+          6,
+          6,
+          6,
+          5,
+          5,
+          10,
+          5
+        ],
+        "seconds": 41.092
+      },
+      "doubling": {},
+      "seconds_total": 41.1317
+    },
+    {
+      "case": "P16-C3",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.17258340192002425,
+        "envelope_size": 73,
+        "value": 0.5780808059893541,
+        "se": 0.013689173727274361,
+        "evaluated": 73,
+        "counts": [
+          6,
+          6,
+          6,
+          6,
+          11,
+          5,
+          0,
+          5,
+          5
+        ],
+        "seconds": 41.3276
+      },
+      "doubling": {},
+      "seconds_total": 41.3637
+    },
+    {
+      "case": "P16-C3",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.16926240852320415,
+        "envelope_size": 73,
+        "value": 0.8567059169870263,
+        "se": 0.01124483176541571,
+        "evaluated": 73,
+        "counts": [
+          1,
+          11,
+          6,
+          6,
+          6,
+          5,
+          5,
+          5,
+          5
+        ],
+        "seconds": 41.1358
+      },
+      "doubling": {},
+      "seconds_total": 41.1708
+    },
+    {
+      "case": "P16-C3",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.16288362336006781,
+        "envelope_size": 73,
+        "value": 0.5905888889670919,
+        "se": 0.013552371057518123,
+        "evaluated": 73,
+        "counts": [
+          6,
+          6,
+          6,
+          6,
+          1,
+          5,
+          5,
+          10,
+          5
+        ],
+        "seconds": 41.3907
+      },
+      "doubling": {},
+      "seconds_total": 41.429
+    },
+    {
+      "case": "P16-C3",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1832980247644234,
+        "envelope_size": 73,
+        "value": 0.7921654498553403,
+        "se": 0.013540111832443472,
+        "evaluated": 73,
+        "counts": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          5,
+          5,
+          10,
+          0
+        ],
+        "seconds": 27.7216
+      },
+      "doubling": {},
+      "seconds_total": 27.759
+    },
+    {
+      "case": "P16-C5",
+      "seed": 0,
+      "crn_seed": 7000000,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13302336133666717,
+        "envelope_size": 31,
+        "value": 0.4294742607210521,
+        "se": 0.012685037880010089,
+        "evaluated": 31,
+        "counts": [
+          14,
+          9,
+          3,
+          8,
+          8,
+          8
+        ],
+        "seconds": 15.042
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04292107269254126,
+          "envelope_size": 31,
+          "value": 0.44376048191202827,
+          "se": 0.006225055769029189,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 102.1386
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.012299193077167515,
+          "envelope_size": 31,
+          "value": 0.44514164997486083,
+          "se": 0.003143953051421055,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 485.5204
+        }
+      },
+      "seconds_total": 602.7384
+    },
+    {
+      "case": "P16-C5",
+      "seed": 1,
+      "crn_seed": 7000001,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.14155251777500655,
+        "envelope_size": 31,
+        "value": 0.3211086553408481,
+        "se": 0.011174751308009259,
+        "evaluated": 31,
+        "counts": [
+          4,
+          14,
+          8,
+          8,
+          8,
+          8
+        ],
+        "seconds": 15.2932
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 3200,
+          "certified": true,
+          "regret_bound": 0.02981384939946703,
+          "envelope_size": 31,
+          "value": 0.3171342559760182,
+          "se": 0.0038992344691900814,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            8,
+            3,
+            8,
+            13
+          ],
+          "seconds": 223.8432
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.01670399851259135,
+          "envelope_size": 31,
+          "value": 0.3164437934601069,
+          "se": 0.002710267428863252,
+          "evaluated": 31,
+          "counts": [
+            9,
+            14,
+            8,
+            3,
+            8,
+            8
+          ],
+          "seconds": 427.0016
+        }
+      },
+      "seconds_total": 666.1786
+    },
+    {
+      "case": "P16-C5",
+      "seed": 2,
+      "crn_seed": 7000002,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13203297834586009,
+        "envelope_size": 31,
+        "value": 0.27948934630513617,
+        "se": 0.00839622476755192,
+        "evaluated": 31,
+        "counts": [
+          9,
+          9,
+          3,
+          8,
+          8,
+          13
+        ],
+        "seconds": 15.13
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.04133710537381661,
+          "envelope_size": 31,
+          "value": 0.28779382258269925,
+          "se": 0.00435023754287234,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 101.7386
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.011675293006056308,
+          "envelope_size": 31,
+          "value": 0.2848043267178867,
+          "se": 0.002170855167924967,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 482.6704
+        }
+      },
+      "seconds_total": 599.5677
+    },
+    {
+      "case": "P16-C5",
+      "seed": 3,
+      "crn_seed": 7000003,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.1375972438195379,
+        "envelope_size": 31,
+        "value": 0.3464498743328943,
+        "se": 0.012540347946268852,
+        "evaluated": 31,
+        "counts": [
+          9,
+          14,
+          3,
+          8,
+          8,
+          8
+        ],
+        "seconds": 15.3108
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.0428170254651497,
+          "envelope_size": 31,
+          "value": 0.3408365329708468,
+          "se": 0.006267385495168053,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 102.991
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.012233674339980807,
+          "envelope_size": 31,
+          "value": 0.34232165478126303,
+          "se": 0.0030958808721448204,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 484.1753
+        }
+      },
+      "seconds_total": 602.5075
+    },
+    {
+      "case": "P16-C5",
+      "seed": 4,
+      "crn_seed": 7000004,
+      "fixed": {
+        "draws": 400,
+        "regret_bound": 0.13562311035954727,
+        "envelope_size": 31,
+        "value": 0.41082423661730316,
+        "se": 0.011074079569188443,
+        "evaluated": 31,
+        "counts": [
+          14,
+          9,
+          3,
+          8,
+          8,
+          8
+        ],
+        "seconds": 15.1472
+      },
+      "doubling": {
+        "0.05": {
+          "draws_used": 1600,
+          "certified": true,
+          "regret_bound": 0.045859634525622986,
+          "envelope_size": 31,
+          "value": 0.40741709991012615,
+          "se": 0.005612053159106617,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 101.6684
+        },
+        "0.02": {
+          "draws_used": 6400,
+          "certified": true,
+          "regret_bound": 0.012629878023443834,
+          "envelope_size": 31,
+          "value": 0.40428743996912603,
+          "se": 0.002818211631592055,
+          "evaluated": 31,
+          "counts": [
+            9,
+            9,
+            3,
+            8,
+            8,
+            13
+          ],
+          "seconds": 482.0316
+        }
+      },
+      "seconds_total": 598.8784
+    }
+  ]
+}

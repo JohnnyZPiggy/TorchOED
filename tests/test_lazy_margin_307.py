@@ -28,7 +28,7 @@ def test_hand_check_307():
     e = float(torch.linalg.matrix_norm(M_prev - B @ N, ord="fro"))
     H = float(torch.linalg.matrix_norm(B, ord="fro")) / (1.0 - e)
     eps_a = fw._lazy_eps_a(N, Lc)
-    eps_rho = fw._lazy_eps_rho(N, M_prev, X, H)
+    eps_rho, _ = fw._lazy_eps_rho(N, M_prev, X, H)
     assert math.isfinite(eps_a) and eps_a <= 2e-14
     assert math.isfinite(eps_rho) and eps_rho <= 1e-14
 

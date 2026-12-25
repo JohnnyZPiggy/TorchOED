@@ -87,7 +87,13 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
         X = F[j].to("cpu") if cpu_a else F[j]
         result = None
         if criterion == "I" and w_prev is not None and X.shape[0] > _ACTIVE_I_MIN_M:
-            S = torch.nonzero(w_prev > 0).flatten()
+            S0 = torch.nonzero(w_prev > 0).flatten()
+            M0 = weighted_information(X[S0], w_prev[S0])
+            Z = X @ torch.cholesky_inverse(torch.linalg.cholesky(M0))
+            d = ((Z @ B[j]) * Z).sum(1)
+            d[S0] = float("-inf")
+            k_seed = min(max(3 * S0.numel(), 256), X.shape[0] - S0.numel())
+            S = torch.cat([S0, torch.topk(d, k_seed).indices]) if k_seed > 0 else S0
             for _ in range(4):
                 r = approximate_design(X[S], "I", B=B[j], tol=tol, max_iter=max_iter)
                 w = X.new_zeros(X.shape[0]).index_copy_(0, S, r["weights"])
@@ -99,7 +105,7 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
                 Z = X @ torch.cholesky_inverse(torch.linalg.cholesky(M))
                 d = ((Z @ B[j]) * Z).sum(1)
                 d[S] = float("-inf")
-                k_add = min(max(S.numel(), 64), X.shape[0] - S.numel())
+                k_add = min(max(3 * S.numel(), 256), X.shape[0] - S.numel())
                 if k_add == 0:
                     break
                 S = torch.cat([S, torch.topk(d, k_add).indices])

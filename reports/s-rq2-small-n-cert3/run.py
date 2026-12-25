@@ -128,14 +128,15 @@ def main() -> None:
     p1e4_prev, p1e4_med = prev["p1e4_median_rho_over_r"], statistics.median(x["rho_over_r"] for x in rows if abs(x["p"] - 1e-4) < 1e-12)
     d2_tot, d2_app = sum(x["cells"] for x in enc_all if x["D"] == 2), sum(x["applied_329"] for x in enc_all if x["D"] == 2)
     q4_out, marks, prior_q4 = {}, (1024, 4096, 16384, 65536), torch.tensor([1.0 - 2e-4, 1e-4, 1e-4], dtype=torch.float64)
+    w_pair = (2.0 * prior_q4[:, None] * prior_q4[None, :] / (prior_q4[:, None] + prior_q4[None, :])).fill_diagonal_(0.0)
+    H_q4 = float(-(prior_q4 * prior_q4.log()).sum().item())
     for label, d_list in [("i", [[1., 1.], [4., 4.], [1., 1.]]), ("ii", [[1., 1.], [4., 1.], [1., 1.]])]:
         diag = torch.tensor(d_list, dtype=torch.float64)
-        kl_t, c_b_t = s326._pairwise_divergences(torch.diag_embed(diag), 0.5)
-        pl, _, _ = s326.graph_information_bounds(prior_q4, kl_t, c_b_t)
-        H, q4_out[label] = float(-(prior_q4 * prior_q4.log()).sum().item()), {}
+        _, c_b_t = s326._pairwise_divergences([[torch.diag(d)] for d in diag], 0.5)
+        pl, q4_out[label] = float((w_pair * (1.0 - torch.exp(-c_b_t[:, :, 0])).square()).max().item()), {}
         for rname, flag in [("s328", False), ("s329", True)]:
             _USE_329 = flag
-            ilo, ihi, nc, rw, na, mr, f1 = _enclose_track(diag, prior_q4, H, float(pl.item()), 1 << 16, marks=marks)
+            ilo, ihi, nc, rw, na, mr, f1 = _enclose_track(diag, prior_q4, H_q4, pl, 1 << 16, marks=marks)
             q4_out[label][rname] = {"I_lo": ilo, "I_hi": ihi, "cells": nc, "applied_329": na, "rel_width": rw, "at_marks": {str(k): v for k, v in mr.items()}, "first_le_1e2": f1}
     _USE_329, ref_i = True, 1.5342055181e-4
     preds = {"P1": d2_med <= 0.5 * d2_prev_med, "P2": p1e4_med >= p1e4_prev + 0.05, "P3": (d2_app / d2_tot) >= 0.5 if d2_tot else False,

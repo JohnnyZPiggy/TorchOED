@@ -1,0 +1,204 @@
+{
+  "issue": 2287,
+  "git_sha": "c38197d0fb702e8c6328e7dd6b5eb04dc069fcc1",
+  "cases_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+  "lazy_switch": "torchoed.solvers.interior_point._LAZY_MIN_M",
+  "lazy_default_min_m": 10000,
+  "env": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu_name": "Tesla T4",
+    "driver": "580.82.07",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_threads": 1
+  },
+  "ref_2274": {
+    "outer_s": 24.952,
+    "solve_sub_s": 16.16
+  },
+  "run1_cuda_a_m2": {
+    "device": "cuda",
+    "criterion": "A",
+    "method": "interior",
+    "screen": true,
+    "wall_s": 42.21632844499982,
+    "iterations": 70,
+    "ratio_bound": 0.9999992574398615,
+    "ratio_bound_certified": 0.999999257327021,
+    "worst_efficiency_lower": 0.6078174866438875,
+    "reason": "certified",
+    "screened": 0,
+    "lazy_evaluated": 40386,
+    "lazy_evals": [
+      1000001,
+      62576,
+      40386
+    ],
+    "phases": {
+      "_maximin_locals": {
+        "calls": 1,
+        "inclusive_s": 27.66727573099979
+      },
+      "_maximin_active_set": {
+        "calls": 1,
+        "inclusive_s": 14.548986905999755
+      },
+      "solve_sub": {
+        "calls": 3,
+        "inclusive_s": 6.009957525000118
+      },
+      "cert_eval_outer": {
+        "calls": 5,
+        "inclusive_s": 3.2296192579997296
+      },
+      "cert_eval_sub": {
+        "calls": 0,
+        "inclusive_s": 0.0
+      },
+      "cert_eval_total": {
+        "calls": 5,
+        "inclusive_s": 3.2296192579997296
+      },
+      "_maximin_screen_a": {
+        "calls": 2,
+        "inclusive_s": 0.016154775999439153
+      },
+      "_maximin_ratio_certified_a": {
+        "calls": 1,
+        "inclusive_s": 4.83883478100006
+      },
+      "_maximin_lazy_upper": {
+        "calls": 2,
+        "inclusive_s": 0.33101370499980476
+      },
+      "_score_envelope": {
+        "calls": 3,
+        "inclusive_s": 0.0043572269992182555
+      }
+    },
+    "wall_minus_locals_s": 14.549052714000027,
+    "solve_sub_plus_cert_outer_s": 9.239576782999848,
+    "solve_sub_plus_cert_outer_frac": 0.635063805501848,
+    "other_outer_s": 0.11911544200165736,
+    "cpu_s": 42.031433189
+  },
+  "run2_cpu_i": {
+    "S1-M1": {
+      "shape": [
+        60,
+        100001,
+        2
+      ],
+      "lazy_off": {
+        "lazy_on": false,
+        "lazy_min_m": 1000000000,
+        "wall_s": 27.993968591999874,
+        "cpu_s": 27.86220469300001,
+        "iterations": 80,
+        "ratio_bound": 0.9999997092621945,
+        "ratio_bound_certified": 0.999999709104954,
+        "worst_efficiency_lower": 0.6171698414207017,
+        "reason": "certified",
+        "screened": 0,
+        "lazy_evaluated": 100001,
+        "lazy_evals": [
+          100001,
+          100001
+        ]
+      },
+      "lazy_on": {
+        "lazy_on": true,
+        "lazy_min_m": 10000,
+        "wall_s": 27.933059650999894,
+        "cpu_s": 27.799347357000016,
+        "iterations": 80,
+        "ratio_bound": 0.9999997092621954,
+        "ratio_bound_certified": 0.999999709104954,
+        "worst_efficiency_lower": 0.6171698414207021,
+        "reason": "certified",
+        "screened": 0,
+        "lazy_evaluated": 7307,
+        "lazy_evals": [
+          100001,
+          7307
+        ]
+      }
+    },
+    "S1-M2": {
+      "shape": [
+        60,
+        1000001,
+        2
+      ],
+      "lazy_off": {
+        "lazy_on": false,
+        "lazy_min_m": 1000000000,
+        "wall_s": 234.53847750199975,
+        "cpu_s": 233.27906143999996,
+        "iterations": 112,
+        "ratio_bound": 0.9999993241705436,
+        "ratio_bound_certified": 0.9999993240547866,
+        "worst_efficiency_lower": 0.6171698169926391,
+        "reason": "certified",
+        "screened": 0,
+        "lazy_evaluated": 1000001,
+        "lazy_evals": [
+          1000001,
+          1000001,
+          1000001
+        ]
+      },
+      "lazy_on": {
+        "lazy_on": true,
+        "lazy_min_m": 10000,
+        "wall_s": 220.58956213700003,
+        "cpu_s": 219.51895753999997,
+        "iterations": 112,
+        "ratio_bound": 0.9999993241705447,
+        "ratio_bound_certified": 0.9999993240547866,
+        "worst_efficiency_lower": 0.6171698169926393,
+        "reason": "certified",
+        "screened": 0,
+        "lazy_evaluated": 52964,
+        "lazy_evals": [
+          1000001,
+          78911,
+          52964
+        ]
+      }
+    }
+  },
+  "predictions": {
+    "P1": {
+      "text": "run 1, solve_sub time <= 0.8 * 16.16 s (12.928 s)",
+      "value_s": 6.009957525000118,
+      "threshold_s": 12.928,
+      "ratio_vs_2274": 0.37190331219060135,
+      "verdict": "HIT"
+    },
+    "P2": {
+      "text": "run 1 certifies, with ratio_bound_certified >= 1 - 1e-6",
+      "reason": "certified",
+      "ratio_bound_certified": 0.999999257327021,
+      "verdict": "HIT"
+    },
+    "P3": {
+      "text": "on S1-M2 I, the lazy-on wall is <= 0.8 * the lazy-off wall",
+      "lazy_on_wall_s": 220.58956213700003,
+      "lazy_off_wall_s": 234.53847750199975,
+      "ratio": 0.9405261110519455,
+      "verdict": "MISS"
+    },
+    "P4": {
+      "text": "on both I cases, ratio_bound_certified and worst_efficiency_lower for lazy on and lazy off agree to within 1e-12",
+      "S1-M1_diff_ratio_bound_certified": 0.0,
+      "S1-M1_diff_worst_efficiency_lower": 3.3306690738754696e-16,
+      "S1-M2_diff_ratio_bound_certified": 0.0,
+      "S1-M2_diff_worst_efficiency_lower": 2.220446049250313e-16,
+      "max_diff": 3.3306690738754696e-16,
+      "verdict": "HIT"
+    }
+  }
+}

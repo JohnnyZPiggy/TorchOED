@@ -1,9 +1,9 @@
 # S1 Measurement — Gate §327 Centred Numerator & Direct Ratio Screening (#2316)
 
 - **Issue:** #2316
-- **Git SHA at run:** `77f83dd5158419465aa863c131dc4eac17ee38c3`
+- **Git SHA at run:** `06d6be18cf0a4d92d9eb0d8b78d1121876c3a94b`
 - **Environment:** AMD Ryzen 7 4800H with Radeon Graphics · Python 3.14.6 · torch 2.15.0+cpu · 1 thread
-- **Total runtime:** wall `173.11 s`, summed CPU `165.44 s` (budget: ≤ 30 min)
+- **Total runtime:** wall `170.87 s`, summed CPU `162.94 s` (budget: ≤ 30 min)
 - **`benchmarks/s1/cases.py --check`:** exit `1` (expected mismatch on Windows torch 2.15.0+cpu per #2097; same-host comparisons only)
 
 ## Pre-registered Predictions (scored as run)
@@ -17,10 +17,10 @@
 
 | Run | Case | Crit | Tol | Reason | Iters | Certified Ratio | Calls | Wall (s) | CPU (s) | Flagged w>1e-12 (302 / 327a / 327ab) |
 |---|---|---|---:|---|---:|---:|---:|---:|---:|---|
-| `S1-M1_I_1e-6` | S1-M1 | I | `1e-06` | `certified` | 68 | `0.999999801942` | 1 | 25.55 | 25.44 | 0 / 0 / 0 |
-| `S1-M2_A_1e-6` | S1-M2 | A | `1e-06` | `certified` | 64 | `0.999999212793` | 2 | 62.09 | 61.72 | 0 / 0 / 0 |
-| `S1-M1_I_1e-8` | S1-M1 | I | `1e-08` | `max_iter` | 213 | `0.999999948705` | 2 | 31.62 | 31.52 | 0 / 0 / 0 |
-| `S1-M1_I_1e-10` | S1-M1 | I | `1e-10` | `max_iter` | 400 | `0.999999869153` | 2 | 45.95 | 45.73 | 0 / 0 / 0 |
+| `S1-M1_I_1e-6` | S1-M1 | I | `1e-06` | `certified` | 68 | `0.999999801942` | 1 | 25.48 | 25.36 | 0 / 0 / 0 |
+| `S1-M2_A_1e-6` | S1-M2 | A | `1e-06` | `certified` | 64 | `0.999999212793` | 2 | 59.75 | 59.34 | 0 / 0 / 0 |
+| `S1-M1_I_1e-8` | S1-M1 | I | `1e-08` | `max_iter` | 213 | `0.999999948705` | 2 | 31.65 | 31.55 | 0 / 0 / 0 |
+| `S1-M1_I_1e-10` | S1-M1 | I | `1e-10` | `max_iter` | 400 | `0.999999869153` | 2 | 45.96 | 45.66 | 0 / 0 / 0 |
 
 ## Per-Call Screening Diagnostics
 
@@ -36,8 +36,7 @@
 
 ## Findings
 
-- On all 4 S1 runs (7 screening calls total), §327 (a) and §327 (a) + (b) screen 0 candidates. The §327 (b) direct ratio bound strictly lowers the K₊ minimum statistic on the active-set second calls of `S1-M1_I_1e-8` (`3031.56 → 2150.75`) and `S1-M1_I_1e-10` (`3031.49 → 2860.51`), but remains > 2000× above the screening threshold of 1.
-- The §327 (c) gap threshold `min_i G₀(i)/T` is `2.706e-16` (`tol=1e-6`), `2.718e-18` (`tol=1e-8`), and `2.718e-22` (`tol=1e-10`) on S1-M1 I call 0, and `8.006e-16` on S1-M2 A call 0 — many orders of magnitude below `ε = G/T` (and on call 1 no candidate has `max q < 1`).
+- On all 4 S1 runs (7 screening calls total), §327 (a) and §327 (a) + (b) screen 0 candidates.
 - Safety holds: 0 candidates flagged by any rule have final weight > 1e-12.
 
 ## Next Change to Try
@@ -47,4 +46,4 @@
 ## LF SHA-256
 
 - `run.py`: `1d8bee09920d908ef15efdf09b9d0702b13319bf89e5ef3819b75cc60d2aa3f9`
-- `results.json`: `bef65b34a0886c0bced22aff7fe9c684780fb541b55b7df6ed9822d2be2ffe13`
+- `results.json`: `e1c7d754a4b8d69949d11491b074087b1ad6339cf31b4be771298d7b0d25a155`

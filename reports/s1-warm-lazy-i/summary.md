@@ -41,11 +41,11 @@ Single timed run after one untimed CUDA warm-up (`maximin_design(F_cuda, "A", me
 | `_maximin_evaluate` (outer) | 3.230 | 5 | 22.2% | 3.360 | 0.961× |
 | `_maximin_ratio_certified_a` | **4.839** | 1 | **33.3%** | 4.837 | 1.000× |
 | `_maximin_lazy_upper` | 0.331 | 2 | 2.3% | 0.422 | 0.784× |
-| `_maximin_screen_a` | 0.016 | 2 | 0.1% | 0.017 | 0.950× |
-| `_score_envelope` | 0.004 | 3 | 0.0% | 0.005 | 0.871× |
+| `_maximin_screen_a` | 0.016 | 2 | 0.1% | 0.017 | 0.961× |
+| `_score_envelope` | 0.004 | 3 | 0.0% | 0.005 | 0.805× |
 | Other outer overhead | 0.119 | — | 0.8% | 0.150 | 0.794× |
 
-`solve_sub` dropped from `16.160 s` to `6.010 s` (iterations `181 → 70`), cutting outer time by `41.7%`. The largest single remaining outer phase is now `_maximin_ratio_certified_a` (`4.839 s`, `33.3%` of outer time). Note: `_maximin_locals` also ran faster (`27.667 s` vs `46.084 s`) on this VM.
+`solve_sub` dropped from `16.160 s` to `6.010 s` (iterations `181 → 70`), cutting outer time by `41.7%`. `solve_sub` (`6.010 s`, `41.3%` of outer) and `_maximin_ratio_certified_a` (`4.839 s`, `33.3%` of outer, unchanged from `#2274`) remain the two largest outer phases. `_maximin_locals` was also `0.60×` on this VM (`27.667 s` vs `46.084 s`), so part of the `solve_sub` drop may be host speed; iterations `181 → 70` support the warm-start explanation.
 
 ## Run 2: S1-M1 and S1-M2 I, Colab CPU (`torch.set_num_threads(1)`)
 
@@ -68,5 +68,5 @@ Although §324 lazy scanning cuts the round `r ≥ 1` candidate evaluations on `
 
 ## Next Change to Try
 
-1. **Vectorize or GPU-accelerate `_maximin_ratio_certified_a` (now `4.839 s`, `33.3%` of CUDA A outer time, unchanged from `#2274`):** warm start reduced `solve_sub` by `2.69×` (`16.160 → 6.010 s`), making the single final certified A enclosure pass over all `m = 1,000,001` candidates the largest remaining bottleneck after `_maximin_locals`.
+1. **Vectorise `_maximin_ratio_certified_a` (now `4.839 s`, `33.3%` of CUDA A outer time, unchanged from `#2274`):** `solve_sub` (`6.010 s`, `41.3%`) and `_maximin_ratio_certified_a` (`4.839 s`, `33.3%`, unchanged from `#2274`) remain the two largest outer phases; `_maximin_ratio_certified_a` is the larger one that the warm start did not touch.
 2. **Profile S1-M2 I CPU wall breakdown:** verify what share of the `220.6 s` lazy-on runtime is in `_maximin_locals`, `solve_sub`, and the final certified I pass (since cutting `r ≥ 1` evaluations by ~94% only saved `13.9 s`).

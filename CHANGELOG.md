@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Seeded, wider active-set rounds for local I solves in `_maximin_locals` (seed from the previous scenario's support, expansion max(3·|S|, 256); certificate unchanged) and record `reports/s1-maximin-i-seeded-locals/`: S1-M2 `_maximin_locals` 114.98 → 80.66 s (0.701×), wall 182.29 → 115.56 s (0.634×), outer iterations 240 → 62, certified on S1-M1 and S1-M2; P5, S RQ3 (PR #2338, merge f2d098ee).
+- Add gate §329 (prior-independent second-order relative cell enclosure away from density crossings) and record `reports/s-rq2-small-n-cert3/`: §329 (b) applies to 72.6 % of final D = 2 cells but leaves the 600-cell medians unchanged (D = 2 median relative width 0.002645, median ρ_cert / r̂ 0.757 at p = 1e-4); Q4′ (ii) width at 2^16 cells 8.56e-2 → 6.24e-2; P16, S RQ2 (PR #2336, merge 162430ff).
 - Add gate §328 (second-order and relative cell enclosures of I(n)) and record `reports/s-rq2-small-n-cert2/`: §326 ∩ §328 median relative width at n_L on D = 2 cells 1.385 → 0.002645, median ρ_cert / r̂ at p = 1e-4 0.401 → 0.757, ρ_cert ≤ r̂ + 3·se_r in 600/600; P16, S RQ2 (PR #2323, merge 1dcde55e).
 - Active-set local I solves in `_maximin_locals` for m > 2 000 (full-set certificate unchanged) and record `reports/s1-maximin-i-active-locals/`: S1-M2 `_maximin_locals` 167.56 → 114.85 s (0.685×), wall 0.874×, certified on S1-M1 and S1-M2; P5, S RQ3 (PR #2330, merge 80afc352).
 - Add gate §327 (centred numerator, direct ratio bounds, gap threshold), use §327 (a) in `_maximin_screen_a_ev` and record `reports/s1-maximin-centred-screen/`: safe, but 0 candidates screened on S1-M1 I and S1-M2 A (K₊ minimum statistic 1 509–3 031); P3, S RQ3 (PR #2322, merge bc4420d1).

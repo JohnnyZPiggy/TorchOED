@@ -1,6 +1,6 @@
 """S1-M2 CUDA maximin I: windowed op profile outside _maximin_locals (#2357)."""
 from __future__ import annotations
-import argparse, importlib.util, json, platform, subprocess, sys, time
+import argparse, json, platform, subprocess, sys, time
 from pathlib import Path
 import torch
 
@@ -12,10 +12,15 @@ import torchoed.certificates.robust as rob_mod
 import torchoed.solvers.interior_point as ip_mod
 import torchoed.solvers.maximin as max_mod
 
-_spec = importlib.util.spec_from_file_location("s2347", REPO / "reports/s1-cuda-i-seeded-profile/run.py")
-_s2347 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_s2347)
 SYNC_OPS = ("cudaStreamSynchronize", "aten::item", "aten::_local_scalar_dense")
+_make_B = lambda K, dev: torch.tensor([[1.5, 0.0], [0.0, 1.0]], dtype=torch.float64, device=dev).unsqueeze(0).expand(K, 2, 2).contiguous()
+
+
+def _top_ops(prof, attr: str, k: int = 15) -> list[dict]:
+    tot_attr = "device_time_total" if "device" in attr else "cpu_time_total"
+    avgs = sorted(prof.key_averages(), key=lambda e: getattr(e, attr, 0.0), reverse=True)[:k]
+    return [{"name": e.key, "calls": int(e.count), "self_ms": getattr(e, attr, 0.0) / 1000.0,
+             "total_ms": getattr(e, tot_attr, 0.0) / 1000.0} for e in avgs]
 
 
 def _wrap_stats(mod, attr: str, stats: dict, split_site: bool = False):
@@ -59,7 +64,8 @@ def _run_timed(F_dev, B_dev) -> dict:
 def _run_profile(F_dev, B_dev) -> dict:
     orig, steps = max_mod._maximin_interior, 0
     acts = [torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA]
-    sched = torch.profiler.schedule(wait=3, warmup=1, active=2)
+    # Solve converges in 3 outer rounds (wait=3,warmup=1,active=2 captures 0 rounds); use wait=0,warmup=1,active=2
+    sched = torch.profiler.schedule(wait=0, warmup=1, active=2)
     try:
         with torch.profiler.profile(activities=acts, schedule=sched, record_shapes=False) as prof:
             def wrapped(*args, **kwargs):
@@ -77,12 +83,15 @@ def _run_profile(F_dev, B_dev) -> dict:
             if e.key in sync:
                 sync[e.key] = {"calls": int(e.count), "self_cpu_ms": e.self_cpu_time_total / 1000.0, "total_cpu_ms": e.cpu_time_total / 1000.0}
         sync_self = sum(v["self_cpu_ms"] for v in sync.values())
+        dev_attr = "self_device_time_total" if avgs and hasattr(avgs[0], "self_device_time_total") else "self_cuda_time_total"
         return {
-            "status": "OK", "step_wrapper": "torchoed.solvers.maximin._maximin_interior", "steps": steps,
-            "total_self_cpu_ms": total_self_cpu_ms, "sync_ops": sync,
-            "sync_self_cpu_ms": sync_self, "sync_self_cpu_share": sync_self / total_self_cpu_ms if total_self_cpu_ms else 0.0,
-            "top_self_cuda": _s2347._top_ops(prof, "self_cuda_time_total", 15),
-            "top_self_cpu": _s2347._top_ops(prof, "self_cpu_time_total", 15),
+            "status": "OK", "step_wrapper": "torchoed.solvers.maximin._maximin_interior",
+            "schedule": "wait=0, warmup=1, active=2 (wait=3 captured 0 steps because solve took 3 outer rounds)",
+            "steps": steps, "device_attr": dev_attr, "total_self_cpu_ms": total_self_cpu_ms,
+            "sync_ops": sync, "sync_self_cpu_ms": sync_self,
+            "sync_self_cpu_share": sync_self / total_self_cpu_ms if total_self_cpu_ms else 0.0,
+            "top_self_cuda": _top_ops(prof, dev_attr, 15),
+            "top_self_cpu": _top_ops(prof, "self_cpu_time_total", 15),
         }
     except Exception as exc:
         return {"status": "NOT_RUN", "error": f"{type(exc).__name__}: {exc}", "steps": steps}
@@ -92,10 +101,10 @@ def _main() -> None:
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); args = ap.parse_args()
     assert torch.cuda.is_available(), "CUDA not available"
     F_m1 = load_case("S1-M1")
-    maximin_design(F_m1.cuda(), "I", B=_s2347._make_B(F_m1.shape[0], torch.device("cuda")), method="interior", screen=True)
+    maximin_design(F_m1.cuda(), "I", B=_make_B(F_m1.shape[0], torch.device("cuda")), method="interior", screen=True)
     torch.cuda.synchronize()
     F_m2 = load_case("S1-M2")
-    F_dev, B_dev = F_m2.cuda(), _s2347._make_B(F_m2.shape[0], torch.device("cuda"))
+    F_dev, B_dev = F_m2.cuda(), _make_B(F_m2.shape[0], torch.device("cuda"))
     chk = subprocess.check_output([sys.executable, "benchmarks/s1/cases.py", "--check"], cwd=REPO).decode().strip()
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO).decode().strip()
     drv = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"]).decode().strip()

@@ -1,0 +1,114 @@
+{
+  "head": {
+    "git_sha": "a7274ba23907635f77f84f6d687e610397b2119a",
+    "cmd": "reports/s1-maximin-lev-screen/run.py head",
+    "env": {
+      "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "num_threads": 1
+    },
+    "frozen_check_exit": 1,
+    "frozen_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2 [MISMATCH]\nS1-A2 shape=(100000, 10) seed=261002 sha256=c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf [MISMATCH]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2 [MISMATCH]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394 [MISMATCH]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da [MISMATCH]\nERROR: S1-A1 expected 3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5, got 89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2\nERROR: S1-A2 expected d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9, got c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf\nERROR: S1-A3 expected c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3, got 428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2\nERROR: S1-M1 expected fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f, got 768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394\nERROR: S1-M2 expected ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6, got 1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da",
+    "cases": [
+      {
+        "name": "S1-M1_I",
+        "case": "S1-M1",
+        "criterion": "I",
+        "m": 100001,
+        "K": 60,
+        "p": 2,
+        "wall_s": 11.72867340000812,
+        "cpu_s": 11.703125,
+        "reason": "certified",
+        "ratio_bound_certified": 0.9999997760831437,
+        "worst_efficiency_lower": 0.6171698583887327,
+        "iterations": 46,
+        "screened": 6711,
+        "screened_332_per_round": [
+          6711
+        ],
+        "screened_332_total": 6711,
+        "final_min_stat_over_sqrt_Bl": 0.7760143886819529
+      },
+      {
+        "name": "S1-M2_A",
+        "case": "S1-M2",
+        "criterion": "A",
+        "m": 1000001,
+        "K": 60,
+        "p": 2,
+        "wall_s": 48.62277640000684,
+        "cpu_s": 48.4375,
+        "reason": "certified",
+        "ratio_bound_certified": 0.9999992127929385,
+        "worst_efficiency_lower": 0.6078175132976202,
+        "iterations": 64,
+        "screened": 70372,
+        "screened_332_per_round": [
+          70372,
+          0
+        ],
+        "screened_332_total": 70372,
+        "final_min_stat_over_sqrt_Bl": 1.1661261603329836
+      }
+    ]
+  },
+  "base": {
+    "git_sha": "f2d098eeaa5864348ef5b5613234dc93484a39ba",
+    "cmd": "reports/s1-maximin-lev-screen/run.py base D:\\Cache\\Temp\\torchoed-base-2339\\src",
+    "env": {
+      "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+      "python": "3.14.6",
+      "torch": "2.15.0+cpu",
+      "num_threads": 1
+    },
+    "frozen_check_exit": 1,
+    "frozen_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2 [MISMATCH]\nS1-A2 shape=(100000, 10) seed=261002 sha256=c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf [MISMATCH]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2 [MISMATCH]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394 [MISMATCH]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da [MISMATCH]\nERROR: S1-A1 expected 3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5, got 89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2\nERROR: S1-A2 expected d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9, got c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf\nERROR: S1-A3 expected c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3, got 428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2\nERROR: S1-M1 expected fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f, got 768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394\nERROR: S1-M2 expected ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6, got 1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da",
+    "cases": [
+      {
+        "name": "S1-M1_I",
+        "case": "S1-M1",
+        "criterion": "I",
+        "m": 100001,
+        "K": 60,
+        "p": 2,
+        "wall_s": 11.461990499985404,
+        "cpu_s": 11.390625,
+        "reason": "certified",
+        "ratio_bound_certified": 0.9999997760831437,
+        "worst_efficiency_lower": 0.6171698583887327,
+        "iterations": 46,
+        "screened": 0,
+        "screened_332_per_round": [],
+        "screened_332_total": 0,
+        "final_min_stat_over_sqrt_Bl": null
+      },
+      {
+        "name": "S1-M2_A",
+        "case": "S1-M2",
+        "criterion": "A",
+        "m": 1000001,
+        "K": 60,
+        "p": 2,
+        "wall_s": 45.46297090000007,
+        "cpu_s": 45.09375,
+        "reason": "certified",
+        "ratio_bound_certified": 0.9999992127929385,
+        "worst_efficiency_lower": 0.6078175132976202,
+        "iterations": 64,
+        "screened": 0,
+        "screened_332_per_round": [],
+        "screened_332_total": 0,
+        "final_min_stat_over_sqrt_Bl": null
+      }
+    ]
+  },
+  "predictions": {
+    "P1": true,
+    "P2": false,
+    "P3": true,
+    "P4": false
+  },
+  "s1_m2_a_wall_ratio": 1.0695028379680036
+}

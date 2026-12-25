@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Correct gate §287(d): the worked-example accuracy gap is ≥ 0.2236688611525296 (exact 1641549081/7339193630); the earlier "≥ 0.2237" rounded a lower bound up (P14, L14).
 - Record `reports/s-rq2-small-n-cert6/`: per-cell maximum of the five certified runs over the 600 frozen K = 3 cells, min ρ/r̂ 0.546528, median 0.995784, ρ ≤ r̂ + 3·se_r in 600/600; the targeted 2^18 §330 re-run of the 20 weakest D = 2 cells changed no cell by more than 1.39e-3 (P4 FAIL); P16, S RQ2, L11 (PR #2362, merge f50c806d).
 - Add gate §333 (coupled quadratic outer bound and scenario inactivity certificate for standardized maximin A) and record `reports/s1-maximin-inactive-cert/`: safe on 180 random designs, but vacuous: 0/60 scenarios certified on S1-M2 A, min λ_min(M_k − R_k I)/λ_min(M_k) = −288; no src change (P3, S RQ3, L07; PR #2360, merge 89e02485).
 - Add gate §331 (Gamma reduction of I(n) and box enclosures on the reduced space) and record `reports/s-rq2-small-n-cert5/`: D ∈ {4, 8} median ρ_cert/r̂ 0.679 → 0.977; R ≥ 4 cells keep the L_π/F bounds (P16, S RQ2, L11; PR #2353, merge 4d97791d).

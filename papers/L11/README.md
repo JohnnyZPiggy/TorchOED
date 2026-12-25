@@ -45,8 +45,10 @@
 - §320 tightened certificate ([`docs/P16_GATE.md`](../../docs/P16_GATE.md), PR #2246, `88576cb`).
 - §318 vs §320 comparison report (PR #2251, `674f4126`).
 - C2/C3 doubling evaluation (PR #2270, `5c2f7aa7`).
+- §326 certified small-N regret ratio (PR #2312, `891730b4`): median ρ_cert / r̂ 0.401 at $p = 10^{-4}$.
+- §328 second-order and relative cell enclosures (PR #2323, `1dcde55e`): median ρ_cert / r̂ 0.757 at $p = 10^{-4}$, D = 2 median relative width 0.0026, ρ_cert ≤ r̂ + 3·se_r in 600/600.
 
 **What is NOT yet shown:**
-- #2151 P3 tightness MISS (`median 0.3107 < 0.35` at $p = 10^{-4}$), open as the RQ2 `[Math]` Issue named in #83 (`#2288`).
+- Certified tightness on the D ≥ 4 cells: the 5 worst cells by ρ_cert / r̂ (0.196–0.284) all have D ∈ {4, 8}, where only L_π and F are active ([Math] #2331).
 - C2/C3 $\varepsilon = 0.02$ rows are `NOT_RUN` at the cap (#2270).
 - P2 MISS in #2160 (`z = +0.30` vs `rate_two_stage`).

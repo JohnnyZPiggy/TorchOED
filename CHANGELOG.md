@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add gate §328 (second-order and relative cell enclosures of I(n)) and record `reports/s-rq2-small-n-cert2/`: §326 ∩ §328 median relative width at n_L on D = 2 cells 1.385 → 0.002645, median ρ_cert / r̂ at p = 1e-4 0.401 → 0.757, ρ_cert ≤ r̂ + 3·se_r in 600/600; P16, S RQ2 (PR #2323, merge 1dcde55e).
+- Active-set local I solves in `_maximin_locals` for m > 2 000 (full-set certificate unchanged) and record `reports/s1-maximin-i-active-locals/`: S1-M2 `_maximin_locals` 167.56 → 114.85 s (0.685×), wall 0.874×, certified on S1-M1 and S1-M2; P5, S RQ3 (PR #2330, merge 80afc352).
+- Add gate §327 (centred numerator, direct ratio bounds, gap threshold), use §327 (a) in `_maximin_screen_a_ev` and record `reports/s1-maximin-centred-screen/`: safe, but 0 candidates screened on S1-M1 I and S1-M2 A (K₊ minimum statistic 1 509–3 031); P3, S RQ3 (PR #2322, merge bc4420d1).
+- Record `reports/s1-m2-i-phase-profile/`: on S1-M2 maximin I (CPU) `_maximin_locals` is 78.2 % of wall (200.1 of 255.8 s), the certified I ratio pass 7.2 %, all scan rounds 3.6 %; P5, S RQ3 (PR #2321, merge 47e05a57).
+- Scalar-threshold candidate filter in `_lazy_a_scan` (a proven superset of the previous filter; identical weights) and record `reports/s1-a2-lazy-filter/`: S1-A2 filter 2.069 → 1.227 s, unprofiled wall 9.088 → 7.581 s (−16.6 %); P5, S RQ3 (PR #2320, merge 9999c164).
 - Record `reports/s1-warm-lazy-i/` (Tesla T4, 0.29 CU): after the warm start, S1-M2 CUDA A `solve_sub` 16.16 → 6.01 s (iterations 181 → 70), certified ratio 0.999999257327; CPU I §324 lazy on/off on S1-M2 220.6 s vs 234.5 s (0.941×); P5, S RQ3 (PR #2314, merge 6ff243f0).
 - Record `reports/s-rq1-backbone2/`: RQ1 on a second frozen backbone (all-MiniLM-L6-v2): `logdet` trails `random` by 1.0–8.4 pp on BANKING77 and LEDGAR (P1 2/4, P2 0/4, both MISS), smaller than on SmolLM2; S RQ1, P14 (PR #2313, merge 82ffe6eb).
 - Add gate §326 (certified small-dimension enclosure of I(n), pairwise reference bounds, certified enumeration regret ratio) and record `reports/s-rq2-small-n-cert/`: median ρ_cert / r̂ at p = 1e-4 is 0.400 (0.311 in #2151), ρ_cert ≤ r̂ + 3·se_r in 600/600 cells; P16, S RQ2 (PR #2312, merge 891730b4).

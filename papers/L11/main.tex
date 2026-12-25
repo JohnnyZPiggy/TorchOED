@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.68in]{geometry}
-\linespread{0.95}
+\usepackage[margin=0.66in]{geometry}
+\linespread{0.94}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
@@ -47,7 +47,7 @@ under Skewed Priors}
 \maketitle
 
 \begin{abstract}
-Bayesian experimental designs for hypothesis discrimination frequently maximize a pairwise Bhattacharyya/Chernoff surrogate $L_\pi(n)$ instead of the mutual information $I(n)$. We analyze the resulting regret ratio $r = I(\nL)/I^*$, where $\nL$ maximizes $L_\pi$ and $I^* = \max_n I(n)$. First, for $K=2$ zero-mean Gaussian candidates under skewed priors $\pi=(1-p,p)$, we prove that no prior-independent positive lower bound on $r$ exists: $r \to 0$ as $p \to 0$ along an explicit sequence of scalar problems, and in a fixed linear-Gaussian counterexample $r$ converges slowly to $0.0954427$ as $p \to 0$. Second, for arbitrary $K \ge 2$ we state nonuniform-prior two-sided bounds and an a-posteriori certificate linking $L_\pi$ and $I$. Third, we construct computable lower bounds $\rhocert \le r$ combining pairwise bounds, reference upper bounds, second-order and crossing-safe cell enclosures, and Gamma-reduced box enclosures. Across 600 frozen $K=3$ linear-Gaussian cells (float64 measurement, not outward-rounded), combining these bounds yields minimum $\rhofinal/\rhat = 0.546528$ and median $0.995784$, with $\rhofinal \le \rhat + 3\,\ser$ in all $600/600$ cells; every cell in the worst 10 has dimension $D \in \{4,8\}$. % src: reports/s-rq2-small-n-cert6/summary.md@Overall and by D
+Bayesian experimental designs for hypothesis discrimination frequently maximize a pairwise Bhattacharyya/Chernoff surrogate $L_\pi(n)$ instead of the mutual information $I(n)$. We analyze the resulting regret ratio $r = I(\nL)/I^*$, where $\nL$ maximizes $L_\pi$ and $I^* = \max_n I(n)$. First, for $K=2$ zero-mean Gaussian candidates under skewed priors $\pi=(1-p,p)$, we prove that no prior-independent positive lower bound on $r$ exists: $r \to 0$ as $p \to 0$ along an explicit sequence of scalar problems, and in a fixed linear-Gaussian counterexample $r$ converges slowly to $0.0954427$ as $p \to 0$. Second, for arbitrary $K \ge 2$ we state nonuniform-prior two-sided bounds and an a-posteriori certificate linking $L_\pi$ and $I$. Third, we construct computable lower bounds $\rhocert \le r$ combining pairwise bounds, reference upper bounds, second-order and crossing-safe cell enclosures, and Gamma-reduced box enclosures. Across 600 frozen $K=3$ linear-Gaussian cells (float64 measurement, not outward-rounded), combining these bounds yields minimum ratio $\rhofinal/\rhat = 0.546528$ and median $0.995784$ (where $\rhat$ is a Monte Carlo estimate), with $\rhofinal \le \rhat + 3\,\ser$ in all $600/600$ cells; every cell in the worst 10 has dimension $D \in \{4,8\}$. % src: docs/P16_GATE.md@§298(c); reports/s-rq2-small-n-cert6/summary.md@Overall and by D
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -342,17 +342,17 @@ In Section~\ref{sec:num}, we apply Lemma~\ref{lem:combine} both cell-by-cell whe
 
 \section{Numerical Study}\label{sec:num}
 
-All results in this section are conditional on \texttt{float64} arithmetic (Remark~\ref{rem:float64}). Throughout, we distinguish \emph{certified lower bounds} ($\rhocert, \rhocomb, \rhofinal$, computed by proved enclosures with $1 \pm 10^{-12}$ widening) from \emph{Monte Carlo estimates} ($\rhat \pm \ser$).
+All results in this section are conditional on \texttt{float64} arithmetic (Remark~\ref{rem:float64}). Throughout, we distinguish \emph{proved \S296/\S305 bounds evaluated in float64 without widening} (\S305(e) notes that float64 is not an outward enclosure), \emph{cell-enclosure bounds} ($\rhocert, \rhocomb, \rhofinal$, computed via \S326--\S331 float64 measurements with $1 \pm 10^{-12}$ widening), and \emph{Monte Carlo estimates} ($\rhat \pm \ser$).
 
-\subsection{Exact and Estimated Small Regret Maps}\label{sec:num-maps}
+\subsection{Regret Maps for \texorpdfstring{$K=2$ and $K=3$}{K=2 and K=3}}\label{sec:num-maps}
 
-\paragraph{$K=2$ nonuniform-prior sweep (\texttt{s-rq2-nonuniform}, exact quadrature).}
-Table~\ref{tab:s-rq2-nonuniform} summarizes 61 families (family~0 is \S290(a), plus 60 random families) across $7$ priors $p \in [10^{-5}, 0.5]$ ($305$ cells per prior). Here $r$ is computed by high-precision quadrature of the Fourier representation \eqref{eq:fourier} rather than Monte Carlo. The worst observed cell is family~28 (\texttt{rand\_28}, $T=2$, $d=1$, $N=1$, $p=10^{-5}$, $\lambda = [[10.783051454817663],[0.0880697238922698]]$, $\nL=[0,1]$, $n^*=[1,0]$), with $r = 0.261980$, certificate $0.051182$, and guarantee $0.047410$. % src: reports/s-rq2-nonuniform/summary.md@Worst cell
+\paragraph{$K=2$ nonuniform-prior sweep (\texttt{s-rq2-nonuniform}, Gauss--Legendre quadrature).}
+Table~\ref{tab:s-rq2-nonuniform} summarizes 61 families (family~0 is \S290(a), plus 60 random families) across $7$ priors $p \in [10^{-5}, 0.5]$ ($305$ cells per prior). Here $r$ is computed by float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c); not interval-certified) rather than Monte Carlo. The worst observed cell is family~28 (\texttt{rand\_28}, $T=2$, $d=1$, $N=1$, $p=10^{-5}$, $\lambda = [[10.783051454817663],[0.0880697238922698]]$, $\nL=[0,1]$, $n^*=[1,0]$), with $r = 0.261980$, certificate $0.051182$, and guarantee $0.047410$. % src: reports/s-rq2-nonuniform/summary.md@Worst cell
 Pre-registered predictions P1--P3 (the proved \S296/\S297 inequalities) and P5 (median $r \ge 0.99$ for $p \ge 0.1$) were HIT; open hypothesis P4 ($\min r \ge 0.40$ for every $p$) was a \textbf{MISS} ($\min r = 0.261980 < 0.40$ at $p = 10^{-5}$). % src: reports/s-rq2-nonuniform/summary.md@Predictions
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
-\caption{$K=2$ nonuniform-prior regret sweep across 61 families (305 cells per prior; exact quadrature).}\label{tab:s-rq2-nonuniform}
+\caption{$K=2$ nonuniform-prior regret sweep across 61 families (305 cells per prior; float64 Gauss--Legendre quadrature of \eqref{eq:fourier}, \S294(c); not interval-certified).}\label{tab:s-rq2-nonuniform}
 \begin{tabular}{@{}rrrrrrrrr@{}}
 \toprule
 $p$ & cells & $\min r$ & 1\% q & med $r$ & frac $r<0.99$ & med cert/$r$ & guarantee & max global gap \\
@@ -371,19 +371,22 @@ $10^{-3}$ & 305 & 0.332969 & 0.477526 & 1.000000 & 0.0984 & 0.679391 & 0.081862 
 \paragraph{$K=3$ skewed-prior sweep and \S305 global bound (\texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}).}
 The $K=3$ benchmark freezes 40 random families across 5 priors $\pi = (1-2p, p, p)$ with $p \in \{10^{-4}, 10^{-3}, 10^{-2}, 0.1, 1/3\}$ and $N \in \{1,2,4\}$ ($600$ cells total; $120$ per prior). Because no 1-D Fourier integral exists for $K=3$, the baseline sweep uses common-random-number Monte Carlo with $R = 20{,}000$ draws per hypothesis: letting $\hat{I}(a) = \sum_k \pi_k \bar{v}_{a,k}$ and $a^* = \arg\max_a \hat{I}(a)$, it computes
 \begin{equation}\label{eq:rhat-ser}
-\rhat = \frac{\hat{I}(\nL)}{\hat{I}(a^*)}, \qquad
+\rhat = \begin{cases}
+1, & \text{if } \hat{I}(a^*) \le 0,\\
+\dfrac{\hat{I}(\nL)}{\hat{I}(a^*)}, & \text{otherwise},
+\end{cases} \qquad
 \ser = \begin{cases}
 0, & \text{if } \nL = a^* \text{ or } \hat{I}(a^*) \le 0,\\
 \dfrac{1}{\hat{I}(a^*)}\sqrt{\sum_{k=1}^3 \pi_k^2 \dfrac{s^2(v_{\nL,k} - \rhat\, v_{a^*,k})}{R}}, & \text{otherwise},
 \end{cases}
 \end{equation}
 where $s^2(\cdot)$ is the unbiased sample variance across the $R$ draws (paired delta-method standard error). % src: reports/s-rq2-k3/run.py@lines 109-117
-Table~\ref{tab:s-rq2-k3} reports both the Monte Carlo regret estimates $\rhat$ and the certified \S296 and \S305 lower bounds. All five pre-registered predictions P1--P5 in \texttt{s-rq2-k3} were HIT (worst cell: family~10, $T=3$, $d=1$, $N=1$, $p=10^{-4}$, $\rhat = 0.452150 \pm 0.020822$). % src: reports/s-rq2-k3/summary.md@Worst Cell
+Table~\ref{tab:s-rq2-k3} reports both the Monte Carlo regret estimates $\rhat$ and the \S296 and \S305 lower bounds (proved bounds evaluated in float64 without widening). All five pre-registered predictions P1--P5 in \texttt{s-rq2-k3} were HIT (worst cell: family~10, $T=3$, $d=1$, $N=1$, $p=10^{-4}$, $\rhat = 0.452150 \pm 0.020822$). % src: reports/s-rq2-k3/summary.md@Worst Cell
 In \texttt{s-rq2-k3-global}, the \S305 global bound \texttt{global\_ratio} dominated the \S296 certificate in all $600/600$ cells (P1 HIT), stayed $\le \rhat + 3\ser$ in $600/600$ cells (P2 HIT), and gained $\ge 0.05$ in $145/600$ cells (max gain $0.3516$ at $p=10^{-4}$, P4 HIT). However, pre-registered prediction \textbf{P3 was a MISS}: the median of $\texttt{global\_ratio}/\rhat$ at $p=10^{-4}$ reached only $0.3107$ ($< 0.35$), and the worst cell (family~22, $T=3$, $d=1$, $N=1$, $p=10^{-4}$, where $\rhat = 1.0$) remained at $0.0962$. % src: reports/s-rq2-k3-global/summary.md@Pre-registered checks
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
-\caption{$K=3$ regret sweep (MC estimates $\rhat$ with $R=20{,}000$) next to certified \S296 and \S305 ratios (120 cells per prior).}\label{tab:s-rq2-k3}
+\caption{$K=3$ regret sweep (MC estimates $\rhat$ with $R=20{,}000$) next to ratios of the proved \S296 and \S305 bounds (evaluated in float64 without widening) to $\rhat$ (120 cells per prior).}\label{tab:s-rq2-k3}
 \begin{tabular}{@{}rrrrrrr@{}}
 \toprule
 $p$ & $\min \rhat \pm \ser$ & med $\rhat$ & frac $\rhat<0.99$ & med \S296/$\rhat$ & med \S305/$\rhat$ & min \S305/$\rhat$ \\
@@ -401,19 +404,19 @@ $10^{-2}$ & 0.689530 $\pm$ 0.011006 & 1.000000 & 0.2167 & 0.4433 & 0.4818 & 0.17
 
 Applying Theorem~\ref{thm:cert} and Propositions~\ref{prop:second-order}--\ref{prop:gamma} successively across the 600 frozen $K=3$ cells produced a sequence of six reports:
 \begin{itemize}
-\item \textbf{\texttt{cert} (\S326, first-order):} At $D=2$ budget $2^{18}$, median $\rhocert/\rhat$ at $p=10^{-4}$ rose from $0.3107$ (\S305) to $0.4002$ (P1 HIT; min $0.1961$). The \S305 worst cell (family~22, $T=3$, $d=1$, $N=1$, $p=10^{-4}$) rose from $0.096225$ to $0.864721$ (P3 \textbf{MISS}, target $\ge 0.9$). % src: reports/s-rq2-small-n-cert/summary.md@Per-Prior Table; Prediction Results
-\item \textbf{\texttt{cert2} (\S326 $\cap$ \S328):} Adding second-order and relative cell enclosures reduced $D=2$ median relative enclosure width at $\nL$ from $1.385435$ to $0.002645$ ($152/200$ reaching $\le 10^{-2}$), lifted family~22 to $0.999549$, and raised the $p=10^{-4}$ median $\rhocert/\rhat$ to $0.756748$ (all P1--P5 PASS; $512/700$ $D=2$ enclosures hit budget $2^{18}$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions; Budget hits
+\item \textbf{\texttt{cert} (\S326, first-order):} At $D=2$ budget $2^{18}$, median ratio $\rhocert/\rhat$ at $p=10^{-4}$ rose from $0.3107$ (\S305) to $0.401350$ (P1 HIT; the \texttt{cert} per-prior table printed $0.4002$, and min was $0.1961$). The \S305 worst cell (family~22, $T=3$, $d=1$, $N=1$, $p=10^{-4}$) rose from $0.096225$ to $0.864721$ (P3 \textbf{MISS}, target $\ge 0.9$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions (P3); reports/s-rq2-small-n-cert/summary.md@Per-Prior Table; Prediction Results
+\item \textbf{\texttt{cert2} (\S326 $\cap$ \S328):} Adding second-order and relative cell enclosures reduced $D=2$ median relative enclosure width at $\nL$ from $1.385435$ to $0.002645$ ($152/200$ reaching $\le 10^{-2}$), lifted family~22 to $0.999549$, and raised the $p=10^{-4}$ median ratio $\rhocert/\rhat$ to $0.756748$ (all P1--P5 PASS; $512/700$ $D=2$ enclosures hit budget $2^{18}$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions; Budget hits
 \item \textbf{\texttt{cert3} (\S326 $\cap$ \S328 $\cap$ \S329):} The prior-independent off-crossing enclosure applied to $120{,}165{,}539 / 165{,}417{,}628$ ($72.64\%$) of final $D=2$ cells (P3 PASS), but left the $p=10^{-4}$ median unchanged at $0.756748$ (P1, P2, P5 FAIL). On Q4$'$ instance~(ii) at $2^{16}$ cells, relative width fell from $8.558\times 10^{-2}$ to $6.240\times 10^{-2}$. % src: reports/s-rq2-small-n-cert3/summary.md@Pre-registered Predictions; Q4' Instances
-\item \textbf{\texttt{cert4} (\S326 $\cap$ \S328 $\cap$ \S329 $\cap$ \S330):} The crossing-safe enclosure contained the $16\times 16$ Gauss--Legendre reference in $200/200$ check cubes (minimum slack fraction $0.07294$, P5 PASS) and cut Q4$'$ instance~(ii) relative width at $2^{16}$ cells to $6.436\times 10^{-3}$ (first reaching $\le 10^{-2}$ at $53{,}248$ cells). However, the 600-cell run used a reduced $D=2$ budget of $2^{14}$ ($16{,}384$), causing all $700/700$ $D=2$ enclosures to hit the budget (P1--P4 FAIL). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Q4' Instances
-\item \textbf{\texttt{cert5} (\S331 Gamma reduction on $D \in \{4,8\}$):} With box budget $65{,}536$, $1500/2450$ ($61.22\%$) of unique $(cell, allocation)$ pairs achieved $R \le 3$ (P1 FAIL, target $\ge 90\%$), median relative width at $\nL$ for $R \le 3$ was $1.102\times 10^{-3}$ (P2 PASS), and median $\rhocert/\rhat$ over the 300 $D \ge 4$ cells rose from $0.679078$ to $0.976756$ (P3 PASS; $\Delta = +0.297678$). Overall min $\rhocert/\rhat$ remained $0.227148$ because \texttt{cert5} copied the $2^{14}$-budget $D \le 2$ results from \texttt{cert4} (P5 FAIL). % src: reports/s-rq2-small-n-cert5/summary.md@Pre-registered Predictions
-\item \textbf{\texttt{cert6} (combined + targeted $2^{18}$ \S330 re-run):} Taking the per-cell maximum over \texttt{cert}--\texttt{cert5} via Lemma~\ref{lem:combine} gave $\rhocomb$ with minimum $\rhocomb/\rhat = 0.546528$ and median $0.995784$. A targeted $2^{18}$ re-run of 20 weak $D=2$ cells yielded $\rhofinal$ with $\rhofinal \le \rhat + 3\ser$ in $600/600$ cells and $0$ empty intersections (P1--P3 PASS; P4 FAIL, see Section~\ref{sec:num-neg}). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
+\item \textbf{\texttt{cert4} (\S326 $\cap$ \S328 $\cap$ \S329 $\cap$ \S330):} The crossing-safe enclosure contained the $16\times 16$ Gauss--Legendre reference in $200/200$ check cubes (minimum slack fraction $0.07294$, P5 PASS) and cut Q4$'$ instance~(ii) relative width at $2^{16}$ cells to $6.436\times 10^{-3}$ (first reaching $\le 10^{-2}$ at $53{,}248$ cells; P4 FAIL, target $\le 4096$). The 600-cell run used a reduced $D=2$ budget of $2^{14}$ ($16{,}384$): all $700/700$ $D=2$ enclosures hit the budget (P1 FAIL, vs $256.0$), median relative width at $\nL$ was $3.123652$ (P2 FAIL, vs $0.001322$), and $\rhocert \ge \rho_{2324} - 10^{-12}$ held in $388/600$ cells (P3 FAIL; $\rhocert \le \rhat + 3\ser$ in $600/600$). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Q4' Instances
+\item \textbf{\texttt{cert5} (\S331 Gamma reduction on $D \in \{4,8\}$):} With box budget $65{,}536$, $1500/2450$ ($61.22\%$) of unique $(cell, allocation)$ pairs achieved $R \le 3$ (P1 FAIL, target $\ge 90\%$), median relative width at $\nL$ for $R \le 3$ was $1.102\times 10^{-3}$ (P2 PASS), and median ratio $\rhocert/\rhat$ over the 300 $D \ge 4$ cells rose from $0.679078$ to $0.976756$ (P3 PASS; $\Delta = +0.297678$). Overall min ratio $\rhocert/\rhat$ remained $0.227148$ because \texttt{cert5} copied the $2^{14}$-budget $D \le 2$ results from \texttt{cert4} (P5 FAIL). % src: reports/s-rq2-small-n-cert5/summary.md@Pre-registered Predictions
+\item \textbf{\texttt{cert6} (combined + targeted $2^{18}$ \S330 re-run):} Taking the per-cell maximum over \texttt{cert}--\texttt{cert5} via Lemma~\ref{lem:combine} gave $\rhocomb$ with minimum ratio $\rhocomb/\rhat = 0.546528$ and median $0.995784$. A targeted $2^{18}$ re-run of 20 weak $D=2$ cells yielded $\rhofinal$ with $\rhofinal \le \rhat + 3\ser$ in $600/600$ cells and $0$ empty intersections (P1--P3 PASS; P4 FAIL, see Section~\ref{sec:num-neg}). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
 \end{itemize}
 
 Tables~\ref{tab:cert6-main} and~\ref{tab:cert6-sources} present the combined 600-cell results and source counts from \texttt{cert6}, and Table~\ref{tab:cert6-worst10} lists the 10 worst cells.
 
 \begin{table}[ht]
 \centering
-\caption{Certified ratio $\rhofinal/\rhat$ on the 600 frozen $K=3$ cells (float64 measurement with $1\pm 10^{-12}$ widening; $\rhat$ is an MC estimate with $R=20{,}000$). Values for $\rhocomb$ and $\rhofinal$ agree at 6 decimal places in every row.}\label{tab:cert6-main}
+\caption{Ratio of the certified bound $\rhofinal$ to the Monte Carlo estimate $\rhat$ ($R=20{,}000$) on the 600 frozen $K=3$ cells (float64 measurement with $1\pm 10^{-12}$ widening). Values for $\rhocomb/\rhat$ and $\rhofinal/\rhat$ agree at 6 decimal places in every row.}\label{tab:cert6-main}
 \begin{tabular}{@{}lrcccc@{}}
 \toprule
 Group & $n$ & min & q25 & median & q75 \\
@@ -470,14 +473,15 @@ $(23, 3, 2, 0.1, 2)$      & 4 & 1.000000 & 0.000000 & 0.743575 & \texttt{cert5} 
 
 \subsection{Negative Results and Failure Modes}\label{sec:num-neg}
 
-Several negative results narrow the practical claims of Section~\ref{sec:num-cert}. First, the targeted $2^{18}$-budget \S330 re-run in \texttt{cert6} did \emph{not} materially change the 600-cell table: although $14/20$ re-run cells improved numerically, the gain was at most $9 \times 10^{-6}$ on $19/20$ cells (e.g.\ $(38,3,1,0.0001,2)$ moved from $0.876411$ to $0.876420$) and $0.001390$ on the remaining cell $(10,3,1,0.0001,2)$ ($0.675567 \to 0.676957$). % src: reports/s-rq2-small-n-cert6/summary.md@Targeted D = 2 re-run
+Several negative results narrow the practical claims of Section~\ref{sec:num-cert}. First, the targeted $2^{18}$-budget \S330 re-run in \texttt{cert6} did \emph{not} materially change the 600-cell table: although $14/20$ re-run cells improved numerically, the differences of the 6-decimal values in the \texttt{cert6} targeted re-run table (rounding $\pm 10^{-6}$) were at most $9 \times 10^{-6}$ on $19/20$ cells (e.g.\ $(38,3,1,0.0001,2)$ moved from $0.876411$ to $0.876420$) and $0.001390$ on the remaining cell $(10,3,1,0.0001,2)$ ($0.675567 \to 0.676957$). % src: reports/s-rq2-small-n-cert6/summary.md@Targeted D = 2 re-run
 Second, prediction \textbf{P4 in \texttt{cert6} FAILED}: \S330 was tightest on only $702{,}552 / 22{,}114{,}906 = 3.18\%$ of final $D=2$ sub-cells in the re-run (target $\ge 20\%$). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
 Third, at the $2^{14}$ CPU budget used in \texttt{cert4}, all $700/700$ $D=2$ enclosures hit the cell budget, leaving median relative width at $3.124$ (vs $0.002645$ at $2^{18}$ in \texttt{cert2}). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Enclosure Relative Widths
-Fourth, the remaining bottleneck is the $D \ge 4$ floor: all 10 worst cells in Table~\ref{tab:cert6-worst10} have $D \in \{4,8\}$, with $8/10$ falling back to $L_\pi$ on the lower bound and all $10/10$ bounded above by $F$ or $H$. An independent rounded-lattice reduction route for $R \ge 4$ (closed \texttt{[Math] \#2358}) was verified mathematically (pointwise agreement $\le 1.4 \times 10^{-14}$ and $0$ violations on $390$ boxes) but yielded relative widths of $2.2$--$4.4$ at roughly $2^{14}$ points, so it does not yet tighten these cells. % src: docs/P16_GATE.md@§331; closed [Math] #2358 verdict in Issue #83
+Fourth, the remaining bottleneck is the $D \ge 4$ floor: all 10 worst cells in Table~\ref{tab:cert6-worst10} have $D \in \{4,8\}$, with $8/10$ falling back to $L_\pi$ on the lower bound and all $10/10$ bounded above by $F$ or $H$. An independent rounded-lattice reduction route for $R \ge 4$ (verified in Issue~\#2358, not committed as a gate) yielded relative widths of $2.2$--$4.4$ at roughly $2^{14}$ points, so it does not yet tighten these cells. % src: Issue #2358 ARCHITECT VERIFICATION comment (closed, not a gate §)
 
 \subsection{Reproducibility}\label{sec:num-repro}
 
-Table~\ref{tab:repro} maps every report used in Section~\ref{sec:num} to its PR, merge commit, host environment, and wall/CPU time. All reported sweeps were executed on a Windows AMD64 Ryzen~7 4800H host (\texttt{torch 2.15.0+cpu}, 1 thread). Because Windows/AMD \texttt{torch} builds can differ by 1~ULP on transcendental operations relative to Linux x86-64 reference hosts, these timings and float64 measurements are single-host comparisons and are not compared across machines.
+Table~\ref{tab:repro} maps every report used in Section~\ref{sec:num} to its PR, merge commit, host environment, and wall/CPU time. All reported sweeps recorded \texttt{Python 3.14.6}, \texttt{torch 2.15.0+cpu}, 1 thread, and CPUID \texttt{AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD}; the label \texttt{Ryzen 7 4800H} is recorded only in \texttt{s-rq2-k3-global}, and \texttt{Windows} is recorded only in \texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}, and \texttt{s-rq2-small-n-cert}. % src: reports/s-rq2-*/summary.md@Environment/CPU/OS headers
+Because all timings are single-host measurements, they are not compared across machines.
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4.5pt}
@@ -486,15 +490,15 @@ Table~\ref{tab:repro} maps every report used in Section~\ref{sec:num} to its PR,
 \toprule
 Report directory & PR & Merge SHA & Python / torch & Wall (s) & CPU (s) \\
 \midrule
-\texttt{s-rq2-nonuniform} & \#2096 & \texttt{88af029} & 3.14.6 / 2.15.0+cpu & 210.02 & n/r \\ % src: reports/s-rq2-nonuniform/summary.md@header
-\texttt{s-rq2-k3} & \#2113 & \texttt{7a3b587} & 3.14.6 / 2.15.0+cpu & 19.63 & n/r \\ % src: reports/s-rq2-k3/summary.md@header
-\texttt{s-rq2-k3-global} & \#2151 & \texttt{4151a53} & 3.14.6 / 2.15.0+cpu & 36.73 & n/r \\ % src: reports/s-rq2-k3-global/summary.md@header
-\texttt{s-rq2-small-n-cert} & \#2312 & \texttt{891730b} & 3.14.6 / 2.15.0+cpu & 395.06 & 392.44 \\ % src: reports/s-rq2-small-n-cert/summary.md@header
-\texttt{s-rq2-small-n-cert2} & \#2323 & \texttt{1dcde55} & 3.14.6 / 2.15.0+cpu & 844.15 & 840.00 \\ % src: reports/s-rq2-small-n-cert2/summary.md@header
-\texttt{s-rq2-small-n-cert3} & \#2336 & \texttt{162430f} & 3.14.6 / 2.15.0+cpu & 914.57 & 908.38 \\ % src: reports/s-rq2-small-n-cert3/summary.md@header
-\texttt{s-rq2-small-n-cert4} & \#2350 & \texttt{e6cb74f} & 3.14.6 / 2.15.0+cpu & 608.07 & 631.06 \\ % src: reports/s-rq2-small-n-cert4/summary.md@header
-\texttt{s-rq2-small-n-cert5} & \#2353 & \texttt{4d97791} & 3.14.6 / 2.15.0+cpu & 507.43 & 504.98 \\ % src: reports/s-rq2-small-n-cert5/summary.md@header
-\texttt{s-rq2-small-n-cert6} & \#2362 & \texttt{f50c806} & 3.14.6 / 2.15.0+cpu & 1037.66 & 1031.33 \\ % src: reports/s-rq2-small-n-cert6/summary.md@header
+\texttt{s-rq2-nonuniform} & \#2096 & \texttt{88af029} & 3.14.6 / 2.15.0+cpu & 210.02 & n/r \\ % src: git log f50c806d; reports/s-rq2-nonuniform/summary.md@header
+\texttt{s-rq2-k3} & \#2113 & \texttt{7a3b587} & 3.14.6 / 2.15.0+cpu & 19.63 & n/r \\ % src: git log f50c806d; reports/s-rq2-k3/summary.md@header
+\texttt{s-rq2-k3-global} & \#2151 & \texttt{4151a53} & 3.14.6 / 2.15.0+cpu & 36.73 & n/r \\ % src: git log f50c806d; reports/s-rq2-k3-global/summary.md@header
+\texttt{s-rq2-small-n-cert} & \#2312 & \texttt{891730b} & 3.14.6 / 2.15.0+cpu & 395.06 & 392.44 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert/summary.md@header
+\texttt{s-rq2-small-n-cert2} & \#2323 & \texttt{1dcde55} & 3.14.6 / 2.15.0+cpu & 844.15 & 840.00 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert2/summary.md@header
+\texttt{s-rq2-small-n-cert3} & \#2336 & \texttt{162430f} & 3.14.6 / 2.15.0+cpu & 914.57 & 908.38 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert3/summary.md@header
+\texttt{s-rq2-small-n-cert4} & \#2350 & \texttt{e6cb74f} & 3.14.6 / 2.15.0+cpu & 608.07 & 631.06 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert4/summary.md@header
+\texttt{s-rq2-small-n-cert5} & \#2353 & \texttt{4d97791} & 3.14.6 / 2.15.0+cpu & 507.43 & 504.98 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert5/summary.md@header
+\texttt{s-rq2-small-n-cert6} & \#2362 & \texttt{f50c806} & 3.14.6 / 2.15.0+cpu & 1037.66 & 1031.33 \\ % src: git log f50c806d; reports/s-rq2-small-n-cert6/summary.md@header
 \bottomrule
 \end{tabular}
 \end{table}
@@ -580,7 +584,7 @@ Proposition~\ref{prop:second-order}(a)--(b) & \S328(a)--(c) & \#2308 & PASS (Q4 
 Proposition~\ref{prop:second-order}(c) & \S329(a)--(b) & \#2308 Q5 & PASS \\ % src: docs/P16_GATE.md@§329(d)
 Proposition~\ref{prop:second-order}(d) & \S330(a)--(d) & \#2328 Q1--Q2 & PASS \\ % src: docs/P16_GATE.md@§330(f)
 Proposition~\ref{prop:gamma} (Gamma reduction) & \S331(a)--(c) & \#2331 & PASS \\ % src: docs/P16_GATE.md@§331(e)
-$R \ge 4$ rounded-lattice (negative) & --- & \#2358 (closed) & PASS (widths 2.2--4.4) \\ % src: Issue #83@Math
+$R \ge 4$ rounded-lattice (negative) & --- & \#2358 (closed) & PASS (widths 2.2--4.4) \\ % src: Issue #2358 ARCHITECT VERIFICATION comment (closed, not a gate §)
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cov}{\operatorname{cov}}
+\newcommand{\acc}{\operatorname{acc}}
+\newcommand{\TV}{\operatorname{TV}}
+
+\title{When Information-Optimal Data Selection Fails on Frozen Embeddings:\\
+Failure Regimes, Failed Repairs and Prospective Diagnostics}
+\author{TorchOED contributors (draft)}
+\date{Evidence cutoff: \texttt{main} at \texttt{f50c806d} (December 25, 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Information-optimal subset selection (\texttt{logdet}, \texttt{v\_opt}, and \texttt{diversity}) is widely used to choose small labeled subsets from large unlabeled pools. On frozen text embeddings trained with a linear-probe head under \texttt{SmolLM2-135M}, all three selectors consistently lose to uniform random sampling across four multiclass datasets (BANKING77, CLINC150, DBpedia-14, and LexGLUE LEDGAR) at budgets $k \in \{500, 2000\}$: \texttt{logdet} trails \texttt{random} by $3.40$--$33.19$\,pp, \texttt{v\_opt} by $12.22$--$21.83$\,pp on BANKING77, and \texttt{diversity} by $2.95$--$40.79$\,pp. % src: reports/s-rq1-diagnostics/summary.md@L8-L19; reports/p14-w87-v/summary.md@L11-L21; reports/s-rq1-prospective/summary.md@L20-L23; reports/s-rq1-prospective-3/summary.md@L20-L23
+We prove a deterministic coverage limit (Theorem~\ref{thm:coverage}) explaining the low-budget label-coverage failure, and evaluate two classes of repairs: exact proportional class quotas (\texttt{logdet\_prop}) still trail \texttt{strat\_random} by $11.5$--$28.6$\,pp, unit-norm selection fails to close the gap (P1 $1/6$ MISS, P2 $5/6$ MISS), and a top-$10\%$ leverage cap improves over \texttt{logdet} ($8/8$) yet still trails \texttt{random} ($8/8$, gap $1.8$--$18.8$\,pp). % src: reports/s-rq1-stratified/summary.md@L26; reports/s-rq1-normalized/summary.md@L47-L48; reports/s-rq1-leverage-cap/summary.md@L60-L62
+Pre-registered norm and leverage diagnostics (D3/D4) flagged the failure prospectively on DBpedia-14 ($4/4$) and LEDGAR ($4/4$) with \texttt{SmolLM2-135M}, but missed on a second backbone (\texttt{all-MiniLM-L6-v2}: P1 $2/4$ MISS, P2 $0/4$ MISS; gaps $8.39/6.40$\,pp on BANKING77 and $1.01/1.68$\,pp on LEDGAR). % src: reports/s-rq1-prospective/summary.md@L19; reports/s-rq1-prospective-3/summary.md@L19; reports/s-rq1-backbone2/summary.md@L16-L21
+All diagnostic--accuracy relationships reported here are observational associations, not causal effects.
+\end{abstract}
+
+\section{Introduction}
+
+Selecting a small informative subset $S$ of size $k$ from a large pool of unlabeled examples is a central step in data-efficient learning. Classical optimal experimental design \cite{box1959basis,wiens1992minimax,wang2017computationally,wang2019information} recommends choosing points that maximize information content—such as $\log\det(I + X_S^\top X_S)$ (D-optimality / \texttt{logdet}), inverse-trace prediction variance (\texttt{v\_opt}), or geometric diversity—to minimize parameter-estimation variance. In modern workflows where a frozen pretrained backbone produces fixed embeddings and a linear probe is trained on the selected subset, however, the implicit assumption that parameter precision implies high downstream classification accuracy can break down.
+
+This empirical paper (paired with one supporting coverage theorem) documents the failure regime, tests corrective interventions, and evaluates pre-registered prospective diagnostics at the frozen evidence cutoff \texttt{f50c806d}. Our contributions are:
+\begin{itemize}
+\item[\textbf{(C1)}] \textbf{Documented failure regime (Section~\ref{sec:failure}).} On BANKING77 and CLINC150 with frozen \texttt{SmolLM2-135M} embeddings, deterministic \texttt{logdet}, \texttt{v\_opt} (BANKING77), and \texttt{diversity} lose consistently to uniform random sampling at $k \in \{500, 2000\}$, accompanied by elevated norm (D3) and leverage (D4) ratios and label-distribution shift (D2).
+\item[\textbf{(C2)}] \textbf{Coverage limit theorem (Section~\ref{sec:theory}).} Theorem~\ref{thm:coverage} (\texttt{docs/P14\_GATE.md} \S287) proves a sharp deterministic condition under which pure greedy \texttt{logdet} restricts all $k$ picks to high-norm classes, yielding an explicit accuracy gap against uniform random sampling. We note explicitly that coverage saturates at $k = 2000$, so the theorem explains only the low-budget/label-shift component (D1/D2), not the within-class loss.
+\item[\textbf{(C3)}] \textbf{Negative repair results (Sections~\ref{sec:repairs-quota}--\ref{sec:repairs-norm}).} Neither unsupervised cluster quotas, exact ground-truth proportional class quotas (\texttt{logdet\_prop}), unit-norm row selection (\texttt{logdet\_unit}), nor a fixed top-$10\%$ leverage cap (\texttt{logdet\_cap}) eliminates the gap to random sampling.
+\item[\textbf{(C4)}] \textbf{Pre-registered prospective tests and backbone limits (Sections~\ref{sec:prospective}--\ref{sec:backbone2}).} Pre-registered D3/D4 thresholds produced $4/4$ correct warnings on both DBpedia-14 and LexGLUE LEDGAR under \texttt{SmolLM2-135M}, but failed on a second frozen backbone (\texttt{all-MiniLM-L6-v2}), demonstrating that both the failure magnitude and the diagnostic signature depend on the embedding backbone.
+\end{itemize}
+
+\paragraph{What is not claimed.}
+All relationships between diagnostics (D1--D4) and downstream accuracy are reported strictly as \emph{observational associations}, not causal mechanisms. We test only two frozen text backbones (\texttt{SmolLM2-135M} and \texttt{all-MiniLM-L6-v2}), four English text-classification datasets, and a linear-probe head. We make no claim for fine-tuned models, generative tasks, other modalities, or task-aware selection (L15 stays separate and out of scope).
+
+\section{Experimental Setting and Diagnostics}
+\label{sec:setting}
+
+\paragraph{Datasets and splits.}
+We evaluate four multiclass text-classification benchmarks with fixed split seed $1487$ and canonical row ordering: % src: reports/p14-w87/summary.md@L16; reports/s-rq1-prospective/summary.md@L4; reports/s-rq1-prospective-3/summary.md@L4
+\begin{itemize}
+\item \textbf{BANKING77} (\texttt{PolyAI/banking77}): $77$ intent classes; pool $9{,}003$, validation $1{,}000$, held-out test $3{,}080$. % src: reports/p14-w87/summary.md@L16; reports/s-rq1-diagnostics/summary.md@L4
+\item \textbf{CLINC150} (\texttt{clinc/clinc\_oos}, config \texttt{plus}): $150$ in-scope intent classes; pool $15{,}000$, validation $1{,}000$, test $4{,}500$. % src: reports/s-rq1-diagnostics/summary.md@L4
+\item \textbf{DBpedia-14} (\texttt{fancyzhx/dbpedia\_14}): $14$ topic classes; pool $15{,}000$, validation $1{,}000$, test $4{,}500$. % src: reports/s-rq1-prospective/summary.md@L4
+\item \textbf{LexGLUE LEDGAR} (\texttt{coastalcph/lex\_glue}, config \texttt{ledgar}): $100$ legal-clause classes; pool $15{,}000$, validation $1{,}000$, test $4{,}500$. % src: reports/s-rq1-prospective-3/summary.md@L4
+\end{itemize}
+
+\paragraph{Frozen backbones and linear-probe protocol v2.}
+The primary backbone is \texttt{HuggingFaceTB/SmolLM2-135M} (revision \texttt{93efa2f097d5}, $h \in \R^{576}$ final-norm hidden state at the last non-pad token, \texttt{max\_length = 32}, right-padded). % src: reports/p14-w87/summary.md@L17; reports/s-rq1-diagnostics/summary.md@L4
+The initial protocol-v1 LoRA-style head in \texttt{reports/p14-w87/summary.md} (\#1816) failed to learn (all accuracies, including \texttt{full\_pool} at $0.0140 \pm 0.0028$, remained near chance $1/77 = 0.0130$); therefore all downstream evaluations use \emph{protocol v2}: an $\ell_2$-regularized linear-probe head trained on standardized frozen features (\texttt{z\_pool}), with regularization $\alpha$ selected on the validation split (BANKING77 and CLINC150: $\alpha = 10^{-4}$; DBpedia-14: $\alpha = 0.1$, at the top edge of the pre-registered grid; LEDGAR: $\alpha = 0.01$). % src: reports/p14-w87/summary.md@L48; reports/p14-w87/summary.md@L57; reports/s-rq1-diagnostics/summary.md@L4; reports/s-rq1-prospective/summary.md@L4; reports/s-rq1-prospective-3/summary.md@L4
+Selection operates on the 64-dimensional SVD projection \texttt{X\_svd} with ridge $\lambda = 1.0$. % src: reports/p14-w87-v/summary.md@L5; reports/s-rq1-normalized/summary.md@L4
+In Section~\ref{sec:backbone2}, we test a second frozen backbone: \texttt{sentence-transformers/all-MiniLM-L6-v2} (attention-mask mean pooling, $384$-d, no L2 normalization, \texttt{MAX\_SEQ\_LEN = 32}; selected $\alpha = 0.001$ on BANKING77, $\alpha = 0.01$ on LEDGAR). % src: reports/s-rq1-backbone2/summary.md@L7-L10
+
+\paragraph{Selectors, baselines, and budgets.}
+All runs use subset budgets $k \in \{500, 2000\}$. The deterministic selectors are:
+\begin{itemize}
+\item \texttt{logdet}: greedy/swap maximization of $\Psi(S) = \log\det(I + X_S^\top X_S)$ (criterion D);
+\item \texttt{v\_opt}: minimization of $\Phi_V(S) = \tr(B (I + X_S^\top X_S)^{-1})$ with $B = X_{\mathrm{pool}}^\top X_{\mathrm{pool}}/m$ (criterion V, \texttt{docs/P14\_GATE.md} \S219; run on BANKING77 only);
+\item \texttt{diversity}: geometric diversity baseline (farthest-first / core-set style in the spirit of \cite{sener2018active}).
+\end{itemize}
+Randomized baselines are uniform \texttt{random} ($3$ seeds in \texttt{p14-w87-v}/\texttt{groups}, $5$ seeds $\{0,\dots,4\}$ in \texttt{s-rq1-*} reports; reported as mean $\pm$ sample std) and exact proportional class-stratified \texttt{strat\_random} ($5$ seeds). % src: reports/p14-w87-v/summary.md@L7; reports/s-rq1-diagnostics/summary.md@L8; reports/s-rq1-stratified/summary.md@L3
+
+\paragraph{Diagnostics D1--D4.}
+For any selected subset $S$ of size $k$ from pool $P$ with class labels $y_i$:
+\begin{itemize}
+\item \textbf{D1 (class coverage):} fraction of pool classes represented in $S$, $\cov(S) = |\{y_i : i \in S\}|/C \in [0, 1]$.
+\item \textbf{D2 (label shift, TV):} total-variation distance between the empirical class distribution in $S$ and the pool class distribution, $\TV(p_S, p_P) = \frac{1}{2}\sum_{c} |p_S(c) - p_P(c)|$.
+\item \textbf{D3 (feature-norm ratio):} ratio of mean squared feature norm in $S$ to the pool mean, $\overline{\|x\|_2^2}_S / \overline{\|x\|_2^2}_P$.
+\item \textbf{D4 (leverage ratio):} ratio of mean pool leverage score in $S$ to the pool mean.
+\end{itemize}
+In the prospective tests (Section~\ref{sec:prospective}), the pre-registered warning rule fires whenever $\text{D3} \ge 1.2$ or $\text{D4} \ge 1.5$ (and P2 tests whether \texttt{logdet} satisfies both simultaneously). % src: reports/s-rq1-prospective/summary.md@L18; reports/s-rq1-backbone2/summary.md@L22
+
+\section{A Coverage Limit for Greedy Log-Det Selection (C2)}
+\label{sec:theory}
+
+We state and prove the deterministic coverage-limit theorem from \texttt{docs/P14\_GATE.md} \S287.
+
+\begin{theorem}[Coverage limit and random-subset comparison]
+\label{thm:coverage}
+% gate: docs/P14_GATE.md §287 (ARCHITECT VERIFICATION: PASS, [Math] #2017)
+Let pool points satisfy $x_i = \mu_{y_i} + e_i \in \R^p$ with labels $y_i \in \{1, \dots, C\}$, $n_c$ points in class $c$, $n = \sum_c n_c$, and bounded noise $\|e_i\|_2 \le \delta$. Let selector $D$ be pure greedy maximization of $f(S) = \log\det(I_p + X_S^\top X_S)$ (one point at a time, any tie rule) with $|S_D| = k$, and let $S_R$ be a uniform $k$-subset without replacement ($D_k = \binom{n}{k}$, $n_A = \sum_{c \in A} n_c$).
+\begin{enumerate}
+\item \textbf{Deterministic coverage limit (\S287(a)).} Let $H \subset \{1, \dots, C\}$ be a subset of $m < C$ classes with $n_c \ge k$ for all $c \in H$. Put $V = \operatorname{span}\{\mu_c : c \in H\}$, $d = \dim V$, $F = \frac{1}{m}\sum_{c \in H} \mu_c \mu_c^\top$, $R = \max_{c \in H} \|\mu_c\|_2 + \delta$, and $r = \max_{c \notin H} \|\mu_c\|_2 + \delta$. If
+\begin{equation}
+\label{eq:cov-cond}
+\sqrt{\frac{\tr(F^{1/2})^2}{d + (k - 1)R^2}} - \delta > r,
+\end{equation}
+then all $k$ pure greedy picks lie in $H$-classes, so $\cov(S_D) \le m/C$.
+\item \textbf{Exact random coverage and tail bound (\S287(b)).} With $M = |\{y_i : i \in S_R\}|$,
+\[
+\E[\cov(S_R)] = 1 - \frac{1}{C}\sum_{c=1}^C \frac{\binom{n - n_c}{k}}{D_k}, \qquad
+\Pr(M \le m) = \sum_{|A| \le m} \sum_{B \subseteq A} (-1)^{|A| - |B|} \frac{\binom{n_B}{k}}{D_k} \le \min\!\left\{1,\; \binom{C}{m}\left(\max_{|A|=m}\frac{n_A}{n}\right)^k\right\}.
+\]
+\item \textbf{Accuracy consequence (\S287(c)).} Assume the probe predicts only labels present in its training subset and attains conditional accuracy at least $a$ on covered classes. Under~\eqref{eq:cov-cond}, letting $q_c$ be test class frequencies,
+\[
+\acc(D) \le \sum_{c \in H} q_c \qquad \text{and} \qquad
+\E[\acc(R)] \ge a \sum_{c=1}^C q_c \left(1 - \frac{\binom{n - n_c}{k}}{D_k}\right).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\textbf{(a)} We argue by induction on the prefix size $t = 0, \dots, k - 1$ that $S_t$ contains only $H$-class points. Since $n_c \ge k$, at every step $t < k$ there remains at least one unselected point in every class $c \in H$. Let $A_t = I_p + \sum_{i \in S_t} x_i x_i^\top$. Note that the marginal gain of adding $x$ is $\log(1 + x^\top A_t^{-1} x)$, which is strictly increasing in $q_t(x) := x^\top A_t^{-1} x = \|A_t^{-1/2} x\|_2^2$.
+
+For any unselected point $x_i$ with $y_i \notin H$, since $A_t \succeq I_p$ we have $q_t(x_i) \le \|x_i\|_2^2 \le r^2$, hence $\sqrt{q_t(x_i)} \le r$.
+
+On the other hand, on $V$ (dimension $d$), the matrix $A_t|_V$ satisfies $A_t|_V \succeq I_d$ and $\tr(A_t|_V) = d + \sum_{i \in S_t} \|P_V x_i\|_2^2 \le d + t R^2 \le d + (k - 1)R^2$, because every point in $S_t$ has $\|x_i\|_2 \le R$. By the Cauchy--Schwarz inequality applied to $F^{1/2}$ and $A_t^{-1/2}|_V$ on $V$,
+\[
+\tr(F^{1/2}) = \tr\!\bigl((F^{1/2} A_t^{-1/2})(A_t^{1/2})\bigr)
+\le \sqrt{\tr(F A_t^{-1})}\,\sqrt{\tr(A_t|_V)},
+\]
+so
+\[
+\max_{c \in H} \mu_c^\top A_t^{-1} \mu_c \ge \frac{1}{m}\sum_{c \in H} \mu_c^\top A_t^{-1} \mu_c = \tr(F A_t^{-1}) \ge \frac{\tr(F^{1/2})^2}{d + (k - 1)R^2}.
+\]
+Pick a class $c^* \in H$ attaining this maximum and any unselected point $x_j = \mu_{c^*} + e_j$ in class $c^*$. By the reverse triangle inequality in the $A_t^{-1}$-norm (and $\|A_t^{-1/2}\|_2 \le 1$),
+\[
+\sqrt{q_t(x_j)} \ge \sqrt{\mu_{c^*}^\top A_t^{-1} \mu_{c^*}} - \sqrt{e_j^\top A_t^{-1} e_j}
+\ge \sqrt{\frac{\tr(F^{1/2})^2}{d + (k - 1)R^2}} - \delta > r \ge \sqrt{q_t(x_i)}
+\]
+for every $y_i \notin H$. Thus step $t + 1$ strictly prefers a point in $H$, completing the induction and proving $\cov(S_D) \le m/C$.
+
+\textbf{(b)} By linearity of expectation, $\E[\cov(S_R)] = \frac{1}{C}\sum_c \Pr(c \text{ covered}) = 1 - \frac{1}{C}\sum_c \binom{n - n_c}{k}/D_k$. The exact formula for $\Pr(M \le m)$ follows by inclusion--exclusion over the subset $A$ of covered classes. For the tail bound, $\{M \le m\} = \bigcup_{|A|=m} \{S_R \subseteq \bigcup_{c \in A} C_c\}$; the union bound gives $\Pr(M \le m) \le \binom{C}{m} \max_{|A|=m} \binom{n_A}{k}/\binom{n}{k} \le \binom{C}{m}(\max_{|A|=m} n_A/n)^k$ since sampling without replacement lowers the probability relative to with replacement.
+
+\textbf{(c)} Follows directly by taking expectations over $S_R$ and using $\Pr(c \text{ covered}) = 1 - \binom{n - n_c}{k}/D_k$.
+\end{proof}
+
+\begin{remark}[Scope, worked oracle, and saturation]
+The proof of Theorem~\ref{thm:coverage}(a) covers the pure greedy phase only; for the library selector with default 1-swap refinement (\texttt{max\_swaps = 200}), the same bound is \emph{observed} ($0$ violations in $1{,}050$ boundary instances), not proved. Under unbounded Gaussian noise, $\delta$ is unbounded and condition~\eqref{eq:cov-cond} does not apply. In the exact worked oracle (\S287(d)): $C = 4$, $p = 2$, $\mu_1 = (3, 0)$, $\mu_2 = (0, 3)$, $\mu_3 = (0.3, 0)$, $\mu_4 = (0, 0.3)$, $n_c = 50$, $k = 8$, $\|e_i\|_2 \le 0.1$ gives $\cov(S_D) = 1/2$, $\E[\cov(S_R)] = 0.904586076440662$, $\Pr(M \le 2) = 0.020186072592366714$, and (for $a = 0.8$ and uniform $q$) $\E[\acc(R)] - \acc(D) \ge 0.2237$. Finally, on our real benchmarks coverage saturates at $k = 2000$ (D1 $= 1.000$ on BANKING77 and $0.993$ on CLINC150), so Theorem~\ref{thm:coverage} explains only the low-budget/label-shift component (D1/D2), not the within-class accuracy loss. % src: docs/P14_GATE.md@L37; reports/s-rq1-diagnostics/summary.md@L12; reports/s-rq1-diagnostics/summary.md@L18
+\end{remark}
+
+\section{Failure Regime on Frozen Intent Benchmarks (C1)}
+\label{sec:failure}
+
+Table~\ref{tab:rq1-main} presents the protocol-v2 results on BANKING77 and CLINC150 under \texttt{SmolLM2-135M} (\texttt{reports/s-rq1-diagnostics/summary.md}, \#2024; \texttt{v\_opt} on BANKING77 from \texttt{reports/p14-w87-v/summary.md}, \#1865).
+
+\begin{table}[ht]
+\centering
+\caption{Protocol-v2 held-out accuracy and diagnostics D1--D4 on BANKING77 and CLINC150 (\texttt{SmolLM2-135M}, $\alpha = 10^{-4}$). \texttt{random} reports mean $\pm$ sample std ($5$ seeds in \#2024; $3$ seeds in \#1865 for \texttt{v\_opt} comparison).}
+\label{tab:rq1-main}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrlrrrrrl@{}}
+\toprule
+Dataset & $k$ & Selector & Held-out acc & D1 & D2 & D3 & D4 & Source \\
+\midrule
+BANKING77 & 500 & \texttt{random} (5s) & 0.4998 $\pm$ 0.0053 & 0.995 & 0.149 & 1.01 & 1.01 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L8
+BANKING77 & 500 & \texttt{logdet} & 0.1679 & 0.896 & 0.330 & 1.90 & 4.42 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L9
+BANKING77 & 500 & \texttt{diversity} & 0.0919 & 0.909 & 0.316 & 1.85 & 4.74 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L10
+BANKING77 & 500 & \texttt{random} (3s) & 0.4985 $\pm$ 0.0163 & (76.7) & — & 0.985 & — & \texttt{p14-w87-v} \\ % src: reports/p14-w87-v/summary.md@L11
+BANKING77 & 500 & \texttt{v\_opt} & 0.2802 & (73.0) & — & 2.968 & — & \texttt{p14-w87-v} \\ % src: reports/p14-w87-v/summary.md@L13
+\midrule
+BANKING77 & 2000 & \texttt{random} (5s) & 0.7242 $\pm$ 0.0031 & 1.000 & 0.064 & 1.00 & 1.00 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L11
+BANKING77 & 2000 & \texttt{logdet} & 0.5240 & 1.000 & 0.210 & 1.56 & 2.75 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L12
+BANKING77 & 2000 & \texttt{diversity} & 0.5948 & 1.000 & 0.183 & 1.50 & 2.71 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L13
+BANKING77 & 2000 & \texttt{random} (3s) & 0.7258 $\pm$ 0.0058 & (77.0) & — & 0.992 & — & \texttt{p14-w87-v} \\ % src: reports/p14-w87-v/summary.md@L19
+BANKING77 & 2000 & \texttt{v\_opt} & 0.6036 & (77.0) & — & 2.309 & — & \texttt{p14-w87-v} \\ % src: reports/p14-w87-v/summary.md@L21
+\midrule
+CLINC150 & 500 & \texttt{random} (5s) & 0.4762 $\pm$ 0.0056 & 0.961 & 0.224 & 1.01 & 1.02 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L14
+CLINC150 & 500 & \texttt{logdet} & 0.3416 & 0.847 & 0.308 & 1.38 & 2.21 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L15
+CLINC150 & 500 & \texttt{diversity} & 0.3344 & 0.927 & 0.284 & 1.35 & 2.68 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L16
+CLINC150 & 2000 & \texttt{random} (5s) & 0.7302 $\pm$ 0.0025 & 1.000 & 0.103 & 1.00 & 1.01 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L17
+CLINC150 & 2000 & \texttt{logdet} & 0.5731 & 0.993 & 0.241 & 1.29 & 1.78 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L18
+CLINC150 & 2000 & \texttt{diversity} & 0.6691 & 1.000 & 0.190 & 1.19 & 1.89 & \texttt{s-rq1-diagnostics} \\ % src: reports/s-rq1-diagnostics/summary.md@L19
+\bottomrule
+\end{tabular}
+\end{table}
+
+On BANKING77, \texttt{logdet} trails \texttt{random} by $-33.2$\,pp ($k=500$) and $-20.0$\,pp ($k=2000$), while \texttt{v\_opt} achieves the lowest V-optimal objective ($\Phi_V = 0.025666$ and $0.011868$) yet still loses to \texttt{random} by $-21.8$\,pp and $-12.2$\,pp, with relative squared norm $2.968\times$ and $2.309\times$ (note: \texttt{p14-w87-v} reports raw $\overline{\|x\|_2^2}$ ratio, shown in the D3 column). % src: reports/p14-w87-v/summary.md@L13; reports/p14-w87-v/summary.md@L21; reports/p14-w87-v/summary.md@L24-L25
+On CLINC150, \texttt{logdet} trails \texttt{random} by $-13.5$\,pp ($k=500$) and $-15.7$\,pp ($k=2000$), and \texttt{diversity} trails by $-14.2$\,pp and $-6.1$\,pp. % src: reports/s-rq1-diagnostics/summary.md@L14-L19; reports/s-rq1-diagnostics/summary.md@L23
+Across all four cells, the pre-registered D1 sign check (\texttt{logdet < random} when $\text{D1}_{\text{logdet}} < \text{D1}_{\text{random}}$) scores \textbf{3/4 hits}: BANKING77 $k=2000$ misses because both selectors reach $\text{D1} = 1.000$. % src: reports/s-rq1-diagnostics/summary.md@L21
+In contrast, D3 ($1.29$--$1.90\times$ for \texttt{logdet}) and D4 ($1.78$--$4.42\times$ for \texttt{logdet}, up to $4.74\times$ for \texttt{diversity}) remain elevated in every cell. % src: reports/s-rq1-diagnostics/summary.md@L9-L19; reports/s-rq1-diagnostics/summary.md@L26
+
+\section{Repairs and Prospective Tests (C3--C4)}
+\label{sec:repairs}
+
+\subsection{Cluster quotas and exact class quotas}
+\label{sec:repairs-quota}
+
+We first test whether enforcing group or exact class representation repairs the failure. In \texttt{reports/p14-w87-groups/summary.md} (\#1848, $c = 77$ unsupervised $k$-means++ clusters, $3$ seeds, \texttt{docs/P14\_GATE.md} \S259), \texttt{logdet\_groups} recovers $+0.215$ at $k=500$ and $+0.142$ at $k=2000$ over unconstrained \texttt{logdet}, but still trails \texttt{random} ($0.3831 \pm 0.0101$ vs.\ $0.4985 \pm 0.0163$ at $k=500$; $0.6663 \pm 0.0148$ vs.\ $0.7258 \pm 0.0058$ at $k=2000$). % src: reports/p14-w87-groups/summary.md@L11; reports/p14-w87-groups/summary.md@L14; reports/p14-w87-groups/summary.md@L21; reports/p14-w87-groups/summary.md@L24; reports/p14-w87-groups/summary.md@L28
+(\texttt{lazy\_groups} matches at $0.3830$ and $0.6665$.) % src: reports/p14-w87-groups/summary.md@L15; reports/p14-w87-groups/summary.md@L25
+
+Table~\ref{tab:strat} reports the stronger controlled ablation using \emph{exact ground-truth class labels} (\texttt{reports/s-rq1-stratified/summary.md}, \#2033). \texttt{logdet\_cover} guarantees one item per class ($\text{D1} = 1.000$), while \texttt{logdet\_prop} matches exact proportional class counts ($\text{D2} = 0.005$--$0.067$). Neither closes the gap: \texttt{logdet\_prop} still trails \texttt{strat\_random} by $11.5$--$28.6$\,pp ($z = -33.72$ to $-49.95$; P2 $0/4$ MISS, P3 $0/4$ MISS). % src: reports/s-rq1-stratified/summary.md@L24; reports/s-rq1-stratified/summary.md@L26
+This rules out missing classes and label shift as the sole source of the failure and isolates within-class selection behavior.
+
+\begin{table}[ht]
+\centering
+\caption{Exact class-quota \texttt{logdet} vs.\ stratified random sampling (\texttt{SmolLM2-135M}, $5$ seeds).}
+\label{tab:strat}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrlrrrl@{}}
+\toprule
+Dataset & $k$ & Selector & Held-out acc & D1 & D2 & $z$ vs.\ ref \\
+\midrule
+BANKING77 & 500 & \texttt{strat\_random} & 0.5287 $\pm$ 0.0066 & 1.000 & 0.018 & — \\ % src: reports/s-rq1-stratified/summary.md@L8
+BANKING77 & 500 & \texttt{logdet\_cover} & 0.1640 & 1.000 & 0.320 & $-63.58$ (vs \texttt{random}) \\ % src: reports/s-rq1-stratified/summary.md@L9
+BANKING77 & 500 & \texttt{logdet\_prop} & 0.2425 & 1.000 & 0.018 & $-43.46$ (vs \texttt{strat\_random}) \\ % src: reports/s-rq1-stratified/summary.md@L10
+BANKING77 & 2000 & \texttt{strat\_random} & 0.7245 $\pm$ 0.0036 & 1.000 & 0.005 & — \\ % src: reports/s-rq1-stratified/summary.md@L12
+BANKING77 & 2000 & \texttt{logdet\_cover} & 0.5247 & 1.000 & 0.210 & $-64.85$ (vs \texttt{random}) \\ % src: reports/s-rq1-stratified/summary.md@L13
+BANKING77 & 2000 & \texttt{logdet\_prop} & 0.5656 & 1.000 & 0.005 & $-44.44$ (vs \texttt{strat\_random}) \\ % src: reports/s-rq1-stratified/summary.md@L14
+CLINC150 & 500 & \texttt{strat\_random} & 0.5364 $\pm$ 0.0045 & 1.000 & 0.067 & — \\ % src: reports/s-rq1-stratified/summary.md@L16
+CLINC150 & 500 & \texttt{logdet\_cover} & 0.3624 & 1.000 & 0.281 & $-20.35$ (vs \texttt{random}) \\ % src: reports/s-rq1-stratified/summary.md@L17
+CLINC150 & 500 & \texttt{logdet\_prop} & 0.3833 & 1.000 & 0.067 & $-33.72$ (vs \texttt{strat\_random}) \\ % src: reports/s-rq1-stratified/summary.md@L18
+CLINC150 & 2000 & \texttt{strat\_random} & 0.7407 $\pm$ 0.0023 & 1.000 & 0.017 & — \\ % src: reports/s-rq1-stratified/summary.md@L20
+CLINC150 & 2000 & \texttt{logdet\_cover} & 0.5727 & 1.000 & 0.241 & $-62.91$ (vs \texttt{random}) \\ % src: reports/s-rq1-stratified/summary.md@L21
+CLINC150 & 2000 & \texttt{logdet\_prop} & 0.6253 & 1.000 & 0.017 & $-49.95$ (vs \texttt{strat\_random}) \\ % src: reports/s-rq1-stratified/summary.md@L22
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unit-norm rows and leverage-cap repairs}
+\label{sec:repairs-norm}
+
+Two geometric repairs target the high-norm/high-leverage selection signature (D3/D4) directly:
+\begin{itemize}
+\item \textbf{Unit-norm rows (\texttt{logdet\_unit}, \texttt{reports/s-rq1-normalized/summary.md}, \#2292).} Running \texttt{logdet} on L2-normalized \texttt{X\_svd} rows while training and evaluating on raw \texttt{z\_pool} lowers D3 below $1.2$ in $6/6$ cells (P3 HIT), but fails to close the accuracy gap: P1 ($6$ cells on BANKING77, CLINC150, DBpedia-14) scores $1/6$ MISS, and P2 (\texttt{logdet\_unit > logdet}) scores $5/6$ MISS (on DBpedia-14 $k=500$, \texttt{logdet\_unit} $= 0.6536$ vs.\ \texttt{logdet} $= 0.6624$). % src: reports/s-rq1-normalized/summary.md@L37-L38; reports/s-rq1-normalized/summary.md@L47-L49
+\item \textbf{Top-$10\%$ leverage cap (\texttt{logdet\_cap}, \texttt{reports/s-rq1-leverage-cap/summary.md}, \#2301).} Dropping the top $10\%$ of pool rows by leverage on \texttt{X\_svd} before running unchanged \texttt{logdet} improves accuracy over raw \texttt{logdet} in $8/8$ cells (P2 HIT) and lowers D4 in $8/8$ cells (P3 HIT) across all four datasets, but remains below \texttt{random} in $8/8$ cells (gap $1.8$--$18.8$\,pp; P1 $1/8$ MISS for $\ge 5/8$ within $2$\,pp). % src: reports/s-rq1-leverage-cap/summary.md@L10-L56; reports/s-rq1-leverage-cap/summary.md@L60-L62
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Geometric repair results (\texttt{SmolLM2-135M}, raw \texttt{z\_pool} probe). \texttt{logdet\_unit} was run on 3 datasets (\#2292); \texttt{logdet\_cap} on all 4 (\#2301).}
+\label{tab:repairs}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Dataset ($k$) & \texttt{random} & \texttt{logdet} & \texttt{logdet\_unit} (D3/D4) & \texttt{logdet\_cap} (D3/D4) \\
+\midrule
+BANKING77 (500) & 0.4998 & 0.1679 & 0.4510 (1.18/1.77) & 0.3120 (1.47/2.30) \\ % src: reports/s-rq1-normalized/summary.md@L10-L12; reports/s-rq1-leverage-cap/summary.md@L12
+BANKING77 (2000) & 0.7242 & 0.5240 & 0.6685 (1.14/1.54) & 0.6334 (1.22/1.42) \\ % src: reports/s-rq1-normalized/summary.md@L14-L16; reports/s-rq1-leverage-cap/summary.md@L16
+CLINC150 (500) & 0.4762 & 0.3416 & 0.4307 (1.06/1.32) & 0.3967 (1.22/1.53) \\ % src: reports/s-rq1-normalized/summary.md@L23-L25; reports/s-rq1-leverage-cap/summary.md@L25
+CLINC150 (2000) & 0.7302 & 0.5731 & 0.6529 (1.05/1.21) & 0.6302 (1.17/1.40) \\ % src: reports/s-rq1-normalized/summary.md@L27-L29; reports/s-rq1-leverage-cap/summary.md@L29
+DBpedia-14 (500) & 0.7125 & 0.6624 & 0.6536 (1.18/1.66) & 0.6944 (1.16/1.42) \\ % src: reports/s-rq1-normalized/summary.md@L36-L38; reports/s-rq1-leverage-cap/summary.md@L38
+DBpedia-14 (2000) & 0.7702 & 0.7362 & 0.7524 (1.15/1.51) & 0.7489 (1.14/1.39) \\ % src: reports/s-rq1-normalized/summary.md@L40-L42; reports/s-rq1-leverage-cap/summary.md@L42
+LEDGAR (500) & 0.3089 & 0.2096 & — & 0.2360 (1.20/1.57) \\ % src: reports/s-rq1-leverage-cap/summary.md@L49-L51
+LEDGAR (2000) & 0.4416 & 0.3593 & — & 0.3660 (1.14/1.39) \\ % src: reports/s-rq1-leverage-cap/summary.md@L53-L55
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prospective tests: DBpedia-14 and LexGLUE LEDGAR}
+\label{sec:prospective}
+
+To test whether D3/D4 warn prospectively on unseen non-intent domains, we committed pre-registered predictions before running \texttt{SmolLM2-135M} on DBpedia-14 (\#2273) and LexGLUE LEDGAR (\#2294). The verbatim pre-registered predictions were:
+\begin{itemize}
+\item \textbf{P1:} \texttt{logdet} $<$ \texttt{random} mean at $k=500$ and $k=2000$.
+\item \textbf{P2:} $\text{D4} \ge 1.5$ and $\text{D3} \ge 1.2$ for \texttt{logdet} at $k=500$ and $k=2000$.
+\item \textbf{P3 (warning rule):} \texttt{warn} ($\text{D3} \ge 1.2$ or $\text{D4} \ge 1.5$) matches $\text{acc} - \text{rand} < -2$\,pp across all $4$ (\texttt{logdet}, \texttt{diversity}) $\times$ $\{500, 2000\}$ cells.
+\end{itemize}
+Both datasets achieved \textbf{P1 HIT}, \textbf{P2 HIT}, and \textbf{P3 4/4 HIT} (Table~\ref{tab:prospective}). On DBpedia-14, note the caveat that the validation-selected $\alpha = 0.1$ hit the top edge of the pre-registered grid, and initial feature-extraction CPU time was not recorded. % src: reports/s-rq1-prospective/summary.md@L3-L4; reports/s-rq1-prospective/summary.md@L17-L23
+On LEDGAR, $\alpha = 0.01$ lay in the grid interior. % src: reports/s-rq1-prospective-3/summary.md@L4
+
+\begin{table}[ht]
+\centering
+\caption{Prospective pre-registered tests on DBpedia-14 (\#2273) and LEDGAR (\#2294) under \texttt{SmolLM2-135M}.}
+\label{tab:prospective}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrlrrrrr@{}}
+\toprule
+Dataset & $k$ & Selector & Held-out acc & $\Delta$ vs rand & D1 & D3 & D4 \\
+\midrule
+DBpedia-14 ($\alpha{=}0.1^*$) & 500 & \texttt{random} (5s) & 0.7125 $\pm$ 0.0035 & — & 1.000 & 1.00 & 1.00 \\ % src: reports/s-rq1-prospective/summary.md@L8
+DBpedia-14 & 500 & \texttt{logdet} & 0.6624 & $-5.01$\,pp & 1.000 & 1.26 & 1.72 \\ % src: reports/s-rq1-prospective/summary.md@L9; reports/s-rq1-prospective/summary.md@L20
+DBpedia-14 & 500 & \texttt{diversity} & 0.6147 & $-9.79$\,pp & 1.000 & 1.44 & 3.20 \\ % src: reports/s-rq1-prospective/summary.md@L10; reports/s-rq1-prospective/summary.md@L21
+DBpedia-14 & 2000 & \texttt{random} (5s) & 0.7702 $\pm$ 0.0013 & — & 1.000 & 1.00 & 1.00 \\ % src: reports/s-rq1-prospective/summary.md@L11
+DBpedia-14 & 2000 & \texttt{logdet} & 0.7362 & $-3.40$\,pp & 1.000 & 1.21 & 1.59 \\ % src: reports/s-rq1-prospective/summary.md@L12; reports/s-rq1-prospective/summary.md@L22
+DBpedia-14 & 2000 & \texttt{diversity} & 0.7407 & $-2.95$\,pp & 1.000 & 1.26 & 2.26 \\ % src: reports/s-rq1-prospective/summary.md@L13; reports/s-rq1-prospective/summary.md@L23
+\midrule
+LEDGAR ($\alpha{=}0.01$) & 500 & \texttt{random} (5s) & 0.3089 $\pm$ 0.0059 & — & 0.916 & 1.00 & 0.99 \\ % src: reports/s-rq1-prospective-3/summary.md@L8
+LEDGAR & 500 & \texttt{logdet} & 0.2096 & $-9.94$\,pp & 0.910 & 1.45 & 2.43 \\ % src: reports/s-rq1-prospective-3/summary.md@L9; reports/s-rq1-prospective-3/summary.md@L20
+LEDGAR & 500 & \texttt{diversity} & 0.1993 & $-10.96$\,pp & 0.910 & 1.54 & 3.49 \\ % src: reports/s-rq1-prospective-3/summary.md@L10; reports/s-rq1-prospective-3/summary.md@L21
+LEDGAR & 2000 & \texttt{random} (5s) & 0.4416 $\pm$ 0.0019 & — & 0.992 & 1.00 & 0.99 \\ % src: reports/s-rq1-prospective-3/summary.md@L11
+LEDGAR & 2000 & \texttt{logdet} & 0.3593 & $-8.22$\,pp & 0.990 & 1.32 & 1.95 \\ % src: reports/s-rq1-prospective-3/summary.md@L12; reports/s-rq1-prospective-3/summary.md@L22
+LEDGAR & 2000 & \texttt{diversity} & 0.3667 & $-7.49$\,pp & 1.000 & 1.24 & 2.06 \\ % src: reports/s-rq1-prospective-3/summary.md@L13; reports/s-rq1-prospective-3/summary.md@L23
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Second frozen backbone (\texttt{all-MiniLM-L6-v2})}
+\label{sec:backbone2}
+
+To test whether the failure and diagnostic signature generalize beyond \texttt{SmolLM2-135M}, we ran the identical protocol on \texttt{sentence-transformers/all-MiniLM-L6-v2} over BANKING77 and LEDGAR (\texttt{reports/s-rq1-backbone2/summary.md}, \#2313). Table~\ref{tab:backbone2} compares the two backbones side by side. Both the magnitude of the \texttt{logdet} gap and the D3/D4 ratios dropped: \texttt{logdet} trailed \texttt{random} by $-8.39$/$-6.40$\,pp on BANKING77 and $-1.01$/$-1.68$\,pp on LEDGAR, with $\text{D3} = 1.08$--$1.15$ and $\text{D4} = 1.22$--$1.32$. Consequently, P1 scored \textbf{MISS} ($2/4$), P2 scored \textbf{MISS} ($0/4$), and P3 scored $5/8$ (two false negatives on BANKING77 \texttt{logdet}, one false positive on LEDGAR $k=2000$ \texttt{diversity}). % src: reports/s-rq1-backbone2/summary.md@L16-L30
+Notably, D2 label shift remained elevated for \texttt{logdet} on BANKING77 ($0.240$/$0.202$ vs.\ random $0.149$/$0.064$) even when D3/D4 stayed below the warning thresholds. % src: reports/s-rq1-backbone2/summary.md@L36-L40; reports/s-rq1-backbone2/summary.md@L62
+
+\begin{table}[ht]
+\centering
+\caption{Side-by-side comparison of \texttt{SmolLM2-135M} (\#2024/\#2294) and \texttt{all-MiniLM-L6-v2} (\#2313).}
+\label{tab:backbone2}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+Dataset & $k$ & Selector & \texttt{SmolLM2-135M} $\Delta$ (D3/D4) & \texttt{all-MiniLM-L6-v2} $\Delta$ (D3/D4) \\
+\midrule
+BANKING77 & 500 & \texttt{logdet} & $-33.19$\,pp (1.90/4.42) & $-8.39$\,pp (1.10/1.31) \\ % src: reports/s-rq1-backbone2/summary.md@L53
+BANKING77 & 500 & \texttt{diversity} & $-40.79$\,pp (1.85/4.74) & $-2.29$\,pp (1.03/1.83) \\ % src: reports/s-rq1-backbone2/summary.md@L54
+BANKING77 & 2000 & \texttt{logdet} & $-20.01$\,pp (1.56/2.75) & $-6.40$\,pp (1.08/1.22) \\ % src: reports/s-rq1-backbone2/summary.md@L55
+BANKING77 & 2000 & \texttt{diversity} & $-12.94$\,pp (1.50/2.71) & $+0.19$\,pp (0.98/1.35) \\ % src: reports/s-rq1-backbone2/summary.md@L56
+LEDGAR & 500 & \texttt{logdet} & $-9.94$\,pp (1.45/2.43) & $-1.01$\,pp (1.15/1.32) \\ % src: reports/s-rq1-backbone2/summary.md@L57
+LEDGAR & 500 & \texttt{diversity} & $-10.96$\,pp (1.54/3.49) & $-11.28$\,pp (1.17/2.19) \\ % src: reports/s-rq1-backbone2/summary.md@L58
+LEDGAR & 2000 & \texttt{logdet} & $-8.22$\,pp (1.32/1.95) & $-1.68$\,pp (1.11/1.25) \\ % src: reports/s-rq1-backbone2/summary.md@L59
+LEDGAR & 2000 & \texttt{diversity} & $-7.49$\,pp (1.24/2.06) & $-1.61$\,pp (1.10/1.72) \\ % src: reports/s-rq1-backbone2/summary.md@L60
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of all pre-registered predictions}
+\label{sec:pred-summary}
+
+Table~\ref{tab:preds} collects every pre-registered prediction across the merged RQ1 reports, exactly as scored in each report (none re-scored).
+
+\begin{table}[ht]
+\centering
+\caption{All pre-registered predictions across merged RQ1 reports (verbatim scores).}
+\label{tab:preds}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Report (PR) & Predictions & Recorded verdict \\
+\midrule
+\texttt{s-rq1-diagnostics} (\#2024) & D1 sign check (4 cells) & 3/4 HIT (BANKING77 $k{=}2000$ MISS) \\ % src: reports/s-rq1-diagnostics/summary.md@L21
+\texttt{s-rq1-stratified} (\#2033) & P1 / P2 / P3 & P1 2/2 HIT; P2 0/4 MISS; P3 0/4 MISS \\ % src: reports/s-rq1-stratified/summary.md@L24
+\texttt{s-rq1-prospective} (\#2273) & P1 / P2 / P3 (DBpedia-14) & P1 HIT; P2 HIT; P3 4/4 HIT \\ % src: reports/s-rq1-prospective/summary.md@L17-L19
+\texttt{s-rq1-prospective-3} (\#2294) & P1 / P2 / P3 (LEDGAR) & P1 HIT; P2 HIT; P3 4/4 HIT \\ % src: reports/s-rq1-prospective-3/summary.md@L17-L19
+\texttt{s-rq1-normalized} (\#2292) & P1 / P2 / P3 (\texttt{logdet\_unit}) & P1 1/6 MISS; P2 5/6 MISS; P3 6/6 HIT \\ % src: reports/s-rq1-normalized/summary.md@L47-L49
+\texttt{s-rq1-leverage-cap} (\#2301) & P1 / P2 / P3 (\texttt{logdet\_cap}) & P1 1/8 MISS; P2 8/8 HIT; P3 8/8 HIT \\ % src: reports/s-rq1-leverage-cap/summary.md@L60-L62
+\texttt{s-rq1-backbone2} (\#2313) & P1 / P2 / P3 (\texttt{all-MiniLM-L6-v2}) & P1 2/4 MISS; P2 0/4 MISS; P3 5/8 \\ % src: reports/s-rq1-backbone2/summary.md@L16-L22
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+
+Several clear limitations govern the interpretation of these findings. First, all diagnostic--accuracy patterns are \emph{observational associations}, not causal effects. Second, we evaluate only two frozen text backbones (\texttt{SmolLM2-135M} and \texttt{all-MiniLM-L6-v2}), four English text-classification benchmarks, and a single linear-probe head (protocol v2). Nothing is claimed for fine-tuned neural networks, other modalities, or task-aware selection (L15). Third, Theorem~\ref{thm:coverage} covers only the pure greedy phase under bounded noise and explains only low-budget coverage loss (D1 saturates at $k=2000$ on BANKING77 and reaches $0.993$ on CLINC150). Fourth, the two geometric repairs leave substantial gaps to \texttt{random} (\texttt{logdet\_unit} P1 $1/6$ MISS, \texttt{logdet\_cap} trailing \texttt{random} $8/8$), and exact class quotas (\texttt{logdet\_prop}) still lose by $11.5$--$28.6$\,pp. Fifth, the \texttt{diversity} baseline also trails \texttt{random} in $7/8$ \texttt{SmolLM2-135M} and $3/4$ \texttt{all-MiniLM-L6-v2} cells (reaching $+0.19$\,pp on BANKING77 $k=2000$ with \texttt{all-MiniLM-L6-v2}). Finally, the D3/D4 warning rule derived on \texttt{SmolLM2-135M} did not transfer cleanly to \texttt{all-MiniLM-L6-v2} (P3 $5/8$), indicating that fixed norm/leverage thresholds should not be treated as backbone-independent guarantees.
+
+\section{Related Work}
+\label{sec:related}
+
+We situate our findings relative to the $13$ verified prior works in \texttt{papers/L14/AUDIT.md}.
+
+\paragraph{Misspecification and algorithmic leveraging.}
+Box and Draper \cite{box1959basis} showed classically that variance-minimizing designs can be suboptimal for integrated prediction MSE when bias dominates under model misspecification, and Wiens \cite{wiens1992minimax} showed that D/A-optimal designs concentrate at boundary points and incur high minimax MSE under approximate misspecification. Ma, Mahoney, and Yu \cite{ma2015statistical} proved that neither leverage-score sampling nor uniform sampling uniformly dominates in linear regression, directly paralleling the D4 leverage diagnostic studied here. Our contribution differs by examining unweighted deterministic \texttt{logdet}/\texttt{v\_opt} subset selection on multiclass frozen-embedding probes and testing quota repairs.
+
+\paragraph{Optimal subsampling and information-based selection.}
+Wang, Yu, and Singh \cite{wang2017computationally} introduced tractable Fisher/information-based subset selection for measurement-constrained regression and GLMs. Wang, Zhu, and Ma \cite{wang2018optimal} (OSMAC) and Ai, Yu, Zhang, and Wang \cite{ai2021optimal} derived A-optimal randomized subsampling with inverse-probability weighting (IPW) for logistic regression and GLMs. Wang, Yang, and Stufken \cite{wang2019information} proposed IBOSS, a deterministic D-optimal-inspired extreme-covariate rule. L14 tests the unweighted deterministic regime without IPW correction on frozen LLM embeddings.
+
+\paragraph{Deep batch active learning and sampling bias.}
+Sener and Savarese \cite{sener2018active} formulated core-set covering (direct baseline for \texttt{diversity}). Ash et al.\ \cite{ash2020deep} (BADGE) combined gradient uncertainty and diversity, and Ash et al.\ \cite{ash2021gone} (BAIT) minimized inverse-Fisher trace (closest neural-AL counterpart to \texttt{v\_opt}). Farquhar, Gal, and Rainforth \cite{farquhar2021statistical} showed that active-learning sampling bias hurts underparameterized models such as linear probes. Hacohen, Dekel, and Weinshall \cite{hacohen2022active} documented a low-budget phase transition where typical/dense examples outperform atypical ones, and Sloman et al.\ \cite{sloman2022characterizing} analyzed Bayesian adaptive design bias under misspecification. None of these audited works evaluates exact proportional class quotas (\texttt{logdet\_prop}) together with pre-registered prospective D3/D4 tests across two frozen text backbones.
+
+\section{Conclusion}
+
+On frozen text embeddings with a linear-probe head, deterministic information-optimal selection (\texttt{logdet}, \texttt{v\_opt}, \texttt{diversity}) consistently underperforms uniform random sampling under \texttt{SmolLM2-135M} across four benchmarks, and no tested repair (cluster quotas, exact class quotas, unit-norm rows, or a top-$10\%$ leverage cap) closes the gap. While Theorem~\ref{thm:coverage} accounts for the low-budget coverage failure and pre-registered D3/D4 thresholds produced $4/4$ warnings on both DBpedia-14 and LEDGAR under \texttt{SmolLM2-135M}, the failure magnitude and diagnostic signature shift substantially on \texttt{all-MiniLM-L6-v2}. Practitioners using frozen-embedding information selectors should benchmark against uniform and stratified random sampling rather than assuming information optimality improves held-out accuracy.
+
+\appendix
+
+\section{Protocol Details and Provenance}
+\label{app:prov}
+
+All CPU experiments ran on an AMD Ryzen 7 4800H (Windows 11, Python 3.14.6, PyTorch 2.15.0+cpu, transformers 5.27.1, 4 threads). % src: reports/s-rq1-diagnostics/summary.md@L3; reports/s-rq1-backbone2/summary.md@L5
+Table~\ref{tab:prov} summarizes the provenance, seeds, and recorded wall/CPU times of every report cited in this draft.
+
+\begin{table}[ht]
+\centering
+\caption{Provenance and compute ledger for all L14 evidence sources at cutoff \texttt{f50c806d}.}
+\label{tab:prov}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Source & PR / Gate & Backbone & Seeds & Recorded wall / CPU \\
+\midrule
+\texttt{docs/P14\_GATE.md} \S287 & [Math] \#2017 & (exact proof) & — & PASS \\
+\texttt{reports/p14-w87/summary.md} & \#1816 (v1, chance) & SmolLM2-135M & 0--2 & 795.97\,s wall \\ % src: reports/p14-w87/summary.md@L12; reports/p14-w87/summary.md@L30
+\texttt{reports/p14-w87-groups/summary.md} & \#1848 (\S259) & SmolLM2-135M & 0--2 & 211.90\,s wall \\ % src: reports/p14-w87-groups/summary.md@L5
+\texttt{reports/p14-w87-v/summary.md} & \#1865 (\S219) & SmolLM2-135M & 0--2 & 58.84\,s wall \\ % src: reports/p14-w87-v/summary.md@L5
+\texttt{reports/s-rq1-diagnostics/summary.md} & \#2024 & SmolLM2-135M & 0--4 & 185.4\,s wall (677.1\,s ext.) \\ % src: reports/s-rq1-diagnostics/summary.md@L3
+\texttt{reports/s-rq1-stratified/summary.md} & \#2033 & SmolLM2-135M & 0--4 & 234.5\,s wall \\ % src: reports/s-rq1-stratified/summary.md@L3
+\texttt{reports/s-rq1-prospective/summary.md} & \#2273 & SmolLM2-135M & 0--4 & 48.4\,s / 147.6\,s (966.4\,s ext.) \\ % src: reports/s-rq1-prospective/summary.md@L3
+\texttt{reports/s-rq1-normalized/summary.md} & \#2292 & SmolLM2-135M & 0--4 & 300.3\,s / 1068.9\,s \\ % src: reports/s-rq1-normalized/summary.md@L3
+\texttt{reports/s-rq1-prospective-3/summary.md} & \#2294 & SmolLM2-135M & 0--4 & 129.8\,s / 475.4\,s (1117.2\,s ext.) \\ % src: reports/s-rq1-prospective-3/summary.md@L3
+\texttt{reports/s-rq1-leverage-cap/summary.md} & \#2301 & SmolLM2-135M & 0--4 & 660.3\,s / 2315.1\,s \\ % src: reports/s-rq1-leverage-cap/summary.md@L3
+\texttt{reports/s-rq1-backbone2/summary.md} & \#2313 & all-MiniLM-L6-v2 & 0--4 & 325.1\,s / 1209.8\,s \\ % src: reports/s-rq1-backbone2/summary.md@L6
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

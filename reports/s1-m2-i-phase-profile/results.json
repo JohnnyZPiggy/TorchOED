@@ -1,0 +1,208 @@
+{
+  "issue": 2319,
+  "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "python": "3.13.16",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "cases_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=83e6361c4249ffa7c9870813719a15302fe0137ca95003d6053e4870c3017044 [MISMATCH]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=4ffe9df139e71db1f88964c497a3adb276ff10f35e91b9f3e9ca1f436e15b635 [MISMATCH]\n/home/zhangru/venv-s1-cpu/lib/python3.13/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nERROR: S1-M1 expected fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f, got 83e6361c4249ffa7c9870813719a15302fe0137ca95003d6053e4870c3017044\nERROR: S1-M2 expected ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6, got 4ffe9df139e71db1f88964c497a3adb276ff10f35e91b9f3e9ca1f436e15b635",
+  "total_wall_s": 307.345838131,
+  "total_cpu_s": 281.71732548800003,
+  "predictions": {
+    "P1_locals_ge_40pct": true,
+    "P2_cert_i_ge_10pct": false,
+    "P3_scans_le_25pct": true
+  },
+  "runs": {
+    "S1-M1": {
+      "case": "S1-M1",
+      "m": 100001,
+      "wall_s": 22.501411759000007,
+      "cpu_s": 20.713486998,
+      "iterations": 26,
+      "reason": "certified",
+      "ratio_bound_certified": 0.9999999877985707,
+      "worst_efficiency_lower": 0.6171698808831104,
+      "lazy_evals": [
+        100001,
+        7137
+      ],
+      "phases": {
+        "_maximin_locals": {
+          "calls": 1,
+          "inclusive_s": 18.628618115999984,
+          "pct_of_wall": 82.78866373150564
+        },
+        "_maximin_active_set": {
+          "calls": 1,
+          "inclusive_s": 3.8727443239999957,
+          "pct_of_wall": 17.21111708669121
+        },
+        "solve_sub": {
+          "calls": 2,
+          "inclusive_s": 1.473796027999981,
+          "pct_of_wall": 6.549793603108033
+        },
+        "scan_initial_full": {
+          "calls": 1,
+          "inclusive_s": 0.6744977949999793,
+          "pct_of_wall": 2.9975798950934576
+        },
+        "scan_lazy_rounds": {
+          "calls": 2,
+          "inclusive_s": 0.053189604000010604,
+          "pct_of_wall": 0.23638340815987283
+        },
+        "scan_eval_sub": {
+          "calls": 0,
+          "inclusive_s": 0.0,
+          "pct_of_wall": 0.0
+        },
+        "_maximin_screen_i": {
+          "calls": 1,
+          "inclusive_s": 0.0645165069999507,
+          "pct_of_wall": 0.28672204078104435
+        },
+        "_maximin_ratio_certified_i": {
+          "calls": 1,
+          "inclusive_s": 1.4577969099999564,
+          "pct_of_wall": 6.478690873326531
+        },
+        "_maximin_lazy_upper": {
+          "calls": 1,
+          "inclusive_s": 0.033585326999968856,
+          "pct_of_wall": 0.14925875478251074
+        },
+        "_score_envelope": {
+          "calls": 2,
+          "inclusive_s": 0.0011109780000424507,
+          "pct_of_wall": 0.00493737020566315
+        }
+      },
+      "scan_rounds": [
+        {
+          "call": 1,
+          "kind": "scan_initial_full",
+          "n_eval": 100001,
+          "s": 0.6744977949999793
+        },
+        {
+          "call": 2,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 239,
+          "s": 0.014813709999998537
+        },
+        {
+          "call": 3,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 7137,
+          "s": 0.03837589400001207
+        }
+      ],
+      "phase_sum_s": 22.387111264999874,
+      "other_outer_s": 0.11430049400013331,
+      "residual_pct": 0.5079703230372465
+    },
+    "S1-M2": {
+      "case": "S1-M2",
+      "m": 1000001,
+      "wall_s": 255.78738529499998,
+      "cpu_s": 236.37261982,
+      "iterations": 229,
+      "reason": "certified",
+      "ratio_bound_certified": 0.9999993832008062,
+      "worst_efficiency_lower": 0.6171698142344128,
+      "lazy_evals": [
+        1000001,
+        79073,
+        52066
+      ],
+      "phases": {
+        "_maximin_locals": {
+          "calls": 1,
+          "inclusive_s": 200.09116542400005,
+          "pct_of_wall": 78.22557988668386
+        },
+        "_maximin_active_set": {
+          "calls": 1,
+          "inclusive_s": 55.696167409000054,
+          "pct_of_wall": 21.774399603313345
+        },
+        "solve_sub": {
+          "calls": 3,
+          "inclusive_s": 24.96667126400007,
+          "pct_of_wall": 9.76071248986965
+        },
+        "scan_initial_full": {
+          "calls": 1,
+          "inclusive_s": 8.561504070999945,
+          "pct_of_wall": 3.3471173963977736
+        },
+        "scan_lazy_rounds": {
+          "calls": 4,
+          "inclusive_s": 0.6086330310000676,
+          "pct_of_wall": 0.2379448972036405
+        },
+        "scan_eval_sub": {
+          "calls": 0,
+          "inclusive_s": 0.0,
+          "pct_of_wall": 0.0
+        },
+        "_maximin_screen_i": {
+          "calls": 2,
+          "inclusive_s": 0.8405135939999582,
+          "pct_of_wall": 0.3285985323438029
+        },
+        "_maximin_ratio_certified_i": {
+          "calls": 1,
+          "inclusive_s": 18.47321289299998,
+          "pct_of_wall": 7.222096926982852
+        },
+        "_maximin_lazy_upper": {
+          "calls": 2,
+          "inclusive_s": 0.25789440600010494,
+          "pct_of_wall": 0.10082373909982892
+        },
+        "_score_envelope": {
+          "calls": 3,
+          "inclusive_s": 0.00223413999992772,
+          "pct_of_wall": 0.0008734363492363328
+        }
+      },
+      "scan_rounds": [
+        {
+          "call": 1,
+          "kind": "scan_initial_full",
+          "n_eval": 1000001,
+          "s": 8.561504070999945
+        },
+        {
+          "call": 2,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 221,
+          "s": 0.015361351000024115
+        },
+        {
+          "call": 3,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 79073,
+          "s": 0.35243754099997204
+        },
+        {
+          "call": 4,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 420,
+          "s": 0.020549359000028744
+        },
+        {
+          "call": 5,
+          "kind": "scan_lazy_rounds",
+          "n_eval": 52066,
+          "s": 0.2202847800000427
+        }
+      ],
+      "phase_sum_s": 253.8018288230001,
+      "other_outer_s": 1.985556471999871,
+      "residual_pct": 0.7762526950693545
+    }
+  }
+}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Record `reports/s1-warm-lazy-i/` (Tesla T4, 0.29 CU): after the warm start, S1-M2 CUDA A `solve_sub` 16.16 → 6.01 s (iterations 181 → 70), certified ratio 0.999999257327; CPU I §324 lazy on/off on S1-M2 220.6 s vs 234.5 s (0.941×); P5, S RQ3 (PR #2314, merge 6ff243f0).
+- Record `reports/s-rq1-backbone2/`: RQ1 on a second frozen backbone (all-MiniLM-L6-v2): `logdet` trails `random` by 1.0–8.4 pp on BANKING77 and LEDGAR (P1 2/4, P2 0/4, both MISS), smaller than on SmolLM2; S RQ1, P14 (PR #2313, merge 82ffe6eb).
+- Add gate §326 (certified small-dimension enclosure of I(n), pairwise reference bounds, certified enumeration regret ratio) and record `reports/s-rq2-small-n-cert/`: median ρ_cert / r̂ at p = 1e-4 is 0.400 (0.311 in #2151), ρ_cert ≤ r̂ + 3·se_r in 600/600 cells; P16, S RQ2 (PR #2312, merge 891730b4).
+- Add gate §325 (common-design transfer bound) and record `reports/s1-maximin-transfer-screen/`: §325 screening is safe (mask ⊇ library mask in 7/7 calls) but removes 0 candidates on S1-M1/S1-M2; P3, S RQ3 (PR #2311, merge 4dec8817).
+- Record `reports/s1-a2-lazy-a-scan-profile/`: in the certified lazy A scan on S1-A2 the certification term is the largest part (1.936 s, 33.2 %; `_lazy_eps_rho` 1.549 s) and the candidate filter is the largest part the uncertified scan also pays (1.887 s, 32.4 %); P5, S RQ3 (PR #2300, merge 757df6ec).
 - Warm-start the maximin active-set interior sub-solves from the previous round's weights and multipliers (`0.5·w0 + 0.5/m`): S1-M1, 1 thread, iterations D 66 → 40, A 157 → 26, I 45 → 68 (I regresses), wall D −19.4 %, A −45.5 %, I +6.2 %, all certified; P5, S RQ3 (PR #2283, merge 855ed338).
 - Record `reports/s1-maximin-i-screen-margin/`: §323 I and §302 A safe screening remove 0 candidates on S1-M1/S1-M2 because the zero-multiplier (T·U·H)² term binds in 57 of 60 scenarios (max c/d ≈ 60–63); P3, S RQ3 (PR #2295, merge 49083147).
 - Record `reports/s-rq1-leverage-cap/`: leverage-capped `logdet` (top 10 % leverage dropped) beats plain `logdet` in 8/8 cells (P2 HIT) but stays within 2 pp of `random` in only 1/8 (P1 MISS) on BANKING77, CLINC150, DBpedia-14 and LEDGAR; negative; S RQ1, P14 (PR #2301, merge c38197d0).

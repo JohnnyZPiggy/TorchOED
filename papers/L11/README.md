@@ -48,6 +48,7 @@
 - §326 certified small-N regret ratio (PR #2312, `891730b4`): median ρ_cert / r̂ 0.401 at $p = 10^{-4}$.
 - §328 second-order and relative cell enclosures (PR #2323, `1dcde55e`): median ρ_cert / r̂ 0.757 at $p = 10^{-4}$, D = 2 median relative width 0.0026, ρ_cert ≤ r̂ + 3·se_r in 600/600.
 - §329 prior-independent relative cell enclosure (PR #2336, `162430ff`): applies to 72.6 % of final D = 2 cells, medians unchanged; Q4′ (ii) width 8.56e-2 → 6.24e-2 at 2^16 cells (negative result for the 600-cell table).
+- §330 crossing-safe second-order enclosure (PR #2350, `e6cb74f7`): contains the 16 × 16 Gauss–Legendre reference on 200/200 check cubes (min slack 0.073 of the width); Q4′ (ii) width 6.24e-2 → 6.44e-3 at 2^16 cells; at a D = 2 budget of 2^14 (CPU cap) all 700 enclosures hit the budget, so tightness on the 600 cells is not yet shown.
 
 **What is NOT yet shown:**
 - Certified tightness on the D ≥ 4 cells: the 5 worst cells by ρ_cert / r̂ (0.196–0.284) all have D ∈ {4, 8}, where only L_π and F are active ([Math] #2331).

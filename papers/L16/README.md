@@ -25,6 +25,7 @@
 | H1, H2 | P3 §310, §311 | PR #2187, PR #2204 | `31775e4f`, `477172fa` | `reports/s1-certified-lazy-gpu/summary.md` (lazy skip test; same-host T4 S1-M2 D `screen=True` `12.781 s` CUDA vs `28.870 s` 1-thread CPU, `screen=True/False` `0.669×` CUDA / `0.754×` CPU; S1-M2 A `82.685 s` CUDA vs `55.072 s` 1-thread CPU) | PROVED / OBSERVED |
 | H2 | P5 / S RQ3 | PR #2229 | `0611b51a` | `reports/s1-cuda-a-profile/summary.md` (same-host T4 phase split: A locals `59.428 s` CUDA [71.6% of `83.026 s` wall] vs `44.408 s` 1-thread CPU) | OBSERVED |
 | H1, H2 | P5 / S RQ3 | PR #2345 | `13ce3310` | `reports/s1-cuda-i-active-locals/summary.md` (same-host T4 S1-M2 I: active-set locals wall `108.08 s` → `37.46 s` (0.347×), `_maximin_locals` `81.46 s` → `16.55 s`; CUDA `0.169×` the Colab 1-thread CPU run at the same SHA) | OBSERVED |
+| H1, H2 | P5 / S RQ3 | PR #2352 | `8d6218b0` | `reports/s1-cuda-i-seeded-profile/summary.md` (same-host T4 S1-M2 I: seeded rounds `40.20 s` → `26.48 s` (0.659×), with §332 `25.38 s` (0.958×); `_maximin_ratio_certified_i` 42.3 % of the time outside `_maximin_locals`) | OBSERVED |
 | H3 | S1 | PR #2097 | `08cc2f5e` | `benchmarks/s1/cases.py`, `reports/s1-baseline-cpu/summary.md` (frozen Linux x86-64 hashes and CPU baseline) | OBSERVED |
 
 ## What M2–M4 still need

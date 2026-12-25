@@ -64,4 +64,4 @@
 | Table 4 (prospective DBpedia-14 & LEDGAR) | `reports/s-rq1-prospective/summary.md` (#2273); `reports/s-rq1-prospective-3/summary.md` (#2294) | — | OBSERVED |
 | Table 5 (second backbone `all-MiniLM-L6-v2`) | `reports/s-rq1-backbone2/summary.md` (#2313) | — | OBSERVED |
 | Table 6 (all pre-registered predictions) | all 7 `reports/s-rq1-*/summary.md` | — | VERBATIM |
-| Table 7 (Appendix A provenance) | `docs/P14_GATE.md` §287 + 10 report summaries | #2017 | PASS / OBSERVED |
+| Table 7 (Appendix A provenance) | `docs/P14_GATE.md` §287 + 11 report summaries | #2017 | PASS / OBSERVED |

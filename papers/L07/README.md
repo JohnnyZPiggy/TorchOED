@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*
 
-**Status:** first full draft in [main.tex](main.tex) (pending PR, evidence cutoff f50c806d); maturity is decided at Architect review.
+**Status:** first full draft in [main.tex](main.tex) (PR #2375, evidence cutoff f50c806d); maturity is decided at Architect review.
 
 ## Candidate claims (hypotheses, not established contributions)
 

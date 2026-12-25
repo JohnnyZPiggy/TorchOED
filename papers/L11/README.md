@@ -2,7 +2,7 @@
 
 **Working title:** *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination*
 
-**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — verified 14 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** first full draft in [main.tex](main.tex) (evidence cutoff `f50c806d`); maturity is decided at Architect review.
 
 ## Candidate claims (hypotheses, not established contributions)
 
@@ -54,3 +54,24 @@
 - Certified tightness on the D ≥ 4 cells: the 5 worst cells by ρ_cert / r̂ (0.196–0.284) all have D ∈ {4, 8}, where only L_π and F are active ([Math] #2331).
 - C2/C3 $\varepsilon = 0.02$ rows are `NOT_RUN` at the cap (#2270).
 - P2 MISS in #2160 (`z = +0.30` vs `rate_two_stage`).
+
+## Manuscript map
+
+| Item | Gate § / Report source | Math Issue | Status |
+|---|---|---|---|
+| Definition 1–2 (model, $I$, $L_\pi$, $r$) | `docs/P16_GATE.md` §290, §293, §296, §305, §326 | #2039, #2056, #2060, #2107, #2288 | PASS |
+| Fourier integral eq. (1) | `docs/P16_GATE.md` §294 | #2057 | PASS |
+| Theorem 1 (infimum-zero regret ratio) | `docs/P16_GATE.md` §298(a)–(c) | #2092 | PASS |
+| Table 1 (§290(a) finite-$p$ ratios + limit) | `docs/P16_GATE.md` §298(c)–(d) | #2092 | PASS |
+| Proposition 1 (nonuniform bounds & cert.) | `docs/P16_GATE.md` §296(a)–(c) | #2060 | PASS |
+| Theorem 2 (ref., pairwise, first-order cell) | `docs/P16_GATE.md` §326(a)–(d) | #2288 | PASS |
+| Proposition 2 (second-order, relative, crossing-safe) | `docs/P16_GATE.md` §328(a)–(c), §329(a)–(b), §330(a)–(d) | #2308, #2328 | PASS (Q4 FAIL unused) |
+| Proposition 3 (Gamma reduction & boxes) | `docs/P16_GATE.md` §331(a)–(c) | #2331 | PASS |
+| Lemma 1 (maxima & intersections) | elementary (2-line proof in text) | — | PROVED |
+| Table 2 ($K=2$ sweep, exact quadrature) | `reports/s-rq2-nonuniform/summary.md` | — | PR #2096 (`88af029`) |
+| Table 3 ($K=3$ sweep + §296/§305 bounds) | `reports/s-rq2-k3/summary.md`, `reports/s-rq2-k3-global/summary.md` | — | PR #2113 (`7a3b587`), PR #2151 (`4151a53`) |
+| Table 4 (`cert6` overall, by $D$, by $p$) | `reports/s-rq2-small-n-cert6/summary.md` | — | PR #2362 (`f50c806`) |
+| Table 5 (`cert6` source counts) | `reports/s-rq2-small-n-cert6/summary.md` | — | PR #2362 (`f50c806`) |
+| Table 6 (`cert6` worst 10 cells) | `reports/s-rq2-small-n-cert6/summary.md` | — | PR #2362 (`f50c806`) |
+| Table 7 (reproducibility ledger) | all 9 `reports/s-rq2-*/summary.md` + `git log` | — | cutoff `f50c806d` |
+| Table 8 (Appendix B provenance) | `docs/P16_GATE.md` + Issue #83 | #2039–#2358 | PASS |

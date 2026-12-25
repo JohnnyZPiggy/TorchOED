@@ -75,6 +75,9 @@ def maximin_rounding(F: torch.Tensor, weights: torch.Tensor, n: int, criterion: 
                 worst_efficiency_lower=after['worst_efficiency_lower'])
 
 
+_ACTIVE_I_MIN_M = 2_000
+
+
 def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = False):
     local, bounds, supp = [], [], []
     w_prev = None
@@ -82,8 +85,27 @@ def _maximin_locals(F, criterion, B, tol, max_iter, *, return_support: bool = Fa
     warm = criterion in ("D", "A") and F.shape[1] > 2_000 and (F.device.type == "cpu" or cpu_a)
     for j in range(F.shape[0]):
         X = F[j].to("cpu") if cpu_a else F[j]
-        result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
-                                    tol=tol, max_iter=max_iter, initial_weights=w_prev if warm else None)
+        result = None
+        if criterion == "I" and w_prev is not None and X.shape[0] > _ACTIVE_I_MIN_M:
+            S = torch.nonzero(w_prev > 0).flatten()
+            for _ in range(4):
+                r = approximate_design(X[S], "I", B=B[j], tol=tol, max_iter=max_iter)
+                w = X.new_zeros(X.shape[0]).index_copy_(0, S, r["weights"])
+                full = approximate_design(X, "I", B=B[j], tol=tol, max_iter=0, initial_weights=w)
+                if full["efficiency_bound"] >= 1.0 - tol:
+                    result = full
+                    break
+                M = weighted_information(X[S], r["weights"])
+                Z = X @ torch.cholesky_inverse(torch.linalg.cholesky(M))
+                d = ((Z @ B[j]) * Z).sum(1)
+                d[S] = float("-inf")
+                k_add = min(max(S.numel(), 64), X.shape[0] - S.numel())
+                if k_add == 0:
+                    break
+                S = torch.cat([S, torch.topk(d, k_add).indices])
+        if result is None:
+            result = approximate_design(X, criterion, B=B[j] if criterion == "I" else None,
+                                        tol=tol, max_iter=max_iter, initial_weights=w_prev if warm else None)
         Q = weighted_information(X, result['weights'], max_elements=max(1_000_000, X.numel()))
         local.append(d_optimality(Q) if criterion == "D" else
                      -a_optimality(Q) if criterion == "A" else -i_optimality(Q, B[j]))

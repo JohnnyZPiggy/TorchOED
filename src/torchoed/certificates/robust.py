@@ -126,7 +126,7 @@ def _maximin_screen_a_ev(
     sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
     bounds: torch.Tensor, lam: torch.Tensor, L: torch.Tensor, H: torch.Tensor,
 ) -> torch.Tensor:
-    """Safe candidate screening from eigenvalue bounds L, H (§302 (f), §323 (d))."""
+    """Safe candidate screening from eigenvalue bounds L, H (§302 (f), §323 (d), §327 (d))."""
     if bool((L <= 0).any()):
         return torch.zeros(sens.shape[1], dtype=torch.bool, device=sens.device)
     U, t = local, values
@@ -138,6 +138,7 @@ def _maximin_screen_a_ev(
     kappa = H / L
     h = torch.zeros_like(lam)
     B = torch.full_like(lam, float("inf"))
+    c_cent = torch.full_like(lam, float("inf"))
     pos = lam > 0
     if bool(pos.any()):
         z = r * U[pos] * H[pos] * G / lam[pos]
@@ -146,13 +147,20 @@ def _maximin_screen_a_ev(
         zf = z[fin]
         hp[fin] = 2.0 / (2.0 + zf + torch.sqrt(zf * (zf + 4.0)))
         h[pos] = hp
+        sk = torch.sqrt(kappa[pos])
         Bp = torch.full_like(z, float("inf"))
         pos_h = fin & (hp > 0)
-        Bp[pos_h] = torch.sqrt(kappa[pos][pos_h]) * (1.0 / hp[pos_h] - 1.0)
+        Bp[pos_h] = sk[pos_h] * (1.0 / hp[pos_h] - 1.0)
         B[pos] = Bp
+        cp = torch.full_like(z, float("inf"))
+        e = 0.5 * torch.sqrt(zf) * torch.sqrt(zf + 4.0)
+        u = 1.0 + 0.5 * zf
+        cp[fin] = ((u + sk[fin] * e) / r).square()
+        c_cent[pos] = cp
     tuh = T * U * H
     alpha = torch.maximum(1.0 / tuh, r * h)
     c = torch.minimum(torch.minimum(kappa / (alpha * alpha), (1.0 + B).square() / (r * r)), tuh * tuh)
+    c = torch.minimum(c, c_cent)
     d = torch.maximum(bounds * U, t * h / r)
     return ((c / d)[:, None] * sens).amax(0) < 1.0 - 1e-12
 

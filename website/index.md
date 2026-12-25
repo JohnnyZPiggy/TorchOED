@@ -9,7 +9,7 @@
 TorchOED is a PyTorch-native scientific computing framework for optimal experimental design, mathematical optimization and GPU computing. A unified tensor API connects classical and industrial DOE, model-driven experiments, robust optimization and Bayesian information gain.
 
 !!! info "Project status"
-    TestPyPI pre-release **0.10.0** · `main` **0.11.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. The research highlights describe `main`.
+    TestPyPI pre-release **0.10.0** · `main` **0.11.0 candidate** (not an official PyPI release) · Python ≥ 3.11 · PyTorch ≥ 2.2. The research highlights describe `main`.
 
 ## 🔬 Research highlights
 
@@ -25,7 +25,22 @@ Research results from the main development branch · 18 December 2026.
 
 At one million candidates, A-optimal pairwise median solve time is **5.23 s on A100** and **168.63 s on CPU**. Low-rank D/A/I sensitivity updates reduce the dominant update cost from O(mp²) to O(mp + p²), with periodic Cholesky refreshes and float64 efficiency evaluation. The current GPU engine uses PyTorch CUDA primitives.
 
-¹ A-optimal pairwise solver, 1 million candidates, p = 10, float64, median of five paired CPU/GPU ratios on the same A100-SXM4-40GB / 12-thread Xeon host. ² D/A, pairwise/away-step, 120/120 runs at 10⁴–10⁶ candidates and 12/12 CUDA runs at 10⁷ across L4 and T4 sessions. Target: efficiency bound ≥ 1 − 10⁻⁶.
+¹ Classical A-optimal pairwise solver, 10⁶ candidates, p = 10, float64, median of 5 paired CPU/GPU ratios on one A100-SXM4-40GB / 12-thread Xeon host, 2026-12-07 ([report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md)). ² Classical D/A, pairwise/away-step: 120/120 runs at 10⁴–10⁶ and 12/12 CUDA runs at 10⁷ across L4/T4 sessions ([run 2](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md), [run 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md), [run 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md)). Target efficiency bound ≥ 1 − 10⁻⁶; standardized maximin certificates are tracked separately.
+
+## 🧭 Research directions
+
+- **Optimization Theory:** certified exact/approximate DOE, continuous enclosures, robust maximin, and multi-objective frontiers.
+- **GPU Computing:** cuOED PyTorch CUDA solvers, low-rank sensitivity updates, and million-to-ten-million candidate scaling.
+- **AI & Data Selection:** certified log-det selection, differentiable/decision-focused layers, and failure-regime diagnostics.
+- **Causal & Bayesian OED:** intervention/effect allocation under confounding, analytic/variational EIG, quantum and inverse problems.
+
+## 📄 Research manuscripts (in development)
+
+Working manuscripts in this public repository; see the [paper pipeline registry](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) for status and scope (no draft claims are treated as established results; formal submission and preprints remain Scientist decisions):
+
+- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *Loose information bounds and near-optimal decisions* (manuscript in development)
+- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified active-set maximin design* (manuscript in development)
+- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *When information-optimal data selection fails* (manuscript in development)
 
 ## 🌐 Research ecosystem
 
@@ -57,7 +72,8 @@ The Phase S research programme started on 16 December 2026: certified designs at
 - **Certified maximin at 10⁶ candidates:** the §306 lazy certificate scan certifies the S1-M2 D-optimal maximin design 1.52× faster on CPU and 1.36× faster on a Tesla T4; warm-started local solves cut A-optimal CPU time by 23.1 %.
 - **A-optimal at 10⁶ on a T4:** the away-step solver certifies efficiency 0.999999999 in 81.6 s with 504 MiB of GPU memory.
 - **Causal OED:** the three-stage effect workflow is calibrated on all 12 case–policy pairs over 1,000 replicates, and adaptive allocation lowers posterior variance on every case.
-- **Release 0.11.0 on `main`:** phases P5–P17 consolidated, 146 public functions, no removals.
+- **Small-dimension certified regret (CPU, 2026-12-25):** over 600 frozen K = 3 cells, the combined certified ratio achieves min ρ/r̂ 0.546528 and median 0.995784 ([report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s-rq2-small-n-cert6/summary.md), PR #2362).
+- **0.11.0 candidate on `main`:** phases P5–P17 consolidated, 146 public functions, no removals (not an official PyPI release).
 
 ## 📊 Research evidence
 

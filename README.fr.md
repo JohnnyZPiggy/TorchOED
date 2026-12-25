@@ -37,7 +37,22 @@ Résultats de la branche de développement main · 18 décembre 2026.
 
 À un million de candidats, le temps médian A-optimal pairwise est de **5,23 s sur A100** et **168,63 s sur CPU**. Les mises à jour de sensibilité de faible rang D/A/I ramènent le coût dominant de O(mp²) à O(mp + p²), avec recalcul périodique de Cholesky et évaluation d’efficacité en float64. Le moteur GPU utilise les primitives CUDA de PyTorch.
 
-<sub>¹ A-optimal pairwise, un million de candidats, p = 10, float64 : médiane des rapports appariés sur cinq graines, A100-SXM4-40GB et Xeon à 12 threads sur le même hôte. ² D/A, pairwise/away-step : 120/120 essais de 10⁴ à 10⁶ candidats et 12/12 essais CUDA à 10⁷ sur plusieurs sessions L4 et T4. Borne d’efficacité cible ≥ 1 − 10⁻⁶.</sub>
+<sub>¹ Solveur classique A-optimal pairwise, 10⁶ candidats, p = 10, float64, médiane de 5 rapports appariés sur A100-SXM4-40GB / Xeon 12 threads, 2026-12-07 ([rapport](reports/p5-approx-curves-gpu/summary.md)). ² D/A classique, pairwise/away-step : 120/120 essais à 10⁴–10⁶ et 12/12 essais CUDA à 10⁷ sur L4/T4 ([run 2](reports/p5-approx-curves-gpu-run2/summary.md), [run 3](reports/p5-approx-curves-gpu-run3/summary.md), [run 4](reports/p5-approx-curves-gpu-run4/summary.md)). Objectif ≥ 1 − 10⁻⁶ ; certificats maximin standardisés suivis séparément.</sub>
+
+## 🧭 Axes de recherche
+
+- **Théorie de l’optimisation :** plans exacts/approchés certifiés, enveloppes continues, maximin robuste et fronts multi-objectifs.
+- **Calcul GPU :** solveurs cuOED PyTorch CUDA, mises à jour de faible rang et passage à 10⁶–10⁷ candidats.
+- **IA et sélection de données :** sélection log-det certifiée, couches différentiables/orientées décision et diagnostics d’échec.
+- **OED causale et bayésienne :** allocation d’interventions/effets sous confusion, EIG analytique/variationnel, quantique et problèmes inverses.
+
+## 📄 Manuscrits de recherche (en développement)
+
+Manuscrits de travail dans ce dépôt public ; voir le [registre des manuscrits](docs/PAPER_PIPELINE.md) (aucune affirmation provisoire n’est présentée comme établie ; soumission et prépublications restent décidées par le Scientist) :
+
+- [L11](papers/L11/) — *Loose information bounds and near-optimal decisions* (en développement)
+- [L07](papers/L07/) — *Certified active-set maximin design* (en développement)
+- [L14](papers/L14/) — *When information-optimal data selection fails* (en développement)
 
 ## 🌐 Écosystème scientifique
 
@@ -69,7 +84,8 @@ Le programme de recherche de la phase S a démarré le 16 décembre 2026 : plans
 - **Maximin certifié à 10⁶ candidats :** le balayage paresseux du certificat (§306) certifie le plan maximin D-optimal S1-M2 1,52× plus vite sur CPU et 1,36× plus vite sur Tesla T4 ; le démarrage à chaud des sous-problèmes locaux réduit de 23,1 % le temps CPU en A-optimalité.
 - **A-optimalité à 10⁶ sur T4 :** le solveur away-step certifie une efficacité de 0,999999999 en 81,6 s avec 504 MiB de mémoire GPU.
 - **OED causale :** le flux d’estimation d’effet en trois étapes est calibré sur les 12 paires cas–politique pour 1 000 répétitions, et l’allocation adaptative réduit la variance a posteriori dans chaque cas.
-- **Version 0.11.0 sur `main` :** phases P5–P17 consolidées, 146 fonctions publiques, aucune suppression.
+- **Regret certifié en petite dimension (CPU, 2026-12-25) :** sur 600 cellules K = 3 gelées, rapport certifié combiné min ρ/r̂ 0,546528 et médiane 0,995784 ([rapport](reports/s-rq2-small-n-cert6/summary.md), PR #2362).
+- **Candidate 0.11.0 sur `main` :** phases P5–P17 consolidées, 146 fonctions publiques, aucune suppression (pas une version officielle PyPI).
 
 ## 📦 Installation
 
@@ -125,7 +141,7 @@ Une équipe d’agents IA dirigée par un chercheur développe TorchOED par dér
 
 ## 🧭 État du projet
 
-Préversion TestPyPI : **0.10.0**. `main` porte la version **0.11.0**, qui consolide les phases P5–P17 ; le programme de recherche de la phase S avance depuis le 16 décembre 2026. Voir la [feuille de route](docs/ROADMAP.md) et la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md).
+Préversion TestPyPI : **0.10.0**. `main` porte la **candidate 0.11.0** (pas une version officielle PyPI), qui consolide P5–P17 ; la phase S avance depuis le 16 décembre 2026. Voir la [feuille de route](docs/ROADMAP.md), la [matrice des fonctionnalités](docs/CAPABILITY_MATRIX.md) et le [registre des manuscrits](docs/PAPER_PIPELINE.md).
 
 ## 📄 Licence
 

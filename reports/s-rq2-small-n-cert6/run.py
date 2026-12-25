@@ -7,8 +7,7 @@ import torch
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO_ROOT), str(REPO_ROOT / "src")]
 _sp = importlib.util.spec_from_file_location("s330_run", REPO_ROOT / "reports/s-rq2-small-n-cert4/run.py")
-cert4 = importlib.util.module_from_spec(_sp)
-_sp.loader.exec_module(cert4)
+cert4 = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(cert4)
 s326 = cert4.s326
 OUT_DIR = Path(__file__).resolve().parent
 SOURCES = ("cert", "cert2", "cert3", "cert4", "cert5")
@@ -93,8 +92,7 @@ def main() -> None:
     src_counts, rows = {n: 0 for n in SOURCES}, []
     for k in keys:
         best_n = max(SOURCES, key=lambda n: maps[n][k]["rho_cert"])
-        src_counts[best_n] += 1
-        r0, rb = maps["cert"][k], maps[best_n][k]
+        src_counts[best_n] += 1; r0, rb = maps["cert"][k], maps[best_n][k]
         rho_c, r_hat = float(rb["rho_cert"]), float(r0["r_hat"])
         rows.append({"family": k[0], "T": k[1], "d": k[2], "p": k[3], "N": k[4], "D": int(r0["D"]), "n_L": r0["n_L"],
                      "r_hat": r_hat, "se_r": float(r0["se_r"]), "rho_comb": rho_c, "comb_src": best_n,
@@ -118,10 +116,8 @@ def main() -> None:
             r["final_over_r"] = r["rho_final"] / r["r_hat"] if r["r_hat"] > 0.0 else 1.0
             r["lo_src"], r["hi_src"] = rmap[k]["lo_src"], rmap[k]["hi_src"]
     comb_st, final_st = _group_stats(rows, "comb_over_r"), _group_stats(rows, "final_over_r")
-    tot_nc = sum(x["total_cells"] for x in reruns)
-    tot_ti = sum(x["tightest_330_cells"] for x in reruns)
-    tight_frac = tot_ti / tot_nc if tot_nc else 0.0
-    empty_tot = sum(x["empty_intersections"] for x in reruns)
+    tot_nc, tot_ti = sum(x["total_cells"] for x in reruns), sum(x["tightest_330_cells"] for x in reruns)
+    tight_frac, empty_tot = (tot_ti / tot_nc if tot_nc else 0.0), sum(x["empty_intersections"] for x in reruns)
     p3_ok = sum(1 for r in rows if r["rho_final"] <= r["r_hat"] + 3.0 * r["se_r"])
     preds = {"P1": comb_st["all"]["min"] >= 0.40,
              "P2": final_st["all"]["min"] >= 0.45 and final_st["all"]["median"] >= 0.90,

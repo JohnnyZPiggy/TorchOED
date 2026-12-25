@@ -1,0 +1,180 @@
+{
+  "git_sha": "61287875d187fd43c9be3e64d6c558d2738d789c",
+  "cmd": "reports/s1-maximin-inactive-cert/run.py",
+  "env": {
+    "cpu_model": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "num_threads": 1
+  },
+  "frozen_check_exit": 1,
+  "frozen_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2 [MISMATCH]\nS1-A2 shape=(100000, 10) seed=261002 sha256=c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf [MISMATCH]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2 [MISMATCH]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394 [MISMATCH]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da [MISMATCH]\nERROR: S1-A1 expected 3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5, got 89f313aa5d370aa1f9cffff21970fc551971548dce8f7a4d446373e2909cf5b2\nERROR: S1-A2 expected d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9, got c0185ac373259cbb00383eec02cfc9e2623d31401299fe861d554c56e76c39cf\nERROR: S1-A3 expected c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3, got 428bcc015dcc32ce756eeff98569cb55c2bff5a15683c11e3b3b423cac0222a2\nERROR: S1-M1 expected fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f, got 768edd62d738a5fb7efa4f9d52dd9962486ea31a8ed5c44f890bedc721e9b394\nERROR: S1-M2 expected ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6, got 1329b840d2f80b843d62d88f4e294e4e32a916c57bf3a6cff2e3cec834ed32da",
+  "s1": [
+    {
+      "name": "S1-M1_A",
+      "K": 60,
+      "m": 100001,
+      "p": 2,
+      "reason": "certified",
+      "ratio_bound_certified": 0.9999999785912643,
+      "wall_s": 13.369585299980827,
+      "cpu_s": 13.328125,
+      "E": 0.00011606140422926181,
+      "Bl": 1.6451142340255622,
+      "T": 1.6452302872430755,
+      "certified_count": 0,
+      "winning_choices": {},
+      "min_rel_eig": -163.9850147339319,
+      "screened_332": 6819,
+      "screened_restricted_332": 6819,
+      "solver_screened": 7038
+    },
+    {
+      "name": "S1-M2_A",
+      "K": 60,
+      "m": 1000001,
+      "p": 2,
+      "reason": "certified",
+      "ratio_bound_certified": 0.9999992127929385,
+      "wall_s": 98.5340365000011,
+      "cpu_s": 98.078125,
+      "E": 0.0004268738134747263,
+      "Bl": 1.6448038828273608,
+      "T": 1.6452306459132018,
+      "certified_count": 0,
+      "winning_choices": {},
+      "min_rel_eig": -287.85187952163346,
+      "screened_332": 64468,
+      "screened_restricted_332": 64468,
+      "solver_screened": 70372
+    }
+  ],
+  "random": {
+    "n_instances": 60,
+    "seed": 2333,
+    "normalizer_routine": "maximin_design(F[k:k+1], 'A', method='interior', screen=False)",
+    "p1_cert_violations": 0,
+    "p1_screen_violations": 0,
+    "p4_cert_strict_inact": 0,
+    "p4_strict_inact": 123,
+    "p4_frac": 0.0,
+    "by_k_eps": {
+      "K3_e1e-02": {
+        "K": 3,
+        "eps": 0.01,
+        "n": 24,
+        "cert": 0,
+        "si": 6,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 1237,
+        "sres": 1237,
+        "min_rel": -113.26418231855112
+      },
+      "K3_e1e-03": {
+        "K": 3,
+        "eps": 0.001,
+        "n": 24,
+        "cert": 0,
+        "si": 6,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 1358,
+        "sres": 1358,
+        "min_rel": -56.16086262189796
+      },
+      "K3_e1e-04": {
+        "K": 3,
+        "eps": 0.0001,
+        "n": 24,
+        "cert": 0,
+        "si": 6,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 1396,
+        "sres": 1396,
+        "min_rel": -17.058505148260902
+      },
+      "K5_e1e-02": {
+        "K": 5,
+        "eps": 0.01,
+        "n": 18,
+        "cert": 0,
+        "si": 22,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 792,
+        "sres": 792,
+        "min_rel": -94.41358284722335
+      },
+      "K5_e1e-03": {
+        "K": 5,
+        "eps": 0.001,
+        "n": 18,
+        "cert": 0,
+        "si": 22,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 894,
+        "sres": 894,
+        "min_rel": -49.199084419415044
+      },
+      "K5_e1e-04": {
+        "K": 5,
+        "eps": 0.0001,
+        "n": 18,
+        "cert": 0,
+        "si": 22,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 919,
+        "sres": 919,
+        "min_rel": -27.24444749842016
+      },
+      "K10_e1e-02": {
+        "K": 10,
+        "eps": 0.01,
+        "n": 18,
+        "cert": 0,
+        "si": 95,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 629,
+        "sres": 629,
+        "min_rel": -112.9647525545432
+      },
+      "K10_e1e-03": {
+        "K": 10,
+        "eps": 0.001,
+        "n": 18,
+        "cert": 0,
+        "si": 95,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 729,
+        "sres": 729,
+        "min_rel": -72.1273572832024
+      },
+      "K10_e1e-04": {
+        "K": 10,
+        "eps": 0.0001,
+        "n": 18,
+        "cert": 0,
+        "si": 95,
+        "csi": 0,
+        "frac": 0.0,
+        "s332": 749,
+        "sres": 749,
+        "min_rel": -47.33788969711693
+      }
+    }
+  },
+  "wall_s": 149.07114990000264,
+  "cpu_s": 141.484375,
+  "predictions": {
+    "P1": true,
+    "P2": false,
+    "P3": false,
+    "P4": false
+  }
+}

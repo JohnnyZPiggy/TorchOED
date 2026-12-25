@@ -17,7 +17,7 @@ TorchOED est un cadre de calcul scientifique libre fondé sur PyTorch, réunissa
 |:---:|:---:|:---:|:---:|:---:|
 | Points candidats résolus | Accélération A100¹ | Objectif d’efficacité¹² | Problèmes de référence | Fonctions d’API publiques |
 
-Résultats de la branche de développement main · 18 décembre 2026.
+Résultats de la branche de développement main · 25 décembre 2026.
 
 ## ⚡ cuOED · Optimisation accélérée sur GPU
 
@@ -38,9 +38,9 @@ Résultats de la branche de développement main · 18 décembre 2026.
 
 Manuscrits de travail dans ce dépôt public ; voir le [registre des manuscrits](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) (aucune affirmation provisoire n’est présentée comme établie ; soumission et prépublications restent décidées par le Scientist) :
 
-- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *Loose information bounds and near-optimal decisions* (en développement)
-- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified active-set maximin design* (en développement)
-- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *When information-optimal data selection fails* (en développement)
+- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (en développement)
+- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (en développement)
+- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (en développement)
 
 ## 🌐 Écosystème scientifique
 
@@ -69,11 +69,11 @@ Manuscrits de travail dans ce dépôt public ; voir le [registre des manuscrits]
 
 Le programme de recherche de la phase S a démarré le 16 décembre 2026 : plans certifiés à un million de candidats, plans causaux robustes a posteriori et cartes de regret des substituts.
 
-- **Maximin certifié à 10⁶ candidats :** le balayage paresseux du certificat (§306) certifie le plan maximin D-optimal S1-M2 1,52× plus vite sur CPU et 1,36× plus vite sur Tesla T4 ; le démarrage à chaud des sous-problèmes locaux réduit de 23,1 % le temps CPU en A-optimalité.
-- **A-optimalité à 10⁶ sur T4 :** le solveur away-step certifie une efficacité de 0,999999999 en 81,6 s avec 504 MiB de mémoire GPU.
-- **OED causale :** le flux d’estimation d’effet en trois étapes est calibré sur les 12 paires cas–politique pour 1 000 répétitions, et l’allocation adaptative réduit la variance a posteriori dans chaque cas.
+- **Maximin certifié à 10⁶ candidats :** le balayage paresseux du certificat (§306) certifie le plan maximin D-optimal S1-M2 1,52× plus vite sur CPU ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2152) et 1,362× plus vite sur Tesla T4 (A : 1,069× ; [rapport](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s1-lazy-cuda/summary.md), PR #2153) ; le démarrage à chaud des sous-problèmes locaux réduit de 23,1 % le temps CPU en A-optimalité ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2159).
+- **A-optimalité à 10⁶ sur Tesla T4 :** le solveur away-step certifie une efficacité de 0,999999999 en 81,6 s avec 504 MiB de mémoire GPU ([rapport](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-cuda-a-1e6/summary.md)).
+- **OED causale (CPU, 1 thread) :** le flux d’estimation d’effet en trois étapes est calibré sur les 12 paires cas–politique pour 1 000 répétitions, et l’allocation adaptative réduit la variance a posteriori dans chaque cas ([rapport](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p16-effect-workflow/summary.md)).
 - **Regret certifié en petite dimension (CPU, 2026-12-25) :** sur 600 cellules K = 3 gelées, rapport certifié combiné min ρ/r̂ 0,546528 et médiane 0,995784 ([rapport](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s-rq2-small-n-cert6/summary.md), PR #2362).
-- **Candidate 0.11.0 sur `main` :** phases P5–P17 consolidées, 146 fonctions publiques, aucune suppression (pas une version officielle PyPI).
+- **Candidate 0.11.0 sur `main` :** phases P5–P17 consolidées, [146 fonctions publiques](https://github.com/JohnnyZPiggy/TorchOED/blob/main/tests/api_signatures.json), aucune suppression ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md) ; pas une version officielle PyPI).
 
 ## 📊 Résultats reproductibles
 

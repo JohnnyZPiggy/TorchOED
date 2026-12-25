@@ -29,7 +29,7 @@ TorchOED 是基于 PyTorch 的开源科学计算框架，融合最优实验设�
 |:---:|:---:|:---:|:---:|:---:|
 | 已求解候选点规模 | A100 加速比¹ | 效率目标¹² | 标准基准问题 | 公开 API 函数 |
 
-main 开发分支科研成果 · 2026 年 12 月 18 日。
+main 开发分支科研成果 · 2026 年 12 月 25 日。
 
 ## ⚡ cuOED · GPU 高性能优化
 
@@ -50,9 +50,9 @@ main 开发分支科研成果 · 2026 年 12 月 18 日。
 
 以下公开仓库工作手稿状态以[论文流水线注册表](docs/PAPER_PIPELINE.md)为准（草稿结论不作为既定成果；正式投稿与预印本由 Scientist 决定）：
 
-- [L11](papers/L11/) — *Loose information bounds and near-optimal decisions*（撰写中）
-- [L07](papers/L07/) — *Certified active-set maximin design*（撰写中）
-- [L14](papers/L14/) — *When information-optimal data selection fails*（撰写中）
+- [L11](papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination*（撰写中）
+- [L07](papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*（撰写中）
+- [L14](papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*（撰写中）
 
 ## 🌐 科研生态
 
@@ -81,11 +81,11 @@ main 开发分支科研成果 · 2026 年 12 月 18 日。
 
 Phase S 研究计划于 2026 年 12 月 16 日启动，聚焦百万候选点上的带证书设计、后验鲁棒因果设计与代理遗憾图。
 
-- **百万候选点带证书 Maximin：** §306 惰性证书扫描使 S1-M2 D-最优 Maximin 设计在 CPU 上提速 1.52 倍、在 Tesla T4 上提速 1.36 倍；局部子问题热启动使 A-最优 CPU 时间缩短 23.1%。
-- **T4 上的百万级 A-最优：** Away-step 求解器在 81.6 秒内证明效率 0.999999999，显存占用 504 MiB。
-- **因果 OED：** 三阶段效应工作流在 1,000 次重复中 12 组案例–策略全部校准，自适应分配在每个案例上都降低了后验方差。
+- **百万候选点带证书 Maximin：** §306 惰性证书扫描使 S1-M2 D-最优 Maximin 设计在 CPU 上提速 1.52 倍（[CHANGELOG](CHANGELOG.md)，PR #2152）、在 Tesla T4 上提速 1.362 倍（A-最优 1.069 倍；[报告](reports/s1-lazy-cuda/summary.md)，PR #2153）；局部子问题热启动使 A-最优 CPU 时间缩短 23.1%（[CHANGELOG](CHANGELOG.md)，PR #2159）。
+- **Tesla T4 上的百万级 A-最优：** Away-step 求解器在 81.6 秒内证明效率 0.999999999，显存占用 504 MiB（[报告](reports/p5-cuda-a-1e6/summary.md)）。
+- **因果 OED（CPU 单线程）：** 三阶段效应工作流在 1,000 次重复中 12 组案例–策略全部校准，自适应分配在每个案例上都降低了后验方差（[报告](reports/p16-effect-workflow/summary.md)）。
 - **小维认证遗憾表（CPU，2026-12-25）：** 600 个冻结 K = 3 单元上组合认证比最小 ρ/r̂ 0.546528、中位 0.995784（[报告](reports/s-rq2-small-n-cert6/summary.md)，PR #2362）。
-- **`main` 上的 0.11.0 候选版：** 整合 P5–P17 各阶段，公开函数 146 个，无移除（非正式 PyPI 发行版）。
+- **`main` 上的 0.11.0 候选版：** 整合 P5–P17 各阶段，[公开函数 146 个](tests/api_signatures.json)，无移除（[CHANGELOG](CHANGELOG.md)；非正式 PyPI 发行版）。
 
 ## 📦 安装
 

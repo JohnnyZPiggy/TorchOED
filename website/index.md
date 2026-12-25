@@ -17,7 +17,7 @@ TorchOED is a PyTorch-native scientific computing framework for optimal experime
 |:---:|:---:|:---:|:---:|:---:|
 | Candidate points solved | A100 speedup¹ | Efficiency target¹² | Benchmark problems | Public API functions |
 
-Research results from the main development branch · 18 December 2026.
+Research results from the main development branch · 25 December 2026.
 
 ## ⚡ cuOED · GPU-accelerated optimization
 
@@ -38,9 +38,9 @@ At one million candidates, A-optimal pairwise median solve time is **5.23 s on A
 
 Working manuscripts in this public repository; see the [paper pipeline registry](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) for status and scope (no draft claims are treated as established results; formal submission and preprints remain Scientist decisions):
 
-- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *Loose information bounds and near-optimal decisions* (manuscript in development)
-- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified active-set maximin design* (manuscript in development)
-- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *When information-optimal data selection fails* (manuscript in development)
+- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (manuscript in development)
+- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (manuscript in development)
+- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (manuscript in development)
 
 ## 🌐 Research ecosystem
 
@@ -69,11 +69,11 @@ Working manuscripts in this public repository; see the [paper pipeline registry]
 
 The Phase S research programme started on 16 December 2026: certified designs at one million candidates, posterior-robust causal design and surrogate regret maps.
 
-- **Certified maximin at 10⁶ candidates:** the §306 lazy certificate scan certifies the S1-M2 D-optimal maximin design 1.52× faster on CPU and 1.36× faster on a Tesla T4; warm-started local solves cut A-optimal CPU time by 23.1 %.
-- **A-optimal at 10⁶ on a T4:** the away-step solver certifies efficiency 0.999999999 in 81.6 s with 504 MiB of GPU memory.
-- **Causal OED:** the three-stage effect workflow is calibrated on all 12 case–policy pairs over 1,000 replicates, and adaptive allocation lowers posterior variance on every case.
+- **Certified maximin at 10⁶ candidates:** the §306 lazy certificate scan certifies S1-M2 D-optimal maximin 1.52× faster on CPU ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2152) and 1.362× faster on a Tesla T4 (A: 1.069×; [report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s1-lazy-cuda/summary.md), PR #2153); warm-started local solves cut A-optimal CPU time by 23.1 % ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2159).
+- **A-optimal at 10⁶ on a Tesla T4:** the away-step solver certifies efficiency 0.999999999 in 81.6 s with 504 MiB of GPU memory ([report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-cuda-a-1e6/summary.md)).
+- **Causal OED (CPU, 1 thread):** the three-stage effect workflow is calibrated on all 12 case–policy pairs over 1,000 replicates, and adaptive allocation lowers posterior variance on every case ([report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p16-effect-workflow/summary.md)).
 - **Small-dimension certified regret (CPU, 2026-12-25):** over 600 frozen K = 3 cells, the combined certified ratio achieves min ρ/r̂ 0.546528 and median 0.995784 ([report](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s-rq2-small-n-cert6/summary.md), PR #2362).
-- **0.11.0 candidate on `main`:** phases P5–P17 consolidated, 146 public functions, no removals (not an official PyPI release).
+- **0.11.0 candidate on `main`:** phases P5–P17 consolidated, [146 public functions](https://github.com/JohnnyZPiggy/TorchOED/blob/main/tests/api_signatures.json), no removals ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md); not an official PyPI release).
 
 ## 📊 Research evidence
 

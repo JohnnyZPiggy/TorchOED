@@ -29,7 +29,7 @@ TorchOED ist ein quelloffenes PyTorch-natives Framework für wissenschaftliches 
 |:---:|:---:|:---:|:---:|:---:|
 | Gelöste Kandidatenpunkte | A100-Beschleunigung¹ | Effizienzziel¹² | Benchmark-Probleme | Öffentliche API-Funktionen |
 
-Forschungsergebnisse des Entwicklungszweigs main · 18. Dezember 2026.
+Forschungsergebnisse des Entwicklungszweigs main · 25. Dezember 2026.
 
 ## ⚡ cuOED · GPU-beschleunigte Optimierung
 
@@ -50,9 +50,9 @@ Bei einer Million Kandidaten beträgt die mediane A-optimal-Pairwise-Lösungszei
 
 Arbeitsmanuskripte in diesem öffentlichen Repository; Status siehe [Paper-Pipeline-Register](docs/PAPER_PIPELINE.md) (keine Entwurfsbehauptungen als gesichert dargestellt; Einreichung und Preprints bleiben Scientist-Entscheidungen):
 
-- [L11](papers/L11/) — *Loose information bounds and near-optimal decisions* (in Entwicklung)
-- [L07](papers/L07/) — *Certified active-set maximin design* (in Entwicklung)
-- [L14](papers/L14/) — *When information-optimal data selection fails* (in Entwicklung)
+- [L11](papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (in Entwicklung)
+- [L07](papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (in Entwicklung)
+- [L14](papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (in Entwicklung)
 
 ## 🌐 Forschungsökosystem
 
@@ -81,11 +81,11 @@ Arbeitsmanuskripte in diesem öffentlichen Repository; Status siehe [Paper-Pipel
 
 Das Forschungsprogramm der Phase S läuft seit dem 16. Dezember 2026: zertifizierte Pläne mit einer Million Kandidaten, a-posteriori-robuste kausale Pläne und Regret-Karten für Surrogate.
 
-- **Zertifiziertes Maximin mit 10⁶ Kandidaten:** Der Lazy-Zertifikatsscan (§306) zertifiziert den D-optimalen Maximin-Plan S1-M2 auf der CPU 1,52× und auf einer Tesla T4 1,36× schneller; Warmstarts der lokalen Teilprobleme senken die A-optimale CPU-Zeit um 23,1 %.
-- **A-Optimalität mit 10⁶ Kandidaten auf einer T4:** Der Away-Step-Löser zertifiziert Effizienz 0,999999999 in 81,6 s mit 504 MiB GPU-Speicher.
-- **Kausales OED:** Der dreistufige Effekt-Workflow ist über 1 000 Wiederholungen für alle 12 Fall-Strategie-Paare kalibriert, und die adaptive Allokation senkt die Posterior-Varianz in jedem Fall.
+- **Zertifiziertes Maximin mit 10⁶ Kandidaten:** Der Lazy-Zertifikatsscan (§306) zertifiziert den D-optimalen Maximin-Plan S1-M2 auf der CPU 1,52× ([CHANGELOG](CHANGELOG.md), PR #2152) und auf einer Tesla T4 1,362× schneller (A: 1,069×; [Bericht](reports/s1-lazy-cuda/summary.md), PR #2153); Warmstarts der lokalen Teilprobleme senken die A-optimale CPU-Zeit um 23,1 % ([CHANGELOG](CHANGELOG.md), PR #2159).
+- **A-Optimalität mit 10⁶ Kandidaten auf einer Tesla T4:** Der Away-Step-Löser zertifiziert Effizienz 0,999999999 in 81,6 s mit 504 MiB GPU-Speicher ([Bericht](reports/p5-cuda-a-1e6/summary.md)).
+- **Kausales OED (CPU, 1 Thread):** Der dreistufige Effekt-Workflow ist über 1 000 Wiederholungen für alle 12 Fall-Strategie-Paare kalibriert, und die adaptive Allokation senkt die Posterior-Varianz in jedem Fall ([Bericht](reports/p16-effect-workflow/summary.md)).
 - **Zertifizierter Regret in kleiner Dimension (CPU, 2026-12-25):** über 600 eingefrorene K = 3 Zellen erreicht das kombinierte zertifizierte Verhältnis min ρ/r̂ 0,546528 und Median 0,995784 ([Bericht](reports/s-rq2-small-n-cert6/summary.md), PR #2362).
-- **0.11.0-Kandidat auf `main`:** Phasen P5–P17 konsolidiert, 146 öffentliche Funktionen, keine Entfernungen (kein offizielles PyPI-Release).
+- **0.11.0-Kandidat auf `main`:** Phasen P5–P17 konsolidiert, [146 öffentliche Funktionen](tests/api_signatures.json), keine Entfernungen ([CHANGELOG](CHANGELOG.md); kein offizielles PyPI-Release).
 
 ## 📦 Installation
 

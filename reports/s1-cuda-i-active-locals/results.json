@@ -1,0 +1,114 @@
+{
+  "issue": 2327,
+  "base_sha": "e237066067b2a076215d162a718c3829047ff8ba",
+  "head_sha": "80afc352d9c0b39f4be6144cdba58c622338da42",
+  "environment": {
+    "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+    "gpu": "Tesla T4",
+    "cuda": "13.0",
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "lscpu": "CPU(s):                                  2\nModel name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\nNUMA node0 CPU(s):                       0,1",
+    "s1_check": "Verified 5 frozen S1 inputs."
+  },
+  "colab": {
+    "session": "s2327",
+    "cu_balance_before": 300.0,
+    "cu_balance_after": 299.92,
+    "cu_used_task": 0.08,
+    "cu_usage_rate_hr": 1.32,
+    "cu_month_approx": 152.48,
+    "cu_month_budget": 200.0,
+    "active_assignments_after_stop": 0,
+    "artifact_dir_wsl": "~/sae-runs/2327/",
+    "artifact_sha256": {
+      "base_cuda.json": "310ec153767f04a180d7641901fcd57d9a5f19995f084d6aa3a84caadf085678",
+      "head_cpu.json": "1b32af467e7d32f7519be78e125b0039d47c9b8f45cdb955c95f0499240dbfd7",
+      "head_cuda.json": "f8b8575ec47294c4416b39eb5366df584510900b1e639609cb24c8bd0be99b5a",
+      "results_raw.json": "6989ffc343abb16231c6a8703cf279f940afcd7e8cb508f76be75adcc81790eb"
+    }
+  },
+  "runs": {
+    "base_cuda": {
+      "label": "base_cuda",
+      "sha": "e237066067b2a076215d162a718c3829047ff8ba",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "device": "cuda",
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 108.08295583899996,
+      "cpu_s": 107.466458751,
+      "locals_s": 81.45716465599997,
+      "reason": "certified",
+      "iterations": 118,
+      "ratio_bound_certified": 0.9999997273223712,
+      "worst_efficiency_lower": 0.6171698526570351
+    },
+    "head_cuda": {
+      "label": "head_cuda",
+      "sha": "80afc352d9c0b39f4be6144cdba58c622338da42",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "device": "cuda",
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 37.46436964700001,
+      "cpu_s": 37.268977858,
+      "locals_s": 16.545468907999975,
+      "reason": "certified",
+      "iterations": 82,
+      "ratio_bound_certified": 0.9999999052260975,
+      "worst_efficiency_lower": 0.6171698594958371
+    },
+    "head_cpu": {
+      "label": "head_cpu",
+      "sha": "80afc352d9c0b39f4be6144cdba58c622338da42",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "device": "cpu",
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 221.88022822599999,
+      "cpu_s": 220.527103993,
+      "locals_s": 132.78543862799995,
+      "reason": "certified",
+      "iterations": 601,
+      "ratio_bound_certified": 0.9999994851760982,
+      "worst_efficiency_lower": 0.6171698248117016
+    }
+  },
+  "derived": {
+    "cuda_head_over_base_wall": 0.3466260647313053,
+    "cuda_head_over_base_locals": 0.20311864496969412,
+    "cuda_head_over_cpu_head_wall": 0.16884951825829214,
+    "cuda_ratio_bound_diff": 1.7790372630610563e-07
+  },
+  "predictions": {
+    "P1": {
+      "rule": "CUDA head/base wall <= 0.5",
+      "value": 0.3466260647313053,
+      "pass": true
+    },
+    "P2": {
+      "rule": "reason == 'certified' and ratio_bound_certified head >= base - 1e-9",
+      "rb_diff": 1.7790372630610563e-07,
+      "pass": true
+    },
+    "P3": {
+      "rule": "CUDA head wall < Colab CPU head wall",
+      "cuda_s": 37.46436964700001,
+      "cpu_s": 221.88022822599999,
+      "pass": true
+    }
+  }
+}

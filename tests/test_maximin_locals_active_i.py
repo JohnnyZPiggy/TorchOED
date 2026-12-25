@@ -45,3 +45,26 @@ def test_active_i_locals_oracle_and_maximin(monkeypatch):
     res_cold = maximin_design(F, "I", B=B, method="interior", screen=True)
     assert res_cold["reason"] == "certified"
     assert abs(float(res_active["ratio_bound_certified"]) - float(res_cold["ratio_bound_certified"])) <= 1e-6
+
+
+def test_active_i_locals_seeded_first_subsolve(monkeypatch):
+    F, B = _s1_small()
+    m, tol, orig_ad = F.shape[1], 1e-6, mm.approximate_design
+    prev_supp, first_rows, expect_first = [], [], False
+
+    def spy_ad(X, *a, **kw):
+        nonlocal expect_first
+        res = orig_ad(X, *a, **kw)
+        max_it = kw.get("max_iter", a[4] if len(a) > 4 else 100_000)
+        if X.shape[0] < m:
+            if expect_first:
+                first_rows.append(X.shape[0]); expect_first = False
+        elif max_it > 0 or res["efficiency_bound"] >= 1.0 - tol:
+            prev_supp.append(int((res["weights"] > 0).sum())); expect_first = True
+        return res
+
+    monkeypatch.setattr(mm, "approximate_design", spy_ad)
+    _, bounds = mm._maximin_locals(F, "I", B, tol, 100_000)
+    assert bool((bounds >= 1.0 - tol).all())
+    assert len(first_rows) == F.shape[0] - 1
+    assert first_rows == [min(s + max(3 * s, 256), m) for s in prev_supp[:-1]]

@@ -307,7 +307,8 @@ def _lazy_a_scan(F, L, V, support, keys, R_scale, M_prev, M, state=None):
     idx0 = torch.unique(torch.cat((support, keys.argmax().unsqueeze(0))))
     W0 = torch.linalg.solve_triangular(L.mT, F[idx0], upper=True, left=False)
     best = (W0 @ V).square().sum(1).max()
-    idx = torch.nonzero(R_scale * keys * one_plus_eta >= best / (1.0 + eps_a), as_tuple=False).flatten()
+    thr = float(best) / ((1.0 + eps_a) * R_scale * one_plus_eta) * (1.0 - 8.0 * _F64_U)
+    idx = torch.nonzero(keys >= thr, as_tuple=False).flatten()
     if idx.numel() > F.shape[0] // 2:
         state["P"], state["n"] = 1.0, 0
         W = torch.linalg.solve_triangular(L.mT, F, upper=True, left=False)

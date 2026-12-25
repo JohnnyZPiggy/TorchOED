@@ -23,7 +23,7 @@ def test_screen_lev_exact_oracle() -> None:
     local = torch.full((2,), (1.0 + h**2) ** 2, dtype=torch.float64)
     bounds = torch.ones(2, dtype=torch.float64)
     lam = torch.tensor([0.5, 0.5], dtype=torch.float64)
-    mask = _maximin_screen_lev(sens, values, local, bounds, lam, lev)
+    mask = _maximin_screen_lev(sens, values, local, bounds, lam, lambda idx: lev[:, idx])
     assert not bool(mask[0]) and not bool(mask[1])
     assert bool(mask[2])
 
@@ -52,5 +52,33 @@ def test_screen_lev_random_safety(crit: str) -> None:
         sens = torch.einsum("kmi,kij,kmj->km", Mf, B, Mf)
     local = values * ref["worst_efficiency_lower"]
     bounds = torch.ones(3, dtype=torch.float64)
-    mask = _maximin_screen_lev(sens, values, local, bounds, lam, lev)
+    mask = _maximin_screen_lev(sens, values, local, bounds, lam, lambda idx: lev[:, idx])
     assert not bool((mask & (w_ref > 1e-7)).any())
+
+
+def test_screen_lev_lazy_equivalence_oracle() -> None:
+    gen = torch.Generator().manual_seed(1)
+    F = torch.randn((3, 200, 2), generator=gen, dtype=torch.float64)
+    w = torch.full((200,), 1.0 / 200.0, dtype=torch.float64)
+    M = torch.einsum("kmi,m,kmj->kij", F, w, F)
+    Minv = torch.linalg.inv(M)
+    values = Minv.diagonal(dim1=-2, dim2=-1).sum(-1)
+    Mf = torch.einsum("kij,kmj->kmi", Minv, F)
+    sens = Mf.square().sum(-1)
+    lev = (F * Mf).sum(-1)
+    local = values * 0.9
+    bounds = torch.ones(3, dtype=torch.float64)
+    lam = torch.tensor([0.2, 0.3, 0.5], dtype=torch.float64)
+    C = (lam * values / local).sum()
+    S = ((lam / local)[:, None] * sens).sum(0).max()
+    T = (values / (bounds * local)).max()
+    Bl = C * C / S
+    G = (T - Bl).clamp_min(0.0)
+    first = (sens / (bounds * local)[:, None]).amax(0).sqrt()
+    thr = Bl.sqrt() * (1.0 - 1e-12)
+    expected = first + (G * lev.amax(0)).sqrt() < thr
+    seen: list[torch.Tensor] = []
+    mask = _maximin_screen_lev(sens, values, local, bounds, lam, lambda idx: (seen.append(idx.clone()), lev[:, idx])[1])
+    assert torch.equal(mask, expected)
+    assert len(seen) == 1
+    assert torch.equal(seen[0], torch.nonzero(first < thr).flatten())

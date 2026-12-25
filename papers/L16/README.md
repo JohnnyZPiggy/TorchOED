@@ -34,7 +34,7 @@
 
 ## M2 case — plausible distinct contribution
 
-**Claim:** Same-host phase-split profiling on the frozen `S1-M2` benchmark (`m = 1,000,001`) shows that pure-PyTorch float64 certified maximin designs accelerate on Tesla T4 for D (`screen=True`: `12.781 s` CUDA vs `28.870 s` 1-thread CPU, `0.669×` vs `screen=False`), while remaining bottlenecked on CPU-bound phases for A — where warm-starting the active-set sub-solves cuts `solve_sub` from `16.160 s` to `6.010 s` (`0.372×`, iterations `181 → 70`) and leaves `_maximin_ratio_certified_a` (`4.839 s`, `33.3%` of outer time) as the largest remaining outer phase.
+**Claim:** Same-host phase-split profiling on the frozen `S1-M2` benchmark (`m = 1,000,001`) shows that pure-PyTorch float64 certified maximin designs accelerate on Tesla T4 for D (`screen=True`: `12.781 s` CUDA vs `28.870 s` 1-thread CPU, `0.669×` vs `screen=False`), while remaining bottlenecked on CPU-bound phases for A — where warm-starting the active-set sub-solves cuts `solve_sub` from `16.160 s` to `6.010 s` (`0.372×`, iterations `181 → 70`) while `solve_sub` (`41.3%` of outer) and `_maximin_ratio_certified_a` (`4.839 s`, `33.3%` of outer, unchanged from #2274) remain the two largest outer phases.
 
 **Closest prior work (from `AUDIT.md`):**
 - **Item 8 — Harman, Filová & Richtárik (2020):** randomized exchange (`REX`) for large candidate sets on CPU (`OptimalDesign`); no GPU kernels, maximin phase-split profiling, or outward float64 lazy-scan certification.
@@ -42,7 +42,7 @@
 - **Item 14 — Mirzasoleiman, Bilmes & Leskovec (2020):** coreset data selection (`CRAIG`) via submodular maximization; no OED optimality certificates or GPU-specific algorithms.
 
 **Evidence:**
-- Certified lazy GPU/CPU D and A comparison ([`reports/s1-certified-lazy-gpu/summary.md`](../../reports/s1-certified-lazy-gpu/summary.md), Issue #2204, PR #2204, `477172fa`): `screen=True/False` `0.669×` CUDA on S1-M2 D (`12.781 s` CUDA vs `28.870 s` 1-thread CPU); CUDA A `82.685 s` vs `55.072 s` 1-thread CPU.
+- Certified lazy GPU/CPU D and A comparison ([`reports/s1-certified-lazy-gpu/summary.md`](../../reports/s1-certified-lazy-gpu/summary.md), Issue #2185, PR #2204, `477172fa`): `screen=True/False` `0.669×` CUDA on S1-M2 D (`12.781 s` CUDA vs `28.870 s` 1-thread CPU); CUDA A `82.685 s` vs `55.072 s` 1-thread CPU.
 - Outer-loop phase profile of S1-M2 CUDA A ([`reports/s1-cuda-a-outer-profile/summary.md`](../../reports/s1-cuda-a-outer-profile/summary.md), Issue #2259, PR #2274, `c8f51a5`): total wall `71.036 s`, `_maximin_locals` `46.084 s`, outer `24.952 s`, `solve_sub` `16.160 s` (`64.8%` of outer, CPU-bound), `_maximin_ratio_certified_a` `4.837 s` (`19.4%` of outer).
 - Warm-started S1-M2 CUDA A outer profile and S1-M1/M2 CPU I §324 lazy on/off ([`reports/s1-warm-lazy-i/summary.md`](../../reports/s1-warm-lazy-i/summary.md), Issue #2287, stacked PR #2314, head `689830ca`): CUDA A wall `42.216 s` (CPU `42.031 s`), outer `14.549 s`, `solve_sub` `6.010 s` (`41.3%` of outer, `0.372×` of #2274), iterations `70` (vs `181`), `ratio_bound_certified = 0.999999257327021` (P1 HIT, P2 HIT); `_maximin_ratio_certified_a` `4.839 s` (`33.3%` of outer); CPU I S1-M2 lazy on `220.590 s` (CPU `219.519 s`) vs lazy off `234.538 s` (CPU `233.279 s`, `0.941×`, P3 MISS), `lazy_evals = [1000001, 78911, 52964]`, max diff `3.331e-16` (P4 HIT).
 

@@ -3,6 +3,8 @@
 \linespread{0.94}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage{enumitem}
 \setlist{itemsep=1.5pt,topsep=2pt,parsep=0pt}
@@ -169,7 +171,7 @@ For $k \ge 8$, the right-hand side is strictly positive (at $k=8$, $(7-\log 8)/2
 \emph{(c)} For fixed $\lambda > 0$, $\log(1 + p\mathcal{L}) \to 0$ pointwise as $p \to 0$ and is dominated for $p \in (0,1)$ by $\log 2 + (\log\mathcal{L})_+ \in L^1(Q_\lambda)$. By dominated convergence, $\E_{Q_\lambda}[\log(1+p\mathcal{L})] \to 0$, so \eqref{eq:kl-identity}--\eqref{eq:dm-bound} imply $I_\lambda/p \to \KL(Q_\lambda \,\|\, P) = (\lambda - 1 - \log\lambda)/2$. In the \S290(a) family, $c(1/200) = c(200) > c(50)$, so the surrogate selects $\lambda_1 = 1/200$ for all $p$, yielding \eqref{eq:s290-limit}.
 \end{proof}
 
-Table~\ref{tab:s290-finite-p} records the finite-$p$ values of $r$ in the \S290(a) family alongside the asymptotic limit. Convergence is notably slow: even at $p = 10^{-6}$, $r$ remains nearly three times its limiting value.
+Table~\ref{tab:s290-finite-p} records the finite-$p$ values of $r$ in the \S290(a) family alongside the asymptotic limit. Convergence is notably slow: even at $p = 10^{-6}$, $r$ remains nearly three times its limiting value. Figure~\ref{fig:surrogate-failure} plots both the Theorem~\ref{thm:impossibility}(b) analytical upper bound with the \S298(d) quadrature points and the \S290(a) finite-$p$ trajectory.
 
 \begin{table}[ht]
 \centering
@@ -182,6 +184,46 @@ $r$ & 0.4606 & 0.2732 & 0.2069 & 0.1731 & 0.1136 & 0.0958 & 0.0954427 \\ % src: 
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.6cm,
+  xlabel={Integer parameter $k$ (dimensionless)},
+  ylabel={Regret ratio $r$ (dimensionless)},
+  xmin=6, xmax=130, ymin=0, ymax=1.0,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north east, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(a) Theorem~\ref{thm:impossibility}(b) bound}
+]
+\addplot[black, solid, thick] table[x=k, y=bound, col sep=comma] {figures/fig1_bound.csv};
+\addlegendentry{Upper bound \eqref{eq:inf-zero}}
+\addplot[black, only marks, mark=*, mark size=2.2pt] table[x=k, y=r, col sep=comma] {figures/fig1_quad.csv};
+\addlegendentry{40-digit quad.\ (\S298(d))}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.6cm,
+  xlabel={Prior skew $\log_{10} p$ (dimensionless)},
+  ylabel={Regret ratio $r$ (dimensionless)},
+  xmin=-104, xmax=0, ymin=0, ymax=0.52,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(b) \S290(a) finite-$p$ ratios}
+]
+\addplot[black, solid, thick, mark=square*, mark size=1.8pt] table[x=log10p, y=r, col sep=comma] {figures/fig1_finite_p.csv};
+\addlegendentry{Finite-$p$ $r$ (\S298(c))}
+\addplot[black!70, dashed, thick, domain=-104:0] {0.0954427};
+\addlegendentry{Limit $0.0954427$}
+\end{axis}
+\end{tikzpicture}
+\caption{Surrogate failure for $K=2$ zero-mean Gaussian candidates (Theorem~\ref{thm:impossibility}). (a)~Analytical upper bound \eqref{eq:inf-zero} for integer $k \in [8,128]$ (computed in \texttt{figures/make\_data.py}) and the three 40-digit \texttt{mpmath} quadrature values $r = 0.37296, 0.20421, 0.11529$ at $k=8,16,32$ (gate \texttt{docs/P16\_GATE.md}~\S298(d)). (b)~Finite-$p$ ratios for the \S290(a) family ($\lambda_1=1/200$, $\lambda_2=50$, $N=1$) against $\log_{10} p$ with the proved limit $0.0954427$ (gate~\S298(c)). Panel~(a) shows a proved upper bound plus high-precision quadrature points (not MC); panel~(b) shows high-precision quadrature values (not interval-certified).}\label{fig:surrogate-failure}
+\end{figure}
 
 \begin{remark}[Qualitative necessity of prior-dependent decay]\label{rem:decay}
 The general nonuniform-prior allocation guarantee $c(K, \pi_{\min})$ in Proposition~\ref{prop:nonuniform}(b) below decays as $1/(2\log(1/\pi_{\min}))$ when $\pi_{\min} \to 0$. Theorem~\ref{thm:impossibility}(b) shows that \emph{some} decay to $0$ as $\pi_{\min} \to 0$ is qualitatively necessary even for $K=2$ scalar Gaussian models. Whether the logarithmic rate is sharp remains open.
@@ -349,6 +391,7 @@ All results in this section are conditional on \texttt{float64} arithmetic (Rema
 \paragraph{$K=2$ nonuniform-prior sweep (\texttt{s-rq2-nonuniform}, Gauss--Legendre quadrature).}
 Table~\ref{tab:s-rq2-nonuniform} summarizes 61 families (family~0 is \S290(a), plus 60 random families) across $7$ priors $p \in [10^{-5}, 0.5]$ ($305$ cells per prior). Here $r$ is computed by float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c); not interval-certified) rather than Monte Carlo. The worst observed cell is family~28 (\texttt{rand\_28}, $T=2$, $d=1$, $N=1$, $p=10^{-5}$, $\lambda = [[10.783051454817663],[0.0880697238922698]]$, $\nL=[0,1]$, $n^*=[1,0]$), with $r = 0.261980$, certificate $0.051182$, and guarantee $0.047410$. % src: reports/s-rq2-nonuniform/summary.md@Worst cell
 Pre-registered predictions P1--P3 (the proved \S296/\S297 inequalities) and P5 (median $r \ge 0.99$ for $p \ge 0.1$) were HIT; open hypothesis P4 ($\min r \ge 0.40$ for every $p$) was a \textbf{MISS} ($\min r = 0.261980 < 0.40$ at $p = 10^{-5}$). % src: reports/s-rq2-nonuniform/summary.md@Predictions
+Figure~\ref{fig:regret-map} plots the exact regret summary statistics against prior skew $p$ alongside the \S296 guarantee and median certificate ratio.
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -367,6 +410,31 @@ $10^{-3}$ & 305 & 0.332969 & 0.477526 & 1.000000 & 0.0984 & 0.679391 & 0.081862 
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=0.72\textwidth, height=5.0cm,
+  xlabel={Prior skew $p$ (dimensionless, log scale)},
+  ylabel={Ratio (dimensionless)},
+  xmin=7e-6, xmax=0.7, ymin=0, ymax=1.06,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=south east, legend style={font=\scriptsize,draw=gray!60,legend columns=2},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize}
+]
+\addplot[black, solid, thick, mark=*, mark size=1.8pt] table[x=p, y=min_r, col sep=comma] {figures/fig2_regret_map.csv};
+\addlegendentry{$\min r$}
+\addplot[black, dashed, thick, mark=square*, mark size=1.7pt] table[x=p, y=q01_r, col sep=comma] {figures/fig2_regret_map.csv};
+\addlegendentry{1\% quantile of $r$}
+\addplot[black!75, dashdotted, thick, mark=triangle*, mark size=2.1pt] table[x=p, y=median_cert_over_r, col sep=comma] {figures/fig2_regret_map.csv};
+\addlegendentry{median cert/$r$}
+\addplot[black!60, dotted, very thick, mark=diamond*, mark size=2.0pt] table[x=p, y=guarantee, col sep=comma] {figures/fig2_regret_map.csv};
+\addlegendentry{\S296 guarantee}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Exact $K=2$ nonuniform-prior regret map across 61 families (305 cells per prior; CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Source: \texttt{reports/s-rq2-nonuniform/results.json} (\texttt{per\_p}). Values of $r$ are float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c), not interval-certified, not MC); \texttt{guarantee} and \texttt{cert} are proved \S296 bounds evaluated in float64 without outward widening.}\label{fig:regret-map}
+\end{figure}
 
 \paragraph{$K=3$ skewed-prior sweep and \S305 global bound (\texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}).}
 The $K=3$ benchmark freezes 40 random families across 5 priors $\pi = (1-2p, p, p)$ with $p \in \{10^{-4}, 10^{-3}, 10^{-2}, 0.1, 1/3\}$ and $N \in \{1,2,4\}$ ($600$ cells total; $120$ per prior). Because no 1-D Fourier integral exists for $K=3$, the baseline sweep uses common-random-number Monte Carlo with $R = 20{,}000$ draws per hypothesis: letting $\hat{I}(a) = \sum_k \pi_k \bar{v}_{a,k}$ and $a^* = \arg\max_a \hat{I}(a)$, it computes
@@ -412,7 +480,7 @@ Applying Theorem~\ref{thm:cert} and Propositions~\ref{prop:second-order}--\ref{p
 \item \textbf{\texttt{cert6} (combined + targeted $2^{18}$ \S330 re-run):} Taking the per-cell maximum over \texttt{cert}--\texttt{cert5} via Lemma~\ref{lem:combine} gave $\rhocomb$ with minimum ratio $\rhocomb/\rhat = 0.546528$ and median $0.995784$. A targeted $2^{18}$ re-run of 20 weak $D=2$ cells yielded $\rhofinal$ with $\rhofinal \le \rhat + 3\ser$ in $600/600$ cells and $0$ empty intersections (P1--P3 PASS; P4 FAIL, see Section~\ref{sec:num-neg}). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
 \end{itemize}
 
-Tables~\ref{tab:cert6-main} and~\ref{tab:cert6-sources} present the combined 600-cell results and source counts from \texttt{cert6}, and Table~\ref{tab:cert6-worst10} lists the 10 worst cells.
+Tables~\ref{tab:cert6-main} and~\ref{tab:cert6-sources} present the combined 600-cell results and source counts from \texttt{cert6}, Figure~\ref{fig:cert6-ecdf} plots the corresponding empirical CDFs by dimension $D$, and Table~\ref{tab:cert6-worst10} lists the 10 worst cells.
 
 \begin{table}[ht]
 \centering
@@ -436,6 +504,59 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.0cm,
+  xlabel={Certified ratio $\rhofinal/\rhat$ (dimensionless)},
+  ylabel={Empirical CDF (fraction of cells)},
+  xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(a) \texttt{cert6} final ratio $\rhofinal/\rhat$}
+]
+\addplot[const plot, black, solid, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_final_d1.csv};
+\addlegendentry{$D=1$ ($n=100$)}
+\addplot[const plot, black, dashed, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_final_d2.csv};
+\addlegendentry{$D=2$ ($n=200$)}
+\addplot[const plot, black!70, dashdotted, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_final_d4.csv};
+\addlegendentry{$D=4$ ($n=200$)}
+\addplot[const plot, black!55, dotted, very thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_final_d8.csv};
+\addlegendentry{$D=8$ ($n=100$)}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.0cm,
+  xlabel={Ratio $\rho/\rhat$ (dimensionless)},
+  ylabel={Empirical CDF (fraction of cells)},
+  xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(b) \texttt{cert} (\S326) vs.\ \texttt{cert6} $\rhocomb$}
+]
+\addplot[const plot, black, solid, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_comb_d1.csv};
+\addlegendentry{\texttt{cert6} $D=1$}
+\addplot[const plot, black, dashed, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_comb_d2.csv};
+\addlegendentry{\texttt{cert6} $D=2$}
+\addplot[const plot, black!70, dashdotted, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_comb_d4.csv};
+\addlegendentry{\texttt{cert6} $D=4$}
+\addplot[const plot, black!55, dotted, very thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_comb_d8.csv};
+\addlegendentry{\texttt{cert6} $D=8$}
+\addplot[const plot, black!45, solid, thin] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d1.csv};
+\addlegendentry{\texttt{cert} (\S326)}
+\addplot[const plot, black!45, dashed, thin, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d2.csv};
+\addplot[const plot, black!40, dashdotted, thin, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d4.csv};
+\addplot[const plot, black!35, dotted, thick, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d8.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Empirical CDFs over the 600 frozen $K=3$ cells grouped by dimension $D \in \{1,2,4,8\}$ (CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Sources: \texttt{reports/s-rq2-small-n-cert6/results.json} (\texttt{rows}) and \texttt{reports/s-rq2-small-n-cert/results.json} (\texttt{rows}). (a)~Final combined bound $\rhofinal/\rhat$ from \texttt{cert6}. (b)~Progression from \texttt{cert} (\S326 only, thin grey curves, matching line style per $D$) to \texttt{cert6} $\rhocomb$ (thick black curves). Numerators are float64 certified measurements with $1\pm 10^{-12}$ outward widening (not interval arithmetic); denominators $\rhat$ are Monte Carlo estimates ($R=20{,}000$).}\label{fig:cert6-ecdf}
+\end{figure}
 
 \begin{table}[ht]
 \centering

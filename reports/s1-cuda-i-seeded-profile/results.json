@@ -1,0 +1,129 @@
+{
+  "issue": 2347,
+  "environment": {
+    "gpu": "Tesla T4",
+    "cuda": "13.0",
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "s1_check": "Verified 5 frozen S1 inputs."
+  },
+  "colab": {
+    "session": "s2347",
+    "cu_balance_before": 299.81,
+    "cu_balance_after": 299.46,
+    "cu_used_task": 0.35,
+    "cu_usage_rate_hr": 1.32,
+    "cu_month_approx": 152.83,
+    "cu_month_budget": 200.0,
+    "active_assignments_after_stop": 0,
+    "artifact_dir_wsl": "~/sae-runs/2347/",
+    "artifact_sha256": {
+      "sha_80afc352.json": "5df6945d234b0a28027754a69e650f6ff1cf8b45ce3de116e2449e25d7a5761b",
+      "sha_f2d098ee.json": "bb396b814f3da395a07073d27616ec31c7c407055dbb0f60070868f10c3e8843",
+      "sha_main.json": "7711f69011a0aa8ba502ae9a22da764dc720b43de401bae394db48616fb40adf"
+    }
+  },
+  "runs": {
+    "sha_80afc352": {
+      "label": "sha_80afc352",
+      "sha": "80afc352d9c0b39f4be6144cdba58c622338da42",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 40.19602889399994,
+      "cpu_s": 39.944571268999994,
+      "wrapped_s": {
+        "locals_s": 18.28099338100003,
+        "screen_i_s": 0.021189526000057413,
+        "cert_i_s": 6.008071832999917
+      },
+      "reason": "certified",
+      "iterations": 82,
+      "screened": 0,
+      "ratio_bound_certified": 0.9999999051106842,
+      "worst_efficiency_lower": 0.6171698594958371
+    },
+    "sha_f2d098ee": {
+      "label": "sha_f2d098ee",
+      "sha": "f2d098eeaa5864348ef5b5613234dc93484a39ba",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 26.48017673800007,
+      "cpu_s": 26.280242429000005,
+      "wrapped_s": {
+        "locals_s": 11.27503501700005,
+        "screen_i_s": 0.019490927999981977,
+        "cert_i_s": 6.043619662999959
+      },
+      "reason": "certified",
+      "iterations": 47,
+      "screened": 0,
+      "ratio_bound_certified": 0.9999990560860895,
+      "worst_efficiency_lower": 0.6171698421914982
+    },
+    "sha_main": {
+      "label": "sha_main",
+      "sha": "13ce3310a377df713b4c063bcd25481f7b70a567",
+      "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+      "gpu": "Tesla T4",
+      "python": "3.13.18",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "threads": 1,
+      "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+      "wall_s": 25.38056738099999,
+      "cpu_s": 25.205159811999998,
+      "wrapped_s": {
+        "locals_s": 11.037714358000017,
+        "screen_i_s": 0.01798509400009607,
+        "screen_lev_s": 0.016210026000067046,
+        "cert_i_s": 6.072048163999966
+      },
+      "reason": "certified",
+      "iterations": 47,
+      "screened": 67113,
+      "ratio_bound_certified": 0.9999990560860895,
+      "worst_efficiency_lower": 0.6171698421914982
+    }
+  },
+  "profiler_status": "NOT_RUN (torch.profiler full-run trace hit SIGKILL / OOM on T4 VM RAM; wrapped function timings succeeded on all 3 SHAs)",
+  "derived": {
+    "wall_f2d098ee_over_80afc352": 0.6587759404748752,
+    "wall_main_over_f2d098ee": 0.9584742440399918,
+    "rb_spread": 8.490245946290997e-07,
+    "main_outside_locals_s": 14.342853022999975,
+    "main_cert_i_frac_of_outside_locals": 0.4233500931971432
+  },
+  "predictions": {
+    "P1": {
+      "rule": "CUDA wall f2d098ee / 80afc352 <= 0.8",
+      "value": 0.6587759404748752,
+      "pass": true
+    },
+    "P2": {
+      "rule": "reason == 'certified' on all 3 and ratio_bound_certified within 1e-6",
+      "rb_spread": 8.490245946290997e-07,
+      "pass": true
+    },
+    "P3": {
+      "rule": "CUDA wall main / f2d098ee <= 1.05",
+      "value": 0.9584742440399918,
+      "pass": true
+    },
+    "P4": {
+      "rule": "one op or wrapped function >= 30% of time outside _maximin_locals",
+      "function": "_maximin_ratio_certified_i",
+      "value": 0.4233500931971432,
+      "pass": true
+    }
+  }
+}

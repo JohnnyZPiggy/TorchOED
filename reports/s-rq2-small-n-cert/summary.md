@@ -1,9 +1,9 @@
 # Gate §326 Certified Small-N Regret Ratio on 600 Frozen K = 3 Cells (#2304)
 
-- **Code SHA run:** `225c69a49565886f75180ab266cdb41d2b16aaf1` (after committing §326 verbatim to `docs/P16_GATE.md`, LF SHA-256 `b6bede7bc81fa5293d819f679e4da7a9385c6487a1292815c7c18f090a18933f`, and `PREDICTIONS.md` separately before `run.py`)
+- **Code run:** `run.py` as committed in this PR (uncommitted working tree at run time; `results.json` `git_sha` = `225c69a49565886f75180ab266cdb41d2b16aaf1`, the predictions commit), command `python reports/s-rq2-small-n-cert/run.py 262144`.
 - **Host / environment:** Windows `AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`, Python `3.14.6`, PyTorch `2.15.0+cpu`, `torch.set_num_threads(1)`.
 - **Total script time (`D2_BUDGET = 262144 = 2^18`):** **395.06 s wall** / **392.44 s CPU** (within the 30-min cap).
-  - *Budget note:* The initial run at `D2_BUDGET = 2^20` reached `400/600` cells at `1698.7 s` (projected > 30 min), so per Issue #2304 it was stopped and re-run once with `D2_BUDGET = 2^18` (`262144`).
+  - *Budget note:* The initial run at `D2_BUDGET = 2^20` reached `400/600` cells at `1698.7 s` wall time (projected > 30 min), so per Issue #2304 it was stopped and re-run once with `D2_BUDGET = 2^18` (`262144`). The partial `2^20` run was discarded; P1–P4 are scored on the `2^18` run only.
 - **Sanity check (`I_lo(n_L) ≤ i_L + 3·se_L` for `D ≤ 2`):** **0 violations** (300/300 cells pass).
 - **Numerical note:** When `m_l == 0` in a wide cell, `log(u_k / m_l) = +inf` falls back to the §326 (c) pointwise cap `sum pi_k u_k log(1/pi_k)`; when any `l_k == 0`, the cell lower bound safely falls back to `0.0`. Results are float64 measurements (conditional on float64 arithmetic), not outward-rounded interval arithmetic.
 
@@ -38,6 +38,8 @@
 | 1 | 100 | 65,536 (`2^16`) | 0.00095 | 0.48306 | 6.78485 | 1/100 | 14/100 |
 | 2 | 200 | 262,144 (`2^18`) | 0.14215 | 1.38543 | 116.58583 | 0/200 | 0/200 |
 
+Note: `enc_widths` in `results.json` lists only the 300 enclosures at `n_L` (950 were computed).
+
 ## Prediction Results
 
 - **P1:** **HIT** — median `ρ_cert / r̂` at `p = 1e-4` is **`0.4002 ≥ 0.35`** (vs `0.3107` in #2151).
@@ -52,6 +54,6 @@ Wait for `[Math] #2308` (second-order D = 2 cell enclosure): the first-order §3
 ## Report File LF SHA-256
 
 - `reports/s-rq2-small-n-cert/PREDICTIONS.md`: `36ed9a27cc749ba944d8a75ba1b8621b9ce57c0b03d75196336ded2a70d349b1`
-- `reports/s-rq2-small-n-cert/run.py`: `d03884ed26385dc59dad838803bbe2c868bb4496ffa532a33309feea9f86f620`
+- `reports/s-rq2-small-n-cert/run.py`: `abf22862a8e07c5c3e8d2aef3d4967a574aaa011a74d07ba9981b71bd86bf300`
 - `reports/s-rq2-small-n-cert/results.json`: `324bbd3aed81e3ab5c478b01525d83ddd1be63d3134508037ed77fb1c3c9da8e`
 - `reports/s-rq2-small-n-cert/summary.md`: `<self>`

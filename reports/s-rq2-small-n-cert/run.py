@@ -1,6 +1,5 @@
 """Gate §326 certified small-N regret ratio on the 600 frozen K=3 cells (#2304)."""
 from __future__ import annotations
-
 import importlib.util, itertools, json, math, platform, sys, time
 from pathlib import Path
 import torch

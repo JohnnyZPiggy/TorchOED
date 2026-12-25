@@ -53,8 +53,14 @@
     "ratio_bound_certified": 0.9999990560860895,
     "worst_efficiency_lower": 0.6171698421914982
   },
+  "predictions": {
+    "P1": "MISS",
+    "P2": "NOT_RUN",
+    "P3": "MISS"
+  },
   "profile": {
-    "status": "OK",
+    "status": "NOT_RUN",
+    "reason": "schedule changed from the specified wait=3 to wait=0 after the solve took 3 outer rounds; key_averages() held only cudaDeviceSynchronize",
     "step_wrapper": "torchoed.solvers.maximin._maximin_interior",
     "schedule": "wait=0, warmup=1, active=2 (wait=3 captured 0 steps because solve took 3 outer rounds)",
     "steps": 3,

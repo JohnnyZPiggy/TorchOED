@@ -7,7 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(REPO_ROOT),
 _sp = importlib.util.spec_from_file_location("s329_run", REPO_ROOT / "reports/s-rq2-small-n-cert3/run.py")
 s329 = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(s329)
 s328, s326, OUT_DIR = s329.s328, s329.s326, Path(__file__).resolve().parent
-PREV_329, D2_BUDGET = REPO_ROOT / "reports/s-rq2-small-n-cert3/results.json", (int(sys.argv[1]) if len(sys.argv) > 1 else (1 << 18))
+PREV_329, D2_BUDGET = REPO_ROOT / "reports/s-rq2-small-n-cert3/results.json", (int(sys.argv[1]) if len(sys.argv) > 1 else (1 << 14))
 _EMPTY, _USE_330, _LAST_APP, _LAST_TIGHT = 0, True, None, None
 def _cpu_model() -> str:
     p = Path("/proc/cpuinfo")
@@ -86,7 +86,7 @@ def _enclose_track(diag, prior, H, pair_lo, budget, marks=()):
         app, tight = torch.cat((app[keep], _LAST_APP), 0), torch.cat((tight[keep], _LAST_TIGHT), 0)
     return slo, shi, int(z.shape[0]), rw, int(app.sum().item()), int(tight.sum().item()), mr, f1
 def _checks():
-    g, max_rel, max_gl, n_ok = torch.Generator().manual_seed(2330), 0.0, 0.0, 0
+    g, max_rel, max_norm, max_gl, n_ok = torch.Generator().manual_seed(2330), 0.0, 0.0, 0.0, 0
     while n_ok < 1000:
         diag = torch.exp(torch.empty(3, 2).uniform_(-2.0, 2.0, generator=g)).to(torch.float64); inv_d = 1.0 / diag
         lck = -0.5 * (2 * math.log(2.0 * math.pi) + diag.log().sum(dim=1))
@@ -102,7 +102,8 @@ def _checks():
         Bab = c[:, None] * c[None, :] * J0[:, :, 0] * J0[:, :, 1]
         Xab = torch.stack([c[:, None] * c[None, :] * (J1[:, :, 0] - z[0, 0] * J0[:, :, 0]) * J0[:, :, 1], c[:, None] * c[None, :] * (J1[:, :, 1] - z[0, 1] * J0[:, :, 1]) * J0[:, :, 0]], dim=-1)
         t = torch.eye(3, dtype=torch.float64) - prior[None, :]; Dc, Mc = torch.einsum("ka,kb,ab->k", t, t, Bab), torch.einsum("ka,kb,abd->kd", t, t, Xab)
-        max_rel = max(max_rel, float(((Dq[0] * e2s - Dc).abs() / Dc.abs().clamp_min(1e-30)).max()), float(((Mq[0] * e2s - Mc).abs() / Mc.abs().clamp_min(1e-30)).max()))
+        Dqc, Mqc = Dq[0] * e2s, Mq[0] * e2s; max_rel = max(max_rel, float(((Dqc - Dc).abs() / Dc.abs().clamp_min(1e-30)).max()), float(((Mqc - Mc).abs() / Mc.abs().clamp_min(1e-30)).max()))
+        max_norm = max(max_norm, float(((Dqc - Dc).abs() / torch.maximum(Dc.abs(), Dqc.abs()).clamp_min(1e-30)).max()), float(((Mqc - Mc).abs().amax(dim=-1) / torch.maximum(Mc.abs().amax(dim=-1), Mqc.abs().amax(dim=-1)).clamp_min(1e-30)).max()))
         max_gl = max(max_gl, float(((Dq - D16).abs() / D16.abs().clamp_min(1e-30)).max()), float(((Mq - M16).abs() / M16.abs().clamp_min(1e-30)).max())); n_ok += 1
     ok_cnt, min_slack, pts, wts = 0, float("inf"), _GL16_2[0], _GL16_2[1]
     for idx in range(200):
@@ -121,7 +122,7 @@ def _checks():
         ref = float((wts[None, :] * (0.5 * h[:, None]).pow(2) * (prior[None, None, :] * lf.exp() * (lf - torch.logsumexp(prior.log()[None, None, :] + lf, dim=2, keepdim=True))).sum(dim=2)).sum())
         lv, hv = float(lo[0]), float(hi[0])
         if bool(ok[0]) and lv <= ref <= hv: ok_cnt += 1; min_slack = min(min_slack, min(ref - lv, hv - ref) / max(hv - lv, 1e-300))
-    return {"n_cells": n_ok, "max_rel_diff_closed_form": max_rel, "max_rel_diff_gl16": max_gl}, {"n_cubes": 200, "contained": ok_cnt, "min_slack_frac": min_slack}
+    return {"n_cells": n_ok, "max_norm_diff_closed_form": max_norm, "max_rel_diff_closed_form": max_rel, "max_rel_diff_gl16": max_gl}, {"n_cubes": 200, "contained": ok_cnt, "min_slack_frac": min_slack}
 def main() -> None:
     global _EMPTY, _USE_330
     _EMPTY, _USE_330, prev, enc_all = 0, True, json.loads(PREV_329.read_text(encoding="utf-8")), []
@@ -154,7 +155,6 @@ def main() -> None:
            "d2_tightest_330_frac": d2_ti / d2_tot if d2_tot else 0.0, "q4_prime": q4, "q4_i_ref_mpmath": ref_i, "q4_i_contains_ref": {k: v["I_lo"] <= ref_i <= v["I_hi"] for k, v in q4["i"].items()},
            "lo_active": res["lo_active"], "hi_active": res["hi_active"], "sanity_violations": res["sanity_violations"], "enc_widths_nL": res["enc_widths"], "enc_widths_all": enc_all, "rows": rows}
     (OUT_DIR / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("PREDS:", preds, f"hits={d2_h}/{d2_ph} d2_med={d2_m:.6g} tight={d2_ti}/{d2_tot} mom_cf={mom_chk['max_rel_diff_closed_form']:.2e} mom_gl16={mom_chk['max_rel_diff_gl16']:.2e} p5={p5_chk['contained']}/200 wall={out['total_wall_s']:.1f}s cpu={out['total_cpu_s']:.1f}s")
+    print("PREDS:", preds, f"hits={d2_h}/{d2_ph} d2_med={d2_m:.6g} tight={d2_ti}/{d2_tot} mom_norm={mom_chk['max_norm_diff_closed_form']:.2e} mom_cf={mom_chk['max_rel_diff_closed_form']:.2e} mom_gl16={mom_chk['max_rel_diff_gl16']:.2e} p5={p5_chk['contained']}/200 wall={out['total_wall_s']:.1f}s cpu={out['total_cpu_s']:.1f}s")
 
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__": main()

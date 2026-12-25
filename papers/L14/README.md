@@ -2,7 +2,7 @@
 
 **Working title:** *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*
 
-**Status:** first full draft in [main.tex](main.tex) (pending PR, evidence cutoff f50c806d); maturity is decided at Architect review.
+**Status:** first full draft in [main.tex](main.tex) (PR #2376, evidence cutoff f50c806d); maturity is decided at Architect review.
 
 ## Candidate claims (hypotheses, not established contributions)
 

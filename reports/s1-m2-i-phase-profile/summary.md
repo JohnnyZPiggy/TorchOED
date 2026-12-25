@@ -5,6 +5,7 @@
 - **Frozen S1 check (`benchmarks/s1/cases.py --check`):** S1-A1/A2/A3 `[OK]`; S1-M1/M2 `[MISMATCH]` on AMD AVX2 per #2097 (exact output in `results.json`).
 - **Warm-up:** one discarded `S1-M1` maximin I run before timed measurements.
 - **Matrix `B`:** `B_k = I₂ + 0.5·e₁e₁ᵀ`, `maximin_design(F, "I", B=B, method="interior", screen=True)`, lazy on (default `_LAZY_MIN_M`).
+Not comparable 1:1 with #2287 (Colab, verified inputs): S1-M2 I there 220.590 s, 112 iterations, lazy_evals [1000001, 78911, 52964]; here 255.787 s, 229 iterations, [1000001, 79073, 52066] on bit-different (MISMATCH) inputs. The phase shares, not absolute seconds, are the result.
 
 ## Pre-registered Predictions (copied from Issue #2319)
 
@@ -80,6 +81,6 @@ Target **`_maximin_locals`** — the single largest phase on S1-M2 I at **`200.0
 
 ## Report File LF SHA-256
 
-- `reports/s1-m2-i-phase-profile/run.py`: `57342e14f27a0f4a8f5ea718a56f23fee6e0692c8702f6c3f1733c608863a7e8`
+- `reports/s1-m2-i-phase-profile/run.py`: `ed335251d5a863ca432908c12bd4be7315323dd14ddb86dd82eecafa1bdb544e`
 - `reports/s1-m2-i-phase-profile/results.json`: `b2f585d64c2b01224c966d7422176ee8e8380ec2ef63e38bcd5a6feefd69be46`
 - `reports/s1-m2-i-phase-profile/summary.md`: `<self>`

@@ -16,14 +16,7 @@ ip_mod, mm_mod = outer_mod.ip_mod, outer_mod.mm_mod
 
 
 def _cpu_model() -> str:
-    try:
-        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
-            if line.lower().startswith("model name"):
-                return line.split(":", 1)[1].strip()
-    except OSError:
-        pass
-    out = subprocess.check_output(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"], text=True)
-    return out.splitlines()[0].strip() if out.strip() else "unknown"
+    return next(l.split(":", 1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines() if l.lower().startswith("model name"))
 
 
 def _make_B(k: int) -> torch.Tensor:

@@ -53,6 +53,7 @@
 
 **What is NOT yet shown:**
 - §323 I safe screening removed `0` candidates on S1-M1 and S1-M2 (#2281); `screen=True` did not change the solve.
+- §332 κ-free leverage screening (PR #2344, `e1ffbe1e`) screens 6 711 of 100 001 candidates on S1-M1 I and 70 372 of 1 000 001 (7.04 %) on S1-M2 A with certificates unchanged, but S1-M2 A wall rises 1.070× (AMD host); a screening speed-up is not yet shown.
 - §308 deletion feasibility is negative on S1-M1/M2 (NO at $\delta' \le 10^{-7}$).
 - CUDA A is slower than 1-thread CPU A (#2204: `82.685 s` vs `55.072 s`; #2274 outer-loop profile).
 - No SDP baseline comparison is included yet.

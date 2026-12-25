@@ -4,6 +4,8 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -154,7 +156,7 @@ The proof of Theorem~\ref{thm:coverage}(a) covers the pure greedy phase only; fo
 \section{Failure Regime on Frozen Intent Benchmarks (C1)}
 \label{sec:failure}
 
-Table~\ref{tab:rq1-main} presents the protocol-v2 results on BANKING77 and CLINC150 under \texttt{SmolLM2-135M} (\texttt{reports/s-rq1-diagnostics/summary.md}, \#2024; \texttt{v\_opt} on BANKING77 from \texttt{reports/p14-w87-v/summary.md}, \#1865).
+Table~\ref{tab:rq1-main} presents the protocol-v2 results on BANKING77 and CLINC150 under \texttt{SmolLM2-135M} (\texttt{reports/s-rq1-diagnostics/summary.md}, \#2024; \texttt{v\_opt} on BANKING77 from \texttt{reports/p14-w87-v/summary.md}, \#1865). Figure~\ref{fig:failure-regime} visualizes the accuracy gap relative to \texttt{random} across all four benchmarks and both budgets.
 
 \begin{table}[ht]
 \centering
@@ -187,6 +189,33 @@ CLINC150 & 2000 & \texttt{diversity} & 0.6691 & 1.000 & 0.190 & 1.19 & 1.89 & \t
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=5.2cm,
+  ylabel={Accuracy gap to \texttt{random} (pp)},
+  xmin=0.4, xmax=8.6, ymin=-44, ymax=4,
+  xtick={1,2,3,4,5,6,7,8},
+  xticklabels={B77\\500, B77\\2000, CLINC\\500, CLINC\\2000, DB14\\500, DB14\\2000, LEDG\\500, LEDG\\2000},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major, grid style={dotted,gray!50},
+  legend pos=south east, legend style={font=\scriptsize, draw=gray!60, legend columns=3}
+]
+\addplot[black, only marks, mark=*, mark size=2.3pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=gap_pp, y error=se_pp, col sep=comma] {figures/fig1_failure_logdet.csv};
+\addlegendentry{\texttt{logdet}}
+\addplot[black, only marks, mark=square, mark size=2.3pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=gap_pp, y error=se_pp, col sep=comma] {figures/fig1_failure_diversity.csv};
+\addlegendentry{\texttt{diversity}}
+\addplot[black, only marks, mark=triangle*, mark size=2.6pt, error bars/.cd, y dir=both, y explicit] table[x=x, y=gap_pp, y error=se_pp, col sep=comma] {figures/fig1_failure_vopt.csv};
+\addlegendentry{\texttt{v\_opt} (B77)}
+\draw[black, dashed, thick] (axis cs:0.4,0) -- (axis cs:8.6,0);
+\end{axis}
+\end{tikzpicture}
+\caption{Failure regime under \texttt{SmolLM2-135M} (AMD Ryzen 7 4800H CPU, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 4 threads): held-out accuracy gap to \texttt{random} (percentage points) with $\pm 1$\,SE error bars of the \texttt{random} baseline. Sources: \texttt{reports/s-rq1-diagnostics/results.json} (BANKING77, CLINC150; 5 seeds), \texttt{reports/p14-w87-v/results.json} (\texttt{v\_opt} on BANKING77; 3 seeds), \texttt{reports/s-rq1-prospective/results.json} (DBpedia-14; 5 seeds), and \texttt{reports/s-rq1-prospective-3/results.json} (LEDGAR; 5 seeds). Values are empirical estimates across random baseline seeds (not certified bounds).}\label{fig:failure-regime}
+\end{figure}
 
 On BANKING77, \texttt{logdet} trails \texttt{random} by $-33.2$\,pp ($k=500$) and $-20.0$\,pp ($k=2000$), while \texttt{v\_opt} achieves the lowest V-optimal objective ($\Phi_V = 0.025666$ and $0.011868$) yet still loses to \texttt{random} by $-21.8$\,pp and $-12.2$\,pp, with relative squared norm $2.968\times$ and $2.309\times$ (note: \texttt{p14-w87-v} reports raw $\overline{\|x\|_2^2}$ ratio, shown in the D3 column). % src: reports/p14-w87-v/summary.md@L13; reports/p14-w87-v/summary.md@L21; reports/p14-w87-v/summary.md@L24-L25
 On CLINC150, \texttt{logdet} trails \texttt{random} by $-13.5$\,pp ($k=500$) and $-15.7$\,pp ($k=2000$), and \texttt{diversity} trails by $-14.2$\,pp and $-6.1$\,pp. % src: reports/s-rq1-diagnostics/summary.md@L14-L19; reports/s-rq1-diagnostics/summary.md@L23
@@ -262,6 +291,37 @@ LEDGAR (2000) & 0.4416 & 0.3593 & — & 0.3660 (1.14/1.39) \\ % src: reports/s-r
 \end{tabular}
 \end{table}
 
+Figure~\ref{fig:repairs} compares the accuracy gaps of \texttt{logdet}, \texttt{logdet\_prop} (vs.\ \texttt{strat\_random}), \texttt{logdet\_unit}, and \texttt{logdet\_cap} across the evaluated cells.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=5.0cm,
+  ylabel={Gap to baseline (pp)},
+  xmin=0.4, xmax=8.6, ymin=-36, ymax=4,
+  xtick={1,2,3,4,5,6,7,8},
+  xticklabels={B77\\500, B77\\2000, CLINC\\500, CLINC\\2000, DB14\\500, DB14\\2000, LEDG\\500, LEDG\\2000},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major, grid style={dotted,gray!50},
+  legend pos=south east, legend style={font=\scriptsize, draw=gray!60, legend columns=2}
+]
+\addplot[black, only marks, mark=*, mark size=2.2pt] table[x=x, y=gap_pp, col sep=comma] {figures/fig2_repairs_logdet.csv};
+\addlegendentry{\texttt{logdet} (vs.\ \texttt{random})}
+\addplot[black, only marks, mark=diamond*, mark size=2.4pt] table[x=x, y=gap_pp, col sep=comma] {figures/fig2_repairs_prop.csv};
+\addlegendentry{\texttt{logdet\_prop} (vs.\ \texttt{strat\_random})}
+\addplot[black, only marks, mark=square, mark size=2.2pt] table[x=x, y=gap_pp, col sep=comma] {figures/fig2_repairs_unit.csv};
+\addlegendentry{\texttt{logdet\_unit} (vs.\ \texttt{random})}
+\addplot[black, only marks, mark=triangle*, mark size=2.4pt] table[x=x, y=gap_pp, col sep=comma] {figures/fig2_repairs_cap.csv};
+\addlegendentry{\texttt{logdet\_cap} (vs.\ \texttt{random})}
+\draw[black, dashed, thick] (axis cs:0.4,0) -- (axis cs:8.6,0);
+\end{axis}
+\end{tikzpicture}
+\caption{Comparison of repair attempts under \texttt{SmolLM2-135M} (AMD Ryzen 7 4800H CPU, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 4 threads): held-out accuracy gap (pp) to \texttt{random} (or \texttt{strat\_random} for \texttt{logdet\_prop}). Sources: \texttt{reports/s-rq1-stratified/results.json} (4 cells), \texttt{reports/s-rq1-normalized/results.json} (6 cells), \texttt{reports/s-rq1-leverage-cap/results.json} (8 cells), and baseline \texttt{logdet} from Figure~\ref{fig:failure-regime}. Values are empirical estimates (not certified bounds).}\label{fig:repairs}
+\end{figure}
+
 \subsection{Prospective tests: DBpedia-14 and LexGLUE LEDGAR}
 \label{sec:prospective}
 
@@ -328,6 +388,37 @@ LEDGAR & 2000 & \texttt{diversity} & $-7.49$\,pp (1.24/2.06) & $-1.61$\,pp (1.10
 \bottomrule
 \end{tabular}
 \end{table}
+
+Figure~\ref{fig:diag-scatter} plots the observational association between the D4 leverage ratio and the accuracy gap to \texttt{random} across all 24 $(\text{dataset}, k, \text{selector}, \text{backbone})$ cells.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.76\textwidth, height=5.0cm,
+  xlabel={D4 leverage ratio (dimensionless)},
+  ylabel={Accuracy gap to \texttt{random} (pp)},
+  xmin=1.0, xmax=5.0, ymin=-44, ymax=4,
+  y tick label style={font=\scriptsize},
+  x tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major, grid style={dotted,gray!50},
+  legend pos=south west, legend style={font=\scriptsize, draw=gray!60, legend columns=2}
+]
+\addplot[black, only marks, mark=*, mark size=2.3pt] table[x=d4, y=gap_pp, col sep=comma] {figures/fig3_diag_smol_logdet.csv};
+\addlegendentry{SmolLM2 \texttt{logdet}}
+\addplot[black, only marks, mark=square, mark size=2.2pt] table[x=d4, y=gap_pp, col sep=comma] {figures/fig3_diag_smol_div.csv};
+\addlegendentry{SmolLM2 \texttt{diversity}}
+\addplot[black!65, only marks, mark=triangle*, mark size=2.6pt] table[x=d4, y=gap_pp, col sep=comma] {figures/fig3_diag_minilm_logdet.csv};
+\addlegendentry{MiniLM \texttt{logdet}}
+\addplot[black!65, only marks, mark=diamond, mark size=2.6pt] table[x=d4, y=gap_pp, col sep=comma] {figures/fig3_diag_minilm_div.csv};
+\addlegendentry{MiniLM \texttt{diversity}}
+\draw[black, dashed, thick] (axis cs:1.0,0) -- (axis cs:5.0,0);
+\draw[black!60, dotted, thick] (axis cs:1.5,-44) -- (axis cs:1.5,4);
+\end{axis}
+\end{tikzpicture}
+\caption{D4 leverage ratio versus accuracy gap to \texttt{random} (pp) across 24 $(\text{dataset}, k, \text{selector}, \text{backbone})$ cells (AMD Ryzen 7 4800H CPU, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 4 threads). Sources: \texttt{reports/s-rq1-diagnostics/results.json}, \texttt{reports/s-rq1-prospective/results.json}, \texttt{reports/s-rq1-prospective-3/results.json}, and \texttt{reports/s-rq1-backbone2/results.json}. Dotted vertical line marks the pre-registered $\text{D4} = 1.5$ threshold. This is an observational association across cells, not a causal test; values are empirical estimates (not certified bounds).}\label{fig:diag-scatter}
+\end{figure}
 
 \subsection{Summary of all pre-registered predictions}
 \label{sec:pred-summary}

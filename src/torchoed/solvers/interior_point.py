@@ -14,6 +14,7 @@ from ..certificates.robust import (
     _maximin_screen,
     _maximin_screen_a,
     _maximin_screen_i,
+    _maximin_screen_lev,
     _score_envelope,
 )
 from ..operators.information import weighted_information
@@ -223,12 +224,14 @@ def _maximin_active_set(
         if screen:
             if criterion == "D":
                 drop = _maximin_screen(sens_eval, cert["scenario_values"], local, bounds, lam, p)
-            elif criterion == "A":
-                M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
-                drop = _maximin_screen_a(sens_eval, cert["scenario_values"], local, bounds, lam, M)
             else:
                 M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
-                drop = _maximin_screen_i(sens_eval, cert["scenario_values"], local, bounds, lam, M, B)
+                drop = (_maximin_screen_a(sens_eval, cert["scenario_values"], local, bounds, lam, M)
+                        if criterion == "A" else _maximin_screen_i(sens_eval, cert["scenario_values"], local, bounds, lam, M, B))
+                chol = torch.linalg.cholesky(M)
+                lev = torch.cat([torch.linalg.solve_triangular(chol, F[:, eval_idx[c:c + 100_000]].transpose(-1, -2), upper=False).square().sum(1)
+                                 for c in range(0, int(eval_idx.numel()), 100_000)], dim=1)
+                drop = drop | _maximin_screen_lev(sens_eval, cert["scenario_values"], local, bounds, lam, lev)
             if bool(drop.any()):
                 alive[eval_idx[drop]] = False
                 if s_anc is not None:

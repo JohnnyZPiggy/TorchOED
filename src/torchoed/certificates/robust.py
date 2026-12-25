@@ -188,6 +188,17 @@ def _maximin_screen_i(
     return _maximin_screen_a_ev(sens, values, local, bounds, lam, L, H)
 
 
+def _maximin_screen_lev(sens, values, local, bounds, lam, lev) -> torch.Tensor:
+    """Safe candidate screening for maximin A/I by leverage (§332 (b))."""
+    C = (lam * values / local).sum()
+    S = ((lam / local)[:, None] * sens).sum(0).max()
+    T = (values / (bounds * local)).max()
+    Bl = C * C / S
+    G = (T - Bl).clamp_min(0.0)
+    stat = (sens / (bounds * local)[:, None]).amax(0).sqrt() + (G * lev.amax(0)).sqrt()
+    return stat < Bl.sqrt() * (1.0 - 1e-12)
+
+
 def _maximin_weight_bounds(
     criterion: str, sens: torch.Tensor, values: torch.Tensor, local: torch.Tensor,
     bounds: torch.Tensor, lam: torch.Tensor, ratio_bound: float | torch.Tensor, p: int,

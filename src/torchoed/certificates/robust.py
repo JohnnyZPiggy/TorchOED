@@ -195,8 +195,13 @@ def _maximin_screen_lev(sens, values, local, bounds, lam, lev) -> torch.Tensor:
     T = (values / (bounds * local)).max()
     Bl = C * C / S
     G = (T - Bl).clamp_min(0.0)
-    stat = (sens / (bounds * local)[:, None]).amax(0).sqrt() + (G * lev.amax(0)).sqrt()
-    return stat < Bl.sqrt() * (1.0 - 1e-12)
+    first = (sens / (bounds * local)[:, None]).amax(0).sqrt()
+    thr = Bl.sqrt() * (1.0 - 1e-12)
+    idx = torch.nonzero(first < thr).flatten()
+    mask = torch.zeros_like(first, dtype=torch.bool)
+    if idx.numel() > 0:
+        mask[idx] = first[idx] + (G * lev(idx).amax(0)).sqrt() < thr
+    return mask
 
 
 def _maximin_weight_bounds(

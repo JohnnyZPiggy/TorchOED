@@ -228,10 +228,15 @@ def _maximin_active_set(
                 M = torch.einsum("kmi,m,kmj->kij", F[:, S], ws, F[:, S])
                 drop = (_maximin_screen_a(sens_eval, cert["scenario_values"], local, bounds, lam, M)
                         if criterion == "A" else _maximin_screen_i(sens_eval, cert["scenario_values"], local, bounds, lam, M, B))
-                chol = torch.linalg.cholesky(M)
-                lev = torch.cat([torch.linalg.solve_triangular(chol, F[:, eval_idx[c:c + 100_000]].transpose(-1, -2), upper=False).square().sum(1)
-                                 for c in range(0, int(eval_idx.numel()), 100_000)], dim=1)
-                drop = drop | _maximin_screen_lev(sens_eval, cert["scenario_values"], local, bounds, lam, lev)
+                chol = None
+                def _lev_fn(sel):
+                    nonlocal chol
+                    if chol is None:
+                        chol = torch.linalg.cholesky(M)
+                    sel_eval = eval_idx[sel]
+                    return torch.cat([torch.linalg.solve_triangular(chol, F[:, sel_eval[c:c + 100_000]].transpose(-1, -2), upper=False).square().sum(1)
+                                      for c in range(0, int(sel_eval.numel()), 100_000)], dim=1)
+                drop = drop | _maximin_screen_lev(sens_eval, cert["scenario_values"], local, bounds, lam, _lev_fn)
             if bool(drop.any()):
                 alive[eval_idx[drop]] = False
                 if s_anc is not None:

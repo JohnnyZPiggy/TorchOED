@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Warm-start the maximin active-set interior sub-solves from the previous round's weights and multipliers (`0.5·w0 + 0.5/m`): S1-M1, 1 thread, iterations D 66 → 40, A 157 → 26, I 45 → 68 (I regresses), wall D −19.4 %, A −45.5 %, I +6.2 %, all certified; P5, S RQ3 (PR #2283, merge 855ed338).
+- Record `reports/s1-maximin-i-screen-margin/`: §323 I and §302 A safe screening remove 0 candidates on S1-M1/S1-M2 because the zero-multiplier (T·U·H)² term binds in 57 of 60 scenarios (max c/d ≈ 60–63); P3, S RQ3 (PR #2295, merge 49083147).
+- Record `reports/s-rq1-leverage-cap/`: leverage-capped `logdet` (top 10 % leverage dropped) beats plain `logdet` in 8/8 cells (P2 HIT) but stays within 2 pp of `random` in only 1/8 (P1 MISS) on BANKING77, CLINC150, DBpedia-14 and LEDGAR; negative; S RQ1, P14 (PR #2301, merge c38197d0).
 - Record `reports/s-rq1-prospective-3/`, a third prospective non-intent RQ1 dataset (LexGLUE LEDGAR, cc-by-4.0): `logdet` −9.94 pp (k = 500) and −8.22 pp (k = 2 000) vs `random`, P1 HIT, P2 HIT, P3 4/4 HIT; S RQ1, P14 (PR #2294, merge fdba0026).
 - Record `reports/s-rq1-normalized/`: `logdet` on unit-norm features does not close the gap to `random` (P1 1/6 MISS, P2 5/6 MISS, P3 6/6 HIT) on BANKING77, CLINC150 and DBpedia-14; negative; S RQ1, P14 (PR #2292, merge 5c61a980).
 - Compute the §321 lazy A step factor and `rho_hat` from one SVD per step: S1-A2 9.27 s vs 6.93 s uncertified (1.338×, P1 MISS), S1-A3 1.049× (P2 HIT); the largest scan part is the uncertified-shared residual (67.8 %); P5, S RQ3 (PR #2290, merge fb47992a).

@@ -43,7 +43,7 @@
 
 ## Next change to try
 
-Wait for `[Math] #2309` (gap threshold and sharper positive-multiplier term for §302/§323 screening): on S1 under interior-point solvers, strict `lam > 0` leaves `K₀` empty (`|K₊| = 60`), and tiny near-zero multipliers still hit the `(T·U·H)²` ceiling so the positive-multiplier statistic stays at `1509–3032` even at `tol = 1e-10`. Note that `S1-M1_I_1e-8` and `S1-M1_I_1e-10` hit `max_iter` (400 / 213 iters), so a tighter screening rule needs a sharper bound for *small positive* multipliers, not just exact `lam == 0`.
+Wait for `[Math] #2309` (gap threshold and sharper positive-multiplier term for §302/§323 screening): on S1 under interior-point solvers, strict `lam > 0` leaves `K₀` empty (`|K₊| = 60`), and tiny near-zero multipliers still hit the `(T·U·H)²` ceiling so the positive-multiplier statistic stays at `1509–3032` even at `tol = 1e-10`. Note that `S1-M1_I_1e-8` and `S1-M1_I_1e-10` hit `max_iter` (213 / 400 iters), so a tighter screening rule needs a sharper bound for *small positive* multipliers, not just exact `lam == 0`.
 
 ## Report File LF SHA-256
 

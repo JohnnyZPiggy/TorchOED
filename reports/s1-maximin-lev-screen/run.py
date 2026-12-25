@@ -14,7 +14,7 @@ for _p in (str(REPO_ROOT), str(SRC_OVERRIDE)):
 
 from benchmarks.s1.cases import load_case
 from torchoed import maximin_design
-import torchoed.certificates.robust as rob
+import torchoed.solvers.interior_point as ip
 
 _spec = importlib.util.spec_from_file_location("s327_run", REPO_ROOT / "reports/s1-maximin-centred-screen/run.py")
 _s327 = importlib.util.module_from_spec(_spec)
@@ -30,8 +30,8 @@ def _run_case(name: str, case: str, crit: str, mode: str) -> dict:
     F = load_case(case); K, m, p = int(F.shape[0]), int(F.shape[1]), int(F.shape[2])
     B = torch.tensor([[1.5, 0.0], [0.0, 1.0]], dtype=torch.float64).expand(K, 2, 2).contiguous().clone() if crit == "I" else None
     rounds, min_ratio = [], None
-    if mode == "head" and hasattr(rob, "_maximin_screen_lev"):
-        orig_lev = rob._maximin_screen_lev
+    if mode == "head" and hasattr(ip, "_maximin_screen_lev"):
+        orig_lev = ip._maximin_screen_lev
         def wrap_lev(sens, values, local, bounds, lam, lev):
             nonlocal min_ratio
             mask = orig_lev(sens, values, local, bounds, lam, lev)
@@ -39,13 +39,13 @@ def _run_case(name: str, case: str, crit: str, mode: str) -> dict:
             Bl = C * C / S; G = (T - Bl).clamp_min(0.0)
             stat = (sens / (bounds * local)[:, None]).amax(0).sqrt() + (G * lev.amax(0)).sqrt()
             min_ratio = float((stat / Bl.sqrt()).min().item()); rounds.append(int(mask.sum().item())); return mask
-        rob._maximin_screen_lev = wrap_lev
+        ip._maximin_screen_lev = wrap_lev
     t0_w, t0_c = time.perf_counter(), time.process_time()
     try:
         sol = maximin_design(F, crit, B=B, method="interior", screen=True)
     finally:
-        if mode == "head" and hasattr(rob, "_maximin_screen_lev"):
-            rob._maximin_screen_lev = orig_lev
+        if mode == "head" and hasattr(ip, "_maximin_screen_lev"):
+            ip._maximin_screen_lev = orig_lev
     return {
         "name": name, "case": case, "criterion": crit, "m": m, "K": K, "p": p,
         "wall_s": time.perf_counter() - t0_w, "cpu_s": time.process_time() - t0_c,

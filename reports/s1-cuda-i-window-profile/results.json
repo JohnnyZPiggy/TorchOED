@@ -1,0 +1,99 @@
+{
+  "sha": "8d6218b0241003936ae059003d39199d2c65ed8d",
+  "s1_check": "S1-A1 shape=(10000, 10) seed=261001 sha256=3f8427585f3a41fd433d55c66dc1550b24b8ff3dd7dee37374948c1d3532f7b5 [OK]\nS1-A2 shape=(100000, 10) seed=261002 sha256=d882789e90b2153a44a68b5d36a4c666009366ed46721a433419a221d3a067c9 [OK]\nS1-A3 shape=(1000000, 10) seed=261003 sha256=c0f1d58a3f256ed85c3c0ae05ad0f9f080a67e67493a91c3269506b451ad14a3 [OK]\nS1-M1 shape=(60, 100001, 2) seed=None sha256=fac1da0b640bf8e42ba7ed41dc3a9e0dff9f775a909a413f493747205b387a6f [OK]\nS1-M2 shape=(60, 1000001, 2) seed=None sha256=ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6 [OK]\nVerified 5 frozen S1 inputs.",
+  "input_sha256": "ac8c18711be6607188b509b2845d95a3a196d9f685f8009b4a4210ee3d7166f6",
+  "nvidia_smi": "Tesla T4, 580.82.07",
+  "gpu": "Tesla T4",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "timed": {
+    "wall_s": 24.919258571,
+    "cpu_s": 24.732127448,
+    "stats": {
+      "_maximin_locals": {
+        "calls": 1,
+        "total_s": 10.62542970000004,
+        "mean_s": 10.62542970000004
+      },
+      "_maximin_interior": {
+        "calls": 3,
+        "total_s": 4.426171325000041,
+        "mean_s": 1.4753904416666803
+      },
+      "_maximin_screen_i": {
+        "calls": 2,
+        "total_s": 0.017752048000033938,
+        "mean_s": 0.008876024000016969
+      },
+      "_maximin_screen_lev": {
+        "calls": 2,
+        "total_s": 0.023185369999964678,
+        "mean_s": 0.011592684999982339
+      },
+      "_assemble_information_explicit": {
+        "calls": 60,
+        "total_s": 4.289839843000323,
+        "mean_s": 0.07149733071667204
+      },
+      "_maximin_ratio_certified_i_round_loop": {
+        "calls": 1,
+        "total_s": 5.990702251000016,
+        "mean_s": 5.990702251000016
+      },
+      "_maximin_ratio_certified_i": {
+        "calls": 1,
+        "total_s": 5.990702251000016,
+        "mean_s": 5.990702251000016
+      }
+    },
+    "reason": "certified",
+    "iterations": 47,
+    "screened": 67113,
+    "ratio_bound_certified": 0.9999990560860895,
+    "worst_efficiency_lower": 0.6171698421914982
+  },
+  "profile": {
+    "status": "OK",
+    "step_wrapper": "torchoed.solvers.maximin._maximin_interior",
+    "schedule": "wait=0, warmup=1, active=2 (wait=3 captured 0 steps because solve took 3 outer rounds)",
+    "steps": 3,
+    "device_attr": "self_device_time_total",
+    "total_self_cpu_ms": 0.009867999999999995,
+    "sync_ops": {
+      "cudaStreamSynchronize": {
+        "calls": 0,
+        "self_cpu_ms": 0.0,
+        "total_cpu_ms": 0.0
+      },
+      "aten::item": {
+        "calls": 0,
+        "self_cpu_ms": 0.0,
+        "total_cpu_ms": 0.0
+      },
+      "aten::_local_scalar_dense": {
+        "calls": 0,
+        "self_cpu_ms": 0.0,
+        "total_cpu_ms": 0.0
+      }
+    },
+    "sync_self_cpu_ms": 0.0,
+    "sync_self_cpu_share": 0.0,
+    "top_self_cuda": [
+      {
+        "name": "cudaDeviceSynchronize",
+        "calls": 1,
+        "self_ms": 0.0,
+        "total_ms": 0.0
+      }
+    ],
+    "top_self_cpu": [
+      {
+        "name": "cudaDeviceSynchronize",
+        "calls": 1,
+        "self_ms": 0.009867999999999995,
+        "total_ms": 0.009867999999999995
+      }
+    ]
+  }
+}

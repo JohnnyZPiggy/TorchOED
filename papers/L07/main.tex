@@ -4,6 +4,8 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -323,7 +325,7 @@ On Windows AMD AVX2 (PyTorch 2.15.0+cpu), \texttt{torch.exp} differs by 1 ULP, s
 
 \subsection{Certified ratios at $m = 10^6$}
 
-Table~\ref{tab:cert-ratios} collects the certified ratios achieved on the frozen S1 benchmarks at tolerance $10^{-6}$ on 1 CPU thread. All four entries exceed $1 - 10^{-6}$. Note that the D and A ratios from PRs \#2200 and \#2231 and the S1-M1 I ratio from PR \#2264 are recorded in \texttt{CHANGELOG.md} rather than standalone report directories; we flag these explicitly in the handoff provenance list.
+Table~\ref{tab:cert-ratios} collects the certified ratios achieved on the frozen S1 benchmarks at tolerance $10^{-6}$ on 1 CPU thread. All four entries exceed $1 - 10^{-6}$. Note that the D and A ratios from PRs \#2200 and \#2231 and the S1-M1 I ratio from PR \#2264 are recorded in \texttt{CHANGELOG.md} rather than standalone report directories; we flag these explicitly in the handoff provenance list. Figure~\ref{fig:cert-gap} plots the certified gap $1 - \texttt{ratio\_bound\_certified}$ on a log axis for the $m = 10^6$ entry backed by a merged \texttt{results.json}.
 
 \begin{table}[ht]
 \centering
@@ -343,9 +345,29 @@ S1-M2 & I & 1,000,001 & 0.9999998068743485 & — / 329.461\,s & \texttt{s1-maxim
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=0.58\textwidth, height=4.4cm,
+  ybar, bar width=24pt,
+  ylabel={Certified gap $1 - \texttt{ratio\_bound\_certified}$},
+  xmin=0.4, xmax=1.6, ymin=1e-8, ymax=5e-6,
+  xtick={1}, xticklabels={S1-M2 I (\#2281)},
+  grid=major, grid style={dotted,gray!50},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/sci, /pgf/number format/precision=2}
+]
+\addplot[black, fill=gray!45] table[x=idx, y=gap, col sep=comma] {figures/fig1_cert_gap.csv};
+\draw[black, dashed, thick] (axis cs:0.4,1e-6) -- (axis cs:1.6,1e-6) node[pos=0.98, above left, font=\scriptsize] {target $10^{-6}$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Certified gap $1 - \texttt{ratio\_bound\_certified}$ at $m = 10^6$ (log scale) for the entry in Table~\ref{tab:cert-ratios} backed by a merged \texttt{results.json}: \texttt{reports/s1-maximin-i/results.json} (\texttt{S1-M2}, I, \texttt{screen=True}, 1-thread Xeon CPU). The D (\#2200), A (\#2231), and S1-M1 I (\#2264) entries exist only in \texttt{CHANGELOG.md} and are omitted from the plot. Value is a float64 certified bound conditional on IEEE-754 assumptions (Section~\ref{sec:cert-meaning}), not outward-rounded interval arithmetic or a Monte Carlo estimate.}\label{fig:cert-gap}
+\end{figure}
+
 \subsection{Effect of safe screening on CPU and Tesla T4 GPU}
 
-Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} (with the certified lazy scan enabled in both runs for the \#2204 rows) alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351).
+Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} (with the certified lazy scan enabled in both runs for the \#2204 rows) alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351). Figure~\ref{fig:screen-effect} displays these same-host ratios relative to the break-even line at $1.0$.
 
 \begin{table}[ht]
 \centering
@@ -372,12 +394,35 @@ AMD 1t & S1-M2 A & \S332 l/p & 46.384 / 45.449 & 1.021$\times$ & 70,372 & \textt
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=4.8cm,
+  ybar, bar width=18pt,
+  ylabel={Wall-time ratio (screen on / off)},
+  xmin=0.4, xmax=6.6, ymin=0.5, ymax=1.12,
+  xtick={1,2,3,4,5,6},
+  xticklabels={T4 D\\(\S299), Xeon D\\(\S299), T4 A\\(\S302), Xeon A\\(\S302), AMD A\\(\S332 l/p), AMD I M1\\(\S332 l/p)},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major, grid style={dotted,gray!50},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=3}
+]
+\addplot[black, fill=gray!45] table[x=idx, y=ratio, col sep=comma] {figures/fig2_screen_ratios.csv};
+\draw[black, dashed, thick] (axis cs:0.4,1.0) -- (axis cs:6.6,1.0);
+\end{axis}
+\end{tikzpicture}
+\caption{Same-host wall-time ratios for safe screening (\texttt{screen=True/False} for \S299/\S302; \texttt{head/pre} for \S332). Sources: \texttt{reports/s1-certified-lazy-gpu/results.json} (Tesla T4 CUDA and 1-thread Xeon CPU on Colab VM, S1-M2 D/A) and \texttt{reports/s1-maximin-lev-screen2/results.json} (AMD Ryzen 7 4800H 1-thread CPU, non-reference host, S1-M2 A and S1-M1 I). Dashed line marks break-even ratio $1.0$. These are empirical wall-time measurements (not certified bounds or Monte Carlo estimates).}\label{fig:screen-effect}
+\end{figure}
+
 On D-optimality, safe screening consistently speeds up S1-M2 ($0.669\times$ CUDA, $0.754\times$ Xeon CPU, $0.719\times$ in \#2187). On A-optimality, the initial \S302 rule gives $0.834\times$ (CPU) and $0.927\times$ (CUDA), whereas adding \S332 leverage screening removes 70,372 candidates (7.04\%) with unchanged certificates ($0.999999212793$) but raises wall time to $1.070\times$ before lazy leverage evaluation and $1.021\times$ after reducing leverage evaluations from $1{,}063{,}368$ to $72{,}286$ ($6.80\%$). % src: reports/s1-maximin-lev-screen/summary.md@L4; reports/s1-maximin-lev-screen/summary.md@L28; reports/s1-maximin-lev-screen2/summary.md@L4
 
 \subsection{Solver engineering on CPU and GPU (L16 consolidation)}
 \label{sec:l16}
 
-To reduce the cost of the $K = 60$ local solves (\texttt{\_maximin\_locals}), three merged studies evaluate active-set local solves and seeded wider rounds on CPU and Tesla T4 GPU (Table~\ref{tab:l16}). These consolidate the GPU scaling evidence from reserve candidate L16.
+To reduce the cost of the $K = 60$ local solves (\texttt{\_maximin\_locals}), three merged studies evaluate active-set local solves and seeded wider rounds on CPU and Tesla T4 GPU (Table~\ref{tab:l16}, Figure~\ref{fig:solver-eng}). These consolidate the GPU scaling evidence from reserve candidate L16.
 
 \begin{table}[ht]
 \centering
@@ -400,6 +445,49 @@ T4 CUDA & \texttt{13ce3310} & +\S332 & 25.381 & 11.038 & 47 & 0.999999056086 & \
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.56\textwidth, height=4.6cm,
+  ybar, bar width=16pt,
+  ylabel={Wall time (s)},
+  xmin=0.4, xmax=5.6, ymin=0, ymax=125,
+  xtick={1,2,3,4,5},
+  xticklabels={base, active\\(\#2327), active\\(\#2347), seeded, +\S332},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(a) Tesla T4 CUDA wall times (S1-M2 I)},
+  grid=major, grid style={dotted,gray!50},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=1}
+]
+\addplot[black, fill=gray!45] table[x=idx, y=wall_s, col sep=comma] {figures/fig3_t4_wall.csv};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.38\textwidth, height=4.6cm,
+  ybar, bar width=22pt,
+  ylabel={Ratio (seeded / base)},
+  xmin=0.3, xmax=2.7, ymin=0, ymax=1.15,
+  xtick={1,2},
+  xticklabels={Total wall, Locals time},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(b) AMD CPU 1t (S1-M2 I)},
+  grid=major, grid style={dotted,gray!50},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=3}
+]
+\addplot[black, fill=gray!45] table[x=idx, y=ratio, col sep=comma] {figures/fig3_cpu_seeded.csv};
+\draw[black, dashed, thick] (axis cs:0.3,1.0) -- (axis cs:2.7,1.0);
+\end{axis}
+\end{tikzpicture}
+\caption{Solver engineering on S1-M2 maximin I ($K=60$, $m=1{,}000{,}001$, $p=2$) with devices kept in separate panels. (a)~Tesla T4 CUDA wall times from two Colab sessions: \texttt{reports/s1-cuda-i-active-locals/results.json} (\#2327: \texttt{base} and \texttt{active}) and \texttt{reports/s1-cuda-i-seeded-profile/results.json} (\#2347: \texttt{active}, \texttt{seeded}, and \texttt{+\S332}). (b)~AMD 1-thread CPU ratios (seeded / unseeded) from \texttt{reports/s1-maximin-i-seeded-locals/results.json} (non-reference host). Values are empirical wall-time measurements (not certified bounds or Monte Carlo estimates).}\label{fig:solver-eng}
+\end{figure}
 
 On AMD 1-thread CPU, seeding local solves reduced sub-solves from 193 to 129, mean rounds ($j \ge 1$) from $3.271$ to $2.186$, locals time by $0.701\times$ (pre-registered P1 $\le 0.7$ missed by $0.001492$), and total wall time by $0.634\times$. % src: reports/s1-maximin-i-seeded-locals/summary.md@L12-L13; reports/s1-maximin-i-seeded-locals/summary.md@L27-L29
 On Tesla T4, active-set local solves cut CUDA wall time from $108.083$\,s to $37.464$\,s ($0.3466\times$) and locals time from $81.457$\,s to $16.545$\,s ($0.2031\times$), reaching $0.1688\times$ of same-host 1-thread Xeon CPU ($221.880$\,s; $0.08$ CU). % src: reports/s1-cuda-i-active-locals/summary.md@L23-L25; reports/s1-cuda-i-active-locals/summary.md@L37

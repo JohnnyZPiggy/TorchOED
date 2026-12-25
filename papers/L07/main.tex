@@ -37,16 +37,17 @@ Duality-Gap Certificates, Safe Screening and A-Posteriori Floating-Point Envelop
 \maketitle
 
 \begin{abstract}
-Standardized maximin optimal design seeks a single probability design $w$ over $m$ discrete candidates that maximizes the worst-case efficiency across $K$ finite scenarios. Classical theory assumes exact per-scenario optima as normalizers and exact arithmetic. We present a unified framework for certified finite-scenario standardized maximin D-, A-, and I-optimal design at $m = 10^6$ candidates in IEEE-754 binary64 arithmetic. First, we enclose unknown local normalizers using qualified local solves to obtain valid lower bounds on the worst-case efficiency ratio $R(w)/R^*$ for D, A, and I criteria. Second, we derive safe candidate-screening rules valid at any positive duality gap without uniqueness assumptions, including a $\kappa_k$-free leverage rule for A and I, and document a negative deletion-loss feasibility bound. Third, we construct a-posteriori floating-point envelopes for lazy full-set certificate scans and balanced-tree information-matrix assembly, yielding conditional certified ratios above $1 - 10^{-6}$ on frozen $m = 10^6$ benchmarks: $0.999999167496$ (D), $0.999999273764$ (A), and $0.9999998068743485$ (I). % src: CHANGELOG.md@L52; CHANGELOG.md@L40; reports/s1-maximin-i/summary.md@L16
-On the same Tesla T4 host, safe screening reduces D wall time to $0.669\times$ on CUDA and $0.754\times$ on 1-thread CPU, while A/I effects are mixed ($0.927\times$ CUDA A, $0.834\times$ CPU A, $0$ candidates removed by the initial I rule, and $1.021\times$ CPU A overhead for lazy leverage screening). % src: reports/s1-certified-lazy-gpu/summary.md@L14-L21; reports/s1-maximin-i/summary.md@L17; reports/s1-maximin-lev-screen2/summary.md@L5
-All floating-point results are a-posteriori binary64 envelopes conditional on stated arithmetic assumptions, not outward-rounded interval arithmetic.
+Standardized maximin optimal design selects a probability design $w$ over $m$ candidates maximizing worst-case efficiency across $K$ finite scenarios. Classical theory assumes exact local optima and exact arithmetic. We certify finite-scenario standardized maximin D-, A-, and I-optimal design at $m = 10^6$ in IEEE-754 binary64 arithmetic. First, qualified local solves enclose unknown normalizers to bound $R(w)/R^*$. Second, safe screening rules hold at any positive gap without uniqueness assumptions, including a $\kappa_k$-free leverage rule for A/I, alongside a negative deletion-loss feasibility test. Third, a-posteriori binary64 envelopes for lazy full-set scans and balanced-tree matrix assembly yield conditional certified ratios above $1 - 10^{-6}$ on frozen $m = 10^6$ benchmarks: $0.999999167496$ (D), $0.999999273764$ (A), and $0.9999998068743485$ (I). % src: CHANGELOG.md@L52; CHANGELOG.md@L40; reports/s1-maximin-i/summary.md@L16
+The \texttt{screen=True} setting (mainly the certified lazy scan, $0$ candidates screened) yields S1-M2 wall ratios of $0.669\times$ (D) and $0.927\times$ (A) on T4 CUDA, and $0.754\times$ (D) and $0.834\times$ (A) on 1-thread Colab VM CPU. % src: reports/s1-certified-lazy-gpu/summary.md@L14-L21; reports/s1-certified-lazy-gpu/results.json@L31
+On separate hosts, \S323 removes $0$ I candidates (Colab Xeon 1t), and \S332 adds $1.021\times$ CPU A overhead (AMD 1t). % src: reports/s1-maximin-i/summary.md@L17; reports/s1-maximin-lev-screen2/summary.md@L5
+All floating-point certificates are conditional binary64 envelopes, not outward-rounded interval arithmetic.
 \end{abstract}
 
 \section{Introduction}
 
 In experimental design under model or parameter uncertainty, a single nominal model can perform poorly when the true parameter differs from the prior guess. Standardized maximin (minimax-efficiency) optimal design \cite{dette1997standardized} addresses this by selecting a common probability measure $w \in \Delta_m$ that maximizes the worst-case relative efficiency across a set of candidate scenarios $k = 1, \dots, K$. When the candidate set is large ($m \approx 10^6$), computing exact per-scenario normalizers and running dense full-set evaluations at every outer iteration become computational bottlenecks, and floating-point rounding errors can exceed target optimality tolerances such as $10^{-6}$.
 
-Existing certified optimization approaches either treat single-scenario criteria \cite{pronzato2003removing,harman2007improvements,pronzato2013delimitation,harman2019removal,sagnol2023fast} or rely on semidefinite programming (SDP) solvers \cite{duarte2018algorithm} and metaheuristics \cite{chen2017standardized,masoudi2017application} that do not scale to $m = 10^6$ discrete candidates with certified duality-gap ratios. In particular, classical safe-screening rules in optimal design assume exact normalizers and exact arithmetic.
+Existing approaches either treat single-scenario certified elimination \cite{pronzato2003removing,harman2007improvements,pronzato2013delimitation,harman2019removal,sagnol2023fast} or rely on semidefinite programming (SDP) solvers \cite{duarte2018algorithm} and uncertified metaheuristics \cite{chen2017standardized,masoudi2017application} that do not scale to $m = 10^6$ discrete candidates with certified duality-gap ratios. In particular, classical safe-screening rules in optimal design assume exact normalizers and exact arithmetic.
 
 This paper organizes and presents four verified contributions developed at the frozen evidence cutoff \texttt{f50c806d}:
 \begin{itemize}
@@ -252,7 +253,7 @@ In float64 implementations, Theorems~\ref{thm:screen-d}--\ref{thm:screen-i} and 
 \begin{remark}[Deletion-loss bounds and negative feasibility]
 \label{rem:deletion}
 % gate: docs/P3_GATE.md §303, §308 (ARCHITECT VERIFICATION: PASS, [Math] #2124, #2136, #2143)
-When a candidate set $R$ cannot be screened to zero weight, \texttt{docs/P3\_GATE.md} \S303 and \S308 derive a certified bound on the loss from deleting $R$: $\sum_{i \in R} w_i^*(H - s_i) \le \Phi$, where $\Phi_{\mathrm{D}} = H(1 - e^{-g})$ ($H = pq$) and $\Phi_{\mathrm{A}} = r^2 G$ ($H = S$), giving a joint mass bound $t \le E_0(R)$ and a sharper loss $\delta'_{\mathrm{D}}, \delta'_{\mathrm{A}}$. Although mathematically sharp relative to \S303, the feasibility test in \texttt{reports/s1-deletion-308/summary.md} (\#2155, AMD Ryzen 7 4800H, PyTorch 2.15.0+cpu) is \textbf{NO} on all four frozen cases (S1-M1/M2, D and A) under the target $\delta' \le 10^{-7}$ and $|R|/m \ge 0.5$ on any round prior to certification (for example, S1-M2 D round 4 at $\theta = 0.99$ gives $|R|/m = 0.8152$ but $\delta' = 1.428\times 10^{-4}$; S1-M2 A round 3 at $\theta = 0.99$ gives $|R|/m = 0.8697$ but $\delta' = 3.153\times 10^{-2}$). % src: reports/s1-deletion-308/summary.md@L9-L12; reports/s1-deletion-308/summary.md@L44; reports/s1-deletion-308/summary.md@L53
+When a candidate set $R$ cannot be screened to zero weight, \texttt{docs/P3\_GATE.md} \S303 and \S308 derive a certified bound on the loss from deleting $R$: $\sum_{i \in R} w_i^*(H - s_i) \le \Phi$, where $\Phi_{\mathrm{D}} = H(1 - e^{-g})$ ($H = pq$) and $\Phi_{\mathrm{A}} = r^2 G$ ($H = S$), giving a joint mass bound $t \le E_0(R)$ and a sharper loss $\delta'_{\mathrm{D}}, \delta'_{\mathrm{A}}$. Although sharper than \S303 ($\delta' \le \delta$), the feasibility test in \texttt{reports/s1-deletion-308/summary.md} (\#2155, AMD64 Family 23 Model 96 Stepping 1, PyTorch 2.15.0+cpu) is \textbf{NO} on all four frozen cases (S1-M1/M2, D and A) under the target $\delta' \le 10^{-7}$ and $|R|/m \ge 0.5$ on any round prior to certification (for example, S1-M2 D round 4 at $\theta = 0.99$ gives $|R|/m = 0.8152$ but $\delta' = 1.428\times 10^{-4}$; S1-M2 A round 3 at $\theta = 0.99$ gives $|R|/m = 0.8697$ but $\delta' = 3.153\times 10^{-2}$). % src: reports/s1-deletion-308/summary.md@L3; reports/s1-deletion-308/summary.md@L9-L12; reports/s1-deletion-308/summary.md@L44; reports/s1-deletion-308/summary.md@L53
 Deletion is therefore not used in the solver.
 \end{remark}
 
@@ -274,7 +275,7 @@ Consider an anchor round with stored float64 SPD matrices $\hat{M}_k$ and multip
 \text{D:}\quad & \ell_{\mathrm{D}} = 1 - d, && h_{\mathrm{D}} = 1 + d,
 \end{align*}
 where $d = \min\bigl(\sqrt{K}[b + \gamma_p(1+b)],\; K[e + (1+e)\sqrt{p}(2\gamma_p + \gamma_p^2)]\bigr)$. For I (\S324(a)), given certified $b_B \ge \|B_k\|_2$ and $0 < \ell_B \le \lambda_{\min}(B_k)$, with $c = \sqrt{b_B/\ell_B}$, $\beta = c b$, and $\tilde{d} = (2\gamma_p + \gamma_p^2)\sqrt{p}\, c^2$, we have $\ell_{\mathrm{I}} = (1-u)(1-\tilde{d})\max(0, 1-\beta)^2$ and $h_{\mathrm{I}} = (1+u)(1+\tilde{d})(1+\beta)^2$.
-\item \textbf{Certified step factor (\S311(c), \S324(b)).} Using an outward SPD test $\mathrm{SPD\_TEST}(\hat{A}, \Delta)$ (\S311(b)), accepting $\hat{N}_k - t\hat{M}_k \succ 0$ certifies $\bar\rho_k = \up(1/t) \ge \sup_{f \ne 0} x_k'(f)/x_k(f)$ for D; accepting $s^2 I - X^\top X \succ 0$ for $X = \mathrm{solve}(\hat{N}_k, \hat{M}_k)$ with residual bound $R \ge \|\hat{M}_k - \hat{N}_k X\|_F$ and $H_N \ge \|\hat{N}_k^{-1}\|_2$ certifies $\bar\rho_k = \up((s + H_N R)^2)$ for A. For I, $\bar\rho_k = \|C_k^\top \hat{N}_k^{-1} \hat{M}_k C_k^{-\top}\|_2^2$ ($B_k = C_k C_k^\top$) is certified analogously (\S324(b)).
+\item \textbf{Certified step factor (\S311(c), \S324(b)).} Using an outward SPD test $\mathrm{SPD\_TEST}(\hat{A}, \Delta)$ (\S311(b)), accepting $\hat{N}_k - t\hat{M}_k \succ 0$ certifies $\bar\rho_k = \up(1/t) \ge \sup_{f \ne 0} x_k'(f)/x_k(f)$ for D; accepting $s^2 I - X^\top X \succ 0$ for $X = \mathrm{solve}(\hat{N}_k, \hat{M}_k)$ with residual bound $R \ge \|\hat{M}_k - \hat{N}_k X\|_F$ and $H_N \ge \|\hat{N}_k^{-1}\|_2$ certifies $\bar\rho_k = \up((s + H_N R)^2)$ for A. For I, $\bar\rho_k \ge \|C_k^\top \hat{N}_k^{-1} \hat{M}_k C_k^{-\top}\|_2^2$ ($B_k = C_k C_k^\top$) is certified analogously (\S324(b); \texttt{docs/P5\_GATE.md} \S319, PASS, [Math] \#2195).
 \item \textbf{Outward skip test (\S310(a),(e), \S311(d)).} Let $\hat{S}_i, \hat{D}_i$ be the cached anchor weighted sum and scenario maximum, $\ell = \min_k \ell_k$ (anchor), $h' = \max_k h_k'$ (new), $S_i = \up(\hat{S}_i/\down((1-\gamma_K)\ell))$, $D_i = \up(\hat{D}_i/\ell)$, and $E(c) = \up\bigl(\sum_k (\lambda_k' \bar\rho_k - c\lambda_k)_+\bigr)$ for $c \in \{0, 1, \max_k \bar\rho_k\}$. Skipping candidate $i$ whenever
 \[
 \up\bigl(\up(1 + \gamma_K)\, h' \min_c \up(\up(c S_i) + \up(E(c) D_i))\bigr) < \hat{L}
@@ -305,7 +306,7 @@ and upper sensitivities $s_{U,k,i} = \up(\up(\hat{x}_{k,i}/\ell_{\mathrm{A},k})/
 \end{enumerate}
 Any violated precondition ($\delta_k \ge 1$, $e_k \ge 1$, $\ell_k \le 0$, failed Cholesky, nonfinite value) fails closed and returns $0$.
 \end{theorem}
-\noindent\emph{Scale note.} At $m = 10^6$ with balanced-tree assembly ($d = 20$--$21$), $\gamma_{22} \approx 2.44\times 10^{-15}$, whereas naive sequential summation ($\gamma \approx 1.1\times 10^{-10}$) would inflate $\delta_k$ by over four orders of magnitude (\S315(e)).
+\noindent\emph{Scale note.} At $m = 10^6$ with balanced-tree assembly ($d = 20$--$21$), $\gamma_{22} \approx 2.44\times 10^{-15}$, whereas naive sequential summation ($\gamma \approx 1.1\times 10^{-10}$) would inflate $\delta_k$ by over four orders of magnitude (\S315(e)). % src: docs/P3_GATE.md@§315(e)
 
 \subsection{What ``certified'' means here}
 \label{sec:cert-meaning}
@@ -318,61 +319,61 @@ Every floating-point result in this paper is an \emph{a-posteriori IEEE-754 bina
 \subsection{Frozen S1 benchmarks and host rule}
 
 Experiments use the frozen S1 suite defined in \texttt{benchmarks/s1/cases.py}, where maximin instances \texttt{S1-M1} ($K = 60$, $m = 100{,}001$, $p = 2$) and \texttt{S1-M2} ($K = 60$, $m = 1{,}000{,}001$, $p = 2$) are generated deterministically. % src: reports/s1-maximin-i/summary.md@L6
-Frozen SHA-256 input hashes are defined on Linux x86-64 (Colab VM: \texttt{Verified 5 frozen S1 inputs.}; \texttt{S1-M2} SHA-256 \texttt{ac8c1871\ldots66f6}). % src: reports/s1-certified-lazy-gpu/summary.md@L7
-On Windows AMD AVX2 (PyTorch 2.15.0+cpu), \texttt{torch.exp} differs by 1 ULP, so \texttt{cases.py --check} reports \texttt{[MISMATCH]}; on that host we report only same-host base-versus-head ratios, never cross-host wall-time comparisons. For I-optimality, $B_k = I_2 + 0.5\, e_1 e_1^\top$ for all $k$. % src: reports/s1-maximin-i/summary.md@L6
+Frozen SHA-256 input hashes are defined on Linux x86-64 (Colab VM: \texttt{Verified 5 frozen S1 inputs.}; \texttt{S1-M2} SHA-256 \texttt{ac8c1871\ldots66f6}). % src: reports/s1-certified-lazy-gpu/summary.md@L7; reports/s1-maximin-restricted/summary.md@L10
+On Windows AMD AVX2 (PyTorch 2.15.0+cpu), \texttt{torch.exp} differs by 1 ULP, so \texttt{cases.py --check} reports \texttt{[MISMATCH]}; on that host we report only same-host base-versus-head ratios, never cross-host wall-time comparisons. For I-optimality, $B_k = I_2 + 0.5\, e_1 e_1^\top$ for all $k$. % src: reports/s1-maximin-restricted/summary.md@L10; reports/s1-maximin-i/summary.md@L6
 
 \subsection{Certified ratios at $m = 10^6$}
 
-Table~\ref{tab:cert-ratios} collects the certified ratios achieved on the frozen S1 benchmarks at tolerance $10^{-6}$ on 1 CPU thread. All four entries exceed $1 - 10^{-6}$. Note that the D and A ratios from PRs \#2200 and \#2231 and the S1-M1 I ratio from PR \#2264 are recorded in \texttt{CHANGELOG.md} rather than standalone report directories; we flag these explicitly in the handoff provenance list.
+Table~\ref{tab:cert-ratios} collects the certified ratios achieved on the frozen S1 benchmarks at tolerance $10^{-6}$ on 1 CPU thread. All four entries exceed $1 - 10^{-6}$. Note that the D and A ratios from PRs \#2200 and \#2231 and the S1-M1 I ratio from PR \#2264 are recorded in \texttt{CHANGELOG.md} rather than standalone report directories.
 
 \begin{table}[ht]
 \centering
-\caption{Assembly-error-aware certified maximin ratios (Theorem~\ref{thm:cert-ratios}) on frozen S1 instances with 1 CPU thread. Values are float64 measurements, not outward-rounded interval arithmetic.}
+\caption{Assembly-error-aware certified maximin ratios (Theorem~\ref{thm:cert-ratios}) on frozen S1 instances with 1 CPU thread. Values are PROVED, conditional on the stated arithmetic, not outward-rounded interval arithmetic.}
 \label{tab:cert-ratios}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrl@{}}
-\toprule
-Case & Crit & $m$ & \texttt{ratio\_bound\_certified} & Cert.\ cost / total & Source \\
-\midrule
-S1-M2 & D & 1,000,001 & 0.999999167496 & 5.4\,s & \texttt{CHANGELOG.md} (\#2200) \\ % src: CHANGELOG.md@L52
-S1-M2 & A & 1,000,001 & 0.999999273764 & 5.6\,s / 70.7\,s & \texttt{CHANGELOG.md} (\#2231) \\ % src: CHANGELOG.md@L40
-S1-M1 & I & 100,001 & 0.999999783696 & 1.426\,s / 24.09\,s & \texttt{CHANGELOG.md} (\#2264) \\ % src: CHANGELOG.md@L30
-S1-M2 & I & 1,000,001 & 0.9999998068743485 & — / 329.461\,s & \texttt{s1-maximin-i} (\#2281) \\ % src: reports/s1-maximin-i/summary.md@L17
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Effect of safe screening on CPU and Tesla T4 GPU}
-
-Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} (with the certified lazy scan enabled in both runs for the \#2204 rows) alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351).
-
-\begin{table}[ht]
-\centering
-\caption{Measured screening effect on S1-M1/M2. Ratios are same-host only; do not compare absolute wall times across hosts.}
-\label{tab:screen-effect}
-\scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lllrrrl@{}}
 \toprule
-Host & Case/Crit & Rule/Mode & Wall (s) & Ratio & Screened & Source \\
+Host & Case & Crit & $m$ & \texttt{ratio\_bound\_certified} & Cert.\ cost / total & Source \\
 \midrule
-T4 CUDA & S1-M2 D & \S299 T/F & 12.781 / 19.114 & 0.669$\times$ & lazy 359,318.5 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L14-L15
-Xeon 1t & S1-M2 D & \S299 T/F & 28.870 / 38.274 & 0.754$\times$ & lazy 430,353.0 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L18-L19
-T4 CUDA & S1-M2 A & \S302 T/F & 82.685 / 89.184 & 0.927$\times$ & lazy 367,937.0 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L16-L17
-Xeon 1t & S1-M2 A & \S302 T/F & 55.072 / 66.068 & 0.834$\times$ & lazy 367,930.3 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L20-L21
-CPU 1t & S1-M2 D & \S299+\S311 & — & 0.719$\times$ & unchanged & \texttt{CHANGELOG.md} (\#2187) \\ % src: CHANGELOG.md@L57
-Xeon 1t & S1-M1 I & \S323 T/F & 47.184 / 46.105 & 1.023$\times$ & 0 & \texttt{s1-maximin-i} \\ % src: reports/s1-maximin-i/summary.md@L14-L15; reports/s1-maximin-i/summary.md@L20
-Xeon 1t & S1-M2 I & \S323 T/F & 329.461 / 339.461 & 0.971$\times$ & 0 & \texttt{s1-maximin-i} \\ % src: reports/s1-maximin-i/summary.md@L16-L17; reports/s1-maximin-i/summary.md@L21
-AMD 1t & S1-M1 I & \S332 h/b & 11.729 / 11.462 & 1.023$\times$ & 6,711 & \texttt{s1-maximin-lev-screen} \\ % src: reports/s1-maximin-lev-screen/summary.md@L25-L26
-AMD 1t & S1-M2 A & \S332 h/b & 48.623 / 45.463 & 1.070$\times$ & 70,372 (7.04\%) & \texttt{s1-maximin-lev-screen} \\ % src: reports/s1-maximin-lev-screen/summary.md@L27-L28; reports/s1-maximin-lev-screen/summary.md@L4
-AMD 1t & S1-M1 I & \S332 l/p & 11.493 / 11.336 & 1.014$\times$ & 6,711 & \texttt{s1-maximin-lev-screen2} \\ % src: reports/s1-maximin-lev-screen2/summary.md@L24-L26
-AMD 1t & S1-M2 A & \S332 l/p & 46.384 / 45.449 & 1.021$\times$ & 70,372 & \texttt{s1-maximin-lev-screen2} \\ % src: reports/s1-maximin-lev-screen2/summary.md@L27-L29; reports/s1-maximin-lev-screen2/summary.md@L5
+host not recorded & S1-M2 & D & 1,000,001 & 0.999999167496 & 5.4\,s & \texttt{CHANGELOG.md} (\#2200) \\ % src: CHANGELOG.md@L52
+host not recorded & S1-M2 & A & 1,000,001 & 0.999999273764 & 5.6\,s / 70.7\,s & \texttt{CHANGELOG.md} (\#2231) \\ % src: CHANGELOG.md@L40
+host not recorded & S1-M1 & I & 100,001 & 0.999999783696 & 1.426\,s / 24.09\,s & \texttt{CHANGELOG.md} (\#2264) \\ % src: CHANGELOG.md@L30
+Colab Xeon 1t & S1-M2 & I & 1,000,001 & 0.9999998068743485 & — / 329.461\,s & \texttt{s1-maximin-i} (\#2281) \\ % src: reports/s1-maximin-i/summary.md@L4; reports/s1-maximin-i/summary.md@L17
 \bottomrule
 \end{tabular}
 \end{table}
 
-On D-optimality, safe screening consistently speeds up S1-M2 ($0.669\times$ CUDA, $0.754\times$ Xeon CPU, $0.719\times$ in \#2187). On A-optimality, the initial \S302 rule gives $0.834\times$ (CPU) and $0.927\times$ (CUDA), whereas adding \S332 leverage screening removes 70,372 candidates (7.04\%) with unchanged certificates ($0.999999212793$) but raises wall time to $1.070\times$ before lazy leverage evaluation and $1.021\times$ after reducing leverage evaluations from $1{,}063{,}368$ to $72{,}286$ ($6.80\%$). % src: reports/s1-maximin-lev-screen/summary.md@L4; reports/s1-maximin-lev-screen/summary.md@L28; reports/s1-maximin-lev-screen2/summary.md@L4
+\subsection{Effect of \texttt{screen=True} (lazy scan) and safe screening on CPU and Tesla T4 GPU}
+
+Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351). Crucially, in all four \#2204 rows (\texttt{reports/s1-certified-lazy-gpu/results.json}), \texttt{screened} is \textbf{0}: at library SHA \texttt{f594efea}, the certified lazy scan is enabled only when \texttt{screen=True} (\texttt{use\_lazy = screen and \ldots}). Those four ratios (and \#2187) therefore measure the \texttt{screen=True} setting—mainly the certified lazy scan—rather than safe candidate elimination.
+
+\begin{table}[ht]
+\centering
+\caption{Measured \texttt{screen=True/False} and \S332 leverage-screening effects on S1-M1/M2. Ratios are same-host only; do not compare absolute wall times across hosts.}
+\label{tab:screen-effect}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrrrl@{}}
+\toprule
+Host & Case/Crit & Rule/Mode & Wall (s) & Ratio & Screened & Lazy evals & Source \\
+\midrule
+T4 CUDA & S1-M2 D & \S299/\S311 T/F & 12.781 / 19.114 & 0.669$\times$ & 0 & 359,318.5 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L14-L15; reports/s1-certified-lazy-gpu/results.json@L31
+Colab VM CPU 1t & S1-M2 D & \S299/\S311 T/F & 28.870 / 38.274 & 0.754$\times$ & 0 & 430,353.0 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L18-L19
+T4 CUDA & S1-M2 A & \S302/\S311 T/F & 82.685 / 89.184 & 0.927$\times$ & 0 & 367,937.0 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L16-L17; reports/s1-certified-lazy-gpu/results.json@L64
+Colab VM CPU 1t & S1-M2 A & \S302/\S311 T/F & 55.072 / 66.068 & 0.834$\times$ & 0 & 367,930.3 & \texttt{s1-certified-lazy-gpu} \\ % src: reports/s1-certified-lazy-gpu/summary.md@L20-L21
+host not recorded & S1-M2 D & \S299+\S311 & — & 0.719$\times$ & — & unchanged & \texttt{CHANGELOG.md} (\#2187) \\ % src: CHANGELOG.md@L57
+Colab Xeon 1t & S1-M1 I & \S323 T/F & 47.184 / 46.105 & 1.023$\times$ & 0 & — & \texttt{s1-maximin-i} \\ % src: reports/s1-maximin-i/summary.md@L14-L15; reports/s1-maximin-i/summary.md@L20
+Colab Xeon 1t & S1-M2 I & \S323 T/F & 329.461 / 339.461 & 0.971$\times$ & 0 & — & \texttt{s1-maximin-i} \\ % src: reports/s1-maximin-i/summary.md@L16-L17; reports/s1-maximin-i/summary.md@L21
+AMD 1t & S1-M1 I & \S332 h/b & 11.729 / 11.462 & 1.023$\times$ & 6,711 & — & \texttt{s1-maximin-lev-screen} \\ % src: reports/s1-maximin-lev-screen/summary.md@L25-L26 (derived: 11.729/11.462)
+AMD 1t & S1-M2 A & \S332 h/b & 48.623 / 45.463 & 1.070$\times$ & 70,372 (7.04\%) & — & \texttt{s1-maximin-lev-screen} \\ % src: reports/s1-maximin-lev-screen/summary.md@L27-L28; reports/s1-maximin-lev-screen/summary.md@L4
+AMD 1t & S1-M1 I & \S332 l/p & 11.493 / 11.336 & 1.014$\times$ & 6,711 & — & \texttt{s1-maximin-lev-screen2} \\ % src: reports/s1-maximin-lev-screen2/summary.md@L24-L26 (derived: 11.493/11.336)
+AMD 1t & S1-M2 A & \S332 l/p & 46.384 / 45.449 & 1.021$\times$ & 70,372 & — & \texttt{s1-maximin-lev-screen2} \\ % src: reports/s1-maximin-lev-screen2/summary.md@L27-L29; reports/s1-maximin-lev-screen2/summary.md@L5
+\bottomrule
+\end{tabular}
+\end{table}
+
+On D-optimality, the \texttt{screen=True} setting (mainly the certified lazy scan, with $0$ screened in \#2204) consistently speeds up S1-M2 ($0.669\times$ CUDA, $0.754\times$ Colab VM CPU, $0.719\times$ in \#2187). On A-optimality, \texttt{screen=True} gives $0.834\times$ (Colab VM CPU) and $0.927\times$ (CUDA) with $0$ screened, whereas adding \S332 leverage screening removes 70,372 candidates (7.04\%) with unchanged certificates ($0.999999212793$) but raises wall time to $1.070\times$ before lazy leverage evaluation and $1.021\times$ after reducing leverage evaluations from $1{,}063{,}368$ to $72{,}286$ ($6.80\%$). % src: reports/s1-certified-lazy-gpu/summary.md@L14-L21; CHANGELOG.md@L57; reports/s1-maximin-lev-screen/summary.md@L4; reports/s1-maximin-lev-screen/summary.md@L28; reports/s1-maximin-lev-screen2/summary.md@L4
 
 \subsection{Solver engineering on CPU and GPU (L16 consolidation)}
 \label{sec:l16}
@@ -412,10 +413,10 @@ We record seven negative results and limitations at the frozen evidence cutoff:
 \begin{enumerate}
 \item \textbf{\S323 I screening removes $0$ candidates on S1-M1/M2.} In \texttt{reports/s1-maximin-i/summary.md} (\#2281), \texttt{screen=True} removed $0$ candidates on both S1-M1 and S1-M2; the $1.0234\times$ and $0.9705\times$ ratios reflect timing noise only. % src: reports/s1-maximin-i/summary.md@L20-L23
 \item \textbf{\S332 leverage screening overhead on CPU.} On AMD 1-thread S1-M2 A, \S332 raised wall time to $1.070\times$ (\#2344) and remained $1.021\times$ after lazy leverage evaluation (\#2351), missing the pre-registered $\le 1.05$ and $\le 1.01$ targets. % src: reports/s1-maximin-lev-screen/summary.md@L6; reports/s1-maximin-lev-screen2/summary.md@L5
-\item \textbf{\S333 scenario-inactivity certificate is vacuous.} Gate \S333 (\texttt{docs/P3\_GATE.md} \S333, [Math] \#2342, PASS) proves a coupled quadratic outer bound and transfer radius $R_k$ to certify strictly inactive scenarios ($\mu_k = 0$ for all optimal multipliers) when $\tau_k/(b_k U_k) < C^2/S$. In \texttt{reports/s1-maximin-inactive-cert/summary.md} (\#2360, non-reference AMD host, frozen check \texttt{MISMATCH}), it certified $0/60$ scenarios on S1-M1 A and $0/60$ on S1-M2 A, with $\min_k \lambda_{\min}(M_k - R_k I)/\lambda_{\min}(M_k) = -287.852$ on S1-M2 A ($-163.985$ on S1-M1 A), and $0/123$ strictly inactive scenarios on 180 random instances. % src: reports/s1-maximin-inactive-cert/summary.md@L20; reports/s1-maximin-inactive-cert/summary.md@L22; reports/s1-maximin-inactive-cert/summary.md@L27-L28
+\item \textbf{\S333 scenario-inactivity certificate is vacuous.} Gate \S333 (\texttt{docs/P3\_GATE.md} \S333, [Math] \#2342, PASS) proves a coupled quadratic outer bound and transfer radius $R_k$ to certify strictly inactive scenarios ($\mu_k = 0$ for all optimal multipliers) when $\tau_k/(b_k U_k) < C^2/S$. In \texttt{reports/s1-maximin-inactive-cert/summary.md} (\#2360, non-reference AMD host, frozen check \texttt{MISMATCH}; float64 measurement, not outward-rounded per \S333(f)), it certified $0/60$ scenarios on S1-M1 A and $0/60$ on S1-M2 A, with $\min_k \lambda_{\min}(M_k - R_k I)/\lambda_{\min}(M_k) = -287.852$ on S1-M2 A ($-163.985$ on S1-M1 A), and $0/123$ strictly inactive scenarios per $\varepsilon$ across 180 random instances (per-$\varepsilon$ rows sum to 369). % src: reports/s1-maximin-inactive-cert/summary.md@L20; reports/s1-maximin-inactive-cert/summary.md@L22; reports/s1-maximin-inactive-cert/summary.md@L27-L28; reports/s1-maximin-inactive-cert/summary.md@L33-L41 (derived: 3*24+3*18+3*18=180; per-eps 3*(6+22+95)=369)
 \item \textbf{\S308 deletion feasibility is negative.} As detailed in Remark~\ref{rem:deletion}, all four S1-M1/M2 D/A cases returned \textbf{NO} for $\delta' \le 10^{-7}$ and $|R|/m \ge 0.5$. % src: reports/s1-deletion-308/summary.md@L9-L12
-\item \textbf{CUDA A slower than 1-thread CPU A.} On the same Colab VM (\#2204), S1-M2 A took $82.685$\,s on Tesla T4 CUDA versus $55.072$\,s on 1-thread Xeon CPU ($89.184$\,s vs.\ $66.068$\,s with \texttt{screen=False}), because unscreened local \texttt{ai\_updates} solves dominated CUDA runtime. % src: reports/s1-certified-lazy-gpu/summary.md@L16-L17; reports/s1-certified-lazy-gpu/summary.md@L20-L21; reports/s1-certified-lazy-gpu/summary.md@L30
-\item \textbf{Stalled logistic maximin example.} In \texttt{reports/p3-maximin-active-set-stalls/summary.md} (\#1992, AMD host, library \texttt{cb1db8f7d50a}), active-set and full-interior solvers both certified only $1/7$ logistic cells (3 cells at $K=8, m=1000$ timed out, 3 stopped at \texttt{max\_iter}/\texttt{numerical} with ratio $0.99999356$--$0.99999739$). % src: reports/p3-maximin-active-set-stalls/summary.md@L2-L3; reports/p3-maximin-active-set-stalls/summary.md@L7-L13
+\item \textbf{CUDA A slower than 1-thread CPU A.} On the same Colab VM (\#2204), S1-M2 A took $82.685$\,s on Tesla T4 CUDA versus $55.072$\,s on 1-thread Colab VM CPU ($89.184$\,s vs.\ $66.068$\,s with \texttt{screen=False}), because unscreened local \texttt{ai\_updates} solves dominated CUDA runtime. % src: reports/s1-certified-lazy-gpu/summary.md@L16-L17; reports/s1-certified-lazy-gpu/summary.md@L20-L21; reports/s1-certified-lazy-gpu/summary.md@L30
+\item \textbf{Stalled logistic maximin example.} In \texttt{reports/p3-maximin-active-set-stalls/summary.md} (\#1992; PRs \#1978/\#2007, AMD host, library \texttt{cb1db8f7d50a}), active-set and full-interior solvers both certified only $1/7$ logistic cells (3 cells at $K=8, m=1000$ timed out, 3 stopped at \texttt{max\_iter}/\texttt{numerical} with ratio $0.99999356$--$0.99999739$). % src: reports/p3-maximin-active-set-stalls/summary.md@L2-L3; reports/p3-maximin-active-set-stalls/summary.md@L7-L13
 \item \textbf{No SDP baseline.} We do not report a wall-time crossover against an interior-point SDP solver \cite{duarte2018algorithm}.
 \end{enumerate}
 
@@ -427,36 +428,38 @@ Reserve candidate L03 investigates whether float32 Gram assembly and sensitivity
 \begin{proposition}[Float32 scan with float64 decisions]
 \label{prop:f32-scan}
 % gate: docs/P11_GATE.md §246, §250, §253, §276 (ARCHITECT VERIFICATION: PASS, [Math] #1709, #1730, #1750, #1786)
-Under the non-overflow/subnormal assumptions of \texttt{docs/P11\_GATE.md} with $u_{32} = 2^{-24}$, $u_{64} = 2^{-53}$, and $\gamma_k(u) = ku/(1-ku)$:
+Under the non-overflow/subnormal assumptions of \texttt{docs/P11\_GATE.md} with $u_{32} = 2^{-24}$, $u_{64} = 2^{-53}$, and $\gamma_k(u) = ku/(1-ku)$ (all values below are float64 measurements, not outward-rounded interval arithmetic, and kernel assumptions are stated, not proved per \S253(e) and \S276(f)):
 \begin{enumerate}
-\item Mixed-precision Gram assembly in float32 chunks of size $b$ combined in precision $s$ satisfies $|\hat{M} - M| \le c\, |F|^\top \diag(w) |F|$ entrywise with $c = (1+a)^2(1+u_{32})^{b+2}(1+s)^{k-1} - 1$ (\S246), giving corrected float64 D/A certificates whenever $\bar{\eta} < 1$.
-\item Float32 D sensitivities $\tilde{d}_i$ admit both a residual-based float64 interval (\S250) and an a-priori single-multiply interval $\eta_i = \fl_{32}(C_{32} q_i)$ (\S253, scale-invariant constant $K = \||L^{-1}||L|\|_F$), while float32 A sensitivities admit a single constant $C_{\mathrm{A}}$ (\S276, not scale-invariant). Using the outer endpoints $[l_i, h_i]$ for argmax, away-step, or screening decisions guarantees no false skip relative to the exact float64 matrix.
+\item Mixed-precision Gram assembly in float32 chunks of size $b$ combined in precision $s$ satisfies $|\hat{M} - M| \le c\, |F|^\top \diag(w) |F|$ entrywise with $c = (1+a)^2(1+u_{32})^{b+2}(1+s)^{k-1} - 1$ (\S246; Architect PASS covers Q1--Q2 only), giving corrected float64 D/A certificates whenever $\bar{\eta} < 1$.
+\item Float32 D sensitivities $\tilde{d}_i$ admit both a residual-based float64 interval (\S250) and an a-priori single-multiply interval $\eta_i = \fl_{32}(C_{32} q_i)$ (\S253, scale-invariant constant $K = \||L^{-1}||L|\|_F$), while float32 A sensitivities admit a single constant $C_{\mathrm{A}}$ (\S276, not scale-invariant). Using the outer endpoints $[l_i, h_i]$ under \S250(c) for D and the separate conservative rule \S276(d) for A for argmax, away-step, or screening decisions guarantees no false skip relative to the exact float64 matrix.
 \end{enumerate}
 \end{proposition}
 \noindent\emph{Proof sketch.} Full derivations appear in \texttt{docs/P11\_GATE.md} \S246, \S250, \S253, and \S276. Componentwise backward-error bounds for float32 triangular solves (Higham) bound $|\tilde{d}_i - d_i|$ (or $|a_i - q_i|$), and checking the strict upper endpoint $h_i < pA$ (or $l_j \ge \max_{i \ne j} h_i$) preserves the float64 decision whenever the interval does not cross the threshold. \hfill$\square$
 
-Table~\ref{tab:l03} compiles the measured float32/float64 wall-time ratios from three merged reports. In these measurements, mixed precision gives no consistent speed-up.
+Table~\ref{tab:l03} compiles the measured float32/float64 wall-time ratios from two merged reports, plus one separate float64-vs-float64 restricted-scan row (\S\ref{sec:l03}). In these measurements, mixed precision gives no consistent speed-up.
 
 \begin{table}[ht]
 \centering
-\caption{Measured float32/float64 wall ratios (and restricted-scan comparison) on single-criterion and maximin benchmarks.}
+\caption{Measured float32/float64 wall ratios (top block) and a separate float64-vs-float64 restricted-scan comparison (bottom row) on single-criterion and maximin benchmarks.}
 \label{tab:l03}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrl@{}}
 \toprule
-Experiment & Case/Method & f32 (s) & f64 (s) & Ratio & Source \\
+Experiment & Case/Method & f32 (s) & f64 (s) & Ratio (f32/f64) & Source \\
 \midrule
 CUDA T4 ($p{=}10$) & D \texttt{mult} $10^5$ & 105.46 & 105.41 & 1.000$\times$ & \texttt{p11-cuda-float32-cast} (\#1993) \\ % src: reports/p11-cuda-float32-cast/summary.md@L38
 CUDA T4 ($p{=}10$) & D \texttt{mult} $10^6$ & 174.94 & 199.49 & 0.877$\times$ & \texttt{p11-cuda-float32-cast} (\#1993) \\ % src: reports/p11-cuda-float32-cast/summary.md@L41
 CUDA T4 ($p{=}10$) & D \texttt{away} $10^5$ & 6.14 & 4.76 & 1.290$\times$ & \texttt{p11-cuda-float32-cast} (\#1993) \\ % src: reports/p11-cuda-float32-cast/summary.md@L39
 CUDA T4 ($p{=}10$) & D \texttt{away} $10^6$ & 22.36 & 11.23 & 1.991$\times$ & \texttt{p11-cuda-float32-cast} (\#1993) \\ % src: reports/p11-cuda-float32-cast/summary.md@L42
 CUDA T4 ($p{=}10$) & A \texttt{mult} $10^6$ & 326.51 & 332.95 & 0.981$\times$ & \texttt{p11-cuda-float32-cast} (\#1993) \\ % src: reports/p11-cuda-float32-cast/summary.md@L43
-S1-M2 CUDA T4 & D (f64/f32) & 16.034 & 19.642 & 1.23$\times$ speedup & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L48-L49; reports/s1-baseline-cuda/summary.md@L61
-S1-M2 CUDA T4 & A (f64/f32) & 87.692 & 88.593 & 1.01$\times$ speedup & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L51-L52; reports/s1-baseline-cuda/summary.md@L61
-S1-M2 Xeon 1t & D (f64/f32) & 42.813 & 49.137 & 1.15$\times$ speedup & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L54-L55; reports/s1-baseline-cuda/summary.md@L61
-S1-M2 Xeon 1t & A (f64/f32) & 141.016 & 142.387 & 1.01$\times$ speedup & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L57-L58; reports/s1-baseline-cuda/summary.md@L61
-S1-M2 WSL 1t & D restr.\ $c{=}0.9$ & 54.58 & 47.48 & 1.150$\times$ (P1 MISS) & \texttt{s1-maximin-restricted} (\#2139) \\ % src: reports/s1-maximin-restricted/summary.md@L35-L36; reports/s1-maximin-restricted/summary.md@L94
+S1-M2 CUDA T4 & D & 16.034 & 19.642 & 0.816$\times$ (1.23$\times$ faster) & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L48-L49; reports/s1-baseline-cuda/summary.md@L61 (derived: 16.034/19.642)
+S1-M2 CUDA T4 & A & 87.692 & 88.593 & 0.990$\times$ (1.01$\times$ faster) & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L51-L52; reports/s1-baseline-cuda/summary.md@L61 (derived: 87.692/88.593)
+S1-M2 Xeon 1t & D & 42.813 & 49.137 & 0.871$\times$ (1.15$\times$ faster) & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L54-L55; reports/s1-baseline-cuda/summary.md@L61 (derived: 42.813/49.137)
+S1-M2 Xeon 1t & A & 141.016 & 142.387 & 0.990$\times$ (1.01$\times$ faster) & \texttt{s1-baseline-cuda} (\#2112) \\ % src: reports/s1-baseline-cuda/summary.md@L57-L58; reports/s1-baseline-cuda/summary.md@L61 (derived: 141.016/142.387)
+\midrule
+\multicolumn{6}{@{}l}{\emph{Separate float64-vs-float64 restricted-scan comparison (not f32/f64):}} \\
+S1-M2 WSL 1t & D $c{=}0.9$ / \texttt{main} & 54.58 (f64) & 47.48 (f64) & 1.150$\times$ (P1 MISS) & \texttt{s1-maximin-restricted} (\#2139) \\ % src: reports/s1-maximin-restricted/summary.md@L35-L36; reports/s1-maximin-restricted/summary.md@L94
 \bottomrule
 \end{tabular}
 \end{table}
@@ -470,7 +473,7 @@ Our work builds on four strands of literature, summarized using the verified ver
 Dette \cite{dette1997standardized} formalized standardized optimality criteria invariant under linear transformations and scale changes, assuming exact local optima as normalizers in exact arithmetic. Vandenberghe, Boyd, and Wu \cite{vandenberghe1998determinant} established convex interior-point duality for $\log\det$ maximization under LMI constraints. Theorems~\ref{thm:cert-d} and~\ref{thm:cert-ai} reuse this classical criterion and duality foundation, adding the enclosure of unknown local normalizers via qualified local certificates $(a_k, \beta_k)$. For iterate generation (Remark~\ref{rem:algos}), we rely directly on Nesterov's log-sum-exp smoothing \cite{nesterov2005smooth} and away-step Frank--Wolfe \cite{lacostejulien2015global}.
 
 \paragraph{Safe screening.}
-Safe feature elimination originated in sparse supervised learning \cite{elghaoui2010safe}, with dynamic duality-gap shrinking formalized by GAP safe screening \cite{ndiaye2017gap}. In optimal experimental design, Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derived exact elimination rules for single-scenario D-optimality; Pronzato \cite{pronzato2013delimitation} extended support delimitation to Kiefer's $\phi_p$-class (including A-optimality); Harman and Rosa \cite{harman2019removal} treated E-optimality; and Sagnol and Pronzato \cite{sagnol2023fast} introduced fast screening rules for single-criterion Bayesian $c/L$ (including A) design via quadratic Lasso reformulation. These methods target single-scenario or single-criterion formulations in exact arithmetic. Theorems~\ref{thm:screen-d}--\ref{thm:screen-i} and Proposition~\ref{prop:lev-screen} extend safe screening to multi-scenario standardized maximin D, A, and I with enclosed local normalizers and no uniqueness assumption (though \S302 A-screening remains close to classical $\phi_1$/A delimitation).
+Safe feature elimination originated in sparse supervised learning \cite{elghaoui2010safe}, with dynamic duality-gap shrinking formalized by GAP safe screening \cite{ndiaye2017gap}. In optimal experimental design, Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derived exact elimination rules for single-scenario D-optimality; Pronzato \cite{pronzato2013delimitation} extended support delimitation to Kiefer's $\phi_p$-class (including A-optimality); Harman and Rosa \cite{harman2019removal} treated E-optimality; and Sagnol and Pronzato \cite{sagnol2023fast} introduced fast screening rules for single-criterion Bayesian $c/L$ (including A) design via quadratic Lasso reformulation. These methods target single-scenario or single-criterion formulations in exact arithmetic. Theorems~\ref{thm:screen-d}--\ref{thm:screen-a} extend safe screening to multi-scenario standardized maximin D and A with enclosed local normalizers and no uniqueness assumption (the \texttt{AUDIT.md} H2 verdict covers D/A screening \S299/\S302 only, noting that \S302 remains close to classical $\phi_1$/A delimitation; novelty of I/\S332 is not assessed in \texttt{AUDIT.md}).
 
 \paragraph{Verified floating-point linear algebra.}
 Rump \cite{rump2010verification} surveyed rigorous floating-point verification, directed rounding, and a-posteriori SPD/residual certification. Proposition~\ref{prop:lazy-env} and Theorem~\ref{thm:cert-ratios} adapt standard a-posteriori residual and SPD checks into an active-set lazy scan and balanced-tree assembly certificate tailored to maximin OED.
@@ -480,9 +483,9 @@ Duarte, Sagnol, and Wong \cite{duarte2018algorithm} solved minimax optimal desig
 
 \section{Limitations and Conclusion}
 
-Several limitations delimit our conclusions. First, all theoretical guarantees apply to finite sets of $K$ scenarios and $m$ candidates, not continuum parameter spaces. Second, our floating-point certificates are a-posteriori binary64 envelopes conditional on IEEE-754 non-overflow/subnormal assumptions, explicit reduction-tree depth, and kernel residuals (Section~\ref{sec:cert-meaning}), not directed-rounding interval arithmetic. Third, safe screening does not yield universal speed-ups: it consistently accelerates S1-M2 D, but \S323 removes $0$ candidates on S1-M1/M2 I, \S332 adds $2.1\%$--$7.0\%$ wall overhead on AMD CPU S1-M2 A, and \S333 scenario inactivity is vacuous on S1-M1/M2 A. Fourth, the \S308 deletion-loss bound is infeasible at $\delta' \le 10^{-7}$ on S1. Fifth, we have not yet benchmarked against an SDP baseline \cite{duarte2018algorithm}, and CUDA A remains slower than 1-thread CPU A in our \#2204 measurement. Finally, mixed-precision float32 scans (Section~\ref{sec:l03}) yield no consistent speed-up over float64.
+Several limitations delimit our conclusions. First, all theoretical guarantees apply to finite sets of $K$ scenarios and $m$ candidates, not continuum parameter spaces. Second, our floating-point certificates are a-posteriori binary64 envelopes conditional on IEEE-754 non-overflow/subnormal assumptions, explicit reduction-tree depth, and kernel residuals (Section~\ref{sec:cert-meaning}), not directed-rounding interval arithmetic. Third, safe screening does not yield universal speed-ups: the \#2204 \texttt{screen=True} ratios measure mainly the certified lazy scan (with $0$ candidates screened), \S323 removes $0$ candidates on S1-M1/M2 I, \S332 adds $2.1\%$--$7.0\%$ wall overhead on AMD CPU S1-M2 A (derived from $1.021\times$ and $1.070\times$), and \S333 scenario inactivity is vacuous on S1-M1/M2 A. Fourth, the \S308 deletion-loss bound is infeasible at $\delta' \le 10^{-7}$ on S1. Fifth, we have not yet benchmarked against an SDP baseline \cite{duarte2018algorithm}, and CUDA A remains slower than 1-thread Colab VM CPU A in our \#2204 measurement. Finally, mixed-precision float32 scans (Section~\ref{sec:l03}) yield no consistent speed-up over float64.
 
-Within these boundaries, combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on CPU and Tesla T4 GPU.
+Within these boundaries, combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on 1-thread CPU (Theorem~\ref{thm:cert-ratios}). On Tesla T4 GPU, the D/A runs (\#2204, library \texttt{f594efea}) predate \#2200/\#2231 and report only the float64 \texttt{ratio\_bound}; on T4, only I has a Theorem~\ref{thm:cert-ratios} certificate.
 
 \appendix
 
@@ -529,7 +532,7 @@ Thm.~\ref{thm:cert-ratios}(1) (D ratio) & \texttt{P3\_GATE.md} \S315 & \#2184 & 
 Thm.~\ref{thm:cert-ratios}(2) (A ratio) & \texttt{P3\_GATE.md} \S317 & \#2213 & PASS (2026-12-23) \\
 Thm.~\ref{thm:cert-ratios}(3) (I ratio) & \texttt{P3\_GATE.md} \S322 & \#2244 & PASS (2026-12-24) \\
 Thm.~\ref{thm:screen-i} (I screen) & \texttt{P3\_GATE.md} \S323 & \#2261 & PASS (2026-12-24) \\
-Prop.~\ref{prop:lazy-env} (I lazy) & \texttt{P3\_GATE.md} \S324 & \#2267 & PASS (2026-12-24) \\
+Prop.~\ref{prop:lazy-env} (I lazy) & \texttt{P3\_GATE.md} \S324; \texttt{P5\_GATE.md} \S319 & \#2267, \#2195 & PASS (2026-12-24) \\
 Prop.~\ref{prop:lev-screen} (leverage scr.) & \texttt{P3\_GATE.md} \S332 & \#2332 & PASS (2026-12-25) \\
 \S\ref{sec:neg}(3) (inactivity cert.) & \texttt{P3\_GATE.md} \S333 & \#2342 & PASS (2026-12-25) \\
 Prop.~\ref{prop:f32-scan} (L03 float32) & \texttt{P11\_GATE.md} \S246, \S250, \S253, \S276 & \#1709, \#1730, \#1750, \#1786 & PASS (2026-12-13--15) \\

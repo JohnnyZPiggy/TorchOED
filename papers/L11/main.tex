@@ -512,7 +512,7 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
   width=0.47\textwidth, height=5.0cm,
   xlabel={Certified ratio $\rhofinal/\rhat$ (dimensionless)},
   ylabel={Empirical CDF (fraction of cells)},
-  xmin=0.15, xmax=1.03, ymin=0, ymax=1.03,
+  xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
   grid=major, grid style={dotted,gray!50},
   legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
   tick label style={font=\scriptsize}, label style={font=\footnotesize},
@@ -534,7 +534,7 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
   width=0.47\textwidth, height=5.0cm,
   xlabel={Ratio $\rho/\rhat$ (dimensionless)},
   ylabel={Empirical CDF (fraction of cells)},
-  xmin=0.15, xmax=1.03, ymin=0, ymax=1.03,
+  xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
   grid=major, grid style={dotted,gray!50},
   legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
   tick label style={font=\scriptsize}, label style={font=\footnotesize},
@@ -548,7 +548,8 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
 \addlegendentry{\texttt{cert6} $D=4$}
 \addplot[const plot, black!55, dotted, very thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_comb_d8.csv};
 \addlegendentry{\texttt{cert6} $D=8$}
-\addplot[const plot, black!45, solid, thin, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d1.csv};
+\addplot[const plot, black!45, solid, thin] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d1.csv};
+\addlegendentry{\texttt{cert} (\S326)}
 \addplot[const plot, black!45, dashed, thin, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d2.csv};
 \addplot[const plot, black!40, dashdotted, thin, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d4.csv};
 \addplot[const plot, black!35, dotted, thick, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d8.csv};

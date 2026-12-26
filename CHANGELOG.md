@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Correct gate §287(d): the worked-example accuracy gap is ≥ 0.2236688611525296 (exact 1641549081/7339193630); the earlier "≥ 0.2237" rounded a lower bound up (P14, L14).
+- Record `reports/s-rq2-small-n-cert6/`: per-cell maximum of the five certified runs over the 600 frozen K = 3 cells, min ρ/r̂ 0.546528, median 0.995784, ρ ≤ r̂ + 3·se_r in 600/600; the targeted 2^18 §330 re-run of the 20 weakest D = 2 cells changed no cell by more than 1.39e-3 (P4 FAIL); P16, S RQ2, L11 (PR #2362, merge f50c806d).
+- Add gate §333 (coupled quadratic outer bound and scenario inactivity certificate for standardized maximin A) and record `reports/s1-maximin-inactive-cert/`: safe on 180 random designs, but vacuous: 0/60 scenarios certified on S1-M2 A, min λ_min(M_k − R_k I)/λ_min(M_k) = −288; no src change (P3, S RQ3, L07; PR #2360, merge 89e02485).
+- Add gate §331 (Gamma reduction of I(n) and box enclosures on the reduced space) and record `reports/s-rq2-small-n-cert5/`: D ∈ {4, 8} median ρ_cert/r̂ 0.679 → 0.977; R ≥ 4 cells keep the L_π/F bounds (P16, S RQ2, L11; PR #2353, merge 4d97791d).
 - Record `reports/s1-cuda-i-seeded-profile/` (Tesla T4, 0.35 CU): S1-M2 CUDA maximin I with seeded wider local rounds, wall 40.20 → 26.48 s (0.659×); with §332 25.38 s (0.958×), 67 113 screened, certified; `_maximin_ratio_certified_i` is 42.3 % of the time outside `_maximin_locals` (wrapper timings; profiler NOT_RUN); P5, P11, S RQ3 (PR #2352, merge 8d6218b0).
 - Compute §332 leverages only where the leverage term can still decide (`_maximin_screen_lev` takes a callable; mask unchanged): on S1-M2 A ℓ is computed for 6.80 % of the candidates, wall 1.082× → 1.021× of the pre-§332 run (AMD host); P5, S RQ3 (PR #2351, merge 3f998327).
 - Add gate §330 (crossing-safe second-order relative cell enclosure of I(n)) and record `reports/s-rq2-small-n-cert4/`: contains the reference on 200/200 check cubes; Q4′ (ii) width 6.24e-2 → 6.44e-3 at 2^16 cells; at the reduced D = 2 budget 2^14 all 700 enclosures hit the budget, so tightness on the 600 cells is not yet shown; P16, S RQ2 (PR #2350, merge e6cb74f7).

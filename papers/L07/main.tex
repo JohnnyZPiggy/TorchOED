@@ -526,7 +526,7 @@ Under the non-overflow/subnormal assumptions of \texttt{docs/P11\_GATE.md} with 
 \end{proposition}
 \noindent\emph{Proof sketch.} Full derivations appear in \texttt{docs/P11\_GATE.md} \S246, \S250, \S253, and \S276. Componentwise backward-error bounds for float32 triangular solves (Higham) bound $|\tilde{d}_i - d_i|$ (or $|a_i - q_i|$), and checking the strict upper endpoint $h_i < pA$ (or $l_j \ge \max_{i \ne j} h_i$) preserves the float64 decision whenever the interval does not cross the threshold. \hfill$\square$
 
-Table~\ref{tab:l03} compiles measured float32/float64 wall-time ratios from two merged reports and one separate float64-vs-float64 restricted-scan row (\S\ref{sec:l03}); mixed precision gives no consistent speed-up.
+Table~\ref{tab:l03} compiles measured float32/float64 wall-time ratios from two merged reports and one separate float64-vs-float64 restricted-scan row (\S\ref{sec:l03}); in these measurements, mixed precision gives no consistent speed-up.
 
 \begin{table}[ht]
 \centering
@@ -569,13 +569,13 @@ Safe feature elimination originated in sparse supervised learning \cite{elghaoui
 Rump \cite{rump2010verification} surveyed floating-point verification, directed rounding, and a-posteriori SPD/residual certification. Proposition~\ref{prop:lazy-env} and Theorem~\ref{thm:cert-ratios} adapt these checks into an active-set lazy scan and balanced-tree assembly certificate for maximin OED.
 
 \paragraph{Minimax and maximin solvers.}
-Duarte, Sagnol, and Wong \cite{duarte2018algorithm} solved minimax optimal designs over discretized spaces via SDP and cutting-plane schemes. Metaheuristic approaches include particle swarm optimization \cite{chen2017standardized} and imperialist competitive algorithms \cite{masoudi2017application} (with Bayesian adaptive-cubature context in \cite{masoudi2019metaheuristic}). These target small or continuous low-dimensional spaces without $m = 10^6$ certified ratios or floating-point envelopes.
+Duarte, Sagnol, and Wong \cite{duarte2018algorithm} solved minimax optimal designs over discretized spaces via SDP and cutting-plane schemes. Metaheuristic approaches include particle swarm optimization \cite{chen2017standardized} and imperialist competitive algorithms \cite{masoudi2017application} (with Bayesian adaptive-cubature context in \cite{masoudi2019metaheuristic}). These target small-to-moderate or continuous low-dimensional spaces without $m = 10^6$ certified ratios or floating-point envelopes.
 
 \section{Limitations and Conclusion}
 
 Several limitations delimit our conclusions. First, all theoretical guarantees apply to finite sets of $K$ scenarios and $m$ candidates, not continuum parameter spaces. Second, our floating-point certificates are a-posteriori binary64 envelopes conditional on IEEE-754 non-overflow/subnormal assumptions, explicit reduction-tree depth, and kernel residuals (Section~\ref{sec:cert-meaning}), not directed-rounding interval arithmetic. Third, safe screening does not yield universal speed-ups: the \#2204 \texttt{screen=True} ratios measure mainly the certified lazy scan (with $0$ candidates screened), \S323 removes $0$ candidates on S1-M1/M2 I, \S332 adds $2.1\%$--$7.0\%$ wall overhead on AMD CPU S1-M2 A (derived from $1.021\times$ and $1.070\times$), and \S333 scenario inactivity is vacuous on S1-M1/M2 A. Fourth, the \S308 deletion-loss bound is infeasible at $\delta' \le 10^{-7}$ on S1. Fifth, we have not yet benchmarked against an SDP baseline \cite{duarte2018algorithm}, and CUDA A remains slower than 1-thread Colab VM CPU A in our \#2204 measurement. Finally, mixed-precision float32 scans (Section~\ref{sec:l03}) yield no consistent speed-up over float64.
 
-Combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on CPU (Theorem~\ref{thm:cert-ratios}). On T4 GPU, D/A runs (\#2204, library \texttt{f594efea}) predate \#2200/\#2231 and report only float64 \texttt{ratio\_bound}; on T4, only I has a Theorem~\ref{thm:cert-ratios} certificate.
+Within these boundaries, combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on CPU (Theorem~\ref{thm:cert-ratios}). On T4 GPU, D/A runs (\#2204, library \texttt{f594efea}) predate \#2200/\#2231 and report only float64 \texttt{ratio\_bound}; on T4, only I has a Theorem~\ref{thm:cert-ratios} certificate.
 
 \appendix
 

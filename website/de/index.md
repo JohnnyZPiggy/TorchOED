@@ -9,7 +9,7 @@
 TorchOED ist ein quelloffenes PyTorch-natives Framework für wissenschaftliches Rechnen, optimale Versuchsplanung, mathematische Optimierung und GPU-Computing. Eine einheitliche Tensor-API verbindet klassische und industrielle Versuchsplanung mit modellgestützten Experimenten, robuster Optimierung und bayesschem Informationsgewinn.
 
 !!! info "Projektstatus"
-    TestPyPI-Vorabversion **0.10.0** · `main` **0.11.0** · Python ≥ 3.11 · PyTorch ≥ 2.2. Die Forschungsergebnisse beziehen sich auf `main`.
+    TestPyPI-Vorabversion **0.10.0** · `main` **0.11.0-Kandidat** (kein offizielles PyPI-Release) · Python ≥ 3.11 · PyTorch ≥ 2.2. Die Forschungsergebnisse beziehen sich auf `main`.
 
 ## 🔬 Forschungsergebnisse
 
@@ -17,7 +17,7 @@ TorchOED ist ein quelloffenes PyTorch-natives Framework für wissenschaftliches 
 |:---:|:---:|:---:|:---:|:---:|
 | Gelöste Kandidatenpunkte | A100-Beschleunigung¹ | Effizienzziel¹² | Benchmark-Probleme | Öffentliche API-Funktionen |
 
-Forschungsergebnisse des Entwicklungszweigs main · 18. Dezember 2026.
+Forschungsergebnisse des Entwicklungszweigs main · 25. Dezember 2026.
 
 ## ⚡ cuOED · GPU-beschleunigte Optimierung
 
@@ -25,7 +25,22 @@ Forschungsergebnisse des Entwicklungszweigs main · 18. Dezember 2026.
 
 Bei einer Million Kandidaten beträgt die mediane A-optimal-Pairwise-Lösungszeit **5,23 s auf A100** und **168,63 s auf der CPU**. Rangarme D/A/I-Sensitivitätsupdates reduzieren den dominanten Aufwand von O(mp²) auf O(mp + p²), mit periodischer Cholesky-Aktualisierung und Effizienzauswertung in float64. Die GPU-Engine verwendet PyTorch-CUDA-Primitive.
 
-¹ A-optimal pairwise, eine Million Kandidaten, p = 10, float64: Median der gepaarten CPU/GPU-Zeitverhältnisse über fünf Startwerte auf demselben A100-SXM4-40GB-/12-Thread-Xeon-Host. ² D/A, pairwise/away-step: 120/120 Läufe bei 10⁴–10⁶ Kandidaten und 12/12 CUDA-Läufe bei 10⁷ über mehrere L4- und T4-Sitzungen. Ziel der Effizienzuntergrenze ≥ 1 − 10⁻⁶.
+¹ Klassischer A-optimal-Pairwise-Löser, 10⁶ Kandidaten, p = 10, float64, Median aus 5 gepaarten Verhältnissen auf A100-SXM4-40GB / 12-Thread-Xeon, 2026-12-07 ([Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu/summary.md)). ² Klassisch D/A, pairwise/away-step: 120/120 Läufe bei 10⁴–10⁶ und 12/12 CUDA-Läufe bei 10⁷ auf L4/T4 ([run 2](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run2/summary.md), [run 3](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run3/summary.md), [run 4](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-approx-curves-gpu-run4/summary.md)). Ziel ≥ 1 − 10⁻⁶; standardisierte Maximin-Zertifikate separat.
+
+## 🧭 Forschungsschwerpunkte
+
+- **Optimierungstheorie:** zertifizierte exakte/approximative DOE, kontinuierliche Schranken, robustes Maximin und Mehrziel-Fronten.
+- **GPU-Computing:** cuOED PyTorch-CUDA-Löser, rangarme Updates und Skalierung auf 10⁶–10⁷ Kandidaten.
+- **KI & Datenauswahl:** zertifizierte Log-Det-Auswahl, differenzierbare/entscheidungsorientierte Schichten und Fehlerregime-Diagnostik.
+- **Kausales & bayessches OED:** Interventions-/Effektallokation unter Konfundierung, analytisches/variationelles EIG, Quanten und inverse Probleme.
+
+## 📄 Forschungsmanuskripte (in Entwicklung)
+
+Arbeitsmanuskripte in diesem öffentlichen Repository; Status siehe [Paper-Pipeline-Register](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) (keine Entwurfsbehauptungen als gesichert dargestellt; Einreichung und Preprints bleiben Scientist-Entscheidungen):
+
+- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (in Entwicklung)
+- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (in Entwicklung)
+- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (in Entwicklung)
 
 ## 🌐 Forschungsökosystem
 
@@ -54,10 +69,11 @@ Bei einer Million Kandidaten beträgt die mediane A-optimal-Pairwise-Lösungszei
 
 Das Forschungsprogramm der Phase S läuft seit dem 16. Dezember 2026: zertifizierte Pläne mit einer Million Kandidaten, a-posteriori-robuste kausale Pläne und Regret-Karten für Surrogate.
 
-- **Zertifiziertes Maximin mit 10⁶ Kandidaten:** Der Lazy-Zertifikatsscan (§306) zertifiziert den D-optimalen Maximin-Plan S1-M2 auf der CPU 1,52× und auf einer Tesla T4 1,36× schneller; Warmstarts der lokalen Teilprobleme senken die A-optimale CPU-Zeit um 23,1 %.
-- **A-Optimalität mit 10⁶ Kandidaten auf einer T4:** Der Away-Step-Löser zertifiziert Effizienz 0,999999999 in 81,6 s mit 504 MiB GPU-Speicher.
-- **Kausales OED:** Der dreistufige Effekt-Workflow ist über 1 000 Wiederholungen für alle 12 Fall-Strategie-Paare kalibriert, und die adaptive Allokation senkt die Posterior-Varianz in jedem Fall.
-- **Version 0.11.0 auf `main`:** Phasen P5–P17 konsolidiert, 146 öffentliche Funktionen, keine Entfernungen.
+- **Zertifiziertes Maximin mit 10⁶ Kandidaten:** Der Lazy-Zertifikatsscan (§306) zertifiziert den D-optimalen Maximin-Plan S1-M2 auf der CPU 1,52× ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2152) und auf einer Tesla T4 1,362× schneller (A: 1,069×; [Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s1-lazy-cuda/summary.md), PR #2153); Warmstarts der lokalen Teilprobleme senken die A-optimale CPU-Zeit um 23,1 % ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md), PR #2159).
+- **A-Optimalität mit 10⁶ Kandidaten auf einer Tesla T4:** Der Away-Step-Löser zertifiziert Effizienz 0,999999999 in 81,6 s mit 504 MiB GPU-Speicher ([Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p5-cuda-a-1e6/summary.md)).
+- **Kausales OED (CPU, 1 Thread):** Der dreistufige Effekt-Workflow ist über 1 000 Wiederholungen für alle 12 Fall-Strategie-Paare kalibriert, und die adaptive Allokation senkt die Posterior-Varianz in jedem Fall ([Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/p16-effect-workflow/summary.md)).
+- **Zertifizierter Regret in kleiner Dimension (CPU, 2026-12-25):** über 600 eingefrorene K = 3 Zellen erreicht das kombinierte zertifizierte Verhältnis min ρ/r̂ 0,546528 und Median 0,995784 ([Bericht](https://github.com/JohnnyZPiggy/TorchOED/blob/main/reports/s-rq2-small-n-cert6/summary.md), PR #2362).
+- **0.11.0-Kandidat auf `main`:** Phasen P5–P17 konsolidiert, [146 öffentliche Funktionen](https://github.com/JohnnyZPiggy/TorchOED/blob/main/tests/api_signatures.json), keine Entfernungen ([CHANGELOG](https://github.com/JohnnyZPiggy/TorchOED/blob/main/CHANGELOG.md); kein offizielles PyPI-Release).
 
 ## 📊 Reproduzierbare Ergebnisse
 

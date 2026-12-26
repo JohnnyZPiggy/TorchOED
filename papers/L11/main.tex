@@ -34,13 +34,14 @@
 \newcommand{\rhocert}{\rho_{\mathrm{cert}}}
 \newcommand{\rhocomb}{\rho_{\mathrm{comb}}}
 \newcommand{\rhofinal}{\rho_{\mathrm{final}}}
+\newcommand{\rhonothree}{\rho_{\mathrm{no\text{-}330}}}
 \newcommand{\rhat}{\hat{r}}
 \newcommand{\ser}{\operatorname{se}_r}
 \newcommand{\nL}{n_L}
 \sloppy
 
 \title{When Loose Information Surrogates Mislead:\\
-Certified Regret Ratios for Bayesian Hypothesis-Discrimination Designs\\
+Certified Achieved Information Ratios for Bayesian Hypothesis-Discrimination Designs\\
 under Skewed Priors}
 \author{TorchOED contributors (draft)}
 \date{Evidence cutoff: \texttt{main} at \texttt{f50c806d} (December 25, 2026)}
@@ -49,26 +50,26 @@ under Skewed Priors}
 \maketitle
 
 \begin{abstract}
-Bayesian experimental designs for hypothesis discrimination frequently maximize a pairwise Bhattacharyya/Chernoff surrogate $L_\pi(n)$ instead of the mutual information $I(n)$. We analyze the resulting regret ratio $r = I(\nL)/I^*$, where $\nL$ maximizes $L_\pi$ and $I^* = \max_n I(n)$. First, for $K=2$ zero-mean Gaussian candidates under skewed priors $\pi=(1-p,p)$, we prove that no prior-independent positive lower bound on $r$ exists: $r \to 0$ as $p \to 0$ along an explicit sequence of scalar problems, and in a fixed linear-Gaussian counterexample $r$ converges slowly to $0.0954427$ as $p \to 0$. Second, for arbitrary $K \ge 2$ we state nonuniform-prior two-sided bounds and an a-posteriori certificate linking $L_\pi$ and $I$. Third, we construct computable lower bounds $\rhocert \le r$ combining pairwise bounds, reference upper bounds, second-order and crossing-safe cell enclosures, and Gamma-reduced box enclosures. Across 600 frozen $K=3$ linear-Gaussian cells (float64 measurement, not outward-rounded), combining these bounds yields minimum ratio $\rhofinal/\rhat = 0.546528$ and median $0.995784$ (where $\rhat$ is a Monte Carlo estimate), with $\rhofinal \le \rhat + 3\,\ser$ in all $600/600$ cells; every cell in the worst 10 has dimension $D \in \{4,8\}$. % src: docs/P16_GATE.md@§298(c); reports/s-rq2-small-n-cert6/summary.md@Overall and by D
+Bayesian experimental designs for hypothesis discrimination frequently maximize the pairwise Bhattacharyya (Chernoff $\alpha = 1/2$) lower bound $L_\pi(n) \le I(n)$ of Kolchinsky and Tracey (2017) instead of the mutual information $I(n)$. We analyze the resulting \emph{achieved information ratio} $r = I(\nL)/I^*$ (with decision regret $1 - r$), where $\nL$ maximizes $L_\pi$ and $I^* = \max_n I(n) > 0$. First, for $K=2$ zero-mean Gaussian candidates under skewed priors $\pi=(1-p,p)$, we prove that no prior-independent positive lower bound on $r$ exists: $r \to 0$ as $p \to 0$ along an explicit sequence of scalar problems, whereas in a fixed linear-Gaussian counterexample $r$ converges slowly to $0.0954427$ as $p \to 0$. Second, for arbitrary $K \ge 2$ we establish nonuniform-prior ratio guarantees and an a-posteriori certificate linking $L_\pi$ and $I$. Third, we construct computable lower bounds $\rhocert \le r$ combining pairwise bounds, reference upper bounds, adaptive cell enclosures, and Gamma-reduced box enclosures. Across 600 frozen $K=3$ linear-Gaussian cells (float64 measurement with $1 \pm 10^{-12}$ widening, not outward-rounded), combining these bounds yields minimum tightness ratio $\rhofinal/\rhat = 0.546528$ and median $0.995784$ relative to a Monte Carlo reference $\rhat$, with consistency check $\rhofinal \le \rhat + 3\,\ser$ satisfied in $600/600$ cells; any bound whose winning source uses the \S330 crossing-safe rule ($101/600$ cells) is conditional on $8\times 8$ Gauss--Legendre quadrature moments, and restricting to non-\S330 sources preserves the same 6-decimal minimum $0.546528$ and median $0.995784$. Every cell in the worst 10 has dimension $D \in \{4,8\}$. % src: docs/P16_GATE.md@§298(c); reports/s-rq2-small-n-cert6/summary.md@Overall and by D; papers/L11/figures/make_data.py@non-330 combined
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Selecting an optimal integer allocation of experimental units across a discrete menu of interventions or measurement targets is a central task in Bayesian optimal experimental design \cite{chaloner1995bayesian,rainforth2024modern}. When the goal is to discriminate among $K \ge 2$ candidate statistical models $P_1, \dots, P_K$ with prior $\pi = (\pi_1, \dots, \pi_K)$, the canonical information-theoretic criterion is the mutual information $I(n) = \sum_{k=1}^K \pi_k \KL(P_k^n \,\|\, m^n)$ between the hypothesis index and the data. Because the mixture $m^n = \sum_{k=1}^K \pi_k P_k^n$ prevents a closed-form evaluation of $I(n)$ even for Gaussian component laws, practitioners routinely maximize a tractable surrogate $L_\pi(n)$ built from pairwise Bhattacharyya coefficients \cite{kailath1967divergence}.
+Selecting an optimal integer allocation of experimental units across a discrete menu of interventions or measurement targets is a central task in Bayesian optimal experimental design \cite{chaloner1995bayesian,rainforth2024modern}. When the goal is to discriminate among $K \ge 2$ candidate statistical models $P_1, \dots, P_K$ with prior $\pi = (\pi_1, \dots, \pi_K)$, the canonical information-theoretic criterion is the mutual information $I(n) = \sum_{k=1}^K \pi_k \KL(P_k^n \,\|\, m^n)$ between the hypothesis index and the data. Because the mixture $m^n = \sum_{k=1}^K \pi_k P_k^n$ prevents a closed-form evaluation of $I(n)$ even for Gaussian component laws, practitioners routinely maximize a tractable surrogate $L_\pi(n)$ built from pairwise Bhattacharyya coefficients \cite{kailath1967divergence,kolchinsky2017estimating}.
 
 Under a uniform prior on $K=2$ zero-mean Gaussian candidates, maximizing $L_\pi$ guarantees $I(\nL)/I^* \ge \log 2 \approx 0.6931$ for every budget $N$ and menu. % gate: docs/P16_GATE.md@§292(a)
-Under skewed priors, however, the mismatch between pairwise affinity and mutual information can become severe. This paper studies the exact regret ratio $r = I(\nL)/I^*$ under skewed priors and develops computable lower bounds that certify $r$ on finite-sample Gaussian discrimination problems without relying solely on Monte Carlo estimates.
+Under skewed priors, however, the mismatch between pairwise affinity and mutual information can become severe. This paper studies the exact \emph{achieved information ratio} $r = I(\nL)/I^*$ (equivalently, decision regret $1 - r$) under skewed priors and develops computable lower bounds that certify $r$ on finite-sample Gaussian discrimination problems without relying solely on Monte Carlo estimates.
 
-Our contributions are fourfold:
+The pairwise Bhattacharyya lower bound $L_\pi(n) \le I(n)$ and the pairwise Kullback--Leibler upper bound $F(n) \ge I(n)$ are due to Kolchinsky and Tracey \cite{kolchinsky2017estimating}; this paper does not claim those bounds. Our contributions are the ratio analysis and certification built on top of them:
 \begin{itemize}
-\item \textbf{(C1) Impossibility of a prior-independent bound (Section~\ref{sec:failure}).} For $K=2$ zero-mean Gaussian candidates with prior $(1-p, p)$, we prove that $\inf r = 0$ as $p \to 0$ (Theorem~\ref{thm:impossibility}, gate~\S298), showing that the $O(1/\log(1/\pi_{\min}))$ decay of general nonuniform-prior guarantees is qualitatively necessary.
-\item \textbf{(C2) Nonuniform-prior bounds and a-posteriori certificate (Section~\ref{sec:nonuniform}).} For any $K \ge 2$ discrete or continuous candidate family and any positive prior $\pi$, we state two-sided bounds relating $L_\pi(n)$ and $I(n)$, an allocation guarantee $c(K, \pi_{\min})$, and an a-posteriori ratio certificate (Proposition~\ref{prop:nonuniform}, gate~\S296).
-\item \textbf{(C3) Computable certified regret ratios (Sections~\ref{sec:cert}--\ref{sec:combine}).} For zero-mean Gaussian models, we combine reference upper bounds, pairwise Pinsker--Bhattacharyya lower bounds, and adaptive cell enclosures (Theorem~\ref{thm:cert}, gate~\S326) with second-order and relative enclosures (Proposition~\ref{prop:second-order}, gates~\S328--\S330) and Gamma-reduced box enclosures (Proposition~\ref{prop:gamma}, gate~\S331) to produce certified lower bounds $\rhocert \le r$ (conditional on float64 arithmetic with $1 \pm 10^{-12}$ outward widening).
-\item \textbf{(C4) Numerical study separating certified bounds from estimates (Section~\ref{sec:num}).} We present exact small-scale regret maps ($K=2$ and $K=3$), track the progression of certified ratios across 600 frozen $K=3$ cells from \S296 and \S305 through \S326--\S331, and report negative results and failure modes alongside positive findings.
+\item \textbf{(C1) Impossibility (Section~\ref{sec:failure}).} For $K=2$ zero-mean Gaussian candidates with prior $(1-p, p)$, $\inf r = 0$ as $p \to 0$ along a varying scalar sequence (Theorem~\ref{thm:impossibility}, \S298), showing that prior-dependent decay is qualitatively necessary.
+\item \textbf{(C2) Nonuniform-prior ratio guarantees (Section~\ref{sec:nonuniform}).} Building on $L_\pi(n) \le I(n)$ \cite{kolchinsky2017estimating}, for any $K \ge 2$ laws and positive prior $\pi$, we give a complementary upper bound, an allocation guarantee $c(K, \pi_{\min})$, and an a-posteriori certificate (Proposition~\ref{prop:nonuniform}, \S296).
+\item \textbf{(C3) Computable ratio certificates (Sections~\ref{sec:cert}--\ref{sec:combine}).} For zero-mean Gaussian models, we combine reference/pairwise bounds and adaptive cell enclosures (Theorem~\ref{thm:cert}, \S326) with second-order, relative, crossing-safe, and Gamma-reduced enclosures (Appendix~\ref{app:comp}, \S328--\S331) to obtain $\rhocert \le r$ (float64 measurements with $1 \pm 10^{-12}$ widening; \S330 wins conditional on $8\times 8$ Gauss--Legendre moments).
+\item \textbf{(C4) Numerical study (Section~\ref{sec:num}).} We report $K=2$ and $K=3$ achieved-information-ratio maps, certified tightness $\rho/\rhat$ across 600 frozen $K=3$ cells (including the non-\S330 restriction), and negative results.
 \end{itemize}
 
 \paragraph{What is not claimed.}
-We do not claim an impossibility theorem for $K \ge 3$ beyond the $K=2$ embedding, nor do we claim results for non-Gaussian likelihoods in Theorem~\ref{thm:impossibility} or Propositions~\ref{prop:second-order}--\ref{prop:gamma}. All numerical certificates in Section~\ref{sec:num} are \emph{float64 measurements with relative $1 \pm 10^{-12}$ outward widening}, not outward-rounded interval arithmetic. We do not claim scalable certification for large dimension $D$ or budget $N$: the 600-cell study is restricted to $D \in \{1,2,4,8\}$, and the remaining gap is dominated by $D \ge 4$ cells. Monte Carlo estimates $\rhat$ carry sampling error $\ser$ and are kept strictly distinct from certified bounds $\rhocert$. Finally, two-stage adaptive causal graph discrimination under unknown edge weights is outside the scope of this manuscript (see Section~\ref{sec:conclusion}).
+We do not claim $L_\pi(n) \le I(n)$ or $F(n) \ge I(n)$ \cite{kolchinsky2017estimating}, an impossibility theorem for $K \ge 3$ beyond the $K=2$ embedding, an infimum-zero ratio within a single fixed family, or non-Gaussian results in Theorem~\ref{thm:impossibility} or the enclosures. Numerical certificates in Section~\ref{sec:num} are \emph{float64 measurements with $1 \pm 10^{-12}$ widening}, not outward-rounded interval proofs, and \S330-winning cells are conditional on $8\times 8$ Gauss--Legendre quadrature moments. The 600-cell study is restricted to $D \in \{1,2,4,8\}$, with the remaining gap dominated by $D \ge 4$. Monte Carlo estimates $\rhat \pm \ser$ are kept distinct from certified bounds, and the companion causal line is deferred (Section~\ref{sec:limitations}).
 
 \section{Setting and Notation}\label{sec:setting}
 
@@ -85,7 +86,7 @@ D_{T,kl} &= \KL(P_{k,T} \,\|\, P_{l,T}) = \tfrac{1}{2}\bigl(\tr(C_{l,T}^{-1} C_{
 \end{align}
 Because units are independent given $k$, $\KL_{kl}(n) = \sum_{T} n_T D_{T,kl}$ and $\BC_{kl}(n) = \rho_{kl}(n) = \prod_T \rho_T(k,l)^{n_T} = \exp(-\sum_T n_T B_{T,kl})$, with $\rho_{kk}(n) = 1$ and $D_{T,kk} = B_{T,kk} = 0$. % gate: docs/P16_GATE.md@§290,§305,§326
 
-\begin{definition}[Mutual information, Bhattacharyya surrogate, and regret ratio]\label{def:objectives}
+\begin{definition}[Mutual information, Bhattacharyya surrogate, and achieved information ratio]\label{def:objectives}
 Let $H(\pi) = -\sum_{k=1}^K \pi_k \log \pi_k$ be the prior entropy, $Z_k(n) = \sum_{l=1}^K \pi_l \rho_{kl}(n)$, and $s(n) = 1 - \sum_{k=1}^K \pi_k Z_k(n) = \sum_{k,l} \pi_k \pi_l (1 - \rho_{kl}(n))$. The \emph{mutual information} and \emph{Bhattacharyya surrogate} are
 \begin{equation}
 I(n) = \sum_{k=1}^K \pi_k \KL(P_k^n \,\|\, m) = \int_{\R^D} g(y)\,dy, \qquad g(y) = \sum_{k=1}^K \pi_k f_k(y)\log\frac{f_k(y)}{m(y)},
@@ -94,25 +95,33 @@ and
 \begin{equation}
 L_\pi(n) = -\sum_{k=1}^K \pi_k \log Z_k(n).
 \end{equation}
-Let $\nL \in \arg\max_n L_\pi(n)$ denote a surrogate maximizer over all $\binom{N+|\mathcal{T}|-1}{|\mathcal{T}|-1}$ integer allocations, $n^* \in \arg\max_n I(n)$ an information-optimal allocation, and $I^* = I(n^*)$. When $I^* > 0$, the \emph{regret ratio} of $\nL$ is
+Here $L_\pi(n) \le I(n)$ is the pairwise Bhattacharyya (Chernoff $\alpha = 1/2$) lower bound of Kolchinsky and Tracey \cite{kolchinsky2017estimating}, which this paper does not claim. Let $\nL \in \arg\max_n L_\pi(n)$ denote a surrogate maximizer over all $\binom{N+|\mathcal{T}|-1}{|\mathcal{T}|-1}$ integer allocations, $n^* \in \arg\max_n I(n)$ an information-optimal allocation, and $I^* = I(n^*)$. Assuming $I^* > 0$, the \emph{achieved information ratio} of $\nL$ is
 \begin{equation}
-r = \frac{I(\nL)}{I^*} \in [0, 1].
+r = \frac{I(\nL)}{I^*} \in [0, 1],
 \end{equation}
+and its decision regret is $1 - r$.
 \end{definition}
 
 When $K=2$ with prior $(1-p, p)$ on $(A, B)$, diagonalizing $C_{B,T}$ relative to $C_{A,T}$ yields positive generalized eigenvalues $\lambda_{T,j}$. The per-unit Bhattacharyya exponent is $c_T = \sum_j c(\lambda_{T,j})$ where $c(\lambda) = \frac{1}{2}\log\frac{1+\lambda}{2\sqrt{\lambda}} = \frac{1}{2}\log\cosh(\frac{1}{2}\log\lambda)$. Because $L_\pi(n)$ is strictly decreasing in $\rho_{12}(n) = \exp(-\sum_T n_T c_T)$, every maximizer $\nL$ (integer or real) places all $N$ units on a target attaining $\max_T c_T$. % gate: docs/P16_GATE.md@§290(b),§292(b),§298
 
-For $K=2$ zero-mean Gaussian candidates, the exact information $I(n)$ also admits a one-dimensional Fourier integral representation (gate~\S294), with $a = \log(p/(1-p))$, $z = \frac{1}{2} + it$, and $\log C_n(z) = \sum_T n_T \sum_j \bigl[\frac{1-z}{2}\log\lambda_{T,j} - \frac{1}{2}\log((1-z)\lambda_{T,j}+z)\bigr]$:
+\begin{definition}[Fourier representation and real-count Gamma experiment $\Psi(n)$; gates~\S294--\S295]\label{def:gamma-exp}
+For $K=2$ zero-mean Gaussian candidates with prior $(1-p, p)$, $a = \log(p/(1-p))$, and generalized eigenvalues $\lambda_{T,j}$ per target $T$, define for any real allocation $n \in \R_{\ge 0}^{|\mathcal{T}|}$ the independent random variables $X_{T,j}$ ($n_T > 0$) distributed as $\mathrm{Gamma}(\text{shape } n_T/2, \text{scale } 1)$ under $A$ and $\mathrm{Gamma}(\text{shape } n_T/2, \text{scale } \lambda_{T,j})$ under $B$ (with no observation when $n_T = 0$). Their likelihood transform $\int f_A^{1-z} f_B^z$ equals $[\lambda_{T,j}^{1-z}/((1-z)\lambda_{T,j}+z)]^{n_T/2}$, so with $z = \frac{1}{2} + it$ and $\log C_n(z) = \sum_T n_T \sum_j \bigl[\frac{1-z}{2}\log\lambda_{T,j} - \frac{1}{2}\log((1-z)\lambda_{T,j}+z)\bigr]$, the exact mutual information of this Gamma experiment is
 \begin{equation}\label{eq:fourier}
-I(n) = h(p) - \sqrt{p(1-p)} \int_0^\infty \frac{\operatorname{Re}\bigl[e^{ita} C_n(\tfrac{1}{2}+it)\bigr]}{(\tfrac{1}{4}+t^2)\cosh(\pi t)}\,dt.
+\Psi(n) = h(p) - \sqrt{p(1-p)} \int_0^\infty \frac{\operatorname{Re}\bigl[e^{ita} C_n(\tfrac{1}{2}+it)\bigr]}{(\tfrac{1}{4}+t^2)\cosh(\pi t)}\,dt,
 \end{equation}
-This representation extends to real counts $n \in \R_{\ge 0}^{|\mathcal{T}|}$ via a Gamma experiment (gate~\S295), and serves as an independent high-precision check for $K=2$ regret maps. Note that the real-count extension $\Psi(n)$ is not concave on the orthant or the fixed-budget simplex (gate~\S295(c), \S297(a)).
+which satisfies $\Psi(n) = I(n)$ for every integer allocation $n \in \mathbb{Z}_{\ge 0}^{|\mathcal{T}|}$.
+\end{definition}
+
+Real counts appear in this paper only in Theorem~\ref{thm:impossibility}(b) and in noting that $\Psi(n)$ is not concave on the orthant or the fixed-budget simplex (gates~\S295(c), \S297(a)); every numerical result uses integer allocations.
+
+\paragraph{Four distinct quantities.}
+We keep four quantities strictly separate: (1) the \emph{true achieved information ratio} $r = I(\nL)/I^* \in [0, 1]$ ($I^* > 0$); (2) \emph{proved mathematical lower bounds} on $r$ ($c(K,\pi_{\min})$, $L_\pi(\nL)/U_{\max}$, $\rhocert$) in exact real arithmetic (Proposition~\ref{prop:nonuniform}, Theorem~\ref{thm:cert}); (3) their \emph{float64 measurements} in IEEE~754 \texttt{float64} (unwidened for \S296/\S305; widened by $1 \pm 10^{-12}$ for \S326--\S331 enclosures, and conditional on $8\times 8$ Gauss--Legendre quadrature moments when \S330 wins; not outward-rounded proofs); and (4) the \emph{Monte Carlo reference} $\rhat \pm \ser$ ($R = 20{,}000$ draws per hypothesis for $K=3$). Summary statistics (min, quantiles, median) of $\rho/\rhat$ measure bound \emph{tightness}, not $r$; verifying $\rho \le \rhat + 3\,\ser$ across cells is a consistency check, not a proof of correctness.
 
 \section{Surrogate Failure under Skewed Priors}\label{sec:failure}
 
 For $K=2$ under a uniform prior ($p = 1/2$), the surrogate satisfies $I(\nL)/I^* \ge \log 2 \approx 0.6931$ for every $N$ and menu (gate~\S292(a)). The next theorem proves that no analogous prior-independent positive constant exists once $p$ is allowed to approach $0$.
 
-\begin{theorem}[Infimum-zero regret ratio for $K=2$ Gaussian candidates; gate~\S298]\label{thm:impossibility}
+\begin{theorem}[Infimum-zero achieved information ratio for $K=2$ Gaussian candidates; gate~\S298]\label{thm:impossibility}
 Let $K=2$ with candidate $A = \mathcal{N}(0, I)$, candidate $B$ zero-mean Gaussian with generalized eigenvalues $\lambda_{T,j}$ relative to $A$ on target $T$, and prior $(1-p, p)$ on $(A, B)$ with $0 < p < 1$. Write $P = \mathcal{N}(0,1)$, $Q_\lambda = \mathcal{N}(0,\lambda)$, $M = (1-p)P + p Q_\lambda$, and $\mathcal{L} = dQ_\lambda/dP$. Let $I_\lambda = I(P, Q_\lambda; p)$ denote the scalar mutual information.
 \begin{enumerate}
 \item[(a)] \emph{(Identity and upper bound on mixture divergence.)} For any $P, Q, p$,
@@ -123,11 +132,11 @@ and
 \begin{equation}\label{eq:dm-bound}
 \KL(M \,\|\, P) \le p\,\E_Q\bigl[\log(1 + p\mathcal{L})\bigr].
 \end{equation}
-\item[(b)] \emph{(Infimum zero.)} Consider two scalar targets, $N=1$, integer $k \ge 8$, $\lambda_1 = 1/(2k)$, $\lambda_2 = k$, and $p = e^{-k^2}$. Target~1 is the unique maximizer of $L_\pi$, and the regret ratio satisfies
+\item[(b)] \emph{(Infimum zero.)} Consider two scalar targets, $N=1$, integer $k \ge 8$, $\lambda_1 = 1/(2k)$, $\lambda_2 = k$, and $p = e^{-k^2}$. Target~1 is the unique maximizer of $L_\pi$, and the achieved information ratio satisfies
 \begin{equation}\label{eq:inf-zero}
 0 \le r = \frac{I_{\lambda_1}}{\max(I_{\lambda_1}, I_{\lambda_2})} \le \frac{\tfrac{1}{2k} - 1 + \log(2k)}{k - 1 - \log k - 2\log 2 - \tfrac{3}{2}} \longrightarrow 0 \quad (k \to \infty).
 \end{equation}
-The same bound holds for real allocations on the simplex. Consequently, no $p$-independent constant $c_0 > 0$ satisfies $r \ge c_0$ for all $K=2$ Gaussian discrimination problems.
+The same bound holds for real allocations on the simplex under the Gamma experiment $\Psi(n)$ of Definition~\ref{def:gamma-exp}. Consequently, no $p$-independent constant $c_0 > 0$ satisfies $r \ge c_0$ for all $K=2$ Gaussian discrimination problems.
 \item[(c)] \emph{(Limit in the fixed \S290(a) family.)} For fixed $\lambda > 0$, $I_\lambda / p \to \KL(Q_\lambda \,\|\, P) = (\lambda - 1 - \log\lambda)/2$ as $p \to 0$. In the \S290(a) two-target family with $\lambda_1 = 1/200$, $\lambda_2 = 50$, and $N=1$, the surrogate selects target~1 for every $p \in (0,1)$, and
 \begin{equation}\label{eq:s290-limit}
 \lim_{p \to 0} r = \frac{\tfrac{1}{200} - 1 + \log 200}{49 - \log 50} = 0.0954427. % src: docs/P16_GATE.md@§298(c)
@@ -171,11 +180,15 @@ For $k \ge 8$, the right-hand side is strictly positive (at $k=8$, $(7-\log 8)/2
 \emph{(c)} For fixed $\lambda > 0$, $\log(1 + p\mathcal{L}) \to 0$ pointwise as $p \to 0$ and is dominated for $p \in (0,1)$ by $\log 2 + (\log\mathcal{L})_+ \in L^1(Q_\lambda)$. By dominated convergence, $\E_{Q_\lambda}[\log(1+p\mathcal{L})] \to 0$, so \eqref{eq:kl-identity}--\eqref{eq:dm-bound} imply $I_\lambda/p \to \KL(Q_\lambda \,\|\, P) = (\lambda - 1 - \log\lambda)/2$. In the \S290(a) family, $c(1/200) = c(200) > c(50)$, so the surrogate selects $\lambda_1 = 1/200$ for all $p$, yielding \eqref{eq:s290-limit}.
 \end{proof}
 
+\begin{remark}[Fixed-family limit versus varying-family infimum]\label{rem:fixed-vs-varying}
+Parts~(b) and~(c) of Theorem~\ref{thm:impossibility} are distinct statements. In any \emph{fixed} two-target family with $\lambda_1, \lambda_2 > 0$ fixed and $p \to 0$, part~(c) shows that $r$ approaches the positive ratio $\KL(Q_{\lambda_1}\,\|\,P)/\KL(Q_{\lambda_2}\,\|\,P)$ (equal to $0.0954427$ in \S290(a)). The limit $r \to 0$ in part~(b) is achieved along a \emph{varying} sequence of families $(\lambda_1(k), \lambda_2(k)) = (1/(2k), k)$ paired with $p = e^{-k^2}$. Theorem~\ref{thm:impossibility} does not show an infimum-zero achieved information ratio within one fixed model family, and it concerns only the Bhattacharyya surrogate $L_\pi$, not all information surrogates.
+\end{remark}
+
 Table~\ref{tab:s290-finite-p} records the finite-$p$ values of $r$ in the \S290(a) family alongside the asymptotic limit. Convergence is notably slow: even at $p = 10^{-6}$, $r$ remains nearly three times its limiting value. Figure~\ref{fig:surrogate-failure} plots both the Theorem~\ref{thm:impossibility}(b) analytical upper bound with the \S298(d) quadrature points and the \S290(a) finite-$p$ trajectory.
 
 \begin{table}[ht]
 \centering
-\caption{Finite-$p$ regret ratio $r = I(\nL)/I^*$ in the fixed $K=2$ \S290(a) family ($\lambda_1 = 1/200$, $\lambda_2 = 50$, $N=1$), computed via 40-digit quadrature of $I/p$ in log space (gate~\S298(c)--(d)).}\label{tab:s290-finite-p}
+\caption{Finite-$p$ achieved information ratio $r = I(\nL)/I^*$ in the fixed $K=2$ \S290(a) family ($\lambda_1 = 1/200$, $\lambda_2 = 50$, $N=1$), computed via 40-digit quadrature of $I/p$ in log space (gate~\S298(c)--(d)).}\label{tab:s290-finite-p}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 $p$ & $10^{-3}$ & $10^{-6}$ & $10^{-9}$ & $10^{-12}$ & $10^{-30}$ & $10^{-100}$ & $\to 0$ \\
@@ -191,7 +204,7 @@ $r$ & 0.4606 & 0.2732 & 0.2069 & 0.1731 & 0.1136 & 0.0958 & 0.0954427 \\ % src: 
 \begin{axis}[
   width=0.47\textwidth, height=4.6cm,
   xlabel={Integer parameter $k$ (dimensionless)},
-  ylabel={Regret ratio $r$ (dimensionless)},
+  ylabel={Achieved information ratio $r$},
   xmin=6, xmax=130, ymin=0, ymax=1.0,
   grid=major, grid style={dotted,gray!50},
   legend pos=north east, legend style={font=\scriptsize,draw=gray!60},
@@ -209,7 +222,7 @@ $r$ & 0.4606 & 0.2732 & 0.2069 & 0.1731 & 0.1136 & 0.0958 & 0.0954427 \\ % src: 
 \begin{axis}[
   width=0.47\textwidth, height=4.6cm,
   xlabel={Prior skew $\log_{10} p$ (dimensionless)},
-  ylabel={Regret ratio $r$ (dimensionless)},
+  ylabel={Achieved information ratio $r$},
   xmin=-104, xmax=0, ymin=0, ymax=0.52,
   grid=major, grid style={dotted,gray!50},
   legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
@@ -222,7 +235,7 @@ $r$ & 0.4606 & 0.2732 & 0.2069 & 0.1731 & 0.1136 & 0.0958 & 0.0954427 \\ % src: 
 \addlegendentry{Limit $0.0954427$}
 \end{axis}
 \end{tikzpicture}
-\caption{Surrogate failure for $K=2$ zero-mean Gaussian candidates (Theorem~\ref{thm:impossibility}). (a)~Analytical upper bound \eqref{eq:inf-zero} for integer $k \in [8,128]$ (computed in \texttt{figures/make\_data.py}) and the three 40-digit \texttt{mpmath} quadrature values $r = 0.37296, 0.20421, 0.11529$ at $k=8,16,32$ (gate \texttt{docs/P16\_GATE.md}~\S298(d)). (b)~Finite-$p$ ratios for the \S290(a) family ($\lambda_1=1/200$, $\lambda_2=50$, $N=1$) against $\log_{10} p$ with the proved limit $0.0954427$ (gate~\S298(c)). Panel~(a) shows a proved upper bound plus high-precision quadrature points (not MC); panel~(b) shows high-precision quadrature values (not interval-certified).}\label{fig:surrogate-failure}
+\caption{Surrogate failure for $K=2$ zero-mean Gaussian candidates (Theorem~\ref{thm:impossibility}). (a)~Analytical upper bound \eqref{eq:inf-zero} for integer $k \in [8,128]$ (computed in \texttt{figures/make\_data.py}) and the three 40-digit \texttt{mpmath} quadrature values $r = 0.37296, 0.20421, 0.11529$ at $k=8,16,32$ (gate \texttt{docs/P16\_GATE.md}~\S298(d)). (b)~Finite-$p$ ratios for the fixed \S290(a) family ($\lambda_1=1/200$, $\lambda_2=50$, $N=1$) against $\log_{10} p$ with the proved limit $0.0954427$ (gate~\S298(c)). Panel~(a) shows a proved upper bound plus high-precision quadrature points (not MC); panel~(b) shows high-precision quadrature values (not interval-certified).}\label{fig:surrogate-failure}
 \end{figure}
 
 \begin{remark}[Qualitative necessity of prior-dependent decay]\label{rem:decay}
@@ -231,7 +244,7 @@ The general nonuniform-prior allocation guarantee $c(K, \pi_{\min})$ in Proposit
 
 \section{Bounds and Certificates}\label{sec:bounds}
 
-We now move from the impossibility result to valid lower bounds on $r$. First we state the general nonuniform-prior bounds applicable to arbitrary $K \ge 2$ laws (Section~\ref{sec:nonuniform}). Then we develop tighter computable certificates tailored to finite-dimensional Gaussian models (Sections~\ref{sec:cert}--\ref{sec:combine}).
+We now move from the impossibility result to valid lower bounds on $r$. First we state the general nonuniform-prior ratio bounds applicable to arbitrary $K \ge 2$ laws (Section~\ref{sec:nonuniform}). Then we present the core certification principle for finite-dimensional Gaussian models (Sections~\ref{sec:cert}--\ref{sec:combine}); tighter second-order, crossing-safe, and Gamma-reduced enclosures are collected in Appendix~\ref{app:comp}.
 
 \subsection{General Nonuniform-Prior Bounds}\label{sec:nonuniform}
 
@@ -248,12 +261,13 @@ For any $K \ge 2$ candidate laws (not necessarily Gaussian), any positive prior 
 \begin{equation}\label{eq:s296-two-sided}
 s(n) \le -\log(1 - s(n)) \le L_\pi(n) \le I(n) \le U_\pi(n) := \min\bigl\{H(\pi),\; \log(1 + 2Ms(n)),\; B(M)s(n)\bigr\}.
 \end{equation}
-\item[(b)] \emph{(Allocation guarantee.)} For any maximizer $\nL$ of $L_\pi$,
+Here $L_\pi(n) \le I(n)$ is the pairwise Bhattacharyya (Chernoff $\alpha=1/2$) lower bound of Kolchinsky and Tracey \cite{kolchinsky2017estimating} (not claimed here); our contribution is the complementary upper bound $U_\pi(n)$ and the resulting ratio guarantees in (b)--(c).
+\item[(b)] \emph{(Allocation guarantee.)} Assuming $I^* > 0$, for any maximizer $\nL$ of $L_\pi$,
 \begin{equation}\label{eq:s296-guarantee}
 \frac{I(\nL)}{I^*} \ge c(K, \pi_{\min}) := \max\Bigl\{\frac{1}{2M},\; \frac{1}{B(M)}\Bigr\}.
 \end{equation}
 As $\pi_{\min} \to 0$, $c(K,\pi_{\min}) \sim 1/(2\log(1/\pi_{\min}))$.
-\item[(c)] \emph{(A-posteriori certificate.)} Let $\rho^{\min}_{kl} = \min_T \rho_T(k,l)$ ($\rho^{\min}_{kk} = 1$), $s_{\max} = 1 - \sum_{k,l} \pi_k \pi_l (\rho^{\min}_{kl})^N$, and $U_{\max} = \min\{H(\pi), \log(1+2Ms_{\max}), B(M)s_{\max}\}$. Then $U_{\max} \ge I^*$, and for every integer allocation $n$,
+\item[(c)] \emph{(A-posteriori certificate.)} Let $\rho^{\min}_{kl} = \min_T \rho_T(k,l)$ ($\rho^{\min}_{kk} = 1$), $s_{\max} = 1 - \sum_{k,l} \pi_k \pi_l (\rho^{\min}_{kl})^N$, and $U_{\max} = \min\{H(\pi), \log(1+2Ms_{\max}), B(M)s_{\max}\}$. Then $U_{\max} \ge I^*$, and assuming $I^* > 0$, for every integer allocation $n$,
 \begin{equation}\label{eq:s296-cert}
 \frac{I(n)}{I^*} \ge \frac{L_\pi(n)}{U_{\max}} \ge \frac{L_\pi(n)}{H(\pi)}.
 \end{equation}
@@ -264,7 +278,7 @@ The proof of Proposition~\ref{prop:nonuniform} is given in Appendix~\ref{app:pro
 \begin{equation}\label{eq:pairwise-kl-F}
 F(n) = -\sum_{k=1}^K \pi_k \lse_l\bigl(\log\pi_l - \KL_{kl}(n)\bigr) \ge I(n),
 \end{equation}
-which follows from Jensen's inequality applied to the convex log-sum-exp function \cite{kolchinsky2017estimating} (gate~\S305(b)). Even with $U^*$, however, $L_\pi(\nL)/U^*$ remains loose on small-$N$, skewed-prior $K=3$ problems because both $L_\pi$ and $U^*$ decouple from the exact mixture integral $I(n)$.
+which is the pairwise KL upper bound of Kolchinsky and Tracey \cite{kolchinsky2017estimating} (not claimed here; gate~\S305(b)). Even with $U^*$, however, $L_\pi(\nL)/U^*$ remains loose on small-$N$, skewed-prior $K=3$ problems because both $L_\pi$ and $U^*$ decouple from the exact mixture integral $I(n)$.
 
 \subsection{Certified Small-Dimension Enclosures}\label{sec:cert}
 
@@ -291,11 +305,11 @@ On a cube $C \subset \R^D$ with centre $z$ and side $h$, put $r_C = \sqrt{D}\,h/
 \int_C g(y)\,dy \in h^D \biggl(\Bigl[\sum_k \mathrm{lo}_k, \sum_k \mathrm{hi}_k\Bigr] \cap \Bigl[0, \sum_k \pi_k u_k \log(1/\pi_k)\Bigr]\biggr).
 \end{equation}
 Summing \eqref{eq:cell-enc} over any partition of $[-R,R]^D$ into cubes and adding $[0, T(R)]$ yields $I_{\mathrm{lo}}(n) \le I(n) \le I_{\mathrm{hi}}(n)$.
-\item[(d)] \emph{(Enumeration ratio.)} Set $\tilde{I}_{\mathrm{lo}}(n) = \max\{L_\pi(n), \max_{k \ne l}\text{\eqref{eq:pair-b}}, I_{\mathrm{lo}}(n)\}$ and $\tilde{I}_{\mathrm{hi}}(n) = \min\{U(n), I_{\mathrm{hi}}(n)\}$ (omitting $I_{\mathrm{lo}}, I_{\mathrm{hi}}$ where not computed). With $U^*$ the \S305 global upper bound,
+\item[(d)] \emph{(Enumeration ratio.)} Assume $I^* > 0$. For every feasible integer allocation $n$ (all $\binom{N+|\mathcal{T}|-1}{|\mathcal{T}|-1}$ of them) set $\tilde{I}_{\mathrm{lo}}(n) = \max\{L_\pi(n), \max_{k \ne l}\text{\eqref{eq:pair-b}}, I_{\mathrm{lo}}(n)\}$ and $\tilde{I}_{\mathrm{hi}}(n) = \min\{U(n), I_{\mathrm{hi}}(n)\}$, omitting $I_{\mathrm{lo}}(n), I_{\mathrm{hi}}(n)$ where no enclosure was computed. With $U^*$ the \S305 global upper bound and the maximum taken over \emph{all} feasible allocations,
 \begin{equation}\label{eq:rhocert}
 \rhocert := \frac{\tilde{I}_{\mathrm{lo}}(\nL)}{\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\}} \le \frac{I(\nL)}{I^*}.
 \end{equation}
-If every evaluated enclosure satisfies $I_{\mathrm{hi}} - I_{\mathrm{lo}} \le \eta\, I_{\mathrm{lo}}$, then $\rhocert \ge \frac{I(\nL)/I^*}{(1+\eta)^2}$.
+If, in addition, $I_{\mathrm{hi}}(\nL) \le (1+\eta)\, I_{\mathrm{lo}}(\nL)$ at the chosen allocation and $\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\} \le (1+\eta)\, I^*$ (which holds in particular when an enclosure with $I_{\mathrm{hi}}(n) \le (1+\eta) I_{\mathrm{lo}}(n)$ is computed for every feasible $n$), then $\rhocert \ge \frac{I(\nL)/I^*}{(1+\eta)^2}$.
 \end{enumerate}
 \end{theorem}
 
@@ -318,57 +332,8 @@ By the triangle inequality, $x + y := \TV(P_k^n, m_{kl}) + \TV(P_l^n, m_{kl}) \g
 \end{equation*}
 giving $f_k(y) \in [l_k, u_k]$, hence $m(y) \in [m_l, m_u]$ and $\log(f_k(y)/m(y)) \in [\log(l_k/m_u), \log(u_k/m_l)]$. Interval multiplication and intersection with the pointwise cap yield \eqref{eq:cell-enc}.
 
-\emph{(d)} Since $\tilde{I}_{\mathrm{lo}}(\nL) \le I(\nL)$ and $\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\} \ge I^*$, \eqref{eq:rhocert} follows immediately. If $I_{\mathrm{hi}}(n) \le (1+\eta)I_{\mathrm{lo}}(n) \le (1+\eta)I(n)$ for every $n$, then $\tilde{I}_{\mathrm{lo}}(\nL) \ge I_{\mathrm{lo}}(\nL) \ge I(\nL)/(1+\eta)$ and $\max_n \tilde{I}_{\mathrm{hi}}(n) \le (1+\eta)I^*$, so $\rhocert \ge \frac{I(\nL)/I^*}{(1+\eta)^2}$.
+\emph{(d)} For every feasible $n$, $\tilde{I}_{\mathrm{hi}}(n) \ge I(n)$ by (a) and (c), so $\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\} \ge \max_n I(n) = I^* > 0$; with $\tilde{I}_{\mathrm{lo}}(\nL) \le I(\nL)$ this gives \eqref{eq:rhocert}. Under the additional conditions, $\tilde{I}_{\mathrm{lo}}(\nL) \ge I_{\mathrm{lo}}(\nL) \ge I_{\mathrm{hi}}(\nL)/(1+\eta) \ge I(\nL)/(1+\eta)$ and the denominator is at most $(1+\eta) I^*$, so $\rhocert \ge \frac{I(\nL)/I^*}{(1+\eta)^2}$. If every feasible $n$ carries an enclosure with $I_{\mathrm{hi}}(n) \le (1+\eta) I_{\mathrm{lo}}(n)$, then $\tilde{I}_{\mathrm{hi}}(n) \le I_{\mathrm{hi}}(n) \le (1+\eta) I_{\mathrm{lo}}(n) \le (1+\eta) I(n) \le (1+\eta) I^*$ for every $n$.
 \end{proof}
-
-First-order cell enclosures \eqref{eq:cell-enc} converge slowly in $D=2$. The next proposition summarizes the tighter second-order, relative, and crossing-safe enclosures used on $D \le 2$ cells.
-
-\begin{proposition}[Second-order, relative, and crossing-safe enclosures; gates~\S328, \S329, \S330]\label{prop:second-order}
-Let $C \subset \R^D$ be a cube with centre $z$, side $h$, $r_C = \sqrt{D}\,h/2$, and density bounds $l_k \le f_k \le u_k$ from Theorem~\ref{thm:cert}(c), $m_l = \sum_k \pi_k l_k$, $m_u = \sum_k \pi_k u_k$. Matrix norms are spectral norms.
-\begin{enumerate}
-\item[(a)] \emph{(Second-order Hessian bound, gate~\S328(b).)} Let $E_k = \max(|\log(l_k/m_u)|, |\log(u_k/m_l)|)$, $V_k = \|A_k z\| + r_C\|A_k\|$, $W_{kj} = \|(A_k-A_j)z\| + r_C\|A_k-A_j\|$, and
-\begin{equation*}
-\mathbb{M} = \sum_k \pi_k u_k E_k (V_k^2 + \|A_k\|) + \sum_{k<j} \frac{\pi_k\pi_j u_k u_j W_{kj}^2}{m_l}.
-\end{equation*}
-Then $\|\nabla^2 g\| \le \mathbb{M}$ on $C$, and
-\begin{equation*}
-\int_C g \in h^D \Bigl[\max\bigl(0,\, g(z) - \tfrac{\mathbb{M} D h^2}{24}\bigr),\; \min\bigl(\sum_k \pi_k u_k \log(1/\pi_k),\, g(z) + \tfrac{\mathbb{M} D h^2}{24}\bigr)\Bigr].
-\end{equation*}
-\item[(b)] \emph{(Relative factor enclosure, gate~\S328(c).)} Write $\phi(t) = t\log t - t + 1 = (t-1)^2 J(t)$ with $J(t) = \int_0^1 \frac{1-s}{1+s(t-1)}\,ds > 0$ (decreasing, $J(1) = 1/2$). Using correlated log-ratio intervals $[\nu_{kj}^-, \nu_{kj}^+]$ for $\log(f_k/f_j)$ on $C$, let $[d_k^-, d_k^+]$ enclose $f_k - m = \sum_{j \ne k} \pi_j f_j (e^{\log(f_k/f_j)} - 1)$, $D_k^- = \operatorname{dist}(0, [d_k^-, d_k^+])$, and $D_k^+ = \max(|d_k^-|, |d_k^+|)$. Then
-\begin{equation*}
-h^D \sum_k \pi_k \frac{(D_k^-)^2 J(u_k/m_l)}{m_u} \le \int_C g \le h^D \sum_k \pi_k \frac{(D_k^+)^2 J(l_k/m_u)}{m_l}.
-\end{equation*}
-\item[(c)] \emph{(Prior-independent off-crossing enclosure, gate~\S329(b).)} On any cube $C$ where $0 \notin [\nu_{kj}^-, \nu_{kj}^+]$ for every nonidentical pair $k \ne j$, there is an explicit constant $M_{\mathrm{rel}}$ independent of $\pi$ (given in Appendix~\ref{app:proofs}) such that, with $e = M_{\mathrm{rel}} D h^2/24$,
-\begin{equation*}
-\int_C g \in h^D g(z)\bigl[\max(0, 1-e),\, 1+e\bigr].
-\end{equation*}
-\item[(d)] \emph{(Crossing-safe prior-independent enclosure, gate~\S330(d).)} Let $A = \max_k \|A_k\|$, $G = A(\|z\| + r_C)$, and $\delta = e^{G r_C}(A + 2G^2) r_C^2/2$. Define $H(a,c) = \int_0^1 \frac{1-s}{(1-s)a+sc}\,ds$, $H_k = H(m(z), f_k(z))$, $\nabla H_k = H_a \nabla m(z) + H_c \nabla f_k(z)$, and centred moments $D_k = \int_C (f_k-m)^2$, $M_k = \int_C (y-z)(f_k-m)^2$. With $W = \sum_k \pi_k D_k H_k$ and $T = W + \sum_k \pi_k M_k \cdot \nabla H_k$,
-\begin{equation*}
-\int_C g \in \bigl[\max(e^{-G r_C} W,\, T - \delta W),\; \min(e^{G r_C} W,\, T + \delta W)\bigr].
-\end{equation*}
-For $W > 0$, the relative width is at most $2\delta e^{G r_C} = e^{2G r_C}(A + 2G^2)r_C^2 = O(h^2)$ uniformly in $\pi$, including on cubes that meet density-crossing surfaces $f_k = f_j$.
-\end{enumerate}
-\end{proposition}
-
-Proof sketches for Proposition~\ref{prop:second-order} appear in Appendix~\ref{app:proofs}. For $D \ge 4$ with diagonal per-unit covariances, direct $D$-dimensional quadrature is prohibitive. Merging identically scaled coordinates reduces the integral to a smaller Gamma-distributed space.
-
-\begin{proposition}[Gamma reduction and reduced-space box enclosures; gate~\S331]\label{prop:gamma}
-Suppose the per-unit covariances $C_{k,T} = \operatorname{diag}(c_{k,T,1}, \dots, c_{k,T,q})$ are diagonal. For occupied coordinates $j = (T,i)$ ($n_T > 0$), set $a_j = n_T/2$, $\theta_{kj} = 2 c_{k,T,i}$, and $s_j = \sum$ of $y_{T,i}^2$ over the $n_T$ copies.
-\begin{enumerate}
-\item[(a)] \emph{(Sufficient reduction.)} The vector $s$ is sufficient for $k$, with independent marginals $s_j \mid k \sim \mathrm{Gamma}(a_j, \text{scale } \theta_{kj})$. Grouping coordinates with identical scale-ratio vectors $(\theta_{kj}/\theta_{1j})_k$ by summing $x_J = \sum_{j \in J} s_j/\theta_{1j}$ and dropping groups with constant ratio $1$ yields a reduced vector in $\R_{>0}^R$ ($R \le D$) with the same mutual information $I(n)$. If $R=0$, then $I(n)=0$.
-\item[(b)] \emph{(Box enclosure and tail.)} Let $F_k(s)$ be the reduced Gamma product density and $Q = \prod_{j=1}^R [\alpha_j, \beta_j] \subset \R_{>0}^R$. Because $\log(F_l/F_k)$ is affine in $s$, its extrema $D_{lk}^- \le \log(F_l/F_k) \le D_{lk}^+$ on $Q$ are achieved at box corners. With $B_k^- = -\lse_l(\log\pi_l + D_{lk}^+)$, $B_k^+ = -\lse_l(\log\pi_l + D_{lk}^-)$, and exact Gamma box mass $P_k(Q) = \prod_j [P(a_j, \beta_j/\theta_{kj}) - P(a_j, \alpha_j/\theta_{kj})]$,
-\begin{equation*}
-\int_Q g \in \Bigl[\max\bigl(0,\, \sum_k \pi_k P_k(Q) B_k^-\bigr),\; \min\bigl(\sum_k \pi_k P_k(Q) B_k^+,\, \sum_k \pi_k P_k(Q)\log(1/\pi_k)\bigr)\Bigr].
-\end{equation*}
-An explicit tail bound $\sum_k \pi_k \log(1/\pi_k)\min(1, \sum_j (L_{kj} + U_{kj}))$ bounds the integral over $\R_{>0}^R \setminus Q$ (Appendix~\ref{app:proofs}).
-\item[(c)] \emph{(Second-order midpoint enclosure in $u = \log s$.)} On a log-box $Q' = \prod_j [\alpha_j', \beta_j']$ with centre $z$ and widths $h_j = \beta_j' - \alpha_j'$, put $\gamma(u) = \sum_k \pi_k H_k(u)\log(H_k(u)/\sum_l \pi_l H_l(u))$ where $H_k(u) = F_k(e^u)e^{\sum_j u_j}$. With explicit constants $G, A, B, \bar{M}$ on $Q'$ (Appendix~\ref{app:proofs}), $|\int_{Q'} \gamma - (\prod_j h_j)\gamma(z)| \le (\prod_j h_j)\bar{M}[(A+G^2)B + G^2]\sum_j h_j^2/24$.
-\end{enumerate}
-\end{proposition}
-
-\begin{remark}[Float64 measurement rule]\label{rem:float64}
-All implementations of Theorem~\ref{thm:cert} and Propositions~\ref{prop:second-order}--\ref{prop:gamma} in the reports of Section~\ref{sec:num} execute in IEEE~754 \texttt{float64} arithmetic with every cell or box interval widened outward by the relative factor $1 \pm 10^{-12}$, and in \S330 the moments $D_k, M_k$ are evaluated by an $8 \times 8$ tensor Gauss--Legendre rule to avoid cancellation near crossings. % gate: docs/P16_GATE.md@§326(e),§329(c),§330(e),§331(d)
-These are \emph{float64 measurements conditional on float64 arithmetic}, not outward-rounded interval-arithmetic certificates.
-\end{remark}
 
 \subsection{Combining Bounds}\label{sec:combine}
 
@@ -380,22 +345,22 @@ If $L^{(1)}, \dots, L^{(m)}$ are valid lower bounds on $I(n)$ (or on $r$) and $[
 Since $L^{(i)} \le I(n)$ for every $i$, taking the maximum preserves $\max_i L^{(i)} \le I(n)$. Likewise, $\int_C g \in [a^{(i)}, b^{(i)}]$ for every $i$ implies $\int_C g \in \bigcap_i [a^{(i)}, b^{(i)}]$.
 \end{proof}
 
-In Section~\ref{sec:num}, we apply Lemma~\ref{lem:combine} both cell-by-cell when intersecting \S326, \S328, \S329, and \S330 enclosures, and globally across certificate runs to form $\rhocomb = \max\{\rho_{\mathrm{cert}}, \rho_{\mathrm{cert2}}, \rho_{\mathrm{cert3}}, \rho_{\mathrm{cert4}}, \rho_{\mathrm{cert5}}\}$ (and $\rhofinal$ after the targeted \S330 re-run).
+Because first-order cell enclosures \eqref{eq:cell-enc} converge slowly in $D=2$ and direct $D$-dimensional quadrature is prohibitive for $D \ge 4$, our numerical pipeline intersects \eqref{eq:cell-enc} on $D \le 2$ with second-order, relative, and crossing-safe enclosures (Proposition~\ref{prop:second-order}, gates~\S328--\S330) and applies Gamma-reduced box enclosures on diagonal $D \ge 4$ models (Proposition~\ref{prop:gamma}, gate~\S331), all detailed in Appendix~\ref{app:comp}. Taking the per-cell maximum via Lemma~\ref{lem:combine} across the five base runs yields $\rhocomb = \max\{\rho_{\mathrm{cert}}, \rho_{\mathrm{cert2}}, \rho_{\mathrm{cert3}}, \rho_{\mathrm{cert4}}, \rho_{\mathrm{cert5}}\}$ (and $\rhofinal$ after a targeted \S330 re-run). Crucially, gate~\S330(e) evaluates moments by an $8 \times 8$ Gauss--Legendre rule and disclaims certified float64 moments near crossings (Remark~\ref{rem:float64}); accordingly, any cell whose winning source uses \S330 (`cert4` or `cert6`) is conditional on those quadrature moments, and we report the non-\S330 combined bound $\rhonothree$ alongside $\rhofinal$.
 
 \section{Numerical Study}\label{sec:num}
 
-All results in this section are conditional on \texttt{float64} arithmetic (Remark~\ref{rem:float64}). Throughout, we distinguish \emph{proved \S296/\S305 bounds evaluated in float64 without widening} (\S305(e) notes that float64 is not an outward enclosure), \emph{cell-enclosure bounds} ($\rhocert, \rhocomb, \rhofinal$, computed via \S326--\S331 float64 measurements with $1 \pm 10^{-12}$ widening), and \emph{Monte Carlo estimates} ($\rhat \pm \ser$).
+All results in this section are float64 measurements (Section~\ref{sec:setting}, Remark~\ref{rem:float64}), not outward-rounded interval proofs. Ratios $\rho/\rhat$ measure bound \emph{tightness} relative to the Monte Carlo reference $\rhat$, not the true achieved information ratio $r$.
 
-\subsection{Regret Maps for \texorpdfstring{$K=2$ and $K=3$}{K=2 and K=3}}\label{sec:num-maps}
+\subsection{Achieved Information Ratio Maps for \texorpdfstring{$K=2$ and $K=3$}{K=2 and K=3}}\label{sec:num-maps}
 
 \paragraph{$K=2$ nonuniform-prior sweep (\texttt{s-rq2-nonuniform}, Gauss--Legendre quadrature).}
 Table~\ref{tab:s-rq2-nonuniform} summarizes 61 families (family~0 is \S290(a), plus 60 random families) across $7$ priors $p \in [10^{-5}, 0.5]$ ($305$ cells per prior). Here $r$ is computed by float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c); not interval-certified) rather than Monte Carlo. The worst observed cell is family~28 (\texttt{rand\_28}, $T=2$, $d=1$, $N=1$, $p=10^{-5}$, $\lambda = [[10.783051454817663],[0.0880697238922698]]$, $\nL=[0,1]$, $n^*=[1,0]$), with $r = 0.261980$, certificate $0.051182$, and guarantee $0.047410$. % src: reports/s-rq2-nonuniform/summary.md@Worst cell
 Pre-registered predictions P1--P3 (the proved \S296/\S297 inequalities) and P5 (median $r \ge 0.99$ for $p \ge 0.1$) were HIT; open hypothesis P4 ($\min r \ge 0.40$ for every $p$) was a \textbf{MISS} ($\min r = 0.261980 < 0.40$ at $p = 10^{-5}$). % src: reports/s-rq2-nonuniform/summary.md@Predictions
-Figure~\ref{fig:regret-map} plots the exact regret summary statistics against prior skew $p$ alongside the \S296 guarantee and median certificate ratio.
+Figure~\ref{fig:regret-map} plots the summary statistics of $r$ against prior skew $p$ alongside the \S296 guarantee and median certificate tightness ratio.
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
-\caption{$K=2$ nonuniform-prior regret sweep across 61 families (305 cells per prior; float64 Gauss--Legendre quadrature of \eqref{eq:fourier}, \S294(c); not interval-certified).}\label{tab:s-rq2-nonuniform}
+\caption{$K=2$ nonuniform-prior achieved-information-ratio sweep across 61 families (305 cells per prior; float64 Gauss--Legendre quadrature of \eqref{eq:fourier}, \S294(c); not interval-certified).}\label{tab:s-rq2-nonuniform}
 \begin{tabular}{@{}rrrrrrrrr@{}}
 \toprule
 $p$ & cells & $\min r$ & 1\% q & med $r$ & frac $r<0.99$ & med cert/$r$ & guarantee & max global gap \\
@@ -417,7 +382,7 @@ $10^{-3}$ & 305 & 0.332969 & 0.477526 & 1.000000 & 0.0984 & 0.679391 & 0.081862 
 \begin{semilogxaxis}[
   width=0.72\textwidth, height=5.0cm,
   xlabel={Prior skew $p$ (dimensionless, log scale)},
-  ylabel={Ratio (dimensionless)},
+  ylabel={Achieved information ratio / bound},
   xmin=7e-6, xmax=0.7, ymin=0, ymax=1.06,
   grid=major, grid style={dotted,gray!50},
   legend pos=south east, legend style={font=\scriptsize,draw=gray!60,legend columns=2},
@@ -433,58 +398,24 @@ $10^{-3}$ & 305 & 0.332969 & 0.477526 & 1.000000 & 0.0984 & 0.679391 & 0.081862 
 \addlegendentry{\S296 guarantee}
 \end{semilogxaxis}
 \end{tikzpicture}
-\caption{Exact $K=2$ nonuniform-prior regret map across 61 families (305 cells per prior; CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Source: \texttt{reports/s-rq2-nonuniform/results.json} (\texttt{per\_p}). Values of $r$ are float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c), not interval-certified, not MC); \texttt{guarantee} and \texttt{cert} are proved \S296 bounds evaluated in float64 without outward widening.}\label{fig:regret-map}
+\caption{Exact $K=2$ nonuniform-prior achieved-information-ratio map across 61 families (305 cells per prior; CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Source: \texttt{reports/s-rq2-nonuniform/results.json} (\texttt{per\_p}). Values of $r$ are float64 Gauss--Legendre quadrature of \eqref{eq:fourier} (\S294(c), not interval-certified, not MC); \texttt{guarantee} and \texttt{cert} are proved \S296 bounds evaluated in float64 without outward widening.}\label{fig:regret-map}
 \end{figure}
 
-\paragraph{$K=3$ skewed-prior sweep and \S305 global bound (\texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}).}
-The $K=3$ benchmark freezes 40 random families across 5 priors $\pi = (1-2p, p, p)$ with $p \in \{10^{-4}, 10^{-3}, 10^{-2}, 0.1, 1/3\}$ and $N \in \{1,2,4\}$ ($600$ cells total; $120$ per prior). Because no 1-D Fourier integral exists for $K=3$, the baseline sweep uses common-random-number Monte Carlo with $R = 20{,}000$ draws per hypothesis: letting $\hat{I}(a) = \sum_k \pi_k \bar{v}_{a,k}$ and $a^* = \arg\max_a \hat{I}(a)$, it computes
-\begin{equation}\label{eq:rhat-ser}
-\rhat = \begin{cases}
-1, & \text{if } \hat{I}(a^*) \le 0,\\
-\dfrac{\hat{I}(\nL)}{\hat{I}(a^*)}, & \text{otherwise},
-\end{cases} \qquad
-\ser = \begin{cases}
-0, & \text{if } \nL = a^* \text{ or } \hat{I}(a^*) \le 0,\\
-\dfrac{1}{\hat{I}(a^*)}\sqrt{\sum_{k=1}^3 \pi_k^2 \dfrac{s^2(v_{\nL,k} - \rhat\, v_{a^*,k})}{R}}, & \text{otherwise},
-\end{cases}
-\end{equation}
-where $s^2(\cdot)$ is the unbiased sample variance across the $R$ draws (paired delta-method standard error). % src: reports/s-rq2-k3/run.py@lines 109-117
-Table~\ref{tab:s-rq2-k3} reports both the Monte Carlo regret estimates $\rhat$ and the \S296 and \S305 lower bounds (proved bounds evaluated in float64 without widening). All five pre-registered predictions P1--P5 in \texttt{s-rq2-k3} were HIT (worst cell: family~10, $T=3$, $d=1$, $N=1$, $p=10^{-4}$, $\rhat = 0.452150 \pm 0.020822$). % src: reports/s-rq2-k3/summary.md@Worst Cell
-In \texttt{s-rq2-k3-global}, the \S305 global bound \texttt{global\_ratio} dominated the \S296 certificate in all $600/600$ cells (P1 HIT), stayed $\le \rhat + 3\ser$ in $600/600$ cells (P2 HIT), and gained $\ge 0.05$ in $145/600$ cells (max gain $0.3516$ at $p=10^{-4}$, P4 HIT). However, pre-registered prediction \textbf{P3 was a MISS}: the median of $\texttt{global\_ratio}/\rhat$ at $p=10^{-4}$ reached only $0.3107$ ($< 0.35$), and the worst cell (family~22, $T=3$, $d=1$, $N=1$, $p=10^{-4}$, where $\rhat = 1.0$) remained at $0.0962$. % src: reports/s-rq2-k3-global/summary.md@Pre-registered checks
+\paragraph{$K=3$ skewed-prior baseline (\texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}).}
+The $K=3$ benchmark freezes 40 random families across 5 priors $\pi = (1-2p, p, p)$ with $p \in \{10^{-4}, 10^{-3}, 10^{-2}, 0.1, 1/3\}$ and $N \in \{1,2,4\}$ ($600$ cells total; $120$ per prior). Because no 1-D Fourier integral exists for $K=3$, the baseline uses common-random-number Monte Carlo ($R = 20{,}000$ draws per hypothesis) for $\rhat \pm \ser$ (defined in Appendix~\ref{app:comp}, Table~\ref{tab:s-rq2-k3}). At $p=10^{-4}$, $\min \rhat = 0.452150 \pm 0.020822$ (family~10, $T=3$, $d=1$, $N=1$), while the \S305 global bound dominated \S296 in $600/600$ cells yet missed pre-registered prediction \textbf{P3}: median $\texttt{global\_ratio}/\rhat$ at $p=10^{-4}$ reached only $0.3107$ ($< 0.35$), with worst cell $0.0962$ (family~22, $T=3$, $d=1$, $N=1$, $\rhat = 1.0$). % src: reports/s-rq2-k3/summary.md@Worst Cell; reports/s-rq2-k3-global/summary.md@Pre-registered checks
 
-\begin{table}[ht]
-\centering\small\setlength{\tabcolsep}{4pt}
-\caption{$K=3$ regret sweep (MC estimates $\rhat$ with $R=20{,}000$) next to ratios of the proved \S296 and \S305 bounds (evaluated in float64 without widening) to $\rhat$ (120 cells per prior).}\label{tab:s-rq2-k3}
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-$p$ & $\min \rhat \pm \ser$ & med $\rhat$ & frac $\rhat<0.99$ & med \S296/$\rhat$ & med \S305/$\rhat$ & min \S305/$\rhat$ \\
-\midrule
-$10^{-4}$ & 0.452150 $\pm$ 0.020822 & 1.000000 & 0.3333 & 0.2665 & 0.3107 & 0.0962 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
-$10^{-3}$ & 0.536091 $\pm$ 0.016229 & 1.000000 & 0.2583 & 0.3259 & 0.3704 & 0.1223 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
-$10^{-2}$ & 0.689530 $\pm$ 0.011006 & 1.000000 & 0.2167 & 0.4433 & 0.4818 & 0.1730 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
-0.1       & 0.853254 $\pm$ 0.007753 & 1.000000 & 0.1417 & 0.6222 & 0.6324 & 0.2666 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
-1/3       & 0.902764 $\pm$ 0.003736 & 1.000000 & 0.0667 & 0.7350 & 0.7441 & 0.3642 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Certified Tightness on the 600 Frozen \texorpdfstring{$K=3$}{K=3} Cells}\label{sec:num-cert}
 
-\subsection{Certified Ratios on the 600 Frozen \texorpdfstring{$K=3$}{K=3} Cells}\label{sec:num-cert}
+Every one of the six 600-cell certificate runs (\texttt{cert}--\texttt{cert6}) enumerates \emph{all} $\binom{N+|\mathcal{T}|-1}{|\mathcal{T}|-1}$ feasible integer allocations of each cell, satisfying the full-enumeration hypothesis of Theorem~\ref{thm:cert}(d): $2, 3, 5$ allocations per cell for $|\mathcal{T}|=2$, $N=1,2,4$, and $3, 6, 15$ allocations per cell for $|\mathcal{T}|=3$, $N=1,2,4$ ($100$ cells each). % src: reports/s-rq2-small-n-cert/run.py@lines 21-24, 135; reports/s-rq2-small-n-cert5/run.py@line 143; reports/s-rq2-small-n-cert6/run.py@line 51
 
-Applying Theorem~\ref{thm:cert} and Propositions~\ref{prop:second-order}--\ref{prop:gamma} successively across the 600 frozen $K=3$ cells produced a sequence of six reports:
-\begin{itemize}
-\item \textbf{\texttt{cert} (\S326, first-order):} At $D=2$ budget $2^{18}$, median ratio $\rhocert/\rhat$ at $p=10^{-4}$ rose from $0.3107$ (\S305) to $0.401350$ (P1 HIT; the \texttt{cert} per-prior table printed $0.4002$, and min was $0.1961$). The \S305 worst cell (family~22, $T=3$, $d=1$, $N=1$, $p=10^{-4}$) rose from $0.096225$ to $0.864721$ (P3 \textbf{MISS}, target $\ge 0.9$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions (P3); reports/s-rq2-small-n-cert/summary.md@Per-Prior Table; Prediction Results
-\item \textbf{\texttt{cert2} (\S326 $\cap$ \S328):} Adding second-order and relative cell enclosures reduced $D=2$ median relative enclosure width at $\nL$ from $1.385435$ to $0.002645$ ($152/200$ reaching $\le 10^{-2}$), lifted family~22 to $0.999549$, and raised the $p=10^{-4}$ median ratio $\rhocert/\rhat$ to $0.756748$ (all P1--P5 PASS; $512/700$ $D=2$ enclosures hit budget $2^{18}$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions; Budget hits
-\item \textbf{\texttt{cert3} (\S326 $\cap$ \S328 $\cap$ \S329):} The prior-independent off-crossing enclosure applied to $120{,}165{,}539 / 165{,}417{,}628$ ($72.64\%$) of final $D=2$ cells (P3 PASS), but left the $p=10^{-4}$ median unchanged at $0.756748$ (P1, P2, P5 FAIL). On Q4$'$ instance~(ii) at $2^{16}$ cells, relative width fell from $8.558\times 10^{-2}$ to $6.240\times 10^{-2}$. % src: reports/s-rq2-small-n-cert3/summary.md@Pre-registered Predictions; Q4' Instances
-\item \textbf{\texttt{cert4} (\S326 $\cap$ \S328 $\cap$ \S329 $\cap$ \S330):} The crossing-safe enclosure contained the $16\times 16$ Gauss--Legendre reference in $200/200$ check cubes (minimum slack fraction $0.07294$, P5 PASS) and cut Q4$'$ instance~(ii) relative width at $2^{16}$ cells to $6.436\times 10^{-3}$ (first reaching $\le 10^{-2}$ at $53{,}248$ cells; P4 FAIL, target $\le 4096$). The 600-cell run used a reduced $D=2$ budget of $2^{14}$ ($16{,}384$): all $700/700$ $D=2$ enclosures hit the budget (P1 FAIL, vs $256.0$), median relative width at $\nL$ was $3.123652$ (P2 FAIL, vs $0.001322$), and $\rhocert \ge \rho_{2324} - 10^{-12}$ held in $388/600$ cells (P3 FAIL; $\rhocert \le \rhat + 3\ser$ in $600/600$). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Q4' Instances
-\item \textbf{\texttt{cert5} (\S331 Gamma reduction on $D \in \{4,8\}$):} With box budget $65{,}536$, $1500/2450$ ($61.22\%$) of unique $(cell, allocation)$ pairs achieved $R \le 3$ (P1 FAIL, target $\ge 90\%$), median relative width at $\nL$ for $R \le 3$ was $1.102\times 10^{-3}$ (P2 PASS), and median ratio $\rhocert/\rhat$ over the 300 $D \ge 4$ cells rose from $0.679078$ to $0.976756$ (P3 PASS; $\Delta = +0.297678$). Overall min ratio $\rhocert/\rhat$ remained $0.227148$ because \texttt{cert5} copied the $2^{14}$-budget $D \le 2$ results from \texttt{cert4} (P5 FAIL). % src: reports/s-rq2-small-n-cert5/summary.md@Pre-registered Predictions
-\item \textbf{\texttt{cert6} (combined + targeted $2^{18}$ \S330 re-run):} Taking the per-cell maximum over \texttt{cert}--\texttt{cert5} via Lemma~\ref{lem:combine} gave $\rhocomb$ with minimum ratio $\rhocomb/\rhat = 0.546528$ and median $0.995784$. A targeted $2^{18}$ re-run of 20 weak $D=2$ cells yielded $\rhofinal$ with $\rhofinal \le \rhat + 3\ser$ in $600/600$ cells and $0$ empty intersections (P1--P3 PASS; P4 FAIL, see Section~\ref{sec:num-neg}). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
-\end{itemize}
+Across the progression from \S326 (\texttt{cert}) through \S328--\S331 (\texttt{cert2}--\texttt{cert5}) to the combined table (\texttt{cert6}; step-by-step details in Appendix~\ref{app:comp}), the $p=10^{-4}$ median tightness ratio rose from $0.3107$ (\S305) to $0.401350$ (\texttt{cert}), $0.756748$ (\texttt{cert2}), and $0.988204$ (\texttt{cert6}), while the $D \ge 4$ median rose from $0.679078$ to $0.976756$ under \S331 Gamma reduction (\texttt{cert5}). % src: reports/s-rq2-k3-global/summary.md@Per-prior table; reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions; reports/s-rq2-small-n-cert5/summary.md@Pre-registered Predictions; reports/s-rq2-small-n-cert6/summary.md@By prior p
+Taking the per-cell maximum via Lemma~\ref{lem:combine} gives $\rhocomb$ and (after a targeted $2^{18}$ re-run of 20 weak $D=2$ cells) $\rhofinal$ with overall minimum tightness ratio $\rhofinal/\rhat = 0.546528$ and median $0.995784$ (Table~\ref{tab:cert6-main}, Figure~\ref{fig:cert6-ecdf}), passing the Monte Carlo consistency check $\rhofinal \le \rhat + 3\,\ser$ in $600/600$ cells with $0$ empty intersections. % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
 
-Tables~\ref{tab:cert6-main} and~\ref{tab:cert6-sources} present the combined 600-cell results and source counts from \texttt{cert6}, Figure~\ref{fig:cert6-ecdf} plots the corresponding empirical CDFs by dimension $D$, and Table~\ref{tab:cert6-worst10} lists the 10 worst cells.
+Because \texttt{cert4} and \texttt{cert6} use \S330 (and \texttt{cert5} copies \texttt{cert4} on $D \le 2$), any bound whose winning source is \texttt{cert4} ($87$ cells, all $D=1$) or \texttt{cert6} ($14$ cells, all $D=2$; Table~\ref{tab:cert6-sources}) is \emph{conditional on the $8\times 8$ Gauss--Legendre quadrature moments} (\S330(e)); the $1 \pm 10^{-12}$ widening does not bound that quadrature error. Restricting the combination to sources that do \emph{not} use \S330 (\texttt{cert}, \texttt{cert2}, \texttt{cert3}, plus \texttt{cert5} on $D \ge 4$ where it uses only \S331; computed in \texttt{figures/make\_data.py}) yields $\rhonothree/\rhat$ with minimum $0.546528$ and median $0.995784$—identical to $\rhofinal/\rhat$ at 6 decimal places, with maximum gain from \S330 across all 600 cells equal to $0.002011$. % src: papers/L11/figures/make_data.py@non-330 combined; reports/s-rq2-small-n-cert6/summary.md@Source-count table
 
 \begin{table}[ht]
 \centering
-\caption{Ratio of the certified bound $\rhofinal$ to the Monte Carlo estimate $\rhat$ ($R=20{,}000$) on the 600 frozen $K=3$ cells (float64 measurement with $1\pm 10^{-12}$ widening). Values for $\rhocomb/\rhat$ and $\rhofinal/\rhat$ agree at 6 decimal places in every row.}\label{tab:cert6-main}
+\caption{Tightness ratio $\rhofinal/\rhat$ of the combined bound to the Monte Carlo reference $\rhat$ ($R=20{,}000$) on the 600 frozen $K=3$ cells (float64 measurement with $1\pm 10^{-12}$ widening; the $101/600$ cells won by \texttt{cert4} or \texttt{cert6} are additionally conditional on \S330 $8\times 8$ Gauss--Legendre quadrature moments, which the $1\pm 10^{-12}$ widening does not bound). Values for $\rhocomb/\rhat$ and $\rhofinal/\rhat$ agree at 6 decimal places in every row; restricting to non-\S330 sources (\texttt{figures/make\_data.py}) yields the same overall min ($0.546528$) and median ($0.995784$).}\label{tab:cert6-main}
 \begin{tabular}{@{}lrcccc@{}}
 \toprule
 Group & $n$ & min & q25 & median & q75 \\
@@ -510,13 +441,13 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
 \begin{tikzpicture}
 \begin{axis}[
   width=0.47\textwidth, height=5.0cm,
-  xlabel={Certified ratio $\rhofinal/\rhat$ (dimensionless)},
+  xlabel={Tightness ratio $\rhofinal/\rhat$ (dimensionless)},
   ylabel={Empirical CDF (fraction of cells)},
   xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
   grid=major, grid style={dotted,gray!50},
   legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
   tick label style={font=\scriptsize}, label style={font=\footnotesize},
-  title style={font=\footnotesize}, title={(a) \texttt{cert6} final ratio $\rhofinal/\rhat$}
+  title style={font=\footnotesize}, title={(a) \texttt{cert6} final tightness $\rhofinal/\rhat$}
 ]
 \addplot[const plot, black, solid, thick] table[x=x, y=cdf, col sep=comma] {figures/fig3_final_d1.csv};
 \addlegendentry{$D=1$ ($n=100$)}
@@ -532,7 +463,7 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
 \begin{tikzpicture}
 \begin{axis}[
   width=0.47\textwidth, height=5.0cm,
-  xlabel={Ratio $\rho/\rhat$ (dimensionless)},
+  xlabel={Tightness ratio $\rho/\rhat$ (dimensionless)},
   ylabel={Empirical CDF (fraction of cells)},
   xmin=0.15, xmax=1.05, ymin=0, ymax=1.03,
   grid=major, grid style={dotted,gray!50},
@@ -555,12 +486,155 @@ $p=1/3$     & 120 & 0.546528 & 0.973967 & 0.997250 & 0.999110 \\ % src: reports/
 \addplot[const plot, black!35, dotted, thick, forget plot] table[x=x, y=cdf, col sep=comma] {figures/fig3_cert_d8.csv};
 \end{axis}
 \end{tikzpicture}
-\caption{Empirical CDFs over the 600 frozen $K=3$ cells grouped by dimension $D \in \{1,2,4,8\}$ (CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Sources: \texttt{reports/s-rq2-small-n-cert6/results.json} (\texttt{rows}) and \texttt{reports/s-rq2-small-n-cert/results.json} (\texttt{rows}). (a)~Final combined bound $\rhofinal/\rhat$ from \texttt{cert6}. (b)~Progression from \texttt{cert} (\S326 only, thin grey curves, matching line style per $D$) to \texttt{cert6} $\rhocomb$ (thick black curves). Numerators are float64 certified measurements with $1\pm 10^{-12}$ outward widening (not interval arithmetic); denominators $\rhat$ are Monte Carlo estimates ($R=20{,}000$).}\label{fig:cert6-ecdf}
+\caption{Empirical CDFs of bound tightness $\rho/\rhat$ over the 600 frozen $K=3$ cells grouped by dimension $D \in \{1,2,4,8\}$ (CPU AMD64 Family 23 Model 96 Stepping 1, Python 3.14.6, \texttt{torch 2.15.0+cpu}, 1 thread). Sources: \texttt{reports/s-rq2-small-n-cert6/results.json} (\texttt{rows}) and \texttt{reports/s-rq2-small-n-cert/results.json} (\texttt{rows}). (a)~Final combined tightness $\rhofinal/\rhat$ from \texttt{cert6}. (b)~Progression from \texttt{cert} (\S326 only, thin grey curves, matching line style per $D$) to \texttt{cert6} $\rhocomb$ (thick black curves). Numerators are float64 measurements with $1\pm 10^{-12}$ outward widening (not interval arithmetic), and the $101/600$ cells won by \texttt{cert4}/\texttt{cert6} are conditional on \S330 $8\times 8$ Gauss--Legendre quadrature moments; denominators $\rhat$ are Monte Carlo references ($R=20{,}000$).}\label{fig:cert6-ecdf}
 \end{figure}
+
+\subsection{Negative Results and Failure Modes}\label{sec:num-neg}
+
+Four negative results narrow Section~\ref{sec:num-cert}:
+(1)~The targeted $2^{18}$-budget \S330 re-run in \texttt{cert6} barely moved the 600-cell table: although $14/20$ re-run cells improved numerically, 6-decimal differences ($\pm 10^{-6}$) were $\le 9 \times 10^{-6}$ on $19/20$ cells (e.g.\ $(38,3,1,0.0001,2)$: $0.876411 \to 0.876420$) and $0.001390$ on $(10,3,1,0.0001,2)$ ($0.675567 \to 0.676957$). % src: reports/s-rq2-small-n-cert6/summary.md@Targeted D = 2 re-run
+(2)~Prediction \textbf{P4 in \texttt{cert6} FAILED}: \S330 was tightest on $702{,}552 / 22{,}114{,}906 = 3.18\%$ of final $D=2$ sub-cells (target $\ge 20\%$). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
+(3)~At the $2^{14}$ budget in \texttt{cert4}, all $700/700$ $D=2$ enclosures hit budget, leaving median relative width $3.124$ (vs $0.002645$ at $2^{18}$ in \texttt{cert2}). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Enclosure Relative Widths
+(4)~All 10 worst cells (Table~\ref{tab:cert6-worst10}, Appendix~\ref{app:comp}) have $D \in \{4,8\}$, with $8/10$ falling back to $L_\pi$ and $10/10$ bounded above by $F$ or $H$; an independent rounded-lattice route for $R \ge 4$ (Issue~\#2358, not a gate) gave relative widths $2.2$--$4.4$ at $\approx 2^{14}$ points. % src: Issue #2358 ARCHITECT VERIFICATION comment (closed, not a gate §)
+
+\section{Limitations}\label{sec:limitations}
+
+This study has eight explicit limitations:
+\begin{enumerate}
+\item \emph{Theorem~\ref{thm:impossibility} scope.} The infimum-zero proof uses a varying $K=2$ Gaussian sequence; it proves neither an infimum-zero ratio in one fixed family nor a separate $K \ge 3$ theorem.
+\item \emph{Gaussian assumption.} Theorem~\ref{thm:impossibility}, Theorem~\ref{thm:cert}, and Propositions~\ref{prop:second-order}--\ref{prop:gamma} assume zero-mean Gaussian likelihoods (Proposition~\ref{prop:nonuniform} is general).
+\item \emph{Small $N$ and $D$.} Enclosures were evaluated only on $D \in \{1,2,4,8\}$ and $N \le 4$ and do not scale directly to large $D$ or $N$.
+\item \emph{Float64 measurement and \S330 moments.} Section~\ref{sec:num} uses IEEE~754 float64 with $1 \pm 10^{-12}$ widening (not outward-rounded interval arithmetic); \S330-winning bounds ($101/600$ cells) are conditional on $8 \times 8$ Gauss--Legendre quadrature moments not bounded by the widening (\S330(e)).
+\item \emph{The $D \ge 4$ floor.} Eight of the 10 worst cells remain bounded below by $L_\pi$, and the rounded-lattice route for $R \ge 4$ is not yet tight.
+\item \emph{Monte Carlo reference $\rhat$.} For $K=3$, $\rhat$ carries standard error $\ser$ ($R=20{,}000$); $\rhofinal \le \rhat + 3\ser$ in $600/600$ cells is a consistency check, not a proof of correctness.
+\item \emph{Surrogate scope.} Results concern $L_\pi$ and pairwise-KL bounds, not variational EIG or other surrogates.
+\item \emph{Deferred companion causal line.} Two-stage adaptive causal graph discrimination under unknown edge weights is deferred and not part of this paper.
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+
+We position this draft against the 14 prior works audited in \texttt{papers/L11/AUDIT.md}. Asymptotically optimal sequential hypothesis testing via max-min KL rates originates with Chernoff \cite{chernoff1959sequential} and was extended to multihypothesis active testing and controlled sensing by Naghshvar and Javidi \cite{naghshvar2013active} and Nitinawarat, Atia, and Veeravalli \cite{nitinawarat2013controlled}; Kartik, Nayyar, and Mitra \cite{kartik2019active} study finite-horizon gaps beyond Chernoff--Stein exponents, and Kailath \cite{kailath1967divergence} compared KL and Bhattacharyya distances for signal selection. Unlike those analyses, we prove finite-sample skewed-prior ratio collapse along a varying sequence and compute finite-$N$ ratio certificates.
+
+Kolchinsky and Tracey \cite{kolchinsky2017estimating} derive both the pairwise Bhattacharyya ($\alpha=1/2$) lower bound $L_\pi(n) \le I(n)$ and the pairwise KL upper bound $F(n) \ge I(n)$ on mixture entropy; we do not claim either bound and instead provide the ratio analysis (Theorem~\ref{thm:impossibility}, Proposition~\ref{prop:nonuniform}(b)--(c)) and allocation certification. Poole et al.\ \cite{poole2019variational} catalog looseness of variational MI bounds in representation learning without discrete-allocation ratio collapse.
+
+Bayesian experimental design surveys \cite{chaloner1995bayesian,rainforth2024modern} and variational BOED methods \cite{foster2019variational,kleinegesse2020bayesian} optimize EIG surrogates without certifying worst-case achieved information ratios under skewed priors. In causal structure discovery, Hauser and B\"{u}hlmann \cite{hauser2014two} treat exact conditional-independence oracles, while Agrawal et al.\ \cite{agrawal2019abcd} and Tigas et al.\ \cite{tigas2022interventions} maximize submodular or variational MI surrogates. Consistent with our audit, surrogate looseness and the Kolchinsky--Tracey bounds are known; our contribution is the $K=2$ infimum-zero theorem (\S298), nonuniform-prior ratio guarantees (\S296), and computable small-dimension ratio certificates (\S326--\S331).
+
+\section{Conclusion}\label{sec:conclusion}
+
+Maximizing the Kolchinsky--Tracey pairwise Bhattacharyya surrogate $L_\pi$ instead of mutual information can incur arbitrarily small achieved information ratio $r = I(\nL)/I^*$ along a varying $K=2$ Gaussian sequence under skewed priors. Combining nonuniform-prior ratio inequalities, reference/pairwise bounds, adaptive cell enclosures, and Gamma-reduced box enclosures attains minimum tightness $\rhofinal/\rhat = 0.546528$ and median $0.995784$ across 600 frozen $K=3$ cells (float64 measurement with $1\pm 10^{-12}$ widening; $101/600$ winning cells conditional on \S330 quadrature moments; identical 6-decimal min/median without \S330), with all 10 worst cells at $D \in \{4,8\}$.
+
+\appendix
+
+\section{Supplementary Computational Details}\label{app:comp}
+
+This appendix collects the higher-order and Gamma-reduced enclosures used in Section~\ref{sec:num-cert}, the float64 measurement rule, the Monte Carlo estimator definition, the step-by-step progression across \texttt{cert}--\texttt{cert6}, and the supporting tables.
+
+\begin{proposition}[Second-order, relative, and crossing-safe enclosures; gates~\S328, \S329, \S330]\label{prop:second-order}
+Let $C \subset \R^D$ be a cube with centre $z$, side $h$, $r_C = \sqrt{D}\,h/2$, and density bounds $l_k \le f_k \le u_k$ from Theorem~\ref{thm:cert}(c), $m_l = \sum_k \pi_k l_k$, $m_u = \sum_k \pi_k u_k$. Matrix norms are spectral norms.
+\begin{enumerate}
+\item[(a)] \emph{(Second-order Hessian bound, gate~\S328(b).)} Let $E_k = \max(|\log(l_k/m_u)|, |\log(u_k/m_l)|)$, $V_k = \|A_k z\| + r_C\|A_k\|$, $W_{kj} = \|(A_k-A_j)z\| + r_C\|A_k-A_j\|$, and
+\begin{equation*}
+\mathbb{M} = \sum_k \pi_k u_k E_k (V_k^2 + \|A_k\|) + \sum_{k<j} \frac{\pi_k\pi_j u_k u_j W_{kj}^2}{m_l}.
+\end{equation*}
+Then $\|\nabla^2 g\| \le \mathbb{M}$ on $C$, and
+\begin{equation*}
+\int_C g \in h^D \Bigl[\max\bigl(0,\, g(z) - \tfrac{\mathbb{M} D h^2}{24}\bigr),\; \min\bigl(\sum_k \pi_k u_k \log(1/\pi_k),\, g(z) + \tfrac{\mathbb{M} D h^2}{24}\bigr)\Bigr].
+\end{equation*}
+\item[(b)] \emph{(Relative factor enclosure, gate~\S328(c).)} Write $\phi(t) = t\log t - t + 1 = (t-1)^2 J(t)$ with $J(t) = \int_0^1 \frac{1-s}{1+s(t-1)}\,ds > 0$ (decreasing, $J(1) = 1/2$). Using correlated log-ratio intervals $[\nu_{kj}^-, \nu_{kj}^+]$ for $\log(f_k/f_j)$ on $C$, let $[d_k^-, d_k^+]$ enclose $f_k - m = \sum_{j \ne k} \pi_j f_j (e^{\log(f_k/f_j)} - 1)$, $D_k^- = \operatorname{dist}(0, [d_k^-, d_k^+])$, and $D_k^+ = \max(|d_k^-|, |d_k^+|)$. Then
+\begin{equation*}
+h^D \sum_k \pi_k \frac{(D_k^-)^2 J(u_k/m_l)}{m_u} \le \int_C g \le h^D \sum_k \pi_k \frac{(D_k^+)^2 J(l_k/m_u)}{m_l}.
+\end{equation*}
+\item[(c)] \emph{(Prior-independent off-crossing enclosure, gate~\S329(b).)} Call a pair $k \ne j$ \emph{nonidentical} if $P_k^n \ne P_j^n$; identical laws are merged by adding their priors, which leaves $I(n)$ unchanged (and if all laws coincide, $g = 0$ on $C$). On any cube $C$ where $0 \notin [\nu_{kj}^-, \nu_{kj}^+]$ for every nonidentical pair $k \ne j$, there is an explicit constant $M_{\mathrm{rel}}$ independent of $\pi$ (given in Appendix~\ref{app:proofs}) such that, with $e = M_{\mathrm{rel}} D h^2/24$,
+\begin{equation*}
+\int_C g \in h^D g(z)\bigl[\max(0, 1-e),\, 1+e\bigr].
+\end{equation*}
+\item[(d)] \emph{(Crossing-safe prior-independent enclosure, gate~\S330(d).)} Let $A = \max_k \|A_k\|$, $G = A(\|z\| + r_C)$, and $\delta = e^{G r_C}(A + 2G^2) r_C^2/2$. Define $H(a,c) = \int_0^1 \frac{1-s}{(1-s)a+sc}\,ds$, $H_k = H(m(z), f_k(z))$, $\nabla H_k = H_a \nabla m(z) + H_c \nabla f_k(z)$, and centred moments $D_k = \int_C (f_k-m)^2$, $M_k = \int_C (y-z)(f_k-m)^2$. With $W = \sum_k \pi_k D_k H_k$ and $T = W + \sum_k \pi_k M_k \cdot \nabla H_k$,
+\begin{equation*}
+\int_C g \in \bigl[\max(e^{-G r_C} W,\, T - \delta W),\; \min(e^{G r_C} W,\, T + \delta W)\bigr].
+\end{equation*}
+For $W > 0$, the relative width is at most $2\delta e^{G r_C} = e^{2G r_C}(A + 2G^2)r_C^2 = O(h^2)$ uniformly in $\pi$, including on cubes that meet density-crossing surfaces $f_k = f_j$. \emph{Numerical caveat (\S330(e)):} in implementation, $D_k$ and $M_k$ are evaluated by an $8 \times 8$ tensor Gauss--Legendre rule rather than certified moment enclosures, so any numerical bound whose winning source uses \S330 is conditional on those quadrature moments; the scalar $1 \pm 10^{-12}$ widening does not bound the quadrature error.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Gamma reduction and reduced-space box enclosures; gate~\S331]\label{prop:gamma}
+Suppose the per-unit covariances $C_{k,T} = \operatorname{diag}(c_{k,T,1}, \dots, c_{k,T,q})$ are diagonal. For occupied coordinates $j = (T,i)$ ($n_T > 0$), set $a_j = n_T/2$, $\theta_{kj} = 2 c_{k,T,i}$, and $s_j = \sum$ of $y_{T,i}^2$ over the $n_T$ copies.
+\begin{enumerate}
+\item[(a)] \emph{(Sufficient reduction.)} The vector $s$ is sufficient for $k$, with independent marginals $s_j \mid k \sim \mathrm{Gamma}(a_j, \text{scale } \theta_{kj})$. Grouping coordinates with identical scale-ratio vectors $(\theta_{kj}/\theta_{1j})_k$ by summing $x_J = \sum_{j \in J} s_j/\theta_{1j}$ and dropping groups with constant ratio $1$ yields a reduced vector in $\R_{>0}^R$ ($R \le D$) with the same mutual information $I(n)$. If $R=0$, then $I(n)=0$. Below, $a_j$ and $\theta_{kj}$ denote the shapes and scales of the remaining $R$ coordinates.
+\item[(b)] \emph{(Box enclosure and tail.)} Let $F_k(s) = \prod_{j=1}^R s_j^{a_j-1} e^{-s_j/\theta_{kj}}/(\Gamma(a_j)\theta_{kj}^{a_j})$ be the reduced Gamma product density and $Q = \prod_{j=1}^R [\alpha_j, \beta_j] \subset \R_{>0}^R$. Because $\log(F_l/F_k)$ is affine in $s$, its extrema $D_{lk}^- \le \log(F_l/F_k) \le D_{lk}^+$ on $Q$ are achieved at box corners. With $B_k^- = -\lse_l(\log\pi_l + D_{lk}^+)$, $B_k^+ = -\lse_l(\log\pi_l + D_{lk}^-)$, and exact Gamma box mass $P_k(Q) = \prod_j [P(a_j, \beta_j/\theta_{kj}) - P(a_j, \alpha_j/\theta_{kj})]$ (where $P$ is the regularized lower incomplete gamma function),
+\begin{equation*}
+\int_Q g \in \Bigl[\max\bigl(0,\, \sum_k \pi_k P_k(Q) B_k^-\bigr),\; \min\bigl(\sum_k \pi_k P_k(Q) B_k^+,\, \sum_k \pi_k P_k(Q)\log(1/\pi_k)\bigr)\Bigr].
+\end{equation*}
+With $x_{kj} = \alpha_j/\theta_{kj}$ and $z_{kj} = \beta_j/\theta_{kj}$, define the lower- and upper-tail bounds
+\begin{equation*}
+L_{kj} = \min\!\Bigl(1,\; \frac{x_{kj}^{a_j}}{\Gamma(a_j + 1)}\Bigr), \qquad
+U_{kj} = \begin{cases}
+1, & z_{kj} \le a_j,\\
+\exp\!\bigl(a_j - z_{kj} + a_j\log(z_{kj}/a_j)\bigr), & z_{kj} > a_j.
+\end{cases}
+\end{equation*}
+Then $\int_{\R_{>0}^R \setminus Q} g \le \sum_k \pi_k \log(1/\pi_k)\min\bigl(1, \sum_j (L_{kj} + U_{kj})\bigr)$ (valid also for $a_j = 1/2$).
+\item[(c)] \emph{(Second-order midpoint enclosure in $u = \log s$.)} On a log-box $Q' = \prod_{j=1}^R [\alpha_j', \beta_j']$ with centre $z$, widths $h_j = \beta_j' - \alpha_j'$, and $Q = e^{Q'}$, put $H_k(u) = F_k(e^u)e^{\sum_j u_j}$, $M(u) = \sum_k \pi_k H_k(u)$, and $\gamma(u) = \sum_k \pi_k H_k(u)\log(H_k(u)/M(u))$. Define on $Q'$ the explicit constants
+\begin{align*}
+G &= \max_k \biggl(\sum_{j=1}^R \max\!\bigl(|a_j - e^{\alpha'_j}/\theta_{kj}|,\; |a_j - e^{\beta'_j}/\theta_{kj}|\bigr)^2\biggr)^{1/2}, &
+A &= \max_{k,j} \frac{e^{\beta'_j}}{\theta_{kj}}, \\
+B &= \max_k \max\bigl(|B_k^-|,\, |B_k^+|\bigr), &
+\bar{M} &= \sum_{k=1}^K \pi_k \sup_{Q'} H_k,
+\end{align*}
+where $B_k^-, B_k^+$ are from (b) on $Q$ and each coordinatewise supremum of $a_j u_j - e^{u_j}/\theta_{kj}$ in $\sup_{Q'} H_k$ is attained at $u_j = \log(a_j \theta_{kj})$ clipped to $[\alpha'_j, \beta'_j]$. Then $\|\nabla^2 \gamma\| \le \bar{M}[(A+G^2)B + G^2]$ on $Q'$, and
+\begin{equation*}
+\biggl|\int_{Q'} \gamma(u)\,du - \Bigl(\prod_{j=1}^R h_j\Bigr)\gamma(z)\biggr| \le \Bigl(\prod_{j=1}^R h_j\Bigr)\bar{M}\bigl[(A+G^2)B + G^2\bigr]\frac{\sum_{j=1}^R h_j^2}{24}.
+\end{equation*}
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Float64 measurement rule and \S330 quadrature moments]\label{rem:float64}
+All implementations of Theorem~\ref{thm:cert} and Propositions~\ref{prop:second-order}--\ref{prop:gamma} in Section~\ref{sec:num} execute in IEEE~754 \texttt{float64} arithmetic with every cell or box interval widened outward by the relative factor $1 \pm 10^{-12}$. In \S330, the moments $D_k, M_k$ are evaluated by an $8 \times 8$ tensor Gauss--Legendre rule to avoid cancellation near crossings, and gate~\S330(e) explicitly disclaims certified float64 moments near crossings. % gate: docs/P16_GATE.md@§326(e),§329(c),§330(e),§331(d)
+These are \emph{float64 measurements}, not outward-rounded interval-arithmetic certificates; in addition, any bound whose winning source uses \S330 is conditional on those quadrature moments, and the $1 \pm 10^{-12}$ widening does not bound the quadrature error.
+\end{remark}
+
+\paragraph{Monte Carlo reference for $K=3$.}
+In \texttt{s-rq2-k3}, common-random-number Monte Carlo uses $R = 20{,}000$ draws per hypothesis: letting $\hat{I}(a) = \sum_k \pi_k \bar{v}_{a,k}$ and $a^* = \arg\max_a \hat{I}(a)$, it computes
+\begin{equation}\label{eq:rhat-ser}
+\rhat = \begin{cases}
+1, & \text{if } \hat{I}(a^*) \le 0,\\
+\dfrac{\hat{I}(\nL)}{\hat{I}(a^*)}, & \text{otherwise},
+\end{cases} \qquad
+\ser = \begin{cases}
+0, & \text{if } \nL = a^* \text{ or } \hat{I}(a^*) \le 0,\\
+\dfrac{1}{\hat{I}(a^*)}\sqrt{\sum_{k=1}^3 \pi_k^2 \dfrac{s^2(v_{\nL,k} - \rhat\, v_{a^*,k})}{R}}, & \text{otherwise},
+\end{cases}
+\end{equation}
+where $s^2(\cdot)$ is the unbiased sample variance across the $R$ draws (paired delta-method standard error). % src: reports/s-rq2-k3/run.py@lines 109-117
+
+\paragraph{Step-by-step progression across \texttt{cert}--\texttt{cert6}.}
+\begin{itemize}
+\item \textbf{\texttt{cert} (\S326):} At $D=2$ budget $2^{18}$, $p=10^{-4}$ median $\rhocert/\rhat$ rose from $0.3107$ (\S305) to $0.401350$ (P1 HIT; table printed $0.4002$, min $0.1961$); family~22 rose from $0.096225$ to $0.864721$ (P3 \textbf{MISS}, target $\ge 0.9$). % src: reports/s-rq2-k3-global/summary.md@Per-prior table; reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions (P3); reports/s-rq2-small-n-cert/summary.md@Per-Prior Table; Prediction Results
+\item \textbf{\texttt{cert2} (\S326 $\cap$ \S328):} $D=2$ median relative width at $\nL$ fell from $1.385435$ to $0.002645$ ($152/200 \le 10^{-2}$), family~22 reached $0.999549$, and $p=10^{-4}$ median reached $0.756748$ (P1--P5 PASS; $512/700$ hit $2^{18}$). % src: reports/s-rq2-small-n-cert2/summary.md@Pre-registered Predictions; Budget hits
+\item \textbf{\texttt{cert3} (\S326--\S329):} Applied to $120{,}165{,}539 / 165{,}417{,}628$ ($72.64\%$) of final $D=2$ cells (P3 PASS), leaving $p=10^{-4}$ median at $0.756748$ (P1, P2, P5 FAIL); Q4$'$~(ii) width at $2^{16}$ fell from $8.558\times 10^{-2}$ to $6.240\times 10^{-2}$. % src: reports/s-rq2-small-n-cert3/summary.md@Pre-registered Predictions; Q4' Instances
+\item \textbf{\texttt{cert4} (\S326--\S330, conditional on \S330 quadrature moments):} Contained the $16\times 16$ reference in $200/200$ cubes (min slack $0.07294$, P5 PASS) and cut Q4$'$~(ii) width at $2^{16}$ to $6.436\times 10^{-3}$ ($\le 10^{-2}$ at $53{,}248$ cells; P4 FAIL, target $\le 4096$). At $D=2$ budget $2^{14}$ ($16{,}384$), $700/700$ hit budget (P1 FAIL, vs $256.0$), median relative width was $3.123652$ (P2 FAIL, vs $0.001322$), and $\rhocert \ge \rho_{2324} - 10^{-12}$ in $388/600$ (P3 FAIL; consistency $\rhocert \le \rhat + 3\ser$ in $600/600$). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Q4' Instances
+\item \textbf{\texttt{cert5} (\S331 on $D \in \{4,8\}$; copies \texttt{cert4} on $D \le 2$):} At box budget $65{,}536$, $1500/2450$ ($61.22\%$) achieved $R \le 3$ (P1 FAIL, target $\ge 90\%$), median width for $R \le 3$ was $1.102\times 10^{-3}$ (P2 PASS), and $D \ge 4$ median rose from $0.679078$ to $0.976756$ (P3 PASS; $\Delta = +0.297678$); overall min stayed $0.227148$ from copied \texttt{cert4} (P5 FAIL). % src: reports/s-rq2-small-n-cert5/summary.md@Pre-registered Predictions
+\item \textbf{\texttt{cert6} (combined + targeted $2^{18}$ \S330 re-run; $101/600$ winning cells conditional on \S330 moments):} Per-cell max gave $\rhocomb/\rhat$ min $0.546528$, median $0.995784$; targeted 20-cell re-run gave $\rhofinal \le \rhat + 3\ser$ in $600/600$ and $0$ empty intersections (P1--P3 PASS; P4 FAIL). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{$K=3$ achieved-information-ratio sweep (Monte Carlo references $\rhat$ with $R=20{,}000$) next to tightness ratios of the proved \S296 and \S305 bounds (evaluated in float64 without widening) to $\rhat$ (120 cells per prior).}\label{tab:s-rq2-k3}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p$ & $\min \rhat \pm \ser$ & med $\rhat$ & frac $\rhat<0.99$ & med \S296/$\rhat$ & med \S305/$\rhat$ & min \S305/$\rhat$ \\
+\midrule
+$10^{-4}$ & 0.452150 $\pm$ 0.020822 & 1.000000 & 0.3333 & 0.2665 & 0.3107 & 0.0962 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
+$10^{-3}$ & 0.536091 $\pm$ 0.016229 & 1.000000 & 0.2583 & 0.3259 & 0.3704 & 0.1223 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
+$10^{-2}$ & 0.689530 $\pm$ 0.011006 & 1.000000 & 0.2167 & 0.4433 & 0.4818 & 0.1730 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
+0.1       & 0.853254 $\pm$ 0.007753 & 1.000000 & 0.1417 & 0.6222 & 0.6324 & 0.2666 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
+1/3       & 0.902764 $\pm$ 0.003736 & 1.000000 & 0.0667 & 0.7350 & 0.7441 & 0.3642 \\ % src: reports/s-rq2-k3/summary.md@Regret; reports/s-rq2-k3-global/summary.md@Per-prior table
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Winning source counts across the 600 frozen $K=3$ cells in \texttt{cert6}.}\label{tab:cert6-sources}
+\caption{Winning source counts across the 600 frozen $K=3$ cells in \texttt{cert6}. Bounds won by \texttt{cert4} ($87$ cells, all $D=1$) or \texttt{cert6} ($14$ cells, all $D=2$) use \S330 and are conditional on $8\times 8$ Gauss--Legendre quadrature moments; all $275$ cells won by \texttt{cert5} have $D \in \{4,8\}$ and use only \S331.}\label{tab:cert6-sources}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Source & \texttt{cert} & \texttt{cert2} & \texttt{cert3} & \texttt{cert4} & \texttt{cert5} & \texttt{cert6} \\
@@ -573,7 +647,7 @@ $\rhofinal$ & 25 & 190 & 9 & 87 & 275 & 14 \\ % src: reports/s-rq2-small-n-cert6
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
-\caption{Worst 10 cells in \texttt{cert6} ordered by $\rhofinal/\rhat$. Every cell has $D \in \{4,8\}$.}\label{tab:cert6-worst10}
+\caption{Worst 10 cells in \texttt{cert6} ordered by tightness ratio $\rhofinal/\rhat$. Every cell has $D \in \{4,8\}$ and is won by \texttt{cert} or \texttt{cert5} (none uses \S330).}\label{tab:cert6-worst10}
 \begin{tabular}{@{}lrrrrrrc@{}}
 \toprule
 $(\text{fam}, T, d, p, N)$ & $D$ & $\rhat$ & $\ser$ & $\rhofinal$ & src & $\rhofinal/\rhat$ & lo / hi \\
@@ -592,15 +666,7 @@ $(23, 3, 2, 0.1, 2)$      & 4 & 1.000000 & 0.000000 & 0.743575 & \texttt{cert5} 
 \end{tabular}
 \end{table}
 
-\subsection{Negative Results and Failure Modes}\label{sec:num-neg}
-
-Several negative results narrow the practical claims of Section~\ref{sec:num-cert}. First, the targeted $2^{18}$-budget \S330 re-run in \texttt{cert6} did \emph{not} materially change the 600-cell table: although $14/20$ re-run cells improved numerically, the differences of the 6-decimal values in the \texttt{cert6} targeted re-run table (rounding $\pm 10^{-6}$) were at most $9 \times 10^{-6}$ on $19/20$ cells (e.g.\ $(38,3,1,0.0001,2)$ moved from $0.876411$ to $0.876420$) and $0.001390$ on the remaining cell $(10,3,1,0.0001,2)$ ($0.675567 \to 0.676957$). % src: reports/s-rq2-small-n-cert6/summary.md@Targeted D = 2 re-run
-Second, prediction \textbf{P4 in \texttt{cert6} FAILED}: \S330 was tightest on only $702{,}552 / 22{,}114{,}906 = 3.18\%$ of final $D=2$ sub-cells in the re-run (target $\ge 20\%$). % src: reports/s-rq2-small-n-cert6/summary.md@Pre-registered predictions
-Third, at the $2^{14}$ CPU budget used in \texttt{cert4}, all $700/700$ $D=2$ enclosures hit the cell budget, leaving median relative width at $3.124$ (vs $0.002645$ at $2^{18}$ in \texttt{cert2}). % src: reports/s-rq2-small-n-cert4/summary.md@Pre-registered Predictions; Enclosure Relative Widths
-Fourth, the remaining bottleneck is the $D \ge 4$ floor: all 10 worst cells in Table~\ref{tab:cert6-worst10} have $D \in \{4,8\}$, with $8/10$ falling back to $L_\pi$ on the lower bound and all $10/10$ bounded above by $F$ or $H$. An independent rounded-lattice reduction route for $R \ge 4$ (verified in Issue~\#2358, not committed as a gate) yielded relative widths of $2.2$--$4.4$ at roughly $2^{14}$ points, so it does not yet tighten these cells. % src: Issue #2358 ARCHITECT VERIFICATION comment (closed, not a gate §)
-
-\subsection{Reproducibility}\label{sec:num-repro}
-
+\paragraph{Reproducibility.}
 Table~\ref{tab:repro} maps every report used in Section~\ref{sec:num} to its PR, merge commit, host environment, and wall/CPU time. All reported sweeps recorded \texttt{Python 3.14.6}, \texttt{torch 2.15.0+cpu}, 1 thread, and CPUID \texttt{AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD}; the label \texttt{Ryzen 7 4800H} is recorded only in \texttt{s-rq2-k3-global}, and \texttt{Windows} is recorded only in \texttt{s-rq2-k3}, \texttt{s-rq2-k3-global}, and \texttt{s-rq2-small-n-cert}. % src: reports/s-rq2-*/summary.md@Environment/CPU/OS headers
 Because all timings are single-host measurements, they are not compared across machines.
 
@@ -624,62 +690,21 @@ Report directory & PR & Merge SHA & Python / torch & Wall (s) & CPU (s) \\
 \end{tabular}
 \end{table}
 
-\section{Limitations}\label{sec:limitations}
-
-This study has seven explicit limitations:
-\begin{enumerate}
-\item \emph{$K=2$ scope of Theorem~\ref{thm:impossibility}.} The infimum-zero proof constructs a two-hypothesis Gaussian family; we do not prove a separate $K \ge 3$ theorem (though embedding two active hypotheses yields an analogous failure).
-\item \emph{Gaussian assumption.} Theorem~\ref{thm:impossibility}, Theorem~\ref{thm:cert}, and Propositions~\ref{prop:second-order}--\ref{prop:gamma} assume zero-mean Gaussian likelihoods (Proposition~\ref{prop:nonuniform} holds for general laws).
-\item \emph{Small $N$ and $D$ for certification.} Adaptive cell enclosures and Gamma-reduced box enclosures were evaluated only on $D \in \{1,2,4,8\}$ and $N \le 4$; they do not scale directly to high-dimensional or large-$N$ designs.
-\item \emph{Float64 measurement, not outward-rounded.} Every enclosure in Section~\ref{sec:num} uses IEEE~754 float64 with $1 \pm 10^{-12}$ widening (and $8 \times 8$ Gauss--Legendre moments in \S330). Rigorous machine-checked proof requires outward-rounded interval arithmetic.
-\item \emph{The $D \ge 4$ floor.} In the 600-cell table, $8$ of the $10$ worst cells remain bounded below by $L_\pi$ rather than an enclosure, and the rounded-lattice route for $R \ge 4$ is not yet tight.
-\item \emph{Monte Carlo estimates $\rhat$.} For $K=3$, the benchmark reference $\rhat$ carries paired delta-method standard error $\ser$ ($R=20{,}000$ draws). While $\rhofinal \le \rhat + 3\ser$ holds in $600/600$ cells, exact $K=3$ values of $r$ are not computed.
-\item \emph{Surrogate scope.} We study the Bhattacharyya/Chernoff surrogate $L_\pi$ and pairwise-KL bounds; no claim is made about other surrogates (e.g.\ variational EIG bounds) beyond the conceptual comparisons in Section~\ref{sec:related}.
-\end{enumerate}
-
-\section{Related Work}\label{sec:related}
-
-We position this draft against the 14 prior works audited in \texttt{papers/L11/AUDIT.md}.
-
-\paragraph{Active hypothesis testing and classical surrogates.}
-Asymptotically optimal sequential hypothesis testing via max-min KL divergence rates originates with Chernoff \cite{chernoff1959sequential}, and was extended to multihypothesis active sequential testing and controlled sensing by Naghshvar and Javidi \cite{naghshvar2013active} and Nitinawarat, Atia, and Veeravalli \cite{nitinawarat2013controlled}. Kartik, Nayyar, and Mitra \cite{kartik2019active} analyze finite-horizon gaps beyond Chernoff--Stein exponents. In signal selection, Kailath \cite{kailath1967divergence} compared KL divergence and Bhattacharyya distance for two-class detection with known parameters. Unlike these asymptotic or known-law analyses, our work proves an exact finite-sample skewed-prior regret-ratio collapse ($r \to 0$ as $p \to 0$) and computes finite-$N$ regret certificates.
-
-\paragraph{Mixture entropy and variational mutual-information bounds.}
-Kolchinsky and Tracey \cite{kolchinsky2017estimating} derive pairwise-KL upper bounds on mixture entropy for fixed mixing weights; our \S305/$F(n)$ upper bound wraps their inequality directly into a concave-relaxation allocation certificate and maps its tightness under skewed priors. Poole et al.\ \cite{poole2019variational} catalog bias--variance trade-offs and looseness of variational mutual-information bounds in representation learning, but do not analyze discrete-allocation regret collapse.
-
-\paragraph{Bayesian and causal optimal experimental design.}
-Classical Bayesian experimental design reviews \cite{chaloner1995bayesian} and modern computational surveys \cite{rainforth2024modern} emphasize expected information gain (EIG). Variational lower-bound optimization methods such as amortized BOED \cite{foster2019variational} and MINEBED \cite{kleinegesse2020bayesian} optimize EIG surrogates without certifying worst-case decision regret when the surrogate is loose under skewed priors. In causal structure discovery, Hauser and B\"{u}hlmann \cite{hauser2014two} study optimal single-vertex interventions under exact conditional-independence oracles, while Agrawal et al.\ \cite{agrawal2019abcd} and Tigas et al.\ \cite{tigas2022interventions} maximize submodular or variational MI surrogates. Consistent with our literature audit, the looseness of information surrogates and the pairwise-KL primitive are known; the specific contribution of this manuscript is the explicit $K=2$ skewed-prior infimum-zero theorem (\S298) paired with computable finite-sample cell-enclosure regret certificates (\S326--\S331) on frozen $K=2$ and $K=3$ regret maps.
-
-\section{Conclusion}\label{sec:conclusion}
-
-We have shown that maximizing a pairwise Bhattacharyya surrogate instead of mutual information can incur arbitrarily small regret ratio $r = I(\nL)/I^*$ under skewed priors, and we have developed computable certified lower bounds combining nonuniform-prior inequalities, reference and pairwise bounds, second-order and crossing-safe cell enclosures, and Gamma-reduced box enclosures. On 600 frozen $K=3$ linear-Gaussian cells (float64 measurement, not outward-rounded), the combined lower bound attains minimum $\rhofinal/\rhat = 0.546528$ and median $0.995784$, with all 10 remaining worst cells located at $D \in \{4,8\}$. A companion direction—two-stage adaptive causal graph discrimination under unknown edge weights using posterior-robust rates and finite-draw regret certificates—is left to separate work.
-
-\appendix
-
 \section{Remaining Proof Sketches}\label{app:proofs}
 
 \paragraph{Proposition~\ref{prop:nonuniform} (gate~\S296).}
-For the lower bound in (a), write $x_k = f_k/m$, $A = \sum_k \pi_k \sqrt{x_k}$, and $S = \sum_l \pi_l \sqrt{f_l} = A\sqrt{m}$. Define the auxiliary densities $r_k = \sqrt{f_k}\,S / Z_k$ (which integrate to $1$ since $\int \sqrt{f_k}\,S = Z_k$). Nonnegativity of $\sum_k \pi_k \KL(f_k \,\|\, r_k) \ge 0$ rearranges to $L_\pi \le \frac{1}{2}I - \E_m[\log A]$. By Jensen's inequality applied to the posterior $q_k = \pi_k x_k$, $\log A = \log \sum_k q_k x_k^{-1/2} \ge -\frac{1}{2}\sum_k q_k \log x_k = -\frac{1}{2}\KL(q \,\|\, \pi)$, so $-\E_m[\log A] \le \frac{1}{2}I$, yielding $L_\pi \le I$. The inequality $s \le -\log(1-s) \le L_\pi$ follows from $-\log(1-s) \ge s$ and Jensen's inequality on $-\log$.
-
-For the upper bound in (a), write $I = \E_m[\sum_k \pi_k \phi(x_k)]$ with $\phi(x) = x\log x - x + 1$. Since $0 \le x_k \le M = 1/\pi_{\min}$ and $\phi(x)/(\sqrt{x}-1)^2$ is increasing on $[0,\infty)$, we have $\phi(x_k) \le C(M)(\sqrt{x_k}-1)^2$ where $C(M) = (M\log M - M + 1)/(\sqrt{M}-1)^2$. Summing gives $I \le C(M)\E_m[2(1 - A)]$. Because $A \ge 1/\sqrt{M}$, $1 - A = (1 - A^2)/(1+A) \le (1 - A^2)/(1+M^{-1/2})$, and $\E_m[A^2] = 1 - s$, giving $I \le B(M)s$. Separately, $\chi^2(m,\pi) = \E_m[\sum_{k<l} \pi_k\pi_l (x_k-x_l)^2] \le 2Ms$ because $\pi_{\min}(x_k+x_l) \le 1$, and $I \le \log(1+\chi^2) \le \log(1+2Ms)$.
-
-Parts (b) and (c) follow directly: $I(\nL) \ge L_\pi(\nL) \ge L_\pi(n^*) \ge s(n^*) \ge I^*/\min\{2M, B(M)\}$ (and $s(n^*) \ge I^*/(2M)$ from $\log(1+u) \le u$), while $s(n) \le s_{\max}$ for every feasible $n$ yields $U_{\max} \ge I^*$.
+For the lower bound in (a) (Kolchinsky and Tracey \cite{kolchinsky2017estimating}), set $x_k = f_k/m$, $A = \sum_k \pi_k \sqrt{x_k}$, $S = A\sqrt{m}$, and $r_k = \sqrt{f_k}\,S / Z_k$; $\sum_k \pi_k \KL(f_k \,\|\, r_k) \ge 0$ gives $L_\pi \le \frac{1}{2}I - \E_m[\log A]$, while Jensen on $q_k = \pi_k x_k$ gives $-\E_m[\log A] \le \frac{1}{2}I$, so $L_\pi \le I$, and $s \le -\log(1-s) \le L_\pi$ follows from $-\log(1-s) \ge s$ and Jensen.
+For the upper bound, $I = \E_m[\sum_k \pi_k \phi(x_k)]$ with $\phi(x) = x\log x - x + 1 \le C(M)(\sqrt{x}-1)^2$ on $[0,M]$ ($C(M) = (M\log M - M + 1)/(\sqrt{M}-1)^2$), $A \ge M^{-1/2}$, and $\E_m[A^2] = 1 - s$ give $I \le B(M)s$; separately, $\chi^2(m,\pi) \le 2Ms$ gives $I \le \log(1+2Ms)$.
+Parts (b)--(c) follow for $I^* > 0$ from $I(\nL) \ge L_\pi(\nL) \ge L_\pi(n^*) \ge s(n^*) \ge I^*/\min\{2M, B(M)\}$ and $s(n) \le s_{\max}$.
 
 \paragraph{Proposition~\ref{prop:second-order} (gates~\S328, \S329, \S330).}
-For (a) (\S328(a)--(b)), writing $s_k = -A_k y$, $L_k = \log(f_k/m)$, and $q_k = \pi_k f_k/m$, direct differentiation gives the exact Hessian
-\begin{equation*}
-\nabla^2 g = \sum_k \pi_k f_k L_k (s_k s_k^\top - A_k) + m\,\Cov_q(s),
-\end{equation*}
-with $\Cov_q(s) = \sum_{k<j} q_k q_j (s_k - s_j)(s_k - s_j)^\top$. Bounding each factor on $C$ yields $\|\nabla^2 g\| \le \mathbb{M}$. Since the linear term in the Taylor expansion around the centre $z$ integrates to $0$ over $C$ and $\frac{1}{h^D}\int_C \|y-z\|_2^2\,dy = Dh^2/12$, the midpoint error is at most $\mathbb{M} Dh^2/24$ per unit volume.
-
-For (b) (\S328(c)), the identity $\phi(t) = (t-1)^2 J(t)$ yields $g = \sum_k \pi_k (f_k - m)^2 J(f_k/m)/m$. Monotonicity of $J$ and the correlated interval enclosure of $f_k - m$ give the lower and upper bounds directly.
-
-For (c) (\S329(a)--(b)), set $l = \min_k l_k$, $u = \max_k u_k$, $V = \max_k(\|A_k z\| + r_C\|A_k\|)$, $W = \max_k \|A_k\|$, and $B = V^2 + W$. For every nonidentical pair with $0 \notin [\nu_{kj}^-, \nu_{kj}^+]$, put $a_{kj} = l_j \min(|\operatorname{expm1}(\nu_{kj}^-)|, |\operatorname{expm1}(\nu_{kj}^+)|)$, $s_{kj} = u_j \max(|\operatorname{expm1}(\nu_{kj}^-)|, |\operatorname{expm1}(\nu_{kj}^+)|)$, $R = \max 2uV/a_{kj}$, $T = \max 2uB/a_{kj}$, and $D_0 = \max s_{kj}/a_{kj}$. Using $E = \sum_k \pi_k (f_k-m)^2$ and $g \ge E/(2u)$, the Hessian bound simplifies to $\|\nabla^2 g\| \le M_{\mathrm{rel}}\, g(z)$ with $M_{\mathrm{rel}} = (u/l) D_0^2 [4R^2 + 2\sqrt{2}T + 4\sqrt{2}RV + B + 2V^2]$, independent of $\pi$.
-
-For (d) (\S330(a)--(d)), writing $g = \sum_k \pi_k \int_0^1 (1-s) d_k^2 / b_{ks}\,ds$ with $b_{ks} = (1-s)m + sf_k$ and $d_k = f_k - m$, $b_{ks}$ is a convex combination of $\{f_j\}$ so $\|\nabla\log b_{ks}\| \le G$ and $\|\nabla^2\log b_{ks}\| \le A + G^2$. Putting $F = b_{ks}(z)/b_{ks}$ gives $F \le e^{Gr_C}$ and $\|\nabla^2 F\| \le e^{Gr_C}(A + 2G^2)$, hence $|F(y) - (1 - \nabla\log b_{ks}(z)\cdot(y-z))| \le \delta$ uniformly in $k, s, \pi$. Integrating against $(1-s)d_k^2/b_{ks}(z)$ yields the stated enclosure.
+For (a) (\S328(a)--(b)), with $s_k = -A_k y$, $L_k = \log(f_k/m)$, and $q_k = \pi_k f_k/m$, differentiating twice gives $\nabla^2 g = \sum_k \pi_k f_k L_k (s_k s_k^\top - A_k) + m\,\Cov_q(s)$, where $\Cov_q(s) = \sum_{k<j} q_k q_j (s_k - s_j)(s_k - s_j)^\top$, yielding $\|\nabla^2 g\| \le \mathbb{M}$; since the linear Taylor term integrates to $0$ over $C$ and $\frac{1}{h^D}\int_C \|y-z\|_2^2\,dy = Dh^2/12$, the midpoint error is at most $\mathbb{M} Dh^2/24$ per unit volume.
+For (b) (\S328(c)), $\phi(t) = (t-1)^2 J(t)$ gives $g = \sum_k \pi_k (f_k - m)^2 J(f_k/m)/m$, and monotonicity of $J$ yields the stated bounds.
+For (c) (\S329(a)--(b)), set $l = \min_k l_k$, $u = \max_k u_k$, $V = \max_k(\|A_k z\| + r_C\|A_k\|)$, $W = \max_k \|A_k\|$, and $B = V^2 + W$; for every nonidentical pair ($P_k^n \ne P_j^n$) with $0 \notin [\nu_{kj}^-, \nu_{kj}^+]$, put $a_{kj} = l_j \min(|\operatorname{expm1}(\nu_{kj}^-)|, |\operatorname{expm1}(\nu_{kj}^+)|)$, $s_{kj} = u_j \max(|\operatorname{expm1}(\nu_{kj}^-)|, |\operatorname{expm1}(\nu_{kj}^+)|)$, $R = \max 2uV/a_{kj}$, $T = \max 2uB/a_{kj}$, and $D_0 = \max s_{kj}/a_{kj}$. Using $E = \sum_k \pi_k (f_k-m)^2$ and $g \ge E/(2u)$ gives $\|\nabla^2 g\| \le M_{\mathrm{rel}}\, g(z)$ with $M_{\mathrm{rel}} = (u/l) D_0^2 [4R^2 + 2\sqrt{2}T + 4\sqrt{2}RV + B + 2V^2]$, independent of $\pi$.
+For (d) (\S330(a)--(d)), writing $g = \sum_k \pi_k \int_0^1 (1-s) d_k^2 / b_{ks}\,ds$ with $b_{ks} = (1-s)m + sf_k$ and $d_k = f_k - m$, $b_{ks}$ is a convex combination of $\{f_j\}$ so $\|\nabla\log b_{ks}\| \le G$ and $\|\nabla^2\log b_{ks}\| \le A + G^2$; setting $F = b_{ks}(z)/b_{ks}$ yields $F \le e^{Gr_C}$, $\|\nabla^2 F\| \le e^{Gr_C}(A + 2G^2)$, and $|F(y) - (1 - \nabla\log b_{ks}(z)\cdot(y-z))| \le \delta$ uniformly in $k, s, \pi$.
 
 \paragraph{Proposition~\ref{prop:gamma} (gate~\S331).}
-For (a), the product of $n_T$ independent $\mathcal{N}(0, c_{k,T,i})$ densities depends on the data only through $s_j = \sum y_{T,i}^2 \sim \mathrm{Gamma}(n_T/2, 2c_{k,T,i})$. Rescaling by $\theta_{1j}$ preserves the likelihood ratios and allows summing Gamma variables with identical shape-independent scale ratios. For (b), $\log(F_l/F_k) = \sum_j [a_j\log(\theta_{kj}/\theta_{lj}) + s_j(1/\theta_{kj}-1/\theta_{lj})]$ is affine, so corner evaluation bounds $\log(F_k/m)$ on $Q$. With $x_{kj} = \alpha_j/\theta_{kj}$, $z_{kj} = \beta_j/\theta_{kj}$, the lower tail satisfies $P(a_j, x_{kj}) \le L_{kj} := \min(1, x_{kj}^{a_j}/\Gamma(a_j+1))$ and the upper tail (for $z_{kj} > a_j$) satisfies the Chernoff bound $1 - P(a_j, z_{kj}) \le U_{kj} := \exp(a_j - z_{kj} + a_j\log(z_{kj}/a_j))$. For (c), changing variables to $u = \log s$ multiplies the density by the Jacobian $e^{\sum_j u_j}$, and differentiating $\gamma(u)$ twice yields the stated bound on $\|\nabla^2\gamma\|$ (gate~\S331(c)).
+For (a), the product of $n_T$ independent $\mathcal{N}(0, c_{k,T,i})$ densities depends on the data only through $s_j = \sum y_{T,i}^2 \sim \mathrm{Gamma}(n_T/2, 2c_{k,T,i})$. Rescaling by $\theta_{1j}$ preserves the likelihood ratios and allows summing Gamma variables with identical shape-independent scale ratios. For (b), $\log(F_l/F_k) = \sum_j [a_j\log(\theta_{kj}/\theta_{lj}) + s_j(1/\theta_{kj}-1/\theta_{lj})]$ is affine, so corner evaluation bounds $\log(F_k/m)$ on $Q$; the lower tail follows from $P(a_j, x_{kj}) \le x_{kj}^{a_j}/\Gamma(a_j+1)$ and the upper tail ($z_{kj} > a_j$) from the Gamma Chernoff bound. For (c), changing variables to $u = \log s$ multiplies the density by the Jacobian $e^{\sum_j u_j}$, and differentiating $\gamma(u)$ twice yields the stated bound on $\|\nabla^2\gamma\|$ (gate~\S331(c)).
 
 \section{Gate and Math-Issue Provenance}\label{app:provenance}
 
@@ -696,7 +721,7 @@ Uniform-prior $K=2$ baseline ($\log 2$) & \S292(a) & \#2048 & PASS \\ % src: doc
 Uniform-prior $K \ge 2$ constant $B_K$ & \S293 & \#2056 & PASS \\ % src: docs/P16_GATE.md@§293(d)
 \S290(a) counterexample & \S290(a) & \#2039 & PASS \\ % src: docs/P16_GATE.md@§290(d)
 Fourier integral \eqref{eq:fourier} & \S294 & \#2057 & PASS \\ % src: docs/P16_GATE.md@§294(e)
-Real-count extension $\Psi(n)$ (non-concavity) & \S295, \S297 & \#2059, \#2067 & PASS \\ % src: docs/P16_GATE.md@§295(e),§297(e)
+Real-count extension $\Psi(n)$ (Def.~\ref{def:gamma-exp}) & \S295, \S297 & \#2059, \#2067 & PASS \\ % src: docs/P16_GATE.md@§295(e),§297(e)
 Theorem~\ref{thm:impossibility} (infimum zero) & \S298(a)--(c) & \#2092 & PASS \\ % src: docs/P16_GATE.md@§298(d)
 Proposition~\ref{prop:nonuniform} (bounds, cert.) & \S296(a)--(c) & \#2060 & PASS \\ % src: docs/P16_GATE.md@§296(e)
 Global concave relaxation $U^*$ & \S305(a)--(c) & \#2107 & PASS \\ % src: docs/P16_GATE.md@§305(f)

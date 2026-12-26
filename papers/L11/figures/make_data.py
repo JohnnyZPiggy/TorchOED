@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -87,6 +88,44 @@ def main() -> None:
         write_csv(f"fig3_final_d{d}.csv", ["x", "cdf"], ecdf_rows(final_d))
         write_csv(f"fig3_comb_d{d}.csv", ["x", "cdf"], ecdf_rows(comb_d))
         write_csv(f"fig3_cert_d{d}.csv", ["x", "cdf"], ecdf_rows(cert1_d))
+
+    # R5: Combined bound restricted to non-§330 sources (cert, cert2, cert3, plus cert5 on D >= 4)
+    def _row_key(row: dict) -> tuple[int, int, int, float, int]:
+        return (int(row["family"]), int(row["T"]), int(row["d"]), float(row["p"]), int(row["N"]))
+
+    src_maps = {
+        name: {
+            _row_key(row): row
+            for row in json.loads(
+                (ROOT / f"reports/s-rq2-small-n-{name}/results.json").read_text(encoding="utf-8")
+            )["rows"]
+        }
+        for name in ("cert", "cert2", "cert3", "cert5")
+    }
+    no330_over_r: list[float] = []
+    max_gain_330 = 0.0
+    n_330_wins = 0
+    for row in c6["rows"]:
+        key = _row_key(row)
+        d_val = int(row["D"])
+        r_hat = float(row["r_hat"])
+        cands = [
+            float(src_maps["cert"][key]["rho_cert"]),
+            float(src_maps["cert2"][key]["rho_cert"]),
+            float(src_maps["cert3"][key]["rho_cert"]),
+        ]
+        if d_val >= 4:
+            cands.append(float(src_maps["cert5"][key]["rho_cert"]))
+        ratio_no330 = max(cands) / r_hat if r_hat > 0.0 else 1.0
+        no330_over_r.append(ratio_no330)
+        if row["final_src"] in ("cert4", "cert6"):
+            n_330_wins += 1
+        max_gain_330 = max(max_gain_330, float(row["final_over_r"]) - ratio_no330)
+    print(
+        f"non-330 combined (n={len(no330_over_r)}): "
+        f"min={min(no330_over_r):.6f}, median={statistics.median(no330_over_r):.6f}, "
+        f"330_wins={n_330_wins}, max_gain_330={max_gain_330:.6f}"
+    )
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 **Working title:** *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*
 
-**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — verified 13 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** first full draft in [main.tex](main.tex) (PR #2376, evidence cutoff f50c806d); maturity is decided at Architect review.
 
 ## Candidate claims (hypotheses, not established contributions)
 
@@ -50,3 +50,18 @@
 - D1 (class coverage) saturates at `k = 2000` (causing a 1/4 miss on the sign check in #2024).
 - On DBpedia-14 (#2273), `alpha = 0.1` hit the top edge of the pre-registered grid, and initial feature-extraction CPU time was not recorded.
 - Only one frozen backbone (`SmolLM2-135M`) is tested; relationships are observational associations, not yet confirmed on other backbones; the unit-norm corrective selector failed (#2292) and the leverage-cap selector, although better than plain `logdet` in 8/8 cells, still trails `random` in 8/8 (#2301).
+
+## Manuscript map
+
+| Item in `main.tex` | Gate § / Report source | Math Issue | Status |
+|---|---|---|---|
+| Theorem 1 (coverage limit, random bound, accuracy) | `docs/P14_GATE.md` §287 (a)–(c) | #2017 | PASS |
+| Remark 1 (worked oracle, 1-swap caveat, D1 saturation) | `docs/P14_GATE.md` §287 (d); `reports/s-rq1-diagnostics/summary.md` | #2017 | PASS / OBSERVED |
+| Table 1 (BANKING77 & CLINC150 failure regime) | `reports/s-rq1-diagnostics/summary.md` (#2024); `reports/p14-w87-v/summary.md` (#1865) | — | OBSERVED |
+| Section 5.1 cluster quotas | `reports/p14-w87-groups/summary.md` (#1848); `docs/P14_GATE.md` §259 | #1791 | OBSERVED (negative) |
+| Table 2 (exact class quotas vs `strat_random`) | `reports/s-rq1-stratified/summary.md` (#2033) | — | OBSERVED (negative) |
+| Table 3 (unit-norm & leverage-cap repairs) | `reports/s-rq1-normalized/summary.md` (#2292); `reports/s-rq1-leverage-cap/summary.md` (#2301) | — | OBSERVED (negative) |
+| Table 4 (prospective DBpedia-14 & LEDGAR) | `reports/s-rq1-prospective/summary.md` (#2273); `reports/s-rq1-prospective-3/summary.md` (#2294) | — | OBSERVED |
+| Table 5 (second backbone `all-MiniLM-L6-v2`) | `reports/s-rq1-backbone2/summary.md` (#2313) | — | OBSERVED |
+| Table 6 (all pre-registered predictions) | all 7 `reports/s-rq1-*/summary.md` | — | VERBATIM |
+| Table 7 (Appendix A provenance) | `docs/P14_GATE.md` §287 + 11 report summaries | #2017 | PASS / OBSERVED |

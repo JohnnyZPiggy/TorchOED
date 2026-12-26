@@ -1,7 +1,7 @@
 # L14 Literature and Novelty Audit
 
-**Date:** 2026-12-23
-**Scope:** Conditions under which D/A/V-optimal (information-optimal) data subset selection loses to uniform random selection in downstream prediction loss, misspecification/outlier mechanisms, and failure of quota-based repairs.
+**Date:** 2026-12-23 (updated 2026-12-26 for M6 revision #2393)
+**Scope:** Empirical failure of deterministic information-optimal subset selection (`logdet`, `diversity`, `v_opt`) vs. uniform random sampling on frozen text embeddings (linear-probe protocol v2), oracle class-quota and geometric controls, and pre-registered prospective D3/D4 diagnostic associations across two backbones.
 
 ## 1. Search Log
 
@@ -79,10 +79,10 @@
     - *Assumptions:* Known acquisition probabilities (randomized active learning).
     - *Relation:* Strongly supports **H1**'s mechanism for linear probes; does not study deterministic `logdet` or prove why class quotas fail (**H2**).
 
-12. **Hacohen, Dekel & Weinshall (2022)** — *Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets*, ICML 2022, `arXiv:2202.02794`.
+12. **Hacohen, Dekel & Weinshall (2022)** — *Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets*, ICML 2022, PMLR 162:8175–8195 (`https://proceedings.mlr.press/v162/hacohen22a.html`, verified 2026-12-26; `arXiv:2202.02794`).
     - *Contribution:* Shows a budget phase transition: low budgets require typical (dense) examples (TypiClust), whereas high budgets benefit from atypical/boundary examples.
     - *Assumptions:* Deep image classification benchmarks with unsupervised cluster density as typicality.
-    - *Relation:* Explains part of **H1** (why outlier-seeking `logdet` loses at low/moderate budgets); L14 tests cluster and class quotas (**H2**) and isolates D3/D4 leverage ratios (**H3**).
+    - *Relation:* Aligns with **H1** (why atypical/boundary-seeking selection loses at low budgets); L14 evaluates frozen text embeddings, shows an oracle class-quota control (**H2**) and geometric caps fail to close the gap, and tests prospective D3/D4 associations across two backbones (**H3**).
 
 13. **Sloman, Oppenheimer, Broomell & Shalizi (2022)** — *Characterizing the robustness of Bayesian adaptive experimental designs to active learning bias*, `arXiv:2205.13698`.
     - *Contribution:* Analyzes how active learning bias worsens under model misspecification in Bayesian adaptive experimental design.
@@ -94,8 +94,8 @@
 | Claim | Closest Prior Work | Precise Difference | Verdict |
 |---|---|---|---|
 | **H1:** Failure regime where `logdet`/`diversity`/`v_opt` lose to `random` (associated with outlier amplification & label shift) | Box & Draper (1959); Wiens (1992); Ma, Mahoney & Yu (2015); Wang, Yu & Singh (2017); Hacohen et al. (2022); Farquhar et al. (2021) | Classical statistics (misspecification bias, leverage variance) and low-budget active-learning failure are **known**. Quantifying per-selector gaps on frozen LLM embedding linear probes — `logdet` −33.2/−20.0 pp (BANKING77) and −13.5/−15.7 pp (CLINC150), `v_opt` −21.8/−12.2 pp (BANKING77 only, #1865), `diversity` −40.8/−12.9/−14.2/−6.1 pp — alongside exact `logdet`/`v_opt` objectives and D1–D4 ratios is an empirical characterization, not a new theoretical failure principle. | **PARTIAL** (mechanism KNOWN; LLM-probe `logdet`/`v_opt` empirical regime PLAUSIBLY NEW) |
-| **H2:** Class-quota (§287) and cluster-quota repairs do not fix the failure (negative) | Hacohen, Dekel & Weinshall (2022); Ma, Mahoney & Yu (2015) | Showing that **even exact ground-truth proportional class quotas** (`logdet_prop`, D2 TV = 0.005–0.067) still lose to `strat_random` by **11.5–28.6 pp ($z = -33.72$ to $-49.95$)** eliminates label-shift/coverage as the sole explanation and isolates within-class outlier selection. Not directly reported in the audited works. | **PLAUSIBLY NEW** (strong negative controlled ablation) |
-| **H3:** Pre-training diagnostics (D1–D4) predicting failure before training | Ma, Mahoney & Yu (2015) (leverage); Hacohen et al. (2022) (typicality) | D1 (coverage) saturates at $k = 2000$ (1/4 miss); D3/D4 (norm/leverage ratios) separate failing selectors on both datasets post-hoc, but prospective out-of-sample thresholds are **NOT_RUN**. | **UNCLEAR** (requires prospective pre-registered test on unseen datasets/backbones) |
+| **H2:** Oracle class-quota control (§287) and cluster-quota / geometric interventions do not close the gap (negative) | Hacohen, Dekel & Weinshall (2022); Ma, Mahoney & Yu (2015) | Showing that an **oracle ground-truth proportional class-quota control** (`logdet_prop`, D2 TV = 0.005–0.067; not a deployable unlabeled fix) still trails `strat_random` by **11.5–28.6 pp** ($-33.72$ to $-49.95$ in units of seed SE, fixed test split) supports only that class proportions alone do not explain the failure; unit-norm (`s-rq1-normalized`, P1 1/6 MISS) and top-10% leverage cap (`s-rq1-leverage-cap`, trails `random` 8/8) also leave gaps. | **PLAUSIBLY NEW** (negative controlled ablations) |
+| **H3:** Pre-registered prospective D3/D4 diagnostic associations before probe training | Ma, Mahoney & Yu (2015) (leverage); Hacohen et al. (2022) (typicality) | Prospective tests **RAN** and merged: on `SmolLM2-135M`, D3/D4 flagged failures on DBpedia-14 (`reports/s-rq1-prospective/summary.md`, #2273: P1/P2 HIT, P3 4/4 HIT) and LEDGAR (`reports/s-rq1-prospective-3/summary.md`, #2294: P1/P2 HIT, P3 4/4 HIT), but missed on a second backbone `all-MiniLM-L6-v2` (`reports/s-rq1-backbone2/summary.md`, #2313: P1 2/4 MISS, P2 0/4 MISS, P3 5/8). Observational associations only. | **PARTIAL / BACKBONE-DEPENDENT** (prospective tests completed; does not transfer across backbones) |
 
 ## 4. Gap Statement & Target Venue Type
 

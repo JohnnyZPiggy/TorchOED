@@ -2,13 +2,13 @@
 
 **Working title:** *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*
 
-**Status:** first full draft in [main.tex](main.tex) (PR #2376, evidence cutoff f50c806d); maturity is decided at Architect review.
+**Status:** M6 revision per Scientist review #2363 (Issue #2393, evidence cutoff `f50c806d`); maturity is decided at Architect review.
 
-## Candidate claims (hypotheses, not established contributions)
+## Candidate claims (revised M6 scope)
 
-1. **H1 (Identified failure regime & mechanism):** On frozen embedding linear-probe classification (BANKING77 and CLINC150 with SmolLM2-135M features), information-optimal subset selection consistently loses to uniform random sampling in downstream held-out accuracy at $k \in \{500, 2000\}$: `logdet` by −33.2/−20.0 pp on BANKING77 and −13.5/−15.7 pp on CLINC150; `v_opt` (run on BANKING77 only, #1865) by −21.8 pp at $k = 500$ and −12.2 pp at $k = 2000$; and `diversity` by −40.8, −12.9, −14.2, −6.1 pp. These losses are associated with high-norm / high-leverage outlier selection (D3/D4) and label-distribution shift (D2).
-2. **H2 (Quota repairs do not fix the failure — negative):** Neither unsupervised cluster quotas (`logdet_groups`, `lazy_groups`) nor exact ground-truth class quotas (§287 `logdet_cover`, `logdet_prop`) eliminate the loss relative to random / stratified random sampling, demonstrating that within-class outlier amplification persists even after removing label shift.
-3. **H3 (Pre-training diagnostics):** Four label-free or pool-based diagnostics (D1 class coverage, D2 label TV distance, D3 feature-norm ratio, D4 leverage ratio) were measured on BANKING77 and CLINC150. D3 and D4 separate `logdet` from `random` across all four cells before training; D1 saturates at $k = 2000$ (causing a 1/4 miss on the pre-registered sign check). Prospective predictive thresholds on unseen datasets are **NOT_RUN**.
+1. **H1 (Identified failure regime):** On frozen embedding linear-probe classification (protocol v2, `SmolLM2-135M`), deterministic `logdet` and `diversity` lose to uniform random sampling across BANKING77, CLINC150, DBpedia-14, and LexGLUE LEDGAR at $k \in \{500, 2000\}$ (and `v_opt` on BANKING77 only, #1865). All D1–D4 diagnostic relationships are observational associations, not causal mechanisms; seed SEs on a fixed test split measure selection randomness only, not population uncertainty.
+2. **H2 (Oracle class-quota control & negative repairs):** Neither unsupervised cluster quotas (`logdet_groups`, `lazy_groups`), an oracle ground-truth class-quota control (`logdet_cover`, `logdet_prop`; not a deployable unlabeled fix, supporting only that class proportions alone do not explain the failure), unit-norm rows (`logdet_unit`), nor a top-10% leverage cap (`logdet_cap`) closes the gap to random / stratified random sampling. Theorem `thm:coverage` (§287) is a pure-greedy bounded-noise result whose assumptions are not checked on real benchmarks and whose part (c) is not proved for protocol v2.
+3. **H3 (Prospective D3/D4 diagnostic associations & backbone limits):** Pre-registered prospective tests ran on DBpedia-14 (`reports/s-rq1-prospective/summary.md`, #2273) and LexGLUE LEDGAR (`reports/s-rq1-prospective-3/summary.md`, #2294) under `SmolLM2-135M` (both P1/P2 HIT, P3 4/4 HIT), and on a second backbone `all-MiniLM-L6-v2` (`reports/s-rq1-backbone2/summary.md`, #2313: P1 2/4 MISS, P2 0/4 MISS, P3 5/8).
 
 ## Evidence map
 
@@ -19,7 +19,7 @@
 | H1, H3 | — | #2024 | `a616958` | `reports/s-rq1-diagnostics/summary.md` (BANKING77 & CLINC150, 3/4 sign-check hits; `logdet`-only D3 1.29–1.90×, D4 1.78–4.42×; `diversity` reaches D3 1.19×, D4 4.74×) | OBSERVED |
 | H2 | §259 | #1848 | `59cede7` | `reports/p14-w87-groups/summary.md` (cluster quotas recover part of gap but still trail `random`: 0.3831 vs 0.4985; 0.6663 vs 0.7258) | OBSERVED (negative) |
 | H2 | §287 | #2033 | `b37ba0a` | `reports/s-rq1-stratified/summary.md` (`logdet_prop` trails `strat_random` by 11.5–28.6 pp, $z = -33.72$ to $-49.95$; P2 0/4 MISS, P3 0/4 MISS) | PROVED (coverage limit); OBSERVED (negative repair) |
-| H3 | — | — | — | Prospective out-of-sample failure predictor on unseen dataset/backbone | NOT_RUN |
+| H3 | — | #2273, #2294, #2313 | `75df8880`, `fdba0026`, `82ffe6eb` | `reports/s-rq1-prospective/`, `s-rq1-prospective-3/`, `s-rq1-backbone2/` (4/4 HIT on DBpedia-14 & LEDGAR under SmolLM2; P1 2/4 MISS, P2 0/4 MISS on all-MiniLM-L6-v2) | OBSERVED |
 
 *Note:* Phase S RQ1 is defined in `docs/ROADMAP.md` (S2.1 with S3.4).
 
@@ -49,7 +49,7 @@
 **What is NOT yet shown:**
 - D1 (class coverage) saturates at `k = 2000` (causing a 1/4 miss on the sign check in #2024).
 - On DBpedia-14 (#2273), `alpha = 0.1` hit the top edge of the pre-registered grid, and initial feature-extraction CPU time was not recorded.
-- Only one frozen backbone (`SmolLM2-135M`) is tested; relationships are observational associations, not yet confirmed on other backbones; the unit-norm corrective selector failed (#2292) and the leverage-cap selector, although better than plain `logdet` in 8/8 cells, still trails `random` in 8/8 (#2301).
+- Two frozen backbones (`SmolLM2-135M` and `all-MiniLM-L6-v2`) are tested; relationships are observational associations, the D3/D4 warning rule did not transfer to `all-MiniLM-L6-v2` (P2 0/4 MISS, P3 5/8), the unit-norm corrective selector failed (#2292), and the leverage-cap selector, although better than plain `logdet` in 8/8 cells, still trails `random` in 8/8 (#2301).
 
 ## Manuscript map
 

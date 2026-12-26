@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*
 
-**Status:** Current maturity **M0** (evidence exists). **Proposed maturity: M1** (literature reviewed — verified 16 closest prior works with DOIs/arXiv IDs, claim-by-claim verdicts, and gap statement). The Architect decides M1 at review.
+**Status:** first full draft in [main.tex](main.tex) (PR #2375, evidence cutoff f50c806d); maturity is decided at Architect review.
 
 ## Candidate claims (hypotheses, not established contributions)
 
@@ -58,3 +58,25 @@
 - §308 deletion feasibility is negative on S1-M1/M2 (NO at $\delta' \le 10^{-7}$).
 - CUDA A is slower than 1-thread CPU A (#2204: `82.685 s` vs `55.072 s`; #2274 outer-loop profile).
 - No SDP baseline comparison is included yet.
+
+## Manuscript map
+
+| Item in `main.tex` | Gate § / Report source | Math Issue | Status |
+|---|---|---|---|
+| Theorem 1 (D certificate) | `docs/P3_GATE.md` §161 | — | PASS (2026-12-25, #2366/#2371) |
+| Theorem 2 (A/I certificate) | `docs/P3_GATE.md` §162 | — | PASS (2026-12-25, #2366/#2371) |
+| Remark 1 (FW, away, rounding) | `docs/P3_GATE.md` §163–§165 | #856, #893, #894 | PASS |
+| Theorem 3, Corollary 1 (D screen) | `docs/P3_GATE.md` §299 | #2093 | PASS |
+| Theorem 4 (A screen) | `docs/P3_GATE.md` §302 | #2108 | PASS |
+| Theorem 5 (I screen via congruence) | `docs/P3_GATE.md` §323 | #2261 | PASS |
+| Proposition 1 (κ-free leverage screen) | `docs/P3_GATE.md` §332 | #2332 | PASS |
+| Remark 2 (deletion loss & neg. feasibility) | `docs/P3_GATE.md` §303, §308; `reports/s1-deletion-308/summary.md` | #2106, #2124, #2136, #2143 | PASS / NO |
+| Proposition 2 (certified lazy scan) | `docs/P3_GATE.md` §306, §310, §311, §324 | #2123, #2157, #2163, #2267 | PASS |
+| Theorem 6 (certified D/A/I ratios) | `docs/P3_GATE.md` §315, §317, §322 | #2184, #2213, #2244 | PASS (cond.) |
+| Proposition 3 (L03 float32 scan) | `docs/P11_GATE.md` §246, §250, §253, §276 | #1709, #1730, #1750, #1786 | PASS |
+| Table 1 (certified ratios at m = 10⁶) | `CHANGELOG.md` (#2200, #2231, #2264); `reports/s1-maximin-i/summary.md` (#2281) | — | OBSERVED |
+| Table 2 (screening effect) | `reports/s1-certified-lazy-gpu/summary.md` (#2204); `CHANGELOG.md` (#2187); `reports/s1-maximin-i/summary.md`; `reports/s1-maximin-lev-screen/summary.md`; `reports/s1-maximin-lev-screen2/summary.md` | — | OBSERVED |
+| Table 3 (L16 solver engineering) | `reports/s1-maximin-i-seeded-locals/summary.md` (#2338); `reports/s1-cuda-i-active-locals/summary.md` (#2345); `reports/s1-cuda-i-seeded-profile/summary.md` (#2352) | — | OBSERVED |
+| Section 7.5 (negative results) | `reports/s1-maximin-i/summary.md`, `s1-maximin-lev-screen/`, `s1-maximin-lev-screen2/`, `s1-maximin-inactive-cert/` (#2360), `s1-deletion-308/`, `s1-certified-lazy-gpu/`, `p3-maximin-active-set-stalls/` | #2342 | OBSERVED / NO |
+| Table 4 (L03 float32/float64 ratios) | `reports/p11-cuda-float32-cast/summary.md` (#1993); `reports/s1-baseline-cuda/summary.md` (#2112); `reports/s1-maximin-restricted/summary.md` (#2139) | — | OBSERVED |
+| Table 5 (Appendix B provenance) | `docs/P3_GATE.md`, `docs/P11_GATE.md`, Issue #83 | #856–#2342 | PASS |

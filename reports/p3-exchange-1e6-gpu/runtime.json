@@ -1,0 +1,63 @@
+{
+  "frozen_driver_sha": "e681ff79f2296238cadf66713e549595d051fd78",
+  "library_sha": "14a946afcf7262865283fdb55a00aa0dc5e96aad",
+  "custody": {
+    "results_json": {
+      "sha256": "a5b3349ff873b1111d354d86230991a0d5e8b461db82f7825f5cb73d5fef56f2",
+      "bytes": 3995,
+      "status": "RUNNING",
+      "utc": "2026-12-15T07:57:03Z"
+    },
+    "telemetry_jsonl": {
+      "path_wsl": "~/sae-runs/1634/telemetry.jsonl",
+      "sha256": "f426f35353180d4dfc13256aca08c60aad8f54aec7f03111e0e63501333db1d2",
+      "bytes": 8899,
+      "samples": 22
+    }
+  },
+  "verdict": "BLOCKED",
+  "attribution": "ASSIGNMENT_LOSS_NOT_OOM",
+  "attribution_detail": "Colab T4 High-RAM assignment disappeared between 07:56:56Z and 08:06:32Z (~21 min after launch at 07:35:50Z) while subprocess pid=530 was still running (exit_code=null) with flat RSS 1,423,132 KiB (~1.36 GiB), 50,422,244 KiB (~48.1 GiB) host MemAvailable, and 1,363 / 15,360 MiB GPU VRAM. L4 returned HTTP 503 Service Unavailable; fallback allocated T4 High-RAM. Detached background execution left the Jupyter kernel IDLE, consistent with Colab idle/preemption reclamation.",
+  "allocation": {
+    "requested": "L4",
+    "l4_error": "HTTP 503 Service Unavailable",
+    "allocated": "Tesla T4 (High-RAM)",
+    "session": "p3-1634-retry",
+    "vm": "gpu-t4-hm-use1c0-1875yn29kmw6e",
+    "rate_cu_per_hr": 2.17
+  },
+  "last_telemetry": {
+    "utc": "2026-12-15T07:56:56.369374+00:00",
+    "elapsed_s": 1260.77,
+    "m": 1000000,
+    "device": "cuda",
+    "pid": 530,
+    "status": "running",
+    "exit_code": null,
+    "rss_kib": 1423132,
+    "hwm_kib": 1423132,
+    "peak_rss_kib": 1423132,
+    "mem_avail_kib": 50422244,
+    "mem_total_kib": 53467172,
+    "gpu_name": "Tesla T4",
+    "gpu_memory_used_mib": 1363,
+    "gpu_memory_total_mib": 15360,
+    "gpu_utilization_pct": 24,
+    "driver_version": "580.82.07"
+  },
+  "initial_balance_cu": 158.57,
+  "final_balance_cu": 157.91,
+  "task_cu": 0.66,
+  "december_cu_approx": 143.44,
+  "final_usage": "Current balance: 157.91 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+  "final_sessions": "[colab] No active sessions found on server.",
+  "previous_accepted_run": {
+    "frozen_driver_sha": "e61719c0fe86b7d25bccff5ff79feaaa8cb964af",
+    "results_sha256": "848488a4a623fe67e232257329ebbf153e8fa7df2937dcfbd4ae638c0f26abfa",
+    "rows_pass": [
+      "100000/cuda",
+      "300000/cuda"
+    ],
+    "task_cu": 0.47
+  }
+}

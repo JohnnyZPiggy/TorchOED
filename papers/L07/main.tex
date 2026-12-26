@@ -6,6 +6,7 @@
 \usepackage{array}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -93,7 +94,7 @@ J^* = \min_{v \in \Delta_S} J(v), \qquad
 R_{\mathrm{AI}}(w) = \frac{1}{J(w)}, \qquad
 R_{\mathrm{AI}}^* = \frac{1}{J^*}.
 \]
-The achieved efficiency ratio relative to the best common maximin design is $R_{\mathrm{D}}(w)/R_{\mathrm{D}}^* = \exp(\Psi(w) - \Psi^*)$ for D and $R_{\mathrm{AI}}(w)/R_{\mathrm{AI}}^* = J^*/J(w)$ for A/I.
+{\sloppy The achieved efficiency ratio relative to the best common maximin design is $R_{\mathrm{D}}(w)/R_{\mathrm{D}}^* = \exp(\Psi(w) - \Psi^*)$ for D and $R_{\mathrm{AI}}(w)/R_{\mathrm{AI}}^* = J^*/J(w)$ for A/I.\par}
 
 Exact local optima are enclosed by qualified local solves:
 \begin{itemize}
@@ -153,7 +154,7 @@ Then $L_{\mathrm{lo}} := C_{\mathrm{lo}}(w)^2 / \max_{i \in S} S_{\mathrm{lo},i}
 satisfies $\beta_{\mathrm{AI}}(w, \lambda) \le R_{\mathrm{AI}}(w)/R_{\mathrm{AI}}^*$.
 \end{theorem}
 \begin{proof}
-Observe the homogeneity identity $\sum_{i \in S} w_i S_{\mathrm{lo},i} = \sum_k (\lambda_k/a_k) \tr(M_k(w)^{-1} B_k M_k(w)^{-1} M_k(w)) = C_{\mathrm{lo}}(w) > 0$. For any admissible $v \in \Delta_S$ and any scalar $t > 0$, convexity of $M \mapsto \tr(B_k M^{-1})$ on the SPD cone and the tangent inequality at $M_k(w)$ applied to $M_k(tv) = t M_k(v)$ give
+Observe $\sum_{i \in S} w_i S_{\mathrm{lo},i} = \sum_k (\lambda_k/a_k) \tr(M_k(w)^{-1} B_k M_k(w)^{-1} M_k(w)) = C_{\mathrm{lo}}(w) > 0$. For any admissible $v \in \Delta_S$ and any scalar $t > 0$, convexity of $M \mapsto \tr(B_k M^{-1})$ on the SPD cone and the tangent inequality at $M_k(w)$ applied to $M_k(tv) = t M_k(v)$ give
 \[
 \frac{C_k(v)}{t} = C_k(tv) \ge C_k(w) - \tr\bigl(M_k(w)^{-1} B_k M_k(w)^{-1} (t M_k(v) - M_k(w))\bigr)
 = 2 C_k(w) - t \sum_{i \in S} v_i s_{k,i}(w).
@@ -271,7 +272,7 @@ Let $u = 2^{-53}$ be the IEEE-754 binary64 unit roundoff and $\gamma_j = ju/(1 -
 % gate: docs/P3_GATE.md §306, §310, §311, §324 (ARCHITECT VERIFICATION: PASS, [Math] #2123, #2157, #2163, #2267)
 Consider an anchor round with stored float64 SPD matrices $\hat{M}_k$ and multipliers $\lambda \in \Delta_K$, and a later round with $\hat{N}_k$ and $\lambda' \in \Delta_K$. Let $x_k(f)$ denote the exact criterion score relative to the stored matrix ($f^\top \hat{M}_k^{-1} f$ for D, $\|\hat{M}_k^{-1} f\|_2^2/U_k$ for A, $f^\top \hat{M}_k^{-1} B_k \hat{M}_k^{-1} f/U_k$ for I).
 \begin{enumerate}
-\item \textbf{Score kernel envelope (\S311(a), \S324(a)).} For the symmetrized inverse $H = \mathrm{cholesky\_inverse}(\mathrm{cholesky}(\hat{M}_k))$ and row $r = \fl(fH)$, let $e \ge \|I - H\hat{M}_k\|_2$ and $K \ge \cond_2(\hat{M}_k)$ be certified via residual envelopes (\S310(d)), with $b = e + \gamma_p\sqrt{p}(1+e)K$. Then $\ell_k x_k(f) \le \hat{x}_k(f) \le h_k x_k(f)$ holds without assuming backward stability of the triangular inverse:
+\item \textbf{Score kernel envelope (\S311(a), \S324(a)).} For the symmetrized inverse $H = \mathrm{cholesky\_}\allowbreak\mathrm{inverse}(\allowbreak\mathrm{cholesky}(\hat{M}_k))$ and row $r = \fl(fH)$, let $e \ge \|I - H\hat{M}_k\|_2$ and $K \ge \cond_2(\hat{M}_k)$ be certified via residual envelopes (\S310(d)), with $b = e + \gamma_p\sqrt{p}(1+e)K$. Then $\ell_k x_k(f) \le \hat{x}_k(f) \le h_k x_k(f)$ holds without assuming backward stability of the triangular inverse:
 \begin{align*}
 \text{A:}\quad & \ell_{\mathrm{A}} = (1-u)(1-\gamma_p)\max(0, 1-b)^2, && h_{\mathrm{A}} = (1+u)(1+\gamma_p)(1+b)^2; \\
 \text{D:}\quad & \ell_{\mathrm{D}} = 1 - d, && h_{\mathrm{D}} = 1 + d,
@@ -369,7 +370,7 @@ Colab Xeon 1t & S1-M2 & I & 1,000,001 & 0.9999998068743485 & — / 329.461\,s & 
 
 \subsection{Effect of \texttt{screen=True} (lazy scan) and safe screening on CPU and Tesla T4 GPU}
 
-Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351). Crucially, in all four \texttt{screen=True} rows of \#2204 (\texttt{reports/s1-certified-lazy-gpu/results.json}), \texttt{screened} is \textbf{0}: at library SHA \texttt{f594efea}, the certified lazy scan is enabled only when \texttt{screen=True} (\texttt{use\_lazy = screen and \ldots}). Those four ratios (and \#2187) therefore measure the \texttt{screen=True} setting—mainly the certified lazy scan—rather than safe candidate elimination. Figure~\ref{fig:screen-effect} displays these same-host ratios relative to the break-even line at $1.0$.
+Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \texttt{screen=True} against \texttt{screen=False} alongside the $\kappa_k$-free leverage screening evaluations (\#2344, \#2351). Crucially, in all four \texttt{screen=\allowbreak True} rows of \#2204 (\path{reports/s1-certified-lazy-gpu/results.json}), \texttt{screened} is \textbf{0}: at library SHA \texttt{f594efea}, the certified lazy scan is enabled only when \texttt{screen=True} (\texttt{use\_lazy = screen and \ldots}). Those four ratios (and \#2187) therefore measure the \texttt{screen=True} setting—mainly the certified lazy scan—rather than safe candidate elimination. Figure~\ref{fig:screen-effect} displays these same-host ratios relative to the break-even line at $1.0$.
 
 \begin{table}[ht]
 \centering
@@ -377,7 +378,7 @@ Table~\ref{tab:screen-effect} summarizes measured wall-time ratios comparing \te
 \label{tab:screen-effect}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lllrrrrl@{}}
+\begin{tabular}{@{}lllrr>{\raggedleft\arraybackslash}p{1.1cm}rl@{}}
 \toprule
 Host & Case/Crit & Rule/Mode & Wall (s) & Ratio & Screened & Lazy evals & Source \\
 \midrule
@@ -500,12 +501,12 @@ Adding seeded rounds lowered CUDA wall further to $26.480$\,s ($0.659\times$ vs.
 
 We record seven negative results and limitations at the frozen evidence cutoff:
 \begin{enumerate}
-\item \textbf{\S323 I screening removes $0$ candidates on S1-M1/M2.} In \texttt{reports/s1-maximin-i/summary.md} (\#2281), \texttt{screen=True} removed $0$ candidates on both S1-M1 and S1-M2; the $1.0234\times$ and $0.9705\times$ ratios reflect timing noise only. % src: reports/s1-maximin-i/summary.md@L20-L23
+\item \textbf{\S323 I screening removes $0$ candidates on S1-M1/M2.} In \path{reports/s1-maximin-i/summary.md} (\#2281), \texttt{screen=True} removed $0$ candidates on both S1-M1 and S1-M2; the $1.0234\times$ and $0.9705\times$ ratios reflect timing noise only. % src: reports/s1-maximin-i/summary.md@L20-L23
 \item \textbf{\S332 leverage screening overhead on CPU.} On AMD 1-thread S1-M2 A, \S332 raised wall time to $1.070\times$ (\#2344) and remained $1.021\times$ after lazy leverage evaluation (\#2351), missing the pre-registered $\le 1.05$ and $\le 1.01$ targets. % src: reports/s1-maximin-lev-screen/summary.md@L6; reports/s1-maximin-lev-screen2/summary.md@L5
 \item \textbf{\S333 scenario-inactivity certificate is vacuous.} Gate \S333 (\texttt{docs/P3\_GATE.md} \S333, [Math] \#2342, PASS) proves a coupled quadratic outer bound and transfer radius $R_k$ to certify strictly inactive scenarios ($\mu_k = 0$ for all optimal multipliers) when $\tau_k/(b_k U_k) < C^2/S$. In \texttt{reports/s1-maximin-inactive-cert/summary.md} (\#2360, non-reference AMD host, frozen check \texttt{MISMATCH}; float64 measurement, not outward-rounded per \S333(f)), it certified $0/60$ scenarios on S1-M1 A and $0/60$ on S1-M2 A, with $\min_k \lambda_{\min}(M_k - R_k I)/\lambda_{\min}(M_k) = -287.852$ on S1-M2 A ($-163.985$ on S1-M1 A), and $0/123$ strictly inactive scenarios for each of the three $\varepsilon$ values ($60$ random instances per $\varepsilon$; $369$ scenarios and $180$ instance--$\varepsilon$ runs in total). % src: reports/s1-maximin-inactive-cert/summary.md@L20; reports/s1-maximin-inactive-cert/summary.md@L22; reports/s1-maximin-inactive-cert/summary.md@L27-L28; reports/s1-maximin-inactive-cert/summary.md@L33-L41 (derived: 24+18+18=60 instances per eps; 3*60=180 runs; 3*(6+22+95)=369)
 \item \textbf{\S308 deletion feasibility is negative.} As detailed in Remark~\ref{rem:deletion}, all four S1-M1/M2 D/A cases returned \textbf{NO} for $\delta' \le 10^{-7}$ and $|R|/m \ge 0.5$. % src: reports/s1-deletion-308/summary.md@L9-L12
 \item \textbf{CUDA A slower than 1-thread CPU A.} On the same Colab VM (\#2204), S1-M2 A took $82.685$\,s on Tesla T4 CUDA versus $55.072$\,s on 1-thread Colab VM CPU ($89.184$\,s vs.\ $66.068$\,s with \texttt{screen=False}), because unscreened local \texttt{ai\_updates} solves dominated CUDA runtime. % src: reports/s1-certified-lazy-gpu/summary.md@L16-L17; reports/s1-certified-lazy-gpu/summary.md@L20-L21; reports/s1-certified-lazy-gpu/summary.md@L30
-\item \textbf{Stalled logistic maximin example.} In \texttt{reports/p3-maximin-active-set-stalls/summary.md} (\#1992; PRs \#1978/\#2007, AMD host, library \texttt{cb1db8f7d50a}), active-set and full-interior solvers both certified only $1/7$ logistic cells (3 cells at $K=8, m=1000$ timed out, 3 stopped at \texttt{max\_iter}/\texttt{numerical} with ratio $0.99999356$--$0.99999739$). % src: reports/p3-maximin-active-set-stalls/summary.md@L2-L3; reports/p3-maximin-active-set-stalls/summary.md@L7-L13
+\item {\sloppy\textbf{Stalled logistic maximin example.} In \path{reports/p3-maximin-active-set-stalls/summary.md} (\#1992; PRs \#1978/\#2007, AMD host, library \texttt{cb1db8f7d50a}), active-set and full-interior solvers both certified only $1/7$ logistic cells (3 cells at $K=8, m=1000$ timed out, 3 stopped at \texttt{max\_iter}/\texttt{numerical} with ratio $0.99999356$--$0.99999739$).\par} % src: reports/p3-maximin-active-set-stalls/summary.md@L2-L3; reports/p3-maximin-active-set-stalls/summary.md@L7-L13
 \item \textbf{No SDP baseline.} We do not report a wall-time crossover against an interior-point SDP solver \cite{duarte2018algorithm}.
 \end{enumerate}
 
@@ -525,7 +526,7 @@ Under the non-overflow/subnormal assumptions of \texttt{docs/P11\_GATE.md} with 
 \end{proposition}
 \noindent\emph{Proof sketch.} Full derivations appear in \texttt{docs/P11\_GATE.md} \S246, \S250, \S253, and \S276. Componentwise backward-error bounds for float32 triangular solves (Higham) bound $|\tilde{d}_i - d_i|$ (or $|a_i - q_i|$), and checking the strict upper endpoint $h_i < pA$ (or $l_j \ge \max_{i \ne j} h_i$) preserves the float64 decision whenever the interval does not cross the threshold. \hfill$\square$
 
-Table~\ref{tab:l03} compiles the measured float32/float64 wall-time ratios from two merged reports, plus one separate float64-vs-float64 restricted-scan row (\S\ref{sec:l03}). In these measurements, mixed precision gives no consistent speed-up.
+Table~\ref{tab:l03} compiles measured float32/float64 wall-time ratios from two merged reports and one separate float64-vs-float64 restricted-scan row (\S\ref{sec:l03}); in these measurements, mixed precision gives no consistent speed-up.
 
 \begin{table}[ht]
 \centering
@@ -556,7 +557,7 @@ S1-M2 WSL 1t & D $c{=}0.9$ / \texttt{main} & 54.58 (f64) & 47.48 (f64) & 1.150$\
 \section{Related Work}
 \label{sec:related}
 
-Our work builds on four strands of literature, summarized using the verified verdicts in \texttt{papers/L07/AUDIT.md} (16 verified works).
+We build on four literature strands, summarized from \path{papers/L07/AUDIT.md} (16 verified works).
 
 \paragraph{Standardized maximin criteria and convex duality.}
 Dette \cite{dette1997standardized} formalized standardized optimality criteria invariant under linear transformations and scale changes, assuming exact local optima as normalizers in exact arithmetic. Vandenberghe, Boyd, and Wu \cite{vandenberghe1998determinant} established convex interior-point duality for $\log\det$ maximization under LMI constraints. Theorems~\ref{thm:cert-d} and~\ref{thm:cert-ai} reuse this classical criterion and duality foundation, adding the enclosure of unknown local normalizers via qualified local certificates $(a_k, \beta_k)$. For iterate generation (Remark~\ref{rem:algos}), we rely directly on Nesterov's log-sum-exp smoothing \cite{nesterov2005smooth} and away-step Frank--Wolfe \cite{lacostejulien2015global}.
@@ -565,16 +566,16 @@ Dette \cite{dette1997standardized} formalized standardized optimality criteria i
 Safe feature elimination originated in sparse supervised learning \cite{elghaoui2010safe}, with dynamic duality-gap shrinking formalized by GAP safe screening \cite{ndiaye2017gap}. In optimal experimental design, Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derived exact elimination rules for single-scenario D-optimality; Pronzato \cite{pronzato2013delimitation} extended support delimitation to Kiefer's $\phi_p$-class (including A-optimality); Harman and Rosa \cite{harman2019removal} treated E-optimality; and Sagnol and Pronzato \cite{sagnol2023fast} introduced fast screening rules for single-criterion Bayesian $c/L$ (including A) design via quadratic Lasso reformulation. These methods target single-scenario or single-criterion formulations in exact arithmetic. Theorems~\ref{thm:screen-d}--\ref{thm:screen-a} extend safe screening to multi-scenario standardized maximin D and A with enclosed local normalizers and no uniqueness assumption (the \texttt{AUDIT.md} H2 verdict covers D/A screening \S299/\S302 only, noting that \S302 remains close to classical $\phi_1$/A delimitation; novelty of I/\S332 is not assessed in \texttt{AUDIT.md}).
 
 \paragraph{Verified floating-point linear algebra.}
-Rump \cite{rump2010verification} surveyed rigorous floating-point verification, directed rounding, and a-posteriori SPD/residual certification. Proposition~\ref{prop:lazy-env} and Theorem~\ref{thm:cert-ratios} adapt standard a-posteriori residual and SPD checks into an active-set lazy scan and balanced-tree assembly certificate tailored to maximin OED.
+Rump \cite{rump2010verification} surveyed floating-point verification, directed rounding, and a-posteriori SPD/residual certification. Proposition~\ref{prop:lazy-env} and Theorem~\ref{thm:cert-ratios} adapt these checks into an active-set lazy scan and balanced-tree assembly certificate for maximin OED.
 
 \paragraph{Minimax and maximin solvers.}
-Duarte, Sagnol, and Wong \cite{duarte2018algorithm} solved minimax optimal designs over discretized spaces via SDP and cutting-plane schemes. Metaheuristic approaches include particle swarm optimization \cite{chen2017standardized} and imperialist competitive algorithms \cite{masoudi2017application} (with Bayesian adaptive-cubature context in \cite{masoudi2019metaheuristic}). These target small-to-moderate or continuous low-dimensional spaces without $m = 10^6$ certified duality-gap ratios or a-posteriori floating-point envelopes.
+Duarte, Sagnol, and Wong \cite{duarte2018algorithm} solved minimax optimal designs over discretized spaces via SDP and cutting-plane schemes. Metaheuristic approaches include particle swarm optimization \cite{chen2017standardized} and imperialist competitive algorithms \cite{masoudi2017application} (with Bayesian adaptive-cubature context in \cite{masoudi2019metaheuristic}). These target small-to-moderate or continuous low-dimensional spaces without $m = 10^6$ certified ratios or floating-point envelopes.
 
 \section{Limitations and Conclusion}
 
 Several limitations delimit our conclusions. First, all theoretical guarantees apply to finite sets of $K$ scenarios and $m$ candidates, not continuum parameter spaces. Second, our floating-point certificates are a-posteriori binary64 envelopes conditional on IEEE-754 non-overflow/subnormal assumptions, explicit reduction-tree depth, and kernel residuals (Section~\ref{sec:cert-meaning}), not directed-rounding interval arithmetic. Third, safe screening does not yield universal speed-ups: the \#2204 \texttt{screen=True} ratios measure mainly the certified lazy scan (with $0$ candidates screened), \S323 removes $0$ candidates on S1-M1/M2 I, \S332 adds $2.1\%$--$7.0\%$ wall overhead on AMD CPU S1-M2 A (derived from $1.021\times$ and $1.070\times$), and \S333 scenario inactivity is vacuous on S1-M1/M2 A. Fourth, the \S308 deletion-loss bound is infeasible at $\delta' \le 10^{-7}$ on S1. Fifth, we have not yet benchmarked against an SDP baseline \cite{duarte2018algorithm}, and CUDA A remains slower than 1-thread Colab VM CPU A in our \#2204 measurement. Finally, mixed-precision float32 scans (Section~\ref{sec:l03}) yield no consistent speed-up over float64.
 
-Within these boundaries, combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on CPU (Theorem~\ref{thm:cert-ratios}). On Tesla T4 GPU, the D/A runs (\#2204, library \texttt{f594efea}) predate \#2200/\#2231 and report only the float64 \texttt{ratio\_bound}; on T4, only I has a Theorem~\ref{thm:cert-ratios} certificate.
+Within these boundaries, combining enclosed-normalizer duality-gap certificates (C1), gap-aware safe screening (C2), and a-posteriori binary64 envelopes for lazy scans and balanced-tree assembly (C3) certifies finite-scenario standardized maximin D-, A-, and I-optimal designs at $m = 10^6$ candidates to ratios above $1 - 10^{-6}$ on CPU (Theorem~\ref{thm:cert-ratios}). On T4 GPU, D/A runs (\#2204, library \texttt{f594efea}) predate \#2200/\#2231 and report only float64 \texttt{ratio\_bound}; on T4, only I has a Theorem~\ref{thm:cert-ratios} certificate.
 
 \appendix
 
@@ -587,7 +588,7 @@ Let $K = m = 2$, $p = 1$, $F_1 = (2, 1)^\top$, $F_2 = (1, 2)^\top$, $B_1 = B_2 =
 \item D (\S161): $h = (118/91, 82/91)$, $\exp U = 59/(8\sqrt{91})$, $\beta_{\mathrm{D}} = 7\sqrt{91}/118 \approx 0.565896 \le 7/10$. With enclosed solves $q_1 = (3/4, 1/4)$, $q_2 = (1/4, 3/4)$, $a_k = \log(13/4)$, $\beta_k = 13/16$, $b_k = \log 4$, at $w^*$ we obtain $\exp L = 5/8$, $\exp U = 10/13$, and certified ratio $13/16$ versus actual $1$.
 \item A/I (\S162): $C_\lambda = 160/91$, $S = (23200/8281, 11680/8281)$, $L = 32/29$, $T = 16/7$, $\beta_{\mathrm{AI}} = 14/29 \le 7/10$. With the same enclosed solves ($a_k = 4/13$, $\beta_k = 13/16$, $\ell_k = 1/4$), at $w^*$ we obtain $\beta_{\mathrm{AI}} = 13/16$ versus actual $1$.
 \end{itemize}
-These scalar examples are mathematical oracles only and do not alter the public solver's $p \ge 2$ boundary.
+These scalar oracles do not alter the public solver's $p \ge 2$ boundary.
 
 \paragraph{Assembly perturbation (Theorem~\ref{thm:cert-ratios}(1)--(2)).}
 Let $E_k = M_k - \hat{M}_k$ with $\|E_k\|_2 \le \varepsilon_k$ and $J_k \ge \|\hat{M}_k^{-1}\|_2$ such that $\delta_k = J_k \varepsilon_k < 1$. Since $\|\hat{M}_k^{-1/2} E_k \hat{M}_k^{-1/2}\|_2 \le \|\hat{M}_k^{-1}\|_2 \|E_k\|_2 \le \delta_k$, we have $(1 - \delta_k)\hat{M}_k \preceq M_k \preceq (1 + \delta_k)\hat{M}_k$. Determinant and inverse Loewner monotonicity yield the $\log\det M_k$ and $\tr M_k^{-1}$ brackets. For A-sensitivities, writing $M_k^{-1} f = (I + \hat{M}_k^{-1} E_k)^{-1} \hat{M}_k^{-1} f$ and applying submultiplicativity gives $(1-\delta_k)\|M_k^{-1} f\|_2 \le \|\hat{M}_k^{-1} f\|_2 \le (1+\delta_k)\|M_k^{-1} f\|_2$.
@@ -606,7 +607,7 @@ Table~\ref{tab:prov} maps every theoretical result in this draft to its gate sec
 \label{tab:prov}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{2.9cm}l@{}}
 \toprule
 Draft item & Gate section & \texttt{[Math]} Issue & Verification \\
 \midrule

@@ -1,15 +1,15 @@
-# L07 — Certified Active-Set Maximin Optimal Design
+# L07 — Optimality Certificates and Safe Screening for Standardized Maximin Experimental Design
 
-**Working title:** *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*
+**Title (M6 revision #2392):** *Optimality Certificates and Safe Screening for Standardized Maximin Experimental Design*
 
-**Status:** first full draft in [main.tex](main.tex) (PR #2375, evidence cutoff f50c806d); maturity is decided at Architect review.
+**Status:** M6 revision in [main.tex](main.tex) and [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) (evidence cutoff `f50c806d` plus bounded full-set CPU audit `reports/l07-fullset-audit/`); maturity is decided at Architect review.
 
-## Candidate claims (hypotheses, not established contributions)
+## Core claims (M6 scope, B1–B10)
 
-1. **H1 (Enclosed normalizer certificates):** A finite-scenario standardized maximin D/A optimality certificate (§161/§162) is computable directly from qualified local solves without exact local optima, using only the current scenario matrices, sensitivities, and any simplex multiplier $\lambda$.
-2. **H2 (Safe maximin screening & deletion loss):** Candidate screening rules for finite-scenario standardized maximin D (§299) and A (§302) safely eliminate provably suboptimal candidates at any positive duality gap without uniqueness assumptions, and the joint optimal-mass bound (§303/§308) certifies deletion loss.
-3. **H3 (Certified lazy scan & assembly-aware ratio):** A lazy full-set certificate scan with outward float64 kernel/step-factor envelopes (§310/§311) preserves the floating scan maximum while skipping most candidates, and an assembly-error-aware certified D ratio (§315) still certifies $10^{-6}$ at $m = 10^6$.
-4. **H4 (Empirical scale at $m = 10^6$):** Certified finite-scenario standardized maximin D and A designs at $m = 10^6$ candidates are solved with certified tolerance $10^{-6}$ on both CPU and GPU (T4), with measured `screen=True` vs `screen=False` wall-time ratios (lazy scan enabled in both runs).
+1. **C1 (Enclosed-normalizer certificates):** Finite-scenario standardized maximin D/A/I optimality certificates (§161/§162) are computable directly from qualified local solves without exact local optima, using only the current scenario matrices, sensitivities, and any simplex multiplier $\lambda$.
+2. **C2 (All-optima safe screening & $\kappa_k$-free leverage rule):** Permanent safe screening rules for finite-scenario standardized maximin D (§299, piecewise for $\lambda_k > 0$ vs $\lambda_k = 0$), A (§302), I (§323 via congruence), and the $\kappa_k$-free A/I leverage rule (§332) eliminate provably suboptimal candidates at any positive duality gap without uniqueness assumptions (distinguished from temporary lazy skips in `interior_point.py`). Section `sec:screen-lit` gives the $K=1$ comparison to Harman & Pronzato (2007), Pronzato (2013), Pronzato & Sagnol (2021), and Sagnol & Pronzato (2023) without claiming single-scenario domination. Joint deletion-loss certification (§303/§308) is infeasible on S1-M1/M2.
+3. **C3 (A-posteriori binary64 envelopes & full-set coverage):** Temporary lazy full-set certificate scans (§306/§310/§311/§324) and balanced-tree assembly-error-aware certified ratios (§315/§317/§322) certify the returned design over the original full $m$-candidate set (`interior_point.py` L217–L222, L260–L265; verified by `reports/l07-fullset-audit/`). Every binary64 assumption is audited in Appendix Table `tab:fp-assumptions`.
+4. **C4 (Supporting empirical evaluation on structured $p=2$ S1):** Full-set certified ratios above $1 - 10^{-6}$ on frozen S1-M1/M2 (structured $p=2$ exponential-decay model, not general high-dimensional OED), separated same-host effects of temporary lazy skips vs permanent safe screening, and seven negative results; supporting L16/L03 engineering tables are in Appendix `app:eng`.
 
 ## Evidence map
 
@@ -74,9 +74,9 @@
 | Proposition 2 (certified lazy scan) | `docs/P3_GATE.md` §306, §310, §311, §324 | #2123, #2157, #2163, #2267 | PASS |
 | Theorem 6 (certified D/A/I ratios) | `docs/P3_GATE.md` §315, §317, §322 | #2184, #2213, #2244 | PASS (cond.) |
 | Proposition 3 (L03 float32 scan) | `docs/P11_GATE.md` §246, §250, §253, §276 | #1709, #1730, #1750, #1786 | PASS |
-| Table 1 (certified ratios at m = 10⁶) | `CHANGELOG.md` (#2200, #2231, #2264); `reports/s1-maximin-i/summary.md` (#2281) | — | OBSERVED |
-| Table 2 (screening effect) | `reports/s1-certified-lazy-gpu/summary.md` (#2204); `CHANGELOG.md` (#2187); `reports/s1-maximin-i/summary.md`; `reports/s1-maximin-lev-screen/summary.md`; `reports/s1-maximin-lev-screen2/summary.md` | — | OBSERVED |
-| Table 3 (L16 solver engineering) | `reports/s1-maximin-i-seeded-locals/summary.md` (#2338); `reports/s1-cuda-i-active-locals/summary.md` (#2345); `reports/s1-cuda-i-seeded-profile/summary.md` (#2352) | — | OBSERVED |
-| Section 7.5 (negative results) | `reports/s1-maximin-i/summary.md`, `s1-maximin-lev-screen/`, `s1-maximin-lev-screen2/`, `s1-maximin-inactive-cert/` (#2360), `s1-deletion-308/`, `s1-certified-lazy-gpu/`, `p3-maximin-active-set-stalls/` | #2342 | OBSERVED / NO |
-| Table 4 (L03 float32/float64 ratios) | `reports/p11-cuda-float32-cast/summary.md` (#1993); `reports/s1-baseline-cuda/summary.md` (#2112); `reports/s1-maximin-restricted/summary.md` (#2139) | — | OBSERVED |
-| Table 5 (Appendix B provenance) | `docs/P3_GATE.md`, `docs/P11_GATE.md`, Issue #83 | #856–#2342 | PASS |
+| Table 1 (certified ratios at m = 10⁶) | `reports/l07-fullset-audit/summary.md` (#2392, B8); `reports/s1-maximin-i/summary.md` (#2281); prior `CHANGELOG.md` (#2200, #2231, #2264) | — | OBSERVED |
+| Table 2 (screening vs lazy effect) | `reports/s1-certified-lazy-gpu/summary.md` (#2204); `CHANGELOG.md` (#2187); `reports/s1-maximin-i/summary.md`; `reports/s1-maximin-lev-screen/summary.md`; `reports/s1-maximin-lev-screen2/summary.md` | — | OBSERVED |
+| Section `sec:neg` (negative results) | `reports/s1-maximin-i/summary.md`, `s1-maximin-lev-screen/`, `s1-maximin-lev-screen2/`, `s1-maximin-inactive-cert/` (#2360), `s1-deletion-308/`, `s1-certified-lazy-gpu/`, `p3-maximin-active-set-stalls/` | #2342 | OBSERVED / NO |
+| Appendix Table `tab:fp-assumptions` | `src/torchoed/solvers/maximin.py`, `interior_point.py`, `certificates/robust.py`; `docs/P3_GATE.md` §310–§322 | — | AUDITED (B6) |
+| Appendix `app:eng` (L16 & L03 tables) | `reports/s1-maximin-i-seeded-locals/`, `s1-cuda-i-active-locals/`, `s1-cuda-i-seeded-profile/`, `p11-cuda-float32-cast/`, `s1-baseline-cuda/`, `s1-maximin-restricted/` | — | OBSERVED |
+| Appendix Table `tab:prov` | `docs/P3_GATE.md`, `docs/P11_GATE.md`, Issue #83 | #856–#2342 | PASS |

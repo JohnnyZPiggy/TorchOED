@@ -1,0 +1,49 @@
+name: Papers CI
+
+on:
+  pull_request:
+    paths:
+      - "papers/**"
+      - ".github/workflows/papers.yml"
+  push:
+    branches: [main]
+    paths:
+      - "papers/**"
+      - ".github/workflows/papers.yml"
+
+jobs:
+  papers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-latex-extra texlive-science texlive-pictures texlive-fonts-recommended
+      - name: Reproduce figures and compile manuscripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for tex in papers/*/main.tex; do
+            dir="$(dirname "$tex")"
+            id="$(basename "$dir")"
+            if [ -f "$dir/figures/make_data.py" ]; then
+              python -I "$dir/figures/make_data.py"
+            fi
+            out="$RUNNER_TEMP/$id"
+            mkdir -p "$out"
+            (cd "$dir" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" main.tex)
+            log="$out/main.log"
+            if grep -E "undefined|Citation .* undefined|multiply defined" "$log"; then
+              echo "ERROR: undefined/multiply-defined references in $tex" >&2
+              exit 1
+            fi
+            grep "Output written on" "$log"
+          done
+          git diff --exit-code -- papers/

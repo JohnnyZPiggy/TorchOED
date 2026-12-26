@@ -24,7 +24,14 @@ def write_csv(name: str, header: list[str], rows: list[list[object]]) -> None:
 
 def main() -> None:
     # Figure 1: 1 - ratio_bound_certified at m = 10^6 from merged results.json only.
-    # D (#2200), A (#2231), and S1-M1 I (#2264) in Table 1 exist only in CHANGELOG.md and are omitted.
+    # S1-M2 D and A from reports/l07-fullset-audit/results.json (B8); S1-M2 I from reports/s1-maximin-i/results.json (#2281).
+    audit = load_json("reports/l07-fullset-audit/results.json")
+    s1_m2_d = next(
+        r for r in audit["runs"] if r["case"] == "S1-M2" and r["criterion"] == "D"
+    )
+    s1_m2_a = next(
+        r for r in audit["runs"] if r["case"] == "S1-M2" and r["criterion"] == "A"
+    )
     mi = load_json("reports/s1-maximin-i/results.json")
     s1_m2_i = next(
         r for r in mi["runs"] if r["case"] == "S1-M2" and r["screen"] is True
@@ -35,10 +42,22 @@ def main() -> None:
         [
             [
                 "1",
+                "S1-M2 D (B8)",
+                f"{float(s1_m2_d['ratio_bound_certified']):.16f}",
+                f"{1.0 - float(s1_m2_d['ratio_bound_certified']):.10e}",
+            ],
+            [
+                "2",
+                "S1-M2 A (B8)",
+                f"{float(s1_m2_a['ratio_bound_certified']):.16f}",
+                f"{1.0 - float(s1_m2_a['ratio_bound_certified']):.10e}",
+            ],
+            [
+                "3",
                 "S1-M2 I (\\#2281)",
                 f"{float(s1_m2_i['ratio_bound_certified']):.16f}",
                 f"{1.0 - float(s1_m2_i['ratio_bound_certified']):.10e}",
-            ]
+            ],
         ],
     )
 

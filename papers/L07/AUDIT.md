@@ -1,7 +1,8 @@
 # L07 Literature and Novelty Audit
 
-**Date:** 2026-12-23
-**Scope:** Finite-scenario standardized maximin (minimax-efficiency) optimal design, safe screening, lazy certified evaluation, outward floating-point enclosures, and large-scale computation ($m = 10^6$).
+**Date:** 2026-12-23 (updated 2026-12-26 for M6 revision #2392)
+**Working title:** *Optimality Certificates and Safe Screening for Standardized Maximin Experimental Design*
+**Scope:** Finite-scenario standardized maximin (minimax-efficiency) optimal design, safe screening (including $\kappa_k$-free A/I leverage screening), lazy certified evaluation, outward floating-point enclosures, and supporting large-scale computation ($m = 10^6$).
 
 ## 1. Search Log
 
@@ -26,10 +27,12 @@
 | arXiv API (`export.arxiv.org`) | `all:"minimax" AND all:"optimal design" AND all:"semidefinite"` | 2026-12-23 | No direct competitor for certified maximin screening at $m = 10^6$ |
 | arXiv API (`export.arxiv.org`) | `all:"El Ghaoui" OR ti:"safe feature elimination"` | 2026-12-23 | Resolved El Ghaoui et al. (2010) |
 | Crossref API (`api.crossref.org`) | `works/10.1111/1467-9868.00056` | 2026-12-23 | Returned HTTP 429 rate-limit from this host |
+| Web search (`search_web`, M6 #2392) | `"Removing inessential points in c- and A-optimal design" "Pronzato" "Sagnol" "10.1016/j.jspi.2020.11.011"` | 2026-12-26 | Verified JSPI Vol. 213, pp. 233–252 (2021), DOI `10.1016/j.jspi.2020.11.011`, HAL `https://hal.archives-ouvertes.fr/hal-02868664` |
+| Web search (`search_web`, M6 #2392) | `"Maximin and Bayesian optimal designs for regression models" "Dette" "Haines" "Imhof" "Statistica Sinica" 2007` | 2026-12-26 | Verified Statistica Sinica 17(2), pp. 463–480 (2007), landing page `https://www3.stat.sinica.edu.tw/statistica/J17N2/J17N23/J17N23.html` |
 
 *Note:* zbMATH and MathSciNet were not accessible from this environment. All bibliographic entries in `references.bib` were verified via publisher/repository search pages or arXiv API.
 
-## 2. Closest Prior Works (16 verified)
+## 2. Closest Prior Works (18 verified)
 
 1. **Dette (1997)** — *Designing experiments with respect to "standardized" optimality criteria*, JRSS B 59(1), 97–110, DOI `10.1111/1467-9868.00056`.
    - *Contribution:* Formalizes standardized optimality criteria invariant under linear transformations and scale changes, underpinning standardized maximin efficiency.
@@ -109,7 +112,17 @@
 16. **Rump (2010)** — *Verification methods: Rigorous results using floating-point arithmetic*, Acta Numerica 19, 287–449, DOI `10.1017/S096249291000005X`.
     - *Contribution:* Comprehensive survey of verified linear algebra, interval/outward-rounded arithmetic, and a posteriori matrix/SPD certification.
     - *Assumptions:* Standard IEEE-754 floating-point arithmetic and directed rounding or rigorous error bounds.
-    - *Relation:* Theoretical basis for the outward error bounds in **H3** (§310/§311/§315); L07 adapts a posteriori `cholesky_inverse` and SPD tests into an active-set lazy scan and D-ratio certificate for maximin OED.
+    - *Relation:* Theoretical basis for the outward error bounds in **H3** (§310/§311/§315); L07 adapts a posteriori `cholesky_inverse` and SPD tests into an active-set lazy scan and D/A/I ratio certificates for maximin OED.
+
+17. **Pronzato & Sagnol (2021)** — *Removing inessential points in $c$- and A-optimal design*, Journal of Statistical Planning and Inference 213, 233–252, DOI `10.1016/j.jspi.2020.11.011` (checked via `https://doi.org/10.1016/j.jspi.2020.11.011` and `https://hal.archives-ouvertes.fr/hal-02868664`).
+    - *Contribution:* Derives three screening inequalities for single-scenario $c$- and A-optimal design from the equivalence theorem and SOCP duality.
+    - *Assumptions:* Single-scenario $c$/A-optimality, exact arithmetic, no multi-scenario maximin normalizer enclosure.
+    - *Relation:* Direct single-scenario ($K=1$) reference for Theorem `thm:screen-a` and Proposition `prop:lev-screen` (§332); no single-scenario domination is claimed without proof (Prop. `prop:lev-screen` at $K=1$ is marked unresolved originality relative to Pronzato & Sagnol 2021).
+
+18. **Dette, Haines & Imhof (2007)** — *Maximin and Bayesian optimal designs for regression models*, Statistica Sinica 17(2), 463–480 (checked via `https://www3.stat.sinica.edu.tw/statistica/J17N2/J17N23/J17N23.html`).
+    - *Contribution:* Establishes the relationship between maximin optimal designs and Bayesian optimal designs with respect to least-favorable priors for regression models.
+    - *Assumptions:* Classical exact-arithmetic regression design theory.
+    - *Relation:* Positions finite-scenario standardized maximin design relative to Bayesian optimal design (Section `sec:screen-lit` and Related Work).
 
 ### NOT_VERIFIED (cited in context, not included in `references.bib`)
 - **Dette, Melas & Pepelyshev (2003)** — *Standardized maximin E-optimal designs for the Michaelis-Menten model*, Statistica Sinica 13(4), 1147–1163 (no native DOI/arXiv ID resolved; JSTOR 24307165 noted in search).
@@ -121,7 +134,7 @@
 | Claim | Closest Prior Work | Precise Difference | Verdict |
 |---|---|---|---|
 | **H1:** Enclosed maximin D/A certificate from qualified local solves (§161/§162) | Dette (1997); Vandenberghe et al. (1998) | Standardized maximin efficiency and convex duality are classical; **enclosing unknown exact local normalizers via qualified local certificates** $(a_j, \beta_j)$ inside a valid simplex-multiplier lower bound $R(w)/R^*$ is not standard in Dette (1997) or SDP formulations. | **PARTIAL** (criterion & duality KNOWN; enclosed-normalizer certificate PLAUSIBLY NEW) |
-| **H2:** Safe maximin D/A screening (§299/§302) & deletion-loss bound (§303/§308) | Harman & Pronzato (2007); Pronzato (2013); Harman & Rosa (2019); Sagnol & Pronzato (2023); Ndiaye et al. (2017) | Single-scenario D screening (Harman & Pronzato 2007), Kiefer $\phi_p$ support delimitation including A-optimality (Pronzato 2013), E-optimal screening (Harman & Rosa 2019), single-criterion Bayesian c/L (incl. A) screening (Sagnol & Pronzato 2023), and GAP safe screening (Ndiaye et al. 2017) are known. In particular, §302 A-screening is close to classical $\phi_1$/A support delimitation. Extending safe screening to **multi-scenario standardized maximin D and A** at positive gap with enclosed local normalizers and no uniqueness assumption, plus the **joint optimal-mass deletion bound** (§308), does not appear in the audited prior work. (Note: §308 deletion feasibility on S1-M1/M2 is negative.) | **PARTIAL** (single-criterion screening incl. $\phi_p$/A KNOWN; multi-scenario maximin + enclosed-normalizer + deletion-loss composition PLAUSIBLY NEW) |
+| **H2:** Safe maximin D/A/I screening (§299/§302/§323), $\kappa_k$-free leverage rule (§332), & deletion-loss bound (§303/§308) | Harman & Pronzato (2007); Pronzato (2013); Harman & Rosa (2019); Pronzato & Sagnol (2021); Sagnol & Pronzato (2023); Ndiaye et al. (2017) | At $K=1$, D/A screening rules are **known ingredients** (Harman & Pronzato 2007; Pronzato 2013; Pronzato & Sagnol 2021), and Prop. `prop:lev-screen` (§332) at $K=1$ has **unresolved originality** relative to Pronzato & Sagnol (2021); no domination is claimed. For $K>1$, combining enclosed local normalizers, all-optima validity without uniqueness, zero-multiplier floors, and the $\kappa_k$-free leverage rule is a **new combination**. (§308 deletion feasibility on S1-M1/M2 is negative.) | **PARTIAL** ($K=1$ known / unresolved originality; $K>1$ enclosed-normalizer + $\kappa_k$-free combination NEW COMBINATION) |
 | **H3:** Outward float64 lazy scan (§310/§311) & assembly-aware certified D ratio (§315) | Rump (2010) | Verified floating-point SPD/residual tests are classical (Rump 2010). Combining **a posteriori `cholesky_inverse` score envelopes, certified step factors $\bar\rho_k$, and explicit balanced-tree assembly error bounds** to certify a $10^{-6}$ maximin D ratio while skipping about 57–64% of $10^6$ candidates (from the report's mean `lazy_evaluated` values) is tailored and not covered in prior OED literature. | **PARTIAL** (verification primitives KNOWN; OED lazy-scan + ratio composition PLAUSIBLY NEW) |
 | **H4:** Certified maximin at $m = 10^6$ on CPU and GPU | Duarte, Sagnol & Wong (2018); Chen et al. (2017); Masoudi, Holling & Wong (2017) | Prior minimax/maximin solvers use SDP or metaheuristics on small/moderate design spaces without $m = 10^6$ certified ratios. Measured S1-M2 wall-time ratios of `screen=True` vs `screen=False` **with the lazy scan on in both runs** (`reports/s1-certified-lazy-gpu/summary.md`) are `0.669×` (CUDA D) and `0.754×` (CPU D), with `ratio_bound_certified = 0.999999167496`. | **PLAUSIBLY NEW** (empirical scale; needs SDP crossover & CUDA A follow-up) |
 

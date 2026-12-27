@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\vecsym}{\operatorname{vec}_{\mathrm{sym}}}
+\sloppy
+
+\title{Support-Certified Differentiation, Non-Differentiability, and One-Sided Sensitivity of Finite-Candidate D-Optimal Designs}
+\author{[HUMAN: author names and affiliations]}
+\date{Evidence cutoff: \texttt{main} at \texttt{a5cde79f} (M1/M2 draft, December 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Under the narrowed scope of our literature audit (\texttt{papers/L01/AUDIT.md}), we present: (1)~a computable finite-gap support and uniqueness certificate (Theorem~\ref{thm:cert}, gate~\S248(c)) using Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ and a singular-value margin test on the symmetric rank-one basis; (2)~an explicit $p=2, m=3$ $C^1$ counterexample showing that even the unique optimal information matrix $M^*(t)$ can lack a directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}, gate~\S275(a)); and (3)~D-optimal specializations for one-sided directional derivatives under linear independence of active rank-one matrices (\textbf{[UNVERIFIED]} distinctness vs.\ classical LICQ+SSOSC sensitivity pending \texttt{[Math]~\#2400}, Theorem~\ref{thm:directional}, gate~\S278(a)), a one-solve bordered adjoint (Proposition~\ref{prop:adjoint}, gate~\S278(c)), and a perturbation error bound with the negative caveat that float64 gap alone cannot certify $d_i = p$ or $w_i^* = 0$ (Proposition~\ref{prop:fp-caveat}, gate~\S278(d)).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Embedding an approximate D-optimal experimental design solver inside a differentiable pipeline requires differentiating $w^*(\theta) \in \arg\max_{w \in \Delta_m} \log\det M(w,\theta)$ and its unique optimal information matrix $M^*(\theta)$ with respect to parameters $\theta$ governing the candidate rows $f_i(\theta) \in \R^p$ \cite{kiefer1960equivalence,pukelsheim2006optimal}. When strict complementarity holds and the active rank-one matrices $\{f_i f_i^\top : i \in S\}$ are linearly independent, classical implicit differentiation yields the bordered KKT linear system (Lemma~\ref{lem:kkt} below, \cite{fiacco1976sensitivity,robinson1980strongly}).
+
+In practice, however, an approximate solver returns only a positive-gap iterate $w$, and parametric families routinely pass through degenerate regimes where candidate supports merge or enter the active set. While gap-based elimination of non-optimal support points is classical \cite{pronzato2003removing,harman2007improvements}, and general directional differentiability without strict complementarity is treated in parametric nonlinear programming \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation}, this draft focuses on the narrowed, D-optimal-specific contributions audited in \texttt{papers/L01/AUDIT.md}:
+\begin{enumerate}
+\item \textbf{Computable exact-support/uniqueness certificate (Section~\ref{sec:cert}, gate~\S248(c)):} a finite-gap Lambert-$W$ enclosure and singular-value test certifying that $S$ is the exact support of the unique optimum $w^*$ from an approximate iterate $w$.
+\item \textbf{$C^1$ non-differentiability counterexample (Section~\ref{sec:degenerate}, gate~\S275(a)):} an explicit $p=2, m=3$ $C^1$ family where $M^*(t)$ has no directional derivative at $t=0$.
+\item \textbf{Degenerate D-optimal specializations and float64 caveats (Section~\ref{sec:directional}, gate~\S278):} the explicit quadratic-program characterization under linear independence (\textbf{[UNVERIFIED]} distinctness vs.\ Robinson/Jittorntrum pending \texttt{[Math]~\#2400}), its one-solve adjoint on the active ray face, and an error-propagation bound alongside the impossibility of certifying $d_i = p$ or $w_i^* = 0$ from a positive float64 gap alone.
+\end{enumerate}
+
+\section{Setting and Classical KKT Baseline}\label{sec:setting}
+
+Let $F(\theta) \in \R^{m \times p}$ be $C^1$ in $\theta$ with full column rank $p$ and rows $f_i(\theta)^\top$. Set $A_i = f_i f_i^\top \in \Sym(p)$. Over the simplex $\Delta_m = \{w \in \R^m_{\ge 0} : \sum_{i=1}^m w_i = 1\}$, the D-optimal design problem is
+\begin{equation}\label{eq:d-opt}
+\max_{w \in \Delta_m} \log\det M(w), \qquad M(w) = \sum_{i=1}^m w_i A_i.
+\end{equation}
+By the Kiefer--Wolfowitz equivalence theorem \cite{kiefer1960equivalence,kiefer1974general}, the optimal information matrix $M^* = M(w^*)$ is unique, and with $B = (M^*)^{-1}$ and $d_i(w) = f_i^\top M(w)^{-1} f_i$, optimality holds if and only if $d_i(w^*) \le p$ for all $i$, with equality on the positive support $S_+ = \{i : w_i^* > 0\} \subseteq S_0 := \{i : d_i(w^*) = p\}$. Along a parameter direction with row derivatives $\dot{f}_i$, write $\dot{A}_i = \dot{f}_i f_i^\top + f_i \dot{f}_i^\top$. % gate: docs/P12_GATE.md@§248
+
+\begin{lemma}[Classical bordered KKT derivative; \cite{fiacco1976sensitivity,robinson1980strongly}, gate~\S248(a)]\label{lem:kkt}
+Assume strict complementarity ($S_+ = S_0 =: S$, i.e., $d_i(w^*) < p$ for $i \notin S$) and linear independence of $\{A_i : i \in S\}$ in $\Sym(p)$. Then $w^*(\theta)$, $M^*(\theta)$, and $S(\theta)$ are $C^1$ near $\theta_0$ ($S$ locally constant). With $H_{ij} = \tr(B A_i B A_j) = (f_i^\top B f_j)^2$ ($i, j \in S$), $C = \sum_{i \in S} w_i^* \dot{A}_i$, and $b_i = \tr(B \dot{A}_i) - \tr(B A_i B C)$, the bordered matrix is invertible and
+\begin{equation}\label{eq:bordered}
+\begin{pmatrix} H & \mathbf{1} \\ \mathbf{1}^\top & 0 \end{pmatrix}
+\begin{pmatrix} \dot{w}_S \\ \dot{\lambda} \end{pmatrix}
+= \begin{pmatrix} b \\ 0 \end{pmatrix},
+\qquad \dot{w}_i = 0 \;\; (i \notin S), \qquad \dot{M} = C + \sum_{i \in S} \dot{w}_i A_i,
+\end{equation}
+with $\dot{\lambda} = 0$.
+\end{lemma}
+\noindent\emph{Proof sketch.} Differentiating $d_i(w^*) = p$ ($i \in S$) and $\sum_{i \in S} w_i^* = 1$ yields \eqref{eq:bordered}; linear independence of $\{A_i : i \in S\}$ implies $H \succ 0$, hence invertibility of the bordered matrix, and the implicit function theorem gives local $C^1$ regularity (gate~\S248(a), verified to $8.9\times 10^{-29}$ relative error in 50-digit arithmetic). \hfill$\square$
+
+\section{Computable Support Certificate (H1)}\label{sec:cert}
+
+\begin{theorem}[Finite-gap support and uniqueness certificate; gate~\S248(c)]\label{thm:cert}
+Let $w \in \Delta_m$ be feasible with $M_0 = M(w) \succ 0$ and duality gap $g = \max_i d_i(w) - p \ge 0$. Let $a \le 1 \le b$ be the two positive roots of $x - 1 - \log x = g$, namely $a = -W_0(-e^{-1-g})$ and $b = -W_{-1}(-e^{-1-g})$ ($a = b = 1$ when $g = 0$). Then:
+\begin{enumerate}
+\item[(a)] With $X = M_0^{-1/2} M^* M_0^{-1/2}$, every eigenvalue $x$ of $X$ satisfies $x - 1 - \log x \le g$, so $a M_0 \preceq M^* \preceq b M_0$, $d_i(w^*) \le d_i(w)/a$ for all $i$, and $\|X - I\|_F \le \sqrt{p}\max(1 - a, b - 1)$.
+\item[(b)] Define the candidate set $S = \{i : d_i(w) \ge a p\}$ and form the matrix $T = [\vecsym(M_0^{-1/2} A_i M_0^{-1/2})]_{i \in S}$ using the isometric symmetric vectorization. If $\sigma_{\min}(T) > 0$ and
+\begin{equation}\label{eq:cert-margin}
+\min_{i \in S} w_i > \frac{\sqrt{p}\max(1 - a, b - 1) + \bigl\|\sum_{i \notin S} w_i \vecsym(M_0^{-1/2} A_i M_0^{-1/2})\bigr\|_2}{\sigma_{\min}(T)},
+\end{equation}
+then $S$ is the exact support of every optimum, $w^*$ is unique, $\|w^* - w\|_2$ is bounded above by the right-hand side of \eqref{eq:cert-margin}, and Lemma~\ref{lem:kkt}'s assumptions hold (strict complementarity off $S$ holds automatically because $d_i(w)/a < p$ for all $i \notin S$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+Since $M^*$ is optimal, $\log\det X \ge 0$ and $\tr X = \sum_i w_i^* d_i(w) \le p + g$, so $\sum_{r=1}^p (x_r - 1 - \log x_r) = \tr X - p - \log\det X \le g$, giving $a \le x_r \le b$ for each eigenvalue $x_r$ of $X$, hence (a). For (b), any $i \notin S$ has $d_i(w^*) \le d_i(w)/a < p$, so $w_i^* = 0$. Therefore $\sum_{i \in S} (w_i^* - w_i)\vecsym(M_0^{-1/2} A_i M_0^{-1/2}) = \vecsym(X - I) + \sum_{i \notin S} w_i \vecsym(M_0^{-1/2} A_i M_0^{-1/2})$; dividing by $\sigma_{\min}(T) > 0$ bounds $\|w_S^* - w_S\|_2$, and \eqref{eq:cert-margin} forces $w_i^* > 0$ for all $i \in S$ (gate~\S248(c), verified on 400 random checks with 0 violations).
+\end{proof}
+
+\section{Non-Differentiability and Kink Regimes (H3, H6)}\label{sec:degenerate}
+
+When Theorem~\ref{thm:cert} fails, differentiability can fail in two distinct ways: active-set kinks with one-sided derivatives (gate~\S248(b), \S275(b)), or complete absence of a directional derivative even for the unique optimal information matrix $M^*(t)$.
+
+\begin{proposition}[$C^1$ counterexample with no directional derivative; gate~\S275(a)]\label{prop:counterexample}
+Let $p = 2$, $m = 3$, $f_1 = e_1$, $f_2 = e_2$, and $f_3(t) = (1 + h(t))e_1 + t e_2$ with $h(t) = t^2 \sin(\log|t|)$ ($h(0) = 0$). All rows are $C^1$ in $t$. At $t = 0$, $f_3(0) = f_1$, the optimal weights are non-unique, and $M^*(0) = I_2/2$. Along $t \downarrow 0$ with $\sin(\log t) = 1$, $M_{12}^*(t)/t \to 1/2$, whereas along $t \downarrow 0$ with $\sin(\log t) = -1$, $M_{12}^*(t)/t \to 0$. Thus $M^*(t)$ has no directional derivative at $t = 0$, and no rule depending only on $(F(0), \dot{F}(0))$ can return one. % src: docs/P12_GATE.md@§275(a)
+\end{proposition}
+\begin{proof}[Proof sketch]
+Writing $s = w_1 + w_3$, $z = w_3$, and $a = 1 + h(t)$, direct expansion gives $\det M = (1 - s)(s + z(a^2 - 1)) + t^2 z(s - z)$, maximized at $s \to 1/2$ and $z = \operatorname{clip}((s + (1-s)(a^2-1)/t^2)/2, 0, s)$. Because $(a^2 - 1)/t^2 = 2\sin(\log t) + O(t^2)$, $z \to 1/2$ when $\sin(\log t) = 1$ and $z \to 0$ when $\sin(\log t) = -1$, while $M_{12}^* = a z t$ (gate~\S275(a), verified in \texttt{Fraction} and 60-digit arithmetic; tested in \texttt{tests/test\_d\_layer\_degenerate\_275.py}).
+\end{proof}
+
+\section{One-Sided Sensitivity at Degenerate Optima (H2, H4, H5)}\label{sec:directional}
+
+At a degenerate optimum $w^*$ ($S_+ \subsetneq S_0$), assume linear independence (\textbf{LI}) of $\{A_i : i \in S_0\}$ in $\Sym(p)$. Let $R = M(w^*)^{-1}$ and $B = \sum_i w_i^* \dot{A}_i$.
+
+\begin{theorem}[One-sided directional derivative QP under (LI); gate~\S278(a) \textbf{[UNVERIFIED]}]\label{thm:directional}
+\textbf{[UNVERIFIED]} (Distinctness from Robinson \cite{robinson1980strongly} / Jittorntrum \cite{jittorntrum1984solution} / Bonnans--Shapiro \cite{bonnans2000perturbation} awaits Architect verification of \texttt{[Math]~\#2400}; mathematical validity is verified in gate~\S278(e).) Under (LI), for small $t \ge 0$ the optimal weights are unique, and the right derivative $\dot{w}$ at $t = 0^+$ exists and is the unique minimizer of
+\begin{equation}\label{eq:qp}
+\min_u \;\; \tfrac{1}{2} u^\top H u - b^\top u \quad \text{s.t.} \quad \sum_{i \in S_0} u_i = 0,\;\; u_i \ge 0 \;\; (i \in S_0 \setminus S_+),\;\; u_i = 0 \;\; (i \notin S_0),
+\end{equation}
+where $H_{ij} = (f_i^\top R f_j)^2$ and $b_i = 2 \dot{f}_i^\top R f_i - f_i^\top R B R f_i$. Moreover, $\dot{M} = B + \sum_i \dot{w}_i A_i$, and $H \succ 0$ on $S_0$ is equivalent to (LI).
+\end{theorem}
+
+\begin{proposition}[One-solve bordered adjoint; gate~\S278(c) \textbf{[UNVERIFIED]}]\label{prop:adjoint}
+\textbf{[UNVERIFIED]} (Depends on Theorem~\ref{thm:directional} / \texttt{[Math]~\#2400}.) Let $J = S_+ \cup \{i : \dot{w}_i > 0\}$. For a scalar loss with symmetric gradient $G = \partial \ell / \partial M$, solving one linear system
+\begin{equation*}
+\begin{pmatrix} H_{JJ} & \mathbf{1} \\ \mathbf{1}^\top & 0 \end{pmatrix}
+\begin{pmatrix} z \\ \eta \end{pmatrix}
+= \begin{pmatrix} a_J \\ 0 \end{pmatrix}, \qquad a_i = f_i^\top G f_i,
+\end{equation*}
+yields the directional derivative $\tr(G B) + z^\top b_J$. Under strict complementarity of the QP \eqref{eq:qp}, $J$ is the support along the ray and this solve yields a limiting gradient.
+\end{proposition}
+
+\begin{proposition}[Float64 non-certifiability and perturbation bound; gate~\S278(d)]\label{prop:fp-caveat}
+A positive float64 duality gap cannot certify the equalities $d_i(w^*) = p$ or $w_i^* = 0$; consequently, $S_0$ must be supplied via a caller tolerance and the directional derivative is conditional on that identification (omitting an index with $\dot{w}_i > 0$ yields a wrong derivative). Given the correct sets $(S_+, S_0)$ and approximate $(\hat{H}, \hat{b})$ with $\hat{H} \succeq \hat{m} I$ ($\hat{m} > 0$), the approximate QP minimizer $\hat{u}$ satisfies
+\begin{equation*}
+\|\hat{u} - \dot{w}\|_2 \le \frac{\|\hat{b} - b\|_2 + \|\hat{H} - H\|_2 \|\dot{w}\|_2}{\hat{m}}.
+\end{equation*}
+\end{proposition}
+
+\paragraph{Worked example (gates~\S275(b), \S278(b)).}
+Take $p = 2$, $f_1 = e_1$, $f_2 = e_2$, and $f_3(t) = (1+t)(e_1 + e_2)/\sqrt{2}$. At $t = 0$, $w^* = (1/2, 1/2, 0)$ is unique, $M^*(0) = I_2/2$, $d = (2,2,2)$ ($S_+ = \{1,2\} \subsetneq S_0 = \{1,2,3\}$), and $\{A_1, A_2, A_3\}$ are linearly independent. With $c = (1+t)^2$: for $t \le 0$, $w_3^* = 0$ and $M^*(t) = I_2/2$; for $t > 0$, $w_3^* = (c-1)/(2c-1)$, $M_{11}^* = M_{22}^* = (1+(c-1)w_3^*)/2$, and $M_{12}^* = c w_3^*/2$ (at $t = 1/10$: $w_3^* = 21/142$, $M_{11}^* = 14641/28400$, $M_{12}^* = 2541/28400$). In \eqref{eq:qp} at $t=0$,
+\begin{equation*}
+H = \begin{pmatrix} 4 & 0 & 2 \\ 0 & 4 & 2 \\ 2 & 2 & 4 \end{pmatrix}, \qquad b = \pm (0, 0, 4)^\top,
+\end{equation*}
+yielding $\dot{w} = (-1, -1, 2)^\top$, $\dot{M} = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$ for $+t$, and $\dot{w} = 0$, $\dot{M} = 0$ for $-t$ (matching \texttt{tests/test\_d\_directional\_278.py}). % src: docs/P12_GATE.md@§275(b),§278(b)
+
+\section{Related Work and Limitations}\label{sec:related}
+
+Classical optimal design theory \cite{kiefer1960equivalence,kiefer1974general,silvey1980optimal,pukelsheim2006optimal,fedorov2013optimal,dette2004optimal} establishes equivalence conditions and uniqueness of $M^*$, while gap-based safe elimination of non-support points is due to Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements}. Sensitivity and directional differentiability of parametric nonlinear programs without strict complementarity are studied by Danskin \cite{danskin1966theory}, Fiacco \cite{fiacco1976sensitivity}, Robinson \cite{robinson1980strongly}, Jittorntrum \cite{jittorntrum1984solution}, Shapiro \cite{shapiro1988perturbation}, Bonnans and Shapiro \cite{bonnans2000perturbation}, and Dontchev and Rockafellar \cite{dontchev2009implicit}.
+
+\paragraph{Limitations.}
+(1)~In IEEE~754 float64, Theorem~\ref{thm:cert} holds up to rounding (a rigorous machine proof requires outward rounding of $g, a, b, \sigma_{\min}(T)$), and by Proposition~\ref{prop:fp-caveat} float64 cannot certify $d_i = p$ or $w_i^* = 0$ for degenerate active sets.
+(2)~The distinctness of Theorem~\ref{thm:directional} (H2) and Proposition~\ref{prop:adjoint} (H4) relative to Robinson's strong regularity and Jittorntrum's QP is \textbf{[UNVERIFIED]} pending Architect verification of \texttt{[Math]~\#2400}.
+(3)~Four paywalled classical references \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation} could not be opened directly in this environment for verbatim theorem/page quotation and are marked \texttt{NOT\_VERIFIED} in \texttt{papers/L01/AUDIT.md}.
+(4)~Overlap with L02 (entropy-regularized / smooth layers) is deferred to a separate audit.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

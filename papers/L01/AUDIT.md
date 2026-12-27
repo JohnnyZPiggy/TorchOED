@@ -99,3 +99,29 @@
 ## 4. Gap Statement
 
 General parametric optimization theory (Fiacco 1976; Robinson 1980; Jittorntrum 1984; Shapiro 1988; Bonnans & Shapiro 2000; Dontchev & Rockafellar 2009) establishes directional differentiability without strict complementarity via tangent-cone quadratic programs, and gap-based safe elimination of non-optimal support points in D-optimal design is well known (Pronzato 2003; Harman & Pronzato 2007). However, those results do not combine a finite-gap exact-support/uniqueness certificate for differentiating finite-candidate D-optimal layers from an approximate iterate with an explicit characterization of failure and one-sided derivatives at degenerate optima. L01 bridges that gap with the §248 (c) Lambert-$W$ support certificate and bounds, an explicit $p=2, m=3$ $C^1$ counterexample where even $M^*(\theta)$ lacks a directional derivative (§275 (a)), and the explicit §278 QP, adjoint, and perturbation bound under linear independence of active rank-one matrices.
+
+## M2 distinctness decision (#2399)
+
+### Verbatim classical-source check (checked 2026-12-27 UTC)
+
+Per #2404 D2, verbatim theorem statements, theorem numbers, page numbers, and hypothesis lists must be quoted directly from opened sources and never paraphrased from memory:
+
+- **Robinson (1980, DOI `10.1287/moor.5.1.43`):** `NOT_VERIFIED` — paywalled INFORMS/JSTOR full text could not be opened directly in this environment to quote Theorem 2.1 / Theorem 4.1 verbatim with exact page numbers and hypothesis list.
+- **Jittorntrum (1984, DOI `10.1007/BFb0121215`):** `NOT_VERIFIED` — paywalled Springer *Math. Program. Study* 21 chapter could not be opened directly in this environment to quote the directional-differentiability theorem verbatim with exact page numbers and hypothesis list.
+- **Shapiro (1988, DOI `10.1007/BF01443623`):** `NOT_VERIFIED` — paywalled Springer *Appl. Math. Optim.* 18(1) article could not be opened directly in this environment to quote the non-singleton perturbation theorem verbatim with exact page numbers and hypothesis list.
+- **Bonnans & Shapiro (2000, DOI `10.1007/978-1-4612-1394-9`):** `NOT_VERIFIED` — paywalled Springer monograph could not be opened directly in this environment to quote Theorem 5.53 / Section 5.3 verbatim with exact page numbers and hypothesis list.
+
+### Claim-by-claim distinctness table (H1–H6)
+
+| Claim | Gate § | Verdict | Reason |
+|---|---|---|---|
+| **H1** (support & uniqueness certificate) | §248(c) | `not covered` | Non-support elimination (Pronzato 2003; Harman & Pronzato 2007) is classical, but the finite-gap Lambert-$W$ enclosure $aM_0 \preceq M^* \preceq bM_0$ plus $\sigma_{\min}(T)$ exact-support/uniqueness differentiability certificate is not covered in the audited works. |
+| **H2** (one-sided derivative QP under (LI)) | §278(a) | `UNDECIDED (awaits [Math] #2400)` **`[UNVERIFIED]`** | Equivalence of (LI) with Robinson's SSOSC and whether §278(a) is a corollary of Robinson (1980) / Jittorntrum (1984) / Bonnans & Shapiro (2000) is open in `[Math] #2400` (no `ARCHITECT VERIFICATION: PASS` yet). |
+| **H3** ($C^1$ counterexample, no directional derivative) | §275(a) | `not covered` | Explicit $p=2, m=3$ $C^1$ D-optimal family whose unique $M^*(t)$ has no directional derivative at $t=0$ (oscillating between limits $1/2$ and $0$); not covered in audited works. |
+| **H4** (one-solve adjoint on active face $J$) | §278(c) | `classical up to specialisation` **`[UNVERIFIED]`** | Standard KKT linear-system adjoint specialized to the D-optimal Gram block $H_{JJ}$ and loss gradient $G = \partial\ell/\partial M$; active-ray face $J$ depends on H2 (`[Math] #2400`). |
+| **H5** (QP perturbation bound & float64 caveat) | §278(d) | `classical up to specialisation` | Strongly-convex QP error bound specialized to approximate D-optimal layers, paired with the explicit negative result that a positive float64 gap cannot certify $d_i = p$ or $w_i^* = 0$. |
+| **H6** (kink examples) | §248(b) | `classical up to specialisation` | Explicit D-optimal instantiations (duplicate candidate and 5-point quadratic design) demonstrating active-set kinks. |
+
+### Decision line
+
+**Decision: `NARROW`** — Because H2 (§278(a)) is `UNDECIDED (awaits [Math] #2400)` `[UNVERIFIED]` and the four classical NLP sources are `NOT_VERIFIED` for verbatim quotes, L01 narrows its claimed contribution to computable exact-support/uniqueness differentiability certificates (§248(c), H1), the explicit $C^1$ non-differentiability counterexample (§275(a), H3), and D-optimal layer specializations for adjoints, perturbation bounds, and float64 non-certifiability caveats (§278(c)–(d), §248(b), H4–H6), marking H2 and H2-dependent statements `[UNVERIFIED]` until `[Math] #2400` receives `ARCHITECT VERIFICATION: PASS`.

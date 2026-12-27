@@ -7,10 +7,10 @@
   - **Length:** Concise, well-structured full-length research papers (no rigid fixed published-page cap for full articles, unlike Letters; solver engineering and low-precision scans kept in the companion full technical version `papers/L07/main.tex` as supplementary material).
   - **Abstract:** Concise single paragraph (≤ 250 words).
   - **Highlights:** Mandatory; 3–5 bullet points (max 85 characters including spaces per bullet). Draft highlights:
-    - *Enclosed-normalizer certificates bound maximin D/A/I efficiency ratios.*
-    - *Safe screening eliminates suboptimal candidates at any positive gap.*
-    - *A kappa-free leverage rule screens maximin A/I without condition numbers.*
-    - *Binary64 envelopes certify full-set m=10^6 ratios above 1-1e-6 on CPU.*
+    - *Duality certificates for finite-scenario maximin D/A/I with inexact local optima.*
+    - *Safe screening rules valid at positive duality gap without uniqueness assumptions.*
+    - *A kappa-free leverage rule for screening in maximin A- and I-optimal design.*
+    - *Conditional binary64 ratios above 1 - 1e-6 on a structured p = 2, m = 10^6 benchmark.*
   - **Keywords:** 4–6 keywords (6 included in `submission/main.tex`).
 - **LaTeX class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}`, `\bibliographystyle{elsarticle-num}`).
 - **Measured page counts:**
@@ -18,7 +18,7 @@
   - Full technical version `papers/L07/main.pdf`: **17 pages** (0 undefined refs/citations; supplementary material).
 
 ## 2. Publication Route & Generative-AI Policy (checked 2026-12-27 UTC)
-- **APC / Subscription route:** Hybrid journal offering traditional subscription publishing (no APC) or optional Gold Open Access (indicative list APC ~USD 3,230 excluding taxes and institutional/transformative agreements; `[HUMAN: verify exact current fee/waiver on ScienceDirect at acceptance]`).
+- **APC / Subscription route:** Hybrid journal offering traditional subscription publishing (no APC) or optional Gold Open Access (`[HUMAN: check the current APC on the journal's open-access page]`).
 - **Elsevier Generative-AI Policy URL:** https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals (checked 2026-12-27 UTC).
 - **Policy summary:** AI tools cannot be listed as authors; substantive use in manuscript preparation must be disclosed in a dedicated section before references, and human authors must review, edit, and take full responsibility. Draft disclosure with `[HUMAN: ...]` blanks is included in both `main.tex` and `submission/main.tex` without claiming human verification has occurred.
 

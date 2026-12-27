@@ -2,7 +2,7 @@
 
 **Title (M6 revision #2392):** *Optimality Certificates and Safe Screening for Standardized Maximin Experimental Design*
 
-**Status:** M6 revision in [main.tex](main.tex) and [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) (evidence cutoff `f50c806d` plus bounded full-set CPU audit `reports/l07-fullset-audit/`); maturity is decided at Architect review.
+**Status:** M6 final restricted technical revision + *Journal of Statistical Planning and Inference* package (`submission/`, Issue #2402, Scientist decision #2399; maturity stays M6; M7 is a human decision). Evidence cutoff: `main` at `f50c806d` plus bounded full-set CPU audit `reports/l07-fullset-audit/` (M6 revision `f8d60159`).
 
 ## Core claims (M6 scope, B1–B10)
 

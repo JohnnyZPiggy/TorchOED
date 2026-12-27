@@ -78,7 +78,7 @@ Pool points $x_i = \mu_{y_i} + e_i \in \R^p$ ($i=1,\dots,n$) have labels $y_i \i
 \end{assumption}
 
 \begin{theorem}[Coverage limit and random-subset comparison; \S287]\label{thm:coverage}
-Under Assumption~\ref{assump:cov}(1)--(3), let $S_R$ be a uniform $k$-subset without replacement ($D_k = \binom{n}{k}$, $n_A = \sum_{c \in A} n_c$), with the binomial zero convention $\binom{a}{k} = 0$ for $a < k$ (\texttt{docs/P14\_GATE.md} \S287(b); erratum \#2380). % gate: docs/P14_GATE.md@L35,L37
+Under Assumption~\ref{assump:cov}(1)--(3), let $S_R$ be a uniform $k$-subset without replacement ($D_k = \binom{n}{k}$, $n_A = \sum_{c \in A} n_c$), with the convention $\binom{a}{k} = 0$ for $a < k$, used implicitly in \texttt{docs/P14\_GATE.md} \S287(b). % gate: docs/P14_GATE.md@L35,L37
 \begin{enumerate}
 \item[(a)] Put $V = \operatorname{span}\{\mu_c : c \in H\}$, $d = \dim V \ge 1$, $F = \frac{1}{m}\sum_{c\in H}\mu_c\mu_c^\top$, $R = \max_{c\in H}\|\mu_c\|_2 + \delta$, $r = \max_{c\notin H}\|\mu_c\|_2 + \delta$. (When $d=0$, $\tr(F^{1/2})=0$ and (a) is vacuous; for $k=1$ the left-hand side is $0/0$.) If $\sqrt{\tr(F^{1/2})^2 / (d + (k-1)R^2)} - \delta > r$, then all $k$ pure-greedy picks lie in $H$, so $\cov(S_D) \le m/C$.
 \item[(b)] With $M = |\{y_i : i \in S_R\}|$, $\E[\cov(S_R)] = 1 - \frac{1}{C}\sum_{c=1}^C \binom{n-n_c}{k}/D_k$ and $\Pr(M \le m) = \sum_{|A|\le m}\sum_{B\subseteq A}(-1)^{|A|-|B|}\binom{n_B}{k}/D_k \le \min\{1, \binom{C}{m}(\max_{|A|=m} n_A/n)^k\}$.

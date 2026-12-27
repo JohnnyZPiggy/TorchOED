@@ -49,7 +49,7 @@ All scripts (`benchmarks/p14/`, `reports/l14-alpha-sensitivity/run.py`), gate ve
 | Item | Status | Location | Note |
 |---|---|---|---|
 | P1 (positioning) | PASS | `references.bib:136-154`; `main.tex:50,492-501`; `submission/main.tex:48,242` | Verified Ghose & Nguyen (2024) and Yuan et al. (2020); positioned feature-geometry/oracle/repair/backbone contributions; no generic AL fragility claim. |
-| P2 (theorem scope) | PASS | `main.tex:42,122`; `submission/main.tex:33,96` | Added $\binom{a}{k}=0$ for $a<k$ (§287(b)/#2380); kept pure-greedy, unchecked-assumptions, and protocol-v2 scope explicit in statement and abstract. |
+| P2 (theorem scope) | PASS | `main.tex:42,122`; `submission/main.tex:33,96` | Added $\binom{a}{k}=0$ for $a<k$ (implicit in §287(b); stated explicitly in the paper); kept pure-greedy, unchecked-assumptions, and protocol-v2 scope explicit in statement and abstract. |
 | P3 (terminology/title) | PASS | `main.tex:32,50,84,498-501`; `submission/main.tex:25,48,78,242`; `README.md:1-5` | Narrowed title; labeled `logdet` as feature-geometry (log-determinant) design, distinct from classifier Fisher-information optimization. |
 | P4 (fixed learner) | PASS | `main.tex:77,487`; `submission/main.tex:72,245` | Stated fixed-learner comparison (shared $\alpha$ tuned on `random` $k=2000$ seed 0) and its implications in Section 2 and Limitations. |
 | P5 (bounded check) | PASS | `reports/l14-alpha-sensitivity/`; `main.tex:326`; `submission/main.tex:166` | Validation-only per-method $\alpha$ at $k=2000$ (wall 1004.6 s, CPU 3840.8 s): 8/8 SmolLM2 negative, 11/12 unchanged (12/12 negative). |

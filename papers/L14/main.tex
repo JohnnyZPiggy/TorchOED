@@ -119,7 +119,7 @@ Let pool points $x_i = \mu_{y_i} + e_i \in \R^p$ ($i = 1,\dots,n$) have labels $
 \begin{theorem}[Coverage limit and random-subset comparison]
 \label{thm:coverage}
 % gate: docs/P14_GATE.md §287 (ARCHITECT VERIFICATION: PASS, [Math] #2017)
-Under Assumption~\ref{assump:cov}(1)--(3), let $S_R$ be a uniform $k$-subset without replacement ($D_k = \binom{n}{k}$, $n_A = \sum_{c \in A} n_c$), with the standard binomial zero convention $\binom{a}{k} = 0$ for $a < k$ (\texttt{docs/P14\_GATE.md} \S287(b); erratum \#2380). % gate: docs/P14_GATE.md@L35,L37
+Under Assumption~\ref{assump:cov}(1)--(3), let $S_R$ be a uniform $k$-subset without replacement ($D_k = \binom{n}{k}$, $n_A = \sum_{c \in A} n_c$), with the convention $\binom{a}{k} = 0$ for $a < k$, used implicitly in \texttt{docs/P14\_GATE.md} \S287(b). % gate: docs/P14_GATE.md@L35,L37
 \begin{enumerate}
 \item \textbf{Deterministic coverage limit (\S287(a)).} Put $V = \operatorname{span}\{\mu_c : c \in H\}$, $d = \dim V$, $F = \frac{1}{m}\sum_{c \in H} \mu_c \mu_c^\top$, $R = \max_{c \in H} \|\mu_c\|_2 + \delta$, and $r = \max_{c \notin H} \|\mu_c\|_2 + \delta$, and require $d \ge 1$. (When $d = 0$, $\tr(F^{1/2}) = 0$, so (a) is vacuous, and for $k = 1$ the left-hand side of \eqref{eq:cov-cond} is $0/0$.) If
 \begin{equation}

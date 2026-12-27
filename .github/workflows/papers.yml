@@ -39,7 +39,7 @@ jobs:
             fi
             out="$RUNNER_TEMP/$id"
             mkdir -p "$out"
-            (cd "$dir" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" main.tex)
+            (cd "$dir" && openin_any=a latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" main.tex)
             log="$out/main.log"
             if grep -E "undefined|Citation .* undefined|multiply defined" "$log"; then
               echo "ERROR: undefined/multiply-defined references in $tex" >&2

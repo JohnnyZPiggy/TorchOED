@@ -17,7 +17,7 @@
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
 
-- **Decision:** `NARROW` — pending Architect verification of `[Math] #2400`, H2 (§278(a)) is marked `[UNVERIFIED]` for distinctness vs. Robinson (1980) / Jittorntrum (1984) / Bonnans & Shapiro (2000), and L01 narrows its claimed contribution to H1 (§248(c) computable support certificate), H3 (§275(a) $C^1$ counterexample), and D-optimal layer specializations (H4–H6).
+- **Decision:** `NARROW (final)` — Following `[Math] #2400` Q1–Q2 (`ARCHITECT VERIFICATION: PASS`), H2 (§278(a)) and H4–H6 (§278(c)–(d), §248(b)) are classified `classical up to specialisation` and stated for completeness, not claimed as new; L01's distinct central claim is a computable finite-gap exact-support/uniqueness certificate for D-optimal differentiation (§248(c), H1) and an explicit C¹ family whose unique optimal information matrix has no directional derivative (§275(a), H3).
 
 ## Build
 

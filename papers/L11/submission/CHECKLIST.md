@@ -7,10 +7,10 @@
   - **Length:** strictly limited to **6 published journal pages** (approx. 13 double-spaced typed pages), including references, figures, and tables.
   - **Abstract:** concise single paragraph (typically 100–250 words), no undefined abbreviations or unreferenced citations.
   - **Highlights:** mandatory; 3–5 bullet points (concise; ≤ 85 characters per bullet; ≤ 50–85 chars). Draft highlights for the submission portal:
-    - *Skewed priors collapse Bhattacharyya surrogate designs to ratio 0.*
-    - *General nonuniform-prior ratio guarantee decays as 1/(2 log(1/pi_min)).*
-    - *Computable small-D certificates tighten K=3 bounds to 0.995784 median.*
-    - *Full proofs and enclosures supplied in companion technical version.*
+    - *Bhattacharyya-surrogate designs have no prior-free efficiency floor for K = 2.*
+    - *Along a skewed-prior sequence the achieved information ratio tends to 0.*
+    - *Prior-dependent guarantee c(K, pi_min) ~ 1/(2 log(1/pi_min)) for any K >= 2.*
+    - *Float64 bounds: median tightness 0.996 vs. Monte Carlo on 600 K = 3 cells.*
   - **Keywords:** 4–6 keywords (5 included in `submission/main.tex`).
 - **LaTeX class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}` for submission; `\bibliographystyle{elsarticle-num}`).
 - **Measured page counts:**
@@ -19,7 +19,7 @@
   - Full technical version `papers/L11/main.pdf`: **17 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt; supplementary material).
 
 ## 2. Publication Route & Generative-AI Policy (checked 2026-12-27 UTC)
-- **APC / Subscription route:** Hybrid journal offering traditional subscription publishing (no APC) or optional Gold Open Access (indicative list APC ~USD 3,140 excluding local taxes and institutional/transformative agreements; `[HUMAN: verify exact current fee/waiver on ScienceDirect at acceptance]`).
+- **APC / Subscription route:** Hybrid journal offering traditional subscription publishing (no APC) or optional Gold Open Access (`[HUMAN: check the current APC on the journal's open-access page]`).
 - **Elsevier Generative-AI Policy URL:** https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals (checked 2026-12-27 UTC).
 - **Policy summary:** AI tools cannot be listed as authors; substantive use in manuscript preparation must be disclosed in a dedicated section (*Declaration of generative AI and AI-assisted technologies in the manuscript preparation process*) before references, and human authors must review, edit, and take full responsibility for the published article. Draft disclosure with `[HUMAN: ...]` blanks is included in both `main.tex` and `submission/main.tex` without claiming human verification has occurred.
 

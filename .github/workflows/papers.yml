@@ -24,21 +24,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            latexmk texlive-latex-extra texlive-science texlive-pictures texlive-fonts-recommended
+            latexmk texlive-latex-extra texlive-science texlive-pictures texlive-fonts-recommended texlive-publishers
       - name: Reproduce figures and compile manuscripts
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for tex in papers/*/main.tex; do
+          for tex in papers/*/main.tex papers/*/submission/main.tex; do
             dir="$(dirname "$tex")"
-            id="$(basename "$dir")"
+            id="${dir#papers/}"
+            id="${id//\//-}"
             if [ -f "$dir/figures/make_data.py" ]; then
               python -I "$dir/figures/make_data.py"
             fi
-            out="$RUNNER_TEMP/$id"
+            out="$RUNNER_TEMP/$id/out"
             mkdir -p "$out"
-            (cd "$dir" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" main.tex)
+            if [ -f "$dir/../references.bib" ]; then
+              cp "$dir/../references.bib" "$RUNNER_TEMP/$id/references.bib"
+            fi
+            (cd "$dir" && openin_any=a latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" main.tex)
             log="$out/main.log"
             if grep -E "undefined|Citation .* undefined|multiply defined" "$log"; then
               echo "ERROR: undefined/multiply-defined references in $tex" >&2

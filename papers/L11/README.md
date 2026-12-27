@@ -2,7 +2,7 @@
 
 **Title:** *When Loose Information Surrogates Mislead: Certified Achieved Information Ratios for Bayesian Hypothesis-Discrimination Designs under Skewed Priors*
 
-**Status:** M6 revision per Scientist review #2363 (Issue #2391; maturity recorded in `docs/PAPER_PIPELINE.md` by the Architect after review). Evidence cutoff: `main` at `f50c806d`.
+**Status:** M6 final restricted technical revision + *Statistics & Probability Letters* package (`submission/`, Issue #2401, Scientist decision #2399; maturity stays M6; M7 is a human decision). Evidence cutoff: `main` at `f50c806d` (M6 revision `299461cb`).
 
 ## Revised Claims (C1–C4)
 
@@ -34,4 +34,5 @@
 ```bash
 python -I papers/L11/figures/make_data.py
 cd papers/L11 && latexmk -pdf main.tex
+cd papers/L11/submission && latexmk -pdf main.tex
 ```

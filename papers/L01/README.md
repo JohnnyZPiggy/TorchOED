@@ -2,7 +2,7 @@
 
 **Working title:** *Support-Certified Differentiation, Non-Differentiability, and One-Sided Sensitivity of Finite-Candidate D-Optimal Designs*
 
-**Status:** Maturity **M1** (target **M2** only after Architect review of #2404 and `ARCHITECT VERIFICATION: PASS` on `[Math] #2400`; maturity is not changed by this PR). Evidence cutoff: `main` at `a5cde79f`.
+**Status:** complete short draft; M5 proposed, Architect decides. Evidence cutoff: `main` at `1665085a`.
 
 ## Frozen Claim / Evidence Map (D1, #2404)
 
@@ -18,6 +18,24 @@
 ## Distinctness Decision Summary (see `AUDIT.md`)
 
 - **Decision:** `NARROW (final)` — Following `[Math] #2400` Q1–Q2 (`ARCHITECT VERIFICATION: PASS`), H2 (§278(a)) and H4–H6 (§278(c)–(d), §248(b)) are classified `classical up to specialisation` and stated for completeness, not claimed as new; L01's distinct central claim is a computable finite-gap exact-support/uniqueness certificate for D-optimal differentiation (§248(c), H1) and an explicit C¹ family whose unique optimal information matrix has no directional derivative (§275(a), H3).
+
+## Numerical evidence (N1)
+
+| Quantity / observation | Value | Source (`file@line`) |
+|---|---|---|
+| Layer demo host / software | AMD Ryzen 7 4800H (`AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD`), Windows-11-10.0.26300-SP0, Python 3.14.6, `torch 2.15.0+cpu`, 1 CPU thread | `reports/p12-layer-demo/summary.md@L3,L7` |
+| Layer demo grad check ($\theta = 0.5$) | `certified=True`, autograd `-1.200288`, central diff `-1.2002880001`, rel. err `8.56006e-11` | `reports/p12-layer-demo/summary.md@L13` |
+| Layer demo grad check ($\theta = 2.0$) | `certified=True`, autograd `-0.300072`, central diff `-0.300072000026`, rel. err `8.56002e-11` | `reports/p12-layer-demo/summary.md@L14` |
+| Layer demo 40-step descent | lr `0.25`; step 0 ($\theta = 2$, loss `0.37509`) to step 40 ($\theta = 3.41371431449$, loss `0.148216547953`); `certified=True`, support size `3` at all logged steps | `reports/p12-layer-demo/summary.md@L20,L24-L32` |
+| Implicit vs unrolled host & reference | AMD Ryzen 7 4800H (8 physical cores / 16 logical CPUs), Windows-11-10.0.26300-SP0, Python 3.14.6, `torch 2.15.0+cpu`; central difference at `1e-6` using fresh approximate designs | `reports/p12-unrolled-vs-implicit/summary.md@L3,L7` |
+| Implicit ($m=50, p=3$) | rel. err `2.02134e-08`, `certified=true` | `reports/p12-unrolled-vs-implicit/summary.md@L13`; `results.json@L13-L26` |
+| Implicit ($m=1000, p=5$) | rel. err `7.88149e-07`, `certified=true` | `reports/p12-unrolled-vs-implicit/summary.md@L17`; `results.json@L77-L90` |
+| Implicit ($m=10000, p=10$) | rel. err `2.19728e-08`, `certified=true` | `reports/p12-unrolled-vs-implicit/summary.md@L21`; `results.json@L141-L154` |
+| Implicit ($m=100000, p=10$) | rel. err `4.97594e-08`, `certified=true` | `reports/p12-unrolled-vs-implicit/summary.md@L25`; `results.json@L200-L213` |
+| Unrolled 1000 steps ($m=1000, p=5$) | rel. err `1.54889`, efficiency bound `0.999991` | `reports/p12-unrolled-vs-implicit/summary.md@L19`; `results.json@L109-L122` |
+| Unrolled 100 steps ($m=100000, p=10$) | rel. err `0.505237`, efficiency bound `0.994003` | `reports/p12-unrolled-vs-implicit/summary.md@L26`; `results.json@L216-L229` |
+| H3 counterexample test (`test_d_optimal_layer_no_directional_derivative_275a`) | $t_1 = e^{\pi/2 - 2\pi}$: $|M_{12}^*(t_1)/t_1 - 0.50004034975879| \le 10^{-6}$; $t_2 = e^{-\pi/2 - 2\pi}$: $|M_{12}^*(t_2)/t_2| \le 10^{-9}$ | `tests/test_d_layer_degenerate_275.py@L39-L41` |
+| Float64 caveat test (`test_d_optimal_layer_rounded_zero_gap_is_not_certified`) | At $t = 0$ on §275(b), $w = ((1-z)/2, (1-z)/2, z)$ for $z \in \{10^{-16}, 10^{-13}, 10^{-9}\}$ returns `certified is False` | `tests/test_d_layer_degenerate_275.py@L44-L50` |
 
 ## Build
 

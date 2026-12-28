@@ -22,13 +22,13 @@
 
 \title{Support-Certified Differentiation, Non-Differentiability, and One-Sided Sensitivity of Finite-Candidate D-Optimal Designs}
 \author{[HUMAN: author names and affiliations]}
-\date{Evidence cutoff: \texttt{main} at \texttt{a5cde79f} (M1/M2 draft, December 2026)}
+\date{Evidence cutoff: \texttt{main} at \texttt{1665085a} (complete short draft, December 2026)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Under the narrowed scope of our literature audit (\texttt{papers/L01/AUDIT.md}), the paper's distinct contributions are: (1)~a computable finite-gap support and uniqueness certificate (H1, Theorem~\ref{thm:cert}, gate~\S248(c)) using Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ and a singular-value margin test on the symmetric rank-one basis; and (2)~an explicit $p=2, m=3$ $C^1$ counterexample showing that even the unique optimal information matrix $M^*(t)$ can lack a directional derivative at $t=0$ (H3, Proposition~\ref{prop:counterexample}, gate~\S275(a)). For completeness, we also state---without claiming as new---D-optimal specialisations of classical sensitivity results (gate~\S278(a)--(d)): one-sided directional derivatives under linear independence of active rank-one matrices (Theorem~\ref{thm:directional}), a one-solve bordered adjoint (Proposition~\ref{prop:adjoint}), and a perturbation error bound paired with the negative caveat that float64 gap alone cannot certify $d_i = p$ or $w_i^* = 0$ (Proposition~\ref{prop:fp-caveat}).
+Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Under the narrowed scope of our literature audit (\texttt{papers/L01/AUDIT.md}), the paper's distinct contributions are: (1)~a computable finite-gap support and uniqueness certificate (H1, Theorem~\ref{thm:cert}, gate~\S248(c)) using Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ and a singular-value margin test on the symmetric rank-one basis; and (2)~an explicit $p=2, m=3$ $C^1$ counterexample showing that even the unique optimal information matrix $M^*(t)$ can lack a directional derivative at $t=0$ (H3, Proposition~\ref{prop:counterexample}, gate~\S275(a)). For completeness, we also state---without claiming as new---D-optimal specialisations of classical sensitivity results (gate~\S278(a)--(d)): one-sided directional derivatives under linear independence of active rank-one matrices (Theorem~\ref{thm:directional}), a one-solve bordered adjoint (Proposition~\ref{prop:adjoint}), and a perturbation error bound paired with the negative caveat that float64 gap alone cannot certify $d_i = p$ or $w_i^* = 0$ (Proposition~\ref{prop:fp-caveat}). The support certificate and degenerate-regime checks are exercised in merged CPU experiments and unit tests (Section~\ref{sec:numerics}).
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -41,6 +41,7 @@ In practice, however, an approximate solver returns only a positive-gap iterate 
 \item \textbf{$C^1$ non-differentiability counterexample (H3, Section~\ref{sec:degenerate}, gate~\S275(a)):} an explicit $p=2, m=3$ $C^1$ family where $M^*(t)$ has no directional derivative at $t=0$ (distinct contribution).
 \item \textbf{Degenerate D-optimal specialisations (stated, not claimed; Section~\ref{sec:directional}, gate~\S278(a)--(d)):} D-optimal specialisations of classical results---the quadratic-program characterisation under linear independence (specialising Robinson's strong regularity), its one-solve adjoint on the active ray face, and an error-propagation bound alongside the impossibility of certifying $d_i = p$ or $w_i^* = 0$ from a positive float64 gap alone.
 \end{enumerate}
+The support certificate and degenerate-regime behaviour are exercised in merged CPU experiments and regression tests in Section~\ref{sec:numerics}.
 
 \section{Setting and Classical KKT Baseline}\label{sec:setting}
 
@@ -127,6 +128,50 @@ Take $p = 2$, $f_1 = e_1$, $f_2 = e_2$, and $f_3(t) = (1+t)(e_1 + e_2)/\sqrt{2}$
 H = \begin{pmatrix} 4 & 0 & 2 \\ 0 & 4 & 2 \\ 2 & 2 & 4 \end{pmatrix}, \qquad b = \pm (0, 0, 4)^\top,
 \end{equation*}
 yielding $\dot{w} = (-1, -1, 2)^\top$, $\dot{M} = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$ for $+t$, and $\dot{w} = 0$, $\dot{M} = 0$ for $-t$ (matching \texttt{tests/test\_d\_directional\_278.py}). % src: docs/P12_GATE.md@§275(b),§278(b)
+
+\section{Numerical Illustration}\label{sec:numerics}
+
+We report merged CPU evidence exercising Theorem~\ref{thm:cert}, Proposition~\ref{prop:counterexample}, and Proposition~\ref{prop:fp-caveat}; no new experiments are run here.
+
+\paragraph{End-to-end design-layer checks.}
+In \texttt{reports/p12-layer-demo/summary.md} (host: AMD Ryzen~7 4800H, \texttt{AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD}, Windows-11-10.0.26300-SP0, Python~3.14.6, \texttt{torch 2.15.0+cpu}, one CPU thread), % src: reports/p12-layer-demo/summary.md@L3,L7
+the \S248 layer passes both finite-difference gradient checks with \texttt{certified=True} and relative error $8.56\times 10^{-11}$ against central differences:
+at $\theta = 0.5$, autograd gives $-1.200288$ versus central difference $-1.2002880001$ (relative error $8.56006\times 10^{-11}$); % src: reports/p12-layer-demo/summary.md@L13
+at $\theta = 2.0$, autograd gives $-0.300072$ versus central difference $-0.300072000026$ (relative error $8.56002\times 10^{-11}$). % src: reports/p12-layer-demo/summary.md@L14
+In a 40-step gradient descent (learning rate $0.25$) % src: reports/p12-layer-demo/summary.md@L20,L32
+from step~0 ($\theta = 2$, loss $0.37509$) % src: reports/p12-layer-demo/summary.md@L24
+to step~40 ($\theta = 3.41371431449$, loss $0.148216547953$), % src: reports/p12-layer-demo/summary.md@L32
+the certificate remains \texttt{True} and the certified support size stays equal to $3$ at every logged step (steps $0, 5, \dots, 40$). % src: reports/p12-layer-demo/summary.md@L24-L32
+
+\paragraph{Implicit versus unrolled differentiation.}
+In \texttt{reports/p12-unrolled-vs-implicit/summary.md} (same host CPU, 8 physical cores / 16 logical CPUs, Windows-11-10.0.26300-SP0, Python~3.14.6, \texttt{torch 2.15.0+cpu}), % src: reports/p12-unrolled-vs-implicit/summary.md@L3
+``the reference is a central difference at 1e-6 using fresh approximate designs'' % src: reports/p12-unrolled-vs-implicit/summary.md@L7
+on seeded float64 CPU inputs. Table~\ref{tab:implicit-vs-unrolled} lists all four \texttt{implicit} rows together with two unrolled rows for contrast.
+
+\begin{table}[h]
+\centering
+\caption{Merged CPU gradient-error comparison from \texttt{reports/p12-unrolled-vs-implicit/summary.md} and \texttt{results.json} against the central-difference reference at $10^{-6}$.} % src: reports/p12-unrolled-vs-implicit/summary.md@L7
+\label{tab:implicit-vs-unrolled}
+\begin{tabular}{rrllr}
+\toprule
+$m$ & $p$ & Method & Relative error & Certificate / efficiency bound \\
+\midrule
+50 & 3 & implicit & $2.02134\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L13; results.json@L13-L26
+1000 & 5 & implicit & $7.88149\times 10^{-7}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L17; results.json@L77-L90
+10000 & 10 & implicit & $2.19728\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L21; results.json@L141-L154
+100000 & 10 & implicit & $4.97594\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L25; results.json@L200-L213
+\midrule
+1000 & 5 & unrolled (1000 steps) & $1.54889$ & $0.999991$ \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L19; results.json@L109-L122
+100000 & 10 & unrolled (100 steps) & $0.505237$ & $0.994003$ \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L26; results.json@L216-L229
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Degenerate-regime and float64 caveats.}
+For the H3 counterexample (Proposition~\ref{prop:counterexample}), \texttt{tests/test\_d\_layer\_degenerate\_275.py::test\_d\_optimal\_layer\_no\_directional\_derivative\_275a} asserts that
+at $t_1 = \exp(\pi/2 - 2\pi)$ the solver satisfies $|M_{12}^*(t_1)/t_1 - 0.50004034975879| \le 10^{-6}$, % src: tests/test_d_layer_degenerate_275.py@L39-L40
+and at $t_2 = \exp(-\pi/2 - 2\pi)$ it satisfies $|M_{12}^*(t_2)/t_2| \le 10^{-9}$. % src: tests/test_d_layer_degenerate_275.py@L39,L41
+For the float64 non-certifiability caveat (Proposition~\ref{prop:fp-caveat}), \texttt{tests/test\_d\_layer\_degenerate\_275.py::test\_d\_optimal\_layer\_rounded\_zero\_gap\_is\_not\_certified} asserts that at $t = 0$ on the \S275(b) degenerate family, substituting approximate weights $w = ((1-z)/2, (1-z)/2, z)$ for $z \in \{10^{-16}, 10^{-13}, 10^{-9}\}$ returns \texttt{certified is False}. % src: tests/test_d_layer_degenerate_275.py@L44-L50
 
 \section{Related Work and Limitations}\label{sec:related}
 

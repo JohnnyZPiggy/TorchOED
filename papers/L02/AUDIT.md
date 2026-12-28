@@ -18,10 +18,12 @@
 | Web search (`search_web`) | `"Bolte" "Nonsmooth implicit differentiation for machine-learning" NeurIPS 2021 arXiv DOI` | 2026-12-24 | Resolved Bolte et al. (2021) |
 | Web search (`search_web`) | `"Huan" "Marzouk" "Simulation-based optimal Bayesian experimental design" JCP 2013 DOI` | 2026-12-24 | Resolved Huan & Marzouk (2013) |
 | Web search (`search_web`) | `"differentiable" "optimal experimental design" OR "Bayesian experimental design" arXiv Foster` | 2026-12-24 | Resolved Foster et al. (2020), `arXiv:1911.00294`; Nesterov (2005) reused from `papers/L07/references.bib` |
+| Web search (`search_web`) + Crossref API | `"Methods of conjugate gradients for solving linear systems" Hestenes Stiefel 1952 10.6028/jres.049.044` | 2026-12-28 UTC | Verified `https://doi.org/10.6028/jres.049.044` (J. Res. Nat. Bur. Standards 49(6), 409–436, 1952) |
+| Web search (`search_web`) + Crossref API | `Saad "Iterative Methods for Sparse Linear Systems" 2nd ed SIAM 2003 10.1137/1.9780898718003` | 2026-12-28 UTC | Verified `https://doi.org/10.1137/1.9780898718003` (SIAM, 2nd ed., 2003) |
 
-*Note:* zbMATH and MathSciNet were not accessible from this environment; all 14 entries in `references.bib` were verified via publisher/arXiv search results (Nesterov 2005 reused from `papers/L07/references.bib`).
+*Note:* zbMATH and MathSciNet were not accessible from this environment; all 17 entries in `references.bib` were verified via publisher/Crossref/arXiv search results (Nesterov 2005 reused from `papers/L07/references.bib`).
 
-## 2. Closest Prior Works (14 verified)
+## 2. Closest Prior Works (16 verified in this section; plus Eisenberger et al. 2022 in O2)
 
 1. **Amos & Kolter (2017)** — *OptNet: Differentiable Optimization as a Layer in Neural Networks*, ICML 2017, `arXiv:1703.00443`.
    - *Contribution:* Differentiates through quadratic program KKT systems inside neural networks.
@@ -79,13 +81,50 @@
     - *Contribution:* Standard entropy-smoothing framework establishing the $\tau \log m$ approximation bound over the simplex.
     - *Relation:* Directly accounts for the $\tau \log m$ entropic gap bound component of **H1** (§249), which is **known**.
 
+15. **Hestenes & Stiefel (1952)** — *Methods of conjugate gradients for solving linear systems*, J. Res. Nat. Bur. Standards 49(6), 409–436, DOI `10.6028/jres.049.044`.
+    - *Contribution:* Introduces the conjugate gradient method and establishes exact-arithmetic finite termination in at most as many iterations as the operator has distinct eigenvalues.
+    - *Relation:* Together with the elementary fact that an identity-plus-rank-$q$ operator has at most $q+1$ distinct eigenvalues, this makes the $\le \min(m, q+1)$ CG finite-termination count in **H2** (§251) **classical up to specialisation** (stated, not claimed).
+
+16. **Saad (2003)** — *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, DOI `10.1137/1.9780898718003`.
+    - *Contribution:* Standard reference on Krylov subspace methods, including CG convergence bounds via the spectrum and condition number $\kappa$ and finite termination by distinct-eigenvalue count.
+    - *Relation:* Accounts for the generic spectral / $\kappa$ CG convergence machinery in **H2** (§251); L02's distinct contribution is the explicit OED spectrum bound $K$ for the $D$-preconditioned entropic-D adjoint and the a-posteriori feature-gradient stopping rule $E_{\text{grad}}$.
+
 ## 3. Claim-by-Claim Verdict Table
 
 | Claim | Closest Prior Work | Precise Difference | Verdict |
 |---|---|---|---|
 | **H1:** Certified implicit derivatives for D/A/I design layers (§248, §249, §252, §255) | Amos & Kolter (2017); Agrawal et al. (2019); Bertrand et al. (2020); Blondel et al. (2022); Nesterov (2005) | Implicit differentiation of KKT systems, entropy-regularized problems, and the $\tau \log m$ entropic smoothing bound (Nesterov 2005) are **known**. Exploiting the exact rank-$q$ ($q = p(p+1)/2$) Hessian factorization $H = UU^\top$ with Woodbury adjoints and computable D/A/I support certificates is specialized to OED. | **PARTIAL** (generic IFT/Woodbury and $\tau \log m$ bound KNOWN; OED-specific factorization & certificates PLAUSIBLY NEW) |
-| **H2:** Matrix-free CG adjoint with spectral iteration bound and a-posteriori gradient-error stopping rule (§251) | Grazzi et al. (2020); Pedregosa (2016); Agrawal et al. (2019b) | AID-CG and approximate hypergradient theory are **known**. The exact spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$, the $\le \min(m, q+1)$ distinct-eigenvalue bound, and the tangent-coercivity a-posteriori feature-gradient bound $E_{\text{grad}}$ using recomputed residuals are specific to the entropic D layer. | **PARTIAL** (AID-CG KNOWN; OED spectral & $E_{\text{grad}}$ stopping rule PLAUSIBLY NEW) |
+| **H2:** Matrix-free CG adjoint with spectral iteration bound and a-posteriori gradient-error stopping rule (§251) | Hestenes & Stiefel (1952); Saad (2003); Grazzi et al. (2020); Pedregosa (2016); Agrawal et al. (2019b) | AID-CG and approximate hypergradient theory are **known**, and the exact-arithmetic finite-termination count ($\le \min(m, q+1)$ iterations) is **classical up to specialisation** (Hestenes & Stiefel 1952; Saad 2003, plus elementary rank-$q$ perturbation spectrum) and is stated, not claimed. Distinct to L02 are the explicit OED spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ for the $D$-preconditioned entropic-D adjoint and the computable tangent-coercivity a-posteriori feature-gradient stopping rule $E_{\text{grad}}$ using recomputed residuals. | **PARTIAL** (AID-CG KNOWN; $\le \min(m, q+1)$ finite-termination count CLASSICAL UP TO SPECIALISATION; OED spectrum bound $K$ & $E_{\text{grad}}$ stopping rule PLAUSIBLY NEW) |
 
 ## 4. Gap Statement
 
 General differentiable optimization frameworks (Amos & Kolter 2017; Agrawal et al. 2019; Gould et al. 2022; Blondel et al. 2022) and hypergradient analyses (Pedregosa 2016; Grazzi et al. 2020) provide modular implicit differentiation and asymptotic/contraction error bounds, but do not exploit the low-rank $q = p(p+1)/2$ structure of finite-candidate D/A/I optimal design layers. L02 specializes both the forward regularization gap ($\tau \log m$) and the backward adjoint: a Woodbury solve for moderate $q$ and a matrix-free $D$-preconditioned CG adjoint (§251) equipped with an exact-arithmetic spectral iteration bound and a computable a-posteriori feature-gradient error stopping rule.
+
+## Overlap with L01 (#2399)
+
+**Audit date:** 2026-12-28 UTC · **Evidence cutoff:** `main` at `1665085a` · **Reference:** `papers/L01/AUDIT.md` (H1–H6, merged in #2412).
+
+### O1. Claim-by-claim overlap table
+
+| L02 gate § | L01 claim (`papers/L01/AUDIT.md` H1–H6) | Relation | Disposition |
+|---|---|---|---|
+| **§248** (unregularized D-optimal KKT derivative, kinks, finite-gap support certificate) | **H1** (§248(c)), **H6** (§248(b)) | `same` | Assigned to **L01**; removed from L02's claimed contributions. L02 may only *use* (cite) L01's statement as an unregularized baseline. |
+| **§249** (entropy-regularized D-optimal layer, $\tau \log m$ gap bound, smooth Woodbury adjoint) | None (H1–H6 concern unregularized D-optimal designs) | `disjoint` | Retained in L02 (citing Nesterov 2005 for generic $\tau \log m$ smoothing and L01 for the $\tau \to 0$ baseline). |
+| **§251** (matrix-free $D$-preconditioned CG adjoint, explicit OED spectrum bound $K$, computable $E_{\text{grad}}$ stopping rule; $\le \min(m, q+1)$ finite-termination count stated as classical up to specialisation) | None | `disjoint` | Retained in L02 as the primary distinct theoretical/algorithmic contribution ($K$ and $E_{\text{grad}}$). |
+| **§252** (unregularized A/I-optimal differentiable layers with support/uniqueness certificate) | **H1** (§248(c) support-certificate pattern) | `uses` | Retained in L02 for linear A/I criteria; explicitly cites L01's §248(c) D-optimal certificate and does not re-claim §248. |
+| **§255** (entropy-regularized A/I-optimal layers, $\tau \log m$ gap bound, smooth adjoint) | None | `disjoint` | Retained in L02 (citing Nesterov 2005 for generic entropic smoothing). |
+
+No claim in L02 is shared with L01's distinct claims (H1 §248(c), H3 §275(a)).
+
+### O2. Closest generic frameworks (verified 2026-12-28 UTC on arXiv)
+
+| Query / Record | Verified URL | Date (UTC) | §251 spectrum bound $K$? | $\le \min(m, q+1)$ distinct eigenvalues? | A-posteriori $E_{\text{grad}}$ stopping rule? |
+|---|---|---|---|---|---|
+| **Blondel et al. (2022)**, *Efficient and Modular Implicit Differentiation* (NeurIPS 2022, `arXiv:2105.15183`) | `https://arxiv.org/abs/2105.15183` | 2026-12-28 | No (generic fixed-point / KKT Jacobian-precision bound via solution error) | No | No |
+| **Agrawal et al. (2019)**, *Differentiable Convex Optimization Layers* (NeurIPS 2019, `arXiv:1910.12430`) | `https://arxiv.org/abs/1910.12430` | 2026-12-28 | No (canonicalized cone-program differentiation via LSQR) | No | No |
+| **Amos & Kolter (2017)**, *OptNet: Differentiable Optimization as a Layer in Neural Networks* (ICML 2017, `arXiv:1703.00443`) | `https://arxiv.org/abs/1703.00443` | 2026-12-28 | No (dense QP KKT factorization) | No | No |
+| **Eisenberger et al. (2022)**, *A Unified Framework for Implicit Sinkhorn Differentiation* (CVPR 2022, `arXiv:2205.06688`; query: `"implicit differentiation" "entropy-regularized" OR "entropic" OR "Sinkhorn" OR "softmax" fixed point arXiv DOI`) | `https://arxiv.org/abs/2205.06688` | 2026-12-28 | No (implicit differentiation of entropy-regularized Sinkhorn/OT fixed points via linear solves) | No | No |
+
+### O3. Distinctness decision line
+
+**Decision: `NARROW`** — Dropping §248 (assigned to L01), claiming neither generic implicit-function-theorem differentiation nor Nesterov's $\tau \log m$ smoothing bound as new, and classifying the CG finite-termination count ($\le \min(m, q+1)$ iterations) as `classical up to specialisation` (Hestenes & Stiefel 1952; Saad 2003; stated, not claimed), L02's distinct central claim is the explicit OED spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ for the $D$-preconditioned entropic-D adjoint and the computable a-posteriori feature-gradient stopping rule $E_{\text{grad}}$ (§251), with the §249/§252/§255 layers as supporting formulations.

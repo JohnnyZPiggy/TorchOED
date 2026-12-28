@@ -33,7 +33,7 @@ Choosing how to allocate a finite budget of $N$ measurement shots across noisy p
 
 \section{Introduction}\label{sec:intro}
 
-In finite-shot single-qubit state estimation, an experimenter distributes $N = \sum_{s=1}^S n_s$ measurement shots across a finite pool of settings $s \in \{1,\dots,S\}$, each subject to channel noise and readout error, and estimates the Bloch vector $r \in \R^3$ ($\|r\| \le 1$) under squared-error loss $\|\hat{r} - r\|^2$. While the posterior mean minimises the Bayes risk $R(n)$ for a given allocation $n = (n_1,\dots,n_S)$ \cite{blume2010optimal}, evaluating $R(n)$ directly requires summing over exponentially many outcome histograms, and asymptotic Fisher criteria do not certify finite-$N$ suboptimality.
+In finite-shot single-qubit state estimation, an experimenter distributes $N = \sum_{s=1}^S n_s$ measurement shots across a finite pool of settings $s \in \{1,\dots,S\}$, each subject to channel noise and readout error, and estimates the Bloch vector $r \in \R^3$ ($\|r\| \le 1$) under squared-error loss $\|\hat{r} - r\|^2$. While the posterior mean minimises the Bayes risk $R(n)$ for a given allocation $n = (n_1,\dots,n_S)$ \cite{blume2010optimal}, evaluating $R(n)$ exactly requires a sum over all $\prod_s (n_s+1)$ outcome count vectors, each with an integral over the Bloch ball, and asymptotic Fisher criteria do not certify finite-$N$ suboptimality.
 
 Much of the surrounding machinery is classical: the SLD quantum Cram\'{e}r--Rao bound $F_s \preceq J$ \cite{helstrom1976quantum,braunstein1994statistical,paris2009quantum}, convex D/A/E optimal-design duality certificates \cite{kiefer1960equivalence,pukelsheim2006optimal}, asymptotically optimal two-stage qubit tomography \cite{gill2000state,mahler2013adaptive}, the multivariate van Trees inequality \cite{gill1995applications}, and one-sided Bayesian quantum lower bounds \cite{personick1971application,lu2016quantum,rubio2020bayesian}. Consistent with \texttt{papers/L12/AUDIT.md}, none of these classical results is claimed as new. Instead, our narrowed distinct contribution is:
 \begin{itemize}
@@ -84,11 +84,11 @@ every allocation $n = (n_1,\dots,n_S)$ satisfies
 R(n) \ge L(n) := \tr\Bigl(j I_3 + \sum_{s=1}^S n_s \bar{F}_s\Bigr)^{-1},
 \end{equation}
 which is convex in $n$. For ideal Pauli settings, $\bar{F}_s = \frac{\alpha + 3/2}{\alpha + 1} e_s e_s^\top$. In general, substituting $t = \sin\varphi$ yields weight $\cos^{2\alpha + 3}\varphi\, d\varphi$ on $(-\pi/2, \pi/2)$, for which the weight-normalised midpoint rule converges rapidly (including pure-state boundaries).
-\item[(c)] \emph{Linear-Bayes upper bound:} Setting $d_s := \E_{\pi_\alpha}[p_s(r)(1 - p_s(r))] = a_s(1 - a_s) - \frac{\|b_s\|^2}{2\alpha + 5}$ (omitting uninformative settings with $d_s = 0$), the best affine estimator from the observed outcome frequencies has Bayes risk
+\item[(c)] \emph{Linear-Bayes upper bound:} Setting $d_s := \E_{\pi_\alpha}[p_s(r)(1 - p_s(r))] = a_s(1 - a_s) - \frac{\|b_s\|^2}{2\alpha + 5}$ (omitting uninformative settings with $d_s = 0$), the best affine estimator from the observed outcome frequencies has Bayes risk exactly
 \begin{equation}\label{eq:upper}
-R(n) \le U(n) := \tr\Bigl((2\alpha + 5) I_3 + \sum_{s=1}^S n_s \frac{b_s b_s^\top}{d_s}\Bigr)^{-1},
+U(n) := \tr\Bigl((2\alpha + 5) I_3 + \sum_{s=1}^S n_s \frac{b_s b_s^\top}{d_s}\Bigr)^{-1},
 \end{equation}
-which is convex in $n$.
+convex in $n$; hence $R(n) \le U(n)$.
 \end{enumerate}
 \end{theorem}
 
@@ -127,7 +127,7 @@ All gate oracles and quadrature checks are exercised in \texttt{tests/test\_quan
 
 \section{Numerical Evidence for the Supporting Framework (MEASURED)}\label{sec:numerics}
 
-All figures in this section are \emph{measured} float64 simulations from merged CPU reports (AMD Ryzen~7~4800H, Python~3.14.6, PyTorch~2.15.0+cpu); they illustrate the supporting framework of Section~\ref{sec:setting}, not new claims beyond \S274.
+All figures in this section are \emph{measured} float64 simulations from merged CPU reports (\texttt{AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD}, Windows~11, Python~3.14.6, PyTorch~2.15.0+cpu); they illustrate the supporting framework of Section~\ref{sec:setting}, not new claims beyond \S274.
 
 \subsection{Noisy Robust Allocation (\texttt{reports/p17-noisy-allocation/summary.md})}
 

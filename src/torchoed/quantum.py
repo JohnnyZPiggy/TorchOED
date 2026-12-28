@@ -284,7 +284,8 @@ def finite_shot_allocation(a: torch.Tensor, b: torch.Tensor, shots: int, *, alph
                            tol: float = 1e-12, max_iter: int = 10_000) -> dict[str, torch.Tensor | float | int | bool]:
     """Finite-shot Bayes-risk interval [lower, upper] and allocation for ||r_hat - r||^2 under pi_alpha (§274).
 
-    Applies to ||r_hat - r||^2 under pi_alpha only; float64, not outward-rounded; the interval is wide for small N.
+    Applies to ||r_hat - r||^2 under pi_alpha only; float64, not outward-rounded; F_bar uses a 400-point midpoint rule; the interval is wide for small N.
+    `upper` is the continuous-relaxation value, not an integer-risk bound; `counts_upper - lower` bounds the excess risk of `counts` (§274(g)). Remove deterministic settings (b_s = 0, a_s in {0, 1}) first.
     """
     if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or float(alpha) != float(alpha) or abs(float(alpha)) == float("inf") or float(alpha) <= 1.0:
         raise ValueError("alpha must be finite and > 1")

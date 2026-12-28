@@ -1,6 +1,6 @@
 # L12 — Certified Finite-Shot Bayesian Quantum Measurement Design
 
-**Status:** Maturity **M2** (audit PR #2414 `e9c20a0f`); **complete short draft** written in `papers/L12/main.tex` / `main.pdf` (#2417, target **M5** at Architect review).
+**Status:** Maturity **M5** (complete short draft #2417 / PR #2423 `66326ebc`); **M6 technical revision** in progress (#2433; response in `papers/L12/REVIEW_RESPONSE.md`).
 **Evidence cutoff:** `main` at `48e73636ef6b3e2f373e60d6082a4c0371648546` (after #2414 `e9c20a0f`; 2026-12-28 UTC).
 **Code:** `src/torchoed/quantum.py` (`povm_fisher`, `sld_fisher`, `measurement_allocation`, `robust_measurement_allocation`, `affine_outcomes`, `finite_shot_allocation`).
 
@@ -17,7 +17,7 @@
 - **Measured (reports, float64 simulations):** single-qubit & two-qubit tomography finite-$N$ MSE and unphysical-estimate fractions (`reports/p17-tomography/summary.md:6–28`), noisy worst-case vs. nominal/uniform gains and naive-estimator bias (`reports/p17-noisy-allocation/summary.md:5–23`), and reuse smoke checks (`reports/p17-reuse/summary.md:34–43`).
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
-- **Decision:** `NARROW` — SLD/Helstrom bounds, Kiefer–Wolfowitz duality certificates, and two-stage adaptive tomography (C1–C2, §269–§270) are classical up to specialisation; L12 narrows its distinct central claim to the computable finite-shot Bayes-risk interval $L(n) \le R(n) \le U(n)$ and supporting-hyperplane allocation certificate $R(n) - \min R \le U(n) - \ell$ for noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors (C3, §274).
+- **Decision:** `NARROW` (conditional on comparison with Nunn et al. 2010 and Jones et al. 2016) — SLD/Helstrom bounds, Kiefer–Wolfowitz duality certificates, average-Fisher/CRB tomography design, Bayes linear OED, and two-stage adaptive tomography (C1–C2, §269–§270) are classical/established; L12 narrows its possibly distinct contribution to the specialisation and combination, for fixed noisy two-outcome single-qubit pools under $\pi_\alpha$, of the van Trees lower bound, the linear-Bayes upper bound, and a supporting-plane certificate into an integer-allocation excess-risk bound valid in exact arithmetic (C3, §274; float64/400-point midpoint outputs are numerical approximations, not machine-certified bounds).
 
 ## Manuscript Map (`papers/L12/main.tex`, #2417)
 - **§1 Introduction:** Finite-shot single-qubit measurement allocation problem, narrowed distinct contribution (§274), classical boundaries (SLD/Helstrom, Kiefer–Wolfowitz/Pukelsheim, two-stage tomography, Bayesian quantum lower bounds).
@@ -26,4 +26,4 @@
 - **§4 Exact Finite-Shot Example and Verification (§274(e)–(f)):** $\alpha=2$, $n=(10,10,10)$ ($L=9/77$, $R=0.147532839963504880503765$, $U=4/27$), $N=300$ values, 50-case check (median $U/L=1.50$, max $4.02$).
 - **§5 Numerical Evidence for the Supporting Framework (MEASURED):** `reports/p17-noisy-allocation/summary.md` (0.3–3.1% worst-case gains, nominal degradation, naive bias) and `reports/p17-tomography/summary.md` (two-stage on $r_a, r_b$ and two-qubit Werner row).
 - **§6 Limitations and Negative Results:** Single qubit, $\pi_\alpha$ only, wide small-$N$ interval ($U/L \le 4.02$), small worst-case gains, nominal worse than uniform, channel non-monotonicity, small-pilot failure.
-- **§7 Related Work:** 17 verified references from `AUDIT.md` / `references.bib`.
+- **§7 Related Work:** 19 verified references from `AUDIT.md` / `references.bib` (including Nunn et al. 2010 and Jones et al. 2016).

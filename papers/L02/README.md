@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Implicit Differentiation and Matrix-Free Adjoints for Optimal Experimental Design Layers*
 
-**Status:** Current maturity **M2** (audit #2421 merged `5c6b5d84`) · **Proposed maturity: M5** (complete short draft in `main.tex` / `main.pdf`; Architect decides at review). Evidence cutoff: `main` at `7bb69db2` (after #2421 `5c6b5d84`).
+**Status:** Current maturity **M5** (complete short draft #2425 / PR #2427 `ee465259`) · **M6 technical revision** in progress (#2436; response in `papers/L02/REVIEW_RESPONSE.md`). Evidence cutoff: `main` at `7bb69db2` (after #2421 `5c6b5d84`).
 
 ## Manuscript map (`main.tex` / `main.pdf`)
 
@@ -30,4 +30,4 @@
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
 
-- **Decision: `NARROW`** — §248 is assigned to L01 and removed from L02's claimed contributions (kept only as a cited prerequisite), generic implicit-function-theorem differentiation and Nesterov's $\tau \log m$ smoothing bound are not claimed as new, and the CG finite-termination count ($\le \min(m, q+1)$ iterations) is classified as `classical up to specialisation` (Hestenes & Stiefel 1952; Saad 2003; stated, not claimed); L02's distinct central claim is the explicit OED spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ for the $D$-preconditioned entropic-D adjoint and the computable a-posteriori feature-gradient stopping rule $E_{\text{grad}}$ (§251), with the §249/§252/§255 layers as supporting formulations.
+- **Decision: `NARROW`** — §248 is assigned to L01 and removed from L02's claimed contributions (kept only as a cited prerequisite), generic implicit-function-theorem differentiation, Nesterov's $\tau \log m$ smoothing bound, and residual-based a-posteriori hypergradient stopping (Ehrhardt & Roberts 2024) are not claimed as new, and the CG finite-termination count ($\le \min(m, q+1)$ iterations) is classified as `classical up to specialisation` (Hestenes & Stiefel 1952; Saad 2003; stated, not claimed); L02's plausibly distinct content is the OED-specific spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ (§251(a)) and the explicit feature-gradient transfer constant in $E_{\text{grad}}$ (§251(b)) (exact-arithmetic bound; float64 values are numerical stopping indicators, not rigorous enclosures), with the §249/§252/§255 layers as supporting formulations.

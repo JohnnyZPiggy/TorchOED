@@ -1,8 +1,8 @@
-# L14 — When Information-Optimal Data Selection Fails
+# L14 — When Information-Based Data Selection Underperforms Random Sampling on Frozen Text Embeddings
 
-**Working title:** *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*
+**Working title:** *When Information-Based Data Selection Underperforms Random Sampling on Frozen Text Embeddings*
 
-**Status:** M6 revision per Scientist review #2363 (Issue #2393, evidence cutoff `f50c806d`); maturity is decided at Architect review.
+**Status:** M6 final technical revision and *Pattern Recognition Letters* submission package (`papers/L14/submission/`, Issue #2403, Scientist decision #2399; evidence cutoff `f50c806d`, M6 revision `903ce49c`). Maturity stays M6 pending human gate.
 
 ## Candidate claims (revised M6 scope)
 

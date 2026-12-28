@@ -1,0 +1,4 @@
+- Feature-geometry logdet trails random sampling on frozen SmolLM2-135M embeddings.
+- A pure-greedy theorem bounds class coverage under bounded noise (unchecked on data).
+- Oracle class quotas, unit-norm rows, and leverage caps all leave gaps to random.
+- Pre-registered D3/D4 warnings hit 4/4 on SmolLM2-135M but miss on all-MiniLM-L6-v2.

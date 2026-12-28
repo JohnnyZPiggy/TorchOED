@@ -71,7 +71,7 @@ Suppose each node $j$ with parents has independent prior $s_j \sim \IG(a, b)$ an
 \item[(a)] Given $D$, nodes are independent with $s_j \mid D \sim \IG(A_j, B_j)$ and $w_j \mid D$ multivariate-$t$ with $2A_j$ degrees of freedom, mean $m_j$ (for $A_j > 1/2$), and covariance $V_j = \frac{B_j}{A_j - 1} H_j^{-1}$ (for $A_j > 1$).
 \item[(b)] If $A_j > 1$ for every node $j$ entered by a path in $\mathcal{P}$, the exact posterior moments of $\theta$ follow the node-independent path formulas of gate~\S272(d): $\E[\theta \mid D] = \sum_{P \in \mathcal{P}} \prod_{(a\to b)\in P} m_b[a]$ and $\E[\theta^2 \mid D] = \sum_{P,Q \in \mathcal{P}} \prod_b F_b(P,Q)$, where $F_b = 1$ if neither path enters $b$, $m_b[a]$ if only one enters from $a$, and $m_b[a]m_b[d] + V_b[a,d]$ if both enter from $a$ and $d$; $\Var(\theta \mid D) = \E[\theta^2 \mid D] - (\E[\theta \mid D])^2$.
 \item[(c)] Single-edge $t$-intervals $m_e \pm t_{2A_j, 1-\delta/2}\sqrt{(B_j/A_j)[H_j^{-1}]_{ee}}$ are exact equal-tailed $1-\delta$ Bayesian credible intervals, and $\E[\theta\mid D] \pm \sqrt{\Var(\theta\mid D)/\delta}$ has posterior probability $\ge 1-\delta$ (Chebyshev); neither is claimed as a frequentist confidence interval.
-\item[(d)] With planning variances $s_j$ and per-unit Gram matrices $G_j(T)$, the leading-order criterion $v(n) = \sum_j s_j c_j^\top (\tau^{-2} I + \sum_T n_T G_j(T))^{-1} c_j$ is convex in $n$ and agrees with $N\Var(\theta \mid D)$ to leading order as $N \to \infty$ under converging proportions and positive-definite limiting Gram matrices. No finite-$N$ ranking is claimed.
+\item[(d)] With planning variances $s_j$ and per-unit Gram matrices $G_j(T)$, the leading-order criterion $v(n) = \sum_j s_j c_j^\top (\tau^{-2} I + \sum_T n_T G_j(T))^{-1} c_j$ is convex in $n$, and $N\,v(n)$ and $N\,\Var(\theta \mid D)$ agree to leading order as $N \to \infty$ under converging proportions and positive-definite limiting Gram matrices. No finite-$N$ ranking is claimed.
 \end{enumerate}
 \end{proposition}
 Under known $\sigma_j^2$ (gate~\S272(d)), the same path formula in (b) holds with $V_j = (\tau^{-2} I + \sigma_j^{-2}\Phi_j^\top\Phi_j)^{-1}$ and $m_j = \sigma_j^{-2} V_j \Phi_j^\top y_j$. On the three-node chain $1 \to 2 \to 3$ with $a=3$, $b=2$, $\tau=1$, $N=10$ observational units, and sufficient statistics $(\sum x_1^2, \sum x_1 x_2, \sum x_2^2) = (10, 8, 12)$ and $(\sum x_2^2, \sum x_2 x_3, \sum x_3^2) = (12, 6, 9)$, Proposition~\ref{prop:nig}(a)--(b) gives $A=(8,8)$, $H=(11,13)$, $m=(8/11, 6/13)$, $B=(56/11, 133/26)$, $V=(8/121, 19/338)$, $\E[\theta\mid D] = 48/143$, and $\Var(\theta\mid D) = 972/20449$ (PROVED, exact rational oracle). % src: docs/P16_GATE.md@L63
@@ -102,7 +102,7 @@ Conversely, when two target types inform the same single edge, the marginal risk
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Part~(a) follows from the law of total variance. In~(b), a single $\{1,3\}$-unit informs only $w_{21}$ while leaving $w_{32}$ at its zero-mean prior, so $\E[\theta \mid D] = \E[w_{21}\mid D]\E[w_{32}] = 0$ and $\Var(\theta\mid D) = 1$; symmetrically for a single $\{2\}$-unit. Together, both edges have nonzero posterior means, giving $R(\text{both}) = 1 - (1 - h(1))^2 < 1$. See gate~\S280(b).
+Part~(a) follows from the law of total variance. In~(b), a single $\{1,3\}$-unit informs only $w_{21}$ while leaving $w_{32}$ at its zero-mean prior, so $\E[\theta\mid D] = 0$ and $\Var(\theta \mid D) = \E[w_{21}^2 \mid D]\,\E[w_{32}^2]$, so $R = \E[w_{21}^2]\,\tau^2 = 1$; symmetrically for one $\{2\}$-unit. Together, both edges have nonzero posterior means, giving $R(\text{both}) = 1 - (1 - h(1))^2 < 1$; see gate~\S280(b).
 \end{proof}
 
 \begin{proposition}[Poisson relaxation: gradient and non-convexity; gate~\S280(c), PROVED]\label{prop:poisson}
@@ -120,7 +120,7 @@ Consistent with gate~\S280(d) (verified as Q3 partial), no general ordering betw
 
 \section{Genie Lower Bound and Certified Simplex Allocation (\S282)}\label{sec:genie}
 
-Because $R(n)$ is neither submodular nor convex in general, heuristic integer search (such as greedy allocation) carries no inherent optimality certificate. Gate~\S282 establishes a computable, valid lower bound on $R(n)$ and on $\min_{\sum n_T = N} R(n)$.
+Since $R(n)$ is not submodular, the $(1-1/e)$ guarantee for submodular objectives does not apply, and no submodularity-ratio guarantee is claimed here (Section~\ref{sec:intro}). Gate~\S282 instead supplies a computable lower bound on $R(n)$ and on $\min_{\sum n_T = N} R(n)$, against which any allocation, greedy included, can be checked a posteriori.
 
 \begin{theorem}[Nodewise genie lower bound; gate~\S282(a), PROVED]\label{thm:genie}
 For each node $j$, write $\theta = d_j + c_j^\top w_j$ where $c_j = \partial \theta / \partial w_j$ and $d_j$ depend only on $w_{-j}$ (every DAG path visits $j$ at most once). Define the prior-predictive second moments
@@ -227,7 +227,7 @@ P16-C3 ($q=8, n=48$) & uniform & 0.061607 & 0.053917 & 0.938 & $+0.000000$ & $+2
 
 Calibration holds across all 12 case-policy pairs ($|z| \le 2.18$), with empirical coverage $0.937$--$0.960$. % src: reports/p16-effect-workflow/summary.md@L35-L36
 The \texttt{adaptive} policy reduces mean posterior variance relative to \texttt{uniform} on all three cases ($-0.010243$, $-0.040584$, $-0.013797$) and outperforms \texttt{observational} on P16-C3 ($0.040120$ vs.\ $0.047588$ mean variance; $0.034691$ vs.\ $0.049199$ MSE). % src: reports/p16-effect-workflow/summary.md@L37-L39
-Crucially, as a negative result, \texttt{observational} outperforms \texttt{adaptive} on P16-C1 and P16-C2 because stage-1 uniform interventions discard downstream node observations. % src: reports/p16-effect-workflow/summary.md@L39
+As a negative result, \texttt{observational} outperforms \texttt{adaptive} on P16-C1 and P16-C2 because stage-1 uniform interventions discard downstream node observations. % src: reports/p16-effect-workflow/summary.md@L39
 
 \section{Limitations and Negative Results}\label{sec:limitations}
 

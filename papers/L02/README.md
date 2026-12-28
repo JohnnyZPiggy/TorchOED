@@ -7,7 +7,7 @@
 ## Candidate claims (narrowed after L01 overlap audit; §248 removed and cited as L01 prerequisite)
 
 1. **H1 (Entropic D/A/I and linear-criterion A/I design layers; §249, §252, §255):** Entropy-regularized D-optimal (§249) and A/I-optimal (§255) design layers exploiting rank-$q$ ($q = p(p+1)/2$) Woodbury adjoints and $\tau \log m$ gap bounds (citing Nesterov 2005 for generic smoothing), together with A/I linear-criterion layers (§252). Unregularized D-optimal differentiation and its finite-gap support certificate (§248) belong to **L01** and are cited as a prerequisite only, never claimed by L02.
-2. **H2 (Matrix-free CG adjoint with spectral iteration bound; §251):** Matrix-free $D$-preconditioned CG adjoint for the entropic D layer with spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$, at most $\min(m, q+1)$ distinct eigenvalues, and a-posteriori gradient-error stopping rule $E_{\text{grad}}$ (§251).
+2. **H2 (Matrix-free CG adjoint with spectral bound $K$ and $E_{\text{grad}}$ stopping rule; §251):** Matrix-free $D$-preconditioned CG adjoint for the entropic D layer with explicit OED spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ and computable a-posteriori feature-gradient stopping rule $E_{\text{grad}}$ (§251). The exact-arithmetic CG finite-termination count ($\le \min(m, q+1)$ iterations) is classified as `classical up to specialisation` (Hestenes & Stiefel 1952; Saad 2003) and is stated, not claimed.
 
 ## Evidence map
 
@@ -21,4 +21,4 @@
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
 
-- **Decision: `NARROW`** — §248 is assigned to L01 and removed from L02's claimed contributions (kept only as a cited prerequisite), and generic implicit-function-theorem differentiation / Nesterov's $\tau \log m$ smoothing bound are not claimed as new; L02's distinct central claim is the §251 matrix-free $D$-preconditioned CG adjoint (exact spectral bound $K$, $\le \min(m, q+1)$ distinct-eigenvalue count, and computable a-posteriori gradient-error stopping rule $E_{\text{grad}}$) together with the §249/§255 entropic D/A/I and §252 A/I layer formulations.
+- **Decision: `NARROW`** — §248 is assigned to L01 and removed from L02's claimed contributions (kept only as a cited prerequisite), generic implicit-function-theorem differentiation and Nesterov's $\tau \log m$ smoothing bound are not claimed as new, and the CG finite-termination count ($\le \min(m, q+1)$ iterations) is classified as `classical up to specialisation` (Hestenes & Stiefel 1952; Saad 2003; stated, not claimed); L02's distinct central claim is the explicit OED spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ for the $D$-preconditioned entropic-D adjoint and the computable a-posteriori feature-gradient stopping rule $E_{\text{grad}}$ (§251), with the §249/§252/§255 layers as supporting formulations.

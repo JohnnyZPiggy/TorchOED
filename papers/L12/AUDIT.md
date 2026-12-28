@@ -3,7 +3,7 @@
 **Date:** 2026-12-27 UTC · **Cutoff:** `main` at `ce4c1e64`
 **Scope:** Certified finite-shot Bayesian quantum measurement design (§274), POVM Fisher / SLD bounds and allocation certificates (§269), and robust noisy/two-stage allocation (§270).
 
-## 1. Search Log (all verified 2026-12-27 UTC via `search_web` or reused from `papers/L01/references.bib`)
+## 1. Search Log (verified 2026-12-27–2026-12-28 UTC via `search_web` and publisher/arXiv/Crossref pages)
 
 | Query | Resolved URL / Identifier | Date (UTC) |
 |---|---|---|
@@ -21,8 +21,11 @@
 | `"Gill" "Levit" "Applications of the van Trees inequality: a Bayesian Cramér-Rao bound" Bernoulli 1995 DOI` | `https://doi.org/10.2307/3318681` | 2026-12-27 |
 | Reused verified record from `papers/L01/references.bib` (Kiefer & Wolfowitz 1960) | `https://doi.org/10.4153/CJM-1960-030-4` | 2026-12-27 |
 | Reused verified record from `papers/L01/references.bib` (Pukelsheim 2006) | `https://doi.org/10.1137/1.9780898719109` | 2026-12-27 |
+| `"Application of quantum estimation theory to analog communication over quantum channels" Personick IEEE 1971 DOI` | `https://doi.org/10.1109/TIT.1971.1054643` | 2026-12-28 |
+| `"Bayesian multiparameter quantum metrology with limited data" Rubio Dunningham "1906.04123" Phys Rev A 101 032114 2020` | `https://doi.org/10.1103/PhysRevA.101.032114` / `https://arxiv.org/abs/1906.04123` | 2026-12-28 |
+| `"Quantum Weiss-Weinstein bounds for quantum metrology" "1511.08974" Lu Tsang Quantum Science and Technology DOI` | `https://doi.org/10.1088/2058-9565/1/1/015002` / `https://arxiv.org/abs/1511.08974` | 2026-12-28 |
 
-## 2. Closest Prior Works (14 verified)
+## 2. Closest Prior Works (17 verified)
 
 1. **Helstrom (1976)**, *Quantum Detection and Estimation Theory*, ISBN `978-0-12-340050-5` — Establishes the SLD quantum Cramér–Rao bound (**classical**). **Relation:** Foundation for C1's $F_s \preceq J$; never claimed as new.
 2. **Braunstein & Caves (1994)**, *Statistical distance and the geometry of quantum states*, PRL 72(22), 3439–3443, DOI `10.1103/PhysRevLett.72.3439` — Proves $F_s \preceq J$ and single-parameter attainability (**classical**). **Relation:** Direct classical basis for C1 (§269(c)).
@@ -38,6 +41,9 @@
 12. **Gill & Levit (1995)**, *Applications of the van Trees inequality: a Bayesian Cramér-Rao bound*, Bernoulli 1(1/2), 59–79, DOI `10.2307/3318681` — Multivariate van Trees inequality (**classical**). **Relation:** Classical ingredient for C3's lower bound $L(n)$; L12 pairs it with linear-Bayes $U(n)$ and convex simplex duality over noisy POVMs.
 13. **Kiefer & Wolfowitz (1960)**, *The Equivalence of Two Extremum Problems*, Can. J. Math. 12, 363–366, DOI `10.4153/CJM-1960-030-4` — Equivalence theorem for D-optimal designs (**classical**). **Relation:** Classical basis for C1's D-optimality certificate; never claimed as new.
 14. **Pukelsheim (2006)**, *Optimal Design of Experiments*, SIAM, DOI `10.1137/1.9780898719109` — Convex duality and D/A/E efficiency certificates (**classical**). **Relation:** Classical basis for C1–C2 allocation duality certificates; never claimed as new.
+15. **Personick (1971)**, *Application of quantum estimation theory to analog communication over quantum channels*, IEEE Trans. Inf. Theory 17(3), 240–246, DOI `10.1109/TIT.1971.1054643` — Foundational Bayesian quantum MMSE estimation bound and optimal measurement operator. **Relation:** Closest classical Bayesian quantum risk bound (lower bound on MMSE); does not give a computable two-sided enclosure $L(n) \le R(n) \le U(n)$ over a shot allocation $n$ of a noisy POVM pool, and does not give an allocation-optimality certificate (C3).
+16. **Rubio & Dunningham (2020)**, *Bayesian multiparameter quantum metrology with limited data*, Phys. Rev. A 101(3), 032114, DOI `10.1103/PhysRevA.101.032114`, arXiv `1906.04123` — Derives a finite-data multiparameter Bayesian quantum lower bound and optimal single-shot measurements with sequential repetitions. **Relation:** Closest finite-data Bayesian multiparameter quantum estimation bound; gives a lower bound and single-shot optimal measurement rather than a computable two-sided enclosure $L(n) \le R(n) \le U(n)$ over a shot allocation or an allocation-optimality certificate over the allocation simplex (C3).
+17. **Lu & Tsang (2016)**, *Quantum Weiss-Weinstein bounds for quantum metrology*, Quantum Sci. Technol. 1(1), 015002, DOI `10.1088/2058-9565/1/1/015002`, arXiv `1511.08974` — Derives quantum Weiss–Weinstein Bayesian MSE lower bounds (generalizing quantum van Trees / Bayesian Cramér–Rao bounds) valid for finite data. **Relation:** Closest Bayesian quantum Cramér–Rao / Weiss–Weinstein lower-bound family; gives one-sided lower bounds only, not a computable two-sided enclosure $L(n) \le R(n) \le U(n)$ over a shot allocation and not an allocation-optimality certificate (C3).
 
 ## 3. Distinctness Decision Table (E3)
 
@@ -45,7 +51,7 @@
 |---|---|---|---|
 | **C1** (POVM Fisher, singular boundary, SLD bound, D/A/E allocation certificates) | §269 | `classical up to specialisation` | SLD/Helstrom bound (Helstrom 1976; Braunstein & Caves 1994) and Kiefer–Wolfowitz/Pukelsheim duality certificates are **classical**; §269 specialises them to finite POVM pools with explicit singular-boundary handling. Never claimed as new. |
 | **C2** (Averaged/worst-case robust allocation, noise/readout, two-stage rule) | §270 | `classical up to specialisation` | Convex averaged/minimax optimal-design duality, QFI/readout data-processing monotonicity, and two-stage adaptive tomography (Gill & Massar 2000; Mahler et al. 2013) are classical/established; §270 adds explicit fixed-setting channel non-monotonicity and finite-$N$ pilot-failure diagnostics. |
-| **C3** (Finite-shot Bayes-risk interval $L(n) \le R(n) \le U(n)$ and certified allocation optimality gap $R(n) - \min R \le U(n) - \ell$) | §274 | `not covered` | Although van Trees (Gill & Levit 1995) and linear-Bayes bounds are classical ingredients, combining them into a computable convex two-sided finite-shot Bayes-risk enclosure with a supporting-hyperplane allocation optimality certificate over noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors is not covered in the audited works (scope caveat: single qubit, $\pi_\alpha$ only, median $U/L = 1.50$, max $4.02$ at small $N$). |
+| **C3** (Finite-shot Bayes-risk interval $L(n) \le R(n) \le U(n)$ and certified allocation optimality gap $R(n) - \min R \le U(n) - \ell$) | §274 | `not covered` | Although Bayesian quantum lower bounds (Personick 1971; Lu & Tsang 2016; Rubio & Dunningham 2020), van Trees (Gill & Levit 1995), and linear-Bayes upper bounds are known individually, none of the audited works provides the computable two-sided enclosure $L(n) \le R(n) \le U(n)$ paired with the supporting-hyperplane allocation-optimality certificate $R(n) - \min R \le U(n) - \ell$ over the allocation simplex for noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors (scope caveat: single qubit, $\pi_\alpha$ only, median $U/L = 1.50$, max $4.02$ at small $N$). |
 
 ### Decision Line
 **Decision: `NARROW`** — SLD/Helstrom bounds, Fisher-information duality/equivalence certificates, and two-stage adaptive tomography (C1–C2, §269–§270) are `classical up to specialisation` and not claimed as new; L12 narrows its distinct central claim to the computable finite-shot two-sided Bayes-risk interval $L(n) \le R(n) \le U(n)$ and supporting-hyperplane allocation optimality certificate $R(n) - \min R \le U(n) - \ell$ for noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors (C3, §274), with C1–C2 retained as supporting framework and boundary diagnostics.

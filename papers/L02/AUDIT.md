@@ -89,3 +89,32 @@
 ## 4. Gap Statement
 
 General differentiable optimization frameworks (Amos & Kolter 2017; Agrawal et al. 2019; Gould et al. 2022; Blondel et al. 2022) and hypergradient analyses (Pedregosa 2016; Grazzi et al. 2020) provide modular implicit differentiation and asymptotic/contraction error bounds, but do not exploit the low-rank $q = p(p+1)/2$ structure of finite-candidate D/A/I optimal design layers. L02 specializes both the forward regularization gap ($\tau \log m$) and the backward adjoint: a Woodbury solve for moderate $q$ and a matrix-free $D$-preconditioned CG adjoint (§251) equipped with an exact-arithmetic spectral iteration bound and a computable a-posteriori feature-gradient error stopping rule.
+
+## Overlap with L01 (#2399)
+
+**Audit date:** 2026-12-28 UTC · **Evidence cutoff:** `main` at `1665085a` · **Reference:** `papers/L01/AUDIT.md` (H1–H6, merged in #2412).
+
+### O1. Claim-by-claim overlap table
+
+| L02 gate § | L01 claim (`papers/L01/AUDIT.md` H1–H6) | Relation | Disposition |
+|---|---|---|---|
+| **§248** (unregularized D-optimal KKT derivative, kinks, finite-gap support certificate) | **H1** (§248(c)), **H6** (§248(b)) | `same` | Assigned to **L01**; removed from L02's claimed contributions. L02 may only *use* (cite) L01's statement as an unregularized baseline. |
+| **§249** (entropy-regularized D-optimal layer, $\tau \log m$ gap bound, smooth Woodbury adjoint) | None (H1–H6 concern unregularized D-optimal designs) | `disjoint` | Retained in L02 (citing Nesterov 2005 for generic $\tau \log m$ smoothing and L01 for the $\tau \to 0$ baseline). |
+| **§251** (matrix-free $D$-preconditioned CG adjoint, spectral bound $K$, $\le \min(m, q+1)$ distinct eigenvalues, $E_{\text{grad}}$ stopping rule) | None | `disjoint` | Retained in L02 as the primary distinct theoretical/algorithmic contribution. |
+| **§252** (unregularized A/I-optimal differentiable layers with support/uniqueness certificate) | **H1** (§248(c) support-certificate pattern) | `uses` | Retained in L02 for linear A/I criteria; explicitly cites L01's §248(c) D-optimal certificate and does not re-claim §248. |
+| **§255** (entropy-regularized A/I-optimal layers, $\tau \log m$ gap bound, smooth adjoint) | None | `disjoint` | Retained in L02 (citing Nesterov 2005 for generic entropic smoothing). |
+
+No claim in L02 is shared with L01's distinct claims (H1 §248(c), H3 §275(a)).
+
+### O2. Closest generic frameworks (verified 2026-12-28 UTC on arXiv)
+
+| Query / Record | Verified URL | Date (UTC) | §251 spectrum bound $K$? | $\le \min(m, q+1)$ distinct eigenvalues? | A-posteriori $E_{\text{grad}}$ stopping rule? |
+|---|---|---|---|---|---|
+| **Blondel et al. (2022)**, *Efficient and Modular Implicit Differentiation* (NeurIPS 2022, `arXiv:2105.15183`) | `https://arxiv.org/abs/2105.15183` | 2026-12-28 | No (generic fixed-point / KKT Jacobian-precision bound via solution error) | No | No |
+| **Agrawal et al. (2019)**, *Differentiable Convex Optimization Layers* (NeurIPS 2019, `arXiv:1910.12430`) | `https://arxiv.org/abs/1910.12430` | 2026-12-28 | No (canonicalized cone-program differentiation via LSQR) | No | No |
+| **Amos & Kolter (2017)**, *OptNet: Differentiable Optimization as a Layer in Neural Networks* (ICML 2017, `arXiv:1703.00443`) | `https://arxiv.org/abs/1703.00443` | 2026-12-28 | No (dense QP KKT factorization) | No | No |
+| **Eisenberger et al. (2022)**, *A Unified Framework for Implicit Sinkhorn Differentiation* (CVPR 2022, `arXiv:2205.06688`; query: `"implicit differentiation" "entropy-regularized" OR "entropic" OR "Sinkhorn" OR "softmax" fixed point arXiv DOI`) | `https://arxiv.org/abs/2205.06688` | 2026-12-28 | No (implicit differentiation of entropy-regularized Sinkhorn/OT fixed points via linear solves) | No | No |
+
+### O3. Distinctness decision line
+
+**Decision: `NARROW`** — Dropping §248 (assigned to L01) and claiming neither generic implicit-function-theorem differentiation nor Nesterov's $\tau \log m$ smoothing bound as new, L02's distinct central claim is the §251 matrix-free $D$-preconditioned CG adjoint for entropy-regularized OED layers with its exact-arithmetic spectral bound $K$, $\le \min(m, q+1)$ distinct-eigenvalue count, and computable a-posteriori feature-gradient stopping rule $E_{\text{grad}}$, paired with the §249/§255 entropic D/A/I and §252 A/I layer formulations.

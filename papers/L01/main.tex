@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Under the narrowed scope of our literature audit (\texttt{papers/L01/AUDIT.md}), we present: (1)~a computable finite-gap support and uniqueness certificate (Theorem~\ref{thm:cert}, gate~\S248(c)) using Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ and a singular-value margin test on the symmetric rank-one basis; (2)~an explicit $p=2, m=3$ $C^1$ counterexample showing that even the unique optimal information matrix $M^*(t)$ can lack a directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}, gate~\S275(a)); and (3)~D-optimal specializations for one-sided directional derivatives under linear independence of active rank-one matrices (\textbf{[UNVERIFIED]} distinctness vs.\ classical LICQ+SSOSC sensitivity pending \texttt{[Math]~\#2400}, Theorem~\ref{thm:directional}, gate~\S278(a)), a one-solve bordered adjoint (Proposition~\ref{prop:adjoint}, gate~\S278(c)), and a perturbation error bound with the negative caveat that float64 gap alone cannot certify $d_i = p$ or $w_i^* = 0$ (Proposition~\ref{prop:fp-caveat}, gate~\S278(d)).
+Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Under the narrowed scope of our literature audit (\texttt{papers/L01/AUDIT.md}), the paper's distinct contributions are: (1)~a computable finite-gap support and uniqueness certificate (H1, Theorem~\ref{thm:cert}, gate~\S248(c)) using Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ and a singular-value margin test on the symmetric rank-one basis; and (2)~an explicit $p=2, m=3$ $C^1$ counterexample showing that even the unique optimal information matrix $M^*(t)$ can lack a directional derivative at $t=0$ (H3, Proposition~\ref{prop:counterexample}, gate~\S275(a)). For completeness, we also state---without claiming as new---D-optimal specialisations of classical sensitivity results (gate~\S278(a)--(d)): one-sided directional derivatives under linear independence of active rank-one matrices (Theorem~\ref{thm:directional}), a one-solve bordered adjoint (Proposition~\ref{prop:adjoint}), and a perturbation error bound paired with the negative caveat that float64 gap alone cannot certify $d_i = p$ or $w_i^* = 0$ (Proposition~\ref{prop:fp-caveat}).
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -37,9 +37,9 @@ Embedding an approximate D-optimal experimental design solver inside a different
 
 In practice, however, an approximate solver returns only a positive-gap iterate $w$, and parametric families routinely pass through degenerate regimes where candidate supports merge or enter the active set. While gap-based elimination of non-optimal support points is classical \cite{pronzato2003removing,harman2007improvements}, and general directional differentiability without strict complementarity is treated in parametric nonlinear programming \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation}, this draft focuses on the narrowed, D-optimal-specific contributions audited in \texttt{papers/L01/AUDIT.md}:
 \begin{enumerate}
-\item \textbf{Computable exact-support/uniqueness certificate (Section~\ref{sec:cert}, gate~\S248(c)):} a finite-gap Lambert-$W$ enclosure and singular-value test certifying that $S$ is the exact support of the unique optimum $w^*$ from an approximate iterate $w$.
-\item \textbf{$C^1$ non-differentiability counterexample (Section~\ref{sec:degenerate}, gate~\S275(a)):} an explicit $p=2, m=3$ $C^1$ family where $M^*(t)$ has no directional derivative at $t=0$.
-\item \textbf{Degenerate D-optimal specializations and float64 caveats (Section~\ref{sec:directional}, gate~\S278):} the explicit quadratic-program characterization under linear independence (\textbf{[UNVERIFIED]} distinctness vs.\ Robinson/Jittorntrum pending \texttt{[Math]~\#2400}), its one-solve adjoint on the active ray face, and an error-propagation bound alongside the impossibility of certifying $d_i = p$ or $w_i^* = 0$ from a positive float64 gap alone.
+\item \textbf{Computable exact-support/uniqueness certificate (H1, Section~\ref{sec:cert}, gate~\S248(c)):} a finite-gap Lambert-$W$ enclosure and singular-value test certifying that $S$ is the exact support of the unique optimum $w^*$ from an approximate iterate $w$ (distinct contribution).
+\item \textbf{$C^1$ non-differentiability counterexample (H3, Section~\ref{sec:degenerate}, gate~\S275(a)):} an explicit $p=2, m=3$ $C^1$ family where $M^*(t)$ has no directional derivative at $t=0$ (distinct contribution).
+\item \textbf{Degenerate D-optimal specialisations (stated, not claimed; Section~\ref{sec:directional}, gate~\S278(a)--(d)):} D-optimal specialisations of classical results---the quadratic-program characterisation under linear independence (specialising Robinson's strong regularity), its one-solve adjoint on the active ray face, and an error-propagation bound alongside the impossibility of certifying $d_i = p$ or $w_i^* = 0$ from a positive float64 gap alone.
 \end{enumerate}
 
 \section{Setting and Classical KKT Baseline}\label{sec:setting}
@@ -94,22 +94,24 @@ Writing $s = w_1 + w_3$, $z = w_3$, and $a = 1 + h(t)$, direct expansion gives $
 
 At a degenerate optimum $w^*$ ($S_+ \subsetneq S_0$), assume linear independence (\textbf{LI}) of $\{A_i : i \in S_0\}$ in $\Sym(p)$. Let $R = M(w^*)^{-1}$ and $B = \sum_i w_i^* \dot{A}_i$.
 
-\begin{theorem}[One-sided directional derivative QP under (LI); gate~\S278(a) \textbf{[UNVERIFIED]}]\label{thm:directional}
-\textbf{[UNVERIFIED]} (Distinctness from Robinson \cite{robinson1980strongly} / Jittorntrum \cite{jittorntrum1984solution} / Bonnans--Shapiro \cite{bonnans2000perturbation} awaits Architect verification of \texttt{[Math]~\#2400}; mathematical validity is verified in gate~\S278(e).) Under (LI), for small $t \ge 0$ the optimal weights are unique, and the right derivative $\dot{w}$ at $t = 0^+$ exists and is the unique minimizer of
+LICQ holds at every point of $\Delta_m$, and (LI) is equivalent to Robinson's strong second-order sufficient condition at $(w^*, p, \mu)$ ([Math]~\#2400, Q1). Theorem~\ref{thm:directional} is therefore a specialisation of Robinson's strong-regularity theory \cite{robinson1980strongly,dontchev2009implicit} that needs only $f_i \in C^1$ in $\theta$ ([Math]~\#2400, Q2); we state it for completeness and do not claim it as new.
+
+\begin{theorem}[One-sided directional derivative under (LI); specialisation of strong regularity, gate~\S278(a)]\label{thm:directional}
+Under (LI), for small $t \ge 0$ the optimal weights are unique, and the right derivative $\dot{w}$ at $t = 0^+$ exists and is the unique minimizer of
 \begin{equation}\label{eq:qp}
 \min_u \;\; \tfrac{1}{2} u^\top H u - b^\top u \quad \text{s.t.} \quad \sum_{i \in S_0} u_i = 0,\;\; u_i \ge 0 \;\; (i \in S_0 \setminus S_+),\;\; u_i = 0 \;\; (i \notin S_0),
 \end{equation}
 where $H_{ij} = (f_i^\top R f_j)^2$ and $b_i = 2 \dot{f}_i^\top R f_i - f_i^\top R B R f_i$. Moreover, $\dot{M} = B + \sum_i \dot{w}_i A_i$, and $H \succ 0$ on $S_0$ is equivalent to (LI).
 \end{theorem}
 
-\begin{proposition}[One-solve bordered adjoint; gate~\S278(c) \textbf{[UNVERIFIED]}]\label{prop:adjoint}
-\textbf{[UNVERIFIED]} (Depends on Theorem~\ref{thm:directional} / \texttt{[Math]~\#2400}.) Let $J = S_+ \cup \{i : \dot{w}_i > 0\}$. For a scalar loss with symmetric gradient $G = \partial \ell / \partial M$, solving one linear system
+\begin{proposition}[One-solve bordered adjoint; gate~\S278(c)]\label{prop:adjoint}
+Let $J = S_+ \cup \{i : \dot{w}_i > 0\}$. For a scalar loss with symmetric gradient $G = \partial \ell / \partial M$, solving one linear system
 \begin{equation*}
 \begin{pmatrix} H_{JJ} & \mathbf{1} \\ \mathbf{1}^\top & 0 \end{pmatrix}
 \begin{pmatrix} z \\ \eta \end{pmatrix}
 = \begin{pmatrix} a_J \\ 0 \end{pmatrix}, \qquad a_i = f_i^\top G f_i,
 \end{equation*}
-yields the directional derivative $\tr(G B) + z^\top b_J$. Under strict complementarity of the QP \eqref{eq:qp}, $J$ is the support along the ray and this solve yields a limiting gradient.
+yields the directional derivative $\tr(G B) + z^\top b_J$. Under strict complementarity of the QP \eqref{eq:qp}, $J$ is the support along the ray and this solve yields a limiting gradient. This is ordinary adjoint sensitivity specialised to the D-optimal Gram block once $J$ is known; identifying $J$ requires $\dot w$ from Theorem~\ref{thm:directional}.
 \end{proposition}
 
 \begin{proposition}[Float64 non-certifiability and perturbation bound; gate~\S278(d)]\label{prop:fp-caveat}
@@ -132,7 +134,7 @@ Classical optimal design theory \cite{kiefer1960equivalence,kiefer1974general,si
 
 \paragraph{Limitations.}
 (1)~In IEEE~754 float64, Theorem~\ref{thm:cert} holds up to rounding (a rigorous machine proof requires outward rounding of $g, a, b, \sigma_{\min}(T)$), and by Proposition~\ref{prop:fp-caveat} float64 cannot certify $d_i = p$ or $w_i^* = 0$ for degenerate active sets.
-(2)~The distinctness of Theorem~\ref{thm:directional} (H2) and Proposition~\ref{prop:adjoint} (H4) relative to Robinson's strong regularity and Jittorntrum's QP is \textbf{[UNVERIFIED]} pending Architect verification of \texttt{[Math]~\#2400}.
+(2)~Theorem~\ref{thm:directional} and Proposition~\ref{prop:adjoint} specialise classical results; the theorem numbers and pages in \cite{robinson1980strongly,jittorntrum1984solution} were not verified from the sources (see \texttt{AUDIT.md}).
 (3)~Four paywalled classical references \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation} could not be opened directly in this environment for verbatim theorem/page quotation and are marked \texttt{NOT\_VERIFIED} in \texttt{papers/L01/AUDIT.md}.
 (4)~Overlap with L02 (entropy-regularized / smooth layers) is deferred to a separate audit.
 

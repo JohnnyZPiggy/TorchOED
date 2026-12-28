@@ -1,7 +1,7 @@
 # L13 — Bayesian Causal Effect Estimation and Allocation Guarantees in Linear-Gaussian SCMs
 
-**Status:** Maturity **M0** (target **M1** at review; **M2** only if the `NARROW` distinctness decision in `AUDIT.md` is accepted and verified).
-**Evidence cutoff:** `main` at `ce4c1e643a93bb26009e6a8c926f47466e9ab0ec` (2026-12-27 UTC).
+**Status:** Maturity **M2** (audit PR #2413 `863134d6`); **complete short draft** written in `papers/L13/main.tex` / `main.pdf` (#2416, target **M5** at Architect review).
+**Evidence cutoff:** `main` at `48e73636ef6b3e2f373e60d6082a4c0371648546` (after #2413 `863134d6`; 2026-12-28 UTC).
 **Scope distinction:** L13 targets **causal effect estimation** ($\theta = \text{total effect}$ on a known DAG) under finite intervention budgets, *not* the L11 graph-information surrogate ratios for structure discrimination.
 
 ## Frozen Evidence Map (E1, #2405)
@@ -21,3 +21,12 @@
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
 - **Decision:** `NARROW` — NIG conjugacy (C1, §279) is classical up to specialisation; L13 narrows its distinct central claim to the finite-budget Bayes-risk structural characterization (C2, §280) and the exact-moment genie lower bound with its certified simplex convex program (C3, §282) for causal effect estimation on known linear-Gaussian DAGs.
+
+## Manuscript Map (`papers/L13/main.tex`, #2416)
+- **§1 Introduction:** Problem statement, two distinct contributions (§280, §282), classical baseline (§279), positioning vs. submodular structure learning (Ghassami et al. 2018; Agrawal et al. 2019) and submodularity-ratio literature (Das & Kempe 2011; Bian et al. 2017; no $(\gamma,\alpha)$ guarantee claimed for $R(n)$).
+- **§2 Setting, Notation, and Classical NIG Baseline:** Linear-Gaussian SCM on known DAG, Definition~\ref{def:risk} ($R(n)$), Proposition~\ref{prop:nig} (classical up to specialisation, §279(a)–(d) and §272(d)), §279(e) exact rational chain oracle.
+- **§3 Structure of the Finite-Budget Bayes Risk (§280):** Proposition~\ref{prop:estimators} (§280(a)), Theorem~\ref{thm:structure} (§280(b) monotonicity & neither-submodular-nor-supermodular counterexample), Proposition~\ref{prop:poisson} (§280(c) Poisson relaxation gradient & non-convexity), Proposition~\ref{prop:linearization} (§280(d) Q3 partial: prior-mean linearization degeneracy, two-edge identity, Jensen inequality; no general $v$ vs. $R$ ordering claimed).
+- **§4 Genie Lower Bound and Certified Simplex Allocation (§282):** Theorem~\ref{thm:genie} (§282(a) $B(n) \le R(n)$), Proposition~\ref{prop:moments} (§282(b) exact rational path-incidence moments), Theorem~\ref{thm:convex} (§282(c) rotated-cone convex program $B^*(N)$ and supporting-hyperplane certificate).
+- **§5 Numerical Evidence:** §280(e) and §282(d) chain and five-node DAG oracles; merged known-noise workflow report (`reports/p16-effect-workflow/summary.md`, calibration, coverage, adaptive vs. uniform/observational).
+- **§6 Limitations and Negative Results:** Known DAG, linear-Gaussian SCM, observational-beats-adaptive on P16-C1/C2, $B/R$ Jensen gap, §280(d) partial status, no adaptive guarantee beyond report.
+- **§7 Related Work:** 16 verified references from `AUDIT.md` / `references.bib`.

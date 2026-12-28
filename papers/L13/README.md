@@ -2,7 +2,7 @@
 
 **Status:** Maturity **M2** (audit PR #2413 `863134d6`); **complete short draft** written in `papers/L13/main.tex` / `main.pdf` (#2416, target **M5** at Architect review).
 **Evidence cutoff:** `main` at `48e73636ef6b3e2f373e60d6082a4c0371648546` (after #2413 `863134d6`; 2026-12-28 UTC).
-**Scope distinction:** L13 targets **causal effect estimation** ($\theta = \text{total effect}$ on a known DAG) under finite intervention budgets, *not* the L11 graph-information surrogate ratios for structure discrimination.
+**Scope distinction:** L13 targets **causal effect estimation** ($\theta = \text{total effect}$ on a known DAG) under finite intervention budgets, *not* the L11 graph-information surrogate ratios for structure discrimination. Contributions **C2 (§280)** and **C3 (§282)** are proved in the **known-noise** model of Definition `def:risk`; the NIG Proposition (**C1, §279**) is a classical unknown-noise baseline to which C2 and C3 are **not** extended.
 
 ## Frozen Evidence Map (E1, #2405)
 
@@ -29,4 +29,4 @@
 - **§4 Genie Lower Bound and Certified Simplex Allocation (§282):** Theorem~\ref{thm:genie} (§282(a) $B(n) \le R(n)$), Proposition~\ref{prop:moments} (§282(b) exact rational path-incidence moments), Theorem~\ref{thm:convex} (§282(c) rotated-cone convex program $B^*(N)$ and supporting-hyperplane certificate).
 - **§5 Numerical Evidence:** §280(e) and §282(d) chain and five-node DAG oracles; merged known-noise workflow report (`reports/p16-effect-workflow/summary.md`, calibration, coverage, adaptive vs. uniform/observational).
 - **§6 Limitations and Negative Results:** Known DAG, linear-Gaussian SCM, observational-beats-adaptive on P16-C1/C2, $B/R$ Jensen gap, §280(d) partial status, no adaptive guarantee beyond report.
-- **§7 Related Work:** 16 verified references from `AUDIT.md` / `references.bib`.
+- **§7 Related Work:** 19 verified references from `AUDIT.md` / `references.bib`.

@@ -40,4 +40,5 @@
 
 ```bash
 cd papers/L01 && latexmk -pdf main.tex
+cd papers/L01/submission && latexmk -pdf main.tex
 ```

@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\sloppy
+
+\title{Computable Finite-Shot Bayes-Risk Enclosures and Certified Measurement Allocation for Noisy Single-Qubit Tomography}
+\author{[HUMAN: author names and affiliations]}
+\date{Evidence cutoff: \texttt{main} at \texttt{48e73636} (after \#2414 \texttt{e9c20a0f}; complete short draft, December 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Choosing how to allocate a finite budget of $N$ measurement shots across noisy positive-operator-valued measures (POVMs) for quantum state estimation is typically guided by asymptotic Fisher information or heuristic sequential Bayesian rules that carry no finite-shot optimality certificate. Under the narrowed scope of our literature audit (\texttt{papers/L12/AUDIT.md}), this paper's distinct contribution is a computable finite-shot two-sided Bayes-risk enclosure $L(n) \le R(n) \le U(n)$---combining a van Trees lower bound $L(n)$ and a linear-Bayes upper bound $U(n)$---together with a supporting-hyperplane allocation optimality certificate $R(n) - \min_{n'} R(n') \le U(n) - \ell$ over the shot-allocation simplex for noisy two-outcome single-qubit measurements under isotropic polynomial priors $\pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ ($\alpha > 1$; Section~\ref{sec:main}, gate~\S274, PROVED). For completeness, we state---as supporting framework, classical up to specialisation, and not claimed as new---the POVM Fisher information, symmetric logarithmic derivative (SLD) bound, D/A/E allocation certificates, noisy robust allocation, and two-stage rule (Section~\ref{sec:setting}, gates~\S269--\S270, PROVED). Exact finite-shot gate oracles (Section~\ref{sec:example}) and measured framework simulations (Section~\ref{sec:numerics}) document both certified behaviour and finite-sample limitations.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In finite-shot single-qubit state estimation, an experimenter distributes $N = \sum_{s=1}^S n_s$ measurement shots across a finite pool of settings $s \in \{1,\dots,S\}$, each subject to channel noise and readout error, and estimates the Bloch vector $r \in \R^3$ ($\|r\| \le 1$) under squared-error loss $\|\hat{r} - r\|^2$. While the posterior mean minimises the Bayes risk $R(n)$ for a given allocation $n = (n_1,\dots,n_S)$ \cite{blume2010optimal}, evaluating $R(n)$ directly requires summing over exponentially many outcome histograms, and asymptotic Fisher criteria do not certify finite-$N$ suboptimality.
+
+Much of the surrounding machinery is classical: the SLD quantum Cram\'{e}r--Rao bound $F_s \preceq J$ \cite{helstrom1976quantum,braunstein1994statistical,paris2009quantum}, convex D/A/E optimal-design duality certificates \cite{kiefer1960equivalence,pukelsheim2006optimal}, asymptotically optimal two-stage qubit tomography \cite{gill2000state,mahler2013adaptive}, the multivariate van Trees inequality \cite{gill1995applications}, and one-sided Bayesian quantum lower bounds \cite{personick1971application,lu2016quantum,rubio2020bayesian}. Consistent with \texttt{papers/L12/AUDIT.md}, none of these classical results is claimed as new. Instead, our narrowed distinct contribution is:
+\begin{itemize}
+\item \textbf{Computable finite-shot Bayes-risk enclosure and allocation certificate (Section~\ref{sec:main}, gate~\S274, PROVED):} for noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors ($\alpha > 1$), convex lower and upper bounds $L(n) \le R(n) \le U(n)$ paired with the supporting-hyperplane certificate $R(n) - \min_{\sum n'_s = N} R(n') \le U(n) - \ell$ over the allocation simplex.
+\end{itemize}
+Gates~\S269--\S270 are stated in Section~\ref{sec:setting} solely as the supporting Fisher/noise framework (classical up to specialisation) and as context for the boundary diagnostics and measured simulations in Section~\ref{sec:numerics}.
+
+\section{Setting, Notation, and Classical Framework (\S269--\S270)}\label{sec:setting}
+
+Let $\rho(\theta) \in \C^{d\times d}$ ($\rho \succeq 0$, $\tr\rho = 1$) be $C^1$ in $\theta \in \R^k$. A measurement setting $s \in \{1,\dots,S\}$ is a POVM $\{E_{s,o}\}_o$ ($E_{s,o} \succeq 0$, $\sum_o E_{s,o} = I$) with outcome probabilities $p_{s,o} = \tr(\rho E_{s,o})$ and derivatives $g_{s,o,a} = \operatorname{Re}\tr(E_{s,o}\partial_a \rho)$. For a single qubit ($d=2, k=3$), $\rho(r) = \tfrac{1}{2}(I + r \cdot \sigma)$ with Bloch vector $r \in \R^3$, $\|r\| \le 1$. After a known quantum channel $\mathcal{N}$ and column-stochastic readout matrix $C$, each two-outcome single-qubit setting has affine probability $p_s(r) = a_s + b_s \cdot r \in [0,1]$ on the Bloch ball. Given an isotropic prior $\pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ ($\alpha > 1$) on $\|r\| \le 1$ and integer shot counts $n = (n_1,\dots,n_S)$ with $\sum_s n_s = N$, let $R(n) := \E_{\pi_\alpha, D}[\|\hat{r}_{\mathrm{Bayes}}(D) - r\|^2]$ denote the Bayes risk of the posterior mean.
+
+We state the asymptotic Fisher and noisy-allocation framework of gates~\S269--\S270 as \emph{classical up to specialisation} (not claimed as new).
+
+\begin{proposition}[POVM Fisher information, SLD bound, and D/A/E certificates; classical up to specialisation, \cite{helstrom1976quantum,braunstein1994statistical,paris2009quantum,gill2000state,kiefer1960equivalence,pukelsheim2006optimal}, gate~\S269(a)--(d), PROVED]\label{prop:fisher}
+\begin{enumerate}
+\item[(a)] The classical Fisher matrix of setting $s$ is $F_s = \sum_{o:\, p_{s,o} > 0} g_{s,o} g_{s,o}^\top / p_{s,o}$, and for independent fixed counts $N\xi_s$, $F(\xi) = N\sum_s \xi_s F_s$. At a one-sided boundary where $p_{s,o}=0$ with $g_{s,o}\neq 0$, no finite Fisher matrix exists (implementations must raise, never clamp); any float64 threshold for $p_{s,o}=0$ is a numerical convention, not a certificate.
+\item[(b)] With the SLD matrix $J_{ab} = \sum_{i,j:\, \lambda_i + \lambda_j > 0} 2\operatorname{Re}(\overline{D}_{a,ij} D_{b,ij})/(\lambda_i + \lambda_j)$ (vanishing kernel--kernel block), $F_s \preceq J$ and $F(\xi) \preceq NJ$. For a full-rank qubit, $J = I + rr^\top/(1-\|r\|^2)$ and $J^{-1} = I - rr^\top$; any strictly positive allocation over Pauli $X, Y, Z$ satisfies $J - F(\xi) \succ 0$ ($N=1$).
+\item[(c)] For $M = \sum_s \xi_s F_s \succ 0$, setting $\psi_s = \tr(M^{-1}F_s)/k$ (D), $\tr(M^{-2}F_s)/\tr M^{-1}$ (A), or $\tr(Q F_s)/\lambda_{\min}(M)$ (E, with $Q \succeq 0$, $\tr Q = 1$ on the minimum eigenspace) satisfies $\sum_s \xi_s \psi_s = 1$ and certifies efficiency $\ge 1/\max_s \psi_s$ (not outward-rounded in float64).
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Robust noisy allocation, channel non-monotonicity, and two-stage rule; classical up to specialisation, \cite{gill2000state,mahler2013adaptive,pukelsheim2006optimal}, gate~\S270(a)--(d), PROVED]\label{prop:robust}
+\begin{enumerate}
+\item[(a)] Over scenarios $l \in \{1,\dots,L\}$ with convex objectives $\phi_l(\xi) \in \{\tr M_l(\xi)^{-1}, -\log\det M_l(\xi)\}$ and gradients $g_{ls}$, the averaged gap satisfies $0 \le \Phi(\xi) - \min\Phi \le \sum_s \xi_s \bar{g}_s - \min_s \bar{g}_s$ ($\bar{g}_s = \sum_l \omega_l g_{ls}$), and the worst-case gap satisfies, for every $\lambda \in \Delta_L$,
+\begin{equation}\label{eq:wc-cert}
+0 \le \max_l \phi_l(\xi) - \min_{\xi'} \max_l \phi_l(\xi') \le \Bigl[\max_l \phi_l(\xi) - \sum_l \lambda_l \phi_l(\xi)\Bigr] + \Bigl[\sum_s \xi_s \bar{g}_s - \min_s \bar{g}_s\Bigr], \quad \bar{g}_s = \sum_l \lambda_l g_{ls},
+\end{equation}
+where the first (complementarity) bracket is nonnegative and must not be dropped.
+\item[(b)] Readout post-processing $p'' = C p$ satisfies $F'' \preceq F'$, and quantum channels satisfy $J(\mathcal{N}(\rho)) \preceq J(\rho)$. \emph{Boundary warning:} the classical information of a \emph{fixed} setting can increase under a channel---for $r = (0,0,t)$ and Pauli $X$, $F_X = 0$ noiselessly, whereas full dephasing along $(1,0,1)/\sqrt{2}$ yields $1/(4 - t^2) > 0$.
+\item[(c)] For Pauli $X,Y,Z$, a two-stage rule with pilot $n_0 = N^a$ ($a \in (0,1)$) and plug-in $\xi_i \propto (1-\hat{r}_i^2)^{1/2}$ achieves $N\E\|\hat{r}-r\|^2 \to (\sum_i (1-r_i^2)^{1/2})^2 = \min_\xi \tr M_r(\xi)^{-1}$ pointwise for every interior $r$ (asymptotic, not uniform near $\|r\|=1$). At $r = (0.6, 0, 0.7)$ (limit $6.321$, OBSERVED), $a=0.5$ gives $42.4$ at $N=10^3$ and $6.34$ at $N=10^5$, whereas $a=0.3$ still gives $1183$ at $N=10^7$. % src: docs/P17_GATE.md@L20
+\end{enumerate}
+\end{proposition}
+
+\section{Main Result: Finite-Shot Bayes-Risk Enclosure and Certificate (\S274)}\label{sec:main}
+
+We now present L12's distinct contribution: computable two-sided finite-shot Bayes-risk bounds and a simplex optimality certificate for noisy two-outcome single-qubit measurements under $\pi_\alpha$.
+
+\begin{theorem}[Two-sided finite-shot Bayes-risk enclosure; gate~\S274(a)--(c), PROVED]\label{thm:enclosure}
+Let $r \sim \pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ on the unit Bloch ball with $\alpha > 1$, and let each two-outcome setting $s \in \{1,\dots,S\}$ have affine outcome probability $p_s(r) = a_s + b_s \cdot r \in [0,1]$ after channel and readout noise. Then:
+\begin{enumerate}
+\item[(a)] \emph{Prior constants:} $\Var(r) = \frac{1}{2\alpha + 5} I_3$, the prior Fisher information is $J_\pi = j I_3$ with $j = \frac{2\alpha(\alpha + 3/2)}{\alpha - 1}$ (finite iff $\alpha > 1$), and for any unit vector $e \in \R^3$, $t = e \cdot r$ has density $(1 - t^2)^{\alpha + 1} / B(\tfrac{1}{2}, \alpha + 2)$ on $(-1, 1)$.
+\item[(b)] \emph{van Trees lower bound:} Defining the prior-averaged Fisher matrix
+\begin{equation}\label{eq:fbar}
+\bar{F}_s := \E_{\pi_\alpha}[F_s(r)] = b_s b_s^\top\,\E\!\left[\frac{1}{(a_s + \|b_s\| t)(1 - a_s - \|b_s\| t)}\right],
+\end{equation}
+every allocation $n = (n_1,\dots,n_S)$ satisfies
+\begin{equation}\label{eq:lower}
+R(n) \ge L(n) := \tr\Bigl(j I_3 + \sum_{s=1}^S n_s \bar{F}_s\Bigr)^{-1},
+\end{equation}
+which is convex in $n$. For ideal Pauli settings, $\bar{F}_s = \frac{\alpha + 3/2}{\alpha + 1} e_s e_s^\top$. In general, substituting $t = \sin\varphi$ yields weight $\cos^{2\alpha + 3}\varphi\, d\varphi$ on $(-\pi/2, \pi/2)$, for which the weight-normalised midpoint rule converges rapidly (including pure-state boundaries).
+\item[(c)] \emph{Linear-Bayes upper bound:} Setting $d_s := \E_{\pi_\alpha}[p_s(r)(1 - p_s(r))] = a_s(1 - a_s) - \frac{\|b_s\|^2}{2\alpha + 5}$ (omitting uninformative settings with $d_s = 0$), the best affine estimator from the observed outcome frequencies has Bayes risk
+\begin{equation}\label{eq:upper}
+R(n) \le U(n) := \tr\Bigl((2\alpha + 5) I_3 + \sum_{s=1}^S n_s \frac{b_s b_s^\top}{d_s}\Bigr)^{-1},
+\end{equation}
+which is convex in $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part~(a) follows by direct integration in spherical coordinates on the unit ball in $\R^3$ (integrability of $\|\nabla \log \pi_\alpha\|^2 \pi_\alpha$ requires $\alpha > 1$). Part~(b) applies the multivariate van Trees inequality \cite{gill1995applications} to the posterior mean (with $\pi_\alpha$ vanishing on the boundary $\|r\|=1$) using $\E[F(n; r)] = \sum_s n_s \bar{F}_s$. Part~(c) evaluates the exact MSE of the minimum-MSE affine estimator of $r$ from the empirical frequencies $\hat{p}_s$, whose mean is $a_s + b_s \cdot r$ and conditional variance is $p_s(1-p_s)/n_s$, giving $\E[\Var(\hat{p}_s \mid r)] = d_s/n_s$; because the posterior mean minimises Bayes risk over all estimators, $R(n) \le U(n)$. Convexity of $L$ and $U$ follows from convexity of $H \mapsto \tr(H^{-1})$ on $H \succ 0$. See gate~\S274(a)--(c).
+\end{proof}
+
+\begin{theorem}[Supporting-hyperplane allocation optimality certificate; gate~\S274(d), PROVED]\label{thm:cert}
+Let $m \ge 0$ be any continuous allocation with $\sum_{s=1}^S m_s = N$, let $H(m) = j I_3 + \sum_s m_s \bar{F}_s$, and let $g = \nabla L(m)$ have coordinates $g_s = -\tr(H(m)^{-1} \bar{F}_s H(m)^{-1})$. Define
+\begin{equation}\label{eq:cert-l12}
+\ell(m) := L(m) + N \min_{s} g_s - \sum_{s=1}^S m_s g_s.
+\end{equation}
+Then $\ell(m) \le L(n') \le R(n')$ for every feasible allocation $n'$ with $\sum_s n'_s = N$, and therefore for every feasible allocation $n$,
+\begin{equation}\label{eq:opt-gap}
+R(n) - \min_{\sum_s n'_s = N} R(n') \le U(n) - \ell(m).
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By convexity of $L$, $L(n') \ge L(m) + g \cdot (n' - m) \ge L(m) + N \min_s g_s - g \cdot m = \ell(m)$ for all $n' \ge 0$ with $\sum_s n'_s = N$. Combining $\ell(m) \le \min_{n'} L(n') \le \min_{n'} R(n')$ with $R(n) \le U(n)$ yields~\eqref{eq:opt-gap}. Both $\min L$ and $\min U$ are $\tr(h I_3 + \sum_s \xi_s A_s)^{-1}$ over the simplex. See gate~\S274(d).
+\end{proof}
+
+\begin{remark}[Non-vanishing relative gap and scope exclusions; gate~\S274(d),(f)]\label{rem:scope}
+The certified gap $U(n) - \ell(m)$ does not vanish relative to $R(n)$ in general: for ideal Pauli settings, $U/L \to (\E[1/(1-t^2)])(\E[1-t^2]) > 1$ as $N \to \infty$. Explicitly \emph{not claimed} (gate~\S274(f)): priors other than $\pi_\alpha$, multi-qubit systems, or a closed-form expression for $\bar{F}_s$ under general noise.
+\end{remark}
+
+\section{Exact Finite-Shot Example and Verification (\S274(e)--(f))}\label{sec:example}
+
+Consider $\alpha = 2$ with ideal Pauli settings $X, Y, Z$ (gate~\S274(e), PROVED). By symmetry, the uniform allocation is optimal for both $L$ and $U$.
+\begin{itemize}
+\item At $n = (10, 10, 10)$ ($N = 30$), exact rational arithmetic gives $L(n) = 9/77 \approx 0.116883$ and $U(n) = 4/27 \approx 0.148148$, while exact summation over all $11^3$ outcome histograms gives $R(n) = 0.147532839963504880503765$, confirming $L < R < U$. % src: docs/P17_GATE.md@L30
+\item At $N = 300$ with $n = (100, 100, 100)$, $L(n) = 0.022959183673469$ and $U(n) = 0.024691358024691$ ($U/L \approx 1.075$). % src: docs/P17_GATE.md@L30
+\item In the Architect's 50-case verification ($\alpha \in \{1.2, 1.5, 2, 3, 5\}$; ideal, rotated, and amplitude-damping channels with depolarizing and readout error; $N \le 12$), $L \le R \le U$ held across all $724$ enumerated allocations and the certificate~\eqref{eq:opt-gap} held across all $553$ allocations against the best integer allocation with $0$ violations; the ratio $U/L$ had median $1.50$ and maximum $4.02$, showing that the enclosure can be wide at small $N$. % src: docs/P17_GATE.md@L31
+\end{itemize}
+All gate oracles and quadrature checks are exercised in \texttt{tests/test\_quantum\_finite\_shots\_274.py} (alongside \texttt{test\_quantum\_269.py} and \texttt{test\_quantum\_robust\_270.py} for the framework).
+
+\section{Numerical Evidence for the Supporting Framework (MEASURED)}\label{sec:numerics}
+
+All figures in this section are \emph{measured} float64 simulations from merged CPU reports (AMD Ryzen~7~4800H, Python~3.14.6, PyTorch~2.15.0+cpu); they illustrate the supporting framework of Section~\ref{sec:setting}, not new claims beyond \S274.
+
+\subsection{Noisy Robust Allocation (\texttt{reports/p17-noisy-allocation/summary.md})}
+
+Across six single-qubit scenario families ($z$ and \texttt{tilt}, noise levels none, $(0.1, 0.02)$, and $(0.3, 0.05)$), worst-case robust allocation yields small improvements over \texttt{uniform}---$0.3\%$ to $3.1\%$ in worst-case $\tr M^{-1}$ (and up to $6.8\%$ on average with \texttt{average})---while \texttt{nominal} allocation is \emph{worse} than \texttt{uniform} in the worst case on \texttt{tilt} at every noise level (e.g.\ $6.703107$ vs.\ $6.570000$ noiseless; $15.408107$ vs.\ $15.213943$ at $(0.3, 0.05)$). % src: reports/p17-noisy-allocation/summary.md@L7-L12,L22
+In 20\,000-repetition simulations at $N = 3000$ (Table~\ref{tab:noisy}), unbiased noisy linear inversion matches exact inverse-Fisher $N\cdot\text{MSE}$ within sampling error, whereas ignoring noise produces large bias $\|\Delta\| \approx 0.09$--$0.16$ and $N\cdot\text{MSE} \approx 32$--$81$. % src: reports/p17-noisy-allocation/summary.md@L16-L19,L23
+
+\begin{table}[h]
+\centering
+\caption{MEASURED noisy single-qubit estimation at $N = 3000$ (20\,000 reps, \texttt{reports/p17-noisy-allocation/summary.md}).}
+\label{tab:noisy}
+\small
+\begin{tabular}{rllrrrr}
+\toprule
+State & Policy & Counts & Exact $N\cdot\text{MSE}$ & Sim $N\cdot\text{MSE} \pm \text{SE}$ & Naive bias $\|\Delta\|$ & Naive $N\cdot\text{MSE}$ \\
+\midrule
+11 & uniform & $[1000,1000,1000]$ & $10.1568$ & $10.1957 \pm 0.0623$ & $0.1574$ & $81.3$ \\ % src: reports/p17-noisy-allocation/summary.md@L16
+11 & worst   & $[1130,1099,771]$  & $9.8957$  & $9.8736 \pm 0.0577$  & $0.1575$ & $81.1$ \\ % src: reports/p17-noisy-allocation/summary.md@L17
+ 0 & uniform & $[1000,1000,1000]$ & $9.7572$  & $9.7497 \pm 0.0621$  & $0.0928$ & $32.6$ \\ % src: reports/p17-noisy-allocation/summary.md@L18
+ 0 & worst   & $[1130,1099,771]$  & $9.2433$  & $9.2391 \pm 0.0567$  & $0.0930$ & $32.3$ \\ % src: reports/p17-noisy-allocation/summary.md@L19
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Single-Qubit Two-Stage and Two-Qubit Werner Tomography (\texttt{reports/p17-tomography/summary.md})}
+
+In 2000-replicate single-qubit simulations:
+\begin{itemize}
+\item On $r_a = (0.3, -0.2, 0.5)$, the maximum asymptotic A-optimal gain over \texttt{uniform} is $0.3\%$ ($\tr F_A^{-1} = 7.8387$ vs.\ $\tr F_U^{-1} = 7.8600$ at $\eta=0$; $9.9544$ vs.\ $9.9711$ at $\eta=0.1$), and \texttt{two\_stage} does not beat \texttt{uniform} beyond $2\,\text{SE}$ in any cell ($-0.3\sigma$ to $+1.1\sigma$). % src: reports/p17-tomography/summary.md@L6-L11,L25
+\item On the high-purity state $r_b = (0, 0, 0.95)$, \texttt{two\_stage} beats \texttt{uniform} beyond $2\,\text{SE}$ in all three noise-free cells ($+3.8\sigma$ at $N=300$, $+5.3\sigma$ at $N=3000$, $+7.2\sigma$ at $N=30\,000$ raw) and under depolarizing noise $\eta = 0.1$ at $N = 3000$ ($+4.3\sigma$ raw in table, $+4.4\sigma$ summary) and $N = 30\,000$ ($+2.6\sigma$), whereas at $\eta=0.1, N=300$ the difference is $+0.7\sigma$ raw; at $N=300$, $11\%$--$37\%$ of raw linear estimates fall outside the Bloch ball ($\|\hat{r}\| > 1$). % src: reports/p17-tomography/summary.md@L12-L17,L26-L27
+\end{itemize}
+On the two-qubit Werner state ($p = 0.8$, $N = 9000$, local Pauli settings), A-optimal allocation reduces $\tr M^{-1}$ from $78.1424$ (\texttt{uniform}) to $75.5327$ (D-optimal gives $83.4586$), and one Fisher-scoring step aligns simulated $N\cdot\text{MSE}$ with $\tr M^{-1}$ ($77.847 \pm 0.715$ uniform, $0$ fallbacks; $75.529 \pm 0.676$ A-optimal, $2$ fallbacks), while $\tr J^{-1} = 13.08$ remains a strict lower bound on local-Pauli variance. % src: reports/p17-tomography/summary.md@L18-L23,L28
+
+\section{Limitations and Negative Results}\label{sec:limitations}
+
+\begin{enumerate}
+\item \textbf{Single qubit and $\pi_\alpha$ prior only:} Theorem~\ref{thm:enclosure} and Theorem~\ref{thm:cert} apply only to two-outcome single-qubit POVMs under $\pi_\alpha$ ($\alpha > 1$); multi-qubit enclosures, general priors, and closed-form noisy $\bar{F}_s$ are not claimed (gate~\S274(f)).
+\item \textbf{Enclosure width:} At small $N$, $U/L$ reaches up to $4.02$ (median $1.50$ on the 50-case check), and even as $N \to \infty$ the ratio $U/L$ stays strictly above $1$ (Remark~\ref{rem:scope}).
+\item \textbf{Small worst-case gains and nominal degradation:} Measured noisy robust gains over \texttt{uniform} are modest ($0.3\%$--$3.1\%$ worst case), and \texttt{nominal} allocation performs worse than \texttt{uniform} in the worst case on tilted-noise families (\texttt{reports/p17-noisy-allocation/summary.md}, L22).
+\item \textbf{Channel non-monotonicity and small-pilot risk:} A fixed setting's classical Fisher information can increase under a noisy channel (Proposition~\ref{prop:robust}(b)), and two-stage pilots with small exponent ($a=0.3$) can suffer severe finite-$N$ blow-up (Proposition~\ref{prop:robust}(c)).
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+
+The SLD quantum Fisher bound and multiparameter quantum estimation theory are classical \cite{helstrom1976quantum,braunstein1994statistical,paris2009quantum,liu2020quantum}, as are convex optimal-design equivalence and duality certificates \cite{kiefer1960equivalence,pukelsheim2006optimal}. Separable-measurement trade-offs and two-stage adaptive qubit tomography were established by Gill \& Massar \cite{gill2000state} and demonstrated by Mahler et al.~\cite{mahler2013adaptive} and Struchalin et al.~\cite{struchalin2016experimental}.
+
+Bayesian quantum state estimation \cite{blume2010optimal,granade2016practical} and sequential Bayesian experimental design \cite{huszar2012adaptive,granade2012robust} use posterior-mean estimators and adaptive information-gain heuristics, but do not provide deterministic two-sided finite-shot Bayes-risk enclosures or simplex allocation certificates. On the lower-bound side, the multivariate van Trees inequality \cite{gill1995applications} and Bayesian quantum MMSE / Weiss--Weinstein / finite-data multiparameter bounds \cite{personick1971application,lu2016quantum,rubio2020bayesian} provide one-sided lower bounds (or single-shot optimal measurements) rather than a computable two-sided enclosure $L(n) \le R(n) \le U(n)$ paired with a supporting-hyperplane optimality certificate $R(n) - \min R \le U(n) - \ell$ over noisy POVM shot allocations.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

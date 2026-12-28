@@ -1,7 +1,7 @@
 # L12 — Certified Finite-Shot Bayesian Quantum Measurement Design
 
-**Status:** Maturity **M0** (target **M1** at review; **M2** only if the `NARROW` decision in `AUDIT.md` is accepted and verified).
-**Evidence cutoff:** `main` at `ce4c1e643a93bb26009e6a8c926f47466e9ab0ec` (2026-12-27 UTC).
+**Status:** Maturity **M2** (audit PR #2414 `e9c20a0f`); **complete short draft** written in `papers/L12/main.tex` / `main.pdf` (#2417, target **M5** at Architect review).
+**Evidence cutoff:** `main` at `48e73636ef6b3e2f373e60d6082a4c0371648546` (after #2414 `e9c20a0f`; 2026-12-28 UTC).
 **Code:** `src/torchoed/quantum.py` (`povm_fisher`, `sld_fisher`, `measurement_allocation`, `robust_measurement_allocation`, `affine_outcomes`, `finite_shot_allocation`).
 
 ## Frozen Evidence Map (E1, #2411)
@@ -18,3 +18,12 @@
 
 ## Distinctness Decision Summary (see `AUDIT.md`)
 - **Decision:** `NARROW` — SLD/Helstrom bounds, Kiefer–Wolfowitz duality certificates, and two-stage adaptive tomography (C1–C2, §269–§270) are classical up to specialisation; L12 narrows its distinct central claim to the computable finite-shot Bayes-risk interval $L(n) \le R(n) \le U(n)$ and supporting-hyperplane allocation certificate $R(n) - \min R \le U(n) - \ell$ for noisy two-outcome single-qubit POVMs under $\pi_\alpha$ priors (C3, §274).
+
+## Manuscript Map (`papers/L12/main.tex`, #2417)
+- **§1 Introduction:** Finite-shot single-qubit measurement allocation problem, narrowed distinct contribution (§274), classical boundaries (SLD/Helstrom, Kiefer–Wolfowitz/Pukelsheim, two-stage tomography, Bayesian quantum lower bounds).
+- **§2 Setting, Notation, and Classical Framework (§269–§270):** Single-qubit Bloch vector, noisy two-outcome POVMs, $\pi_\alpha$ prior, Proposition~\ref{prop:fisher} (§269(a)–(d), classical up to specialisation), Proposition~\ref{prop:robust} (§270(a)–(d), classical up to specialisation, including fixed-setting channel non-monotonicity and small-pilot warning).
+- **§3 Main Result (§274):** Theorem~\ref{thm:enclosure} ($L(n) \le R(n) \le U(n)$, van Trees lower + linear-Bayes upper, §274(a)–(c)), Theorem~\ref{thm:cert} (supporting-hyperplane allocation optimality certificate $R(n) - \min R \le U(n) - \ell$, §274(d)), Remark~\ref{rem:scope} (non-vanishing $U/L > 1$ and §274(f) exclusions).
+- **§4 Exact Finite-Shot Example and Verification (§274(e)–(f)):** $\alpha=2$, $n=(10,10,10)$ ($L=9/77$, $R=0.147532839963504880503765$, $U=4/27$), $N=300$ values, 50-case check (median $U/L=1.50$, max $4.02$).
+- **§5 Numerical Evidence for the Supporting Framework (MEASURED):** `reports/p17-noisy-allocation/summary.md` (0.3–3.1% worst-case gains, nominal degradation, naive bias) and `reports/p17-tomography/summary.md` (two-stage on $r_a, r_b$ and two-qubit Werner row).
+- **§6 Limitations and Negative Results:** Single qubit, $\pi_\alpha$ only, wide small-$N$ interval ($U/L \le 4.02$), small worst-case gains, nominal worse than uniform, channel non-monotonicity, small-pilot failure.
+- **§7 Related Work:** 17 verified references from `AUDIT.md` / `references.bib`.

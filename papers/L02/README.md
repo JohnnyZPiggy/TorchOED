@@ -2,7 +2,16 @@
 
 **Working title:** *Certified Implicit Differentiation and Matrix-Free Adjoints for Optimal Experimental Design Layers*
 
-**Status:** Current maturity **M1** · **Proposed maturity: M2** (overlap audit against L01 and `NARROW` distinctness decision complete in `AUDIT.md`; Architect decides at review). Evidence cutoff: `main` at `1665085a`.
+**Status:** Current maturity **M2** (audit #2421 merged `5c6b5d84`) · **Proposed maturity: M5** (complete short draft in `main.tex` / `main.pdf`; Architect decides at review). Evidence cutoff: `main` at `7bb69db2` (after #2421 `5c6b5d84`).
+
+## Manuscript map (`main.tex` / `main.pdf`)
+
+- **Section 1 (Introduction):** design layers, narrowed contribution (§251 spectrum bound $K$ and $E_{\text{grad}}$ stopping rule), classical baselines, and relation to L01 (§248 cited as prerequisite only).
+- **Section 2 (Setting and Notation):** finite-candidate entropic D-optimal problem, $D + UU^\top$ bordered adjoint, and supporting entropic D layer proposition (§249).
+- **Section 3 (Main Results, §251):** Theorem 1 (spectrum bound $K$, false-bound counterexample, classical CG termination/rate consequences), Theorem 2 (tangent coercivity $\mu$ and recomputed-residual $E_{\text{grad}}$ stopping rule), and Proposition 2 (low-rank preconditioner condition number $1 + \sigma_{k+1}(C)$).
+- **Section 4 (Supporting Layers, §252 and §255):** Proposition 3 (linear-criterion A/I layer, uniqueness, support certificate, float64 flooring) and Proposition 4 (entropic A/I layer, exact low-rank Hessian factor, Woodbury adjoint, $\tau \log m$ gap).
+- **Section 5 (Numerical Evidence):** `reports/p12-cg-adjoint/summary.md` six-row table and negative timing/RSS result, plus exact gate oracles (§249(f), §252(d), §255(f)) and unit-test map.
+- **Section 6 (Limitations and Negative Results)** and **Section 7 (Related Work)** from `AUDIT.md`.
 
 ## Candidate claims (narrowed after L01 overlap audit; §248 removed and cited as L01 prerequisite)
 

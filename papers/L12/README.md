@@ -1,6 +1,6 @@
 # L12 — Certified Finite-Shot Bayesian Quantum Measurement Design
 
-**Status:** Maturity **M5** (complete short draft #2417 / PR #2423 `66326ebc`); **M6 technical revision** in progress (#2433; response in `papers/L12/REVIEW_RESPONSE.md`).
+**Status:** Maturity **M6** (M6 technical revision `f3dc1329`; *Physics Letters A* package in `papers/L12/submission/`, Issue #2443, #2399 Letter-first; M7 human-only; response in `papers/L12/REVIEW_RESPONSE.md`).
 **Evidence cutoff:** `main` at `48e73636ef6b3e2f373e60d6082a4c0371648546` (after #2414 `e9c20a0f`; 2026-12-28 UTC).
 **Code:** `src/torchoed/quantum.py` (`povm_fisher`, `sld_fisher`, `measurement_allocation`, `robust_measurement_allocation`, `affine_outcomes`, `finite_shot_allocation`).
 

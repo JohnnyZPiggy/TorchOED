@@ -15,9 +15,10 @@ Run from clean committed `probe.py` (`git_sha=8dd7dad42f1db284dc6c2ce74244e88124
 ## 5. Oracles (all PASS)
 - **O1 (construction) PASS:** max rel err of exact $R(c_j)$ vs `_oe_gamma` is `1.61e-15` (E1), `2.66e-14` (E2), `4.57e-14` (E3) ($\le 10^{-12}$); max rel err of $N/D^2$ vs float at 5 Chebyshev points is `1.19e-15` (E1), `4.05e-15` (E2), `1.07e-12` (E3) ($\le 10^{-10}$).
 - **O2 (E1 closed form) PASS:** exact `Fraction` equality $\det R(c)=(1-c^2)/D(c)^4$ at the E1 atom.
-- **O3 (efficiency sandwich) PASS:** E1 `0.9999999999990916 <= 0.9999999999999969` (§244(f)); E2 `0.9999999999990867 <= 0.9999999999999893` (§242(a)).
+- **O3 (numerical reference consistency, not a rigorous sandwich) PASS:** E1 `0.9999999999990916 <= 0.9999999999999969` (§244(f)); E2 `0.9999999999990867 <= 0.9999999999999893` (§242(a)). The reference uses rounded `math.log`/`math.exp` and the gate's rounded log det*, and §242(a,c,d) marks that optimum OBSERVED with no interval root enclosure, so the JSON field `true_eff` is a float reference, not exact truth.
 - **O4 (rejection) PASS:** E2 at $U=4(1-2^{-20})=1048575/262144$ is `REJECT`ed with exact witness $c=3457/4096$ (13 steps, 1819 bits).
 ## 6. Usefulness and limits
+The exact lower bound $\mathrm{eff}\ge p/U$ rests only on the certificate premises (rational feasible $c_j\in[-1,1]$, $w_j\ge 0$, $\sum_j w_j=1$; $D>0$; $M\succ 0$; exact $N$; $UD^2-N\ge 0$ on $[-1,1]$) and §244(b), not on O3; the Architect's independent sympy check at review of PR #2473 (head `e664870f`) established these premises for the serialized E1–E3 from `results.json` alone.
 The certificate holds **only** for the rational design $(c_j,w_j)$ serialized in `results.json`; rationalized float atoms form a different design from the float64 one. It provides **no** interval enclosure of the float64 pipeline and makes **no** claim about L-/c-criteria (§245/§247). At $p=6$ with 5 atoms, Sturm coefficients reach 19,256 bits, showing rapid exact bit growth with model order and atom count.
 ## 7. Next question or STOP
 **Next question:** Can a small-denominator rational approximation of $(c_j,w_j)$ (e.g., continued-fraction/dyadic truncation to 20–24 bits) keep $1-p/U\le 10^{-9}$ while cutting E3 Sturm bit length by $>2\times$, or can interval arithmetic enclose $M^{-1}$ and $N(c)$ directly for higher-order models and L-/c-criteria (§245/§247)?

@@ -13,3 +13,14 @@ Source review: Scientist-delegate technical review on [#2399](https://github.com
 | **R6** | PASS | Kept all four `implicit` rows in Table `tab:implicit-vs-unrolled`, replaced the two selected unrolled rows by a summary quoting `"2.02e-08 to 2.88 for measured unrolled rows"` across 9 measured and 3 skipped unrolled rows (noting 1000 and 10000 steps reach $2.02143\times 10^{-8}$ at $m=50, p=3$), and noted that the central-difference reference uses fresh approximate designs (not exact ground truth). | `papers/L01/main.tex@L156-L172`; `papers/L01/README.md@L35` |
 | **R7** | PASS | Replaced stale Limitation (4) with the accepted L02 overlap audit outcome (`papers/L02/AUDIT.md`, decision `NARROW`, PR #2421, commit `5c6b5d84`): L02 drops §248, assigned to L01, so the two papers share no central claim. | `papers/L01/main.tex@L188` |
 | **R8** | PASS | Verified $a^2 - 1 = 2h(t) + h(t)^2 = O(t^2)$, so $(1-s)z(a^2-1)$ and $t^2 z(s-z)$ are $O(t^2)$ uniformly on the compact triangle $\{0 \le z \le s \le 1\}$; added the uniform convergence to $(1-s)s$ (unique maximizer $s=1/2$) giving $s \to 1/2$ in Proposition `prop:counterexample`'s proof sketch. | `papers/L01/main.tex@L97` |
+
+## Journal package (#2399, 2026-12-28)
+
+| Item | Status | Location | Justification |
+|---|---|---|---|
+| **O1** | PASS | `papers/L01/submission/main.tex:58-120` | Full proofs of Theorem `thm:cert` (incl. Remark `rem:full-col-rank`) and Proposition `prop:counterexample`, identical in meaning to the full version. |
+| **O2** | PASS | `papers/L01/submission/main.tex:46,124` | Classical KKT/critical-cone sensitivity and (LI) one-sided derivative cited without theorem numbers (`robinson1980strongly`, `jittorntrum1984solution`, `shapiro1988perturbation`, `bonnans2000perturbation`, `dontchev2009implicit`); §278(c),(d) condensed to a short caveat. |
+| **O3** | PASS | `papers/L01/submission/main.tex:44` | Dedicated paragraph states what Pronzato (2003) and Harman & Pronzato (2007) do and what Theorem `thm:cert` adds (exact support, uniqueness, $w$-distance bounds) without claiming elimination as new or dominant. |
+| **O4** | PASS | `papers/L01/submission/main.tex:56,148`; `papers/L01/main.tex:40-41` | Grep audit clean: float64 `certified=True` is stated as an empirical observation (no machine proof, no speed/scaling claim) and novelty uses audit-scoped wording. |
+| **O5** | PASS | `papers/L01/submission/main.tex:127-145` | Table `tab:implicit-vs-unrolled` and degenerate-test summary copied verbatim from the M6 revision with `% src:` lines and no new numbers. |
+| **O6** | PASS | `papers/L01/submission/{CHECKLIST,REPRODUCIBILITY,HUMAN_GATE,cover_letter_draft}.md` | Dated 2026-12-28 UTC ORL/Elsevier checks, subscription route + `[HUMAN]` APC blank, Elsevier AI policy and draft declaration, Crossref DOI audit, and AI-use provenance. |

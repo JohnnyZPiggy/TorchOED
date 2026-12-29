@@ -133,13 +133,14 @@ the tighter expression $\Phi^*(h) \ge 4/(1+h^2)^2$ (loss $\approx 5h^2$) quoted 
 \paragraph{Michaelis--Menten 1-D illustration (\S289(e), \S313(d), and \S285 report).}
 Consider $f(x; b) = (x/(b+x), -x/(b+x)^2)^\top$ on $x = j/400$ ($j = 1,\dots,400$), $b \in [0.55 - R, 0.55 + R]$ with $R = 0.45/2^k$, and grid-sampled $H \times 1.01$ in float64 (a single 1-D case, not an outward-rounded interval enclosure). The centre A-optimum is $w^* \approx \{0.2025: 0.631745,\; 1: 0.368255\}$ with $t = 104.8165260833$. % src: docs/P9_GATE.md@L359
 Table~\ref{tab:mm} collects the frozen float64 values from \S289(e) and \S313(d) for $w^*$ and the three-point design $w_3$ (weight $1/3$ on $\{55, 103, 400\}/400$). At $w^*$, the fitted gap exponent of $L_{A2}$ over $k = 4\dots 10$ is $2.02$ (versus $1.79$, falling, for fixed-design $Z_j$ with $v'=0$). % src: docs/P9_GATE.md@L359
-For $L_{A3}$ at $w^*$, $k = 4$ gives $-1.150634$, and $k = 6, 8, 10$ give $K = 7143.13, 5222.42, 4855.24$; at $k = 8$, $L_{A3}$ ($-0.000162387$) is $\approx 39\times$ tighter than \S289's $-0.006357$ yet still $\approx 125\times$ looser than the true infimum $-1.30166\times 10^{-6}$. % src: docs/P9_GATE.md@L377
+For $L_{A3}$ at $w^*$, $k = 4$ gives $-1.150634$, and $k = 6, 8, 10$ give $K = 7143.13, 5222.42, 4855.24$; at $k = 8$, $L_{A3}$ ($-0.000162387$) is $\approx 39\times$ tighter than \S289's $-0.006357$ (observed, float64) yet still $\approx 125\times$ larger in magnitude than $|m_G|$ for the observed finite-grid reference minimum $m_G = -1.30166\times 10^{-6}$ (\S313(e)); under exact arithmetic, $|L_{A3}|/|m_G|$ is an upper bound on the looseness $|L_{A3}|/|m|$ relative to the continuous infimum $m$. % src: docs/P9_GATE.md@L377-L378
+Writing $F(\theta) := \log(\Phi^*(\theta)/\Phi(w,\theta))$, exact evaluations over any finite grid $G \subseteq B$ satisfy $L_{A3} \le m = \inf_B F \le m_G = \min_{\theta\in G} F(\theta) \le 0$; the pointwise duality gap $\le 3\times 10^{-16}$ (\S313(e)) certifies each $F(\theta)$ for $\theta \in G$, not $m$. % src: docs/P9_GATE.md@L378
 
 \begin{table}[h]\centering
-\caption{Frozen float64 Michaelis--Menten lower bounds at $b = 0.55 \pm 0.45/2^k$ (single 1-D case, grid-sampled $H\times 1.01$ in \S289(e); not outward-rounded enclosures). Blank cells are not printed in the frozen gate.}\label{tab:mm}
+\caption{Frozen float64 Michaelis--Menten lower bounds at $b = 0.55 \pm 0.45/2^k$ (single 1-D case, grid-sampled $H\times 1.01$ in \S289(e); not outward-rounded enclosures). Reference values $m_G$ are minima over a finite parameter grid with duality-certified pointwise design optima (\S313(e)); they upper-bound the continuous infimum $m$ (20\,001-point grid for the $w_3$ rows per \texttt{reports/p9-box-a-285/summary.md} L3--L12; finite grid otherwise). Blank cells are not printed in the frozen gate.}\label{tab:mm} % src: docs/P9_GATE.md@L378; reports/p9-box-a-285/summary.md@L3-L12
 \footnotesize
 \begin{tabular}{llrrrrr}\toprule
-Design & $k$ & \S285 $L_A$ & \S289 $L_{A2}$ & \S313 $L_{A3}$ & True $\inf$ & Source \\ \midrule
+Design & $k$ & \S285 $L_A$ & \S289 $L_{A2}$ & \S313 $L_{A3}$ & Grid ref.\ $m_G$ & Source \\ \midrule
 $w^*$ & $4$ & --- & $-1.788965$ & $-1.150634$ & --- & \S289(e), \S313(d) \\ % src: docs/P9_GATE.md@L359,L377
 $w^*$ & $6$ & --- & --- & $-0.00583552$ & $-7.18603\times 10^{-5}$ & \S313(d) \\ % src: docs/P9_GATE.md@L377
 $w^*$ & $8$ & --- & $-0.006357$ & $-0.000162387$ & $-1.30166\times 10^{-6}$ & \S289(e), \S313(d) \\ % src: docs/P9_GATE.md@L359,L377
@@ -158,7 +159,7 @@ Unit tests in \texttt{tests/test\_box\_a\_bound\_289.py} assert the diagonal ora
 \item \textbf{Numerical support proxy:} The code uses $S_{\mathrm{num}} = \{i : w_i^* > 10^{-9}\}$ rather than the exact support (Remark~\ref{rem:proxy}). % src: src/torchoed/certificates/robust.py@L1278
 \item \textbf{Local rate, inactive slack, and degeneracy:} Theorem~\ref{thm:order} gives a local $O(R^2)$ bound at a regular exact centre optimum, not global quadratic convergence; the radius on which it holds may shrink as $\min_{i\notin S}(t - \|a_i\|^2) \to 0$ (Remark~\ref{rem:proxy}), no uniform rate over changing or degenerating instances is established, and degenerate supports carry no $O(R^2)$ guarantee.
 \item \textbf{Limited empirical scope:} Committed \S289/\S313 numerical tables cover only a single 1-D Michaelis--Menten case (with grid-sampled $H\times 1.01$ in \S289(e)); general-$d$ $Q_{\min}$ in \S313 is untested (\S313(e)); and \S289/\S313 branch-and-bound box counts exist only in PR text (\#2079, \#2201), not in a committed report.
-\item \textbf{Remaining looseness in \S313:} Even at $k = 8$, $L_{A3}$ remains $\approx 125\times$ looser than the true infimum (\S313(d)). % src: docs/P9_GATE.md@L377
+\item \textbf{Remaining looseness in \S313:} Even at $k = 8$, $L_{A3}$ remains $\approx 125\times$ larger in magnitude than $|m_G|$ (observed, float64; an upper bound on $|L_{A3}|/|m|$ under exact arithmetic, \S313(d)--(e)), and the continuous infimum $m$ (endpoint or global attainment) is not established in the frozen record. % src: docs/P9_GATE.md@L377-L378
 \end{enumerate}
 
 \section{Related Work}\label{sec:related}

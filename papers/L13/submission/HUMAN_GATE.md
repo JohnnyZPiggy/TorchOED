@@ -8,7 +8,7 @@
 - **CRediT authorship contribution statement:** `[HUMAN: assign CRediT roles]`
 - **Competing interests & funding:** `[HUMAN: declare competing interests and grant/funding sources]`
 - **Publication route, licence & fees:** `[HUMAN: confirm subscription route (no mandatory APC) vs. Gold OA, check current APC if OA, choose journal/arXiv licence]`
-- **Venue confirmation & exact version approval:** `[HUMAN: confirm Journal of Statistical Planning and Inference and approve exact tex/PDF]`
+- **Venue confirmation & exact version approval:** `[HUMAN: confirm Statistics & Probability Letters and approve exact tex/PDF]`
 - **Human verification of proofs, evidence & references:** `[HUMAN: independently verify all proofs, numerical citations, and references]`
 - **Generative-AI declaration wording:** `[HUMAN: finalize Elsevier disclosure section in submission/main.tex]`
 - **M7 promotion, arXiv posting & submission:** `[HUMAN: execute outside automated agent workflow]`

@@ -1,7 +1,7 @@
 # Reproducibility & Code Availability — L13
 
 - **Public repository:** https://github.com/JohnnyZPiggy/TorchOED
-- **Frozen evidence cutoff:** M6 revision commit `e245fdfb` (registry `3c7bb616`) plus gate clarification §280(h) committed in this PR (`1240b08`). No new experiments were run.
+- **Frozen evidence cutoff:** M6 revision commit `e245fdfb` (registry `3c7bb616`; `main` merged at `ecb8040a`) plus gate clarification §280(h) committed in this PR (`1240b08`). No new experiments were run. `papers/L13/submission/main.tex` is the *Statistics & Probability Letters* Letter package; `papers/L13/main.tex` is the full supplementary technical version.
 
 ## Gate Verifications, Tests, and Reports (copied from `papers/L13/README.md`)
 - **C1 (classical NIG baseline, §279):** `docs/P16_GATE.md` §279 (`8bc8c52`, PR #1966; §279(g) in `e245fdfb`). Tests: `tests/test_causal_unknown_noise_279.py::test_oracle_279e_chain`, `test_independent_oracle_quadrature`, `test_279d_allocation_equivalence`, `test_shape_le_1_and_validation`.

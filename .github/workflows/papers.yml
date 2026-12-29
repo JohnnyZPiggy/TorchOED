@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for tex in papers/*/main.tex papers/*/submission/main.tex; do
+          for tex in papers/*/main.tex papers/*/submission/main.tex papers/*/submission-*/main.tex; do
             dir="$(dirname "$tex")"
             id="${dir#papers/}"
             id="${id//\//-}"

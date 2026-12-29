@@ -1,8 +1,8 @@
-# L10 — Certified Discrete n-Run and Cost–Information Fronts in Bi-Objective Optimal Design
+# L10 — Certified Approximation of Multi-Objective Frontiers (Audit: DEFER)
 
-**Status:** M0 → audit; decision `NARROW` (§271(c) + §262(c); generic sandwich demoted to background); evidence freeze `8baf8bcd`
+**Status:** M0 → audit; decision `DEFER`; evidence freeze `8baf8bcd`
 
-See [AUDIT.md](AUDIT.md) for the literature search log, closest prior works, independently checked mathematical scope, exact-vs-numerical evidence table, candidate central theorem, component classification, and `NARROW` rationale.
+See [AUDIT.md](AUDIT.md) for the literature search log, closest prior works, independently checked mathematical scope, exact-vs-numerical evidence table, gate-covered theorem record, component classification, and `DEFER` rationale.
 
 ## Evidence Map (frozen at `8baf8bcd7d1f4c5fe6cdbff0fd2a76fcca7a80fd`)
 

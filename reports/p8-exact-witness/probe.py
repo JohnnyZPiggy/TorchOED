@@ -114,7 +114,7 @@ def float_rule_poly(N_f, D_f):
 def run_case(N, D, U):
     t0, c0 = time.perf_counter(), time.process_time()
     v, w, st, mb = certify_nonneg(p_sub(p_mul([U], p_mul(D, D)), N))
-    return {"U_float": float(U), "verdict": v, "witness": None if w is None else str(w), "steps": st, "max_bits": mb, "wall_ms": round((time.perf_counter() - t0) * 1e3, 3), "cpu_ms": round((time.process_time() - c0) * 1e3, 3)}
+    return {"U": str(U), "U_float": float(U), "verdict": v, "witness": None if w is None else str(w), "steps": st, "max_bits": mb, "wall_ms": round((time.perf_counter() - t0) * 1e3, 3), "cpu_ms": round((time.process_time() - c0) * 1e3, 3)}
 
 def main():
     t_all, c_all = time.perf_counter(), time.process_time()
@@ -129,7 +129,7 @@ def main():
              "B": ([F(66, 25), F(-8, 5)], F(650), float(_continuum_max_d(b_t, f_t, torch.eye(2, dtype=torch.float64))[0])),
              "C": (N_c, None, float(_continuum_max_d(b_t, f_t, A_c)[0])),
              "D": (N_d, F(2), float_rule_poly(torch.tensor([float(x) for x in N_d], dtype=torch.float64), torch.tensor([float(x) for x in D_POLY], dtype=torch.float64)))}
-    rows = {k: {lbl: run_case(N, D_POLY, U) for lbl, U in (([] if ue is None else [("exact", ue)]) + [("U_f", F(uf))] + [(f"U_f*(1+2^-{m})", F(uf) * (1 + F(1, 1 << m))) for m in (52, 40, 30)])} for k, (N, ue, uf) in cases.items()}
+    rows = {k: {"N": [str(x) for x in N], **{lbl: run_case(N, D_POLY, U) for lbl, U in (([] if ue is None else [("exact", ue)]) + [("U_f", F(uf))] + [(f"U_f*(1+2^-{m})", F(uf) * (1 + F(1, 1 << m))) for m in (52, 40, 30)])}} for k, (N, ue, uf) in cases.items()}
     o1, o2, o3 = run_case(cases["A"][0], D_POLY, F(1) - F(1, 1 << 50)), run_case(cases["B"][0], D_POLY, F(650) - F(1, 1 << 40)), run_case(cases["D"][0], D_POLY, F(2) - F(1, 1 << 70))
     ang = (torch.arange(5, dtype=torch.float64) + 0.5) * torch.pi / 5
     gm = _oe_gamma(ang, b_t, f_t)
@@ -140,9 +140,8 @@ def main():
                "O3_D": rows["D"]["exact"]["verdict"] == "ACCEPT" and o3["verdict"] == "REJECT" and o3["witness"] == str(e_d),
                "O4_C_max_rel_err": rel4, "O4_C_pass": rel4 <= 1e-12, "O1_reject": o1, "O2_reject": o2, "O3_reject": o3}
     out = {"git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "python": sys.version.split()[0], "torch": torch.__version__, "cpu": platform.processor(),
-           "wall_s": round(time.perf_counter() - t_all, 4), "cpu_s": round(time.process_time() - c_all, 4), "oracles": oracles, "cases": rows}
+           "wall_s": round(time.perf_counter() - t_all, 4), "cpu_s": round(time.process_time() - c_all, 4), "D": [str(x) for x in D_POLY], "oracles": oracles, "cases": rows}
     lines = ["{"] + [f'  "{k}": {json.dumps(v)},' for k, v in list(out.items())[:-1]] + ['  "cases": {'] + [
         f'    "{k}": {json.dumps(v)}' + ("," if i < len(rows) - 1 else "") for i, (k, v) in enumerate(rows.items())] + ["  }", "}"]
     pathlib.Path(__file__).with_name("results.json").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-
 if __name__ == "__main__": main()

@@ -1,8 +1,8 @@
-# L10 — Certified Sandwich Approximation of Bi-Objective Pareto Fronts in Optimal Design
+# L10 — Certified Discrete n-Run and Cost–Information Fronts in Bi-Objective Optimal Design
 
-**Status:** M0 → audit; decision `NARROW`; evidence freeze `8baf8bcd`
+**Status:** M0 → audit; decision `NARROW` (§271(c) + §262(c); generic sandwich demoted to background); evidence freeze `8baf8bcd`
 
-See [AUDIT.md](AUDIT.md) for the literature search log, closest prior works, independently checked mathematical scope, exact-vs-numerical evidence table, candidate central theorem, and `NARROW` rationale.
+See [AUDIT.md](AUDIT.md) for the literature search log, closest prior works, independently checked mathematical scope, exact-vs-numerical evidence table, candidate central theorem, component classification, and `NARROW` rationale.
 
 ## Evidence Map (frozen at `8baf8bcd7d1f4c5fe6cdbff0fd2a76fcca7a80fd`)
 

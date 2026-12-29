@@ -1,0 +1,143 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Physics Letters A}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Exact-Arithmetic Finite-Shot Bayes-Risk Enclosures and Integer-Shot Allocation Bounds for Noisy Single-Qubit Tomography}
+
+\author{[HUMAN: author names]}
+\address{[HUMAN: institutional affiliations and addresses]}
+
+\begin{abstract}
+Allocating a finite budget of $N$ measurement shots across noisy positive-operator-valued measures (POVMs) for single-qubit state estimation is typically guided by asymptotic Fisher criteria or heuristic sequential rules that carry no finite-shot excess-risk bound. Within the literature covered by our audit, we present a narrowed contribution for fixed noisy two-outcome single-qubit pools under isotropic polynomial priors $\pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ ($\alpha > 1$): we specialise and combine the classical van Trees lower bound $L(n)$, the linear-Bayes upper bound $U(n)$, and a supporting-plane certificate $\ell(m)$ into an integer-allocation excess-risk bound $R(n) - \min_{n'} R(n') \le U(n) - \ell(m)$ that is deterministic in exact arithmetic. We show via an $N=1$ counterexample ($8/25 < 26/81$) that the continuous relaxation minimum of $U$ is not an integer-risk bound, and document that the enclosure can be loose ($U/L$ up to $4.02$ at small $N$ and strictly above $1$ asymptotically). All bounds hold in exact arithmetic with exact prior-averaged Fisher matrices $\bar{F}_s$; the float64/midpoint-quadrature implementation produces numerical approximations, not rigorous machine-certified enclosures. Classical POVM Fisher/SLD bounds, average-Fisher tomography design, and noisy two-stage results are summarised as prior framework with full details in the supplementary technical version.
+\end{abstract}
+
+\begin{keyword}
+quantum state tomography \sep single-qubit POVM \sep finite-shot Bayes risk \sep van Trees inequality \sep linear Bayes bound \sep optimal experimental design
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+In finite-shot single-qubit state estimation, an experimenter distributes $N = \sum_{s=1}^S n_s$ measurement shots across a finite pool of settings $s \in \{1,\dots,S\}$, each subject to channel noise and readout error, and estimates the Bloch vector $r \in \R^3$ ($\|r\| \le 1$) under squared-error loss $\|\hat{r} - r\|^2$. While the posterior mean minimises the Bayes risk $R(n)$ for a given integer allocation $n = (n_1,\dots,n_S)$ \cite{blume2010optimal}, evaluating $R(n)$ exactly requires summing over $\prod_s (n_s+1)$ outcome count vectors, and asymptotic Fisher criteria do not bound finite-$N$ suboptimality.
+
+Much of the surrounding machinery is classical or established: the symmetric logarithmic derivative (SLD) quantum Cram\'{e}r--Rao bound $F_s \preceq J$ \cite{helstrom1976quantum,braunstein1994statistical,paris2009quantum,liu2020quantum}, convex D/A/E optimal-design duality certificates \cite{kiefer1960equivalence,pukelsheim2006optimal}, average-Fisher and average-Cram\'{e}r--Rao quantum tomography design \cite{nunn2010optimal}, asymptotically optimal two-stage qubit tomography \cite{gill2000state,mahler2013adaptive,struchalin2016experimental}, the multivariate van Trees inequality \cite{gill1995applications}, affine (Bayes linear) estimation for Bayesian optimal experimental design \cite{jones2016bayes}, and one-sided Bayesian quantum lower bounds \cite{personick1971application,lu2016quantum,rubio2020bayesian}. In particular, Nunn et al.~\cite{nunn2010optimal} average the Fisher information over unknown states before optimising the Cram\'{e}r--Rao bound (and separately average the Cram\'{e}r--Rao bound), using binary-POVM variances $p(1-p)$; our construction differs by incorporating the van Trees prior-information term $jI_3$ under $\pi_\alpha$ together with the linear-Bayes upper bound and the finite integer-allocation sandwich (with no claim of superiority over \cite{nunn2010optimal}). None of those prior components is claimed as new, and no quantum-advantage claim is made. Within the literature covered by our audit (\texttt{papers/L12/AUDIT.md}; making no global priority claim), our specific contribution is the specialisation and combination, for fixed noisy two-outcome single-qubit pools under $\pi_\alpha$ ($\alpha > 1$), of $L(n)$, $U(n)$, and $\ell(m)$ into an exact-arithmetic integer-allocation excess-risk bound (Section~\ref{sec:main}).
+
+\section{Setting and Main Result: Finite-Shot Bayes-Risk Enclosure}\label{sec:main}
+
+For a single qubit, $\rho(r) = \tfrac{1}{2}(I + r \cdot \sigma)$ with Bloch vector $r \in \R^3$, $\|r\| \le 1$. After a known quantum channel $\mathcal{N}$ and column-stochastic readout matrix $C$, each two-outcome setting $s \in \{1,\dots,S\}$ has affine outcome probability $p_s(r) = a_s + b_s \cdot r \in [0,1]$ on the Bloch ball. Given an isotropic prior $\pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ ($\alpha > 1$) on $\|r\| \le 1$ and fixed nonadaptive integer shot counts $n = (n_1,\dots,n_S) \in \mathbb{Z}_{\ge 0}^S$ with $\sum_{s=1}^S n_s = N$, let $R(n) := \E_{\pi_\alpha, D}[\|\hat{r}_{\mathrm{Bayes}}(D) - r\|^2]$ denote the Bayes risk of the posterior mean. Classical POVM Fisher/SLD identities, convex D/A/E and noisy robust allocation certificates, channel non-monotonicity for fixed settings, and the asymptotic two-stage rule are recorded as prior framework (not claimed as new) in the supplementary technical version (\texttt{papers/L12/main.tex}, Section~2).
+
+\begin{theorem}[Two-sided finite-shot Bayes-risk enclosure]\label{thm:enclosure}
+Let $r \sim \pi_\alpha(r) \propto (1 - \|r\|^2)^\alpha$ on the unit Bloch ball with $\alpha > 1$, let $\{1,\dots,S\}$ ($S \ge 1$) be a finite nonempty menu of two-outcome settings with affine probabilities $p_s(r) = a_s + b_s \cdot r \in [0,1]$ after channel and readout noise, and let $n = (n_1,\dots,n_S) \in \mathbb{Z}_{\ge 0}^S$ with $\sum_{s=1}^S n_s = N$ be a fixed nonadaptive integer shot allocation whose outcomes are conditionally independent given $r$. Then, in exact arithmetic:
+\begin{enumerate}
+\item[(a)] \emph{Prior constants:} $\Var(r) = \frac{1}{2\alpha + 5} I_3$, the prior Fisher information is $J_\pi = j I_3$ with $j = \frac{2\alpha(\alpha + 3/2)}{\alpha - 1}$ (finite iff $\alpha > 1$), and for any unit vector $e \in \R^3$, $t = e \cdot r$ has density $(1 - t^2)^{\alpha + 1} / B(\tfrac{1}{2}, \alpha + 2)$ on $(-1, 1)$.
+\item[(b)] \emph{van Trees lower bound:} Defining the prior-averaged Fisher matrix ($\bar{F}_s = 0$ when $b_s = 0$)
+\begin{equation}\label{eq:fbar}
+\bar{F}_s := \E_{\pi_\alpha}[F_s(r)] = b_s b_s^\top\,\E\!\left[\frac{1}{(a_s + \|b_s\| t)(1 - a_s - \|b_s\| t)}\right],
+\end{equation}
+every integer allocation $n \in \mathbb{Z}_{\ge 0}^S$ satisfies
+\begin{equation}\label{eq:lower}
+R(n) \ge L(n) := \tr\Bigl(j I_3 + \sum_{s=1}^S n_s \bar{F}_s\Bigr)^{-1},
+\end{equation}
+which is convex in $n$. For ideal Pauli settings, $\bar{F}_s = \frac{\alpha + 3/2}{\alpha + 1} e_s e_s^\top$; in general, $t = \sin\varphi$ gives weight $\cos^{2\alpha + 3}\varphi\, d\varphi$ on $(-\pi/2, \pi/2)$.
+\item[(c)] \emph{Linear-Bayes upper bound:} Setting $d_s := \E_{\pi_\alpha}[p_s(r)(1 - p_s(r))] = a_s(1 - a_s) - \frac{\|b_s\|^2}{2\alpha + 5}$ and omitting settings with $n_s = 0$ or $d_s = 0$, the best affine estimator from the observed outcome frequencies has Bayes risk exactly
+\begin{equation}\label{eq:upper}
+U(n) := \tr\Bigl((2\alpha + 5) I_3 + \sum_{\substack{s=1 \\ n_s > 0,\, d_s > 0}}^S n_s \frac{b_s b_s^\top}{d_s}\Bigr)^{-1},
+\end{equation}
+convex in $n$; hence $R(n) \le U(n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows by direct spherical-coordinate integration on the unit ball in $\R^3$ (integrability of $\|\nabla \log \pi_\alpha\|^2 \pi_\alpha$ requires $\alpha > 1$). Part~(b) applies the multivariate van Trees inequality \cite{gill1995applications} to the posterior mean (with $\pi_\alpha = 0$ on $\|r\|=1$) using $\E[F(n; r)] = \sum_s n_s \bar{F}_s$. For Part~(c), restrict to active settings ($n_s > 0, d_s > 0$), let $Y_s$ be the observed outcome frequency, $C = \Var(r) = I_3/(2\alpha + 5)$, $B$ the matrix with rows $b_s^\top$, and $D = \operatorname{diag}(d_s/n_s)$. Since $\E[Y_s \mid r] = a_s + b_s \cdot r$, $\Var(Y_s \mid r) = p_s(1-p_s)/n_s$, and outcomes are conditionally independent given $r$, the law of total covariance yields $\Cov(r, Y) = C B^\top$ and $\Cov(Y) = B C B^\top + D$. The best affine estimator therefore has Bayes risk $\tr(C - C B^\top (B C B^\top + D)^{-1} B C) = \tr(C^{-1} + B^\top D^{-1} B)^{-1}$ by the Woodbury identity, which is~\eqref{eq:upper}; since the posterior mean minimises Bayes risk over all estimators, $R(n) \le U(n)$. Convexity of $L$ and $U$ follows from convexity of $H \mapsto \tr(H^{-1})$ on $H \succ 0$.
+\end{proof}
+
+\begin{theorem}[Supporting-hyperplane integer-allocation certificate]\label{thm:cert}
+Under the assumptions of Theorem~\ref{thm:enclosure}, let $m \ge 0$ be any continuous allocation with $\sum_{s=1}^S m_s = N$, $H(m) = j I_3 + \sum_s m_s \bar{F}_s$, and $g_s = -\tr(H(m)^{-1} \bar{F}_s H(m)^{-1})$. Define
+\begin{equation}\label{eq:cert-l12}
+\ell(m) := L(m) + N \min_{s} g_s - \sum_{s=1}^S m_s g_s.
+\end{equation}
+Then, in exact arithmetic, $\ell(m) \le L(n') \le R(n')$ for every integer allocation $n' \in \mathbb{Z}_{\ge 0}^S$ with $\sum_s n'_s = N$, and therefore for every integer allocation $n \in \mathbb{Z}_{\ge 0}^S$ with $\sum_s n_s = N$,
+\begin{equation}\label{eq:opt-gap}
+R(n) - \min_{n' \in \mathbb{Z}_{\ge 0}^S:\, \sum_s n'_s = N} R(n') \le U(n) - \ell(m).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By convexity of $L$, $L(n') \ge L(m) + g \cdot (n' - m) \ge L(m) + N \min_s g_s - g \cdot m = \ell(m)$ for every $n' \in \mathbb{Z}_{\ge 0}^S$ with $\sum_s n'_s = N$. Combining $\ell(m) \le \min_{n'} L(n') \le \min_{n'} R(n')$ with $R(n) \le U(n)$ gives~\eqref{eq:opt-gap}.
+\end{proof}
+
+\begin{remark}[Integer vs.\ continuous bounds and exact-arithmetic scope]\label{rem:integer-gap}
+The minimum of $U$ over the continuous relaxation $\{\xi \ge 0, \sum_s \xi_s = N\}$ is \emph{not} an upper bound on $\min_{n'} R(n')$: for $\alpha = 2$, ideal Pauli $X, Y, Z$, and $N = 1$, $d_s = 2/9$ and $U(n) = \tr(9 I_3 + \frac{9}{8}\sum_s n_s e_s e_s^\top)^{-1}$, so the continuous minimum is $U(1/3, 1/3, 1/3) = 8/25$, whereas every integer allocation has $U = R = 1/3 - 1/81 = 26/81$ (either outcome yields posterior mean $\pm e_s/9$), with $26/81 - 8/25 = 2/2025 > 0$. % src: docs/P17_GATE.md@§274(g)
+Accordingly, in \texttt{finite\_shot\_allocation}, one reports \texttt{counts\_upper - lower} as the excess-risk gap for integer \texttt{counts}, \texttt{counts\_lower} only as a lower bound on $R(\texttt{counts})$, and never \texttt{upper - lower} as an integer gap. Moreover, Theorems~\ref{thm:enclosure} and~\ref{thm:cert} hold in exact arithmetic with exact $\bar{F}_s$; the reference implementation computes $\bar{F}_s$ by a 400-point weight-normalised midpoint rule and operates in float64 without outward rounding, and because an underestimate of $\bar{F}_s$ raises $L$, computed \texttt{lower} values and gaps are numerical approximations rather than rigorous machine enclosures.
+\end{remark}
+
+\begin{remark}[Non-vanishing relative gap and scope exclusions]\label{rem:scope}
+The exact-arithmetic gap $U(n) - \ell(m)$ does not vanish relative to $R(n)$ in general: for ideal Pauli settings $X, Y, Z$ with all three counts growing proportionally, $U/L \to (\E[1/(1-t^2)])(\E[1-t^2]) > 1$ as $N \to \infty$ (not claimed for every allocation sequence). Explicitly \emph{not claimed}: priors other than $\pi_\alpha$, multi-qubit systems, or a closed-form expression for $\bar{F}_s$ under general noise.
+\end{remark}
+
+\section{Exact Finite-Shot Examples and Supporting Numerics}\label{sec:example}
+
+For $\alpha = 2$ with ideal Pauli settings $X, Y, Z$, the uniform allocation is an integer minimiser of both $L$ and $U$ when $3 \mid N$ (symmetry applies to the continuous relaxation otherwise): % src: docs/P17_GATE.md@§274(g)
+at $n = (10, 10, 10)$ ($N = 30$), exact rational arithmetic gives $L(n) = 9/77 \approx 0.116883$ and $U(n) = 4/27 \approx 0.148148$, while $R(n) = 0.147532839963504880503765$ is a 24-digit decimal rounding of the exact summation over all $11^3$ outcome histograms, confirming $L < R < U$; % src: docs/P17_GATE.md@L30
+at $N = 300$ with $n = (100, 100, 100)$, $L(n) = 0.022959183673469$ and $U(n) = 0.024691358024691$ ($U/L \approx 1.075$). % src: docs/P17_GATE.md@L30
+In the Architect's reported 50-case verification evidence for \texttt{[Math] \#1903} (not a committed reproducible test suite; $\alpha \in \{1.2, 1.5, 2, 3, 5\}$; ideal, rotated, and amplitude-damping channels with depolarizing and readout error; $N \le 12$), $L \le R \le U$ held across all $724$ enumerated allocations and~\eqref{eq:opt-gap} held across all $553$ allocations against the best integer allocation with $0$ violations, with $U/L$ median $1.50$ and maximum $4.02$ (showing the enclosure can be wide at small $N$). % src: docs/P17_GATE.md@L31
+Committed numerical checks live in \texttt{tests/test\_quantum\_finite\_shots\_274.py} (where \texttt{test\_independent\_exact\_bayes\_risk\_n222} is a float64 evaluation of an exact-moment formula at $n = (2,2,2)$).
+
+In supporting float64 CPU simulations of the classical noisy-allocation framework (\texttt{reports/p17-noisy-allocation/summary.md}, Table~\ref{tab:noisy}; expanded two-stage and two-qubit Werner tables in \texttt{papers/L12/main.tex}), worst-case robust allocation improves over \texttt{uniform} by $0.3\%$--$3.1\%$ in worst-case $\tr M^{-1}$, while \texttt{nominal} allocation degrades below \texttt{uniform} on tilted-noise families ($6.703107$ vs.\ $6.570000$ noiseless; $15.408107$ vs.\ $15.213943$ at $(0.3, 0.05)$) and ignoring noise causes large bias $\|\Delta\| \approx 0.09$--$0.16$. % src: reports/p17-noisy-allocation/summary.md@L7-L12,L22-L23
+
+\begin{table}[h]
+\centering
+\caption{MEASURED noisy single-qubit estimation at $N = 3000$ (20\,000 reps, \texttt{reports/p17-noisy-allocation/summary.md}; illustrates the supporting classical framework).}
+\label{tab:noisy}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rllrrrr}
+\toprule
+State & Policy & Counts & Exact $N\cdot\text{MSE}$ & Sim $N\cdot\text{MSE} \pm \text{SE}$ & Naive bias $\|\Delta\|$ & Naive $N\cdot\text{MSE}$ \\
+\midrule
+11 & uniform & $[1000,1000,1000]$ & $10.1568$ & $10.1957 \pm 0.0623$ & $0.1574$ & $81.3$ \\ % src: reports/p17-noisy-allocation/summary.md@L16
+11 & worst   & $[1130,1099,771]$  & $9.8957$  & $9.8736 \pm 0.0577$  & $0.1575$ & $81.1$ \\ % src: reports/p17-noisy-allocation/summary.md@L17
+ 0 & uniform & $[1000,1000,1000]$ & $9.7572$  & $9.7497 \pm 0.0621$  & $0.0928$ & $32.6$ \\ % src: reports/p17-noisy-allocation/summary.md@L18
+ 0 & worst   & $[1130,1099,771]$  & $9.2433$  & $9.2391 \pm 0.0567$  & $0.0930$ & $32.3$ \\ % src: reports/p17-noisy-allocation/summary.md@L19
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Limitations and Related Work}\label{sec:limitations}
+
+Key limitations: (1)~Theorems~\ref{thm:enclosure}--\ref{thm:cert} apply only to fixed nonadaptive two-outcome single-qubit POVMs under $\pi_\alpha$ ($\alpha > 1$); (2)~computed float64/midpoint-quadrature outputs are numerical approximations rather than rigorous machine enclosures, and deterministic settings ($b_s = 0, a_s \in \{0,1\}$, integrand $0\cdot\infty$) must be removed before calling \texttt{finite\_shot\_allocation}; (3)~bounds can be loose ($U/L \le 4.02$ at small $N$ and $>1$ as $N \to \infty$); and (4)~in the supporting classical framework, noisy robust gains are modest ($0.3\%$--$3.1\%$), fixed-setting Fisher information can increase under a channel, and small-pilot two-stage rules can suffer finite-$N$ blow-up (\texttt{papers/L12/main.tex}, Section~6). Bayesian quantum state estimation \cite{blume2010optimal,granade2016practical} and sequential Bayesian design \cite{huszar2012adaptive,granade2012robust} use adaptive heuristics without finite-shot two-sided Bayes-risk enclosures, while one-sided Bayesian quantum lower bounds \cite{personick1971application,lu2016quantum,rubio2020bayesian} do not pair with the linear-Bayes upper bound \cite{jones2016bayes} and supporting-plane integer-allocation bound~\eqref{eq:opt-gap}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author(s) used [HUMAN: list AI tools/models and versions, e.g., Claude, GPT, Antigravity/Codex] in order to [HUMAN: specify roles in proof drafting, literature search, code/experiment execution, and manuscript drafting; see \texttt{HUMAN\_GATE.md}]. After using this tool/service, the author(s) [HUMAN: confirm review, editing, and verification before submission] and take(s) full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

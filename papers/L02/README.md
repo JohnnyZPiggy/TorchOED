@@ -2,7 +2,7 @@
 
 **Working title:** *Certified Implicit Differentiation and Matrix-Free Adjoints for Optimal Experimental Design Layers*
 
-**Status:** Current maturity **M6** (complete short draft #2425 / PR #2427 `ee465259`) · **M6 technical revision** merged (#2436 / PR #2437 `59a7fccf`; response in `papers/L02/REVIEW_RESPONSE.md`). Evidence cutoff: `main` at `7bb69db2` (after #2421 `5c6b5d84`).
+**Status:** Current maturity **M6** (complete short draft #2425 / PR #2427 `ee465259`) · **M6 technical revision** merged (#2436 / PR #2437 `59a7fccf`) · **AML Letter fit assessment (#2444, G0′): `NEEDS_SCIENTIST`** (no `submission/` package created; see `papers/L02/REVIEW_RESPONSE.md`). Evidence cutoff: `main` at `7bb69db2` (after #2421 `5c6b5d84`).
 
 ## Manuscript map (`main.tex` / `main.pdf`)
 

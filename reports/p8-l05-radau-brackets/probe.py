@@ -1,13 +1,14 @@
 """P8 / L05 probe: adaptive §337 Gauss-Radau Lanczos brackets vs a-priori K(eta) and §336(d) series (#2523)."""
 from __future__ import annotations
 
-import json, math, platform, statistics, subprocess, sys, time
+import importlib.util, json, math, platform, statistics, subprocess, sys, time
 from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "reports/p8-l05-lowrank-differences"))
-from probe import make_base  # noqa: E402
+_spec = importlib.util.spec_from_file_location("lr_probe", ROOT / "reports/p8-l05-lowrank-differences/probe.py")
+_mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)
+make_base = _mod.make_base
 
 EPS_LIST, N_NEIGHBORS, N_PROBES, PROBE_SEED = (0.5, 0.1), 49, 16, 33700
 

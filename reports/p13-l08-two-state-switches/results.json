@@ -1,0 +1,182 @@
+{
+  "git_sha": "f8209fe55eaf35d849ce6abfe410b58a6d1c8d6e",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "wall_sec": 38.4545,
+  "cpu_sec": 142.1406,
+  "seeds": "33400..35399 (2000 instances)",
+  "oracles": {
+    "O1": true,
+    "O2": true,
+    "O2_c": true,
+    "O2_d": true,
+    "O3_violations": 0,
+    "O3": true,
+    "O4_violations": 0,
+    "O4_max_err": 4.440892098500626e-16,
+    "O4": true
+  },
+  "decision_switches": "NOT ATTAINED",
+  "decision_ranking": "RANKING-RELEVANT",
+  "metric1_switches": {
+    "diff_count_minus_bound": {
+      "-6": 365,
+      "-4": 465,
+      "-5": 517,
+      "-3": 334,
+      "-7": 200,
+      "-2": 36,
+      "-8": 72,
+      "-9": 8,
+      "-1": 3
+    },
+    "single_count_minus_bound": {
+      "-4": 1161,
+      "-5": 729,
+      "-2": 159,
+      "-3": 1742,
+      "-6": 198,
+      "-1": 11
+    },
+    "attained_diff_count": 0,
+    "attained_single_count": 0,
+    "attained_diff_min_denom": null,
+    "attained_single_min_denom": null
+  },
+  "metric2_ranking": {
+    "total_pairs": 4002000,
+    "overall_mw_dis_frac": 0.17962993503248376,
+    "overall_mh_dis_frac": 0.1380327336331834,
+    "max_bin_mw_dis_frac": 0.2304950248756219,
+    "m_lt0_w_gt0_count": 718879,
+    "char_explained_frac": 1.0,
+    "bins": [
+      {
+        "n": 400000,
+        "mw_dis": 15942,
+        "mh_dis": 13894,
+        "ties_mw": 16197,
+        "ties_mh": 16816,
+        "m_lt0_w_gt0": 15942,
+        "char_ok": 15942,
+        "mw_dis_frac": 0.039855,
+        "mh_dis_frac": 0.034735
+      },
+      {
+        "n": 400000,
+        "mw_dis": 40242,
+        "mh_dis": 33322,
+        "ties_mw": 16374,
+        "ties_mh": 16817,
+        "m_lt0_w_gt0": 40242,
+        "char_ok": 40242,
+        "mw_dis_frac": 0.100605,
+        "mh_dis_frac": 0.083305
+      },
+      {
+        "n": 400000,
+        "mw_dis": 60819,
+        "mh_dis": 48037,
+        "ties_mw": 16168,
+        "ties_mh": 16809,
+        "m_lt0_w_gt0": 60819,
+        "char_ok": 60819,
+        "mw_dis_frac": 0.1520475,
+        "mh_dis_frac": 0.1200925
+      },
+      {
+        "n": 400000,
+        "mw_dis": 72618,
+        "mh_dis": 55652,
+        "ties_mw": 15542,
+        "ties_mh": 16802,
+        "m_lt0_w_gt0": 72618,
+        "char_ok": 72618,
+        "mw_dis_frac": 0.181545,
+        "mh_dis_frac": 0.13913
+      },
+      {
+        "n": 400000,
+        "mw_dis": 79750,
+        "mh_dis": 61346,
+        "ties_mw": 15693,
+        "ties_mh": 16805,
+        "m_lt0_w_gt0": 79750,
+        "char_ok": 79750,
+        "mw_dis_frac": 0.199375,
+        "mh_dis_frac": 0.153365
+      },
+      {
+        "n": 400000,
+        "mw_dis": 84661,
+        "mh_dis": 64506,
+        "ties_mw": 15433,
+        "ties_mh": 16800,
+        "m_lt0_w_gt0": 84661,
+        "char_ok": 84661,
+        "mw_dis_frac": 0.2116525,
+        "mh_dis_frac": 0.161265
+      },
+      {
+        "n": 400000,
+        "mw_dis": 89221,
+        "mh_dis": 67554,
+        "ties_mw": 14524,
+        "ties_mh": 16801,
+        "m_lt0_w_gt0": 89221,
+        "char_ok": 89221,
+        "mw_dis_frac": 0.2230525,
+        "mh_dis_frac": 0.168885
+      },
+      {
+        "n": 400000,
+        "mw_dis": 91196,
+        "mh_dis": 68981,
+        "ties_mw": 13721,
+        "ties_mh": 16800,
+        "m_lt0_w_gt0": 91196,
+        "char_ok": 91196,
+        "mw_dis_frac": 0.22799,
+        "mh_dis_frac": 0.1724525
+      },
+      {
+        "n": 400000,
+        "mw_dis": 91771,
+        "mh_dis": 69368,
+        "ties_mw": 13566,
+        "ties_mh": 16800,
+        "m_lt0_w_gt0": 91771,
+        "char_ok": 91771,
+        "mw_dis_frac": 0.2294275,
+        "mh_dis_frac": 0.17342
+      },
+      {
+        "n": 402000,
+        "mw_dis": 92659,
+        "mh_dis": 69747,
+        "ties_mw": 13467,
+        "ties_mh": 16884,
+        "m_lt0_w_gt0": 92659,
+        "char_ok": 92659,
+        "mw_dis_frac": 0.2304950248756219,
+        "mh_dis_frac": 0.1735
+      }
+    ]
+  },
+  "metric3_library": {
+    "instances": 100,
+    "radii": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.4
+    ],
+    "violations": 0,
+    "max_err": 4.440892098500626e-16
+  }
+}

@@ -245,8 +245,8 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
                      cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]:
     """Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (§198 (d)).
 
-    Returns gap satisfying Psi* - Psi(w) <= gap deterministically (float64 bounds, not interval certificates),
-    together with per-sensor gradient intervals [grad_lower, grad_upper] and CG iteration count.
+    Intersects the §198 (d) residual and quadratic gradient intervals [grad_lower, grad_upper]
+    (float64 bounds, not interval certificates), returning gap >= Psi* - Psi(w) and CG iteration count.
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
     if (type(k) is not int or k < 1 or k > U.shape[1] or isinstance(cg_tol, bool)
@@ -270,10 +270,12 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
         rr, active = rr_new, rr_new.sqrt() > tol_vec
         P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
         cg_iters = it + 1
-    r_norm = (U - (X + inv_s2 * (U @ (w_col * (U.T @ X))))).norm(dim=0)
-    ux, upper_cap = (U * X).sum(dim=0), inv_s2 * u2
-    grad_lower = (inv_s2 * (ux - u_norm * r_norm)).clamp_min(0.0).minimum(upper_cap)
-    grad_upper = (inv_s2 * (ux + u_norm * r_norm)).clamp_min(0.0).minimum(upper_cap)
+    BX = X + inv_s2 * (U @ (w_col * (U.T @ X)))
+    r = U - BX
+    r2, ux, upper_cap = r.square().sum(dim=0), (U * X).sum(dim=0), inv_s2 * u2
+    r_norm, q = r2.sqrt(), 2.0 * ux - (X * BX).sum(dim=0)
+    grad_lower = (inv_s2 * torch.maximum(ux - u_norm * r_norm, q)).clamp_min(0.0).minimum(upper_cap)
+    grad_upper = (inv_s2 * torch.minimum(ux + u_norm * r_norm, q + r2)).clamp_min(0.0).minimum(upper_cap)
     gap = float(grad_upper.topk(k).values.sum() - (weights * grad_lower).sum())
     return {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}
 

@@ -163,3 +163,24 @@
 
 ## Next Question
 Replace the log-series approximation (`K_X` scaling linearly with condition-number trace bound `u_X`) by certified Gauss–Radau Lanczos bounds ([Math] #2519) and re-measure `K` and `C(q_1)`.
+
+## Reference: Low-Rank Swap `M_det` vs `M_split` (`reports/p8-l05-positive-split/results.json`, #2514)
+This high-rank Frank-Wolfe probe compares `C(q_1)` against `C(0)` and `C(2000)` rather than low-rank swap `M_det`. For cross-reference on the L1/L2 bases (read directly from `reports/p8-l05-positive-split/results.json`, no re-run):
+| Base | `r` | `eps` | `M_det` | `M_split` | `M_split / M_det` |
+|---|---:|---:|---:|---:|---:|
+| L1 | 1 | 0.5 | 1026 | 1176 | 1.1462 |
+| L1 | 1 | 0.1 | 1245 | 1176 | 0.9446 |
+| L1 | 4 | 0.5 | 5079 | 4704 | 0.9262 |
+| L1 | 4 | 0.1 | 5079 | 4704 | 0.9262 |
+| L1 | 16 | 0.5 | 15467 | 25581 | 1.6539 |
+| L1 | 16 | 0.1 | 15467 | 25581 | 1.6539 |
+| L1 | 64 | 0.5 | 36363 | 92213 | 2.5359 |
+| L1 | 64 | 0.1 | 39885 | 116687 | 2.9256 |
+| L2 | 1 | 0.5 | 10435 | 6811 | 0.6527 |
+| L2 | 1 | 0.1 | none | 6811 | n/a |
+| L2 | 4 | 0.5 | none | 26923 | n/a |
+| L2 | 4 | 0.1 | none | 26923 | n/a |
+| L2 | 16 | 0.5 | none | 101398 | n/a |
+| L2 | 16 | 0.1 | none | 122276 | n/a |
+| L2 | 64 | 0.5 | none | 363590 | n/a |
+| L2 | 64 | 0.1 | none | 363590 | n/a |

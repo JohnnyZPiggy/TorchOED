@@ -1,4 +1,4 @@
-"""P13 / L08 research probe: exact LP M vs W ranking disagreements for K = 3, 4 states under TV ambiguity (#2517)."""
+"""P13 / L08 probe: exact LP M vs W ranking disagreements for K = 3, 4 states under TV ambiguity (#2517)."""
 from __future__ import annotations
 
 import importlib.util, itertools, json, platform, random, subprocess, sys, time
@@ -33,18 +33,14 @@ def rand_instance(rng: random.Random, K: int):
     L = np.array([[0.0 if a == k else float(rng.randint(1, 9)) for k in range(K)] for a in range(K)], dtype=np.float64)
     p_raw = [rng.randint(1, 9) for _ in range(K)]
     p = np.array([x / sum(p_raw) for x in p_raw], dtype=np.float64)
-    P1 = rand_lik(rng, K, rng.choice((1, 2, 3)))
-    P2 = rand_lik(rng, K, rng.choice((1, 2, 3)))
-    c1, c2 = rng.randint(0, 10) / 100.0, rng.randint(0, 10) / 100.0
-    return L, p, P1, P2, c1, c2
+    P1, P2 = rand_lik(rng, K, rng.choice((1, 2, 3))), rand_lik(rng, K, rng.choice((1, 2, 3)))
+    return L, p, P1, P2, rng.randint(0, 10) / 100.0, rng.randint(0, 10) / 100.0
 
 
 def build_lp(L: np.ndarray, p: np.ndarray, P: np.ndarray):
     K, Y = P.shape
-    nv = 2 * K + Y
-    n_ub = 2 * K + 1 + K * Y
-    A_ub = np.zeros((n_ub, nv), dtype=np.float64)
-    b_ub = np.zeros(n_ub, dtype=np.float64)
+    nv, n_ub = 2 * K + Y, 2 * K + 1 + K * Y
+    A_ub, b_ub = np.zeros((n_ub, nv), dtype=np.float64), np.zeros(n_ub, dtype=np.float64)
     for k in range(K):
         A_ub[k, k], A_ub[k, K + k], b_ub[k] = 1.0, -1.0, p[k]
         A_ub[K + k, k], A_ub[K + k, K + k], b_ub[K + k] = -1.0, -1.0, -p[k]
@@ -52,16 +48,13 @@ def build_lp(L: np.ndarray, p: np.ndarray, P: np.ndarray):
     row = 2 * K + 1
     for y in range(Y):
         for a in range(K):
-            A_ub[row, :K] = -(L[a, :] * P[:, y])
-            A_ub[row, 2 * K + y] = 1.0
+            A_ub[row, :K], A_ub[row, 2 * K + y] = -(L[a, :] * P[:, y]), 1.0
             row += 1
     A_eq = np.zeros((1, nv), dtype=np.float64)
     A_eq[0, :K] = 1.0
-    b_eq = np.array([1.0], dtype=np.float64)
-    bounds = [(0.0, 1.0)] * (2 * K) + [(0.0, None)] * Y
     c_base = np.zeros(nv, dtype=np.float64)
     c_base[2 * K :] = -1.0
-    return A_ub, b_ub, A_eq, b_eq, bounds, c_base
+    return A_ub, b_ub, A_eq, np.array([1.0], dtype=np.float64), [(0.0, 1.0)] * (2 * K) + [(0.0, None)] * Y, c_base
 
 
 def bayes_risk(L: np.ndarray, P: np.ndarray, pi: np.ndarray) -> float:
@@ -70,41 +63,30 @@ def bayes_risk(L: np.ndarray, P: np.ndarray, pi: np.ndarray) -> float:
 
 def rule_vectors(L: np.ndarray, P: np.ndarray) -> np.ndarray:
     K, Y = P.shape
-    vecs = []
-    for rho in itertools.product(range(K), repeat=Y):
-        c = np.zeros(K, dtype=np.float64)
-        for y, a in enumerate(rho):
-            c += L[a, :] * P[:, y]
-        vecs.append(c)
-    return np.array(vecs, dtype=np.float64)
+    return np.array([sum(L[a, :] * P[:, y] for y, a in enumerate(rho)) for rho in itertools.product(range(K), repeat=Y)], dtype=np.float64)
 
 
 def solve_instance_radii(L: np.ndarray, p: np.ndarray, P1: np.ndarray, P2: np.ndarray, c1: float, c2: float, radii: list[float]):
-    lp1 = build_lp(L, p, P1)
-    lp2 = build_lp(L, p, P2)
-    rv2 = rule_vectors(L, P2)
+    A1, b1_0, Aeq1, beq1, bnd1, cb1 = build_lp(L, p, P1)
+    A2, b2_0, Aeq2, beq2, bnd2, cb2 = build_lp(L, p, P2)
+    rv2, K = rule_vectors(L, P2), L.shape[0]
     H = (bayes_risk(L, P1, p) + c1) - (bayes_risk(L, P2, p) + c2)
     rows, non_opt, o2_viol = [], 0, 0
-    K = L.shape[0]
     for eps in radii:
-        A1, b1, Aeq1, beq1, bnd1, cb1 = lp1
-        A2, b2, Aeq2, beq2, bnd2, cb2 = lp2
-        b1 = b1.copy(); b1[2 * K] = 2.0 * eps
-        b2 = b2.copy(); b2[2 * K] = 2.0 * eps
+        b1, b2 = b1_0.copy(), b2_0.copy()
+        b1[2 * K] = b2[2 * K] = 2.0 * eps
         r1 = linprog(cb1, A_ub=A1, b_ub=b1, A_eq=Aeq1, b_eq=beq1, bounds=bnd1, method="highs")
         r2 = linprog(cb2, A_ub=A2, b_ub=b2, A_eq=Aeq2, b_eq=beq2, bounds=bnd2, method="highs")
         non_opt += int(r1.status != 0) + int(r2.status != 0)
         V1, V2 = float(-r1.fun), float(-r2.fun)
-        M = (V1 + c1) - (V2 + c2)
-        W = -float("inf")
+        M, W = (V1 + c1) - (V2 + c2), -float("inf")
         for c_rho in rv2:
             c_obj = cb1.copy()
             c_obj[:K] = c_rho
             rw = linprog(c_obj, A_ub=A1, b_ub=b1, A_eq=Aeq1, b_eq=beq1, bounds=bnd1, method="highs")
             non_opt += int(rw.status != 0)
             W = max(W, float(-rw.fun) + c1 - c2)
-        if M > W + 1e-9:
-            o2_viol += 1
+        o2_viol += int(M > W + 1e-9)
         rows.append((V1, V2, M, W, H))
     return rows, non_opt, o2_viol
 
@@ -123,18 +105,12 @@ def run_o1_k2():
         P1 = np.array([[float(x) for x in r] for r in P1_f], dtype=np.float64)
         P2 = np.array([[float(x) for x in r] for r in P2_f], dtype=np.float64)
         rows, no, o2v = solve_instance_radii(L, p, P1, P2, float(c1_f), float(c2_f), RADII)
-        non_opt += no
-        o2_viol += o2v
+        non_opt, o2_viol = non_opt + no, o2_viol + o2v
         for j, (V1, _, M, W, _) in enumerate(rows):
             eps_f = Fraction(j, 50)
-            v1_ex = float(eval_V(ed1, p_f, eps_f))
             m_ex, w_ex, _ = eval_MWH(ed1, ed2, c1_f, c2_f, p_f, eps_f)
-            max_err = max(max_err, abs(V1 - v1_ex), abs(M - float(m_ex)), abs(W - float(w_ex)))
+            max_err = max(max_err, abs(V1 - float(eval_V(ed1, p_f, eps_f))), abs(M - float(m_ex)), abs(W - float(w_ex)))
     return max_err, non_opt, o2_viol
-
-
-def empty_bins():
-    return [{"n": 0, "mw_dis": 0, "mh_dis": 0, "ties_mw": 0, "ties_mh": 0} for _ in range(10)]
 
 
 def finalize_bins(bins: list[dict]) -> dict:
@@ -143,49 +119,38 @@ def finalize_bins(bins: list[dict]) -> dict:
         b["mh_dis_frac"] = b["mh_dis"] / b["n"] if b["n"] else 0.0
     tot_n = sum(b["n"] for b in bins)
     return {
-        "total_pairs": tot_n,
-        "overall_mw_dis_frac": sum(b["mw_dis"] for b in bins) / tot_n,
+        "total_pairs": tot_n, "overall_mw_dis_frac": sum(b["mw_dis"] for b in bins) / tot_n,
         "overall_mh_dis_frac": sum(b["mh_dis"] for b in bins) / tot_n,
-        "max_bin_mw_dis_frac": max(b["mw_dis_frac"] for b in bins),
-        "bins": bins,
+        "max_bin_mw_dis_frac": max(b["mw_dis_frac"] for b in bins), "bins": bins,
     }
 
 
 def main():
     t0, c0 = time.perf_counter(), time.process_time()
     o1_max_err, non_opt, o2_viol = run_o1_k2()
+    print(f"[O1 K=2] done max_err={o1_max_err:.2e} non_opt={non_opt}", flush=True)
     o3_viols, o3_max_err = 0, 0.0
-    bins_k = {3: empty_bins(), 4: empty_bins()}
+    bins_k = {K: [{"n": 0, "mw_dis": 0, "mh_dis": 0, "ties_mw": 0, "ties_mh": 0} for _ in range(10)] for K in (3, 4)}
 
     for i in range(200):
         K = 3 if i < 150 else 4
         L, p, P1, P2, c1, c2 = rand_instance(random.Random(34400 + i), K)
         rows, no, o2v = solve_instance_radii(L, p, P1, P2, c1, c2, RADII)
-        non_opt += no
-        o2_viol += o2v
+        non_opt, o2_viol = non_opt + no, o2_viol + o2v
         bins = bins_k[K]
         for j, (V1, V2, M, W, H) in enumerate(rows):
             st = bins[min(9, j // 5)]
             st["n"] += 1
             sM, sW, sH = sgn(M), sgn(W), sgn(H)
-            if sM == 0 or sW == 0:
-                st["ties_mw"] += 1
-            elif sM != sW:
-                st["mw_dis"] += 1
-            if sM == 0 or sH == 0:
-                st["ties_mh"] += 1
-            elif sM != sH:
-                st["mh_dis"] += 1
+            st["ties_mw" if (sM == 0 or sW == 0) else ("mw_dis" if sM != sW else "n")] += (0 if (sM != 0 and sW != 0 and sM == sW) else 1)
+            st["ties_mh" if (sM == 0 or sH == 0) else ("mh_dis" if sM != sH else "n")] += (0 if (sM != 0 and sH != 0 and sM == sH) else 1)
 
         if i < 20:
-            P_no = np.ones((K, 1), dtype=np.float64)
-            A0, b0, Aeq0, beq0, bnd0, cb0 = build_lp(L, p, P_no)
-            prior_t = torch.tensor(p, dtype=torch.float64)
-            util_t = torch.tensor(-L, dtype=torch.float64)
+            A0, b0, Aeq0, beq0, bnd0, cb0 = build_lp(L, p, np.ones((K, 1), dtype=np.float64))
+            prior_t, util_t = torch.tensor(p, dtype=torch.float64), torch.tensor(-L, dtype=torch.float64)
             liks_t = [torch.tensor(P1, dtype=torch.float64), torch.tensor(P2, dtype=torch.float64)]
             for j_idx in (0, 5, 10, 20):
-                eps = RADII[j_idx]
-                V1, V2, _, _, _ = rows[j_idx]
+                eps, V1, V2 = RADII[j_idx], rows[j_idx][0], rows[j_idx][1]
                 b0c = b0.copy(); b0c[2 * K] = 2.0 * eps
                 r0 = linprog(cb0, A_ub=A0, b_ub=b0c, A_eq=Aeq0, b_eq=beq0, bounds=bnd0, method="highs")
                 non_opt += int(r0.status != 0)
@@ -195,8 +160,9 @@ def main():
                                      (V2, float(res["lower"][1]), float(res["upper"][1])),
                                      (V_no, float(res["lower_no"]), float(res["upper_no"]))):
                     err = max(lo - v_ex, v_ex - hi, 0.0)
-                    o3_max_err = max(o3_max_err, err)
-                    o3_viols += int(err > 1e-9)
+                    o3_max_err, o3_viols = max(o3_max_err, err), o3_viols + int(err > 1e-9)
+        if (i + 1) % 50 == 0:
+            print(f"[progress] {i + 1}/200 done (wall={time.perf_counter() - t0:.1f}s)", flush=True)
 
     k3, k4 = finalize_bins(bins_k[3]), finalize_bins(bins_k[4])
     bad = (o1_max_err > 1e-9) or (o2_viol > 0) or (non_opt > 0)
@@ -209,10 +175,8 @@ def main():
         "cpu_sec": round(time.process_time() - c0, 4),
         "seeds": {"K3": "34400..34549", "K4": "34550..34599", "O1_K2": "35400..35449"},
         "oracles": {
-            "O1": o1_max_err <= 1e-9, "O1_max_err": o1_max_err,
-            "O2": o2_viol == 0, "O2_violations": o2_viol,
-            "O3": o3_viols == 0, "O3_violations": o3_viols, "O3_max_err": o3_max_err,
-            "O4": non_opt == 0, "O4_non_optimal": non_opt,
+            "O1": o1_max_err <= 1e-9, "O1_max_err": o1_max_err, "O2": o2_viol == 0, "O2_violations": o2_viol,
+            "O3": o3_viols == 0, "O3_violations": o3_viols, "O3_max_err": o3_max_err, "O4": non_opt == 0, "O4_non_optimal": non_opt,
         },
         "decision": decision, "K3": k3, "K4": k4,
     }

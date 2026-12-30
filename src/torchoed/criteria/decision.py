@@ -1,6 +1,6 @@
 """Decision-focused expected value of sample information (P13 gate §254, §256, §261)."""
 
-from itertools import combinations_with_replacement
+from itertools import combinations_with_replacement, product
 
 import torch
 
@@ -129,6 +129,76 @@ def worst_case_risk(risk: torch.Tensor, prior: torch.Tensor, *, ambiguity: str, 
     return {"value": (pi * risk).sum(), "prior": pi}
 
 
+def _robust_value(
+    prior: torch.Tensor, P: torch.Tensor, loss: torch.Tensor,
+    ambiguity: str, radius: float, tol: float, max_iter: int,
+) -> tuple[float, float, int]:
+    dev, K = prior.device, prior.shape[0]
+    J, l_max = loss.shape[0], max(float(loss.max().item()), 1e-12)
+    Y = P.shape[1]
+    lo_v, hi_v, lp_it = -float("inf"), float("inf"), 0
+    if ambiguity == "tv":
+        nz, nv = Y * J, Y * J + 2 + 3 * K
+        R = (P[:, :, None] * loss.T[:, None, :]).reshape(K, nz)
+        c = prior.new_zeros(nv)
+        c[:nz], c[nz + 1], c[nz + 2:nz + 2 + K] = prior @ R, float(radius), prior
+        G, b = prior.new_zeros((2 * K, nv)), prior.new_zeros(Y + 2 * K)
+        b[:Y] = 1.0
+        eye_k = torch.eye(K, dtype=prior.dtype, device=dev)
+        G[:K, :nz], G[:K, nz:nz + 2], G[:K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
+        G[K:, :nz], G[K:, nz], G[K:, nz + 2:nz + 2 + K], G[K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
+        def check(x_lp: torch.Tensor, y_lp: torch.Tensor) -> bool:
+            nonlocal lo_v, hi_v
+            z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
+            rs = z0.sum(dim=1, keepdim=True)
+            z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
+            # Mass moved away must equal mass added (<= radius); shrinking the removal only raises the bound.
+            y1, y2 = y_lp[Y:Y + K].clamp_min(0.0), torch.minimum(y_lp[Y + K:].clamp_min(0.0), prior)
+            pi0 = prior + y1 - y2 * (y1.sum() / y2.sum().clamp_min(1e-300)).clamp_max(1.0)
+            pi0 = pi0 / pi0.sum()
+            tv = 0.5 * float((pi0 - prior).abs().sum().item())
+            if tv > float(radius):
+                pi0 = prior + (float(radius) / tv) * (pi0 - prior)
+            hi_v = min(hi_v, float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item()))
+            lo_v = max(lo_v, float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item()))
+            return hi_v - lo_v <= tol
+
+        x_lp, y_lp, lp_it = _solve_lp(c, G, b, Y, J, check=check)
+        if check(x_lp, y_lp):
+            return lo_v, hi_v, lp_it
+    else:
+        def evaluate(z: torch.Tensor, pi: torch.Tensor) -> bool:
+            nonlocal lo_v, hi_v
+            wc = worst_case_risk(((z @ loss) * Q.T).sum(dim=0), prior, ambiguity="kl", radius=radius)
+            hi_v = min(hi_v, float(wc["value"].item()))
+            lo_v = max(lo_v, *(float((loss @ (q[:, None] * P)).amin(dim=0).sum().item()) for q in (wc["prior"], pi)))
+            return hi_v - lo_v <= tol
+
+        Q = P[:, P.amax(dim=0) > 0.0]
+        nominal = torch.nn.functional.one_hot((loss @ (prior[:, None] * Q)).argmin(dim=0), J).to(prior)
+        if evaluate(nominal, prior):
+            return lo_v, hi_v, 0
+        lp_it = _kl_rule(prior, Q, loss, float(radius), evaluate)
+        if hi_v - lo_v <= tol:
+            return lo_v, hi_v, lp_it
+    z = prior.new_full((Y, J), 1.0 / J)
+    z_bar, pi_bar = z.clone(), torch.zeros_like(prior)
+    for t in range(1, max_iter + 1):
+        wc = worst_case_risk(((z @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)
+        pi_t = wc["prior"]
+        z_bar = z_bar + (z - z_bar) / t
+        pi_bar = pi_bar + (pi_t - pi_bar) / t
+        hi_v = min(hi_v, float(wc["value"].item()))
+        lo_v = max(lo_v, float((loss @ (pi_t[:, None] * P)).amin(dim=0).sum().item()))
+        if t == 1 or t % 20 == 0 or t == max_iter:
+            hi_v = min(hi_v, float(worst_case_risk(((z_bar @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)["value"].item()))
+            lo_v = max(lo_v, float((loss @ (pi_bar[:, None] * P)).amin(dim=0).sum().item()))
+        if hi_v - lo_v <= tol:
+            return lo_v, hi_v, lp_it + t
+        z = torch.softmax(z.clamp_min(1e-300).log() - (1.0 / (l_max * (t ** 0.5))) * ((P.T * pi_t[None, :]) @ loss.T), dim=1)
+    return lo_v, hi_v, lp_it + max_iter
+
+
 def robust_evsi(
     prior: torch.Tensor, likelihood: torch.Tensor | list[torch.Tensor], utility: torch.Tensor, *,
     ambiguity: str, radius: float, tol: float = 1e-8, max_iter: int = 20_000,
@@ -152,79 +222,38 @@ def robust_evsi(
         _check_simplex(P, f"likelihood[{idx}]", 1, dev)
 
     loss = utility.amax(dim=0, keepdim=True) - utility
-    J, l_max = utility.shape[0], max(float(loss.max().item()), 1e-12)
-
-    def _solve(P: torch.Tensor) -> tuple[float, float, int]:
-        Y = P.shape[1]
-        lo_v, hi_v, lp_it = -float("inf"), float("inf"), 0
-        if ambiguity == "tv":
-            nz, nv = Y * J, Y * J + 2 + 3 * K
-            R = (P[:, :, None] * loss.T[:, None, :]).reshape(K, nz)
-            c = prior.new_zeros(nv)
-            c[:nz], c[nz + 1], c[nz + 2:nz + 2 + K] = prior @ R, float(radius), prior
-            G, b = prior.new_zeros((2 * K, nv)), prior.new_zeros(Y + 2 * K)
-            b[:Y] = 1.0
-            eye_k = torch.eye(K, dtype=prior.dtype, device=dev)
-            G[:K, :nz], G[:K, nz:nz + 2], G[:K, nz + 2 + K:nz + 2 + 2 * K] = -R, 1.0, -eye_k
-            G[K:, :nz], G[K:, nz], G[K:, nz + 2:nz + 2 + K], G[K:, nz + 2 + 2 * K:] = R, -1.0, eye_k, -eye_k
-            def check(x_lp: torch.Tensor, y_lp: torch.Tensor) -> bool:
-                nonlocal lo_v, hi_v
-                z0 = x_lp[:nz].reshape(Y, J).clamp_min(0.0)
-                rs = z0.sum(dim=1, keepdim=True)
-                z0 = torch.where(rs > 0.0, z0 / rs.clamp_min(1e-300), prior.new_full((Y, J), 1.0 / J))
-                # Mass moved away must equal mass added (<= radius); shrinking the removal only raises the bound.
-                y1, y2 = y_lp[Y:Y + K].clamp_min(0.0), torch.minimum(y_lp[Y + K:].clamp_min(0.0), prior)
-                pi0 = prior + y1 - y2 * (y1.sum() / y2.sum().clamp_min(1e-300)).clamp_max(1.0)
-                pi0 = pi0 / pi0.sum()
-                tv = 0.5 * float((pi0 - prior).abs().sum().item())
-                if tv > float(radius):
-                    pi0 = prior + (float(radius) / tv) * (pi0 - prior)
-                hi_v = min(hi_v, float(worst_case_risk(((z0 @ loss) * P.T).sum(dim=0), prior, ambiguity="tv", radius=radius)["value"].item()))
-                lo_v = max(lo_v, float((loss @ (pi0[:, None] * P)).amin(dim=0).sum().item()))
-                return hi_v - lo_v <= tol
-
-            x_lp, y_lp, lp_it = _solve_lp(c, G, b, Y, J, check=check)
-            if check(x_lp, y_lp):
-                return lo_v, hi_v, lp_it
-        else:
-            def evaluate(z: torch.Tensor, pi: torch.Tensor) -> bool:
-                nonlocal lo_v, hi_v
-                wc = worst_case_risk(((z @ loss) * Q.T).sum(dim=0), prior, ambiguity="kl", radius=radius)
-                hi_v = min(hi_v, float(wc["value"].item()))
-                lo_v = max(lo_v, *(float((loss @ (q[:, None] * P)).amin(dim=0).sum().item()) for q in (wc["prior"], pi)))
-                return hi_v - lo_v <= tol
-
-            Q = P[:, P.amax(dim=0) > 0.0]
-            nominal = torch.nn.functional.one_hot((loss @ (prior[:, None] * Q)).argmin(dim=0), J).to(prior)
-            if evaluate(nominal, prior):
-                return lo_v, hi_v, 0
-            lp_it = _kl_rule(prior, Q, loss, float(radius), evaluate)
-            if hi_v - lo_v <= tol:
-                return lo_v, hi_v, lp_it
-        z = prior.new_full((Y, J), 1.0 / J)
-        z_bar, pi_bar = z.clone(), torch.zeros_like(prior)
-        for t in range(1, max_iter + 1):
-            wc = worst_case_risk(((z @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)
-            pi_t = wc["prior"]
-            z_bar = z_bar + (z - z_bar) / t
-            pi_bar = pi_bar + (pi_t - pi_bar) / t
-            hi_v = min(hi_v, float(wc["value"].item()))
-            lo_v = max(lo_v, float((loss @ (pi_t[:, None] * P)).amin(dim=0).sum().item()))
-            if t == 1 or t % 20 == 0 or t == max_iter:
-                hi_v = min(hi_v, float(worst_case_risk(((z_bar @ loss) * P.T).sum(dim=0), prior, ambiguity=ambiguity, radius=radius)["value"].item()))
-                lo_v = max(lo_v, float((loss @ (pi_bar[:, None] * P)).amin(dim=0).sum().item()))
-            if hi_v - lo_v <= tol:
-                return lo_v, hi_v, lp_it + t
-            z = torch.softmax(z.clamp_min(1e-300).log() - (1.0 / (l_max * (t ** 0.5))) * ((P.T * pi_t[None, :]) @ loss.T), dim=1)
-        return lo_v, hi_v, lp_it + max_iter
-
-    l_no, u_no, it_no = _solve(prior.new_ones((K, 1)))
-    sols = [_solve(P) for P in liks]
+    l_no, u_no, it_no = _robust_value(prior, prior.new_ones((K, 1)), loss, ambiguity, radius, tol, max_iter)
+    sols = [_robust_value(prior, P, loss, ambiguity, radius, tol, max_iter) for P in liks]
     lower, upper = prior.new_tensor([s[0] for s in sols]), prior.new_tensor([s[1] for s in sols])
     lower_no, upper_no = prior.new_tensor(l_no), prior.new_tensor(u_no)
     return {"lower": lower, "upper": upper, "lower_no": lower_no, "upper_no": upper_no,
             "gross_lower": lower_no - upper, "gross_upper": upper_no - lower,
             "iterations": torch.tensor([s[2] for s in sols] + [it_no], dtype=torch.int64, device=dev)}
+
+
+def robust_risk_difference(
+    prior: torch.Tensor, likelihood_d: torch.Tensor, likelihood_e: torch.Tensor, utility: torch.Tensor, *,
+    ambiguity: str, radius: float, cost_d: float = 0.0, cost_e: float = 0.0, tol: float = 1e-8, max_iter: int = 20_000,
+) -> dict[str, torch.Tensor]:
+    """certified §334 (j) worst-case-difference bracket (rule enumeration, J^Y_e robust solves) and the M bracket; float64, not outward-rounded."""
+    for c in (cost_d, cost_e):
+        if isinstance(c, bool) or not isinstance(c, (int, float)) or c != c or abs(float(c)) == float("inf"):
+            raise ValueError("cost_d and cost_e must be finite floats")
+    ev = robust_evsi(prior, [likelihood_d, likelihood_e], utility, ambiguity=ambiguity, radius=radius, tol=tol, max_iter=max_iter)
+    loss = utility.amax(dim=0, keepdim=True) - utility
+    J, Y_e = utility.shape[0], likelihood_e.shape[1]
+    best_lo, best_hi = -float("inf"), -float("inf")
+    for rho in product(range(J), repeat=Y_e):
+        r = (loss[list(rho), :] * likelihood_e.T).sum(dim=0)
+        kappa = max(float(r.max().item()), 0.0)
+        lo, hi, _ = _robust_value(prior, likelihood_d, loss + (kappa - r)[None, :], ambiguity, radius, tol, max_iter)
+        best_lo, best_hi = max(best_lo, lo - kappa), max(best_hi, hi - kappa)
+    dc = float(cost_d) - float(cost_e)
+    return {
+        "lower": prior.new_tensor(best_lo + dc), "upper": prior.new_tensor(best_hi + dc),
+        "value_lower": ev["lower"][0] - ev["upper"][1] + dc, "value_upper": ev["upper"][0] - ev["lower"][1] + dc,
+        "rules": torch.tensor(J ** Y_e, dtype=torch.int64, device=prior.device),
+    }
 
 
 def _ndtr_diff(lo: torch.Tensor, hi: torch.Tensor) -> torch.Tensor:

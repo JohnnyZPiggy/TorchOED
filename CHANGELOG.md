@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Intersect the §198(d) residual and quadratic gradient intervals in `sensor_gap_bound`, and record `reports/p8-l04-library-quadratic/` (P8, L04; #2491).
+
 ## [0.12.0] — 2026-12-30
 
 Pre-release candidate consolidating Phase S (RQ1–RQ3), P3/P5/P9/P11/P13/P14/P16/P17 gates §280–§333, and W25–W26 held-out checks (H69–H72) since 0.11.0: certified active-set maximin at `m = 10⁶` (`ratio_bound_certified` for D/A/I, lazy scans, safe screening), cubic/tangent-dual parameter-box bounds (`box_a_bound`, `box_affine_bound`, `box_maximin_design`), interior-point KL/Wasserstein robust designs, posterior-robust causal graph/effect policies (`torchoed.causal`), public submodule API freeze (#2006), and S5 manuscripts in `papers/` (six journal packages merged: L11, L07, L14, L01, L13, L12; L06 M5 draft; L02 M6 revision). Root `torchoed.__all__` stays at 146 exports (0 added, 0 removed), with 4 additive keyword updates and 1 default change (`kiefer_design(method="away")`, PR #2005); torch-only core.

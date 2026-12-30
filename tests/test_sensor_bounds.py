@@ -93,3 +93,38 @@ def test_validation():
     w = torch.full((4,), 0.5, dtype=torch.float64)
     with pytest.raises(ValueError):
         sensor_logdet_bounds(U, w, eta=1.0)
+
+
+def test_gap_bound_quadratic_intersection_198de():
+    from fractions import Fraction
+
+    U_int = [[1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]
+    w_f = [Fraction(1, 2)] * 4
+    B = [[Fraction(int(a == b)) + sum(w_f[j] * U_int[a][j] * U_int[b][j] for j in range(4)) for b in range(3)] for a in range(3)]
+    exp_lo, exp_hi, res_lo, res_hi = [], [], [], []
+    for i in range(4):
+        u = [Fraction(U_int[a][i]) for a in range(3)]
+        Bu = [sum(B[a][b] * u[b] for b in range(3)) for a in range(3)]
+        u2 = sum(v * v for v in u)
+        alpha = u2 / sum(u[a] * Bu[a] for a in range(3))
+        x = [alpha * v for v in u]
+        Bx = [alpha * v for v in Bu]
+        r = [u[a] - Bx[a] for a in range(3)]
+        ux = sum(u[a] * x[a] for a in range(3))
+        q = 2 * ux - sum(x[a] * Bx[a] for a in range(3))
+        r2 = sum(v * v for v in r)
+        cap = float(u2)
+        lr = min(max(float(ux) - math.sqrt(cap) * math.sqrt(float(r2)), 0.0), cap)
+        hr = min(max(float(ux) + math.sqrt(cap) * math.sqrt(float(r2)), 0.0), cap)
+        res_lo.append(lr)
+        res_hi.append(hr)
+        exp_lo.append(min(max(max(lr, float(q)), 0.0), cap))
+        exp_hi.append(min(max(min(hr, float(q + r2)), 0.0), cap))
+    res = sensor_gap_bound(_oracle_U(), torch.full((4,), 0.5, dtype=torch.float64), 2, sigma=1.0, cg_max_iter=1)
+    torch.testing.assert_close(res["grad_lower"], torch.tensor(exp_lo, dtype=torch.float64), rtol=0.0, atol=1e-12)
+    torch.testing.assert_close(res["grad_upper"], torch.tensor(exp_hi, dtype=torch.float64), rtol=0.0, atol=1e-12)
+    exact_g = torch.tensor([5.0 / 9.0, 5.0 / 9.0, 5.0 / 9.0, 1.0], dtype=torch.float64)
+    assert bool(((res["grad_lower"] <= exact_g + 1e-12) & (exact_g <= res["grad_upper"] + 1e-12)).all())
+    gap_res = sum(sorted(res_hi, reverse=True)[:2]) - 0.5 * sum(res_lo)
+    assert res["gap"] >= math.log(832.0 / 729.0)
+    assert res["gap"] <= gap_res + 1e-12

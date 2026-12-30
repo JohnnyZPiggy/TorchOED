@@ -44,8 +44,7 @@ def obj_from_counts(F: torch.Tensor, counts: list[int], n: int) -> torch.Tensor 
 
 
 def one_exchange(F: torch.Tensor, counts0: list[int], n: int, l1: float):
-    counts = list(counts0)
-    cur_obj = obj_from_counts(F, counts, n)
+    counts, cur_obj = list(counts0), obj_from_counts(F, counts0, n)
     cur_phi = l1 * float(cur_obj[0]) + (1.0 - l1) * float(cur_obj[1])
     m, moves = len(counts), 0
     while True:
@@ -78,16 +77,19 @@ def covering_gap(objs: torch.Tensor, r_t: torch.Tensor) -> float:
     return float(torch.clamp(objs[:, None, :] - r_t[None, :, :], min=0.0).amax(dim=-1).amin(dim=-1).max())
 
 
-def supported_subset(objs: torch.Tensor) -> torch.Tensor:
+def nondominated_front(objs: torch.Tensor) -> list[tuple[float, float, int]]:
     pts = sorted({(round(float(objs[i, 0]), 12), round(float(objs[i, 1]), 12), i) for i in range(objs.shape[0])},
                  key=lambda t: (-t[0], -t[1]))
-    nd = []
-    best_a = -float("inf")
+    nd, best_a = [], -float("inf")
     for _, _, idx in pts:
         d, a = float(objs[idx, 0]), float(objs[idx, 1])
         if a > best_a + 1e-12:
             nd.append((d, a, idx))
             best_a = a
+    return nd
+
+
+def supported_indices(nd: list[tuple[float, float, int]], hull_tol: float) -> list[int]:
     hull: list[tuple[float, float, int]] = []
     for pt in nd:
         while len(hull) >= 2:
@@ -96,12 +98,26 @@ def supported_subset(objs: torch.Tensor) -> torch.Tensor:
                 hull.pop()
                 continue
             t = (B[0] - C[0]) / (A[0] - C[0])
-            if t * A[1] + (1.0 - t) * C[1] > B[1] + 1e-12:
+            if t * A[1] + (1.0 - t) * C[1] > B[1] + hull_tol:
                 hull.pop()
             else:
                 break
         hull.append(pt)
-    return objs[torch.tensor([h[2] for h in hull], dtype=torch.int64)]
+    return [h[2] for h in hull]
+
+
+def pick_nondominated_opt(objs: torch.Tensor, phis: torch.Tensor, l1: float) -> tuple[int, bool, bool]:
+    pmax = float(phis.max().item())
+    raw_i = int(torch.argmax(phis).item())
+    ties = torch.nonzero(phis >= pmax - 1e-12).flatten().tolist()
+    # Deterministic nondominated tie-break: maximize (ell_d, ell_a) at l1=0, (ell_a, ell_d) at l1=1, else (ell_d, ell_a)
+    key = (lambda idx: (float(objs[idx, 1]), float(objs[idx, 0]))) if l1 == 1.0 else (
+        lambda idx: (float(objs[idx, 0]), float(objs[idx, 1])))
+    best_i = max(ties, key=key)
+    d0, a0 = float(objs[raw_i, 0]), float(objs[raw_i, 1])
+    raw_dom = any((float(objs[j, 0]) >= d0 - 1e-12 and float(objs[j, 1]) >= a0 - 1e-12
+                   and (float(objs[j, 0]) > d0 + 1e-12 or float(objs[j, 1]) > a0 + 1e-12)) for j in ties)
+    return best_i, len(ties) > 1, raw_dom
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -111,8 +127,12 @@ def summarize(rows: list[dict]) -> dict:
         out[f"median_delta_true_{s}"] = statistics.median(r[f"delta_true_{s}"] for r in rows)
         out[f"median_gap_{s}"] = statistics.median(r[f"delta_{s}"] - r[f"delta_true_{s}"] for r in rows)
     out["median_delta_true_sup"] = statistics.median(r["delta_true_sup"] for r in rows)
+    out["median_grid_tie_loss"] = statistics.median(r["grid_tie_loss"] for r in rows)
     out["mean_moves"] = statistics.mean(r["total_moves"] for r in rows)
     out["frac_X_reaches_O_all_lam"] = sum(1 for r in rows if r["x_reaches_o_all"]) / len(rows)
+    out["counts"] = {c: sum(1 for r in rows if r["decomp_class"] == c)
+                     for c in ("intrinsic_unsupported", "grid_tie", "both", "neither")}
+    out["inconclusive_count"] = sum(1 for r in rows if r["inconclusive"])
     return out
 
 
@@ -122,6 +142,7 @@ def main():
     open_rows, by_fam = [], {"F2_n4": [], "F2_n6": [], "F4_n5": [], "F4_n7": []}
     all_r_d, all_r_dt = [], []
     o1_min_slack, o3_max_viol, o3_u_err = float("inf"), 0.0, 0.0
+    a2_max_viol, a3_ties, a3_dom_replaced = 0.0, 0, 0
 
     for fam, seed0, ns in (("F2", 7100, (4, 6)), ("F4", 7200, (5, 7))):
         for i in range(50):
@@ -129,9 +150,7 @@ def main():
             sols = [compound_design(F, (float(l1), 1.0 - float(l1), 0.0), tol=1e-10) for l1 in LAMS]
             ups = torch.tensor(
                 [float(l1) * float(s["objectives"][0]) + (1.0 - float(l1)) * float(s["objectives"][1]) + float(s["gap"])
-                 for l1, s in zip(LAMS, sols)],
-                dtype=torch.float64,
-            )
+                 for l1, s in zip(LAMS, sols)], dtype=torch.float64)
             for n in ns:
                 objs = enum_nrun(F, n)
                 rR_list, rX_list, rO_list = [], [], []
@@ -141,39 +160,45 @@ def main():
                     rd = round_compound_design(F, s["weights"], n, (l1, 1.0 - l1, 0.0), float(s["gap"]))
                     ob_R = rd["objectives"][:2]
                     phi_R = l1 * float(ob_R[0]) + (1.0 - l1) * float(ob_R[1])
-                    counts_R = [int(x) for x in rd["counts"].tolist()]
-                    ob_X, phi_X, mv = one_exchange(F, counts_R, n, l1)
+                    ob_X, phi_X, mv = one_exchange(F, [int(x) for x in rd["counts"].tolist()], n, l1)
                     tot_moves += mv
                     phis_all = l1 * objs[:, 0] + (1.0 - l1) * objs[:, 1]
-                    best_i = int(torch.argmax(phis_all).item())
+                    best_i, had_tie, dom_rep = pick_nondominated_opt(objs, phis_all, l1)
+                    a3_ties += int(had_tie)
+                    a3_dom_replaced += int(dom_rep)
                     ob_O, phi_O = objs[best_i], float(phis_all[best_i])
                     o3_max_viol = max(o3_max_viol, phi_R - phi_X, phi_X - phi_O)
                     o3_u_err = max(o3_u_err, abs(phi_O - float(phis_all.max().item())))
                     if phi_O - phi_X > 1e-12:
                         all_reach = False
-                    rR_list.append(ob_R)
-                    rX_list.append(ob_X)
-                    rO_list.append(ob_O)
+                    rR_list.append(ob_R); rX_list.append(ob_X); rO_list.append(ob_O)
 
                 rR, rX, rO = torch.stack(rR_list), torch.stack(rX_list), torch.stack(rO_list)
                 d_R, dt_R = float(integer_front_bound(rR, LAMS, ups)["delta"]), covering_gap(objs, rR)
-                all_r_d.append(d_R)
-                all_r_dt.append(dt_R)
+                all_r_d.append(d_R); all_r_dt.append(dt_R)
                 if dt_R <= 1e-9:
                     continue
                 d_X, dt_X = float(integer_front_bound(rX, LAMS, ups)["delta"]), covering_gap(objs, rX)
                 d_O, dt_O = float(integer_front_bound(rO, LAMS, ups)["delta"]), covering_gap(objs, rO)
-                dt_sup = covering_gap(objs, supported_subset(objs))
+                nd = nondominated_front(objs)
+                sup_nom = supported_indices(nd, 1e-12)
+                sup_lo = supported_indices(nd, -1e-9)
+                sup_hi = supported_indices(nd, 1e-9)
+                dt_sup = covering_gap(objs, objs[torch.tensor(sup_nom, dtype=torch.int64)])
+                grid_loss = dt_O - dt_sup
+                a2_max_viol = max(a2_max_viol, dt_sup - dt_O)
+                inconc = (sup_lo != sup_hi)
+                has_sup, has_grid = dt_sup > 1e-9, grid_loss > 1e-9
+                cls = ("both" if (has_sup and has_grid) else "intrinsic_unsupported" if has_sup
+                       else "grid_tie" if has_grid else "neither")
                 o1_min_slack = min(o1_min_slack, d_R - dt_R, d_X - dt_X, d_O - dt_O)
                 row = {
-                    "family": fam, "idx": i, "n": n,
-                    "delta_R": d_R, "delta_true_R": dt_R,
-                    "delta_X": d_X, "delta_true_X": dt_X,
-                    "delta_O": d_O, "delta_true_O": dt_O,
-                    "delta_true_sup": dt_sup, "total_moves": tot_moves, "x_reaches_o_all": all_reach,
+                    "family": fam, "idx": i, "n": n, "delta_R": d_R, "delta_true_R": dt_R,
+                    "delta_X": d_X, "delta_true_X": dt_X, "delta_O": d_O, "delta_true_O": dt_O,
+                    "delta_true_sup": dt_sup, "grid_tie_loss": grid_loss, "decomp_class": cls,
+                    "inconclusive": inconc, "total_moves": tot_moves, "x_reaches_o_all": all_reach,
                 }
-                open_rows.append(row)
-                by_fam[f"{fam}_n{n}"].append(row)
+                open_rows.append(row); by_fam[f"{fam}_n{n}"].append(row)
 
     comb = summarize(open_rows)
     o1_pass = o1_min_slack >= -1e-12
@@ -181,6 +206,7 @@ def main():
     o2_err_dt = abs(statistics.median(all_r_dt) - hr["combined_F2_F4"]["median_delta_true"])
     o2_pass = (len(open_rows) == hr["combined_F2_F4"]["open_count"]) and (o2_err_d <= 1e-12) and (o2_err_dt <= 1e-12)
     o3_pass = (o3_max_viol <= 1e-12) and (o3_u_err <= 1e-12)
+    a2_pass = a2_max_viol <= 1e-12
     go = (comb["median_delta_true_X"] <= 0.5 * comb["median_delta_true_R"]
           and comb["median_delta_X"] <= 0.75 * comb["median_delta_R"])
     decision = "FAIL" if not o1_pass else ("GO" if go else "NO-GO")
@@ -188,21 +214,22 @@ def main():
     host = {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__}
     out = {
         "git_sha": sha, "host": host, "wall_sec": round(time.perf_counter() - t0, 4),
-        "cpu_sec": round(time.process_time() - c0, 4),
-        "seeds": {"F2": "7100..7149", "F4": "7200..7249"},
+        "cpu_sec": round(time.process_time() - c0, 4), "seeds": {"F2": "7100..7149", "F4": "7200..7249"},
         "oracles": {
             "O1": o1_pass, "O1_min_slack": o1_min_slack,
             "O2": o2_pass, "O2_open_count": len(open_rows), "O2_expected_open": hr["combined_F2_F4"]["open_count"],
             "O2_median_delta_err": o2_err_d, "O2_median_delta_true_err": o2_err_dt,
             "O3": o3_pass, "O3_max_viol": o3_max_viol, "O3_u_err": o3_u_err,
+            "A2_ordering_pass": a2_pass, "A2_max_viol": a2_max_viol, "A2_tol": 1e-12,
+            "A3_ties_total": a3_ties, "A3_dominated_replaced": a3_dom_replaced,
         },
         "decision": decision, "combined_open": comb,
-        "by_family": {k: summarize(v) for k, v in by_fam.items()},
+        "by_family": {k: summarize(v) for k, v in by_fam.items()}, "per_instance": open_rows,
     }
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"Done decision={decision} open={len(open_rows)} dR={comb['median_delta_R']:.4f} dX={comb['median_delta_X']:.4f} "
-          f"dtR={comb['median_delta_true_R']:.4f} dtX={comb['median_delta_true_X']:.4f} dtO={comb['median_delta_true_O']:.4f} "
-          f"dtSup={comb['median_delta_true_sup']:.4f} o1={o1_pass} o3={o3_pass} wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
+    print(f"Done decision={decision} open={len(open_rows)} a2_pass={a2_pass} a2_max={a2_max_viol:.3e} "
+          f"ties={a3_ties} dom_rep={a3_dom_replaced} counts={comb['counts']} inconc={comb['inconclusive_count']} "
+          f"wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
 
 
 if __name__ == "__main__":

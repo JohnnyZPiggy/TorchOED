@@ -56,3 +56,16 @@ TestPyPI publication is a separate rehearsal; it does not grant production publi
   2. Public submodule API policy and signature freeze ([#1976](https://github.com/JohnnyZPiggy/TorchOED/issues/1976)).
   3. Default-solver evidence merged: maximin `interior` (#1984) and Kiefer Φ_q `away` 14/14 vs multiplicative 9/14 (#1985); default change #1991 merged.
   4. Hosted Studio deployment decision (open P4 item).
+
+## 0.12.0 candidate
+
+- **Base SHA:** `f160798ba2bab0153da1afaf570970a025072137` (previous fully green `main` CPU CI run [52624902261](https://github.com/JohnnyZPiggy/TorchOED/actions/runs/52624902261) on `42a0f52a`; `f160798b` non-macOS jobs green, macOS cancelled in queue; PR CI on this candidate PR).
+- **Root API diff vs 0.11.0 candidate (`17cd34c5e22ffadea0f920507aec5adc96f34d22`, PR #1980):** `146 → 146` exports (`0` added, `0` removed); `5` root signature changes (`4` additive keyword-only additions in `box_a_bound`, `box_affine_bound`, `box_maximin_design`, `maximin_design`; `1` default-value change in `kiefer_design(method="away")`, PR #2005; `0` parameter removals).
+- **Artifacts:** `torchoed-0.12.0-py3-none-any.whl` (262 780 B) and `torchoed-0.12.0.tar.gz` (498 750 B) built cleanly via `python -m build` (`setuptools.build_meta`).
+- **Clean-venv install outside checkout:** Windows AMD Ryzen 7 4800H, Python 3.14.6, `torch 2.16.0+cpu` (no NumPy); installed local wheel via `pip install --no-deps torchoed-0.12.0-py3-none-any.whl` + CPU `torch`; `python -c "import torchoed; print(torchoed.__version__, len(torchoed.__all__))"` → `0.12.0 146`; README quickstart (`optimal_design` 7-run quadratic D-optimal) PASS (`ids = [0, 6, 2, 3, 4, 7, 8]`, `efficiency_lower_bound = 0.9453497570190122`); `examples/cpu_quickstart.py` PASS.
+- **Tag / upload:** none (Scientist-gated; README and website badges remain unchanged).
+- **Blockers before 1.0:**
+  1. Production PyPI trusted-publisher setup and release authorization (Scientist checklist above).
+  2. Public submodule API policy and signature freeze (#1976): **closed** by PR #2006 (`b8f24b9`, `tests/api_submodule_signatures.json`).
+  3. Default-solver evidence and switch: **closed** (maximin `interior` #1984, Kiefer Φ_q `away` #1985, `kiefer_design` default switch PR #2005 `b4144573`).
+  4. Hosted Studio deployment decision (open P4 item).

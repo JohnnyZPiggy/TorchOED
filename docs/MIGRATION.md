@@ -1,6 +1,19 @@
 # Migrating to TorchOED 1.0
 
-This note is for code written against TorchOED 0.x (latest 0.11.0). It follows the rules in [API_POLICY.md](API_POLICY.md).
+This note is for code written against TorchOED 0.x (latest 0.12.0). It follows the rules in [API_POLICY.md](API_POLICY.md).
+
+## Changes from 0.11.0 to 0.12.0
+
+Compared against the 0.11.0 candidate merge commit `17cd34c5e22ffadea0f920507aec5adc96f34d22` (PR #1980, 2026-12-16): **`torchoed.__all__` 146 → 146 (0 added, 0 removed)**; **5** root-level public functions changed signature (**4** purely additive keyword-only parameter additions, **1** non-additive default-value change, **0** parameter removals). Public submodule signatures (`torchoed.causal`, `causal_budget`, `causal_confounding`, `quantum`) are now frozen separately in `tests/api_submodule_signatures.json` (PR #2006).
+
+| Surface | Change | Kind |
+|---|---|---|
+| `torchoed.__all__` | 146 → 146 exports (0 added, 0 removed) | Unchanged |
+| `box_a_bound` | Added keyword-only parameters `second_order=False`, `hessian_metric=None`, `tangent_dual=False`, `hessians0=None`, `hessian_lipschitz=None` (PRs #2042, #2044, #2189) | Additive |
+| `box_affine_bound` | Added keyword-only parameters `hessians0=None`, `hessian_lipschitz=None` (PR #2217) | Additive |
+| `box_maximin_design` | Added keyword-only parameters `hessians_center=None`, `hessian_lipschitz=None` (PRs #2201, #2217) | Additive |
+| `maximin_design` | Added keyword-only parameters `scan='float64'`, `screen=False` (PRs #2098, #2111) | Additive |
+| `kiefer_design` | Keyword-only `method` default changed from `'multiplicative'` to `'away'` (PR #2005, per #1975); pass `method="multiplicative"` for the 0.11.0 default | Default change (non-additive) |
 
 ## Changes from 0.10.0 to 0.11.0
 

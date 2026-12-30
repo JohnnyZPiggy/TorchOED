@@ -1,13 +1,15 @@
 """P8 / L05 probe: real-matvec cost of §336 hybrid capacitance + probed-remainder certificates (#2516)."""
 from __future__ import annotations
 
-import json, math, platform, subprocess, sys, time
+import importlib.util, json, math, platform, subprocess, sys, time
 from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "reports/p8-l05-lowrank-differences"))
-from probe import apply_a, make_base
+_spec = importlib.util.spec_from_file_location("lowrank_probe", ROOT / "reports/p8-l05-lowrank-differences/probe.py")
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+apply_a, make_base = _mod.apply_a, _mod.make_base
 
 DELTA, EPS_LIST, GAMMAS, N_CAND = 0.05, (0.5, 0.1), (1e-3, 1e-2, 1e-1), 10
 TAUS = tuple(10.0 ** (-p) for p in range(2, 13))

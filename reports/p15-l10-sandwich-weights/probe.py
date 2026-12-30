@@ -108,20 +108,23 @@ def main():
             F = torch.randn(6, 3, generator=torch.Generator().manual_seed(seed0 + idx), dtype=torch.float64)
             for n in open_ns:
                 objs = p2526.enum_nrun(F, n)
+                nd_list = p2526.nondominated_front(objs)
                 env, r_star, kt, hk = extreme_envelope(objs, p2526)
                 k_list, hk_list, star_ids = kt.tolist(), hk.tolist(), {e[2] for e in env}
                 d_star, rr = float(integer_front_bound(r_star, kt, hk)["delta"]), ref_map[(fam, idx, n)]
                 if (d_star > rr["delta_c"][5] + 1e-12 or d_star < rr["delta_hull"] - 1e-6) and o3_fail is None:
                     o3_fail = {"family": fam, "idx": idx, "n": n, "d_star": d_star, "c5": rr["delta_c"][5], "hull": rr["delta_hull"]}
-                cache: dict[float, tuple[float, float, float, torch.Tensor, int]] = {}
+                cache: dict[float, tuple[float, float, float, tuple[float, float], int]] = {}
                 def solve_t(t: float):
                     if t not in cache:
-                        phis = t * objs[:, 0] + (1.0 - t) * objs[:, 1]
-                        bi, _, _ = p2526.pick_nondominated_opt(objs, phis, t)
-                        pmax = float(phis[bi].item())
-                        gs = objs[torch.nonzero(phis >= pmax - 1e-12).flatten()]
-                        slopes = gs[:, 0] - gs[:, 1]
-                        cache[t] = (pmax, float(slopes.min().item()), float(slopes.max().item()), objs[bi], bi)
+                        om_t = 1.0 - t
+                        phis = [t * d + om_t * a for d, a, _ in nd_list]
+                        pmax = max(phis)
+                        ties = [k for k, v in enumerate(phis) if v >= pmax - 1e-12]
+                        bk = max(ties, key=(lambda k: (nd_list[k][1], nd_list[k][0])) if t == 1.0 else (lambda k: (nd_list[k][0], nd_list[k][1])))
+                        slopes = [nd_list[k][0] - nd_list[k][1] for k in ties]
+                        d_b, a_b, idx_b = nd_list[bk]
+                        cache[t] = (pmax, min(slopes), max(slopes), (d_b, a_b), idx_b)
                     return cache[t]
                 inst_nt = False
                 def eval_grid(lams: list[float], rule: str, q_lab: int):
@@ -131,7 +134,7 @@ def main():
                         ht, _, _, z, bi = solve_t(t)
                         inst_nt = inst_nt or (bi not in star_ids)
                         hs.append(ht); zs.append(z)
-                    r_q = torch.stack(zs)
+                    r_q = torch.tensor(zs, dtype=torch.float64)
                     d_q = float(integer_front_bound(r_q, torch.tensor(lams, dtype=torch.float64), torch.tensor(hs, dtype=torch.float64))["delta"])
                     d_cont = float(integer_front_bound(r_q, kt, hk)["delta"])
                     om = omega_exact(lams, hs, k_list, hk_list)

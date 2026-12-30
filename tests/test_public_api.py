@@ -1,6 +1,6 @@
 import torchoed
 
-# Public names exported at 0.11.0 (main f5eb23ea). 1.0 hardening: names may be added, never silently removed.
+# Public names exported at 0.12.0 (main f160798b). 1.0 hardening: names may be added, never silently removed.
 FROZEN = (
     "efficient_rounding", "approximate_design", "residual_bootstrap", "fit_least_squares_batched", "d_max", "d_min",
     "d_target", "d_overall", "maximize_desirability", "predict_least_squares", "prediction_trace", "fit_reml",

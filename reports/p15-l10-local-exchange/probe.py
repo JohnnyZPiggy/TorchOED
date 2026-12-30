@@ -55,9 +55,7 @@ def one_exchange(F: torch.Tensor, counts0: list[int], n: int, l1: float):
             for j in range(m):
                 if j == i:
                     continue
-                cand = list(counts)
-                cand[i] -= 1
-                cand[j] += 1
+                cand = list(counts); cand[i] -= 1; cand[j] += 1
                 ob = obj_from_counts(F, cand, n)
                 if ob is None:
                     continue
@@ -66,10 +64,8 @@ def one_exchange(F: torch.Tensor, counts0: list[int], n: int, l1: float):
                     best_phi, best_move, best_obj = phi, (i, j), ob
         if best_move is None:
             break
-        counts[best_move[0]] -= 1
-        counts[best_move[1]] += 1
-        cur_phi, cur_obj = best_phi, best_obj
-        moves += 1
+        counts[best_move[0]] -= 1; counts[best_move[1]] += 1
+        cur_phi, cur_obj, moves = best_phi, best_obj, moves + 1
     return cur_obj, cur_phi, moves
 
 
@@ -84,8 +80,7 @@ def nondominated_front(objs: torch.Tensor) -> list[tuple[float, float, int]]:
     for _, _, idx in pts:
         d, a = float(objs[idx, 0]), float(objs[idx, 1])
         if a > best_a + 1e-12:
-            nd.append((d, a, idx))
-            best_a = a
+            nd.append((d, a, idx)); best_a = a
     return nd
 
 
@@ -94,11 +89,7 @@ def supported_indices(nd: list[tuple[float, float, int]], hull_tol: float) -> li
     for pt in nd:
         while len(hull) >= 2:
             A, B, C = hull[-2], hull[-1], pt
-            if A[0] - C[0] <= 1e-15:
-                hull.pop()
-                continue
-            t = (B[0] - C[0]) / (A[0] - C[0])
-            if t * A[1] + (1.0 - t) * C[1] > B[1] + hull_tol:
+            if A[0] - C[0] <= 1e-15 or ((B[0] - C[0]) / (A[0] - C[0])) * A[1] + (1.0 - (B[0] - C[0]) / (A[0] - C[0])) * C[1] > B[1] + hull_tol:
                 hull.pop()
             else:
                 break
@@ -107,10 +98,8 @@ def supported_indices(nd: list[tuple[float, float, int]], hull_tol: float) -> li
 
 
 def pick_nondominated_opt(objs: torch.Tensor, phis: torch.Tensor, l1: float) -> tuple[int, bool, bool]:
-    pmax = float(phis.max().item())
-    raw_i = int(torch.argmax(phis).item())
+    pmax, raw_i = float(phis.max().item()), int(torch.argmax(phis).item())
     ties = torch.nonzero(phis >= pmax - 1e-12).flatten().tolist()
-    # Deterministic nondominated tie-break: maximize (ell_d, ell_a) at l1=0, (ell_a, ell_d) at l1=1, else (ell_d, ell_a)
     key = (lambda idx: (float(objs[idx, 1]), float(objs[idx, 0]))) if l1 == 1.0 else (
         lambda idx: (float(objs[idx, 0]), float(objs[idx, 1])))
     best_i = max(ties, key=key)
@@ -153,8 +142,7 @@ def main():
                  for l1, s in zip(LAMS, sols)], dtype=torch.float64)
             for n in ns:
                 objs = enum_nrun(F, n)
-                rR_list, rX_list, rO_list = [], [], []
-                tot_moves, all_reach = 0, True
+                rR_list, rX_list, rO_list, tot_moves, all_reach = [], [], [], 0, True
                 for l1_t, s in zip(LAMS, sols):
                     l1 = float(l1_t)
                     rd = round_compound_design(F, s["weights"], n, (l1, 1.0 - l1, 0.0), float(s["gap"]))
@@ -164,8 +152,7 @@ def main():
                     tot_moves += mv
                     phis_all = l1 * objs[:, 0] + (1.0 - l1) * objs[:, 1]
                     best_i, had_tie, dom_rep = pick_nondominated_opt(objs, phis_all, l1)
-                    a3_ties += int(had_tie)
-                    a3_dom_replaced += int(dom_rep)
+                    a3_ties += int(had_tie); a3_dom_replaced += int(dom_rep)
                     ob_O, phi_O = objs[best_i], float(phis_all[best_i])
                     o3_max_viol = max(o3_max_viol, phi_R - phi_X, phi_X - phi_O)
                     o3_u_err = max(o3_u_err, abs(phi_O - float(phis_all.max().item())))
@@ -181,13 +168,10 @@ def main():
                 d_X, dt_X = float(integer_front_bound(rX, LAMS, ups)["delta"]), covering_gap(objs, rX)
                 d_O, dt_O = float(integer_front_bound(rO, LAMS, ups)["delta"]), covering_gap(objs, rO)
                 nd = nondominated_front(objs)
-                sup_nom = supported_indices(nd, 1e-12)
-                sup_lo = supported_indices(nd, -1e-9)
-                sup_hi = supported_indices(nd, 1e-9)
+                sup_nom, sup_lo, sup_hi = supported_indices(nd, 1e-12), supported_indices(nd, -1e-9), supported_indices(nd, 1e-9)
                 dt_sup = covering_gap(objs, objs[torch.tensor(sup_nom, dtype=torch.int64)])
                 grid_loss = dt_O - dt_sup
                 a2_max_viol = max(a2_max_viol, dt_sup - dt_O)
-                inconc = (sup_lo != sup_hi)
                 has_sup, has_grid = dt_sup > 1e-9, grid_loss > 1e-9
                 cls = ("both" if (has_sup and has_grid) else "intrinsic_unsupported" if has_sup
                        else "grid_tie" if has_grid else "neither")
@@ -196,7 +180,7 @@ def main():
                     "family": fam, "idx": i, "n": n, "delta_R": d_R, "delta_true_R": dt_R,
                     "delta_X": d_X, "delta_true_X": dt_X, "delta_O": d_O, "delta_true_O": dt_O,
                     "delta_true_sup": dt_sup, "grid_tie_loss": grid_loss, "decomp_class": cls,
-                    "inconclusive": inconc, "total_moves": tot_moves, "x_reaches_o_all": all_reach,
+                    "inconclusive": (sup_lo != sup_hi), "total_moves": tot_moves, "x_reaches_o_all": all_reach,
                 }
                 open_rows.append(row); by_fam[f"{fam}_n{n}"].append(row)
 

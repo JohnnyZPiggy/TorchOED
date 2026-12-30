@@ -171,3 +171,17 @@ Setting. X symmetric with certified spectrum in [l, u], 0 < l < u; z ≠ 0, M = 
 (e) Oracle (OBSERVED, exact). X = diag(1, 4), z = (1, 1), l = 1, u = 4: M = 2, q = 1/3, C = 9/4, T₁ = [5/2]; K = 1 gives R_l = 0, R_u = 2 log 4, truth log 4, width 2 log 4 < 4 = bound; β₁ = 3/2, T₂ = [[5/2, 3/2], [3/2, 5/2]] has eigenvalues {1, 4} (exact breakdown, width 0).
 
 (f) Verification. Architect 2026-12-30: float64 Lanczos with full reorthogonalisation on 2 000 random SPD X (n ≤ 30, spectra in [1, 10⁶], spread, two-cluster and endpoint-cluster spectra, Rademacher z), 16 906 (X, z, K) cases before termination (near-singular endpoint solves skipped): 0 bracket violations and 0 violations of the (b) width bound. Fresh verifier: 2 035 cases in 50-digit mpmath (n ≤ 12, spectra in [1, 10⁴]) with 0 violations of (a)/(b) before termination; 1 400 checks of the series identity and its tail; 300 cases of the (d) construction with 0 failures (the sharper M log(l/(l − d)) noted); (e) exact. ARCHITECT VERIFICATION: PASS ([Math] #2519).
+
+## §338 — Positive-split capacitance brackets for swap log-det differences (PROVED, classical; OBSERVED #2514)
+
+Setting. U ∈ ℝ^{n×m}, σ > 0, weights w ∈ [0, 1]^m, Ψ(w) = log det(I + σ⁻² U diag(w) Uᵀ). A swap removes the columns R (w_a > 0, a ∈ R) and adds the columns D (w_a = 0, a ∈ D), R ∩ D = ∅: w′_a = 0 for a ∈ R, w′_a = 1 for a ∈ D, w′ = w elsewhere. Put w⁻ = w with w_a = 0 on R, A = I + σ⁻² U diag(w⁻) Uᵀ ⪰ I, V_out = U_R diag(√w_R), V_in = U_D, and M_• = I + σ⁻² V_•ᵀ A⁻¹ V_• ⪰ I for • ∈ {in, out} (an empty block contributes 0).
+
+(a) Identity (PROVED; matrix determinant lemma, Harville 1997 §18.1). Ψ(w′) − Ψ(w) = log det M_in − log det M_out.
+
+(b) Residual bracket (PROVED). For any approximate solutions x_b of A x = v_b (v_b a column of V_•) with explicit true residuals ρ_b = ‖v_b − A x_b‖₂, put Ĝ = ½(V_•ᵀX_• + X_•ᵀV_•), R_ab = max(‖v_a‖ρ_b, ‖v_b‖ρ_a), η_• = σ⁻² ‖R‖_F and μ̂_i the eigenvalues of I + σ⁻² Ĝ. Then ℓ_• = Σ_i log max(1, μ̂_i − η_•) ≤ log det M_• ≤ Σ_i log(μ̂_i + η_•) = u_•. Proof: v_aᵀx_b − v_aᵀA⁻¹v_b = −(A⁻¹v_a)ᵀ(v_b − A x_b), so the entry error is ≤ ‖A⁻¹v_a‖ρ_b ≤ ‖v_a‖ρ_b (A ⪰ I), and symmetrisation keeps the bound R_ab; ‖M_• − M̂_•‖₂ ≤ η_• and Weyl (Bhatia 1997 Cor. III.2.6) give |μ_i − μ̂_i| ≤ η_•; μ_i ≥ 1 makes the clamp valid. No eigenvalue-margin condition is needed.
+
+(c) Bracket. Ψ(w′) − Ψ(w) ∈ [ℓ_in − u_out, u_in − ℓ_out]. With exact solves (ρ = 0) the interval is a point. Float64 evaluation without outward rounding is CONDITIONAL.
+
+(d) Oracle (PROVED, exact). n = 1, U = (1 2), σ = 1, w = (1, 0), R = {0}, D = {1}: A = 1, M_in = 5, M_out = 2, Ψ(w′) − Ψ(w) = log 5 − log 2 = log(5/2).
+
+(e) Verification. Proof read by the Architect (entry bound, symmetrisation, Weyl, clamp). OBSERVED on `reports/p8-l05-positive-split/` (#2514, merged `e0c745a3`): 0 containment violations over 32 rows × 49 swaps × the τ schedule, with all 32 rows certified at ε ∈ {0.5, 0.1}; Architect recompute on L2 r = 1 (own CG and bracket): max half-width 6.1e-4, 0 violations. ARCHITECT VERIFICATION: PASS (classical facts; no [Math] Issue).

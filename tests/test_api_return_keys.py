@@ -152,6 +152,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'spce_policy_design': lambda: t.spce_policy_design(_ConstPolicy(), lambda th, xi, g: th + xi, lambda yy, th, xi: -0.5 * (yy[:, None, :] - th - xi[:, None, :]).square().sum(-1), lambda n, g: torch.randn((n, 1), generator=g, dtype=torch.float64), T=1, L=2, n=4, steps=1, generator=rng()),
     'sensor_logdet_bounds': lambda: t.sensor_logdet_bounds(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), probes=16, lanczos_steps=3, generator=rng()),
     'sensor_gap_bound': lambda: t.sensor_gap_bound(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2),
+    'sensor_swap_bounds': lambda: t.sensor_swap_bounds(torch.eye(3, dtype=torch.float64), torch.tensor([1.0, 0.0, 0.5], dtype=torch.float64), torch.tensor([0]), torch.tensor([1])),
     'infonce_eig_bound': lambda: t.infonce_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'nwj_eig_bound': lambda: t.nwj_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'mm_efficiency_certificate': lambda: t.mm_efficiency_certificate(torch.tensor([0.4, 1.0], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 10.0),

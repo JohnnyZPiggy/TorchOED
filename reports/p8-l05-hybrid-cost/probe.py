@@ -44,7 +44,9 @@ def cg_solve_per_col(U_S: torch.Tensor, inv_s2: float, B_rhs: torch.Tensor, tau:
                 ro = done[reopen]
                 R[:, ro], P[:, ro], rr[ro] = r_true[:, reopen], r_true[:, reopen], rt2[reopen]
             active[done] = reopen
-    return X, (B_rhs - apply_a(U_S, inv_s2, X)).norm(dim=0), col_iters
+    rho = (B_rhs - apply_a(U_S, inv_s2, X)).norm(dim=0)
+    G_full = B_rhs.T @ X
+    return 0.5 * (G_full + G_full.T), rho, col_iters
 
 
 def min_log_terms(u_x: float, eps: float, n: int) -> int:
@@ -74,16 +76,16 @@ def make_candidates(U: torch.Tensor, w0: torch.Tensor, b_n2: torch.Tensor, b_idx
     return cands
 
 
-def bracket_d1(B: torch.Tensor, X_B: torch.Tensor, rho_B: torch.Tensor, dw: torch.Tensor, h: torch.Tensor, t1: torch.Tensor):
+def bracket_d1(G_sym: torch.Tensor, rho_B: torch.Tensor, dw: torch.Tensor, h: torch.Tensor, t1: torch.Tensor):
     nz = t1[dw[t1] != 0.0]
     if nz.numel() == 0:
         return 0.0, 0.0
     adw = dw[nz].abs()
     rt = adw.sqrt()
-    G_raw = (B[:, nz] * rt.unsqueeze(0)).T @ (X_B[:, nz] * rt.unsqueeze(0))
-    G_hat = 0.5 * (G_raw + G_raw.T) + torch.diag(torch.sign(dw[nz]))
+    G_sub = G_sym.index_select(0, nz).index_select(1, nz)
+    E_hat = (rt.unsqueeze(1) * G_sub) * rt.unsqueeze(0) + torch.diag(torch.sign(dw[nz]))
     eta = math.sqrt(float(h[nz].sum())) * math.sqrt(float((adw * rho_B[nz].square()).sum()))
-    lam = torch.linalg.eigvalsh(G_hat).abs()
+    lam = torch.linalg.eigvalsh(E_hat).abs()
     if float(lam.min()) <= eta:
         return None
     return float(torch.log(lam - eta).sum()), float(torch.log(lam + eta).sum())
@@ -114,6 +116,7 @@ def eval_base(bname: str, b_idx: int, q_grid: tuple[int, ...]):
     n, m, inv_s2 = U.shape[0], U.shape[1], 1.0 / s2
     U_S, B, b_n2 = U[:, torch.nonzero(w0).flatten()], U * math.sqrt(inv_s2), inv_s2 * U.square().sum(dim=0)
     cg_cache = {tau: cg_solve_per_col(U_S, inv_s2, B, tau) for tau in TAUS}
+    print(f"[{bname}] CG done across {len(TAUS)} taus", flush=True)
     ld_P = float(torch.linalg.slogdet(torch.eye(n, dtype=torch.float64) + inv_s2 * (U_S @ U_S.T)).logabsdet) if bname in ("B1", "L1") else None
     o1, o2, o3, tables = {"min_eig_A": float("inf"), "max_f2_viol": 0.0, "checks": 0}, {"max_viol": 0.0, "checks": 0}, None, {}
 
@@ -145,10 +148,17 @@ def eval_base(bname: str, b_idx: int, q_grid: tuple[int, ...]):
             union_cols = sorted({int(x) for c in cands for x in c["order"][:q1].tolist()})
             u_idx, per_eps = torch.tensor(union_cols, dtype=torch.int64), {eps: None for eps in EPS_LIST}
             for tau in TAUS:
-                X_B, rho_B, col_iters = cg_cache[tau]
+                need_eps = any(per_eps[e] is None for e in EPS_LIST)
+                if not need_eps and o2_j_max == 0:
+                    break
+                G_sym, rho_B, col_iters = cg_cache[tau]
+                j_end = N_CAND if need_eps else o2_j_max
                 max_w, all_ok = 0.0, True
-                for j, c in enumerate(cands):
-                    br = bracket_d1(B, X_B, rho_B, c["dw"], c["h"], c["order"][:q1])
+                for j in range(j_end):
+                    if not all_ok and j >= o2_j_max:
+                        break
+                    c = cands[j]
+                    br = bracket_d1(G_sym, rho_B, c["dw"], c["h"], c["order"][:q1])
                     if br is None:
                         all_ok = False
                     else:
@@ -158,7 +168,7 @@ def eval_base(bname: str, b_idx: int, q_grid: tuple[int, ...]):
                             d1_ex = d1_dense[(q1, j)]
                             o2["max_viol"] = max(o2["max_viol"], max(L1 - d1_ex, d1_ex - U1, 0.0))
                             o2["checks"] += 1
-                if all_ok:
+                if need_eps and all_ok:
                     d1_cost = int(col_iters[u_idx].sum().item()) + len(union_cols)
                     for eps in EPS_LIST:
                         if per_eps[eps] is None and max_w <= eps / 4.0:
@@ -204,6 +214,7 @@ def eval_base(bname: str, b_idx: int, q_grid: tuple[int, ...]):
                         if float((torch.einsum("sn,jnm,sm->j", Z, Ms_t, Z) / float(s_star) - D2_t).abs().max()) > t:
                             exc += 1
                     o3 = {"q1": q_star, "s": s_star, "reps": 1000, "exceed_freq": exc / 1000.0, "pass": exc / 1000.0 <= DELTA}
+        print(f"[{bname}] gamma={gamma:g} done", flush=True)
 
     return {"tables": tables, "o1": o1, "o2": o2, "o3": o3}
 

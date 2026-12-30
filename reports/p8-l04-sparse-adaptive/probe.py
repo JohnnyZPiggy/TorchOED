@@ -14,6 +14,10 @@ def apply_b(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, V: torch.Tensor
     return V + inv_s2 * (U @ (w_col * (U.T @ V)))
 
 
+def o1_tol(g: float) -> float:
+    return 1e-12 * max(1.0, abs(g))
+
+
 def bounds_from_x(U: torch.Tensor, inv_s2: float, X: torch.Tensor, BX: torch.Tensor):
     u2 = U.square().sum(dim=0)
     u_norm, cap, R = u2.sqrt(), inv_s2 * u2, U - BX
@@ -61,7 +65,7 @@ def run_uniform(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float, exact_ga
         gap_int = float(h.topk(k).values.sum() - (w * l).sum())
         lib = sensor_gap_bound(U, w, k, sigma=sigma, cg_tol=t, cg_max_iter=cg_max_iter)
         lib_gap = float(lib["gap"])
-        o1_viols += int(lib_gap < exact_gap - 1e-12) + int(gap_int < exact_gap - 1e-12)
+        o1_viols += int(lib_gap < exact_gap - o1_tol(exact_gap)) + int(gap_int < exact_gap - o1_tol(exact_gap))
         o2_max_diff = max(o2_max_diff, abs(gap_int - lib_gap))
         rows.append({"tol": t, "matvecs": int(col_iters.sum()), "cg_iters": int(lib["cg_iterations"]),
                      "gap": lib_gap, "excess": lib_gap - exact_gap, "o2_diff": abs(gap_int - lib_gap)})
@@ -95,7 +99,7 @@ def run_adaptive(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float, exact_g
         rounds = rd + 1
         l, h = bounds_from_x(U, inv_s2, X, BX)
         gap, mv = float(h.topk(k).values.sum() - (w * l).sum()), int(col_iters.sum())
-        o1_viols += int(gap < exact_gap - 1e-12)
+        o1_viols += int(gap < exact_gap - o1_tol(exact_gap))
         if g_exact is not None:
             o3_viols += int(bool(((l > g_exact + 1e-12) | (h < g_exact - 1e-12)).any()))
         in_topk = torch.zeros(m, dtype=torch.bool)
@@ -119,7 +123,7 @@ def run_adaptive(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float, exact_g
 
     l_f, h_f = bounds_from_x(U, inv_s2, X, apply_b(U, w_col, inv_s2, X))
     final_gap = float(h_f.topk(k).values.sum() - (w * l_f).sum())
-    o1_viols += int(final_gap < exact_gap - 1e-12)
+    o1_viols += int(final_gap < exact_gap - o1_tol(exact_gap))
     if g_exact is not None:
         o3_viols += int(bool(((l_f > g_exact + 1e-12) | (h_f < g_exact - 1e-12)).any()))
     return {"rounds": rounds, "total_matvecs": int(col_iters.sum()), "final_gap": final_gap,

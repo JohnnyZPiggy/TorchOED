@@ -1,6 +1,6 @@
 # L06 — Tangent-Dual Bounds for Standardized A-Optimal Design under Continuous Parameter Uncertainty
 
-**Status:** M0 audit NARROW → complete short draft (this PR)
+**Status:** M6 technical review complete (R1–R7); ORL venue fit: **FIT** (see [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) and [AUDIT.md](AUDIT.md) §6)
 
 See [AUDIT.md](AUDIT.md) for the literature search log, mathematical scope check, exact-vs-numerical table, candidate theorem, and `NARROW` rationale.
 

@@ -280,6 +280,79 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
     return {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}
 
 
+def _validate_swap_indices(idx: torch.Tensor, m: int, device: torch.device, name: str) -> torch.Tensor:
+    if (not isinstance(idx, torch.Tensor) or idx.ndim != 1 or idx.device != device
+            or idx.is_floating_point() or idx.is_complex() or idx.dtype == torch.bool):
+        raise ValueError(f"{name} must be a 1-D integer tensor on U.device")
+    out = idx.to(torch.int64)
+    if out.numel() > 0 and (bool((out < 0).any()) or bool((out >= m).any()) or int(torch.unique(out).numel()) != int(out.numel())):
+        raise ValueError(f"{name} must contain distinct indices in [0, m)")
+    return out
+
+
+def _swap_block_bracket(V: torch.Tensor, X: torch.Tensor, rho: torch.Tensor, inv_s2: float) -> tuple[float, float]:
+    if V.shape[1] == 0:
+        return 0.0, 0.0
+    g_hat = 0.5 * (V.T @ X + X.T @ V)
+    vn = V.norm(dim=0)
+    eta = inv_s2 * float(torch.maximum(vn[:, None] * rho[None, :], rho[:, None] * vn[None, :]).norm())
+    ev = torch.linalg.eigvalsh(torch.eye(V.shape[1], dtype=V.dtype, device=V.device) + inv_s2 * g_hat)
+    return float(torch.log(ev.sub(eta).clamp_min(1.0)).sum()), float(torch.log(ev.add(eta).clamp_min(1.0)).sum())
+
+
+def sensor_swap_bounds(U: torch.Tensor, weights: torch.Tensor, remove: torch.Tensor, add: torch.Tensor, *,
+                       sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, float | int]:
+    """Positive-split capacitance bracket for a swap log-det difference Psi(w') - Psi(w) (§338; float64 bracket, not an interval certificate)."""
+    inv_s2 = _validate_U_w(U, weights, sigma)
+    m = U.shape[1]
+    rem = _validate_swap_indices(remove, m, U.device, "remove")
+    add_i = _validate_swap_indices(add, m, U.device, "add")
+    if rem.numel() > 0 and add_i.numel() > 0 and bool(torch.isin(rem, add_i).any()):
+        raise ValueError("remove and add must be disjoint")
+    if (rem.numel() > 0 and bool((weights[rem] <= 0.0).any())) or (add_i.numel() > 0 and bool((weights[add_i] != 0.0).any())):
+        raise ValueError("require weights[remove] > 0 and weights[add] == 0")
+    if (isinstance(cg_tol, bool) or not isinstance(cg_tol, (int, float)) or not _finite(float(cg_tol))
+            or cg_tol <= 0.0 or type(cg_max_iter) is not int or cg_max_iter < 1):
+        raise ValueError("require finite cg_tol > 0 and int cg_max_iter >= 1")
+    r_in, r_out = int(add_i.numel()), int(rem.numel())
+    if r_in == 0 and r_out == 0:
+        return {"lower": 0.0, "upper": 0.0, "matvecs": 0, "cg_iterations": 0, "max_residual": 0.0}
+    w_minus = weights.clone()
+    if r_out > 0:
+        w_minus[rem] = 0.0
+    w_col = w_minus.unsqueeze(1)
+    V_in = U[:, add_i]
+    V_out = U[:, rem] * weights[rem].sqrt().unsqueeze(0)
+    V = torch.cat((V_in, V_out), dim=1)
+    X, R = torch.zeros_like(V), V.clone()
+    P, rr = R.clone(), R.square().sum(dim=0)
+    tol_f = float(cg_tol)
+    active, cg_iters = rr.sqrt() > tol_f, 0
+    for it in range(cg_max_iter):
+        if not bool(active.any()):
+            break
+        AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+        pAp = (P * AP).sum(dim=0)
+        alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
+        X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+        rr_new = R.square().sum(dim=0)
+        beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
+        rr, active = rr_new, rr_new.sqrt() > tol_f
+        P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
+        cg_iters = it + 1
+    AX = X + inv_s2 * (U @ (w_col * (U.T @ X)))
+    rho = (V - AX).norm(dim=0)
+    l_in, u_in = _swap_block_bracket(V_in, X[:, :r_in], rho[:r_in], inv_s2)
+    l_out, u_out = _swap_block_bracket(V_out, X[:, r_in:], rho[r_in:], inv_s2)
+    return {
+        "lower": l_in - u_out,
+        "upper": u_in - l_out,
+        "matvecs": (cg_iters + 1) * V.shape[1],
+        "cg_iterations": cg_iters,
+        "max_residual": float(rho.max().item()),
+    }
+
+
 def _subset_psi(L: torch.Tensor, idx: torch.Tensor) -> float:
     k = int(idx.numel())
     return float(torch.linalg.slogdet(torch.eye(k, dtype=L.dtype, device=L.device) + L[idx][:, idx]).logabsdet)

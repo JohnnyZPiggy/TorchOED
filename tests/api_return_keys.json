@@ -1109,6 +1109,16 @@
   ],
   "type": "dict"
  },
+ "sensor_swap_bounds": {
+  "keys": [
+   "cg_iterations",
+   "lower",
+   "matvecs",
+   "max_residual",
+   "upper"
+  ],
+  "type": "dict"
+ },
  "simplex_centroid": {
   "type": "tensor"
  },

@@ -293,6 +293,10 @@ Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + 
 
 Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (`docs/P8_GATE.md` §198 (d)). Returns `gap` satisfying `Ψ* - Ψ(w) <= gap` deterministically (float64 bounds, not interval certificates), together with per-sensor gradient intervals `grad_lower`, `grad_upper` and CG iteration count `iterations`.
 
+`sensor_swap_bounds(U: torch.Tensor, weights: torch.Tensor, remove: torch.Tensor, add: torch.Tensor, *, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, float | int]`
+
+Matrix-free batched-CG positive-split capacitance bracket for the swap log-determinant difference `Ψ(w′) - Ψ(w)` (`docs/P8_GATE.md` §338; float64 bounds, not interval certificates). Returns `lower`, `upper`, `cg_iterations`, `matvecs` and `max_residual`.
+
 `sensor_round(K: torch.Tensor, k: int, *, sigma: float = 1.0, weights: torch.Tensor | None = None, upper: float | None = None, max_swaps: int = 1000) -> dict[str, torch.Tensor | float | int | str]`
 
 Rounds relaxed D-optimal sensor weights to a `k`-sensor subset via greedy and optional top-k initialization followed by 1-swap local search (`docs/P8_GATE.md` §205). Greedy achieves at least `(1 - 1/e)` of the integer optimum `Ψ_int*`, and when `upper >= max_{W_k} Ψ` is supplied, `loss = upper - value` upper-bounds `Ψ_int* - Ψ(S)` (float64 bounds, not interval certificates). Returns `subset`, `value`, `greedy_value`, `topk_value`, `start`, `swaps`, `loss` and `reason`.

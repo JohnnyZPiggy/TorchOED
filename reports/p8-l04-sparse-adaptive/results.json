@@ -1,13 +1,13 @@
 {
-  "git_sha": "badb2d029f4f129fc06dc50f62a99d7756e268d0",
+  "git_sha": "68e396c128aa68ec59783b4e67961e7d7f5817d3",
   "host": {
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
     "python": "3.14.6",
     "torch": "2.15.0+cpu"
   },
-  "wall_sec": 0.754,
-  "cpu_sec": 5.875,
+  "wall_sec": 0.7418,
+  "cpu_sec": 5.9219,
   "oracles": {
     "O1_violations": 0,
     "O1": true,

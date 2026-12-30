@@ -22,12 +22,19 @@ def build_cases():
     }
 
 
-def exact_fw_gap(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float) -> float:
+def exact_fw_small(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float) -> float:
     K, inv_s2, s = U.T @ U, 1.0 / (sigma * sigma), w.clamp_min(0.0).sqrt()
     Lc = torch.linalg.cholesky(torch.eye(U.shape[1], dtype=torch.float64) + inv_s2 * (s.unsqueeze(1) * K * s.unsqueeze(0)))
     Z = torch.linalg.solve_triangular(Lc, s.unsqueeze(1) * K, upper=False)
     g = inv_s2 * (torch.diagonal(K) - inv_s2 * Z.square().sum(dim=0))
     return float(g.topk(k).values.sum() - (w * g).sum())
+
+
+def exact_fw_big(U: torch.Tensor, w: torch.Tensor, k: int, sigma: float) -> tuple[float, torch.Tensor]:
+    inv_s2 = 1.0 / (sigma * sigma)
+    B = torch.eye(U.shape[0], dtype=torch.float64) + inv_s2 * (U @ (w.unsqueeze(1) * U.T))
+    g = inv_s2 * (U * torch.linalg.solve(B, U)).sum(dim=0)
+    return float(g.topk(k).values.sum() - (w * g).sum()), g
 
 
 def count_matvecs(U: torch.Tensor, w: torch.Tensor, sigma: float, cg_tol: float, cg_max_iter: int = 1000) -> int:
@@ -89,8 +96,10 @@ def main():
             subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=ROOT, check=True, capture_output=True)
 
     out_cases, o1_viols, o2_viols, o3_max_diff = {}, 0, 0, 0.0
+    max_lo_err, max_hi_err = float("-inf"), float("-inf")
     for name, (U, w, k, sigma) in build_cases().items():
-        gw = exact_fw_gap(U, w, k, sigma)
+        gw_small = exact_fw_small(U, w, k, sigma)
+        gw, g_big = exact_fw_big(U, w, k, sigma)
         prev_by_tol = {r["tol"]: r["gap_int"] for r in prev["cases"][name]["uniform"]}
         rows = []
         for idx, t in enumerate(TOLS):
@@ -100,6 +109,8 @@ def main():
             ng, og = float(new_r["gap"]), float(old_r["gap"])
             o1_viols += int(ng < gw - 1e-12)
             o2_viols += int(ng > og + 1e-12)
+            max_lo_err = max(max_lo_err, float((new_r["grad_lower"] - g_big).max()))
+            max_hi_err = max(max_hi_err, float((g_big - new_r["grad_upper"]).max()))
             diff_o3 = abs(ng - prev_by_tol[t])
             o3_max_diff = max(o3_max_diff, diff_o3)
             rows.append({
@@ -109,17 +120,25 @@ def main():
                 "o3_diff": diff_o3,
             })
         headline = {f"{tau:g}": {"old": first_hit(rows, "old_excess", tau), "new": first_hit(rows, "new_excess", tau)} for tau in TAUS}
-        out_cases[name] = {"n": int(U.shape[0]), "m": int(U.shape[1]), "k": k, "sigma": sigma, "exact_gap": gw, "rows": rows, "headline": headline}
+        out_cases[name] = {
+            "n": int(U.shape[0]), "m": int(U.shape[1]), "k": k, "sigma": sigma,
+            "exact_gap": gw, "exact_gap_big": gw, "exact_gap_small": gw_small, "exact_gap_diff": gw_small - gw,
+            "rows": rows, "headline": headline,
+        }
 
     s3_rows = out_cases["S3"]["rows"]
     s3_new_le_1e2 = any(r["tol"] <= 1e-7 and r["new_excess"] <= 1e-2 for r in s3_rows)
     s3_old_le_1e2 = any(r["old_excess"] <= 1e-2 for r in s3_rows)
-    improved = (o1_viols == 0 and o2_viols == 0 and s3_new_le_1e2 and not s3_old_le_1e2)
+    grad_ok = max_lo_err <= 1e-12 and max_hi_err <= 1e-12
+    improved = (o1_viols == 0 and o2_viols == 0 and grad_ok and s3_new_le_1e2 and not s3_old_le_1e2)
     host = {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__}
     out = {
         "head_sha": head_sha, "base_sha": base_sha, "host": host,
         "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
-        "oracles": {"o1_violations": o1_viols, "o2_violations": o2_viols, "o3_max_diff": o3_max_diff},
+        "oracles": {
+            "o1_violations": o1_viols, "o2_violations": o2_viols, "o3_max_diff": o3_max_diff,
+            "max_grad_lower_minus_g_big": max_lo_err, "max_g_big_minus_grad_upper": max_hi_err,
+        },
         "decision": "MEASURED_IMPROVEMENT" if improved else "REJECTED",
         "cases": out_cases,
     }

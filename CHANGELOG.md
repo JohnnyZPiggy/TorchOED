@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Merge identical candidate rows and apply the §271(a) maximal-ρ rounding rule for `n < S` in `round_compound_design`, and record `reports/p15-l10-integer-headroom/` (P15, L10; #2490).
+- Intersect the §198(d) residual and quadratic gradient intervals in `sensor_gap_bound`, and record `reports/p8-l04-library-quadratic/` (P8, L04; #2491).
 
 ## [0.12.0] — 2026-12-30
 

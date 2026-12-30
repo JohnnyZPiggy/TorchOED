@@ -8,7 +8,6 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 EPS_LIST, N_SWAPS, MAX_ITER = (0.5, 0.1), 49, 2000
-I4 = torch.eye(4, dtype=torch.float64)
 
 
 def load_make_base():
@@ -19,18 +18,18 @@ def load_make_base():
 
 def block_brackets(V: torch.Tensor, X: torch.Tensor, AX: torch.Tensor, R: torch.Tensor):
     I = torch.eye(V.shape[1], dtype=torch.float64)
-    G_hat = 0.5 * (V.T @ X + X.T @ V)
-    C = 0.5 * ((V.T @ X + X.T @ V - X.T @ AX) + (V.T @ X + X.T @ V - X.T @ AX).T)
+    vt_x = V.T @ X
+    G_hat = 0.5 * (vt_x + vt_x.T)
+    C_raw = vt_x + vt_x.T - X.T @ AX
+    C = 0.5 * (C_raw + C_raw.T)
     mu_h = torch.linalg.eigvalsh(I + G_hat)
     vn, rn = V.norm(dim=0), R.norm(dim=0)
     eta = float(torch.maximum(vn[:, None] * rn[None, :], vn[None, :] * rn[:, None]).norm())
-    l1 = float(torch.log((mu_h - eta).clamp_min(1.0)).sum())
-    u1 = float(torch.log((mu_h + eta).clamp_min(1e-300)).sum())
+    l1, u1 = float(torch.log((mu_h - eta).clamp_min(1.0)).sum()), float(torch.log((mu_h + eta).clamp_min(1e-300)).sum())
     mu = torch.linalg.eigvalsh(I + C)
     l2 = float(torch.log(mu.clamp_min(1.0)).sum())
     RtR = R.T @ R
-    rho_f2 = float(R.square().sum())
-    rho_22 = float(torch.linalg.eigvalsh(RtR).max().clamp_min(0.0))
+    rho_f2, rho_22 = float(R.square().sum()), float(torch.linalg.eigvalsh(RtR).max().clamp_min(0.0))
     u2_f = float(torch.log((mu + rho_f2).clamp_min(1e-300)).sum())
     u2_s = float(torch.log((mu + rho_22).clamp_min(1e-300)).sum())
     u_m = float(torch.log(torch.linalg.eigvalsh(I + C + RtR).clamp_min(1e-300)).sum())
@@ -38,19 +37,17 @@ def block_brackets(V: torch.Tensor, X: torch.Tensor, AX: torch.Tensor, R: torch.
 
 
 def oracles_o3_o5() -> tuple[dict, dict]:
-    # O3(a): §338(d) n=1, U=(1 2), sigma=1, w=(1,0), R={0}, D={1}
     Vo, Vi = torch.tensor([[1.0]], dtype=torch.float64), torch.tensor([[2.0]], dtype=torch.float64)
     z = torch.zeros_like(Vo)
     bo, bi = block_brackets(Vo, Vo, Vo, z), block_brackets(Vi, Vi, Vi, z)
     ref = math.log(2.5)
     err_338 = max(abs(bi[0] - bo[1] - ref), abs(bi[1] - bo[0] - ref), abs(bi[2] - bo[3] - ref), abs(bi[3] - bo[2] - ref))
-    # O3(b): #2499 hand example A=2, v=(1,2), x=(1/4,3/4)
     v, x = (Fraction(1), Fraction(2)), (Fraction(1, 4), Fraction(3, 4))
     r = tuple(vi - 2 * xi for vi, xi in zip(v, x))
     C = [[v[a] * x[b] + x[a] * v[b] - 2 * x[a] * x[b] for b in range(2)] for a in range(2)]
     o3_hand = (r == (Fraction(1, 2), Fraction(1, 2)) and C == [[Fraction(3, 8), Fraction(7, 8)], [Fraction(7, 8), Fraction(15, 8)]])
     o3 = {"pass": err_338 <= 1e-12 and o3_hand, "err_338d": err_338, "hand_2499_exact": o3_hand}
-    # O5 (A1): A=diag(2,2,2,2,4), V=[e1,e2,e3,e4+e5], X=[e1/2,e2/2,e3/2,(e4+e5)/3], R=[0,0,0,(e4-e5)/3]
+
     A_d = [Fraction(2), Fraction(2), Fraction(2), Fraction(2), Fraction(4)]
     V5 = [[Fraction(int(i == j)) for j in range(3)] + [Fraction(int(i >= 3))] for i in range(5)]
     X5 = [[Fraction(int(i == j), 2) for j in range(3)] + [Fraction(int(i >= 3), 3)] for i in range(5)]
@@ -62,10 +59,8 @@ def oracles_o3_o5() -> tuple[dict, dict]:
     ex5 = (G5 == diag([Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(3, 4)])
            and C5 == diag([Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(2, 3)])
            and RtR5 == diag([Fraction(0), Fraction(0), Fraction(0), Fraction(2, 9)]))
-    w_struct = math.log(17.0 / 15.0)
-    w_scalar = 3.0 * math.log(31.0 / 27.0) + math.log(17.0 / 15.0)
-    o5 = {"pass": ex5, "w_struct": w_struct, "w_scalar": w_scalar, "ratio": w_struct / w_scalar}
-    return o3, o5
+    w_s, w_sc = math.log(17.0 / 15.0), 3.0 * math.log(31.0 / 27.0) + math.log(17.0 / 15.0)
+    return o3, {"pass": ex5, "w_struct": w_s, "w_scalar": w_sc, "ratio": w_s / w_sc}
 
 
 def main():
@@ -84,13 +79,12 @@ def main():
         sel, unsel = torch.nonzero(w0).flatten(), torch.nonzero(w0 == 0).flatten()
         U_S = U[:, sel]
         psi_w = float(torch.linalg.slogdet(torch.eye(n, dtype=torch.float64) + inv_s2 * (U_S @ U_S.T)).logabsdet)
-        acc = {e: {"t1": [], "t2": [], "t2s": [], "tm": [], "w1": [], "w2": [], "w2s": [], "wm_at_t2": [],
-                   "c1": 0, "c2": 0, "c2s": 0, "cm": 0} for e in EPS_LIST}
+        acc = {e: {k: [] for k in ("t1", "t2", "t2s", "tm", "w1", "w2", "w2s", "wm_at_t2")} | {"c1": 0, "c2": 0, "c2s": 0, "cm": 0}
+               for e in EPS_LIST}
 
         for j in range(1, N_SWAPS + 1):
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
-            out_i = sel[torch.randperm(k_sel, generator=g)[:4]]
-            in_i = unsel[torch.randperm(m - k_sel, generator=g)[:4]]
+            out_i, in_i = sel[torch.randperm(k_sel, generator=g)[:4]], unsel[torch.randperm(m - k_sel, generator=g)[:4]]
             w_m = w0.clone(); w_m[out_i] = 0.0
             w_q = w_m.clone(); w_q[in_i] = 1.0
             U_m, U_q = U[:, torch.nonzero(w_m).flatten()], U[:, torch.nonzero(w_q).flatten()]
@@ -102,38 +96,31 @@ def main():
             rr = R_cg.square().sum(dim=0)
             hit = {k: {e: None for e in EPS_LIST} for k in ("t1", "t2", "t2s", "tm")}
             w_at = {k: {e: None for e in EPS_LIST} for k in ("w1", "w2", "w2s", "wm_at_t2")}
-            last_w = (float("inf"), float("inf"), float("inf"), float("inf"))
+            last_w = (float("inf"),) * 4
 
             for t in range(1, MAX_ITER + 1):
                 AP = apply_a(P)
                 pAp = (P * AP).sum(dim=0)
                 alpha = torch.where(pAp > 0.0, rr / pAp.clamp_min(1e-300), 0.0)
-                X = X + P * alpha.unsqueeze(0)
-                R_cg = R_cg - AP * alpha.unsqueeze(0)
+                X, R_cg = X + P * alpha.unsqueeze(0), R_cg - AP * alpha.unsqueeze(0)
                 rr_new = R_cg.square().sum(dim=0)
-                beta = torch.where(rr > 0.0, rr_new / rr.clamp_min(1e-300), 0.0)
-                P = R_cg + P * beta.unsqueeze(0)
+                P = R_cg + P * torch.where(rr > 0.0, rr_new / rr.clamp_min(1e-300), 0.0).unsqueeze(0)
                 rr = rr_new
 
-                AX = apply_a(X)
-                R = V - AX
+                AX = apply_a(X); R = V - AX
                 tsw, tsc = time.perf_counter(), time.process_time()
-                bi = block_brackets(V[:, :4], X[:, :4], AX[:, :4], R[:, :4])
-                bo = block_brackets(V[:, 4:], X[:, 4:], AX[:, 4:], R[:, 4:])
-                sm_wall += time.perf_counter() - tsw
-                sm_cpu += time.process_time() - tsc
+                bi, bo = block_brackets(V[:, :4], X[:, :4], AX[:, :4], R[:, :4]), block_brackets(V[:, 4:], X[:, 4:], AX[:, 4:], R[:, 4:])
+                sm_wall += time.perf_counter() - tsw; sm_cpu += time.process_time() - tsc
 
                 if j == 1 and t == 3:
                     A_d = torch.eye(n, dtype=torch.float64) + inv_s2 * (U_m @ U_m.T)
                     X_ex, AinvR = torch.linalg.solve(A_d, V), torch.linalg.solve(A_d, R)
                     for sl, blk in ((slice(0, 4), bi), (slice(4, 8), bo)):
                         G_ex = V[:, sl].T @ X_ex[:, sl]
-                        err = float((G_ex - blk[6] - R[:, sl].T @ AinvR[:, sl]).abs().max()) / max(1.0, float(G_ex.abs().max()))
-                        o2_max_err = max(o2_max_err, err)
+                        o2_max_err = max(o2_max_err, float((G_ex - blk[6] - R[:, sl].T @ AinvR[:, sl]).abs().max()) / max(1.0, float(G_ex.abs().max())))
 
                 tol = 1e-9 * max(1.0, abs(truth))
-                ints = {"first": (bi[0] - bo[1], bi[1] - bo[0]), "sec_f": (bi[2] - bo[3], bi[3] - bo[2]),
-                        "sec_s": (bi[2] - bo[4], bi[4] - bo[2])}
+                ints = {"first": (bi[0] - bo[1], bi[1] - bo[0]), "sec_f": (bi[2] - bo[3], bi[3] - bo[2]), "sec_s": (bi[2] - bo[4], bi[4] - bo[2])}
                 for name, (lo, hi) in ints.items():
                     if (truth < lo - tol or truth > hi + tol) and o1_fail is None:
                         o1_fail = {"base": bname, "j": j, "t": t, "kind": name, "truth": truth, "bracket": [lo, hi]}
@@ -167,10 +154,8 @@ def main():
                     st[wk].append(lw if w_at[wk][e] is None else w_at[wk][e])
                     st[ck] += int(hit[tk][e] is None)
                 st["wm_at_t2"].append(last_w[3] if w_at["wm_at_t2"][e] is None else w_at["wm_at_t2"][e])
-                if hit["tm"][e] is None:
-                    st["cm"] += 1
-                else:
-                    st["tm"].append(hit["tm"][e])
+                if hit["tm"][e] is None: st["cm"] += 1
+                else: st["tm"].append(hit["tm"][e])
 
         if o1_fail is not None:
             break
@@ -188,8 +173,7 @@ def main():
                 "w2s_med": statistics.median(st["w2s"]), "wm_at_t2_med": statistics.median(st["wm_at_t2"]),
                 "cap1": st["c1"], "cap2": st["c2"], "cap2s": st["c2s"],
             })
-            print(f"{bname} eps={e}: t1_med={rows[-1]['t1_med']:.1f} t2_med={rows[-1]['t2_med']:.1f} "
-                  f"mv1/mv2={rows[-1]['ratio_mv1_mv2']:.3f} cap1={st['c1']} cap2={st['c2']} tm_cens={st['cm']}", flush=True)
+            print(f"{bname} eps={e}: t1_med={rows[-1]['t1_med']:.1f} t2_med={rows[-1]['t2_med']:.1f} mv1/mv2={rows[-1]['ratio_mv1_mv2']:.3f} cap1={st['c1']} cap2={st['c2']} tm_cens={st['cm']}", flush=True)
 
     o_ok = (o1_fail is None) and (o2_max_err <= 1e-9) and o3["pass"]
     go = o_ok and all(r["ratio_mv1_mv2"] >= 2.0 for r in rows if r["base"] in ("L1", "L2"))
@@ -197,16 +181,15 @@ def main():
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     host = {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__}
     out = {
-        "git_sha": sha, "host": host, "wall_sec": round(time.perf_counter() - t0, 4),
-        "cpu_sec": round(time.process_time() - c0, 4), "small_matrix_wall_sec": round(sm_wall, 4),
-        "small_matrix_cpu_sec": round(sm_cpu, 4), "seeds": "100000 + 10000*f + 1000*q + j (r=4, j=1..49)",
+        "git_sha": sha, "host": host, "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
+        "small_matrix_wall_sec": round(sm_wall, 4), "small_matrix_cpu_sec": round(sm_cpu, 4),
+        "seeds": "100000 + 10000*f + 1000*q + j (r=4, j=1..49)",
         "oracles": {"O1": o1_fail is None, "O1_fail": o1_fail, "O2": o2_max_err <= 1e-9, "O2_max_rel_err": o2_max_err,
                     "O3": o3, "O4_diag": o4_fail is None, "O4_fail": o4_fail, "O5_diag": o5},
         "decision": decision, "rows": rows,
     }
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"Done decision={decision} O1={o1_fail is None} O2={o2_max_err:.2e} O3={o3['pass']} O4={o4_fail is None} "
-          f"O5={o5['pass']} wall={out['wall_sec']}s cpu={out['cpu_sec']}s sm_wall={out['small_matrix_wall_sec']}s")
+    print(f"Done decision={decision} O1={o1_fail is None} O2={o2_max_err:.2e} O3={o3['pass']} O4={o4_fail is None} O5={o5['pass']} wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
 
 
 if __name__ == "__main__":

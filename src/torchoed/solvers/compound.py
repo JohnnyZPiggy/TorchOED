@@ -466,7 +466,10 @@ def _eval_dae(F: torch.Tensor, xi: torch.Tensor, lam: tuple[float, float, float]
 def round_compound_design(
     F: torch.Tensor, weights: torch.Tensor, n: int, lam: tuple[float, float, float], gap: float,
 ) -> dict[str, torch.Tensor | float]:
-    """Round a continuous compound D/A/E design to n runs with §271 (a)-(b) loss certificate; float64, not outward-rounded."""
+    """Round a continuous compound D/A/E design to n runs with §271 (a)-(b) loss certificate; float64, not outward-rounded.
+
+    Merges identical candidate rows onto the lowest index and uses the §271(a) maximal-rho rule when n < support size.
+    """
     from ..certificates.rounding import efficient_rounding
 
     lam_t = tuple(float(v) for v in lam)
@@ -475,15 +478,33 @@ def round_compound_design(
     gap_f = float(gap)
     if not _finite(gap_f) or gap_f < 0.0:
         raise ValueError("gap must be a finite nonnegative float")
+    if type(n) is not int or n < int(F.shape[1]):
+        raise ValueError("n must be an integer >= p")
     upper = _eval_dae(F, weights, lam_t)[1] + gap_f
     clean = torch.where(weights > 1e-6 * weights.max(), weights, torch.zeros_like(weights))
     clean = clean / clean.sum()
+    _, inv = torch.unique(F, dim=0, return_inverse=True)
+    merged = torch.zeros_like(clean)
+    for g in range(int(inv.max().item()) + 1):
+        idx = (inv == g).nonzero(as_tuple=False).flatten()
+        merged[idx[0]] = clean[idx].sum()
+    clean = merged
     _eval_dae(F, clean, lam_t)
-    rd = efficient_rounding(clean, n)
-    counts = rd["counts"]
+    support = (clean > 0.0).nonzero(as_tuple=False).flatten()
+    if n >= int(support.numel()):
+        rd = efficient_rounding(clean, n)
+        counts, rho = rd["counts"], float(rd["epsilon"])
+    else:
+        w_s = clean[support]
+        c = torch.zeros_like(w_s, dtype=torch.int64)
+        for _ in range(n):
+            c[int((c.to(torch.float64) / w_s).argmin().item())] += 1
+        counts = torch.zeros_like(clean, dtype=torch.int64)
+        counts[support] = c
+        rho = float((c.to(torch.float64) / (n * w_s)).min().item())
     objectives, value = _eval_dae(F, counts.to(torch.float64) / n, lam_t)
     return {"counts": counts, "objectives": objectives, "value": value, "upper": upper,
-            "loss": max(0.0, upper - value), "rho": float(rd["epsilon"])}
+            "loss": max(0.0, upper - value), "rho": rho}
 
 
 def integer_front_bound(

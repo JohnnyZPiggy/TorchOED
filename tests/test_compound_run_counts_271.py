@@ -86,3 +86,30 @@ def test_271c_counterexample():
     fb = integer_front_bound(objs, torch.tensor([0.0, 0.5, 1.0], dtype=torch.float64), torch.tensor([2.0, 1.0, 2.0], dtype=torch.float64))
     assert abs(fb["delta"] - 1.0) <= 1e-12
     assert any(0.9 <= float(p[0]) + fb["delta"] and 0.9 <= float(p[1]) + fb["delta"] for p in fb["points"])
+
+
+def test_duplicate_row_merge_271a():
+    x = torch.tensor([-1.0, 0.0, 1.0, 1.0], dtype=torch.float64)
+    F = torch.stack((torch.ones_like(x), x, x.square()), dim=1)
+    xi = torch.tensor([5.0 / 18.0, 4.0 / 9.0, 5.0 / 36.0, 5.0 / 36.0], dtype=torch.float64)
+    res = round_compound_design(F, xi, 3, (0.5, 0.5, 0.0), 0.0)
+    assert int(res["counts"].sum().item()) == 3
+    assert int(res["counts"][2].item()) + int(res["counts"][3].item()) == 1 and int(res["counts"][3].item()) == 0
+    assert abs(res["rho"] - 0.75) <= 1e-12
+    assert abs(res["value"] - (-1.4168693728155161006204571482311)) <= 1e-12
+
+
+def test_n_less_than_support_271a():
+    from fractions import Fraction
+    x = torch.tensor([-1.0, -0.5, 0.5, 1.0], dtype=torch.float64)
+    F = torch.stack((torch.ones_like(x), x), dim=1)
+    xi = torch.full((4,), 0.25, dtype=torch.float64)
+    res = round_compound_design(F, xi, 3, (1.0, 0.0, 0.0), 0.0)
+    assert res["counts"].tolist() == [1, 1, 1, 0]
+    assert res["rho"] == 0.0
+    xs_q = [Fraction(-1), Fraction(-1, 2), Fraction(1, 2)]
+    m00 = Fraction(len(xs_q), 3)
+    m01 = sum(xs_q) / 3
+    m11 = sum(v * v for v in xs_q) / 3
+    val_ref = 0.5 * math.log(float(m00 * m11 - m01 * m01))
+    assert abs(res["value"] - val_ref) <= 1e-12

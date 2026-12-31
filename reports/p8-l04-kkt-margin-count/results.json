@@ -1,13 +1,13 @@
 {
-  "git_sha": "c97a91a9b4d0518ce9de2e188cacacded19d4be0",
+  "git_sha": "d63b387bd1cd90b512cea4d32a7cddc9eadb1467",
   "host": {
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
     "python": "3.14.6",
     "torch": "2.15.0+cpu"
   },
-  "wall_sec": 1.3286,
-  "cpu_sec": 10.5,
+  "wall_sec": 4.7586,
+  "cpu_sec": 37.75,
   "seed": 4043,
   "instance": {
     "name": "S4",

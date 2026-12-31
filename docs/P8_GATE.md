@@ -258,3 +258,31 @@ Setting. B₀ = I + N₀, N₀ ⪰ 0 (n × n) with eigenvalues λ₁ ≥ … ≥
 (d) Example (OBSERVED, exact). N₀ = diag(4, 2, 1/2, 0), one addition b = (0, 0, 1, 1)ᵀ/√2, σ = 1: B = diag(5, 3) ⊕ [[2, 1/2], [1/2, 3/2]], v± = (7 ± √5)/4. ℓ = 1: P = I, spectrum {5, 3, v₊, v₋}, κ = 20/(7 − √5). ℓ = 2: P = diag(5/3, 1, 1, 1), spectrum {3, 3, v₊, v₋}, κ = 12/(7 − √5) = (3/5)·κ(B).
 
 (e) Verification. ARCHITECT VERIFICATION 2026-12-31: PASS (independent agent). 600 random instances (seed 2557; n 4–60, rank 1–n, λ ∈ [1e-3, 1e3], N₀ = Σ u_ju_jᵀ, deletions among the columns of N₀, r ∈ {1, 2, 4}): (a) multiplicities, interlacing, C ⪰ m I, the counts over 8 values of t and the distinct-eigenvalue bound: 0 failures; (b) max_{[α,β]} |Π_{v∈L}(1 − x/v)| ≤ F on 1 200 intervals (2 001-point grid), 0 failures; PCG to ε = 1e-8 on 1 200 (instance, interval) pairs: 20 float64 excesses of 1–3 iterations (16 instances, mostly where the bound equals n), 0 violations after re-running those 16 at 60-digit precision with an exact eigenbasis; (d) exact in SymPy; ℓ = 1 ⇒ P = I symbolic. Float64 use is CONDITIONAL. Min-max interlacing and the Chebyshev CG argument are classical; no novelty claim for them. Frangella–Tropp–Udell (2023), SIAM J. Matrix Anal. Appl. 44(2), 718–752.
+
+## §351 — §341 screening outside 𝒲_k: excess-mass correction and the case k = m (PROVED; SCIENTIST DELEGATE #2399, 2026-12-31 06:51 UTC)
+
+Setting as §341 (1 ≤ k < m unless stated), except that the iterate w is only required to lie in the box [0, 1]^m. Put H = σ⁻² max_i ‖b_i‖², d = max(0, Σ_i w_i − k), and let G ≥ max_{v∈𝒲_k} g(w)·v − g(w)·w be a certified upper bound on the raw Frank–Wolfe expression at w (e.g. Ḡ of §198(d) evaluated at w).
+
+(a) Corrected screening gap (PROVED). With G_screen = max(0, G + H d), the eigenvalues t_j of A*^{-1/2} A(w) A*^{-1/2} satisfy Σ_j [t_j − 1 − log t_j] ≤ G_screen. Proof: the sum equals g(w*)·(w − w*) + Ψ* − Ψ(w) (trace identity of §341(a)). Concavity of Ψ on [0, ∞)^m gives Ψ* − Ψ(w) ≤ g(w)·(w* − w) ≤ G. If Σ w > k choose v ∈ 𝒲_k with v ≤ w coordinatewise; if Σ w ≤ k choose v ∈ 𝒲_k with v ≥ w. KKT gives g(w*)·(v − w*) ≤ 0, and 0 ≤ g_i(w*) ≤ H (A* ⪰ I) gives g(w*)·(w − v) ≤ H d in the first case and ≤ 0 in the second. Hence §341(a)–(b) hold verbatim with G replaced by G_screen; for w ∈ 𝒲_k, d = 0 and G_screen = max(0, G).
+
+(b) Clamping the raw expression is unsound outside 𝒲_k (exact counterexample). n = 2, U = diag(2, 1), σ = 1, k = 1, w = (1, 1): A(w) = diag(5, 2), g(w) = (4/5, 1/2), raw expression 4/5 − 13/10 = −1/2. G = max(0, −1/2) = 0 gives α = β = 1 and would fix w*_1 = 1, w*_2 = 0; but (1 + 4x)(2 − x) is uniquely maximised at x = 7/8, so w* = (7/8, 1/8) is interior. Here H = 4, d = 1, G_screen = 7/2, and no coordinate is fixed.
+
+(c) Case k = m (PROVED, trivial). 𝒲_m = {(1, …, 1)}, so w* = 1: every coordinate is fixed at one and none at zero; the (k + 1)-th order statistic of §341(b) is not used.
+
+(d) Verification. Architect 2026-12-31: (b) re-derived in Fraction; (a) on 1 500 random (instance, box iterate) pairs (n ≤ 4, m ≤ 8, 1 ≤ k < m, w uniform in [0, 1]^m, w* from SLSQP with KKT gap ≤ 1e-7, t_j from the eigenvalues of A*⁻¹A(w)): 0 violations of Σ φ(t_j) ≤ G_screen with G the exact raw expression, minimum slack 3.0e-3. Float64 use without outward enclosures is CONDITIONAL. ARCHITECT VERIFICATION: PASS.
+
+## §352 — Paired Chebyshev bracket for swap log-det quadratic forms: √κ rate with width ∝ ‖Q − A‖ (PROVED / OBSERVED; [Math] #2561)
+
+Setting as §345: A, Q symmetric with certified spectra in [l, u], 0 < l < u, D ≥ ‖Q − A‖₂, z ∈ ℝⁿ, M = ‖z‖², Δ = zᵀ(log Q − log A)z. Put t(X) = (2X − (u + l)I)/(u − l), κ = u/l, q = (√κ − 1)/(√κ + 1), and d_K = 2 Σ_{j=1}^{K} (−1)^{j+1} (q^j/j) zᵀ(T_j(t(Q)) − T_j(t(A)))z (T_j, U_j Chebyshev polynomials of the first and second kind), from log x = log((√l + √u)²/4) + 2 Σ_{j≥1} (−1)^{j+1} q^j T_j(t(x))/j on [l, u].
+
+(a) Operator perturbation identity (PROVED). With B = t(Q), C = t(A), H = B − C: T_j(B) − T_j(C) = U_{j−1}(B)H + 2 Σ_{k=1}^{j−1} U_{j−1−k}(B) H T_k(C); since ‖U_m(B)‖ ≤ m + 1 and ‖T_k(C)‖ ≤ 1, ‖T_j(B) − T_j(C)‖₂ ≤ j²‖H‖₂ = 2j²D/(u − l) (sharp: T′_j(1) = j²).
+
+(b) Bracket (PROVED, exact arithmetic). |Δ − d_K| ≤ B_K = (4MD/(u − l)) · q^{K+1}(1 + K(1 − q))/(1 − q)²; B_K is decreasing in K, so the a-priori K(η) (radius η) is found by doubling and bisection. Cost 2K matrix–vector products (K per matrix, three-term recurrences). D = 0 or M = 0 gives d_K = Δ = 0.
+
+(c) Rank-structured refinement (PROVED). If H = SΛSᵀ has rank s, every finite term of (a) is bounded by products of norms of |Λ|^{1/2}Sᵀ-projections of the recurrence vectors (U_m = 2(T_m + T_{m−2} + …) − [m even]); extra terms up to J ≥ K plus B_J certify the K-term centre and may only reduce B_K. Rank alone cannot remove the factor M: C = 0, B = diag(e, 0), z = t e₁ gives a first-term difference t²e = M‖H‖ (exact).
+
+(d) Regimes (OBSERVED, explicit-formula arithmetic, not benchmarks). M = 1000, η = 1/16: (κ, D/(u − l)) = (2·10³, 10⁻¹) K = 401, (2·10³, 10⁻³) K = 291, (2·10⁷, 10⁻¹) K = 61 582, (2·10⁷, 10⁻³) K = 50 874, i.e. 2K = 802 / 582 / 123 164 / 101 748 matvecs against 2K_{§337(b)}(η/2) = 216 / 216 / 21 262 / 21 262 for the a-priori Radau bound, and against 8–42 adaptive Radau steps per run on the #2527 bases. The polynomial tail factor K q^K outweighs the D-proportionality there: **not competitive** with §337 on those bases; §352 pays only when D/(u − l) is far below the regimes above or M D/(u − l) ≲ η.
+
+(e) Exact check. A = diag(1, 4), Q = diag(1, 5), z = (1, 1), l = 1, u = 5: q = (3 − √5)/2, d₁ = q, d₂ = q − 3q²/2, B₁ = 2q²(2 − q)/(1 − q)², B₂ = 2q³(3 − 2q)/(1 − q)²; both brackets contain log(5/4).
+
+(f) Verification. ARCHITECT VERIFICATION 2026-12-31: identity (a) on 300 random contraction pairs (n ≤ 7, j ≤ 12), max relative error 4.4e-14, max ‖T_j(B) − T_j(C)‖/(j²‖H‖) = 1.0; (b) on 2 500 float64 cases (n ≤ 30, κ ∈ [10^0.5, 10⁶], rank-s swaps s ≤ 8 with both spectra in [l, u], Rademacher z, K = 0…60): 0 violations; 72 float flags, all with |Δ − d_K| − B_K ≤ 4.3e-14 (dense log-oracle rounding); (d) recomputed exactly; (e) in 50-digit mpmath. Float64 use without certified recurrence errors is CONDITIONAL. ARCHITECT VERIFICATION: PASS.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sensor_gap_bound`: add optional per-column safe screening (`screen=True`; §341(b), §351, #2593, P8/L04).
 - `sensor_swap_bounds_batch`: shared-base Woodbury brackets for a batch of swaps with optional Nyström PCG (§348, #2591, P8/L05).
 - `sensor_gap_bound`: add optional randomized Nyström PCG (`precond_rank`, `generator`) with unpreconditioned fallback on degenerate sketches (#2570, P8/L04).
 - `sensor_logdet_bounds`: add per-probe adaptive Radau stopping (`quad_tol`, `lanczos_matvecs`; §337, #2527) and fix the singular-Jacobi lower Radau fallback (node `-2*term_tol`, else `0.0`).

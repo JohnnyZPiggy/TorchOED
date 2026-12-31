@@ -14,7 +14,7 @@
   - **Keywords:** 4–6 keywords (5 included in `submission/main.tex`).
 - **LaTeX class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}` for submission; `\bibliographystyle{elsarticle-num}`).
 - **Measured page counts:**
-  - `papers/L11/submission/main.pdf` (`[preprint,12pt]`): **8 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt).
+  - `papers/L11/submission/main.pdf` (`[preprint,12pt]`): **10 pages** (0 undefined refs/citations, 0 overfull boxes).
   - Published-page estimate (`[final,5p,times,twocolumn]` test build): **4 pages** (≤ 6-page journal limit).
   - Full technical version `papers/L11/main.pdf`: **17 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt; supplementary material).
 

@@ -1,0 +1,195 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Operations Research Letters}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}{Proposition}\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\diag}{\operatorname{diag}}\newcommand{\ones}{\mathbf{1}}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Tangent-Dual Bounds for Standardized A-Optimal Design under Continuous Parameter Uncertainty}
+
+\author{[HUMAN: author names and affiliations]}
+\address{[HUMAN: institutional affiliation and address]}
+
+\begin{abstract}
+Standardized maximin A-optimal design over a continuous parameter box $B = c + [-r, r] \subset \R^d$ requires a lower bound on $\inf_{\theta \in B}\log(\Phi_A^*(\theta)/\Phi_A(w,\theta))$, where $\Phi_A(w,\theta) = \tr M(w,\theta)^{-1}$ and $\Phi_A^*(\theta) = \min_{v \in \Delta_m}\Phi_A(v,\theta)$ is itself an embedded optimal value. We establish an explicit, all-candidate, real-arithmetic lower bound $L_{A2}(w,B)$ constructed from a parameter-varying symmetric tangent dual $Z(h) = Z_0 + \sum_{j=1}^d h_j Z_j$ (gate~\S289(b)--(c), PROVED). Unlike a fixed-dual baseline (\S215, \S285), which can lose order $R = \|r\|_2$ even at the exact centre A-optimum (\S285(c)), the tangent-dual bound remains valid for every symmetric $Z_j$ satisfying $\tr Z(h) > 0$ and $\mu > 0$ over all candidates, and achieves combined affine cancellation with local order $L_{A2}(w^*,B) = -O(R^2)$ at a regular exact centre optimum $w^*$ (\S289(d), PROVED). For $C^3$ features with Lipschitz Hessians, a second-order-exact majorant with a normalised-metric trace constant yields an optional supporting cubic-remainder refinement $L_{A3}(w,B)$ (\S313(a)--(c), PROVED; no cubic-convergence claim). Exact diagonal-oracle calculations and frozen float64 Michaelis--Menten observations (CONDITIONAL) illustrate the bounds while documenting their scope: float64 evaluations are not outward-rounded interval enclosures, the implementation uses a numerical support proxy $w_i > 10^{-9}$, the $O(R^2)$ rate is local (the radius on which it holds may shrink as inactive sensitivity slack vanishes), and general-$d$ quadratic box minimization in \S313 remains untested.
+\end{abstract}
+
+\begin{keyword}
+standardized maximin optimal design \sep A-optimality \sep tangent dual \sep continuous parameter uncertainty \sep semi-infinite lower bound
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+In nonlinear experimental design under parameter uncertainty, standardized maximin A-optimality \cite{dette1997standardized} evaluates a design $w \in \Delta_m$ by its worst-case relative A-efficiency $\inf_{\theta \in B}\Phi_A^*(\theta)/\Phi_A(w,\theta)$ over a compact parameter region $B \subset \R^d$. Certifying a lower bound on $\inf_{\theta \in B}\log(\Phi_A^*(\theta)/\Phi_A(w,\theta))$ over a continuum box $B$ is harder than bounding a single function because the numerator $\Phi_A^*(\theta) = \min_{v \in \Delta_m}\Phi_A(v,\theta)$ is itself an optimization value that varies with $\theta$. A valid lower bound on $\Phi_A^*(\theta)$ therefore requires a dual witness valid across $B$; if that witness is held constant on $B$, first-order variation of the optimal design with $\theta$ can introduce an $O(R)$ gap even at the centre A-optimum.
+
+Following the narrowed scope in \texttt{papers/L06/AUDIT.md}, the contribution of this paper---stated as plausibly distinct within the reviewed literature, without claiming exhaustive novelty---is an explicit, all-candidate, real-arithmetic tangent-dual box lower bound $L_{A2}(w,B)$ on $\inf_{\theta \in B}\log(\Phi_A^*(\theta)/\Phi_A(w,\theta))$ using $Z(h) = Z_0 + \sum_{j=1}^d h_j Z_j$ (Section~\ref{sec:main}, gate~\S289(b)--(c), PROVED; valid for every SPD $Z_0$ and symmetric $Z_j$ with $\tr Z(h) > 0$ and $\mu > 0$), the fixed-dual linear-order loss counterexample (Example~\ref{ex:diag}, \S285(c), showing linear loss in one example only without claiming a universal fixed-dual gap floor), and the local $-O(R^2)$ envelope cancellation at a regular exact centre optimum (\S289(d), PROVED), together with the optional supporting cubic-remainder refinement $L_{A3}$ under $C^3$/Lipschitz-Hessian features (Section~\ref{sec:cubic}, \S313(a)--(c), PROVED). Relative to prior work (detailed in Section~\ref{sec:related}), we distinguish: (i)~Melas's functional and implicit-function Taylor expansions of locally optimal and maximin designs in the parameter \cite{melas2005functional,melas2006functional,melas2007taylor}, which approximate optimal designs rather than certifying a global box lower bound; (ii)~Duarte, Sagnol \& Wong's SDP with delayed constraint generation for minimax designs over finite and semi-infinite sets \cite{duarte2018algorithm}, which relies on iterative scenario generation and local inner NLP solves rather than a closed-form parameter-varying dual box bound; and (iii)~classical trace-inverse duality \cite{pukelsheim2006optimal}, SIP discretization and lower bounding \cite{blankenship1976infinitely,mitsos2011global,djelassi2021recent}, and classical IFT/envelope tools \cite{fiacco1976sensitivity,danskin1967theory,milgrom2002envelope}, which are used here without claiming novelty. The full technical draft is preserved in \texttt{papers/L06/main.tex}.
+
+\section{Setting, Notation, and Trace-Inverse Duality}\label{sec:setting}
+
+Let $B = c + [-r, r] \subset \R^d$ be a parameter box with half-widths $r \in \R_{\ge 0}^d$, Euclidean radius $R = \|r\|_2$, and displacement $h = \theta - c \in [-r, r]$ (setting of \S215 and \S285). For $m$ candidates $i \in \{1,\dots,m\}$, let $f_i \in C^2(B, \R^p)$ be the feature map with centre value $f_i(c)$, Jacobian $J_i = \partial f_i/\partial\theta(c) \in \R^{p \times d}$, directional derivatives $\dot{f}_{ij} = J_i e_j$, and bilinear Hessian bound $H_i \ge \sup_{\theta \in B}\|\nabla^2_\theta f_i(\theta)\|$ (for any $p \times p$ matrix $W$, $H_i(W) \ge \sup_{\theta \in B}\|W\nabla^2_\theta f_i(\theta)\|$, safely bounded by $\|W\| H_i$). Throughout, $\|\cdot\|$ denotes the Euclidean norm on vectors and the spectral norm on matrices (the Frobenius norm is a valid upper bound everywhere). For design weights $w \in \Delta_m = \{v \in \R_{\ge 0}^m : \ones^\top v = 1\}$, the information matrix, A-loss, and optimal A-loss are $M(w,\theta) = \sum_{i=1}^m w_i f_i(\theta)f_i(\theta)^\top$, $\Phi(w,\theta) = \tr M(w,\theta)^{-1}$ (when $M(w,\theta) \succ 0$), and $\Phi^*(\theta) = \min_{v \in \Delta_m}\Phi(v,\theta)$.
+
+\begin{lemma}[Symmetric trace-inverse duality; gate~\S285(b), \S289(b), PROVED]\label{lem:duality}
+For every symmetric positive definite $M \in \R^{p\times p}$ and every \emph{symmetric} matrix $Z \in \R^{p\times p}$ with $\tr Z > 0$ (no positive-definiteness condition on $Z$),
+\begin{equation}\label{eq:duality}
+(\tr Z)^2 \le \tr(M^{-1})\,\tr(ZMZ).
+\end{equation}
+Consequently, for any $\theta \in B$ and any symmetric $Z$ with $\tr Z > 0$, $\Phi^*(\theta) \ge (\tr Z)^2 / \max_{1\le i\le m}\|Zf_i(\theta)\|^2$.
+\end{lemma}
+
+\begin{proof}
+Since $M \succ 0$ and $Z$ is symmetric, the Frobenius Cauchy--Schwarz inequality gives $(\tr Z)^2 = \langle M^{-1/2}, M^{1/2}Z\rangle_F^2 \le \|M^{-1/2}\|_F^2\,\|M^{1/2}Z\|_F^2 = \tr(M^{-1})\tr(ZMZ)$. For any $v \in \Delta_m$ with $M(v,\theta) \succ 0$, $\tr(ZM(v,\theta)Z) = \sum_{i=1}^m v_i \|Zf_i(\theta)\|^2 \le \max_i \|Zf_i(\theta)\|^2$; taking the infimum over $v \in \Delta_m$ yields the second claim.
+\end{proof}
+
+\section{Fixed-Dual Baselines and the Linear-Order Loss Counterexample}\label{sec:baseline}
+
+A first-order box bound $l_A(w,B)$ (\S215(c), PROVED) bounds $\sup_B \Phi(w,\theta)$ via whitened perturbations and $\inf_B \Phi^*(\theta)$ via a fixed SPD dual $Z$, converging at rate $O(R)$ as $R \to 0$. Retaining the first-order affine terms in both numerator and denominator yields the second-order fixed-dual bound of \S285.
+
+\begin{proposition}[Weighted-trace numerator bound; gate~\S285(a), PROVED]\label{prop:num}
+Let $A = M(w,c) \succ 0$, $W = A^{-1/2}$, $u_i = Wf_i(c)$, $F_i = \|u_i\|$, $D_i = WJ_i$, $t_i = \|D_i\| + \tfrac{1}{2}H_i(W)R$, $C = \sum_i w_i(2F_i t_i + R t_i^2)$, $B_{\mathrm{num}} = \sum_i w_i(F_i H_i(W) + t_i^2)$, $\mu = 1 - RC$, and $P = A^{-1}/\tr A^{-1}$. If $\mu > 0$, then for every $h \in [-r,r]$,
+\begin{equation}\label{eq:num}
+\log \Phi(w, c+h) \le \log \Phi(w, c) + g^\top h + K_1 R^2, \qquad g := -2\sum_{i=1}^m w_i D_i^\top P u_i \in \R^d, \quad K_1 := B_{\mathrm{num}} + \frac{C^2}{\mu}.
+\end{equation}
+If $\mu \le 0$, the numerator bound fails closed ($-\infty$ for the efficiency lower bound).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+By Taylor's theorem on $W f_i(c+h)$, $W M(w,c+h) W = I + E$ with $E = L(h) + Q(h)$, $L(h) = \sum_i w_i(u_i(D_ih)^\top + (D_ih)u_i^\top)$, $\|Q(h)\| \le B_{\mathrm{num}} R^2$, and $\|E\| \le C R < 1$. Expanding $(I+E)^{-1} = I - E + E^2(I+E)^{-1}$ in $\Phi(w,c+h)/\Phi(w,c) = \tr(P(I+E)^{-1})$ gives $\Phi(w,c+h)/\Phi(w,c) \le 1 + g^\top h + K_1 R^2$, and $\log x \le x - 1$ gives~\eqref{eq:num} (gate~\S285(a)).
+\end{proof}
+
+\begin{proposition}[Fixed-dual combined bound $L_A$; gate~\S285(b)--(c), PROVED]\label{prop:fixedz}
+For any fixed SPD $Z \succ 0$, let $v_i = Zf_i(c)$, $T_i = ZJ_i$, $s_i = \|T_i\| + \tfrac{1}{2}H_i(Z)R$, $a_i = \|v_i\|^2$, $a_0 = \max_i a_i > 0$, $b_i = 2T_i^\top v_i$, and $k_i = \|v_i\|H_i(Z) + s_i^2$. Whenever $\mu > 0$ in Proposition~\ref{prop:num},
+\begin{equation}\label{eq:fixedz}
+L_A(w,B) := 2\log\tr Z - \log\Phi(w,c) - \log a_0 - K_1 R^2 + \min_{1\le i\le m}\!\left[\frac{a_0 - a_i - k_i R^2}{a_0} - \sum_{j=1}^d r_j\left|g_j + \frac{b_{ij}}{a_0}\right|\right] \le \inf_{\theta \in B}\log\frac{\Phi^*(\theta)}{\Phi(w,\theta)}.
+\end{equation}
+One may combine with \S215(c) via $l = \min(0, \max(L_A, l_A))$. At $Z = M(w^*,c)^{-1}$ for a centre A-optimum $w^*$, $a_0 = \tr Z = \Phi^*(c)$ by the equivalence theorem, so $L_A$ is exact at $R = 0$ (\S285(b)).
+\end{proposition}
+
+Although the affine-envelope remainder in~\eqref{eq:fixedz} is $O(R^2)$, a fixed dual $Z$ can lose order $R$ relative to the true robust log-efficiency even at the exact centre A-optimum, as shown by the following counterexample.
+
+\begin{example}[Fixed-dual linear-order loss; gate~\S285(c), PROVED]\label{ex:diag}
+Let $p=2$, $d=1$, $f_1(h) = (1+h, 0)^\top$, $f_2(h) = (0, 1-h)^\top$, and $w = (\tfrac{1}{2}, \tfrac{1}{2})$, which is the exact centre A-optimum at $h = 0$ with $Z = M(w,0)^{-1} = 2I$. Direct evaluation gives $\Phi^*(h) = ((1+h)^{-1} + (1-h)^{-1})^2 = 4/(1-h^2)^2$ and $\Phi(w,h) = 2/(1+h)^2 + 2/(1-h)^2 = 4(1+h^2)/(1-h^2)^2$, so $\log(\Phi^*(h)/\Phi(w,h)) = -\log(1+h^2) = O(h^2)$. With fixed $Z = 2I$, however, $\max_i \|Zf_i(h)\|^2 = 4(1+|h|)^2$, which yields a denominator loss of $2|h| + O(h^2)$ (gate~\S285(c)); this counterexample demonstrates linear-order loss in one example only, and no universal fixed-dual gap floor is claimed.
+\end{example}
+
+\section{Main Result: Tangent-Dual Box Bound and Local \texorpdfstring{$O(R^2)$}{O(R\textasciicircum 2)} Order}\label{sec:main}
+
+To remove the linear-order loss of Example~\ref{ex:diag} without sacrificing global validity on $B$, we replace the constant dual $Z$ by a linear symmetric family $Z(h) = Z_0 + \sum_{j=1}^d h_j Z_j$ whose slopes $Z_j$ track the KKT sensitivity of the centre A-optimum along its active support.
+
+\begin{definition}[Tangent dual; gate~\S289(a)]\label{def:tangent}
+Let $w^*$ be an exact centre A-optimal design with exact support $S = \{i : w_i^* > 0\}$, $Z_0 = M(w^*,c)^{-1}$, $t = \tr Z_0$, and $\dot{M}_j = \sum_{i=1}^m w_i^*(\dot{f}_{ij}f_i(c)^\top + f_i(c)\dot{f}_{ij}^\top)$. Define $H \in \R^{|S|\times|S|}$ and $G \in \R^{|S|\times d}$ by $H_{il} = 2(f_i(c)^\top Z_0 f_l(c))(f_i(c)^\top Z_0^2 f_l(c))$ and $G_{ij} = -2\dot{f}_{ij}^\top Z_0^2 f_i(c) + 2f_i(c)^\top Z_0 \dot{M}_j Z_0^2 f_i(c)$ for $i,l \in S$. Solve the bordered system
+\begin{equation}\label{eq:bordered}
+\begin{bmatrix} H & \ones \\ \ones^\top & 0 \end{bmatrix} \begin{bmatrix} v'_{\cdot j} \\ \lambda'_j \end{bmatrix} = \begin{bmatrix} -G_{\cdot j} \\ 0 \end{bmatrix}, \qquad j = 1,\dots,d,
+\end{equation}
+and set the symmetric matrices $Z_j := -Z_0\bigl(\sum_{i \in S} v'_{ij} f_i(c)f_i(c)^\top + \dot{M}_j\bigr)Z_0$ and $Z(h) := Z_0 + \sum_{j=1}^d h_j Z_j$. When $\{f_i(c)f_i(c)^\top : i \in S\}$ are affinely independent, the bordered matrix in~\eqref{eq:bordered} is nonsingular and $Z_j = \partial_{\theta_j} M(v^*(\theta),\theta)^{-1}|_{\theta=c}$ along the support optimum by the implicit function theorem \cite{fiacco1976sensitivity}.
+\end{definition}
+
+\begin{theorem}[Tangent-dual A-box lower bound; gate~\S289(b)--(c), PROVED]\label{thm:bound}
+Let $B = c + [-r,r] \subset \R^d$, $R = \|r\|_2$, $f_i \in C^2(B,\R^p)$ with Hessian bounds $H_i \ge \sup_B \|\nabla^2_\theta f_i\|$, and $w \in \Delta_m$ with $M(w,c) \succ 0$ and $\mu = 1 - RC > 0$ (Proposition~\ref{prop:num}). Let $Z_0 \succ 0$ be any SPD matrix and $Z_1,\dots,Z_d \in \R^{p\times p}$ be \emph{any} symmetric matrices with $t = \tr Z_0 > 0$, $z_j = \tr Z_j$, and $\delta := \|z\|_2 R < t$. Set $d_Z = (\sum_{j=1}^d \|Z_j\|^2)^{1/2}$, $a_i = Z_0 f_i(c)$, $B_i = \|Z_0 J_i\| + d_Z \|f_i(c)\|$, $E_i = d_Z \|J_i\| + \tfrac{1}{2}\|Z_0\|H_i + \tfrac{1}{2}R d_Z H_i$, $Q_i = B_i^2 + 2(\|a_i\| + B_i R)E_i + E_i^2 R^2$, and $\beta_{ij} = 2a_i^\top(Z_0 \dot{f}_{ij} + Z_j f_i(c))$. Then in exact real arithmetic,
+\begin{equation}\label{eq:la2}
+L_{A2}(w,B) := \log t - \log\Phi(w,c) - K_1 R^2 - \frac{\|z\|_2^2 R^2}{(t - \delta)^2} + \min_{1\le i\le m}\!\left[\frac{t - \|a_i\|^2 - Q_i R^2}{t} - \sum_{j=1}^d r_j\left|\frac{2z_j}{t} - \frac{\beta_{ij}}{t} - g_j\right|\right] \le \inf_{\theta \in B}\log\frac{\Phi^*(\theta)}{\Phi(w,\theta)}.
+\end{equation}
+If $\mu \le 0$ or $\delta \ge t$, the bound fails closed ($L_{A2} = -\infty$). The minimum in~\eqref{eq:la2} runs over \emph{all} candidates $i \in \{1,\dots,m\}$ (no inactive-index exclusion). No regularity or centre-optimality condition is needed for~\eqref{eq:la2}: the bound stays valid for every SPD $Z_0$ and every symmetric $Z_1,\dots,Z_d$ with $\delta < t$; only the local $O(R^2)$ rate of Theorem~\ref{thm:order} requires regularity. One may combine with earlier bounds via $l = \min(0, \max(l_A, L_A, L_{A2}))$.
+\end{theorem}
+
+\begin{theorem}[Local $O(R^2)$ order at a regular exact centre optimum; gate~\S289(d), PROVED for the expansion; constants OBSERVED]\label{thm:order}
+Suppose $w^*$ is an exact centre A-optimal design on its exact support $S = \{i : w_i^* > 0\}$ satisfying three regularity hypotheses: (i) $M(w^*,c) \succ 0$, (ii) $\{f_i(c)f_i(c)^\top : i \in S\}$ are affinely independent, and (iii) every inactive candidate $i \notin S$ has strict sensitivity slack $t - \|a_i\|^2 > 0$. If $Z_0 = M(w^*,c)^{-1}$ and $Z_j$ are given by Definition~\ref{def:tangent}, then at $w = w^*$ we have $\beta_i = z$ for all $i \in S$ and $g = z/t$, so $2z/t - \beta_i/t - g = 0$ for all $i \in S$ (envelope cancellation), and consequently $L_{A2}(w^*,B) = -O(R^2)$ as $R \to 0$. More precisely, this is a \emph{local} expansion: there is $R_0 > 0$, depending on the instance (in particular on $\min_{i\notin S}(t - \|a_i\|^2)$), such that for $R \le R_0$ the minimum in~\eqref{eq:la2} is attained at an active index and $L_{A2}(w^*,B) = -R^2\bigl[K_1 + \|z\|_2^2/(t-\delta)^2 + \max_{i\in S} Q_i/t\bigr]$, with $K_1$ and $Q_i$ evaluated at $R$ (constants observed, not bounded analytically).
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:bound} and~\ref{thm:order}]
+We follow the five steps verified in \texttt{papers/L06/AUDIT.md}~\S5: (1)~Numerator (\S285(a)): Proposition~\ref{prop:num} gives $\log\Phi(w,c+h) \le \log\Phi(w,c) + g^\top h + K_1 R^2$ for $\mu > 0$. (2)~Denominator dual (\S289(b)): for every $h \in [-r,r]$, $Z(h)$ is symmetric and $\tr Z(h) = t + z^\top h \ge t - \delta > 0$, so Lemma~\ref{lem:duality} yields $\Phi^*(c+h) \ge (\tr Z(h))^2 / \max_i \|Z(h)f_i(c+h)\|^2$ without requiring $Z(h) \succ 0$. (3)~Majorant and log-trace (\S289(b)): writing $Z(h)f_i(c+h) = a_i + b_i(h) + e_i(h)$ with $b_i(h) = \sum_j h_j(Z_0\dot{f}_{ij} + Z_j f_i(c))$, $\|b_i(h)\| \le B_i R$, and $\|e_i(h)\| \le E_i R^2$ gives $\|Z(h)f_i(c+h)\|^2 \le \|a_i\|^2 + \beta_i^\top h + Q_i R^2$; meanwhile, Taylor's remainder for $2\log(t + z^\top h)$ on $|z^\top h| \le \delta < t$ gives $2\log\tr Z(h) \ge 2\log t + 2z^\top h/t - \|z\|_2^2 R^2/(t-\delta)^2$. (4)~Combination (\S289(c)): applying $\log(x/t) \le (x - t)/t$ to $x = \|a_i\|^2 + \beta_i^\top h + Q_i R^2$, combining the affine $h$-terms with $-g^\top h$, and commuting $\min_{1\le i\le m}$ with $\inf_{h \in [-r,r]}$ gives~\eqref{eq:la2}. (5)~Envelope cancellation (\S289(d)): at a regular $w^*$, the active KKT identities $\|Z(\theta)f_i(\theta)\|^2 = \tr Z(\theta)$ ($i \in S$) differentiate at $c$ to $\beta_i = z$, while Danskin's envelope theorem \cite{danskin1967theory,milgrom2002envelope} gives $g = \nabla_\theta\log\Phi(w^*,\theta)|_{\theta=c} = \nabla_\theta\log\Phi^*(\theta)|_{\theta=c} = z/t$, since $\Phi^*(\theta) = \tr M(v^*(\theta),\theta)^{-1}$ and $Z_j = \partial_{\theta_j}M(v^*(\theta),\theta)^{-1}|_{\theta=c}$; thus $2z/t - \beta_i/t - g = 0$ and $t - \|a_i\|^2 = 0$ on $S$. Every $i \notin S$ has strictly positive slack $(t - \|a_i\|^2)/t > 0$, which dominates its $O(R)$ perturbation for $R \le R_0$; the minimum is then attained on $S$, where each bracket equals $-Q_i R^2/t$, and $\log t - \log\Phi(w^*,c) = 0$ gives the displayed formula and $L_{A2}(w^*,B) = -O(R^2)$.
+\end{proof}
+
+\begin{remark}[Inactive slack, degeneracy, and numerical support proxy]\label{rem:proxy}
+In Theorem~\ref{thm:order}, strict inactive slack enters through the radius $R_0$: the neighbourhood on which the active indices attain the minimum may shrink as $\min_{i\notin S}(t - \|a_i\|^2) \to 0$, but the coefficient of $R^2$ need not grow (this sharpens the constant remark of \S289(d)). For example, for the constant features $f_1 = e_1$, $f_2 = e_2$, $f_3 = \sqrt{1-\varepsilon}\,e_1$ ($p = 2$, $d = 1$, $0 < \varepsilon < 1$, zero Hessian bounds), $w^* = (\tfrac12,\tfrac12,0)$, $Z_0 = 2I$ and $t = 4$; the inactive slack is $4\varepsilon$, all slopes vanish, and $L_{A2}(w^*,B) = 0$ for every $R$ and every $\varepsilon$. No uniform rate over changing or degenerating instances is established without quantitative controls, and degenerate supports carry no $O(R^2)$ guarantee (\S289(d)). In the reference implementation (\texttt{src/torchoed/certificates/robust.py}, L1278--1299, L1527--1585), the active set is approximated by the numerical proxy $S_{\mathrm{num}} = \{i : w_i^* > 10^{-9}\}$, and the bound fails closed ($L_{A2} = -\infty$) if $M_0$ is not SPD, the bordered condition number exceeds $10^{12}$, $\mu \le 0$, or $\delta \ge t$. % src: src/torchoed/certificates/robust.py@L1278,L1298
+Theorem~\ref{thm:bound} remains valid for any symmetric $Z_j$ produced from $S_{\mathrm{num}}$, whereas Theorem~\ref{thm:order}'s $O(R^2)$ rate applies to the exact support of the exact centre optimum.
+\end{remark}
+
+\section{Cubic-Remainder Refinement (\texorpdfstring{\S313}{Section 313})}\label{sec:cubic}
+
+When the features are $C^3$ with Lipschitz Hessians, retaining the exact second-order Taylor terms in both $\|Z(h)f_i(c+h)\|^2$ and $F(h) := \log\tr M(w,c+h)^{-1}$ replaces the $O(R^2)$ remainder of Theorem~\ref{thm:bound} by an $O(R^3)$ remainder. We include $L_{A3}$ strictly as an \emph{optional supporting refinement} (a cubic-remainder lower bound, not cubic-order efficiency or cubic convergence), with no general-$d$ empirical claim beyond \S313(e) (where the general-$d$ $Q_{\min}$ relaxation is untested).
+
+\begin{theorem}[Cubic-remainder A-box bound $L_{A3}$; gate~\S313(a)--(c), PROVED]\label{thm:cubic}
+In the setting of Theorem~\ref{thm:bound}, assume $f_i \in C^3(B,\R^p)$ with exact centre second derivatives $\partial_{jk}f_i(c)$, Hessian bounds $H_i \ge \sup_B \|\nabla^2 f_i\|$, and multilinear Lipschitz constants $L_i$ of $\nabla^2 f_i$ on $B$. Let $M_0 = M(w,c) \succ 0$, $P = M_0^{-1}$, $W = M_0^{-1/2}$, $F_0 = \log\tr P$, and let $Z(h) = Z_0 + \sum_j h_j Z_j$ with $t = \tr Z_0 > 0$, $u_j = \tr Z_j/t$, and $\eta = \|u\|R < 1$.
+\begin{enumerate}
+\item[(a)] \emph{Second-order-exact majorant (\S313(a)):} With $A_0 = \|Z_0\|$, $d_Z = (\sum_j \|Z_j\|^2)^{1/2}$, $a_i = Z_0 f_i(c)$, $s_i = \|a_i\|^2$, $B_i = A_0\|J_i\| + d_Z\|f_i(c)\|$, $D_i = A_0 H_i/2 + d_Z\|J_i\|$, $E_i = A_0 L_i/6 + d_Z H_i/2$, $b_{ij} = Z_0\dot{f}_{ij} + Z_j f_i(c)$, $\beta_{ij} = 2a_i^\top b_{ij}$, symmetric half-Hessian $S_{i,jk} = b_{ij}^\top b_{ik} + a_i^\top(Z_0\partial_{jk}f_i(c) + Z_j\dot{f}_{ik} + Z_k\dot{f}_{ij})$, and $T_i = 2B_i D_i + D_i^2 R + 2(\|a_i\| + B_i R + D_i R^2)E_i + E_i^2 R^3$, we have $\|Z(h)f_i(c+h)\|^2 \le \psi_i(h) := s_i + \beta_i^\top h + h^\top S_i h + T_i R^3$ on $B$.
+\item[(b)] \emph{Normalised-metric trace constant (\S313(b)):} Let $\tilde{u}_i = W f_i(c)$, $j_i = \|W J_i\|$, $H'_i = \|W\|H_i$, $L'_i = \|W\|L_i$, $p_i = \|\tilde{u}_i\| + j_i R + H'_i R^2/2$, $q_i = j_i + H'_i R$, $\tilde{a}_1 = 2\sum_i w_i p_i q_i$, $\tilde{a}_2 = 2\sum_i w_i(q_i^2 + p_i H'_i)$, and $\tilde{a}_3 = 2\sum_i w_i(3 q_i H'_i + p_i L'_i)$. If $\delta_{\mathrm{tr}} := 1 - \tilde{a}_1 R > 0$, then with $a = \tilde{a}_1/\delta_{\mathrm{tr}}$, $b = \tilde{a}_2/\delta_{\mathrm{tr}}$, $d_{\mathrm{tr}} = \tilde{a}_3/\delta_{\mathrm{tr}}$, and $K = (d_{\mathrm{tr}} + 9ab + 14a^3)/6$, we have $F(h) \le F_0 + g^\top h + h^\top V h + K R^3$ on $B$, where $g_j = -\tr(P M_j P)/\tr P$ and $V_{jk} = [\tr(P M_j P M_k P + P M_k P M_j P - P M_{jk} P)/\tr P - g_j g_k]/2$ with $M_j, M_{jk}$ the first and second derivatives of $M(w,\cdot)$ at $c$.
+\item[(c)] \emph{Combined cubic-remainder bound (\S313(c)):} Let $C_{\mathrm{tr}} = 2\|u\|^3/[3(1-\eta)^3]$, and let $Q_{\min}(l,Q) \le \min_{|h_j|\le r_j}(l^\top h + h^\top Q h)$ be exact for $d=1$ ($\min(qR^2 - |l|R,\; -l^2/(4q)\text{ if }q>0\text{ and }|l|\le 2qR)$) or the safe spectral relaxation $-\sum_j |l_j|r_j + \min(0,\lambda_{\min}(Q))R^2$ for general $d$. For $s_i > 0$, set $\bar{p} = \|\beta_i\|/s_i$, $\bar{q} = \|S_i\|/s_i$, $\bar{k} = T_i/s_i$, $J_i^{\mathrm{cub}} = \bar{k} + \bar{p}(\bar{q}+\bar{k}R) + (\bar{q}+\bar{k}R)^2 R/2 + (\bar{p}+\bar{q}R+\bar{k}R^2)^3/3$, and $L_{1,i} = 2\log t - F_0 - \log s_i + Q_{\min}(2u - \beta_i/s_i - g,\; -uu^\top - S_i/s_i + \beta_i\beta_i^\top/(2s_i^2) - V) - (C_{\mathrm{tr}} + J_i^{\mathrm{cub}} + K)R^3$. With $s_{f,i} = s_i + \|\beta_i\|R + \max(0,\lambda_{\max}(S_i))R^2 + T_i R^3 > 0$, set $L_{2,i} = 2\log t - F_0 - \log s_{f,i} - (s_i - s_{f,i})/s_{f,i} + Q_{\min}(2u - \beta_i/s_{f,i} - g,\; -uu^\top - S_i/s_{f,i} - V) - (C_{\mathrm{tr}} + T_i/s_{f,i} + K)R^3$. Then $L_{A3}(w,B) := \min_i \max(L_{1,i}, L_{2,i}) \le \inf_{\theta \in B}\log(\Phi^*(\theta)/\Phi(w,\theta))$ (omitting $L_{1,i}$ when $s_i = 0$ and candidates with $s_{f,i} = 0$), failing closed ($-\infty$) if $t \le 0$, $\eta \ge 1$, or $\delta_{\mathrm{tr}} \le 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:duality} (Frobenius Cauchy--Schwarz), $\log\Phi^*(c+h) \ge 2\log\tr Z(h) - \max_i \log\psi_i(h)$. The Lagrange remainder on $2\log(t(1 + u^\top h))$ yields $2\log\tr Z(h) \ge 2\log t + 2u^\top h - (u^\top h)^2 - C_{\mathrm{tr}} R^3$; $\log\psi_i(h)$ is upper-bounded both by $\log(1+x) \le x - x^2/2 + \max(x,0)^3/3$ ($x > -1$) around $s_i$ (giving $L_{1,i}$) and by $\log y \le \log s_{f,i} + (y - s_{f,i})/s_{f,i}$ (giving $L_{2,i}$). Combining with part~(b) and applying $Q_{\min}$ per candidate gives $L_{A3}$ (gate~\S313(a)--(c)). The general-$d$ spectral relaxation of $Q_{\min}$ is valid in real arithmetic but remains untested numerically (\S313(e)).
+\end{proof}
+
+\section{Numerical Illustration (Frozen Evidence at \texorpdfstring{\texttt{6802bfe8}}{6802bfe8})}\label{sec:num}
+
+All theorems in Sections~\ref{sec:setting}--\ref{sec:cubic} are proved in exact real arithmetic. Every numerical value below (other than the exact rational diagonal oracle) is a \textbf{float64 observation (CONDITIONAL)} drawn from frozen gate oracles and committed reports at \texttt{6802bfe8} (no new runs; grid-sampled $H\times 1.01$ in \S289(e), not an outward-rounded interval enclosure).
+
+\paragraph{Exact diagonal oracle (\S289(e)).}
+In Example~\ref{ex:diag}, Definition~\ref{def:tangent} gives $Z(h) = 2\diag(1-h, 1+h)$, with exact values $\Phi^*(h) = 4/(1-h^2)^2$, $\Phi(w,h) = 4(1+h^2)/(1-h^2)^2$, and $\log(\Phi^*(h)/\Phi(w,h)) = -\log(1+h^2)$; at $h = 1/10$, $\Phi^* = 40000/9801$ and $\Phi(w) = 40400/9801$, with exact efficiency ratio $100/101$. % src: docs/P9_GATE.md@L359
+As checked in \texttt{papers/L06/AUDIT.md}~\S3, literal implemented \S289(b)/(c) uses $d_Z = 2$, $H_i = 0$, $B_i = 4$, $E_i = 2$, $\beta_i = 0$, $Q_i = 24 + 16R + 4R^2$, and $z = 0$, yielding the uniform box denominator bound $\Phi^*(h) \ge 4/[1 + (6 + 4R + R^2)R^2]$; % src: papers/L06/AUDIT.md@L45
+the tighter expression $\Phi^*(h) \ge 4/(1+h^2)^2$ (loss $\approx 5h^2$) quoted in \S289(e) is the cancellation-aware specialisation using $b_i(h) = 0$ rather than the literal implementation. Neither denominator expression equals the combined $L_{A2}$ of Theorem~\ref{thm:bound}, which also includes the numerator remainder. % src: docs/P9_GATE.md@L359; papers/L06/AUDIT.md@L45
+
+\paragraph{Michaelis--Menten 1-D illustration (\S289(e), \S313(d), and \S285 report; float64 observation, CONDITIONAL).}
+Consider $f(x; b) = (x/(b+x), -x/(b+x)^2)^\top$ on $x = j/400$ ($j = 1,\dots,400$), $b \in [0.55 - R, 0.55 + R]$ with $R = 0.45/2^k$, and grid-sampled $H \times 1.01$ in float64 (a single 1-D case, CONDITIONAL, not an outward-rounded interval enclosure). The centre A-optimum is $w^* \approx \{0.2025: 0.631745,\; 1: 0.368255\}$ with $t = 104.8165260833$. % src: docs/P9_GATE.md@L359
+Table~\ref{tab:mm} collects the frozen float64 observations from \S289(e) and \S313(d) for $w^*$ and the three-point design $w_3$ (weight $1/3$ on $\{55, 103, 400\}/400$). At $w^*$, the fitted gap-against-$m_G$ exponent of $L_{A2}$ over $k = 4\dots 10$ is $2.02$ (versus $1.79$, falling, for fixed-design $Z_j$ with $v'=0$; float64 observation). % src: docs/P9_GATE.md@L359
+For $L_{A3}$ at $w^*$, $k = 4$ gives $-1.150634$, and $k = 6, 8, 10$ give $K = 7143.13, 5222.42, 4855.24$; at $k = 8$, $L_{A3}$ ($-0.000162387$) is $\approx 39\times$ tighter than \S289's $-0.006357$ (observed, float64) yet still $\approx 125\times$ larger in magnitude than $|m_G|$ for the observed finite-grid reference minimum $m_G = -1.30166\times 10^{-6}$ (\S313(e)); under exact arithmetic, $|L_{A3}|/|m_G|$ is an upper bound on the looseness $|L_{A3}|/|m|$ relative to the continuous infimum $m$. % src: docs/P9_GATE.md@L377-L378
+Writing $F(\theta) := \log(\Phi^*(\theta)/\Phi(w,\theta))$, exact evaluations over any finite grid $G \subseteq B$ satisfy $L_{A3} \le m = \inf_B F \le m_G = \min_{\theta\in G} F(\theta) \le 0$; the pointwise duality gap $\le 3\times 10^{-16}$ (\S313(e)) certifies each $F(\theta)$ for $\theta \in G$, not $m$. % src: docs/P9_GATE.md@L378
+
+\begin{table}[h]\centering
+\caption{Frozen float64 Michaelis--Menten lower bounds at $b = 0.55 \pm 0.45/2^k$ (single 1-D case, grid-sampled $H\times 1.01$ in \S289(e); not outward-rounded enclosures). Reference values $m_G$ are minima over a finite parameter grid with duality-certified pointwise design optima (\S313(e)); they upper-bound the continuous infimum $m$ (20\,001-point grid for the $w_3$ rows per \texttt{reports/p9-box-a-285/summary.md} L3--L12; finite grid otherwise). Blank cells are not printed in the frozen gate.}\label{tab:mm} % src: docs/P9_GATE.md@L378; reports/p9-box-a-285/summary.md@L3-L12
+\footnotesize
+\begin{tabular}{llrrrrr}\toprule
+Design & $k$ & \S285 $L_A$ & \S289 $L_{A2}$ & \S313 $L_{A3}$ & Grid ref.\ $m_G$ & Source \\ \midrule
+$w^*$ & $4$ & --- & $-1.788965$ & $-1.150634$ & --- & \S289(e), \S313(d) \\ % src: docs/P9_GATE.md@L359,L377
+$w^*$ & $6$ & --- & --- & $-0.00583552$ & $-7.18603\times 10^{-5}$ & \S313(d) \\ % src: docs/P9_GATE.md@L377
+$w^*$ & $8$ & --- & $-0.006357$ & $-0.000162387$ & $-1.30166\times 10^{-6}$ & \S289(e), \S313(d) \\ % src: docs/P9_GATE.md@L359,L377
+$w^*$ & $10$ & --- & --- & $-7.66532\times 10^{-6}$ & $-8.10764\times 10^{-8}$ & \S313(d) \\ % src: docs/P9_GATE.md@L377
+$w_3$ & $4$ & $-0.547688$ & $-1.860012$ & --- & $-0.068605$ & \S289(e) \\ % src: docs/P9_GATE.md@L359; reports/p9-box-a-285/summary.md@L8
+$w_3$ & $8$ & $-0.082153$ & $-0.074074$ & --- & $-0.067713$ & \S289(e) \\ % src: docs/P9_GATE.md@L359; reports/p9-box-a-285/summary.md@L12
+\bottomrule\end{tabular}\end{table}
+
+Separately, the committed \S285 float64 benchmark (\texttt{reports/p9-box-a-285/summary.md}, CONDITIONAL; explicitly a \textbf{\S285 result, not \S289}) shows that \S285 certified $5/5$ boxes versus $4/5$ for \S215 (with $4.0\times$--$5.7\times$ fewer boxes and $1.9\times$--$5.2\times$ lower wall time), while confirming the fixed-$Z$ $O(R)$ loss via a fitted log-gap-against-$m_G$ slope of $1.055$ over $k = 6\dots 10$ ($0.193$ for $Z = M(w,c)^{-1}$, where $m_G$ is the finite-grid upper bound of the continuum infimum). % src: reports/p9-box-a-285/summary.md@L18-L24
+Float64 unit tests (CONDITIONAL) in \texttt{tests/test\_box\_a\_bound\_289.py} assert the diagonal oracle, finite-difference agreement of $Z_1$, validity on $30$ random boxes, slope $\ge 1.8$ over $k = 6\dots 10$, and $L_{A2} > L_A$ at $w_3, k = 8$; \texttt{tests/test\_box\_a\_bound\_313.py} asserts the $k = 6, 8, 10$ oracle table, $L_{A3} > L_{A2}$ at $k = 8$, and fail-closed behaviour at $k = 0$. % src: tests/test_box_a_bound_289.py@L64-L126; tests/test_box_a_bound_313.py@L28-L73
+Branch-and-bound box-count reductions for \S289 and \S313 exist only in PR descriptions (\#2079, \#2201), not in a committed report file, and are therefore omitted from Table~\ref{tab:mm}.
+
+\section{Limitations and Negative Results}\label{sec:limitations}
+
+\begin{enumerate}
+\item \textbf{Real arithmetic vs.\ float64:} Theorems~\ref{thm:bound}--\ref{thm:cubic} hold in exact real arithmetic; the float64 implementation is not an outward-rounded interval enclosure.
+\item \textbf{Numerical support proxy:} The code uses $S_{\mathrm{num}} = \{i : w_i^* > 10^{-9}\}$ rather than the exact support (Remark~\ref{rem:proxy}). % src: src/torchoed/certificates/robust.py@L1278
+\item \textbf{Local rate, inactive slack, and degeneracy:} Theorem~\ref{thm:order} gives a local $O(R^2)$ bound at a regular exact centre optimum, not global quadratic convergence; the radius on which it holds may shrink as $\min_{i\notin S}(t - \|a_i\|^2) \to 0$ (Remark~\ref{rem:proxy}), no uniform rate over changing or degenerating instances is established, and degenerate supports carry no $O(R^2)$ guarantee.
+\item \textbf{Limited empirical scope:} Committed \S289/\S313 numerical tables cover only a single 1-D Michaelis--Menten case (with grid-sampled $H\times 1.01$ in \S289(e)); general-$d$ $Q_{\min}$ in \S313 is untested (\S313(e)); and \S289/\S313 branch-and-bound box counts exist only in PR text (\#2079, \#2201), not in a committed report.
+\item \textbf{Remaining looseness in \S313:} Even at $k = 8$, $L_{A3}$ remains $\approx 125\times$ larger in magnitude than $|m_G|$ (observed, float64; an upper bound on $|L_{A3}|/|m|$ under exact arithmetic, \S313(d)--(e)), and the continuous infimum $m$ (endpoint or global attainment) is not established in the frozen record. % src: docs/P9_GATE.md@L377-L378
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+Three strands of literature are closest to this paper. First, classical functional and Taylor-series expansions of locally optimal and maximin designs in the model parameters were developed by Melas \cite{melas2005functional}, Melas \& Pepelyshev \cite{melas2007taylor}, and Melas \cite{melas2006functional} (Ch.~2, \S2.2.3), characterizing how optimal support points and weights vary smoothly with $\theta$. Second, computational minimax-efficiency algorithms with optimality guarantees---most notably the semidefinite-programming delayed-constraint-generation method of Duarte, Sagnol \& Wong \cite{duarte2018algorithm} (\S3, Proposition~1 and \S3.2, connecting to Melas \cite{melas2006functional} \S8.7.1)---depend on global or relative-accuracy solutions of the inner subproblems, using local nonlinear programming with multistart for the parameter subproblem. Third, this paper supplies an explicit, all-candidate, real-arithmetic lower bound on $\inf_{\theta\in B}\log(\Phi_A^*(\theta)/\Phi_A(w,\theta))$ constructed from a parameter-varying symmetric tangent dual $Z(h) = Z_0 + \sum_j h_j Z_j$ (valid for every SPD $Z_0$ and symmetric $Z_j$ with $\tr Z(h) > 0$), together with the fixed-dual linear-order loss counterexample (Example~\ref{ex:diag}, showing linear loss in one example only; no universal fixed-dual gap floor is claimed), the local $-O(R^2)$ envelope cancellation at regular exact centre optima (\S289(b)--(d)), and an optional supporting cubic-remainder refinement (\S313(a)--(c)). We claim no novelty for design sensitivity, Taylor expansion, robust efficiency, or certification in general, and state this contribution as \emph{plausibly distinct} without claiming exhaustive novelty: within the sources listed in \texttt{papers/L06/AUDIT.md}, we are not aware of an explicit parameter-varying tangent-dual box lower bound of this form for standardized A-efficiency.
+
+Broader foundations include standardized maximin criteria \cite{dette1997standardized}, analytical and equivalence-theorem maximin designs for nonlinear and exponential models \cite{dette2006maximin,dette2007maximin}, maximin and SIP formulations for robust experimental design \cite{pronzato1988robust,duarte2014sip}, and Pukelsheim's convex duality for A-optimality \cite{pukelsheim2006optimal}. General SIP cutting-plane and global lower-bounding methods \cite{blankenship1976infinitely,mitsos2011global,djelassi2021recent}, parametric KKT sensitivity \cite{fiacco1976sensitivity}, and envelope theorems \cite{danskin1967theory,milgrom2002envelope} provide the classical background used here. Within the repository's companion work, L01 (\texttt{papers/L01/main.tex}) studies support certificates and differentiability for unregularized D-optimal layers, whereas L06 uses A-optimal bordered sensitivity solely to construct a dual witness $Z(h)$ whose bound remains valid even when sensitivity regularity fails.
+
+\paragraph{Relation to finite-scenario certificates (L07).}
+Within the same repository, L07 (\texttt{papers/L07/main.tex}) certifies \emph{finite} scenario sets (safe candidate screening and binary64 envelopes at scale), explicitly disclaiming continuum parameter regions. By contrast, L06 certifies a \emph{continuous} parameter box $B \subset \R^d$ where $\Phi_A^*(\theta)$ varies continuously over $B$. The two papers share no theorem, and no statement of L06 is a special case of an L07 result (nor vice versa).
+
+\paragraph{Data and code availability.}
+All scripts, gate verifications (\texttt{docs/P9\_GATE.md}), committed oracle tests (\texttt{tests/test\_box\_a\_bound\_285.py}, \texttt{tests/test\_box\_a\_bound\_289.py}, \texttt{tests/test\_box\_a\_bound\_313.py}), and committed reports (\texttt{reports/p9-box-a-285/summary.md}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (evidence freeze \texttt{6802bfe8}; M6 review \texttt{2f679239}).
+
+\paragraph{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.}
+During the preparation of this work, research code, mathematics drafts, numerical analysis, and manuscript text were produced with AI agents (Claude Architect, GPT Mathematician, Antigravity/Codex Engineer; model versions \texttt{[HUMAN: confirm]}) under the SAE workflow recorded in the public repository. \texttt{[HUMAN: confirm human review, editing, and assumption of full responsibility for the content of the published article prior to submission.]}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+\end{document}

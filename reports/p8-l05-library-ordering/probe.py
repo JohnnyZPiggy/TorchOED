@@ -1,20 +1,15 @@
 """P8 / L05 probe: diagnose B2 adaptive Radau inversions & evaluate A1 fixes F1'/F2' (#2573 + A1)."""
 from __future__ import annotations
-
 import importlib.util, json, math, platform, subprocess, sys, time
 from pathlib import Path
 import torch
 from torchoed.solvers.sensor import _build_jacobi, _lanczos_logdet_quad_counts, _radau_step_bounds
-
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("r2567", ROOT / "reports/p8-l05-library-adaptive/probe.py")
 _r2567 = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_r2567)
-make_base, EPS_LIST, N_NEIGHBORS, N_PROBES, PROBE_SEED = (
-    _r2567.make_base, _r2567.EPS_LIST, _r2567.N_NEIGHBORS, _r2567.N_PROBES, _r2567.PROBE_SEED)
+make_base, EPS_LIST, N_NEIGHBORS, N_PROBES, PROBE_SEED = _r2567.make_base, _r2567.EPS_LIST, _r2567.N_NEIGHBORS, _r2567.N_PROBES, _r2567.PROBE_SEED
 
-
-def lanczos_candidate(U: torch.Tensor, weights: torch.Tensor, inv_s2: float, Z: torch.Tensor,
-                      lanczos_steps: int, Lam: float, quad_tol: float, *, dgks: bool):
+def lanczos_candidate(U: torch.Tensor, weights: torch.Tensor, inv_s2: float, Z: torch.Tensor, lanczos_steps: int, Lam: float, quad_tol: float, *, dgks: bool):
     n, B = Z.shape; j = min(lanczos_steps, n)
     znorm2 = Z.square().sum(dim=0); znorm = znorm2.sqrt()
     q = torch.where(znorm.unsqueeze(0) > 0.0, Z / znorm.clamp_min(1e-300).unsqueeze(0), 0.0)
@@ -58,7 +53,6 @@ def lanczos_candidate(U: torch.Tensor, weights: torch.Tensor, inv_s2: float, Z: 
                     kc = act[keep]; q_prev[:, kc] = q[:, kc]; q[:, kc] = v[:, keep] / b_t[keep].clamp_min(1e-300).unsqueeze(0)
     return lower, upper, matvecs, stalled
 
-
 def diagnose_b2():
     U, w0, s2, r_list = make_base("B2")
     n, m, inv_s2, k_sel, q_idx = U.shape[0], U.shape[1], 1.0 / s2, int(w0.sum()), r_list.index(4)
@@ -94,12 +88,9 @@ def diagnose_b2():
                     c["first_sample"] = {"tag": tag, "eps": eps, "probe": p, "k": kp, "beta_over_lam": bk / lam, "orth_err": orth, "lo": a, "hi": b, "truth": tr}
     return c
 
-
 def tally(lo: float, hi: float, tr: float, wlim: float) -> tuple[int, int, int]:
-    wt = 1e-12 * max(1.0, abs(lo), abs(hi))
-    nf = not (math.isfinite(lo) and math.isfinite(hi))
+    wt, nf = 1e-12 * max(1.0, abs(lo), abs(hi)), not (math.isfinite(lo) and math.isfinite(hi))
     return int(nf or lo > hi + wt), int(nf or (hi - lo) > wlim + wt), int(tr < lo - 1e-9 * max(1.0, abs(tr)) or tr > hi + 1e-9 * max(1.0, abs(tr)))
-
 
 def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
     rows = []
@@ -139,7 +130,6 @@ def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
             rows.append({"base": bname, "eps": eps, "matvecs_primary": prim, "matvecs_ref_2567": ref, "ratio_to_2567": ratio, **st, "row_pass": ok})
     return rows
 
-
 def main():
     t0, c0 = time.perf_counter(), time.process_time()
     ref_2567 = {(r["base"], r["eps"]): int(r["matvecs_primary"]) for r in json.loads((ROOT / "reports/p8-l05-library-adaptive/results.json").read_text(encoding="utf-8"))["rows"]}
@@ -151,7 +141,5 @@ def main():
            "part1_diagnosis": diag, "F1_prime": f1p, "F2_prime": f2p, "decision": decision}
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"Done decision={decision} diag={diag['total_inverted']}(nb={diag['near_breakdown']},ol={diag['orth_loss']},both={diag['both']}) F1'={sum(r['row_pass'] for r in f1p)}/8 F2'={sum(r['row_pass'] for r in f2p)}/8 wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
-
-
 if __name__ == "__main__":
     main()

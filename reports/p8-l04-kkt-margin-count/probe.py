@@ -28,6 +28,21 @@ def pair_r(p: float, q: float, h2: float) -> float:
     return float("inf") if det <= 0.0 else ((math.sqrt(delta * delta + 4.0 * det) + delta) ** 2) / (4.0 * det)
 
 
+def min_r_box(p_s: float, q_s: float, h_s: float, d: float) -> float:
+    h_rad = d * math.sqrt(p_s * q_s) / (1.0 - d)
+    p = torch.linspace(p_s / (1.0 + d), p_s / (1.0 - d), 21, dtype=torch.float64)[:, None, None]
+    q = torch.linspace(q_s / (1.0 + d), q_s / (1.0 - d), 201, dtype=torch.float64)[None, :, None]
+    h = torch.linspace(max(0.0, abs(h_s) - h_rad), abs(h_s) + h_rad, 21, dtype=torch.float64)[None, None, :]
+    delta, det = q - p, p * q - h * h
+    if bool(((det > 0.0) & (delta <= 0.0)).any()):
+        return 1.0
+    valid = (det > 0.0) & (delta > 0.0)
+    if not bool(valid.any()):
+        return 1.0
+    dv, ev = delta[valid], det[valid]
+    return float((((torch.sqrt(dv * dv + 4.0 * ev) + dv) ** 2) / (4.0 * ev)).min().item())
+
+
 def main():
     t0, c0 = time.perf_counter(), time.process_time()
     p2553 = load_mod("p2553_probe", "reports/p8-l04-gap-safe-screening/probe.py")
@@ -63,15 +78,11 @@ def main():
         cap_d = (di * di) / (2.0 * (1.0 + di))
         psi[i] = min(cap_d, 0.5 * h_thresh(ri))
         p_s = float(Gamma_star[i, i])
-        p_hi = p_s / (1.0 - di)
         min_h_box, min_h_opt = float("inf"), float("inf")
         for j in top_idx.tolist():
             q_s, h_s = float(Gamma_star[j, j]), float(Gamma_star[i, j])
             min_h_opt = min(min_h_opt, h_thresh(pair_r(p_s, q_s, h_s * h_s)))
-            q_lo = q_s / (1.0 + di)
-            h_rad = di * math.sqrt(p_s * q_s) / (1.0 - di)
-            h2_min = 0.0 if abs(h_s) <= h_rad else (abs(h_s) - h_rad) ** 2
-            min_h_box = min(min_h_box, h_thresh(pair_r(p_hi, q_lo, h2_min)))
+            min_h_box = min(min_h_box, h_thresh(min_r_box(p_s, q_s, h_s, di)))
         psi_angle[i] = min(cap_d, 0.5 * min_h_box)
         G_opt[i] = min_h_opt
 

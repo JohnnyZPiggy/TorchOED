@@ -6,38 +6,41 @@ import pytest, torch
 from torchoed.criteria.decision import mixed_regret_design
 
 
-def test_section_353d_witness():
+def test_section_353d_witness(monkeypatch):
     prior, utility = torch.tensor([0.5, 0.5], dtype=torch.float64), torch.eye(2, dtype=torch.float64)
     liks = [torch.tensor(m, dtype=torch.float64) for m in ([[0.5, 0.5], [0.0, 1.0]], [[5 / 6, 1 / 6], [1 / 6, 5 / 6]], [[1.0, 0.0], [0.5, 0.5]])]
     res = mixed_regret_design(prior, liks, utility, radius=0.5)
-    assert abs(float(res["upper"]) - 1 / 18) <= 1e-9 and float(res["upper"] - res["lower"]) <= 1e-9
+    assert float(res["lower"]) <= 1 / 18 + 1e-12 and float(res["upper"]) >= 1 / 18 - 1e-12 and float(res["upper"] - res["lower"]) <= 1e-9
     assert torch.allclose(res["weights"], torch.full((3,), 1 / 3, dtype=torch.float64), atol=1e-6)
     assert torch.allclose(res["pure_regret"], torch.tensor([1 / 6, 1 / 12, 1 / 6], dtype=torch.float64), atol=1e-9)
     exp_w = torch.tensor([[0.0, 1 / 6, 1 / 6], [1 / 12, 0.0, 1 / 12], [1 / 6, 1 / 6, 0.0]], dtype=torch.float64)
     assert torch.allclose(res["pairwise"], exp_w, atol=1e-9)
+    res1 = mixed_regret_design(prior, liks, utility, radius=0.5, max_iter=1)
+    assert float(res1["lower"]) <= 1 / 18 + 1e-12 and float(res1["upper"]) >= 1 / 18 - 1e-12
+    # A1 regression: non-optimal feasible witness pi=(0, 1) (regret 0) cannot supply U; open [L, U] brackets 1/18.
+    import torchoed.criteria.decision as dec
+    monkeypatch.setattr(dec, "_solve_lp", lambda c, G, b, *_: (torch.cat([torch.tensor([0.0, 1.0], dtype=c.dtype), c.new_zeros(c.numel() - 2)]), b.new_zeros(b.numel()), 1))
+    res_bad = mixed_regret_design(prior, liks, utility, radius=0.5, max_iter=1)
+    assert float(res_bad["lower"]) <= 1 / 18 <= float(res_bad["upper"]) and float(res_bad["upper"]) > 0.0
 
 
 def _scipy_pairwise(prior, Pd, Pe, loss, radius, cd, ce, linprog):
     K, J, Yd, Ye = prior.shape[0], loss.shape[0], Pd.shape[1], Pe.shape[1]
-    n_var = 2 * K + Yd
-    A_ub, b_ub = [], []
+    n_var, A_ub, b_ub = 2 * K + Yd, [], []
     for y in range(Yd):
         for j in range(J):
-            row = [0.0] * n_var; row[K + y] = 1.0
-            for k in range(K):
-                row[k] = -float(loss[j, k] * Pd[k, y])
+            row = [-(float(loss[j, k] * Pd[k, y])) for k in range(K)] + [0.0] * (Yd + K); row[K + y] = 1.0
             A_ub.append(row); b_ub.append(0.0)
     for k in range(K):
         r1, r2 = [0.0] * n_var, [0.0] * n_var
         r1[k], r1[K + Yd + k], r2[k], r2[K + Yd + k] = 1.0, -1.0, -1.0, -1.0
         A_ub += [r1, r2]; b_ub += [float(prior[k]), -float(prior[k])]
     A_ub.append([0.0] * (K + Yd) + [1.0] * K); b_ub.append(2.0 * radius)
-    A_eq, b_eq = [[1.0] * K + [0.0] * (Yd + K)], [1.0]
     bounds = [(0.0, None)] * K + [(None, None)] * Yd + [(0.0, None)] * K
     best = -float("inf")
     for rho in product(range(J), repeat=Ye):
         a_e = (loss[list(rho), :] * Pe.T).sum(dim=0)
-        sol = linprog([float(a_e[k]) for k in range(K)] + [-1.0] * Yd + [0.0] * K, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+        sol = linprog([float(a_e[k]) for k in range(K)] + [-1.0] * Yd + [0.0] * K, A_ub=A_ub, b_ub=b_ub, A_eq=[[1.0] * K + [0.0] * (Yd + K)], b_eq=[1.0], bounds=bounds, method="highs")
         assert sol.success
         best = max(best, -float(sol.fun) + cd - ce)
     return best

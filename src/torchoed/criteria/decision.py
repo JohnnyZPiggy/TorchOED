@@ -426,13 +426,8 @@ def _design_risk(pi: torch.Tensor, P: torch.Tensor, loss: torch.Tensor, cost_d: 
 def _regret_oracle(
     prior: torch.Tensor, liks: list[torch.Tensor], loss: torch.Tensor, cost_t: torch.Tensor,
     xi: torch.Tensor, rad: float, comparators: list[int],
-) -> tuple[float, torch.Tensor, int]:
+) -> tuple[float, float, torch.Tensor, int]:
     K, J = prior.shape[0], loss.shape[0]
-    if rad == 0.0:
-        fs = [_design_risk(prior, P, loss, float(cost_t[d].item())) for d, P in enumerate(liks)]
-        mix = sum(float(xi[d].item()) * fs[d] for d in range(len(liks)))
-        best_e = max(comparators, key=lambda e: mix - fs[e])
-        return mix - fs[best_e], prior.clone(), best_e
     active = [d for d in range(len(liks)) if float(xi[d].item()) > 0.0]
     M = sum(liks[d].shape[1] for d in active)
     G = prior.new_zeros((K + 1 + M * J, 3 * K + 1 + M * (J + 1)))
@@ -450,20 +445,30 @@ def _regret_oracle(
                 G[row, :K], G[row, t_col], G[row, s_col] = -(loss[j] * P[:, y]), 1.0, 1.0
                 row += 1; s_col += 1
             t_col += 1
-    best_v, best_pi, best_e = -float("inf"), prior.clone(), comparators[0]
+    xi_cost = float((xi * cost_t).sum().item())
+    best_u, best_v, best_pi, best_e = -float("inf"), -float("inf"), prior.clone(), comparators[0]
     for e in comparators:
-        Pe = liks[e]
+        Pe, ce = liks[e], float(cost_t[e].item())
         for rho in product(range(J), repeat=Pe.shape[1]):
             c[:K] = (loss[list(rho), :] * Pe.T).sum(dim=0)
-            x_lp, _, _ = _solve_lp(c, G, b, 1, K)
+            x_lp, y_lp, _ = _solve_lp(c, G, b, 1, K)
+            z = (-y_lp[2 + K:]).reshape(M, J).clamp_min(0.0)
+            rs = z.sum(dim=1, keepdim=True)
+            z = torch.where(rs > 0.0, z / rs.clamp_min(1e-300), prior.new_full((M, J), 1.0 / J))
+            v, off = -c[:K], 0
+            for d in active:
+                P = liks[d]; yd = P.shape[1]
+                v = v + float(xi[d].item()) * ((z[off:off + yd] @ loss) * P.T).sum(dim=0)
+                off += yd
+            u = float(worst_case_risk(v, prior, ambiguity="tv", radius=rad)["value"].item()) + xi_cost - ce
+            best_u = max(best_u, u)
             pi = x_lp[:K].clamp_min(0.0); pi = pi / pi.sum()
             tv = 0.5 * float((pi - prior).abs().sum().item())
-            if tv > rad:
-                pi = prior + (rad / tv) * (pi - prior)
-            val = sum(float(xi[d].item()) * _design_risk(pi, liks[d], loss, float(cost_t[d].item())) for d in active) - _design_risk(pi, Pe, loss, float(cost_t[e].item()))
+            pi = prior + (rad / tv) * (pi - prior) if tv > rad else pi
+            val = sum(float(xi[d].item()) * _design_risk(pi, liks[d], loss, float(cost_t[d].item())) for d in active) - _design_risk(pi, Pe, loss, ce)
             if val > best_v:
                 best_v, best_pi, best_e = val, pi, e
-    return best_v, best_pi, best_e
+    return best_u, best_v, best_pi, best_e
 
 
 def mixed_regret_design(
@@ -472,19 +477,17 @@ def mixed_regret_design(
 ) -> dict[str, torch.Tensor]:
     """Common-prior mixed-design minimax regret over a TV ball (§353 cutting plane).
 
-    Prior is chosen after ``weights`` and before the design is drawn; enumerates ``J ** Y_e`` comparator rules.
-    CONDITIONAL: float64 bounds, not outward-rounded certificates.
+    ``prior`` is the feasible worst-case witness at ``weights``; ``pairwise`` and ``pure_regret`` are conditional
+    optimal-value estimates from the same per-comparator LP. CONDITIONAL: float64, not outward-rounded.
     """
-    if not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1:
-        raise ValueError("prior must be a non-empty 1D float64 tensor")
+    if (not isinstance(prior, torch.Tensor) or prior.ndim != 1 or prior.shape[0] < 1
+            or not isinstance(utility, torch.Tensor) or utility.ndim != 2 or utility.dtype != torch.float64
+            or utility.device != prior.device or utility.shape[0] < 1 or utility.shape[1] != prior.shape[0]
+            or not bool(torch.isfinite(utility).all())
+            or isinstance(radius, bool) or not isinstance(radius, (int, float)) or radius < 0.0 or radius != radius or radius == float("inf")):
+        raise ValueError("invalid prior, utility, or radius")
     dev, K = prior.device, prior.shape[0]
     _check_simplex(prior, "prior", 0, dev)
-    if (not isinstance(utility, torch.Tensor) or utility.ndim != 2 or utility.dtype != torch.float64
-            or utility.device != dev or utility.shape[0] < 1 or utility.shape[1] != K or not bool(torch.isfinite(utility).all())
-            or isinstance(radius, bool) or not isinstance(radius, (int, float)) or radius < 0.0 or radius != radius or radius == float("inf")
-            or isinstance(tol, bool) or not isinstance(tol, (int, float)) or tol < 0.0 or tol != tol or tol == float("inf")
-            or isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1):
-        raise ValueError("invalid utility, radius, tol, or max_iter")
     if not isinstance(likelihood, list) or len(likelihood) < 2:
         raise ValueError("likelihood must be a list of D >= 2 tensors of shape (K, Y_d)")
     for idx, P in enumerate(likelihood):
@@ -492,27 +495,22 @@ def mixed_regret_design(
             raise ValueError(f"likelihood[{idx}] must have shape ({K}, Y_d) with Y_d >= 1")
         _check_simplex(P, f"likelihood[{idx}]", 1, dev)
     D, rad = len(likelihood), float(radius)
-    if isinstance(cost, (int, float)) and not isinstance(cost, bool):
-        cost_t = prior.new_full((D,), float(cost))
-    elif isinstance(cost, torch.Tensor) and cost.dtype == torch.float64 and cost.device == dev and cost.ndim in (0, 1):
-        cost_t = cost.expand(D) if cost.ndim == 0 else cost
-    else:
-        raise ValueError(f"cost must be a float or float64 tensor of shape () or ({D},)")
-    if cost_t.shape != (D,) or not bool(torch.isfinite(cost_t).all()):
-        raise ValueError(f"cost must be finite with shape () or ({D},)")
+    cost_t = (prior.new_full((D,), float(cost)) if isinstance(cost, (int, float)) and not isinstance(cost, bool)
+              else (cost.expand(D) if cost.ndim == 0 else cost) if isinstance(cost, torch.Tensor) and cost.dtype == torch.float64 and cost.device == dev and cost.ndim in (0, 1)
+              else None)
+    if cost_t is None or cost_t.shape != (D,) or not bool(torch.isfinite(cost_t).all()):
+        raise ValueError(f"cost must be finite float or float64 tensor of shape () or ({D},)")
     loss = utility.amax(dim=0, keepdim=True) - utility
     W = prior.new_zeros((D, D))
     for d in range(D):
         ed = prior.new_zeros(D); ed[d] = 1.0
         for e in range(D):
-            if e != d:
-                W[d, e] = _regret_oracle(prior, likelihood, loss, cost_t, ed, rad, [e])[0]
-    xi, U, L = prior.new_full((D,), 1.0 / D), float("inf"), -float("inf")
+            if e != d: W[d, e] = _regret_oracle(prior, likelihood, loss, cost_t, ed, rad, [e])[0]
+    xi, U, L = prior.new_full((D,), 1.0 / D), float("inf"), 0.0
     xi_hat, pi_hat, cuts, all_e = xi.clone(), prior.clone(), [], list(range(D))
     for it in range(1, max_iter + 1):
-        val, pi_t, e_t = _regret_oracle(prior, likelihood, loss, cost_t, xi, rad, all_e)
-        if val < U:
-            U, xi_hat, pi_hat = val, xi.clone(), pi_t.clone()
+        u_t, _, pi_t, e_t = _regret_oracle(prior, likelihood, loss, cost_t, xi, rad, all_e)
+        if u_t < U: U, xi_hat, pi_hat = u_t, xi.clone(), pi_t.clone()
         fe = _design_risk(pi_t, likelihood[e_t], loss, float(cost_t[e_t].item()))
         cuts.append(prior.new_tensor([_design_risk(pi_t, likelihood[d], loss, float(cost_t[d].item())) - fe for d in range(D)]))
         R = torch.stack(cuts)
@@ -523,8 +521,7 @@ def mixed_regret_design(
         xm, ym, _ = _solve_lp(cm, Gm, bm, 1, D)
         xi = xm[:D].clamp_min(0.0); xi = xi / xi.sum()
         mu = (-ym[1:]).clamp_min(0.0)
-        L = max(L, float(((mu / mu.sum()) @ R).min().item()) if float(mu.sum().item()) > 0.0 else float(xm[D].item()) + m_sh)
-        if U - L <= float(tol):
-            break
+        if float(mu.sum().item()) > 0.0: L = max(L, float(((mu / mu.sum()) @ R).min().item()))
+        if U - L <= float(tol): break
     return {"weights": xi_hat, "upper": prior.new_tensor(U), "lower": prior.new_tensor(L), "pure_regret": W.amax(dim=1),
             "pairwise": W, "prior": pi_hat, "iterations": torch.tensor(it, dtype=torch.int64, device=dev)}

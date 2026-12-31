@@ -40,8 +40,10 @@ def _orthonorm_cols(X: torch.Tensor, V: torch.Tensor | None, ref_norms: torch.Te
 def eval_bracket(T: torch.Tensor, B_R: torch.Tensor, z_V: torch.Tensor, W_V: torch.Tensor,
                  m_last: int, K: int, sigma: int, l: float, u: float, M: float, b: float,
                  t_nodes: torch.Tensor, w_nodes: torch.Tensor) -> tuple[float, float, float, float]:
-    s = W_V.shape[1]; ev, U_T = torch.linalg.eigh(0.5 * (T + T.T))
+    s = W_V.shape[1]; T_sym = 0.5 * (T + T.T); ev, U_T = torch.linalg.eigh(T_sym)
     ev = ev.clamp_min(1e-15); Gz = U_T.T @ z_V; GW = U_T.T @ W_V
+    evQ, UQ = torch.linalg.eigh(T_sym + sigma * (W_V @ W_V.T))
+    I0 = sigma * float(((UQ.T @ z_V).square() * evQ.clamp_min(1e-15).log()).sum() - (Gz.square() * ev.log()).sum())
     inv_d = 1.0 / (ev.unsqueeze(0) + t_nodes.unsqueeze(1))
     y0 = torch.einsum("qd,d,ds->qs", inv_d, Gz, GW)
     B0 = torch.einsum("qd,di,dj->qij", inv_d, GW, GW)
@@ -65,8 +67,8 @@ def eval_bracket(T: torch.Tensor, B_R: torch.Tensor, z_V: torch.Tensor, W_V: tor
     ey, eB = 2.0 * g_t * h_t * dy, (g_t * g_t) * (h_t * h_t) * dB
     e_t = ey + eB
     e_ap = torch.where(dy_ap <= dy_res, ey, 0.0) + torch.where(dB_ap <= dB_res, eB, 0.0)
-    int_lo = float(((f0 - e_t).clamp_min(0.0) * w_nodes).sum())
-    int_hi = float(((f0 + e_t) * w_nodes).sum())
+    int_lo = I0 - float((torch.minimum(f0, e_t) * w_nodes).sum())
+    int_hi = I0 + float((e_t * w_nodes).sum())
     int_e, int_e_ap = float((e_t * w_nodes).sum()), float((e_ap * w_nodes).sum())
     sh_ap = (int_e_ap / int_e) if int_e > 0.0 else 0.0
     if sigma == 1: return int_lo, int_hi, sh_ap, 1.0 - sh_ap

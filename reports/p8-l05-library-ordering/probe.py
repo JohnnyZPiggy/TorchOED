@@ -66,7 +66,7 @@ def diagnose_b2():
     Z = torch.randint(0, 2, (n, N_PROBES), generator=torch.Generator().manual_seed(PROBE_SEED), dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
     mats = [("A", U[:, sel], inv_s2 * float((w0 * col_n2).sum()))]
     for j in range(1, N_NEIGHBORS + 1):
-        g = torch.Generator().manual_seed(100000 + 10000 * 1 + 1000 * q_idx + j)
+        g = torch.Generator().manual_seed(110000 + 1000 * q_idx + j)
         wj = w0.clone(); wj[sel[torch.randperm(k_sel, generator=g)[:4]]] = 0.0; wj[unsel[torch.randperm(m - k_sel, generator=g)[:4]]] = 1.0
         mats.append((f"Q{j}", U[:, torch.nonzero(wj).flatten()], inv_s2 * float((wj * col_n2).sum())))
     c = {"near_breakdown": 0, "orth_loss": 0, "both": 0, "other": 0, "total_inverted": 0,
@@ -95,6 +95,12 @@ def diagnose_b2():
     return c
 
 
+def tally(lo: float, hi: float, tr: float, wlim: float) -> tuple[int, int, int]:
+    wt = 1e-12 * max(1.0, abs(lo), abs(hi))
+    nf = not (math.isfinite(lo) and math.isfinite(hi))
+    return int(nf or lo > hi + wt), int(nf or (hi - lo) > wlim + wt), int(tr < lo - 1e-9 * max(1.0, abs(tr)) or tr > hi + 1e-9 * max(1.0, abs(tr)))
+
+
 def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
     rows = []
     for f_idx, bname in enumerate(("B1", "B2", "L1", "L2")):
@@ -106,15 +112,12 @@ def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
         Z = torch.randint(0, 2, (n, N_PROBES), generator=torch.Generator().manual_seed(PROBE_SEED), dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
         tr_A = ((V_A.T @ Z).square() * torch.log1p(ev_A.clamp_min(0.0)).unsqueeze(1)).sum(dim=0)
         A_res = {eps: lanczos_candidate(U_A, ones, inv_s2, Z, n, lam_A, (eps / 16.0) / n, dgks=dgks) for eps in EPS_LIST}
-        acc = {eps: {"mv_Q": 0, "stalled": N_NEIGHBORS * A_res[eps][3], "comp_inv": 0, "pair_inv": 0, "comp_cv": 0, "pair_cv": 0,
-                     "comp_wf": 0, "pair_wf": 0, "max_comp_w": 0.0, "max_pair_w": 0.0} for eps in EPS_LIST}
+        acc = {eps: {"mv_Q": 0, "stalled": N_NEIGHBORS * A_res[eps][3], "comp_inv": 0, "pair_inv": 0, "comp_cv": 0, "pair_cv": 0, "comp_wf": 0, "pair_wf": 0, "max_comp_w": 0.0, "max_pair_w": 0.0} for eps in EPS_LIST}
         for eps in EPS_LIST:
             eta, (lo_A, hi_A, _, _) = eps / 16.0, A_res[eps]
             for a, b, t in zip(lo_A.tolist(), hi_A.tolist(), tr_A.tolist()):
-                wt = 1e-12 * max(1.0, abs(a), abs(b)); acc[eps]["max_comp_w"] = max(acc[eps]["max_comp_w"], b - a)
-                if not (math.isfinite(a) and math.isfinite(b)) or a > b + wt: acc[eps]["comp_inv"] += N_NEIGHBORS
-                if not (math.isfinite(a) and math.isfinite(b)) or (b - a) > eta + wt: acc[eps]["comp_wf"] += N_NEIGHBORS
-                if t < a - 1e-9 * max(1.0, abs(t)) or t > b + 1e-9 * max(1.0, abs(t)): acc[eps]["comp_cv"] += N_NEIGHBORS
+                ci, wf, cv = tally(a, b, t, eta); acc[eps]["max_comp_w"] = max(acc[eps]["max_comp_w"], b - a)
+                acc[eps]["comp_inv"] += N_NEIGHBORS * ci; acc[eps]["comp_wf"] += N_NEIGHBORS * wf; acc[eps]["comp_cv"] += N_NEIGHBORS * cv
         for j in range(1, N_NEIGHBORS + 1):
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
             wj = w0.clone(); wj[sel[torch.randperm(k_sel, generator=g)[:4]]] = 0.0; wj[unsel[torch.randperm(m - k_sel, generator=g)[:4]]] = 1.0
@@ -126,18 +129,12 @@ def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
                 st["mv_Q"] += mv_Q; st["stalled"] += stl_Q
                 for p in range(N_PROBES):
                     a, b, tq, ta = float(lo_Q[p]), float(hi_Q[p]), float(tr_Q[p]), float(tr_A[p])
-                    wt, plo, phi, td = 1e-12 * max(1.0, abs(a), abs(b)), a - float(hi_A[p]), b - float(lo_A[p]), tq - ta
-                    pwt = 1e-12 * max(1.0, abs(plo), abs(phi))
+                    plo, phi = a - float(hi_A[p]), b - float(lo_A[p])
+                    ci, cwf, ccv = tally(a, b, tq, eta); pi, pwf, pcv = tally(plo, phi, tq - ta, 2.0 * eta)
                     st["max_comp_w"], st["max_pair_w"] = max(st["max_comp_w"], b - a), max(st["max_pair_w"], phi - plo)
-                    if not (math.isfinite(a) and math.isfinite(b)) or a > b + wt: st["comp_inv"] += 1
-                    if not (math.isfinite(a) and math.isfinite(b)) or (b - a) > eta + wt: st["comp_wf"] += 1
-                    if tq < a - 1e-9 * max(1.0, abs(tq)) or tq > b + 1e-9 * max(1.0, abs(tq)): st["comp_cv"] += 1
-                    if not (math.isfinite(plo) and math.isfinite(phi)) or plo > phi + pwt: st["pair_inv"] += 1
-                    if not (math.isfinite(plo) and math.isfinite(phi)) or (phi - plo) > 2.0 * eta + pwt: st["pair_wf"] += 1
-                    if td < plo - 1e-9 * max(1.0, abs(td)) or td > phi + 1e-9 * max(1.0, abs(td)): st["pair_cv"] += 1
+                    st["comp_inv"] += ci; st["comp_wf"] += cwf; st["comp_cv"] += ccv; st["pair_inv"] += pi; st["pair_wf"] += pwf; st["pair_cv"] += pcv
         for eps in EPS_LIST:
-            st, ref = acc[eps], ref_2567[(bname, eps)]
-            prim = N_NEIGHBORS * A_res[eps][2] + st["mv_Q"]; ratio = prim / ref
+            st, ref = acc[eps], ref_2567[(bname, eps)]; prim = N_NEIGHBORS * A_res[eps][2] + st["mv_Q"]; ratio = prim / ref
             ok = (st["comp_inv"] == 0 and st["pair_inv"] == 0 and st["comp_cv"] == 0 and st["pair_cv"] == 0 and st["comp_wf"] == 0 and st["pair_wf"] == 0 and ratio <= 1.05)
             rows.append({"base": bname, "eps": eps, "matvecs_primary": prim, "matvecs_ref_2567": ref, "ratio_to_2567": ratio, **st, "row_pass": ok})
     return rows
@@ -145,17 +142,15 @@ def eval_8_rows(dgks: bool, ref_2567: dict) -> list[dict]:
 
 def main():
     t0, c0 = time.perf_counter(), time.process_time()
-    r2567 = json.loads((ROOT / "reports/p8-l05-library-adaptive/results.json").read_text(encoding="utf-8"))
-    ref_2567 = {(r["base"], r["eps"]): int(r["matvecs_primary"]) for r in r2567["rows"]}
+    ref_2567 = {(r["base"], r["eps"]): int(r["matvecs_primary"]) for r in json.loads((ROOT / "reports/p8-l05-library-adaptive/results.json").read_text(encoding="utf-8"))["rows"]}
     diag, f1p, f2p = diagnose_b2(), eval_8_rows(False, ref_2567), eval_8_rows(True, ref_2567)
     decision = "FIX-F1'" if all(r["row_pass"] for r in f1p) else ("FIX-F2'" if all(r["row_pass"] for r in f2p) else "NO-FIX")
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    host = {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__}
-    out = {"git_sha": sha, "host": host, "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
+    out = {"git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+           "host": {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__},
+           "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
            "part1_diagnosis": diag, "F1_prime": f1p, "F2_prime": f2p, "decision": decision}
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"Done decision={decision} diag={diag['total_inverted']}(nb={diag['near_breakdown']},ol={diag['orth_loss']},both={diag['both']}) "
-          f"F1'_pass={sum(r['row_pass'] for r in f1p)}/8 F2'_pass={sum(r['row_pass'] for r in f2p)}/8 wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
+    print(f"Done decision={decision} diag={diag['total_inverted']}(nb={diag['near_breakdown']},ol={diag['orth_loss']},both={diag['both']}) F1'={sum(r['row_pass'] for r in f1p)}/8 F2'={sum(r['row_pass'] for r in f2p)}/8 wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
 
 
 if __name__ == "__main__":

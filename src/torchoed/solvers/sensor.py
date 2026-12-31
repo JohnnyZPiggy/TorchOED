@@ -1,6 +1,5 @@
 """Relaxed D-optimal sensor placement via small-side log-det (§198 (a))."""
 from collections.abc import Callable
-import math
 import torch
 
 
@@ -188,7 +187,7 @@ def _sec356_ov_bracket(V: torch.Tensor, XV: torch.Tensor, T_H: torch.Tensor,
     S = V.T @ V
     S = 0.5 * (S + S.T)
     evS, QS = torch.linalg.eigh(S)
-    omega_inf = float((evS - 1.0).abs().max().item()) + math.ldexp(k * n, -53)
+    omega_inf = float((evS - 1.0).abs().max().item()) + (k * n) * (2.0 ** -53)
     evT, QT = torch.linalg.eigh(T)
     a = float(evT[0].item())
     if omega_inf >= 1.0 or a <= 0.0:
@@ -202,7 +201,7 @@ def _sec356_ov_bracket(V: torch.Tensor, XV: torch.Tensor, T_H: torch.Tensor,
     Utv_n = float(((QS.T @ (V.T @ vhat)).square() / evS.clamp_min(1e-300)).sum().sqrt().item())
     normlogT = float(evT.log().abs().max().item())
     G = float(M * (QT[0].square() * evT.log()).sum().item())
-    rt = math.sqrt(1.0 - omega_inf)
+    rt = (1.0 - omega_inf) ** 0.5
     d, c = omega_inf / (1.0 + rt), 1.0 / rt
     r0 = c * (abs(beta) * vhat_n + phi_inf)
     tl = 0.5 * M * r0 * r0
@@ -328,7 +327,7 @@ def _lanczos_logdet_quad_counts(U: torch.Tensor, weights: torch.Tensor, inv_s2: 
             if s_br is not None:
                 rl, rh = float(r_lo[il]), float(r_hi[il])
                 slo, shi = s_br
-                if not (math.isfinite(rl) and math.isfinite(rh)) or max(rl, slo) > min(rh, shi):
+                if not (abs(rl) < float("inf") and abs(rh) < float("inf")) or max(rl, slo) > min(rh, shi):
                     radau_excluded += 1
                     c_lo[il], c_hi[il] = slo, shi
                 else:

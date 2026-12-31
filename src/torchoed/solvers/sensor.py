@@ -366,6 +366,49 @@ def _nystrom_precond(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, rank: 
     return U_hat, coeff
 
 
+def _block_pcg(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, Z: torch.Tensor,
+               tol_vec: torch.Tensor, cg_max_iter: int,
+               precond: tuple[torch.Tensor, torch.Tensor] | None) -> tuple[torch.Tensor, int]:
+    X, R = torch.zeros_like(Z), Z.clone()
+    if precond is None:
+        P, rr = R.clone(), R.square().sum(dim=0)
+        active, cg_iters = rr.sqrt() > tol_vec, 0
+        for it in range(cg_max_iter):
+            if not bool(active.any()):
+                break
+            AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+            pAp = (P * AP).sum(dim=0)
+            alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
+            X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+            rr_new = R.square().sum(dim=0)
+            beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
+            rr, active = rr_new, rr_new.sqrt() > tol_vec
+            P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
+            cg_iters = it + 1
+        return X, cg_iters
+    U_hat, coeff = precond
+    Zr = R + U_hat @ (coeff * (U_hat.T @ R))
+    P, rz = Zr.clone(), (R * Zr).sum(dim=0)
+    active, cg_iters = R.square().sum(dim=0).sqrt() > tol_vec, 0
+    for it in range(cg_max_iter):
+        if not bool(active.any()):
+            break
+        AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+        pAp = (P * AP).sum(dim=0)
+        alpha = torch.where(active & (pAp > 0.0), rz / pAp.clamp_min(1e-300), 0.0)
+        X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+        active = R.square().sum(dim=0).sqrt() > tol_vec
+        cg_iters = it + 1
+        if not bool(active.any()):
+            break
+        Zr = R + U_hat @ (coeff * (U_hat.T @ R))
+        rz_new = (R * Zr).sum(dim=0)
+        beta = torch.where(active & (rz > 0.0), rz_new / rz.clamp_min(1e-300), 0.0)
+        rz = rz_new
+        P = torch.where(active.unsqueeze(0), Zr + P * beta.unsqueeze(0), 0.0)
+    return X, cg_iters
+
+
 def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,
                      cg_tol: float = 1e-8, cg_max_iter: int = 1000,
                      precond_rank: int = 0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]:
@@ -385,47 +428,12 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
             or type(precond_rank) is not int or precond_rank < 0 or precond_rank > U.shape[0]
             or (generator is not None and not isinstance(generator, torch.Generator))):
         raise ValueError("require int k in [1, m], finite cg_tol >= 0, int cg_max_iter >= 1, int precond_rank in [0, n], and generator None or torch.Generator")
-    w_col, X, R = weights.unsqueeze(1), torch.zeros_like(U), U.clone()
+    w_col = weights.unsqueeze(1)
     u2 = U.square().sum(dim=0)
     u_norm = u2.sqrt()
     tol_vec = float(cg_tol) * u_norm
     precond = None if precond_rank == 0 else _nystrom_precond(U, w_col, inv_s2, precond_rank, generator)
-    if precond is None:
-        P, rr = R.clone(), u2.clone()
-        active, cg_iters = rr.sqrt() > tol_vec, 0
-        for it in range(cg_max_iter):
-            if not bool(active.any()):
-                break
-            AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
-            pAp = (P * AP).sum(dim=0)
-            alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
-            X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
-            rr_new = R.square().sum(dim=0)
-            beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
-            rr, active = rr_new, rr_new.sqrt() > tol_vec
-            P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
-            cg_iters = it + 1
-    else:
-        U_hat, coeff = precond
-        Z = R + U_hat @ (coeff * (U_hat.T @ R))
-        P, rz = Z.clone(), (R * Z).sum(dim=0)
-        active, cg_iters = u_norm > tol_vec, 0
-        for it in range(cg_max_iter):
-            if not bool(active.any()):
-                break
-            AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
-            pAp = (P * AP).sum(dim=0)
-            alpha = torch.where(active & (pAp > 0.0), rz / pAp.clamp_min(1e-300), 0.0)
-            X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
-            active = R.square().sum(dim=0).sqrt() > tol_vec
-            cg_iters = it + 1
-            if not bool(active.any()):
-                break
-            Z = R + U_hat @ (coeff * (U_hat.T @ R))
-            rz_new = (R * Z).sum(dim=0)
-            beta = torch.where(active & (rz > 0.0), rz_new / rz.clamp_min(1e-300), 0.0)
-            rz = rz_new
-            P = torch.where(active.unsqueeze(0), Z + P * beta.unsqueeze(0), 0.0)
+    X, cg_iters = _block_pcg(U, w_col, inv_s2, U, tol_vec, cg_max_iter, precond)
     BX = X + inv_s2 * (U @ (w_col * (U.T @ X)))
     r = U - BX
     r2, ux, upper_cap = r.square().sum(dim=0), (U * X).sum(dim=0), inv_s2 * u2
@@ -506,6 +514,115 @@ def sensor_swap_bounds(U: torch.Tensor, weights: torch.Tensor, remove: torch.Ten
         "matvecs": (cg_iters + 1) * V.shape[1],
         "cg_iterations": cg_iters,
         "max_residual": float(rho.max().item()),
+    }
+
+
+def _bracket_348(L_vv: torch.Tensor, L_vw: torch.Tensor, L_ww: torch.Tensor,
+                 U_vv: torch.Tensor, U_vw: torch.Tensor, U_ww: torch.Tensor,
+                 EtE: torch.Tensor) -> tuple[float, float, float]:
+    s, r = U_vv.shape[0], U_ww.shape[0]
+    I_s = torch.eye(s, dtype=U_vv.dtype, device=U_vv.device)
+    I_r = torch.eye(r, dtype=U_ww.dtype, device=U_ww.device)
+    b = 1.0 - float(torch.linalg.eigvalsh(U_ww)[-1])
+    if b <= 0.0:
+        return float("-inf"), float("inf"), b
+    FU = U_vv + U_vw @ torch.linalg.solve(I_r - U_ww, U_vw.T)
+    FU = 0.5 * (FU + FU.T)
+    FL = L_vv + L_vw @ torch.linalg.solve(I_r - L_ww, L_vw.T)
+    FL = 0.5 * (FL + FL.T)
+    ev_fu = torch.linalg.eigvalsh(FU)
+    u = float(torch.log((1.0 + ev_fu).clamp_min(1e-300)).sum())
+    ev_fl1 = torch.linalg.eigvalsh(I_s + FL)
+    l1 = float(torch.log(ev_fl1).sum()) if float(ev_fl1[0]) > 0.0 else 0.0
+    e, B = float(torch.trace(EtE)), float(torch.linalg.svdvals(U_vw)[0])
+    a = e * (1.0 + ((B + e) ** 2) / (b * b))
+    l2 = float(torch.log(1.0 + (ev_fu - a).clamp_min(0.0)).sum())
+    q, l3 = e * (1.0 + 1.0 / b), float("-inf")
+    if q < 1.0:
+        J_U = torch.cat((I_s, torch.linalg.solve(I_r - U_ww, U_vw.T)), dim=0)
+        D = J_U.T @ EtE @ J_U
+        D = 0.5 * (D + D.T)
+        ev_m, V_m = torch.linalg.eigh(I_s + FU)
+        inv_s = (V_m * ev_m.clamp_min(1e-300).rsqrt().unsqueeze(0)) @ V_m.T
+        S_mat = I_s - inv_s @ D @ inv_s
+        ev_s = torch.linalg.eigvalsh(0.5 * (S_mat + S_mat.T))
+        if float(ev_s[0]) > 0.0:
+            l3 = u + float(torch.log(ev_s).sum())
+    return max(l1, l2, l3), u, b
+
+
+def sensor_swap_bounds_batch(
+    U: torch.Tensor, weights: torch.Tensor, remove: torch.Tensor, add: torch.Tensor, *,
+    sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000,
+    precond_rank: int = 0, generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | float | int]:
+    """Shared-base Woodbury brackets for a batch of swaps from one block (P)CG solve (§348; float64 bounds, not interval certificates)."""
+    inv_s2 = _validate_U_w(U, weights, sigma)
+    m = U.shape[1]
+    if (not isinstance(remove, torch.Tensor) or remove.ndim != 2 or remove.device != U.device
+            or remove.is_floating_point() or remove.is_complex() or remove.dtype == torch.bool
+            or not isinstance(add, torch.Tensor) or add.ndim != 2 or add.device != U.device
+            or add.is_floating_point() or add.is_complex() or add.dtype == torch.bool
+            or remove.shape[0] < 1 or remove.shape[1] < 1 or add.shape[1] < 1 or remove.shape[0] != add.shape[0]):
+        raise ValueError("remove and add must be 2-D integer tensors on U.device with N >= 1, r_out >= 1, r_in >= 1")
+    if (isinstance(cg_tol, bool) or not isinstance(cg_tol, (int, float)) or not _finite(float(cg_tol))
+            or cg_tol <= 0.0 or type(cg_max_iter) is not int or cg_max_iter < 1
+            or type(precond_rank) is not int or precond_rank < 0 or precond_rank > U.shape[0]
+            or (generator is not None and not isinstance(generator, torch.Generator))):
+        raise ValueError("require finite cg_tol > 0, int cg_max_iter >= 1, int precond_rank in [0, n], and generator None or torch.Generator")
+    rem_i, add_i = remove.to(torch.int64), add.to(torch.int64)
+    N = rem_i.shape[0]
+    for j in range(N):
+        rj = _validate_swap_indices(rem_i[j], m, U.device, "remove")
+        aj = _validate_swap_indices(add_i[j], m, U.device, "add")
+        if bool(torch.isin(rj, aj).any()):
+            raise ValueError("remove and add must be disjoint")
+        if bool((weights[rj] <= 0.0).any()) or bool((weights[aj] != 0.0).any()):
+            raise ValueError("require weights[remove] > 0 and weights[add] == 0")
+    D_all, R_all = torch.unique(add_i), torch.unique(rem_i)
+    n_d, p = int(D_all.numel()), int(D_all.numel() + R_all.numel())
+    scale = inv_s2 ** 0.5
+    Z = torch.cat((U[:, D_all] * scale, U[:, R_all] * (weights[R_all].sqrt() * scale).unsqueeze(0)), dim=1)
+    w_col = weights.unsqueeze(1)
+    tol_vec = float(cg_tol) * Z.norm(dim=0)
+    precond = None if precond_rank == 0 else _nystrom_precond(U, w_col, inv_s2, precond_rank, generator)
+    X, cg_iters = _block_pcg(U, w_col, inv_s2, Z, tol_vec, cg_max_iter, precond)
+    AX = X + inv_s2 * (U @ (w_col * (U.T @ X)))
+    E = Z - AX
+    max_res = float(E.norm(dim=0).max().item())
+    ZtX = Z.T @ X
+    C = ZtX + ZtX.T - X.T @ AX
+    C = 0.5 * (C + C.T)
+    EtE = E.T @ E
+    EtE = 0.5 * (EtE + EtE.T)
+    U_all = C + EtE
+    lower = U.new_full((N,), float("-inf"))
+    upper = U.new_full((N,), float("inf"))
+    certified = torch.zeros(N, dtype=torch.bool, device=U.device)
+    for j in range(N):
+        ii = torch.searchsorted(D_all, add_i[j])
+        io = n_d + torch.searchsorted(R_all, rem_i[j])
+        ib = torch.cat((ii, io))
+        l_in, u_in, b_in = _bracket_348(
+            C[ii][:, ii], C[ii][:, io], C[io][:, io],
+            U_all[ii][:, ii], U_all[ii][:, io], U_all[io][:, io], EtE[ib][:, ib],
+        )
+        Ew = EtE[io][:, io]
+        EtE_out = torch.cat((torch.cat((Ew, Ew), dim=1), torch.cat((Ew, Ew), dim=1)), dim=0)
+        l_out, u_out, b_out = _bracket_348(
+            C[io][:, io], C[io][:, io], C[io][:, io],
+            U_all[io][:, io], U_all[io][:, io], U_all[io][:, io], EtE_out,
+        )
+        if b_in > 0.0 and b_out > 0.0:
+            lower[j], upper[j], certified[j] = l_in - u_out, u_in - l_out, True
+    return {
+        "lower": lower,
+        "upper": upper,
+        "certified": certified,
+        "cg_iterations": cg_iters,
+        "matvecs": p * (cg_iters + 1) + (precond_rank if precond is not None else 0),
+        "columns": p,
+        "max_residual": max_res,
     }
 
 

@@ -91,9 +91,10 @@ def main():
     o3_rows, ceil_exceed, low_p_rows = [], [], []
 
     for K in (3, 4):
+        n_inst = 20 if K == 3 else 10  # Budget fallback: K=4 reduced to 10 instances (i=0..9) per Issue #2631
         for D in (2, 3, 4, 5):
             recs = []
-            for i in range(20):
+            for i in range(n_inst):
                 seed = 37000 + 1000 * K + 100 * D + i
                 L, p, Ps, cs = gen_instance(rand_instance, rand_lik, random.Random(seed), K, D)
                 p_t = torch.tensor(p, dtype=torch.float64)
@@ -137,6 +138,7 @@ def main():
                            "ceil_g": ceil_g, "gap": U - lo, "iters": int(res["iterations"]), "wall_s": dt}
                     recs.append(rec); all_recs.append(rec)
             cells[f"K{K}_D{D}"] = summarize_cell(recs)
+            print(f"Cell K{K}_D{D}: n={len(recs)} elig={cells[f'K{K}_D{D}']['n_eligible']} open={cells[f'K{K}_D{D}']['n_open']} wall={time.perf_counter()-t0:.1f}s", flush=True)
 
     # O2: #2604 3-design reconciliation (seeds 36000..36049, 11 radii j/10; generation lines copied from #2604 run_suite)
     ref2604 = json.loads((ROOT / "reports/p13-l08-mixed-regret/results.json").read_text(encoding="utf-8"))
@@ -175,7 +177,7 @@ def main():
         "host": {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0],
                  "torch": torch.__version__, "scipy": scipy.__version__},
         "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
-        "seeds": {"main_cells": "37000 + 1000*K + 100*D + i (i=0..19)", "o2_reconciliation": "36000..36049"},
+        "seeds": {"main_cells": "37000 + 1000*K + 100*D + i (K=3: i=0..19; K=4: i=0..9 budget fallback)", "o2_reconciliation": "36000..36049"},
         "cells": cells, "overall": summarize_cell(all_recs),
         "a1_checks": {"ceil_exceed_count": len(ceil_exceed), "ceil_exceed": ceil_exceed,
                       "low_p_count": len(low_p_rows), "low_p_rows": low_p_rows},

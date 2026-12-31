@@ -85,7 +85,7 @@ def oracle_o3_grid(Gamma: torch.Tensor, G: float, n: int) -> dict:
     m = Gamma.shape[0]
     t_lo, t_hi = phi_bounds(G, n)
     grid = torch.exp(torch.linspace(math.log(t_lo), math.log(t_hi), 801, dtype=torch.float64))
-    X, Y = grid[:, None], grid[None, :]
+    X, Y = torch.meshgrid(grid, grid, indexing="ij")
     if n > 2:
         feas = (X + Y) < float(n) - 1e-12
         z = torch.clamp((float(n) - X - Y) / float(n - 2), max=1.0).clamp_min(1e-300)

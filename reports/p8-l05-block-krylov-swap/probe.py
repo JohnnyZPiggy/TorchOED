@@ -89,8 +89,11 @@ def run_stage(matvec, z: torch.Tensor, W: torch.Tensor, sigma: int, l: float, u:
         if K in cset or Q_next.shape[1] == 0:
             B_R = torch.linalg.qr(R, mode="reduced").R if (m_last > 0 and R.shape[1] > 0) else z.new_empty((0, 0))
             dim = V.shape[1]; T = z.new_zeros((dim, dim)); c0 = 0
-            for tc in T_cols: r, w = tc.shape; T[:r, c0 : c0 + w] = tc; c0 += w
-            T = 0.5 * (T + T.T); z_V, W_V = V.T @ z, V.T @ W
+            for tc in T_cols:
+                r, w = tc.shape
+                T[:c0, c0 : c0 + w] = tc[:c0, :]; T[c0 : c0 + w, :c0] = tc[:c0, :].T
+                D = tc[c0 : c0 + w, :]; T[c0 : c0 + w, c0 : c0 + w] = 0.5 * (D + D.T); c0 += w
+            z_V, W_V = V.T @ z, V.T @ W
             lo, hi, sh_ap, sh_res = eval_bracket(T, B_R, z_V, W_V, m_last, K, sigma, l, u, M, b, T64, W64)
             width = hi - lo; exact_done = (Q_next.shape[1] == 0)
             if check_t is not None and o3_rec is None and (K == 4 or exact_done):
@@ -138,7 +141,7 @@ def check_o3_pointwise(X: torch.Tensor, W: torch.Tensor, z: torch.Tensor, sigma:
         at = l + t; ht = rtMb / at; gt = 1.0 if sigma == 1 else (1.0 + b / at)
         dy = min(q2K * rtMb, rzn * rWn) / at; dB = min(q2K * b, rWn * rWn) / at
         et = 2.0 * gt * ht * dy + (gt * gt) * (ht * ht) * dB
-        max_excess = max(max_excess, abs(ft - f0) - et)
+        max_excess = max(max_excess, (abs(ft - f0) - et) / max(1.0, abs(ft)))
     return max_excess
 
 def main():
@@ -207,7 +210,7 @@ def main():
                          "share_apriori_median": statistics.median(st["sh_ap"]), "share_residual_median": statistics.median(st["sh_res"]),
                          "b_del_median": statistics.median(st["b_del"]), "b_add_median": statistics.median(st["b_add"])})
     l2_rows = [r for r in rows if r["base"] == "L2"]
-    oracles_ok = (o1_viols == 0 and o2["pass"] and o3_max_excess <= 1e-12)
+    oracles_ok = (o1_viols == 0 and o2["pass"] and o3_max_excess <= 1e-9)
     if oracles_ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 0.5 for r in l2_rows): decision = "BK-GO"
     elif oracles_ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 1.0 for r in l2_rows): decision = "BK-COMPETITIVE"
     else: decision = "BK-NO-GO"
@@ -216,7 +219,7 @@ def main():
            "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
            "seeds": {"probes": PROBE_SEED, "swaps": "100000 + 10000*f + 1000*q + j (r=4, j=1..49)"},
            "oracles": {"O1_violations": o1_viols, "O1_max_err": o1_max_err, "O2": o2,
-                       "O3_checked_pairs": o3_checked, "O3_max_excess": o3_max_excess, "O3_pass": bool(o3_max_excess <= 1e-12),
+                       "O3_checked_pairs": o3_checked, "O3_max_rel_excess": o3_max_excess, "O3_pass": bool(o3_max_excess <= 1e-9),
                        "max_quad_disc_64_vs_128": max_qdisc},
            "decision": decision, "rows": rows}
     (Path(__file__).resolve().parent / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")

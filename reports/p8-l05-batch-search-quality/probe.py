@@ -126,9 +126,10 @@ def main():
                         o1_fail = {"base": bname, "r": r, "cg_tol": ctol, "T": 8, "method": m, **ev["o1_viol"]}
                     o3_max_err = max(o3_max_err, ev["telescope_err"])
                     ref = ref_map[(bname, r, ctol, m)]
-                    if rec["accepted_seq"] != ref["accepted_seq"] or rec["matvecs"] != ref["matvecs"]:
+                    seq_list = [[a, b] for a, b in rec["accepted_seq"]]
+                    if seq_list != ref["accepted_seq"] or rec["matvecs"] != ref["matvecs"]:
                         o2_diffs.append({"base": bname, "r": r, "cg_tol": ctol, "method": m, "mv": rec["matvecs"],
-                                         "ref_mv": ref["matvecs"], "seq_eq": rec["accepted_seq"] == ref["accepted_seq"]})
+                                         "ref_mv": ref["ref_mv"] if "ref_mv" in ref else ref["matvecs"], "seq_eq": seq_list == ref["accepted_seq"]})
                     rows_t8.append({"base": bname, "r": r, "cg_tol": ctol, "T": 8, "method": m, "wall_sec": wall_m, **ev})
                     print(f"T8 {bname} r={r} tol={ctol:.0e} {m}: dPsi={ev['delta_psi_final']:.6f} reg={ev['regret_sum']:.2e} unres={ev['unresolved_steps']} mv={ev['matvecs']}", flush=True)
         if bname == "L2":

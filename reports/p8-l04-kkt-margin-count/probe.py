@@ -33,7 +33,8 @@ def min_r_box(p_s: float, q_s: float, h_s: float, d: float) -> float:
     p = torch.linspace(p_s / (1.0 + d), p_s / (1.0 - d), 21, dtype=torch.float64)[:, None, None]
     q = torch.linspace(q_s / (1.0 + d), q_s / (1.0 - d), 201, dtype=torch.float64)[None, :, None]
     h = torch.linspace(max(0.0, abs(h_s) - h_rad), abs(h_s) + h_rad, 21, dtype=torch.float64)[None, None, :]
-    delta, det = q - p, p * q - h * h
+    det = p * q - h * h
+    delta = (q - p).expand_as(det)
     if bool(((det > 0.0) & (delta <= 0.0)).any()):
         return 1.0
     valid = (det > 0.0) & (delta > 0.0)

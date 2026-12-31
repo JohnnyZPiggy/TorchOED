@@ -1,5 +1,7 @@
 """Weighted-compound and epsilon-constraint D/A/I approximate designs (docs/P15_GATE.md §257)."""
 
+from collections.abc import Callable
+
 import torch
 
 
@@ -544,3 +546,56 @@ def integer_front_bound(
             best_delta, best_lam = c_val, c_lam
     return {"delta": max(0.0, best_delta), "next_lambda": best_lam,
             "points": torch.tensor(nd, dtype=torch.float64, device=objectives.device)}
+
+
+def sandwich_front_bound(
+    oracle: Callable[[float], tuple[float, torch.Tensor]], *, max_queries: int = 64, tol: float = 0.0,
+) -> dict[str, torch.Tensor | float | int]:
+    """§340 (e) sandwich weight selection (float64, not outward-rounded); ``delta`` is §271 (c) for the queried points.
+    By §343 (a) no transcript-only certificate forces extreme-supported coverage to 0 under inexact uppers.
+    ``gap`` bounds δ − δ([0, 1], points) by §340 (a)/(c) in real arithmetic, not the hull-limit gap δ − δ_true."""
+    if max_queries < 2 or not _finite(tol) or tol < 0.0:
+        raise ValueError("max_queries must be >= 2 and tol must be finite and >= 0")
+
+    def _query(t: float) -> tuple[float, float, float, float]:
+        u, z = oracle(t)
+        u_f = float(u)
+        if not _finite(u_f) or not isinstance(z, torch.Tensor) or z.shape != (2,) or not bool(torch.isfinite(z).all()):
+            raise ValueError("oracle must return finite (u, z) with z of shape (2,)")
+        z1, z2 = float(z[0].item()), float(z[1].item())
+        if u_f < t * z1 + (1.0 - t) * z2 - 1e-12 * max(1.0, abs(u_f)):
+            raise ValueError("inconsistent oracle: upper bound below feasible scalarised value")
+        return (t, u_f, z1, z2)
+
+    rows = [_query(0.0), _query(1.0)]
+    best_e = 0.0
+    while True:
+        best_e, best_i, best_t = -1.0, 0, 0.5
+        for i in range(len(rows) - 1):
+            a, ua, za1, za2 = rows[i]
+            b, ub, zb1, zb2 = rows[i + 1]
+            ga, gb = za1 - za2, zb1 - zb2
+            ts = (zb2 - za2) / (ga - gb) if ga != gb else a
+            has_ts = a < ts < b
+            cands = (a, b, ts) if has_ts else (a, b)
+            e_ab = 0.0
+            for t in cands:
+                hu = ua + (ub - ua) * (t - a) / (b - a)
+                lo = max(t * za1 + (1.0 - t) * za2, t * zb1 + (1.0 - t) * zb2)
+                if hu - lo > e_ab:
+                    e_ab = hu - lo
+            if e_ab > best_e:
+                best_e, best_i, best_t = e_ab, i, (ts if has_ts else 0.5 * (a + b))
+        if len(rows) >= max_queries or best_e <= tol:
+            break
+        a, b = rows[best_i][0], rows[best_i + 1][0]
+        if not (a < best_t < b):
+            break
+        rows.insert(best_i + 1, _query(best_t))
+
+    lambdas = torch.tensor([r[0] for r in rows], dtype=torch.float64)
+    uppers = torch.tensor([r[1] for r in rows], dtype=torch.float64)
+    points = torch.tensor([[r[2], r[3]] for r in rows], dtype=torch.float64)
+    delta = float(integer_front_bound(points, lambdas, uppers)["delta"])
+    return {"lambdas": lambdas, "uppers": uppers, "points": points, "delta": delta,
+            "gap": 0.0 if best_e <= 0.0 else float(best_e), "queries": len(rows)}

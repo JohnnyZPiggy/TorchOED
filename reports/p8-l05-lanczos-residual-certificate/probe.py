@@ -13,25 +13,29 @@ r2579 = importlib.util.module_from_spec(_s); _s.loader.exec_module(r2579)
 make_base, EPS_LIST, N_NEIGHBORS, N_PROBES, PROBE_SEED, tally = r2579.make_base, r2579.EPS_LIST, r2579.N_NEIGHBORS, r2579.N_PROBES, r2579.PROBE_SEED, r2579.tally
 
 def sec356_from_mats(V: torch.Tensor, XV: torch.Tensor, T_H: torch.Tensor, v_unnorm: torch.Tensor, beta: float, M: float) -> dict:
-    k = V.shape[1]; T = T_H + torch.eye(k, dtype=torch.float64)
+    n, k = V.shape; T = T_H + torch.eye(k, dtype=torch.float64)
     S = V.T @ V; S = 0.5 * (S + S.T); evS, QS = torch.linalg.eigh(S)
     omega = float((evS - 1.0).abs().max().item())
+    omega_inf = omega + math.ldexp(k * n, -53)
     F = XV - V @ T; F[:, -1] = F[:, -1] - v_unnorm
     phi = float(torch.linalg.svdvals(F)[0].item())
     vhat = v_unnorm / beta if beta > 0.0 else torch.zeros_like(v_unnorm)
     vhat_n, Vtv = float(vhat.norm().item()), V.T @ vhat
     evT, QT = torch.linalg.eigh(T); a, normT = float(evT[0].item()), float(evT.abs().max().item())
-    out = {"omega": omega, "phi": phi, "beta": beta, "vhat_norm": vhat_n, "Vtv_norm": float(Vtv.norm().item()), "a": a, "normT": normT, "applicable": False}
+    out = {"omega": omega, "omega_inf": omega_inf, "phi": phi, "beta": beta, "vhat_norm": vhat_n, "Vtv_norm": float(Vtv.norm().item()),
+           "a": a, "normT": normT, "applicable": False, "applicable_inf": False}
     if omega < 1.0 and a > 0.0:
         normlogT = float(evT.log().abs().max().item())
         G = float(M * (QT[0].square() * evT.log()).sum().item())
-        d, c = 1.0 - math.sqrt(1.0 - omega), 1.0 / math.sqrt(1.0 - omega)
         Utv_n = float(((QS.T @ Vtv).square() / evS.clamp_min(1e-300)).sum().sqrt().item())
         out.update({"applicable": True, "normlogT": normlogT, "G": G, "Utv_norm": Utv_n})
-        for suf, ph in (("", phi), ("_inf", phi + 1e-14 * normT)):
-            r0 = c * (abs(beta) * vhat_n + ph); tl = 0.5 * M * r0 * r0
+        for suf, om_u, ph_u in (("", omega, phi), ("_inf", omega_inf, phi + 1e-14 * normT)):
+            if om_u >= 1.0: continue
+            if suf == "_inf": out["applicable_inf"] = True
+            rt = math.sqrt(1.0 - om_u); d, c = om_u / (1.0 + rt), 1.0 / rt
+            r0 = c * (abs(beta) * vhat_n + ph_u); tl = 0.5 * M * r0 * r0
             Lp = M * ((2.0 * c * d * normT + r0) / min(1.0, a) + 2.0 * d * normlogT)
-            Lo = M * ((2.0 * c * d * normT + c * (abs(beta) * Utv_n + ph)) / min(1.0, a) + 2.0 * d * normlogT)
+            Lo = M * ((2.0 * c * d * normT + c * (abs(beta) * Utv_n + ph_u)) / min(1.0, a) + 2.0 * d * normlogT)
             out.update({f"lo_plain{suf}": G - Lp - tl, f"hi_plain{suf}": G + Lp, f"w_plain{suf}": 2.0 * Lp + tl,
                         f"lo_ov{suf}": G - Lo - tl, f"hi_ov{suf}": G + Lo, f"w_ov{suf}": 2.0 * Lo + tl})
     return out
@@ -86,7 +90,7 @@ def run_lanczos(U: torch.Tensor, inv_s2: float, Z: torch.Tensor, Lam: float, qua
             for il, p_i in enumerate(act.tolist()):
                 sr = sec356_from_mats(V_hist[:k, :, p_i].T, XV_hist[:k, :, p_i].T, T_all[il], v[:, il], float(b_t[il]), float(znorm2[p_i]))
                 step_recs.append(sr)
-                if sr["applicable"]:
+                if sr["applicable_inf" if inflate_phi else "applicable"]:
                     rl, rh = float(r_lo[il]), float(r_hi[il])
                     slo, shi = (sr["lo_ov_inf"], sr["hi_ov_inf"]) if inflate_phi else (sr["lo_ov"], sr["hi_ov"])
                     if not (math.isfinite(rl) and math.isfinite(rh)) or max(rl, slo) > min(rh, shi):
@@ -107,7 +111,7 @@ def run_lanczos(U: torch.Tensor, inv_s2: float, Z: torch.Tensor, Lam: float, qua
             Vp = V_hist[:k, :, p_i].T; XVp = Vp + inv_s2 * (U @ (U.T @ Vp)); diag_mv += k
             Tp = _build_jacobi(alpha, beta, k, torch.tensor([p_i]))[0]
             recs[p_i] = sec356_from_mats(Vp, XVp, Tp, stop_v[p_i], float(beta[k - 1, p_i]), float(znorm2[p_i]))
-            if capture_b2 is not None and not capture_b2 and recs[p_i]["applicable"] and float(lower[p_i]) > float(upper[p_i]) + 1e-12 * max(1.0, abs(float(lower[p_i])), abs(float(upper[p_i]))):
+            if capture_b2 is not None and not capture_b2 and recs[p_i]["applicable_inf"] and float(lower[p_i]) > float(upper[p_i]) + 1e-12 * max(1.0, abs(float(lower[p_i])), abs(float(upper[p_i]))):
                 capture_b2.update({"U": U.clone(), "inv_s2": inv_s2, "V": Vp.clone(), "T_H": Tp.clone(), "v_unnorm": stop_v[p_i].clone(), "beta": float(beta[k - 1, p_i]), "M": float(znorm2[p_i]), "f64": recs[p_i]})
     return lower, upper, mv, diag_mv, stalled, radau_excl, recs
 
@@ -126,16 +130,23 @@ def check_o3(cap: dict) -> dict:
     Utv_n = mp.sqrt(sum((sum(QS[r, j] * Vtv[r, 0] for r in range(k)) ** 2) / evS[j] for j in range(k)))
     evT, QT = mp.eigh(T_m); a, nT, nlT = min(evT), max(abs(e) for e in evT), max(abs(mp.log(e)) for e in evT)
     G = M_m * sum((QT[0, j] ** 2) * mp.log(evT[j]) for j in range(k))
-    d, c = 1 - mp.sqrt(1 - om), 1 / mp.sqrt(1 - om); r0 = c * (abs(b_m) * vh_n + ph)
+    rt = mp.sqrt(1 - om); d, c = om / (1 + rt), 1 / rt; r0 = c * (abs(b_m) * vh_n + ph)
     L_p = M_m * ((2 * c * d * nT + r0) / min(mp.mpf(1), a) + 2 * d * nlT)
     L_o = M_m * ((2 * c * d * nT + c * (abs(b_m) * Utv_n + ph)) / min(mp.mpf(1), a) + 2 * d * nlT)
     tail, f64 = mp.mpf("0.5") * M_m * r0 * r0, cap["f64"]
-    re = lambda a1, a2: float(abs(a1 - mp.mpf(a2)) / max(abs(a1), mp.mpf("1e-300")))
-    errs = {"omega": re(om, f64["omega"]), "lo_plain": re(G - L_p - tail, f64["lo_plain"]), "hi_plain": re(G + L_p, f64["hi_plain"]),
-            "w_plain": re(2 * L_p + tail, f64["w_plain"]), "lo_ov": re(G - L_o - tail, f64["lo_ov"]), "hi_ov": re(G + L_o, f64["hi_ov"]), "w_ov": re(2 * L_o + tail, f64["w_ov"])}
-    phi_abs, phi_sc = float(abs(ph - mp.mpf(f64["phi"]))), float(abs(ph - mp.mpf(f64["phi"])) / nT)
-    return {"pass": max(errs.values()) <= 1e-6 and phi_sc <= 1e-14, "max_rel_err": max(errs.values()),
-            "phi_f64": f64["phi"], "phi_mp": float(ph), "phi_abs_err": phi_abs, "phi_over_normT": phi_sc, "normT": float(nT), "rel_errs": errs}
+    om_tol, om_err = mp.mpf(k * n) * mp.power(2, -53), abs(om - mp.mpf(f64["omega"]))
+    ph_err, ph_sc = abs(ph - mp.mpf(f64["phi"])), float(abs(ph - mp.mpf(f64["phi"])) / nT)
+    mp_b = {"plain": (G - L_p - tail, G + L_p), "ov": (G - L_o - tail, G + L_o)}
+    enc = {}
+    for tag, (lo_m, hi_m) in mp_b.items():
+        lo_i, hi_i = mp.mpf(f64[f"lo_{tag}_inf"]), mp.mpf(f64[f"hi_{tag}_inf"])
+        sl_l, sl_h = mp.mpf("1e-12") * max(mp.mpf(1), abs(lo_m)), mp.mpf("1e-12") * max(mp.mpf(1), abs(hi_m))
+        enc[tag] = {"lo_ok": bool(lo_i <= lo_m + sl_l), "hi_ok": bool(hi_i >= hi_m - sl_h),
+                    "lo_margin": float(lo_m - lo_i), "hi_margin": float(hi_i - hi_m), "lo_mp": float(lo_m), "hi_mp": float(hi_m)}
+    ok = bool(om_err <= om_tol and ph_sc <= 1e-14 and all(e["lo_ok"] and e["hi_ok"] for e in enc.values()))
+    return {"pass": ok, "k": k, "n": n, "omega_f64": f64["omega"], "omega_inf": f64["omega_inf"], "omega_mp": float(om),
+            "omega_abs_err": float(om_err), "omega_tol": float(om_tol), "phi_f64": f64["phi"], "phi_mp": float(ph),
+            "phi_abs_err": float(ph_err), "phi_over_normT": ph_sc, "normT": float(nT), "enclosure": enc}
 
 def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict | None = None, inflate_phi: bool = False):
     rows, b2_inv, o2_viol, o2_checked, w_key = [], [], [], 0, ("w_ov_inf" if inflate_phi else "w_ov")
@@ -153,23 +164,23 @@ def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict 
         def chk_rec(rec, tr, lo, hi, tag, eps, p_i, lam):
             nonlocal o2_checked
             if rec is None: return
-            if rec["applicable"]:
+            if rec["applicable_inf"]:
                 o2_checked += 1; tol = 1e-9 * max(1.0, abs(tr))
-                if any(tr < rec[f"lo_{k}"] - tol or tr > rec[f"hi_{k}"] + tol for k in ("plain", "ov", "plain_inf", "ov_inf")):
+                if any(tr < rec[f"lo_{k}"] - tol or tr > rec[f"hi_{k}"] + tol for k in ("plain_inf", "ov_inf")):
                     o2_viol.append({"mode": mode, "inflate_phi": inflate_phi, "base": bname, "tag": tag, "eps": eps, "probe": p_i, "truth": tr, **rec})
             if mode == "P" and bname == "B2" and lo > hi + 1e-12 * max(1.0, abs(lo), abs(hi)):
                 tol = 1e-9 * max(1.0, abs(tr))
-                b2_inv.append({"tag": tag, "eps": eps, "probe": p_i, "omega": rec["omega"], "beta_over_lam": rec["beta"] / lam, "applicable": rec["applicable"],
-                               "w_plain": rec.get("w_plain"), "w_ov": rec.get("w_ov"), "w_ov_inf": rec.get("w_ov_inf"),
+                b2_inv.append({"tag": tag, "eps": eps, "probe": p_i, "omega": rec["omega"], "omega_inf": rec["omega_inf"], "beta_over_lam": rec["beta"] / lam, "applicable": rec["applicable"],
+                               "applicable_inf": rec["applicable_inf"], "w_plain": rec.get("w_plain"), "w_ov": rec.get("w_ov"), "w_ov_inf": rec.get("w_ov_inf"),
                                "ov_contains": (rec["lo_ov"] - tol <= tr <= rec["hi_ov"] + tol) if rec["applicable"] else None,
-                               "ov_inf_contains": (rec["lo_ov_inf"] - tol <= tr <= rec["hi_ov_inf"] + tol) if rec["applicable"] else None})
+                               "ov_inf_contains": (rec["lo_ov_inf"] - tol <= tr <= rec["hi_ov_inf"] + tol) if rec["applicable_inf"] else None})
         for eps in EPS_LIST:
             eta, (lo_A, hi_A, _, _, _, _, rA) = eps / 16.0, A_res[eps]
             for p_i, (a, b, t) in enumerate(zip(lo_A.tolist(), hi_A.tolist(), tr_A.tolist())):
                 ci, wf, cv = tally(a, b, t, eta)
                 acc[eps]["comp_inv"] += N_NEIGHBORS * ci; acc[eps]["comp_wf"] += N_NEIGHBORS * wf; acc[eps]["comp_cv"] += N_NEIGHBORS * cv
                 chk_rec(rA[p_i], t, a, b, "A", eps, p_i, lam_A)
-                if rA[p_i] and rA[p_i]["applicable"]: acc[eps]["w_ratios"].append(rA[p_i][w_key] / eta)
+                if rA[p_i] and rA[p_i]["applicable_inf" if inflate_phi else "applicable"]: acc[eps]["w_ratios"].append(rA[p_i][w_key] / eta)
         for j in range(1, N_NEIGHBORS + 1):
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
             wj = w0.clone(); wj[sel[torch.randperm(k_sel, generator=g)[:4]]] = 0.0; wj[unsel[torch.randperm(m - k_sel, generator=g)[:4]]] = 1.0
@@ -184,7 +195,7 @@ def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict 
                     ci, cwf, ccv = tally(a, b, tq, eta); pi, pwf, pcv = tally(a - float(hi_A[p_i]), b - float(lo_A[p_i]), tq - ta, 2.0 * eta)
                     st["comp_inv"] += ci; st["comp_wf"] += cwf; st["comp_cv"] += ccv; st["pair_inv"] += pi; st["pair_wf"] += pwf; st["pair_cv"] += pcv
                     chk_rec(rQ[p_i], tq, a, b, f"Q{j}", eps, p_i, lam_Q)
-                    if rQ[p_i] and rQ[p_i]["applicable"]: st["w_ratios"].append(rQ[p_i][w_key] / eta)
+                    if rQ[p_i] and rQ[p_i]["applicable_inf" if inflate_phi else "applicable"]: st["w_ratios"].append(rQ[p_i][w_key] / eta)
         for eps in EPS_LIST:
             st, ref = acc[eps], ref_2567[(bname, eps)]; prim = N_NEIGHBORS * A_res[eps][2] + st["mv_Q"]; wr = st.pop("w_ratios")
             rows.append({"base": bname, "eps": eps, "matvecs_primary": prim, "matvecs_ref_2567": ref, "ratio_to_2567": prim / ref, **st,

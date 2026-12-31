@@ -289,7 +289,7 @@ Relaxed D-optimal sensor placement maximizing `Ψ(w) = log det(I_m + σ⁻² D_w
 
 Matrix-free Lanczos quadrature and stochastic trace bounds on `Ψ = log det(I + H)` (`docs/P8_GATE.md` §198 (b), (c); `probes=None` selects the certified Bernstein probe count per §228, with Rademacher or `gaussian=True` probes). Setting `quad_tol` enables per-probe adaptive Radau stopping once the Radau bracket width is at most `quad_tol * ||z||²` (§337 (a)) and reports `lanczos_matvecs`. Returns `lower`, `upper`, `quad_lower`, `quad_upper`, `delta`, `probes` and `lanczos_matvecs`; the bracket `[lower, upper]` holds with probability `>= 1 - delta` (`delta >= 1` means no guarantee), and per-probe rules are exact-arithmetic float64 bounds, not interval certificates.
 
-`sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]`
+`sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000, precond_rank: int = 0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]`
 
 Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (`docs/P8_GATE.md` §198 (d)). Returns `gap` satisfying `Ψ* - Ψ(w) <= gap` deterministically (float64 bounds, not interval certificates), together with per-sensor gradient intervals `grad_lower`, `grad_upper` and CG iteration count `iterations`.
 

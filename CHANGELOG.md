@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sensor_gap_bound`: add optional randomized Nyström PCG (`precond_rank`, `generator`) with unpreconditioned fallback on degenerate sketches (#2570, P8/L04).
 - `sensor_logdet_bounds`: add per-probe adaptive Radau stopping (`quad_tol`, `lanczos_matvecs`; §337, #2527) and fix the singular-Jacobi lower Radau fallback (node `-2*term_tol`, else `0.0`).
 - `sensor_swap_bounds`: certified positive-split bracket of a swap log-det difference (§338, #2514).
 - Merge identical candidate rows and apply the §271(a) maximal-ρ rounding rule for `n < S` in `round_compound_design`, and record `reports/p15-l10-integer-headroom/` (P15, L10; #2490).

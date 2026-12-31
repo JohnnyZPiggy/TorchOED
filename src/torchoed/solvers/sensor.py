@@ -1,4 +1,5 @@
 """Relaxed D-optimal sensor placement via small-side log-det (§198 (a))."""
+from collections.abc import Callable
 import torch
 
 
@@ -640,6 +641,69 @@ def sensor_swap_bounds_batch(
         "matvecs": p * (cg_iters + 1) + (precond_rank if precond is not None else 0),
         "columns": p,
         "max_residual": max_res,
+    }
+
+
+def sensor_swap_search(
+    U: torch.Tensor,
+    weights: torch.Tensor,
+    propose: Callable[[torch.Tensor, int], tuple[torch.Tensor, torch.Tensor]],
+    *,
+    max_steps: int,
+    sigma: float = 1.0,
+    cg_tol: float = 1e-8,
+    cg_max_iter: int = 1000,
+    precond_rank: int = 0,
+    generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | list[tuple[torch.Tensor, torch.Tensor]] | float | int | str]:
+    """Fixed-cardinality certified swap local search via sensor_swap_bounds_batch (§348; float64 bounds, not interval certificates).
+
+    Preserves the initial selection budget k = 1^T w at every accepted step and guarantees
+    Psi(final) - Psi(initial) >= gain_lower by telescoping. No local- or global-optimum claim
+    is made beyond the proposed neighbourhoods. Use cg_tol <= 1e-8 for search (#2613: 1e-4 lost
+    5.3% on L2; empirical rule, not a quality certificate). Measured SP speedups (#2607/#2613)
+    use exact-rank Nystrom (precond_rank = rank); with default precond_rank = 0, #2613 L2 T=8
+    used 73 100 / 244 830 matvecs vs 4 524 / 11 568 for SP (16.2x / 21.2x).
+    """
+    if type(max_steps) is not int or max_steps < 1:
+        raise ValueError("max_steps must be an int >= 1")
+    if not isinstance(weights, torch.Tensor) or bool(((weights != 0.0) & (weights != 1.0)).any()):
+        raise ValueError("weights must be a 0/1 tensor")
+    w = weights.clone()
+    accepted: list[tuple[torch.Tensor, torch.Tensor]] = []
+    gains: list[float] = []
+    matvecs = cert_count = eval_count = steps = 0
+    stop_reason = "max_steps"
+    for t in range(max_steps):
+        steps += 1
+        remove, add = propose(w.clone(), t)
+        res = sensor_swap_bounds_batch(
+            U, w, remove, add, sigma=sigma, cg_tol=cg_tol,
+            cg_max_iter=cg_max_iter, precond_rank=precond_rank, generator=generator,
+        )
+        if remove.shape[1] != add.shape[1]:
+            raise ValueError("remove and add must have equal width to preserve the selection budget")
+        lower, upper, certified = res["lower"], res["upper"], res["certified"]
+        matvecs += int(res["matvecs"])
+        cert_count += int(certified.sum().item())
+        eval_count += int(certified.numel())
+        lo_eff = torch.where(certified, lower, lower.new_full((), float("-inf")))
+        j = int(lo_eff.argmax().item())
+        if float(lo_eff[j].item()) > 0.0:
+            rj, aj = remove[j].to(torch.int64).clone(), add[j].to(torch.int64).clone()
+            w[rj] = 0.0
+            w[aj] = 1.0
+            accepted.append((rj, aj))
+            gains.append(float(lo_eff[j].item()))
+        else:
+            all_bad = bool(certified.all().item() and (upper <= 0.0).all().item())
+            stop_reason = "no_improving_candidate" if all_bad else "no_certified_improvement"
+            break
+    return {
+        "weights": w, "accepted": accepted,
+        "lower_gains": torch.tensor(gains, dtype=torch.float64, device=U.device),
+        "gain_lower": float(sum(gains)), "steps": steps, "stop_reason": stop_reason,
+        "matvecs": matvecs, "certified_frac": cert_count / eval_count,
     }
 
 

@@ -23,6 +23,19 @@ def branch_tuples(s: int, n: int) -> list[tuple[int, ...]]:
     return [(c0, c1) for c0 in range(n + 1) for c1 in range(n - c0 + 1)]
 
 
+def inv3(M: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    a, b, c = M[..., 0, 0], M[..., 0, 1], M[..., 0, 2]
+    d, e, f = M[..., 1, 0], M[..., 1, 1], M[..., 1, 2]
+    g, h, i = M[..., 2, 0], M[..., 2, 1], M[..., 2, 2]
+    c00, c01, c02 = e * i - f * h, -(d * i - f * g), d * h - e * g
+    c10, c11, c12 = -(b * i - c * h), a * i - c * g, -(a * h - b * g)
+    c20, c21, c22 = b * f - c * e, -(a * f - c * d), a * e - b * d
+    det = a * c00 + b * c01 + c * c02
+    inv = torch.stack([torch.stack([c00, c10, c20], -1), torch.stack([c01, c11, c21], -1),
+                       torch.stack([c02, c12, c22], -1)], -2) / det[..., None, None]
+    return det, inv
+
+
 def solve_branches_fw(F: torch.Tensor, n: int, s: int, branches: list[tuple[int, ...]],
                       parent_h: dict[tuple[int, ...], torch.Tensor] | None):
     m, p, L, lam = F.shape[0], F.shape[1], int(LAMS_41.numel()), LAMS_41.unsqueeze(0)
@@ -58,13 +71,11 @@ def solve_branches_fw(F: torch.Tensor, n: int, s: int, branches: list[tuple[int,
 
     for t in range(MAX_FW_ITERS):
         M = torch.einsum("blm,mpq->blpq", eta, FF)
-        M = 0.5 * (M + M.transpose(-1, -2))
-        Lc = torch.linalg.cholesky(M)
-        Minv = torch.cholesky_inverse(Lc)
+        det, Minv = inv3(M)
         FM = torch.einsum("mp,blpq->blmq", F, Minv)
         d, a = (FM * F).sum(dim=-1), FM.square().sum(dim=-1)
-        tr = Minv.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
-        phi = lam * (2.0 * Lc.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1) / float(p)) + (1.0 - lam) * (-tr.log())
+        tr = Minv[..., 0, 0] + Minv[..., 1, 1] + Minv[..., 2, 2]
+        phi = lam * (det.log() / float(p)) + (1.0 - lam) * (-tr.log())
         grad = lam.unsqueeze(-1) * (d / float(p)) + (1.0 - lam).unsqueeze(-1) * (a / tr.unsqueeze(-1))
         g_free = grad[:, :, s:]
         best_j = torch.argmax(g_free, dim=-1)
@@ -122,9 +133,10 @@ def summarize(rows: list[dict]) -> dict:
     out: dict = {"count": len(rows)}
     for s in (0, 1, 2):
         out[f"median_delta_{s}"] = statistics.median(r[f"delta_{s}"] for r in rows)
-        out[f"median_ratio_hull_{s}"] = statistics.median(r[f"delta_{s}"] / r["delta_hull"] for r in rows)
+        out[f"median_ratio_hull_{s}"] = statistics.median(
+            (r[f"delta_{s}"] / r["delta_hull"]) if r["delta_hull"] > 0 else (0.0 if r[f"delta_{s}"] == 0 else float("inf")) for r in rows)
         out[f"median_ratio_true_{s}"] = statistics.median(
-            (r[f"delta_{s}"] / r["delta_true"]) if r["delta_true"] > 0 else float("inf") for r in rows)
+            (r[f"delta_{s}"] / r["delta_true"]) if r["delta_true"] > 0 else (0.0 if r[f"delta_{s}"] == 0 else float("inf")) for r in rows)
         out[f"median_fw_iters_{s}"] = statistics.median(r[f"fw_iters_{s}"] for r in rows)
         out[f"median_wall_{s}"] = statistics.median(r[f"wall_{s}"] for r in rows)
     for k in ("delta_b", "delta_hull", "delta_true"):
@@ -133,6 +145,7 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def main():
+    torch.set_num_threads(1)
     t0, c0 = time.perf_counter(), time.process_time()
     p2526 = load_mod("reports/p15-l10-local-exchange/probe.py", "p2526_probe")
     p2535 = load_mod("reports/p15-l10-certificate-limit/probe.py", "p2535_probe")

@@ -46,13 +46,13 @@ Résultats de la branche de développement main · 25 décembre 2026.
 - **IA et sélection de données :** sélection log-det certifiée, couches différentiables/orientées décision et diagnostics d’échec.
 - **OED causale et bayésienne :** allocation d’interventions/effets sous confusion, EIG analytique/variationnel, quantique et problèmes inverses.
 
-## 📄 Manuscrits de recherche (en développement)
+## 📄 Article principal et rapports archivés
 
-Manuscrits de travail dans ce dépôt public ; voir le [registre des manuscrits](docs/PAPER_PIPELINE.md) (aucune affirmation provisoire n’est présentée comme établie ; soumission et prépublications restent décidées par le Scientist) :
+Un seul manuscrit principal est en préparation : **L18 — TorchOED: a PyTorch-native framework for certified, scalable and differentiable optimal experimental design** ([`paper/`](paper/)). Les anciens brouillons indépendants sont archivés sans modification comme rapports techniques internes dans [`report/`](report/) ; voir le [registre des manuscrits](docs/PAPER_PIPELINE.md) (aucune affirmation provisoire n’est présentée comme établie ; soumission et prépublications restent décidées par le Scientist) :
 
-- [L11](papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (en développement)
-- [L07](papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (en développement)
-- [L14](papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (en développement)
+- [L11](report/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (rapport technique archivé)
+- [L07](report/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (rapport technique archivé)
+- [L14](report/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (rapport technique archivé)
 
 ## 🌐 Écosystème scientifique
 

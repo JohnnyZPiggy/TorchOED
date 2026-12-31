@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Archive the stand-alone manuscripts `papers/` → `report/` with unchanged blobs and open `paper/` as the sole flagship L18 workspace (Scientist decision 2026-12-31, relayed by the SCIENTIST DELEGATE, Issue #2399, 22:20 UTC; #2663).
 - `sensor_logdet_bounds`: add optional two-pass Gram–Schmidt reorthogonalisation intersected with the overlap-aware §356(b) bracket (`reorth=True`, `radau_excluded`; #2643, P8/L05).
 - `sensor_swap_search`: fixed-cardinality certified batch swap local search on `sensor_swap_bounds_batch` (§348, default `cg_tol=1e-8`; #2637, P8/L05).
 - `mixed_regret_design`: common-prior mixed-design minimax regret over a TV ball (§353 cutting plane; #2610, P13/L08).

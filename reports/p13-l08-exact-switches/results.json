@@ -1,0 +1,163 @@
+{
+  "git_sha": "0aec5e5be83882532ebc6d4870eb6543bc19f012",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu",
+    "scipy": "1.18.1"
+  },
+  "wall_sec": 313.8,
+  "cpu_sec": 312.547,
+  "seeds": "34400..34549",
+  "rational_lift": {
+    "verified_all": true,
+    "non_unit_priors": 85,
+    "priors_below_1": 54,
+    "priors_above_1": 31,
+    "non_unit_lik_rows": 310,
+    "seed_34402_one_minus_sum": "1/18014398509481984",
+    "dropped_dom_d": 892,
+    "dropped_dom_e": 867
+  },
+  "oracles": {
+    "O1": true,
+    "O2": true,
+    "O2_max_rel_err": 6.661338147750939e-16,
+    "O3": true
+  },
+  "reversals": {
+    "exact_total": 51,
+    "grid_total": 51,
+    "missed": 0,
+    "missed_frac": 0.0,
+    "exact_hist": {
+      "1": 37,
+      "0": 107,
+      "3": 2,
+      "2": 4
+    },
+    "grid_hist": {
+      "1": 37,
+      "0": 107,
+      "3": 2,
+      "2": 4
+    }
+  },
+  "discrepancies": {
+    "adjacent_count": 0,
+    "genuine_count": 0,
+    "adjacent": [],
+    "genuine": []
+  },
+  "bins": [
+    {
+      "bin": "[0.0,0.1]",
+      "grid_flt_dis": 47,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.06266666666666666,
+      "grid_rat_dis": 47,
+      "grid_rat_frac": 0.06266666666666666,
+      "matched_cont_frac": 0.0792064804029252,
+      "zero_cont_frac": 0.07920648134669361
+    },
+    {
+      "bin": "[0.1,0.2]",
+      "grid_flt_dis": 161,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.21466666666666667,
+      "grid_rat_dis": 161,
+      "grid_rat_frac": 0.21466666666666667,
+      "matched_cont_frac": 0.22342348511132615,
+      "zero_cont_frac": 0.2234234861993107
+    },
+    {
+      "bin": "[0.2,0.3]",
+      "grid_flt_dis": 216,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.288,
+      "grid_rat_dis": 216,
+      "grid_rat_frac": 0.288,
+      "matched_cont_frac": 0.29378338234078166,
+      "zero_cont_frac": 0.29378338306573304
+    },
+    {
+      "bin": "[0.3,0.4]",
+      "grid_flt_dis": 268,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.35733333333333334,
+      "grid_rat_dis": 268,
+      "grid_rat_frac": 0.35733333333333334,
+      "matched_cont_frac": 0.3640238596902358,
+      "zero_cont_frac": 0.3640238604584632
+    },
+    {
+      "bin": "[0.4,0.5]",
+      "grid_flt_dis": 298,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.3973333333333333,
+      "grid_rat_dis": 298,
+      "grid_rat_frac": 0.3973333333333333,
+      "matched_cont_frac": 0.3982305870908787,
+      "zero_cont_frac": 0.39823058713170395
+    },
+    {
+      "bin": "[0.5,0.6]",
+      "grid_flt_dis": 300,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.4,
+      "grid_rat_dis": 300,
+      "grid_rat_frac": 0.4,
+      "matched_cont_frac": 0.4,
+      "zero_cont_frac": 0.4
+    },
+    {
+      "bin": "[0.6,0.7]",
+      "grid_flt_dis": 300,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.4,
+      "grid_rat_dis": 300,
+      "grid_rat_frac": 0.4,
+      "matched_cont_frac": 0.4,
+      "zero_cont_frac": 0.4
+    },
+    {
+      "bin": "[0.7,0.8]",
+      "grid_flt_dis": 300,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.4,
+      "grid_rat_dis": 300,
+      "grid_rat_frac": 0.4,
+      "matched_cont_frac": 0.4,
+      "zero_cont_frac": 0.4
+    },
+    {
+      "bin": "[0.8,0.9]",
+      "grid_flt_dis": 300,
+      "grid_flt_n": 750,
+      "grid_flt_frac": 0.4,
+      "grid_rat_dis": 300,
+      "grid_rat_frac": 0.4,
+      "matched_cont_frac": 0.4,
+      "zero_cont_frac": 0.4
+    },
+    {
+      "bin": "[0.9,1.0]",
+      "grid_flt_dis": 360,
+      "grid_flt_n": 900,
+      "grid_flt_frac": 0.4,
+      "grid_rat_dis": 360,
+      "grid_rat_frac": 0.4,
+      "matched_cont_frac": 0.4,
+      "zero_cont_frac": 0.4
+    }
+  ],
+  "overall": {
+    "grid_flt_frac": 0.3333333333333333,
+    "grid_rat_frac": 0.3333333333333333,
+    "matched_cont_frac": 0.33586677946361476,
+    "zero_cont_frac": 0.3358667798201904
+  },
+  "s344_d_certified_pairs": 2244,
+  "decision": "GRID-ADEQUATE"
+}

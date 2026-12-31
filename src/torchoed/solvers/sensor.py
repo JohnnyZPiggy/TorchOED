@@ -411,7 +411,8 @@ def _block_pcg(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, Z: torch.Ten
 
 def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,
                      cg_tol: float = 1e-8, cg_max_iter: int = 1000,
-                     precond_rank: int = 0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]:
+                     precond_rank: int = 0, generator: torch.Generator | None = None,
+                     screen: bool = False) -> dict[str, torch.Tensor | float | int]:
     """Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (§198 (d)).
 
     Intersects the §198 (d) residual and quadratic gradient intervals [grad_lower, grad_upper]
@@ -420,14 +421,17 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
     ``precond_rank`` matvecs, not included in ``cg_iterations``) using ``generator`` if provided.
     If the sketch is identically zero, Cholesky fails, or any factor is non-finite, falls back to
     unpreconditioned CG with no promised saving; the §198 (d) certificate remains unchanged.
+    Setting ``screen=True`` additionally returns ``fixed_zero`` and ``fixed_one`` via §341(b) / §351
+    (float64 comparisons without outward rounding are conditional).
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
     if (type(k) is not int or k < 1 or k > U.shape[1] or isinstance(cg_tol, bool)
             or not isinstance(cg_tol, (int, float)) or not _finite(float(cg_tol)) or cg_tol < 0.0
             or type(cg_max_iter) is not int or cg_max_iter < 1
             or type(precond_rank) is not int or precond_rank < 0 or precond_rank > U.shape[0]
-            or (generator is not None and not isinstance(generator, torch.Generator))):
-        raise ValueError("require int k in [1, m], finite cg_tol >= 0, int cg_max_iter >= 1, int precond_rank in [0, n], and generator None or torch.Generator")
+            or (generator is not None and not isinstance(generator, torch.Generator))
+            or type(screen) is not bool):
+        raise ValueError("require int k in [1, m], finite cg_tol >= 0, int cg_max_iter >= 1, int precond_rank in [0, n], generator None or torch.Generator, and bool screen")
     w_col = weights.unsqueeze(1)
     u2 = U.square().sum(dim=0)
     u_norm = u2.sqrt()
@@ -441,7 +445,20 @@ def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: f
     grad_lower = (inv_s2 * torch.maximum(ux - u_norm * r_norm, q)).clamp_min(0.0).minimum(upper_cap)
     grad_upper = (inv_s2 * torch.minimum(ux + u_norm * r_norm, q + r2)).clamp_min(0.0).minimum(upper_cap)
     gap = float(grad_upper.topk(k).values.sum() - (weights * grad_lower).sum())
-    return {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}
+    out: dict[str, torch.Tensor | float | int] = {"gap": gap, "grad_lower": grad_lower, "grad_upper": grad_upper, "cg_iterations": cg_iters}
+    if screen:
+        m = U.shape[1]
+        if k == m:
+            out["fixed_zero"] = torch.zeros(m, dtype=torch.bool, device=U.device)
+            out["fixed_one"] = torch.ones(m, dtype=torch.bool, device=U.device)
+        else:
+            g_scr = max(0.0, gap + float(upper_cap.max()) * max(0.0, float(weights.sum()) - k))
+            alpha = max(0.0, 1.0 - (2.0 * g_scr) ** 0.5)
+            beta = 1.0 + g_scr + (g_scr * g_scr + 2.0 * g_scr) ** 0.5
+            lo_s, hi_s = alpha * grad_lower.clamp_min(0.0), beta * grad_upper.clamp_min(0.0)
+            out["fixed_zero"] = hi_s < float(lo_s.topk(k).values[-1])
+            out["fixed_one"] = lo_s > float(hi_s.topk(k + 1).values[-1])
+    return out
 
 
 def _validate_swap_indices(idx: torch.Tensor, m: int, device: torch.device, name: str) -> torch.Tensor:

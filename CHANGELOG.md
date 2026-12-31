@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `mixed_regret_design`: common-prior mixed-design minimax regret over a TV ball (§353 cutting plane; #2610, P13/L08).
 - `sensor_gap_bound`: add optional per-column safe screening (`screen=True`; §341(b), §351, #2593, P8/L04).
 - `sensor_swap_bounds_batch`: shared-base Woodbury brackets for a batch of swaps with optional Nyström PCG (§348, #2591, P8/L05).
 - `sensor_gap_bound`: add optional randomized Nyström PCG (`precond_rank`, `generator`) with unpreconditioned fallback on degenerate sketches (#2570, P8/L04).

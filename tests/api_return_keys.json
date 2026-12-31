@@ -1132,6 +1132,19 @@
   ],
   "type": "dict"
  },
+ "sensor_swap_search": {
+  "keys": [
+   "accepted",
+   "certified_frac",
+   "gain_lower",
+   "lower_gains",
+   "matvecs",
+   "steps",
+   "stop_reason",
+   "weights"
+  ],
+  "type": "dict"
+ },
  "simplex_centroid": {
   "type": "tensor"
  },

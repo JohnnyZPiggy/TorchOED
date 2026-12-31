@@ -154,6 +154,7 @@ CALLS: dict[str, Callable[[], object]] = {
     'sensor_gap_bound': lambda: t.sensor_gap_bound(torch.eye(3, dtype=torch.float64), torch.full((3,), 2 / 3, dtype=torch.float64), 2),
     'sensor_swap_bounds': lambda: t.sensor_swap_bounds(torch.eye(3, dtype=torch.float64), torch.tensor([1.0, 0.0, 0.5], dtype=torch.float64), torch.tensor([0]), torch.tensor([1])),
     'sensor_swap_bounds_batch': lambda: t.sensor_swap_bounds_batch(torch.eye(3, dtype=torch.float64), torch.tensor([1.0, 0.0, 0.5], dtype=torch.float64), torch.tensor([[0]]), torch.tensor([[1]])),
+    'sensor_swap_search': lambda: t.sensor_swap_search(torch.eye(3, dtype=torch.float64), torch.tensor([1.0, 0.0, 0.0], dtype=torch.float64), lambda w, s: (torch.tensor([[0]]), torch.tensor([[1]])), max_steps=1),
     'infonce_eig_bound': lambda: t.infonce_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'nwj_eig_bound': lambda: t.nwj_eig_bound(lambda th, yy: -(yy - th).pow(2).sum(-1), torch.zeros(2, 3, 1, dtype=torch.float64), torch.zeros(2, 3, 1, dtype=torch.float64)),
     'mm_efficiency_certificate': lambda: t.mm_efficiency_certificate(torch.tensor([0.4, 1.0], dtype=torch.float64), torch.tensor([0.5, 0.5], dtype=torch.float64), 1.0, 10.0),

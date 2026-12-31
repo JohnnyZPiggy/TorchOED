@@ -301,6 +301,10 @@ Matrix-free batched-CG positive-split capacitance bracket for the swap log-deter
 
 Shared-base Woodbury brackets for a batch of swaps from one block (P)CG solve (`docs/P8_GATE.md` §348; optional Nyström PCG via `precond_rank`; float64 bounds, not interval certificates). Returns `lower`, `upper`, `certified`, `cg_iterations`, `matvecs`, `columns` and `max_residual`.
 
+`sensor_swap_search(U: torch.Tensor, weights: torch.Tensor, propose, *, max_steps: int, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000, precond_rank: int = 0, generator: torch.Generator | None = None) -> dict`
+
+Fixed-cardinality certified batch swap local search on `sensor_swap_bounds_batch` (`docs/P8_GATE.md` §348; float64 bounds, not interval certificates; use `cg_tol <= 1e-8` for search). Returns `weights`, `accepted`, `lower_gains`, `gain_lower`, `steps`, `stop_reason`, `matvecs` and `certified_frac`.
+
 `sensor_round(K: torch.Tensor, k: int, *, sigma: float = 1.0, weights: torch.Tensor | None = None, upper: float | None = None, max_swaps: int = 1000) -> dict[str, torch.Tensor | float | int | str]`
 
 Rounds relaxed D-optimal sensor weights to a `k`-sensor subset via greedy and optional top-k initialization followed by 1-swap local search (`docs/P8_GATE.md` §205). Greedy achieves at least `(1 - 1/e)` of the integer optimum `Ψ_int*`, and when `upper >= max_{W_k} Ψ` is supplied, `loss = upper - value` upper-bounds `Ψ_int* - Ψ(S)` (float64 bounds, not interval certificates). Returns `subset`, `value`, `greedy_value`, `topk_value`, `start`, `swaps`, `loss` and `reason`.

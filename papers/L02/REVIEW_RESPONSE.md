@@ -27,3 +27,11 @@ Source review: Scientist-delegate technical review of L02 on [#2399](https://git
 | **G1** | NOT_RUN | — | Skipped per G0′ stop rule (`NEEDS_SCIENTIST`). |
 | **G2** | NOT_RUN | — | Skipped per G0′ stop rule (`NEEDS_SCIENTIST`). |
 | **G3** | NOT_RUN | — | Skipped per G0′ stop rule (`NEEDS_SCIENTIST`); no `papers/L02/submission/` folder created. |
+
+## Venue reassessment (#2550, 2026-12-31 UTC)
+
+| Item | Status | Location | Justification |
+|---|---|---|---|
+| **V1** | PASS | `papers/L02/AUDIT.md` (§"Venue reassessment 2026-12") | Stated focus on §251(a) $K$ and §251(b)/(e) fixed-forward $E_{\text{grad}}$ (numerical stopping indicator only), explicitly compared with Ehrhardt & Roberts (2024) and L01, with no speed-up or unconditional float64-certificate claim. |
+| **V2** | PASS | `papers/L02/AUDIT.md` (§"Venue reassessment 2026-12") | Evaluated *Journal of Computational and Applied Mathematics* (Elsevier) and *Optimization Letters* (Springer) against verified official scope, length, AI-use, preprint, and no-mandatory-APC policies (all URLs dated 2026-12-31 UTC; no APC figure quoted). |
+| **V3** | NEEDS_SCIENTIST | `papers/L02/AUDIT.md` (§"Venue reassessment 2026-12") | Preserved prior AML `NEEDS_SCIENTIST` (#2451); neither JCAM nor *Optimization Letters* is defensible on current frozen evidence (CG 10.0×–26.1× slower than Woodbury for $p \le 30$; narrow §251 distinctness). Stated exact scientific gap and one bounded large-$p$ crossover option (not started). `papers/L02/main.tex` unchanged; no package created. |

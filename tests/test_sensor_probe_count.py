@@ -68,7 +68,7 @@ def test_section_228_fixed_probes_regression() -> None:
     U = torch.randn((30, 8), generator=torch.Generator().manual_seed(1589), dtype=torch.float64)
     w = torch.full((8,), 0.5, dtype=torch.float64)
     res = sensor_logdet_bounds(U, w, generator=torch.Generator().manual_seed(2280))
-    assert res["lower"] == pytest.approx(19.768873237997767, rel=1e-15)
+    assert res["lower"] == pytest.approx(19.768873237997735, rel=1e-15)
     assert res["upper"] == pytest.approx(24.16195617977505, rel=1e-15)
     assert res["delta"] == pytest.approx(0.05, rel=1e-15)
     assert res["probes"] == 4000

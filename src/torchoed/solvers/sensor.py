@@ -119,8 +119,69 @@ def _validate_U_w(U: torch.Tensor, weights: torch.Tensor, sigma: float) -> float
     return 1.0 / (float(sigma) * float(sigma))
 
 
-def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
-                         Z: torch.Tensor, lanczos_steps: int, Lam: float) -> tuple[torch.Tensor, torch.Tensor]:
+def _radau_step_bounds(T: torch.Tensor, b_last: torch.Tensor, znorm2: torch.Tensor,
+                       term_tol: float, Lam: float, *, upper_radau: bool) -> tuple[torch.Tensor, torch.Tensor]:
+    """Compute per-probe (lower, upper) quadrature rules from Jacobi matrices T (valid fallback for Lam < 5e13)."""
+    k = T.shape[1]
+    ev, V = torch.linalg.eigh(T)
+    g_vals = znorm2 * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
+    r_vals = znorm2.new_zeros(znorm2.shape)
+    spd = ev[:, 0] > term_tol
+    if bool(spd.any()):
+        rhs = T.new_zeros((int(spd.sum()), k, 1))
+        rhs[:, -1, 0] = b_last[spd].square()
+        delta = torch.linalg.solve(T[spd], rhs)[:, -1, 0]
+        Tt = T.new_zeros((int(spd.sum()), k + 1, k + 1))
+        Tt[:, :k, :k], Tt[:, k, k] = T[spd], delta
+        Tt[:, k - 1, k] = Tt[:, k, k - 1] = b_last[spd]
+        evt, Vt = torch.linalg.eigh(Tt)
+        r_vals[spd] = znorm2[spd] * (Vt[:, 0, :].square() * torch.log1p(evt.clamp_min(0.0))).sum(dim=1)
+    if Lam < 5e13:
+        a_lo = -2.0 * term_tol
+        spd_a = (~spd) & ((ev[:, 0] - a_lo) > term_tol)
+        if bool(spd_a.any()):
+            m_a = int(spd_a.sum())
+            eye_k = torch.eye(k, device=T.device, dtype=T.dtype)
+            rhs = T.new_zeros((m_a, k, 1))
+            rhs[:, -1, 0] = b_last[spd_a].square()
+            delta = a_lo + torch.linalg.solve(T[spd_a] - a_lo * eye_k, rhs)[:, -1, 0]
+            Tt = T.new_zeros((m_a, k + 1, k + 1))
+            Tt[:, :k, :k], Tt[:, k, k] = T[spd_a], delta
+            Tt[:, k - 1, k] = Tt[:, k, k - 1] = b_last[spd_a]
+            evt, Vt = torch.linalg.eigh(Tt)
+            r_vals[spd_a] = znorm2[spd_a] * (Vt[:, 0, :].square() * torch.log1p(evt)).sum(dim=1)
+    if not upper_radau:
+        return r_vals, g_vals
+    u_vals = g_vals.clone()
+    ns_hi = (Lam - ev[:, -1]) > term_tol
+    if bool(ns_hi.any()):
+        m_hi = int(ns_hi.sum())
+        eye_k = torch.eye(k, device=T.device, dtype=T.dtype)
+        rhs = T.new_zeros((m_hi, k, 1))
+        rhs[:, -1, 0] = b_last[ns_hi].square()
+        delta = Lam + torch.linalg.solve(T[ns_hi] - Lam * eye_k, rhs)[:, -1, 0]
+        Tt = T.new_zeros((m_hi, k + 1, k + 1))
+        Tt[:, :k, :k], Tt[:, k, k] = T[ns_hi], delta
+        Tt[:, k - 1, k] = Tt[:, k, k - 1] = b_last[ns_hi]
+        evt, Vt = torch.linalg.eigh(Tt)
+        ru = znorm2[ns_hi] * (Vt[:, 0, :].square() * torch.log1p(evt.clamp_min(0.0))).sum(dim=1)
+        u_vals[ns_hi] = torch.minimum(g_vals[ns_hi], ru)
+    return r_vals, u_vals
+
+
+def _build_jacobi(alpha: torch.Tensor, beta: torch.Tensor, k: int, cols: torch.Tensor) -> torch.Tensor:
+    T = alpha.new_zeros((cols.numel(), k, k))
+    idx = torch.arange(k, device=alpha.device)
+    T[:, idx, idx] = alpha[:k, cols].T
+    if k > 1:
+        off = beta[:k - 1, cols].T
+        T[:, idx[:-1], idx[1:]] = T[:, idx[1:], idx[:-1]] = off
+    return T
+
+
+def _lanczos_logdet_quad_counts(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
+                                Z: torch.Tensor, lanczos_steps: int, Lam: float,
+                                quad_tol: float | None = None) -> tuple[torch.Tensor, torch.Tensor, int]:
     n, B = Z.shape
     j = min(lanczos_steps, n)
     znorm2 = Z.square().sum(dim=0)
@@ -131,86 +192,122 @@ def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
     term_tol = 1e-14 * Lam
     terminated = znorm == 0.0
     term_step = torch.where(terminated, 0, j)
-    w_col = weights.unsqueeze(1)
-    for t in range(j):
-        v = inv_s2 * (U @ (w_col * (U.T @ q)))
-        if t > 0:
-            v = v - beta[t - 1].unsqueeze(0) * q_prev
-        alpha[t] = (q * v).sum(dim=0)
-        v = v - alpha[t].unsqueeze(0) * q
-        b_t = v.norm(dim=0)
-        beta[t] = b_t
-        newly = (~terminated) & (b_t <= term_tol)
-        term_step = torch.where(newly, t + 1, term_step)
-        terminated = terminated | newly
-        if bool(terminated.all()):
-            break
-        q_prev = q
-        q = torch.where((~terminated).unsqueeze(0), v / b_t.clamp_min(1e-300).unsqueeze(0), 0.0)
-
     lower, upper = Z.new_zeros((B,)), Z.new_zeros((B,))
-    nt = (~terminated).nonzero(as_tuple=False).flatten()
-    if nt.numel() > 0:
-        T = Z.new_zeros((nt.numel(), j, j))
-        idx = torch.arange(j, device=Z.device)
-        T[:, idx, idx] = alpha[:, nt].T
-        if j > 1:
-            off = beta[:j - 1, nt].T
-            T[:, idx[:-1], idx[1:]] = T[:, idx[1:], idx[:-1]] = off
-        ev, V = torch.linalg.eigh(T)
-        g_vals = znorm2[nt] * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
-        upper[nt] = g_vals
-        r_vals = g_vals.clone()
-        spd = ev[:, 0] > term_tol
-        if bool(spd.any()):
-            b_last = beta[j - 1, nt[spd]]
-            rhs = Z.new_zeros((int(spd.sum()), j, 1))
-            rhs[:, -1, 0] = b_last.square()
-            delta = torch.linalg.solve(T[spd], rhs)[:, -1, 0]
-            Tt = Z.new_zeros((int(spd.sum()), j + 1, j + 1))
-            Tt[:, :j, :j], Tt[:, j, j] = T[spd], delta
-            Tt[:, j - 1, j] = Tt[:, j, j - 1] = b_last
-            evt, Vt = torch.linalg.eigh(Tt)
-            r_vals[spd] = znorm2[nt[spd]] * (Vt[:, 0, :].square() * torch.log1p(evt.clamp_min(0.0))).sum(dim=1)
-        lower[nt] = r_vals
-    for p_idx in terminated.nonzero(as_tuple=False).flatten().tolist():
-        k_t = int(term_step[p_idx])
-        if k_t == 0:
-            continue
-        Tk = torch.diag(alpha[:k_t, p_idx])
-        if k_t > 1:
-            off = beta[:k_t - 1, p_idx]
-            Tk = Tk + torch.diag(off, 1) + torch.diag(off, -1)
-        ev, V = torch.linalg.eigh(Tk)
-        lower[p_idx] = upper[p_idx] = znorm2[p_idx] * (V[0].square() * torch.log1p(ev.clamp_min(0.0))).sum()
-    return lower, upper
+    w_col = weights.unsqueeze(1)
+    if quad_tol is None:
+        for t in range(j):
+            v = inv_s2 * (U @ (w_col * (U.T @ q)))
+            if t > 0:
+                v = v - beta[t - 1].unsqueeze(0) * q_prev
+            alpha[t] = (q * v).sum(dim=0)
+            v = v - alpha[t].unsqueeze(0) * q
+            b_t = v.norm(dim=0)
+            beta[t] = b_t
+            newly = (~terminated) & (b_t <= term_tol)
+            term_step = torch.where(newly, t + 1, term_step)
+            terminated = terminated | newly
+            if bool(terminated.all()):
+                break
+            q_prev = q
+            q = torch.where((~terminated).unsqueeze(0), v / b_t.clamp_min(1e-300).unsqueeze(0), 0.0)
+        nt = (~terminated).nonzero(as_tuple=False).flatten()
+        if nt.numel() > 0:
+            T = _build_jacobi(alpha, beta, j, nt)
+            lower[nt], upper[nt] = _radau_step_bounds(T, beta[j - 1, nt], znorm2[nt], term_tol, Lam, upper_radau=False)
+        for p_idx in terminated.nonzero(as_tuple=False).flatten().tolist():
+            k_t = int(term_step[p_idx])
+            if k_t == 0:
+                continue
+            Tk = _build_jacobi(alpha, beta, k_t, torch.tensor([p_idx], device=Z.device))[0]
+            ev, V = torch.linalg.eigh(Tk)
+            lower[p_idx] = upper[p_idx] = znorm2[p_idx] * (V[0].square() * torch.log1p(ev.clamp_min(0.0))).sum()
+        return lower, upper, int(term_step.sum().item())
+
+    done = terminated.clone()
+    matvecs = 0
+    for t in range(j):
+        act = (~done).nonzero(as_tuple=False).flatten()
+        if act.numel() == 0:
+            break
+        matvecs += int(act.numel())
+        q_act = q[:, act]
+        v = inv_s2 * (U @ (w_col * (U.T @ q_act)))
+        if t > 0:
+            v = v - beta[t - 1, act].unsqueeze(0) * q_prev[:, act]
+        a_t = (q_act * v).sum(dim=0)
+        alpha[t, act] = a_t
+        v = v - a_t.unsqueeze(0) * q_act
+        b_t = v.norm(dim=0)
+        beta[t, act] = b_t
+        k = t + 1
+        term_mask = b_t <= term_tol
+        if bool(term_mask.any()):
+            t_cols = act[term_mask]
+            Tk = _build_jacobi(alpha, beta, k, t_cols)
+            ev, V = torch.linalg.eigh(Tk)
+            exact = znorm2[t_cols] * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
+            lower[t_cols] = upper[t_cols] = exact
+            done[t_cols] = True
+        rem_mask = ~term_mask
+        if bool(rem_mask.any()):
+            r_cols = act[rem_mask]
+            T = _build_jacobi(alpha, beta, k, r_cols)
+            r_lo, r_hi = _radau_step_bounds(T, beta[t, r_cols], znorm2[r_cols], term_tol, Lam, upper_radau=True)
+            conv = (r_hi - r_lo) <= quad_tol * znorm2[r_cols]
+            if t == j - 1:
+                lower[r_cols], upper[r_cols] = r_lo, r_hi
+                done[r_cols] = True
+            else:
+                if bool(conv.any()):
+                    c_cols = r_cols[conv]
+                    lower[c_cols], upper[c_cols] = r_lo[conv], r_hi[conv]
+                    done[c_cols] = True
+                keep_local = rem_mask.nonzero(as_tuple=False).flatten()[~conv]
+                if keep_local.numel() > 0:
+                    k_cols = act[keep_local]
+                    q_prev[:, k_cols] = q_act[:, keep_local]
+                    q[:, k_cols] = v[:, keep_local] / b_t[keep_local].clamp_min(1e-300).unsqueeze(0)
+    return lower, upper, matvecs
+
+
+def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
+                         Z: torch.Tensor, lanczos_steps: int, Lam: float,
+                         quad_tol: float | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+    lo, hi, _ = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, lanczos_steps, Lam, quad_tol=quad_tol)
+    return lo, hi
 
 
 def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int | None = 4000,
-                         lanczos_steps: int = 10, eta: float = 0.1,
+                         lanczos_steps: int = 10, quad_tol: float | None = None, eta: float = 0.1,
                          generator: torch.Generator | None = None, delta: float = 0.05,
                          gaussian: bool = False) -> dict[str, float | int]:
-    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b)-(c), §228).
+    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b)-(c), §228, §337).
 
     Bracket [lower, upper] of Psi = log det(I + H) holds with probability >= 1 - delta
     (delta >= 1 means no guarantee); per-probe rules are exact-arithmetic bounds; float64 bounds,
     not interval certificates. When ``probes=None``, selects the §228 (b) certified Bernstein/Chebyshev
     count for the requested ``delta``; ``gaussian=True`` uses N(0, I) probes (§228 (a), (c)).
+    When ``quad_tol`` is finite > 0, stops Lanczos per probe once Radau width <= quad_tol * ||z||^2 (§337 (a));
+    singular-Jacobi lower Radau fallback uses node -2*term_tol (valid for Lam < 5e13; else 0).
+    Returns ``lanczos_matvecs``, the total matrix-vector products with H summed over probes.
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
     if ((probes is not None and (type(probes) is not int or probes < 1))
             or type(lanczos_steps) is not int or lanczos_steps < 1
+            or (quad_tol is not None and (isinstance(quad_tol, bool) or not isinstance(quad_tol, (int, float))
+                                          or not _finite(float(quad_tol)) or float(quad_tol) <= 0.0))
             or isinstance(eta, bool) or not isinstance(eta, (int, float))
             or not _finite(float(eta)) or not (0.0 < float(eta) < 1.0)):
-        raise ValueError("require int probes >= 1 (or None), int lanczos_steps >= 1, and finite eta in (0, 1)")
+        raise ValueError("require int probes >= 1 (or None), int lanczos_steps >= 1, finite quad_tol > 0 (or None), and finite eta in (0, 1)")
     eta_f = float(eta)
+    quad_tol_f = None if quad_tol is None else float(quad_tol)
     Lam = float(inv_s2 * (weights * U.square().sum(dim=0)).sum())
     if probes is None:
         if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not _finite(float(delta)) or not (0.0 < float(delta) < 1.0):
             raise ValueError("delta must be finite and in (0, 1) when probes is None")
         delta_out = float(delta)
         if Lam == 0.0:
-            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0}
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0, "lanczos_matvecs": 0}
         b0 = float(torch.log1p(torch.tensor(Lam, dtype=torch.float64)).item())
         t0 = Lam * (b0 / Lam)
         r_hat = min(1.0, b0 / t0)
@@ -223,22 +320,25 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
         s_used = probes
         delta_out = 2.0 / (probes * eta_f * eta_f)
         if Lam == 0.0:
-            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": s_used}
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": s_used, "lanczos_matvecs": 0}
     n, j_eff = U.shape[0], min(lanczos_steps, U.shape[0])
     batch = max(1, min(s_used, 256, 64_000_000 // max(n, 1)))
     l_sum = u_sum = 0.0
+    total_matvecs = 0
     for start in range(0, s_used, batch):
         b = min(batch, s_used - start)
         if gaussian:
             Z = torch.randn((n, b), generator=generator, device=U.device, dtype=torch.float64)
         else:
             Z = torch.randint(0, 2, (n, b), generator=generator, device=U.device, dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
-        lo, hi = _lanczos_logdet_quad(U, weights, inv_s2, Z, j_eff, Lam)
+        lo, hi, mv = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, j_eff, Lam, quad_tol=quad_tol_f)
         l_sum += float(lo.sum())
         u_sum += float(hi.sum())
+        total_matvecs += mv
     l_bar, u_bar = l_sum / s_used, u_sum / s_used
     return {"lower": l_bar / (1.0 + eta_f), "upper": u_bar / (1.0 - eta_f),
-            "delta": delta_out, "quad_lower": l_bar, "quad_upper": u_bar, "probes": s_used}
+            "delta": delta_out, "quad_lower": l_bar, "quad_upper": u_bar, "probes": s_used,
+            "lanczos_matvecs": total_matvecs}
 
 
 def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,

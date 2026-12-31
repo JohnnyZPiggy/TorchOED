@@ -1078,6 +1078,7 @@
  "sensor_logdet_bounds": {
   "keys": [
    "delta",
+   "lanczos_matvecs",
    "lower",
    "probes",
    "quad_lower",

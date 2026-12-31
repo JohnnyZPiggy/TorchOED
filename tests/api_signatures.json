@@ -3916,6 +3916,11 @@
    "10"
   ],
   [
+   "quad_tol",
+   "KEYWORD_ONLY",
+   "None"
+  ],
+  [
    "eta",
    "KEYWORD_ONLY",
    "0.1"

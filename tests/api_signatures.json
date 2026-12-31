@@ -3954,6 +3954,11 @@
    "gaussian",
    "KEYWORD_ONLY",
    "False"
+  ],
+  [
+   "reorth",
+   "KEYWORD_ONLY",
+   "False"
   ]
  ],
  "sensor_placement": [

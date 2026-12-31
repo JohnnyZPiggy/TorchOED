@@ -1,5 +1,6 @@
 """Relaxed D-optimal sensor placement via small-side log-det (§198 (a))."""
 from collections.abc import Callable
+import math
 import torch
 
 
@@ -180,9 +181,39 @@ def _build_jacobi(alpha: torch.Tensor, beta: torch.Tensor, k: int, cols: torch.T
     return T
 
 
+def _sec356_ov_bracket(V: torch.Tensor, XV: torch.Tensor, T_H: torch.Tensor,
+                       v_unnorm: torch.Tensor, beta: float, M: float) -> tuple[float, float] | None:
+    n, k = V.shape
+    T = T_H + torch.eye(k, dtype=V.dtype, device=V.device)
+    S = V.T @ V
+    S = 0.5 * (S + S.T)
+    evS, QS = torch.linalg.eigh(S)
+    omega_inf = float((evS - 1.0).abs().max().item()) + math.ldexp(k * n, -53)
+    evT, QT = torch.linalg.eigh(T)
+    a = float(evT[0].item())
+    if omega_inf >= 1.0 or a <= 0.0:
+        return None
+    normT = float(evT.abs().max().item())
+    F = XV - V @ T
+    F[:, -1] = F[:, -1] - v_unnorm
+    phi_inf = float(torch.linalg.svdvals(F)[0].item()) + 1e-14 * normT
+    vhat = v_unnorm / beta if beta > 0.0 else torch.zeros_like(v_unnorm)
+    vhat_n = float(vhat.norm().item())
+    Utv_n = float(((QS.T @ (V.T @ vhat)).square() / evS.clamp_min(1e-300)).sum().sqrt().item())
+    normlogT = float(evT.log().abs().max().item())
+    G = float(M * (QT[0].square() * evT.log()).sum().item())
+    rt = math.sqrt(1.0 - omega_inf)
+    d, c = omega_inf / (1.0 + rt), 1.0 / rt
+    r0 = c * (abs(beta) * vhat_n + phi_inf)
+    tl = 0.5 * M * r0 * r0
+    Lo = M * ((2.0 * c * d * normT + c * (abs(beta) * Utv_n + phi_inf)) / min(1.0, a) + 2.0 * d * normlogT)
+    return G - Lo - tl, G + Lo
+
+
 def _lanczos_logdet_quad_counts(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
                                 Z: torch.Tensor, lanczos_steps: int, Lam: float,
-                                quad_tol: float | None = None) -> tuple[torch.Tensor, torch.Tensor, int]:
+                                quad_tol: float | None = None,
+                                reorth: bool = False) -> tuple[torch.Tensor, torch.Tensor, int, int]:
     n, B = Z.shape
     j = min(lanczos_steps, n)
     znorm2 = Z.square().sum(dim=0)
@@ -222,67 +253,111 @@ def _lanczos_logdet_quad_counts(U: torch.Tensor, weights: torch.Tensor, inv_s2: 
             Tk = _build_jacobi(alpha, beta, k_t, torch.tensor([p_idx], device=Z.device))[0]
             ev, V = torch.linalg.eigh(Tk)
             lower[p_idx] = upper[p_idx] = znorm2[p_idx] * (V[0].square() * torch.log1p(ev.clamp_min(0.0))).sum()
-        return lower, upper, int(term_step.sum().item())
+        return lower, upper, int(term_step.sum().item()), 0
 
     done = terminated.clone()
     matvecs = 0
+    if not reorth:
+        for t in range(j):
+            act = (~done).nonzero(as_tuple=False).flatten()
+            if act.numel() == 0:
+                break
+            matvecs += int(act.numel())
+            q_act = q[:, act]
+            v = inv_s2 * (U @ (w_col * (U.T @ q_act)))
+            if t > 0:
+                v = v - beta[t - 1, act].unsqueeze(0) * q_prev[:, act]
+            a_t = (q_act * v).sum(dim=0)
+            alpha[t, act] = a_t
+            v = v - a_t.unsqueeze(0) * q_act
+            b_t = v.norm(dim=0)
+            beta[t, act] = b_t
+            k = t + 1
+            term_mask = b_t <= term_tol
+            if bool(term_mask.any()):
+                t_cols = act[term_mask]
+                Tk = _build_jacobi(alpha, beta, k, t_cols)
+                ev, V = torch.linalg.eigh(Tk)
+                exact = znorm2[t_cols] * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
+                lower[t_cols] = upper[t_cols] = exact
+                done[t_cols] = True
+            rem_mask = ~term_mask
+            if bool(rem_mask.any()):
+                r_cols = act[rem_mask]
+                T = _build_jacobi(alpha, beta, k, r_cols)
+                r_lo, r_hi = _radau_step_bounds(T, beta[t, r_cols], znorm2[r_cols], term_tol, Lam, upper_radau=True)
+                conv = (r_hi - r_lo) <= quad_tol * znorm2[r_cols]
+                if t == j - 1:
+                    lower[r_cols], upper[r_cols] = r_lo, r_hi
+                    done[r_cols] = True
+                else:
+                    if bool(conv.any()):
+                        c_cols = r_cols[conv]
+                        lower[c_cols], upper[c_cols] = r_lo[conv], r_hi[conv]
+                        done[c_cols] = True
+                    keep_local = rem_mask.nonzero(as_tuple=False).flatten()[~conv]
+                    if keep_local.numel() > 0:
+                        k_cols = act[keep_local]
+                        q_prev[:, k_cols] = q_act[:, keep_local]
+                        q[:, k_cols] = v[:, keep_local] / b_t[keep_local].clamp_min(1e-300).unsqueeze(0)
+        return lower, upper, matvecs, 0
+
+    V_hist, XV_hist = Z.new_zeros((j, n, B)), Z.new_zeros((j, n, B))
+    radau_excluded = 0
     for t in range(j):
         act = (~done).nonzero(as_tuple=False).flatten()
         if act.numel() == 0:
             break
         matvecs += int(act.numel())
         q_act = q[:, act]
-        v = inv_s2 * (U @ (w_col * (U.T @ q_act)))
-        if t > 0:
-            v = v - beta[t - 1, act].unsqueeze(0) * q_prev[:, act]
-        a_t = (q_act * v).sum(dim=0)
-        alpha[t, act] = a_t
-        v = v - a_t.unsqueeze(0) * q_act
+        V_hist[t, :, act] = q_act
+        v_raw = inv_s2 * (U @ (w_col * (U.T @ q_act)))
+        XV_hist[t, :, act] = q_act + v_raw
+        alpha[t, act] = (q_act * v_raw).sum(dim=0)
+        Vk = V_hist[: t + 1, :, act]
+        v = v_raw - torch.einsum("knb,kb->nb", Vk, torch.einsum("knb,nb->kb", Vk, v_raw))
+        v = v - torch.einsum("knb,kb->nb", Vk, torch.einsum("knb,nb->kb", Vk, v))
         b_t = v.norm(dim=0)
         beta[t, act] = b_t
         k = t + 1
-        term_mask = b_t <= term_tol
-        if bool(term_mask.any()):
-            t_cols = act[term_mask]
-            Tk = _build_jacobi(alpha, beta, k, t_cols)
-            ev, V = torch.linalg.eigh(Tk)
-            exact = znorm2[t_cols] * (V[:, 0, :].square() * torch.log1p(ev.clamp_min(0.0))).sum(dim=1)
-            lower[t_cols] = upper[t_cols] = exact
-            done[t_cols] = True
-        rem_mask = ~term_mask
-        if bool(rem_mask.any()):
-            r_cols = act[rem_mask]
-            T = _build_jacobi(alpha, beta, k, r_cols)
-            r_lo, r_hi = _radau_step_bounds(T, beta[t, r_cols], znorm2[r_cols], term_tol, Lam, upper_radau=True)
-            conv = (r_hi - r_lo) <= quad_tol * znorm2[r_cols]
-            if t == j - 1:
-                lower[r_cols], upper[r_cols] = r_lo, r_hi
-                done[r_cols] = True
-            else:
-                if bool(conv.any()):
-                    c_cols = r_cols[conv]
-                    lower[c_cols], upper[c_cols] = r_lo[conv], r_hi[conv]
-                    done[c_cols] = True
-                keep_local = rem_mask.nonzero(as_tuple=False).flatten()[~conv]
-                if keep_local.numel() > 0:
-                    k_cols = act[keep_local]
-                    q_prev[:, k_cols] = q_act[:, keep_local]
-                    q[:, k_cols] = v[:, keep_local] / b_t[keep_local].clamp_min(1e-300).unsqueeze(0)
-    return lower, upper, matvecs
+        T_all = _build_jacobi(alpha, beta, k, act)
+        r_lo, r_hi = _radau_step_bounds(T_all, b_t, znorm2[act], term_tol, Lam, upper_radau=True)
+        c_lo, c_hi = r_lo.clone(), r_hi.clone()
+        for il, p_i in enumerate(act.tolist()):
+            s_br = _sec356_ov_bracket(V_hist[:k, :, p_i].T, XV_hist[:k, :, p_i].T, T_all[il], v[:, il], float(b_t[il]), float(znorm2[p_i]))
+            if s_br is not None:
+                rl, rh = float(r_lo[il]), float(r_hi[il])
+                slo, shi = s_br
+                if not (math.isfinite(rl) and math.isfinite(rh)) or max(rl, slo) > min(rh, shi):
+                    radau_excluded += 1
+                    c_lo[il], c_hi[il] = slo, shi
+                else:
+                    c_lo[il], c_hi[il] = max(rl, slo), min(rh, shi)
+        conv = (c_hi - c_lo) <= quad_tol * znorm2[act]
+        fin = conv | (t == j - 1)
+        if bool(fin.any()):
+            fc = act[fin]
+            lower[fc], upper[fc] = c_lo[fin], c_hi[fin]
+            done[fc] = True
+        keep = (~fin).nonzero(as_tuple=False).flatten()
+        if keep.numel() > 0:
+            kc = act[keep]
+            q[:, kc] = v[:, keep] / b_t[keep].clamp_min(1e-300).unsqueeze(0)
+    return lower, upper, matvecs, radau_excluded
 
 
 def _lanczos_logdet_quad(U: torch.Tensor, weights: torch.Tensor, inv_s2: float,
                          Z: torch.Tensor, lanczos_steps: int, Lam: float,
                          quad_tol: float | None = None) -> tuple[torch.Tensor, torch.Tensor]:
-    lo, hi, _ = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, lanczos_steps, Lam, quad_tol=quad_tol)
+    lo, hi, _, _ = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, lanczos_steps, Lam, quad_tol=quad_tol)
     return lo, hi
 
 
 def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float = 1.0, probes: int | None = 4000,
                          lanczos_steps: int = 10, quad_tol: float | None = None, eta: float = 0.1,
                          generator: torch.Generator | None = None, delta: float = 0.05,
-                         gaussian: bool = False) -> dict[str, float | int]:
-    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b)-(c), §228, §337).
+                         gaussian: bool = False, reorth: bool = False) -> dict[str, float | int]:
+    """Matrix-free Lanczos quadrature + stochastic trace bounds on Psi = log det(I + H) (§198 (b)-(c), §228, §337, §356(b)).
 
     Bracket [lower, upper] of Psi = log det(I + H) holds with probability >= 1 - delta
     (delta >= 1 means no guarantee); per-probe rules are exact-arithmetic bounds; float64 bounds,
@@ -290,16 +365,21 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
     count for the requested ``delta``; ``gaussian=True`` uses N(0, I) probes (§228 (a), (c)).
     When ``quad_tol`` is finite > 0, stops Lanczos per probe once Radau width <= quad_tol * ||z||^2 (§337 (a));
     singular-Jacobi lower Radau fallback uses node -2*term_tol (valid for Lam < 5e13; else 0).
-    Returns ``lanczos_matvecs``, the total matrix-vector products with H summed over probes.
+    Setting ``reorth=True`` (requires finite ``quad_tol``) applies two-pass classical Gram-Schmidt
+    reorthogonalisation and intersects the Radau bracket with the overlap-aware §356(b) bracket using
+    inflated ``omega + k*n*2^-53`` and ``phi + 1e-14*||T_hat||`` (float64, CONDITIONAL: not outward-rounded).
+    Storing the basis and matvec history for ``reorth=True`` uses O(j*n*B) memory per probe batch.
+    Returns ``lanczos_matvecs`` (total H matvecs) and ``radau_excluded`` (empty intersections; 0 when ``reorth=False``).
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
     if ((probes is not None and (type(probes) is not int or probes < 1))
             or type(lanczos_steps) is not int or lanczos_steps < 1
             or (quad_tol is not None and (isinstance(quad_tol, bool) or not isinstance(quad_tol, (int, float))
                                           or not _finite(float(quad_tol)) or float(quad_tol) <= 0.0))
+            or (reorth and quad_tol is None)
             or isinstance(eta, bool) or not isinstance(eta, (int, float))
             or not _finite(float(eta)) or not (0.0 < float(eta) < 1.0)):
-        raise ValueError("require int probes >= 1 (or None), int lanczos_steps >= 1, finite quad_tol > 0 (or None), and finite eta in (0, 1)")
+        raise ValueError("require int probes >= 1 (or None), int lanczos_steps >= 1, finite quad_tol > 0 (or None; required when reorth=True), and finite eta in (0, 1)")
     eta_f = float(eta)
     quad_tol_f = None if quad_tol is None else float(quad_tol)
     Lam = float(inv_s2 * (weights * U.square().sum(dim=0)).sum())
@@ -308,7 +388,7 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
             raise ValueError("delta must be finite and in (0, 1) when probes is None")
         delta_out = float(delta)
         if Lam == 0.0:
-            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0, "lanczos_matvecs": 0}
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": 0, "lanczos_matvecs": 0, "radau_excluded": 0}
         b0 = float(torch.log1p(torch.tensor(Lam, dtype=torch.float64)).item())
         t0 = Lam * (b0 / Lam)
         r_hat = min(1.0, b0 / t0)
@@ -321,25 +401,26 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
         s_used = probes
         delta_out = 2.0 / (probes * eta_f * eta_f)
         if Lam == 0.0:
-            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": s_used, "lanczos_matvecs": 0}
+            return {"lower": 0.0, "upper": 0.0, "delta": delta_out, "quad_lower": 0.0, "quad_upper": 0.0, "probes": s_used, "lanczos_matvecs": 0, "radau_excluded": 0}
     n, j_eff = U.shape[0], min(lanczos_steps, U.shape[0])
     batch = max(1, min(s_used, 256, 64_000_000 // max(n, 1)))
     l_sum = u_sum = 0.0
-    total_matvecs = 0
+    total_matvecs = total_radau_excluded = 0
     for start in range(0, s_used, batch):
         b = min(batch, s_used - start)
         if gaussian:
             Z = torch.randn((n, b), generator=generator, device=U.device, dtype=torch.float64)
         else:
             Z = torch.randint(0, 2, (n, b), generator=generator, device=U.device, dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
-        lo, hi, mv = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, j_eff, Lam, quad_tol=quad_tol_f)
+        lo, hi, mv, r_excl = _lanczos_logdet_quad_counts(U, weights, inv_s2, Z, j_eff, Lam, quad_tol=quad_tol_f, reorth=reorth)
         l_sum += float(lo.sum())
         u_sum += float(hi.sum())
         total_matvecs += mv
+        total_radau_excluded += r_excl
     l_bar, u_bar = l_sum / s_used, u_sum / s_used
     return {"lower": l_bar / (1.0 + eta_f), "upper": u_bar / (1.0 - eta_f),
             "delta": delta_out, "quad_lower": l_bar, "quad_upper": u_bar, "probes": s_used,
-            "lanczos_matvecs": total_matvecs}
+            "lanczos_matvecs": total_matvecs, "radau_excluded": total_radau_excluded}
 
 
 def _nystrom_precond(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, rank: int,

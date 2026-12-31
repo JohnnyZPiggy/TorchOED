@@ -48,27 +48,20 @@ def f_vals(R_list: list[np.ndarray], costs: np.ndarray, pi: np.ndarray) -> np.nd
 def oracle(xi: np.ndarray, R_list: list[np.ndarray], costs: np.ndarray, lp_data, eps: float):
     A_ub, b_ub0, A_eq, b_eq, bnds = lp_data
     K, D = len(R_list[0][0]), len(R_list)
-    b_ub = b_ub0.copy()
-    b_ub[2 * K] = 2.0 * eps
-    c_const, c_base = float(xi @ costs), np.zeros(2 * K + D)
-    c_base[K : K + D] = -xi
-    best_v, best_pi, best_e, non_opt = -float("inf"), None, 0, 0
-    w_row, all_ej = np.zeros(D), []
+    b_ub = b_ub0.copy(); b_ub[2 * K] = 2.0 * eps
+    c_const, c_base = float(xi @ costs), np.zeros(2 * K + D); c_base[K : K + D] = -xi
+    best_v, best_pi, best_e, non_opt, w_row, all_ej = -float("inf"), None, 0, 0, np.zeros(D), []
     for e, Re in enumerate(R_list):
         best_e_v = -float("inf")
         for a_ej in Re:
-            c_obj = c_base.copy()
-            c_obj[:K] = a_ej
+            c_obj = c_base.copy(); c_obj[:K] = a_ej
             res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bnds, method="highs")
             if res.status != 0:
-                non_opt += 1
-                continue
+                non_opt += 1; continue
             val, pi = float(-res.fun) + c_const - float(costs[e]), res.x[:K]
             all_ej.append((val, pi, e))
-            if val > best_e_v:
-                best_e_v = val
-            if val > best_v:
-                best_v, best_pi, best_e = val, pi, e
+            best_e_v = max(best_e_v, val)
+            if val > best_v: best_v, best_pi, best_e = val, pi, e
         w_row[e] = best_e_v
     return best_v, best_pi, best_e, w_row, all_ej, non_opt
 
@@ -88,17 +81,11 @@ def solve_pair(R_list: list[np.ndarray], costs: np.ndarray, lp_data, eps: float,
     non_opt, o3_viol, max_lu_gap = 0, 0, 0.0
     W_mat, pure_ej = np.zeros((D, D)), []
     for d in range(D):
-        e_d = np.zeros(D)
-        e_d[d] = 1.0
+        e_d = np.zeros(D); e_d[d] = 1.0
         _, _, _, w_row, all_ej, no = oracle(e_d, R_list, costs, lp_data, eps)
-        non_opt += no
-        W_mat[d], W_mat[d, d] = w_row, 0.0
-        pure_ej.append(all_ej)
-    g_pure_vec = W_mat.max(axis=1)
-    d_star = int(np.argmin(g_pure_vec))
-    g_pure = float(g_pure_vec[d_star])
-    h_star, _, no_h = solve_master([W_mat[:, e] for e in range(D)], D)
-    non_opt += no_h
+        non_opt += no; W_mat[d], W_mat[d, d] = w_row, 0.0; pure_ej.append(all_ej)
+    g_pure_vec = W_mat.max(axis=1); d_star = int(np.argmin(g_pure_vec)); g_pure = float(g_pure_vec[d_star])
+    h_star, _, no_h = solve_master([W_mat[:, e] for e in range(D)], D); non_opt += no_h
 
     act_vecs = [f_vals(R_list, costs, pi) - f_vals(R_list, costs, pi)[e]
                 for val, pi, e in pure_ej[d_star] if val >= g_pure - 1e-10]
@@ -118,20 +105,14 @@ def solve_pair(R_list: list[np.ndarray], costs: np.ndarray, lp_data, eps: float,
     xi_best, L, U, S_rows, iters = xi.copy(), 0.0, float("inf"), [], 0
     for it in range(1, cap + 1):
         iters = it
-        val, pi, e, _, _, no = oracle(xi, R_list, costs, lp_data, eps)
-        non_opt += no
-        if val < U:
-            U, xi_best = val, xi.copy()
+        val, pi, e, _, _, no = oracle(xi, R_list, costs, lp_data, eps); non_opt += no
+        if val < U: U, xi_best = val, xi.copy()
         max_lu_gap, o3_viol = max(max_lu_gap, L - U), o3_viol + int(L > U + 1e-12)
-        if U - L <= 1e-10:
-            break
-        fv = f_vals(R_list, costs, pi)
-        S_rows.append(fv - fv[e])
-        L, xi, no_m = solve_master(S_rows, D)
-        non_opt += no_m
+        if U - L <= 1e-10: break
+        fv = f_vals(R_list, costs, pi); S_rows.append(fv - fv[e])
+        L, xi, no_m = solve_master(S_rows, D); non_opt += no_m
         max_lu_gap, o3_viol = max(max_lu_gap, L - U), o3_viol + int(L > U + 1e-12)
-        if U - L <= 1e-10:
-            break
+        if U - L <= 1e-10: break
     return {
         "g_pure": g_pure, "g_star": U, "h_star": h_star, "xi_star": xi_best, "W": W_mat, "iters": iters,
         "cap_hit": int(U - L > 1e-10), "nomix_pred": nomix_pred, "non_opt": non_opt, "o3_viol": o3_viol, "max_lu_gap": max_lu_gap,

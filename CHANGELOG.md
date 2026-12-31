@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sensor_logdet_bounds`: add optional two-pass Gram–Schmidt reorthogonalisation intersected with the overlap-aware §356(b) bracket (`reorth=True`, `radau_excluded`; #2643, P8/L05).
 - `sensor_swap_search`: fixed-cardinality certified batch swap local search on `sensor_swap_bounds_batch` (§348, default `cg_tol=1e-8`; #2637, P8/L05).
 - `mixed_regret_design`: common-prior mixed-design minimax regret over a TV ball (§353 cutting plane; #2610, P13/L08).
 - `sensor_gap_bound`: add optional per-column safe screening (`screen=True`; §341(b), §351, #2593, P8/L04).

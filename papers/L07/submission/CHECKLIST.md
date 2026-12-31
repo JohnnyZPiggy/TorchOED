@@ -14,7 +14,7 @@
   - **Keywords:** 4–6 keywords (6 included in `submission/main.tex`).
 - **LaTeX class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}`, `\bibliographystyle{elsarticle-num}`).
 - **Measured page counts:**
-  - `papers/L07/submission/main.pdf` (`[preprint,12pt]`): **13 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt).
+  - `papers/L07/submission/main.pdf` (`[preprint,12pt]`): **14 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt).
   - Full technical version `papers/L07/main.pdf`: **17 pages** (0 undefined refs/citations; supplementary material).
 
 ## 2. Publication Route & Generative-AI Policy (checked 2026-12-27 UTC)

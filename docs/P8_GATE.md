@@ -352,3 +352,23 @@ Setting: A symmetric with certified spectrum in [l, u], 0 < l < u; W ∈ ℝ^{n�
 (f) Exact checks. A = diag(1, 4), W = e₂, z = (1, 1): K = 1 spans ℝ², f_t = f⁰_t = 1/((4 + t)(5 + t)), bracket = {log(5/4)}. Non-full-space: A = diag(1, 4, 2), W = e₂, z = (1, 1, 1): V = span{e₂, (e₁ + e₃)/√2}, T = diag(4, 3/2), r_W ≡ 0 ⇒ d_y = d_B = 0 and bracket = {log(5/4)} although r_z ≠ 0 (t = 0: R₀z = (2/3, 1/4, 2/3), r_z = (1/3, 0, −1/3)).
 
 (g) Verification. ARCHITECT VERIFICATION 2026-12-31: pointwise (b) on 2 000 float64 cases (n ≤ 30, s ≤ 4, K ≤ 20, κ ≤ 10⁴, additions and deletions, t ∈ {0, 0.1l, l, 10l, u}; 10 000 checks, stable block-Arnoldi basis with DGKS): 0 violations, E_t ⪰ 0 on all; 200 cases in 40-digit mpmath (600 checks): 0 violations; (d) integrands and (e) recomputed; (f) by hand and ∫dt/((4 + t)(5 + t)) = log(5/4) to 60 digits. ARCHITECT VERIFICATION: PASS.
+
+## §361 — Local resolvent bracket for zᵀ log(X) z from computed Lanczos arrays: signed centre, width quadratic in the weighted residual (PROVED / OBSERVED; [Math] #2615 Q1–Q3)
+
+Setting. X ⪰ I symmetric n × n, z ≠ 0, M = ‖z‖², τ = zᵀ log(X) z. Computed arrays V (n × k), symmetric T ≻ 0, with V e₁ = q = z/‖z‖ exactly; G = VᵀV, E = G − I (so e₁ᵀEe₁ = 0), R = XV − VT (= βv e_kᵀ + F), Ĝ = M e₁ᵀ log(T) e₁. For t ≥ 0 put u(t) = (T + tI)⁻¹e₁.
+
+(a) Signed-centre bracket (PROVED, exact arithmetic on the arrays). With C(t) = e₁ᵀE u − uᵀVᵀR u and B(t) = ‖R u‖²/(1 + t),
+  Ĝ − M ∫₀^∞ [C(t) + B(t)] dt ≤ τ ≤ Ĝ − M ∫₀^∞ C(t) dt.
+Proof: x = Vu satisfies (X + tI)x = q + Ru; completing the square gives qᵀ(X + tI)⁻¹q − e₁ᵀu = C(t) + (Ru)ᵀ(X + tI)⁻¹(Ru) with 0 ≤ (Ru)ᵀ(X + tI)⁻¹(Ru) ≤ B(t) since X ⪰ I; integrate against log X = ∫₀^∞ [(1 + t)⁻¹I − (X + tI)⁻¹] dt. Both integrals converge because e₁ᵀEe₁ = 0. No global ω‖T‖ term appears; ω need not be < 1. Width M ∫ B.
+
+(b) Closed form (PROVED). With T = Y diag(θ) Yᵀ, α = Yᵀe₁, g = Yᵀ(Ee₁), P = Yᵀ sym(VᵀR) Y, Q = Yᵀ RᵀR Y and I_{jl} = (log θ_j − log θ_l)/(θ_j − θ_l) (I_{jj} = 1/θ_j):
+  ∫ C = −Σ_j α_j g_j log θ_j − Σ_{j,l} α_j α_l P_{jl} I_{jl}  (uses Σ_j α_j g_j = e₁ᵀEe₁ = 0),
+  ∫ B ≤ Σ_{j,l} α_j α_l Q_{jl} I_{jl}  (drops (1 + t)⁻¹ ≤ 1 from a non-negative integrand; sound, slightly wider).
+
+(c) Norm-only form (PROVED). With d = ‖Ee₁‖, h = ‖Vᵀv‖, L_V = √(1 + ω), p(t) = Σ_j |α_j e_kᵀy_j|/(θ_j + t), s(t) = ‖u(t)‖, any θ₀ > 0, A(t) = d [Σ_j α_j²(θ_j − θ₀)²/((θ_j + t)²(θ₀ + t)²)]^{1/2}, D(t) = A(t) + s(t)[|β| h |e_kᵀu| + L_V φ s(t)], B̄(t) = (|β|‖v‖|e_kᵀu| + φ s(t))²/(1 + t): τ ∈ [Ĝ − M ∫(D + B̄), Ĝ + M ∫ D]. For exact Lanczos (E = 0, φ = 0, Vᵀv = 0, ‖v‖ = 1) it reduces to [Ĝ − Mβ² ∫ |e_kᵀu|²/(1 + t), Ĝ], hence to §356(a).
+
+(d) Rate (PROVED, conditional). Width ≤ M(|β|‖v‖ + φ)² ∫₀^∞ dt/((a + t)²(1 + t)) ≤ M(|β|‖v‖ + φ)²/a, a = λ_min(T): quadratic in the residual, independent of orthogonality. No unconditional Paige-type rate is claimed, and convergence of one Ritz pair alone does not make the weighted residual small.
+
+(e) Scope (CONDITIONAL). (a)–(c) are exact statements about the arrays. In float64, R, E, VᵀR and the closed forms are evaluated with rounding, and V e₁ = z/‖z‖ holds only to rounding (set e₁ᵀEe₁ = 0 explicitly); float64 brackets from (b) are CONDITIONAL until outward-rounded.
+
+(f) Verification. ARCHITECT VERIFICATION 2026-12-31: PASS. (a): 300 float64 plain-Lanczos runs without reorthogonalisation (n 3–8, spectra 1.001 + 10^U(−2, ≤ 6), k 2–2n, i.e. well past loss of orthogonality), with the arrays evaluated exactly at 40 digits (q = z/‖z‖ imposed, R absorbing the change) and the integrals by mpmath quadrature: 0 violations at 1e-30; median width 2.8e-24 and 4.2e-23 on the two seeds (max 756, on runs far past loss of orthogonality). (b), float64 on the §356(c) example (rank-8 X = I + H, n = 1 000, Rademacher z, H in [1, 10]): k = 9, 10, 12, 20, 40 with ω = 3e-12 … 4: width ≤ 7.4e-21 against the tolerance 1.89e-8 (the §356(b) global term is 6.6e-8 … 8.8e4); computed centre − τ ≤ 1.2e-12. Q3 witness (n = k = 2, X = T = diag(1, 10), V = diag(1, 5/4), β = 0, F = 0): XV = VT exactly, ω = 9/16, Ee₁ = 0 ⇒ width 0 while §356(b) is strictly wide; checked by hand. Q2 accepted as the conditional rate (d) only.

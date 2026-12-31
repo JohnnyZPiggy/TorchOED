@@ -1,4 +1,4 @@
-"""P13 / L08 probe: §353 common-prior mixed-design regret on frozen K = 3 instances (#2600)."""
+"""P13 / L08 probe: §353 common-prior mixed-design regret on frozen K = 3 instances (#2600 + A1)."""
 from __future__ import annotations
 
 import importlib.util, json, platform, random, subprocess, sys, time
@@ -133,9 +133,8 @@ def solve_pair(R_list: list[np.ndarray], costs: np.ndarray, lp_data, eps: float,
         if U - L <= 1e-10:
             break
     return {
-        "g_pure": g_pure, "g_star": U, "h_star": h_star, "xi_star": xi_best, "iters": iters,
-        "cap_hit": int(U - L > 1e-10), "nomix_pred": nomix_pred,
-        "non_opt": non_opt, "o3_viol": o3_viol, "max_lu_gap": max_lu_gap,
+        "g_pure": g_pure, "g_star": U, "h_star": h_star, "xi_star": xi_best, "W": W_mat, "iters": iters,
+        "cap_hit": int(U - L > 1e-10), "nomix_pred": nomix_pred, "non_opt": non_opt, "o3_viol": o3_viol, "max_lu_gap": max_lu_gap,
     }
 
 
@@ -167,13 +166,15 @@ def summarize(recs: list[dict]) -> dict:
     pos = [r for r in recs if r["g_pure"] > 1e-9]
     gs = [(r["g_pure"] - r["g_star"]) / r["g_pure"] for r in pos]
     hs = [(r["h_star"] - r["g_star"]) / r["h_star"] for r in recs if r["h_star"] > 1e-9]
+    n_mat = sum(int(g >= 0.05) for g in gs)
     agree = sum(int(r["nomix_pred"] == (r["g_pure"] <= 1e-9 or (r["g_pure"] - r["g_star"]) / r["g_pure"] <= 1e-9)) for r in recs)
     its = [r["iters"] for r in recs]
     return {
-        "n_pairs": len(recs), "n_pos": len(pos), "n_g_ge_005": sum(int(g >= 0.05) for g in gs),
-        "frac_g_ge_005": sum(int(g >= 0.05) for g in gs) / len(pos) if pos else 0.0,
+        "n_pairs": len(recs), "n_pos": len(pos), "n_g_ge_005": n_mat,
+        "frac_g_ge_005": n_mat / len(pos) if pos else 0.0, "frac_g_ge_005_all": n_mat / len(recs) if recs else 0.0,
         "median_g": float(np.median(gs)) if gs else 0.0, "max_g": float(max(gs)) if gs else 0.0,
-        "median_h_gain": float(np.median(hs)) if hs else 0.0,
+        "median_h_gain": float(np.median(hs)) if hs else 0.0, "max_h_gain": float(max(hs)) if hs else 0.0,
+        "n_h_strict": sum(int(r["h_star"] - r["g_star"] > 1e-9) for r in recs),
         "frac_nomix_pred": sum(int(r["nomix_pred"]) for r in recs) / len(recs) if recs else 0.0,
         "nomix_agree_frac": agree / len(recs) if recs else 0.0, "nomix_disagree": len(recs) - agree,
         "iters_median": float(np.median(its)) if its else 0.0, "iters_max": int(max(its)) if its else 0,
@@ -183,7 +184,8 @@ def summarize(recs: list[dict]) -> dict:
 
 def run_suite(n_inst: int, seed_base: int, three_design: bool, grid: np.ndarray | None = None):
     all_recs, by_eps = [], {e: [] for e in RADII}
-    o2_rows, non_opt, o3_viol, max_lu_gap, pair_idx = [], 0, 0, 0.0, 0
+    o2_rows, w3_rows, non_opt, o3_viol, max_lu_gap, pair_idx = [], [], 0, 0, 0.0, 0
+    o4_max_dev, o4_viol, mat_seeds = 0.0, 0, set()
     for i in range(n_inst):
         rng = random.Random(seed_base + i)
         L, p, P1, P2, c1, c2 = rand_instance(rng, 3)
@@ -196,36 +198,47 @@ def run_suite(n_inst: int, seed_base: int, three_design: bool, grid: np.ndarray 
         for eps in RADII:
             r = solve_pair(R_list, costs, lp_data, eps)
             non_opt, o3_viol, max_lu_gap = non_opt + r["non_opt"], o3_viol + r["o3_viol"], max(max_lu_gap, r["max_lu_gap"])
+            if not three_design:
+                a, b = float(r["W"][0, 1]), float(r["W"][1, 0])
+                g_cf, gp_cf = (a * b / (a + b), min(a, b)) if (a > 0.0 and b > 0.0) else (0.0, 0.0)
+                for val, ref in ((r["g_star"], g_cf), (r["h_star"], g_cf), (r["g_pure"], gp_cf)):
+                    dev = abs(val - ref)
+                    o4_max_dev = max(o4_max_dev, dev)
+                    o4_viol += int(dev > 1e-9 * max(1.0, abs(ref)))
+            else:
+                w3_rows.append({"seed": seed_base + i, "eps": eps, "W": [[round(float(x), 12) for x in row] for row in r["W"]]})
             if grid is not None and pair_idx < 20:
                 gv = grid_eval_g(r["xi_star"], R_list, costs, p, eps, grid)
                 diff = r["g_star"] - gv
                 o2_rows.append({"idx": pair_idx, "inst": i, "eps": eps, "lp": r["g_star"], "grid": gv, "diff": diff,
                                 "ok": (-1e-12 <= diff) and (diff <= 1e-2 * max(1.0, r["g_star"]))})
+            if r["g_pure"] > 1e-9 and (r["g_pure"] - r["g_star"]) / r["g_pure"] >= 0.05:
+                mat_seeds.add(seed_base + i)
             pair_idx += 1
             rec = {k: r[k] for k in ("g_pure", "g_star", "h_star", "iters", "cap_hit", "nomix_pred")}
             all_recs.append(rec)
             by_eps[eps].append(rec)
-    return {"overall": summarize(all_recs), "by_eps": {f"{e:.1f}": summarize(by_eps[e]) for e in RADII},
-            "non_opt": non_opt, "o3_viol": o3_viol, "max_lu_gap": max_lu_gap, "o2_rows": o2_rows}
+    ov = summarize(all_recs)
+    ov["n_material_seeds"], ov["n_seeds"] = len(mat_seeds), n_inst
+    return {"overall": ov, "by_eps": {f"{e:.1f}": summarize(by_eps[e]) for e in RADII}, "non_opt": non_opt,
+            "o3_viol": o3_viol, "max_lu_gap": max_lu_gap, "o2_rows": o2_rows, "o4_max_dev": o4_max_dev,
+            "o4_viol": o4_viol, "w3_rows": w3_rows}
 
 
 def main():
     t0, c0 = time.perf_counter(), time.process_time()
     o1 = run_o1()
-    print(f"[O1] pass={o1['pass']} g_err={o1['g_err']:.2e} h_err={o1['h_err']:.2e} xi_err={o1['xi_err']:.2e}", flush=True)
     grid = np.array([[i / 400, j / 400, (400 - i - j) / 400] for i in range(401) for j in range(401 - i)])
     s2 = run_suite(150, 34400, False, grid)
-    print(f"[2d] frac={s2['overall']['frac_g_ge_005']:.4f} med_g={s2['overall']['median_g']:.4f} max_g={s2['overall']['max_g']:.4f} agree={s2['overall']['nomix_agree_frac']:.4f}", flush=True)
     s3 = run_suite(50, 36000, True, None)
-    print(f"[3d] frac={s3['overall']['frac_g_ge_005']:.4f} med_g={s3['overall']['median_g']:.4f} max_g={s3['overall']['max_g']:.4f} agree={s3['overall']['nomix_agree_frac']:.4f}", flush=True)
-
     o2 = {"pass": all(r["ok"] for r in s2["o2_rows"]) and len(s2["o2_rows"]) == 20, "n": len(s2["o2_rows"]),
           "min_diff": min(r["diff"] for r in s2["o2_rows"]),
           "max_rel_diff": max(r["diff"] / max(1.0, r["lp"]) for r in s2["o2_rows"]), "rows": s2["o2_rows"]}
     o3 = {"pass": (s2["o3_viol"] + s3["o3_viol"] == 0 and s2["non_opt"] + s3["non_opt"] == 0),
           "lu_violations": s2["o3_viol"] + s3["o3_viol"], "max_lu_gap": max(s2["max_lu_gap"], s3["max_lu_gap"]),
           "non_opt": s2["non_opt"] + s3["non_opt"], "cap_hits": s2["overall"]["cap_hits"] + s3["overall"]["cap_hits"]}
-    ok = o1["pass"] and o2["pass"] and o3["pass"]
+    o4 = {"pass": s2["o4_viol"] == 0, "violations": s2["o4_viol"], "max_dev": s2["o4_max_dev"]}
+    ok = o1["pass"] and o2["pass"] and o3["pass"] and o4["pass"]
     lbl = lambda f: "FAIL" if not ok else ("MIXING-MATTERS" if f >= 0.10 else ("MIXING-RARE" if f > 0.0 else "MIXING-ABSENT"))
     dec2, dec3 = lbl(s2["overall"]["frac_g_ge_005"]), lbl(s3["overall"]["frac_g_ge_005"])
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -235,12 +248,13 @@ def main():
                  "torch": torch.__version__, "scipy": scipy.__version__},
         "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
         "seeds": {"frozen_2design": "34400..34549", "extension_3design": "36000..36049"},
-        "oracles": {"O1": o1, "O2": o2, "O3": o3}, "decision": dec2, "decision_3design": dec3,
+        "oracles": {"O1": o1, "O2": o2, "O3": o3, "O4": o4}, "decision": dec2, "decision_3design": dec3,
         "frozen_2design": {"overall": s2["overall"], "by_eps": s2["by_eps"]},
-        "extension_3design": {"overall": s3["overall"], "by_eps": s3["by_eps"]},
+        "extension_3design": {"overall": s3["overall"], "by_eps": s3["by_eps"], "W_matrices": s3["w3_rows"]},
     }
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"Done decision={dec2} (3d={dec3}) O1={o1['pass']} O2={o2['pass']} O3={o3['pass']} wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
+    print(f"Done dec={dec2} (3d={dec3}) O1={o1['pass']} O2={o2['pass']} O3={o3['pass']} O4={o4['pass']}({o4['max_dev']:.2e}) "
+          f"seeds={s2['overall']['n_material_seeds']}/150 wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
 
 
 if __name__ == "__main__":

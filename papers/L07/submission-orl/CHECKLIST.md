@@ -14,7 +14,7 @@
     - *Conditional binary64 ratios above 1 - 1e-6 on a structured p = 2, m = 10^6 benchmark.* (85 chars)
 - **LaTeX class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}`, `\bibliographystyle{elsarticle-num}`).
 - **Measured page counts:**
-  - `papers/L07/submission-orl/main.pdf` (`[preprint,12pt]`): **10 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt).
+  - `papers/L07/submission-orl/main.pdf` (`[preprint,12pt]`): **13 pages** (0 undefined refs/citations, 0 overfull boxes > 5pt).
   - Published-page estimate (`[final,5p,times,twocolumn]` test build): **5 pages** (≤ 8 journal-page limit; 0 undefined, 0 overfull > 5pt).
   - Full technical version `papers/L07/main.pdf`: **17 pages** (unchanged; online appendix / supplementary material).
 

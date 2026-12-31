@@ -23,25 +23,6 @@ def branch_tuples(s: int, n: int) -> list[tuple[int, ...]]:
     return [(c0, c1) for c0 in range(n + 1) for c1 in range(n - c0 + 1)]
 
 
-def eval_phi_grad(F: torch.Tensor, eta: torch.Tensor, lam: torch.Tensor):
-    p = float(F.shape[1])
-    M = torch.einsum("blm,mp,mq->blpq", eta, F, F)
-    M = 0.5 * (M + M.transpose(-1, -2))
-    Lchol, info = torch.linalg.cholesky_ex(M)
-    ok = info == 0
-    if not bool(ok.all()):
-        eye = torch.eye(F.shape[1], dtype=F.dtype, device=F.device)
-        Lchol = torch.linalg.cholesky(torch.where(ok[..., None, None], M, eye))
-    Minv = torch.cholesky_inverse(Lchol)
-    FM = torch.einsum("mp,blpq->blmq", F, Minv)
-    d, a = (FM * F[None, None, :, :]).sum(dim=-1), FM.square().sum(dim=-1)
-    tr_minv = Minv.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
-    ell_1 = 2.0 * Lchol.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1) / p
-    phi = torch.where(ok, lam * ell_1 + (1.0 - lam) * (-tr_minv.log()), torch.full_like(ell_1, -float("inf")))
-    grad = lam.unsqueeze(-1) * (d / p) + (1.0 - lam).unsqueeze(-1) * (a / tr_minv.unsqueeze(-1))
-    return phi, grad, ok
-
-
 def solve_branches_fw(F: torch.Tensor, n: int, s: int, branches: list[tuple[int, ...]],
                       parent_h: dict[tuple[int, ...], torch.Tensor] | None):
     m, p, L, lam = F.shape[0], F.shape[1], int(LAMS_41.numel()), LAMS_41.unsqueeze(0)
@@ -69,12 +50,22 @@ def solve_branches_fw(F: torch.Tensor, n: int, s: int, branches: list[tuple[int,
     B = len(free_branches)
     eta = torch.stack(free_etas, dim=0).unsqueeze(1).expand(B, L, m).clone()
     fm_t = torch.tensor(free_masses, dtype=torch.float64)[:, None]
+    FF = torch.einsum("mp,mq->mpq", F, F)
     active = torch.ones((B, L), dtype=torch.bool)
     best_h = torch.full((B, L), float("inf"), dtype=torch.float64)
     last_gap = torch.full((B, L), float("inf"), dtype=torch.float64)
     total_iters = 0
-    for _ in range(MAX_FW_ITERS):
-        phi, grad, _ = eval_phi_grad(F, eta, lam)
+
+    for t in range(MAX_FW_ITERS):
+        M = torch.einsum("blm,mpq->blpq", eta, FF)
+        M = 0.5 * (M + M.transpose(-1, -2))
+        Lc = torch.linalg.cholesky(M)
+        Minv = torch.cholesky_inverse(Lc)
+        FM = torch.einsum("mp,blpq->blmq", F, Minv)
+        d, a = (FM * F).sum(dim=-1), FM.square().sum(dim=-1)
+        tr = Minv.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
+        phi = lam * (2.0 * Lc.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1) / float(p)) + (1.0 - lam) * (-tr.log())
+        grad = lam.unsqueeze(-1) * (d / float(p)) + (1.0 - lam).unsqueeze(-1) * (a / tr.unsqueeze(-1))
         g_free = grad[:, :, s:]
         best_j = torch.argmax(g_free, dim=-1)
         g_max = g_free.gather(-1, best_j.unsqueeze(-1)).squeeze(-1)
@@ -84,15 +75,10 @@ def solve_branches_fw(F: torch.Tensor, n: int, s: int, branches: list[tuple[int,
         active = active & (gap > FW_TOL)
         total_iters += int(active.sum().item())
         if not bool(active.any()): break
-        d_vec = torch.zeros_like(eta); d_vec[:, :, s:] = -eta[:, :, s:]
-        d_vec[:, :, s:].scatter_add_(-1, best_j.unsqueeze(-1), fm_t.unsqueeze(-1).expand(B, L, 1))
-        lo, hi = torch.zeros((B, L), dtype=torch.float64), torch.ones((B, L), dtype=torch.float64)
-        for _ in range(14):
-            mid = 0.5 * (lo + hi)
-            _, gm, okm = eval_phi_grad(F, eta + mid.unsqueeze(-1) * d_vec, lam)
-            move_lo = okm & ((gm * d_vec).sum(dim=-1) > 0.0)
-            lo, hi = torch.where(move_lo, mid, lo), torch.where(move_lo, hi, mid)
-        eta = eta + torch.where(active, lo, torch.zeros_like(lo)).unsqueeze(-1) * d_vec
+        st = 0.5 if t == 0 else 2.0 / float(t + 2)
+        step = active.to(torch.float64) * st
+        eta[:, :, s:] = eta[:, :, s:] * (1.0 - step.unsqueeze(-1))
+        eta[:, :, s:].scatter_add_(-1, best_j.unsqueeze(-1), (step * fm_t).unsqueeze(-1))
 
     for bi, c_b in enumerate(free_branches):
         h_map[c_b] = torch.minimum(best_h[bi], parent_h[c_b[:-1]]) if parent_h is not None else best_h[bi]

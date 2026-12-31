@@ -1,4 +1,5 @@
 """Relaxed D-optimal sensor placement via small-side log-det (§198 (a))."""
+from collections.abc import Callable
 import torch
 
 
@@ -644,10 +645,17 @@ def sensor_swap_bounds_batch(
 
 
 def sensor_swap_search(
-    U: torch.Tensor, weights: torch.Tensor, propose, *, max_steps: int,
-    sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000,
-    precond_rank: int = 0, generator: torch.Generator | None = None,
-) -> dict:
+    U: torch.Tensor,
+    weights: torch.Tensor,
+    propose: Callable[[torch.Tensor, int], tuple[torch.Tensor, torch.Tensor]],
+    *,
+    max_steps: int,
+    sigma: float = 1.0,
+    cg_tol: float = 1e-8,
+    cg_max_iter: int = 1000,
+    precond_rank: int = 0,
+    generator: torch.Generator | None = None,
+) -> dict[str, torch.Tensor | list[tuple[torch.Tensor, torch.Tensor]] | float | int | str]:
     """Fixed-cardinality certified swap local search via sensor_swap_bounds_batch (§348; float64 bounds, not interval certificates).
 
     Preserves the initial selection budget k = 1^T w at every accepted step and guarantees

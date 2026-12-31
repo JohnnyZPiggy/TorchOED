@@ -301,7 +301,7 @@ Matrix-free batched-CG positive-split capacitance bracket for the swap log-deter
 
 Shared-base Woodbury brackets for a batch of swaps from one block (P)CG solve (`docs/P8_GATE.md` §348; optional Nyström PCG via `precond_rank`; float64 bounds, not interval certificates). Returns `lower`, `upper`, `certified`, `cg_iterations`, `matvecs`, `columns` and `max_residual`.
 
-`sensor_swap_search(U: torch.Tensor, weights: torch.Tensor, propose, *, max_steps: int, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000, precond_rank: int = 0, generator: torch.Generator | None = None) -> dict`
+`sensor_swap_search(U: torch.Tensor, weights: torch.Tensor, propose: Callable[[torch.Tensor, int], tuple[torch.Tensor, torch.Tensor]], *, max_steps: int, sigma: float = 1.0, cg_tol: float = 1e-8, cg_max_iter: int = 1000, precond_rank: int = 0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | list[tuple[torch.Tensor, torch.Tensor]] | float | int | str]`
 
 Fixed-cardinality certified batch swap local search on `sensor_swap_bounds_batch` (`docs/P8_GATE.md` §348; float64 bounds, not interval certificates; use `cg_tol <= 1e-8` for search). Returns `weights`, `accepted`, `lower_gains`, `gain_lower`, `steps`, `stop_reason`, `matvecs` and `certified_frac`.
 

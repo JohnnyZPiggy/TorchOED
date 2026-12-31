@@ -1,5 +1,7 @@
 """Weighted-compound and epsilon-constraint D/A/I approximate designs (docs/P15_GATE.md §257)."""
 
+from collections.abc import Callable
+
 import torch
 
 
@@ -546,7 +548,9 @@ def integer_front_bound(
             "points": torch.tensor(nd, dtype=torch.float64, device=objectives.device)}
 
 
-def sandwich_front_bound(oracle, *, max_queries: int = 64, tol: float = 0.0) -> dict[str, torch.Tensor | float | int]:
+def sandwich_front_bound(
+    oracle: Callable[[float], tuple[float, torch.Tensor]], *, max_queries: int = 64, tol: float = 0.0,
+) -> dict[str, torch.Tensor | float | int]:
     """§340 (e) sandwich weight selection (float64, not outward-rounded); ``delta`` is §271 (c) for the queried points.
     By §343 (a) no transcript-only certificate forces extreme-supported coverage to 0 under inexact uppers.
     ``gap`` bounds δ − δ([0, 1], points) by §340 (a)/(c) in real arithmetic, not the hull-limit gap δ − δ_true."""

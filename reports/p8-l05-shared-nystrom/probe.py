@@ -1,15 +1,8 @@
 """P8 / L05 probe: exact-rank Nystrom preconditioning inside shared-base §348 swap solve (#2585)."""
 from __future__ import annotations
 
-import importlib.util
-import json
-import platform
-import statistics
-import subprocess
-import sys
-import time
+import importlib.util, json, platform, statistics, subprocess, sys, time
 from pathlib import Path
-
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,8 +11,7 @@ EPS_LIST, N_SWAPS, MAX_ITER = (0.5, 0.1), 49, 2000
 
 def load_mod(name: str, rel_path: str):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel_path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     return mod
 
 
@@ -33,24 +25,16 @@ def run_shared_pcg(U_S, inv_s2, Z, swap_meta, precond, block_bracket_348, bname,
     snap, o1_max_err, o1_fail = {}, 0.0, None
 
     for t in range(1, MAX_ITER + 1):
-        AP = apply_a0(P_dir)
-        pAp = (P_dir * AP).sum(dim=0)
+        AP = apply_a0(P_dir); pAp = (P_dir * AP).sum(dim=0)
         alpha = torch.where(pAp > 0.0, rz / pAp.clamp_min(1e-300), 0.0)
-        X = X + P_dir * alpha.unsqueeze(0)
-        R_cg = R_cg - AP * alpha.unsqueeze(0)
-        Zp = apply_pinv_fn(R_cg, precond)
-        rz_new = (R_cg * Zp).sum(dim=0)
+        X, R_cg = X + P_dir * alpha.unsqueeze(0), R_cg - AP * alpha.unsqueeze(0)
+        Zp = apply_pinv_fn(R_cg, precond); rz_new = (R_cg * Zp).sum(dim=0)
         P_dir = Zp + P_dir * torch.where(rz > 0.0, rz_new / rz.clamp_min(1e-300), 0.0).unsqueeze(0)
         rz = rz_new
 
-        AX = apply_a0(X)
-        E = Z - AX
-        ZtX = Z.T @ X
-        C = ZtX + ZtX.T - X.T @ AX
-        C = 0.5 * (C + C.T)
-        EtE = E.T @ E
-        EtE = 0.5 * (EtE + EtE.T)
-        U_all = C + EtE
+        AX = apply_a0(X); E = Z - AX; ZtX = Z.T @ X
+        C = ZtX + ZtX.T - X.T @ AX; C = 0.5 * (C + C.T)
+        EtE = E.T @ E; EtE = 0.5 * (EtE + EtE.T); U_all = C + EtE
 
         b_t, w_t = [], []
         for idx_s, (j, ii, io, t_in, t_out, truth) in enumerate(swap_meta):
@@ -125,22 +109,16 @@ def main():
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
             out_i = sel[torch.randperm(k_sel, generator=g)[:4]].tolist()
             in_i = unsel[torch.randperm(m - k_sel, generator=g)[:4]].tolist()
-            swaps.append((j, out_i, in_i))
-            col_set.update(out_i)
-            col_set.update(in_i)
-        P_cols = sorted(col_set)
-        p = len(P_cols)
-        pos = {c: idx for idx, c in enumerate(P_cols)}
+            swaps.append((j, out_i, in_i)); col_set.update(out_i); col_set.update(in_i)
+        P_cols = sorted(col_set); p = len(P_cols); pos = {c: idx for idx, c in enumerate(P_cols)}
         Z = U[:, P_cols] * scale
 
         swap_meta = []
         for j, out_i, in_i in swaps:
             ii, io = torch.tensor([pos[c] for c in in_i]), torch.tensor([pos[c] for c in out_i])
             W_j, V_j = U[:, out_i] * scale, U[:, in_i] * scale
-            A_j = A0 - W_j @ W_j.T
-            L_Aj = torch.linalg.cholesky(0.5 * (A_j + A_j.T))
-            G_in = V_j.T @ torch.cholesky_solve(V_j, L_Aj)
-            G_out = W_j.T @ torch.cholesky_solve(W_j, L_Aj)
+            A_j = A0 - W_j @ W_j.T; L_Aj = torch.linalg.cholesky(0.5 * (A_j + A_j.T))
+            G_in, G_out = V_j.T @ torch.cholesky_solve(V_j, L_Aj), W_j.T @ torch.cholesky_solve(W_j, L_Aj)
             t_in = float(torch.linalg.slogdet(torch.eye(4, dtype=torch.float64) + G_in).logabsdet)
             t_out = float(torch.linalg.slogdet(torch.eye(4, dtype=torch.float64) + G_out).logabsdet)
             swap_meta.append((j, ii, io, t_in, t_out, t_in - t_out))

@@ -1,7 +1,6 @@
 """P8 / L05 probe: two-stage §358 block-Krylov swap brackets vs adaptive §337 Radau (#2628)."""
 from __future__ import annotations
-
-import importlib.util, json, math, platform, statistics, subprocess, sys, time
+import importlib.util, json, math, platform, statistics, subprocess, time
 from pathlib import Path
 import torch
 
@@ -9,7 +8,6 @@ ROOT = Path(__file__).resolve().parents[2]
 def _load(name: str, rel: str):
     s = importlib.util.spec_from_file_location(name, ROOT / rel)
     m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-
 make_base = _load("lr2527", "reports/p8-l05-lowrank-differences/probe.py").make_base
 radau_mod = _load("rad2527", "reports/p8-l05-radau-brackets/probe.py")
 EPS_LIST, N_NEIGHBORS, N_PROBES, PROBE_SEED = (0.5, 0.1), 49, 16, 33700
@@ -17,13 +15,9 @@ CHECKPOINTS = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64)
 
 def gl_nodes(n_nodes: int) -> tuple[torch.Tensor, torch.Tensor]:
     i = torch.arange(1, n_nodes, dtype=torch.float64)
-    off = i / torch.sqrt(4.0 * i * i - 1.0)
-    ev, V = torch.linalg.eigh(torch.diag(off, 1) + torch.diag(off, -1))
-    x = 0.5 * (ev + 1.0); wx = V[0].square()
-    return (1.0 - x) / x, wx / (x * x)
-
-T64, W64 = gl_nodes(64)
-T128, W128 = gl_nodes(128)
+    ev, V = torch.linalg.eigh(torch.diag(i / torch.sqrt(4.0 * i * i - 1.0), 1) + torch.diag(i / torch.sqrt(4.0 * i * i - 1.0), -1))
+    x = 0.5 * (ev + 1.0); return (1.0 - x) / x, V[0].square() / (x * x)
+T64, W64 = gl_nodes(64); T128, W128 = gl_nodes(128)
 
 def _orthonorm_cols(X: torch.Tensor, V: torch.Tensor | None, ref_norms: torch.Tensor) -> torch.Tensor:
     cols = []
@@ -67,12 +61,10 @@ def eval_bracket(T: torch.Tensor, B_R: torch.Tensor, z_V: torch.Tensor, W_V: tor
     ey, eB = 2.0 * g_t * h_t * dy, (g_t * g_t) * (h_t * h_t) * dB
     e_t = ey + eB
     e_ap = torch.where(dy_ap <= dy_res, ey, 0.0) + torch.where(dB_ap <= dB_res, eB, 0.0)
-    int_lo = I0 - float((torch.minimum(f0, e_t) * w_nodes).sum())
-    int_hi = I0 + float((e_t * w_nodes).sum())
+    int_lo, int_hi = I0 - float((torch.minimum(f0, e_t) * w_nodes).sum()), I0 + float((e_t * w_nodes).sum())
     int_e, int_e_ap = float((e_t * w_nodes).sum()), float((e_ap * w_nodes).sum())
     sh_ap = (int_e_ap / int_e) if int_e > 0.0 else 0.0
-    if sigma == 1: return int_lo, int_hi, sh_ap, 1.0 - sh_ap
-    return -int_hi, -int_lo, sh_ap, 1.0 - sh_ap
+    return (int_lo, int_hi, sh_ap, 1.0 - sh_ap) if sigma == 1 else (-int_hi, -int_lo, sh_ap, 1.0 - sh_ap)
 
 def run_stage(matvec, z: torch.Tensor, W: torch.Tensor, sigma: int, l: float, u: float,
               etas: tuple[float, ...], check_t: tuple[float, ...] | None = None):
@@ -106,22 +98,20 @@ def run_stage(matvec, z: torch.Tensor, W: torch.Tensor, sigma: int, l: float, u:
                     qdisc = max(abs(lo - lo128), abs(hi - hi128))
                     out[eta] = {"K": K, "lo": lo, "hi": hi, "width": width, "stopped": bool(width <= eta or exact_done),
                                 "qdisc": qdisc, "sh_ap": sh_ap, "sh_res": sh_res, "b": b}
-            if len(out) == len(etas) or exact_done:
-                for eta in etas: out.setdefault(eta, out[next(iter(out))])
-                return out, o3_rec
+            if len(out) == len(etas) or exact_done: return out, o3_rec
         if Q_next.shape[1] > 0: V = torch.cat([V, Q_next], dim=1)
         Q = Q_next
     return out, o3_rec
 
 def oracle_o2() -> dict:
-    ref = math.log(5.0 / 4.0); errs = []
+    ref = math.log(5.0 / 4.0); errs = []; ks = []
     for diag_v in ([1.0, 4.0], [1.0, 4.0, 2.0]):
         A = torch.diag(torch.tensor(diag_v, dtype=torch.float64))
         W = torch.zeros((len(diag_v), 1), dtype=torch.float64); W[1, 0] = 1.0
         z = torch.ones(len(diag_v), dtype=torch.float64)
         res, _ = run_stage(lambda Q, A=A: A @ Q, z, W, +1, 1.0, 4.0, (1e-12,))
-        r = res[1e-12]; errs.append(max(abs(r["lo"] - ref), abs(r["hi"] - ref)))
-    return {"pass": max(errs) <= 1e-12, "max_err": max(errs), "errs": errs}
+        r = res[1e-12]; errs.append(max(abs(r["lo"] - ref), abs(r["hi"] - ref))); ks.append(r["K"])
+    return {"pass": max(errs) <= 1e-12 and all(k == 1 for k in ks), "max_err": max(errs), "errs": errs, "K": ks}
 
 def check_o3_pointwise(X: torch.Tensor, W: torch.Tensor, z: torch.Tensor, sigma: int, l: float, u: float, rec) -> float:
     T, B_R, z_V, W_V, m_last, K, M, b = rec; ev, U_T = torch.linalg.eigh(0.5 * (T + T.T))
@@ -165,8 +155,7 @@ def main():
         base_kA_once = {e: sum(radau_mod.eval_from_tridiag(A_lan[p][0], A_lan[p][1], 1.0, u_A, float(n), etas)[e / 16.0]["K"] for p in range(N_PROBES)) for e in EPS_LIST}
         acc = {e: {"mv": [], "stopped": 0, "sh_ap": [], "sh_res": [], "b_del": [], "b_add": [], "kQ_sum": 0, "kA_sum": 0} for e in EPS_LIST}
         mv_A = lambda Q, Ua=U_A: Q + inv_s2 * (Ua @ (Ua.T @ Q))
-        n_swaps = N_NEIGHBORS; l2_t0 = time.perf_counter()
-        for j in range(1, n_swaps + 1):
+        for j in range(1, N_NEIGHBORS + 1):
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
             out_i, in_i = sel[torch.randperm(k_sel, generator=g)[:4]], unsel[torch.randperm(m - k_sel, generator=g)[:4]]
             w_C = w0.clone(); w_C[out_i] = 0.0; w_Q = w_C.clone(); w_Q[in_i] = 1.0
@@ -208,24 +197,21 @@ def main():
             rows.append({"base": bname, "eps": e, "n_pairs": len(st["mv"]), "stopped": st["stopped"],
                          "mv_bk_median": statistics.median(st["mv"]), "mv_bk_max": max(st["mv"]), "mv_bk_total": tot_bk,
                          "baseline_i_reported": b_i, "baseline_i_recomp": st["kA_sum"] + st["kQ_sum"], "baseline_ii_amortised": b_ii,
-                         "ratio_to_i": tot_bk / b_i, "ratio_to_ii": tot_bk / b_ii,
-                         "share_apriori_median": statistics.median(st["sh_ap"]), "share_residual_median": statistics.median(st["sh_res"]),
-                         "b_del_median": statistics.median(st["b_del"]), "b_add_median": statistics.median(st["b_add"])})
+                         "ratio_to_i": tot_bk / b_i, "ratio_to_ii": tot_bk / b_ii, "share_apriori_median": statistics.median(st["sh_ap"]),
+                         "share_residual_median": statistics.median(st["sh_res"]), "b_del_median": statistics.median(st["b_del"]),
+                         "b_add_median": statistics.median(st["b_add"])})
     l2_rows = [r for r in rows if r["base"] == "L2"]
-    oracles_ok = (o1_viols == 0 and o2["pass"] and o3_max_excess <= 1e-9)
-    if oracles_ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 0.5 for r in l2_rows): decision = "BK-GO"
-    elif oracles_ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 1.0 for r in l2_rows): decision = "BK-COMPETITIVE"
-    else: decision = "BK-NO-GO"
+    ok = (o1_viols == 0 and o2["pass"] and o3_max_excess <= 1e-9)
+    decision = ("BK-GO" if ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 0.5 for r in l2_rows)
+                else "BK-COMPETITIVE" if ok and all(r["stopped"] == r["n_pairs"] and r["ratio_to_ii"] <= 1.0 for r in l2_rows)
+                else "BK-NO-GO")
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     out = {"git_sha": sha, "host": {"os": platform.platform(), "cpu": platform.processor(), "python": platform.python_version(), "torch": torch.__version__},
            "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
            "seeds": {"probes": PROBE_SEED, "swaps": "100000 + 10000*f + 1000*q + j (r=4, j=1..49)"},
-           "oracles": {"O1_violations": o1_viols, "O1_max_err": o1_max_err, "O2": o2,
-                       "O3_checked_pairs": o3_checked, "O3_max_rel_excess": o3_max_excess, "O3_pass": bool(o3_max_excess <= 1e-9),
-                       "max_quad_disc_64_vs_128": max_qdisc},
+           "oracles": {"O1_violations": o1_viols, "O1_max_err": o1_max_err, "O2": o2, "O3_checked_pairs": o3_checked,
+                       "O3_max_rel_excess": o3_max_excess, "O3_pass": bool(o3_max_excess <= 1e-9), "max_quad_disc_64_vs_128": max_qdisc},
            "decision": decision, "rows": rows}
     (Path(__file__).resolve().parent / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"Decision: {decision} | O1={o1_viols} O2={o2['pass']} O3={o3_max_excess:.2e} qdisc={max_qdisc:.2e} | wall={out['wall_sec']}s cpu={out['cpu_sec']}s")
-
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__": main()

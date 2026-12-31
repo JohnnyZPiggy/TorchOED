@@ -3887,6 +3887,16 @@
    "cg_max_iter",
    "KEYWORD_ONLY",
    "1000"
+  ],
+  [
+   "precond_rank",
+   "KEYWORD_ONLY",
+   "0"
+  ],
+  [
+   "generator",
+   "KEYWORD_ONLY",
+   "None"
   ]
  ],
  "sensor_logdet_bounds": [

@@ -341,35 +341,91 @@ def sensor_logdet_bounds(U: torch.Tensor, weights: torch.Tensor, *, sigma: float
             "lanczos_matvecs": total_matvecs}
 
 
+def _nystrom_precond(U: torch.Tensor, w_col: torch.Tensor, inv_s2: float, rank: int,
+                     generator: torch.Generator | None) -> tuple[torch.Tensor, torch.Tensor] | None:
+    Omega = torch.linalg.qr(torch.randn(U.shape[0], rank, generator=generator, dtype=U.dtype, device=U.device)).Q
+    Y = inv_s2 * (U @ (w_col * (U.T @ Omega)))
+    y_norm = float(torch.linalg.norm(Y))
+    if not bool(Y.any()) or not _finite(y_norm) or y_norm == 0.0:
+        return None
+    nu = torch.finfo(U.dtype).eps * y_norm
+    Y_nu = Y + nu * Omega
+    M = Omega.T @ Y_nu
+    M = 0.5 * (M + M.T)
+    L_chol, info = torch.linalg.cholesky_ex(M)
+    if int(info.item()) != 0 or not bool(torch.isfinite(L_chol).all()):
+        return None
+    B_mat = torch.linalg.solve_triangular(L_chol, Y_nu.T, upper=False).T
+    if not bool(torch.isfinite(B_mat).all()):
+        return None
+    U_hat, Sigma, _ = torch.linalg.svd(B_mat, full_matrices=False)
+    Lam = (Sigma.square() - nu).clamp_min(0.0)
+    if not (bool(torch.isfinite(U_hat).all()) and bool(torch.isfinite(Sigma).all()) and bool(torch.isfinite(Lam).all())):
+        return None
+    coeff = ((Lam[-1] + 1.0) / (Lam + 1.0) - 1.0).unsqueeze(1)
+    return U_hat, coeff
+
+
 def sensor_gap_bound(U: torch.Tensor, weights: torch.Tensor, k: int, *, sigma: float = 1.0,
-                     cg_tol: float = 1e-8, cg_max_iter: int = 1000) -> dict[str, torch.Tensor | float | int]:
+                     cg_tol: float = 1e-8, cg_max_iter: int = 1000,
+                     precond_rank: int = 0, generator: torch.Generator | None = None) -> dict[str, torch.Tensor | float | int]:
     """Matrix-free batched-CG deterministic Frank–Wolfe gap certificate for sensor placement (§198 (d)).
 
     Intersects the §198 (d) residual and quadratic gradient intervals [grad_lower, grad_upper]
     (float64 bounds, not interval certificates), returning gap >= Psi* - Psi(w) and CG iteration count.
+    Setting ``precond_rank >= 1`` builds a randomized Nyström preconditioner of N(w) (setup cost:
+    ``precond_rank`` matvecs, not included in ``cg_iterations``) using ``generator`` if provided.
+    If the sketch is identically zero, Cholesky fails, or any factor is non-finite, falls back to
+    unpreconditioned CG with no promised saving; the §198 (d) certificate remains unchanged.
     """
     inv_s2 = _validate_U_w(U, weights, sigma)
     if (type(k) is not int or k < 1 or k > U.shape[1] or isinstance(cg_tol, bool)
             or not isinstance(cg_tol, (int, float)) or not _finite(float(cg_tol)) or cg_tol < 0.0
-            or type(cg_max_iter) is not int or cg_max_iter < 1):
-        raise ValueError("require int k in [1, m], finite cg_tol >= 0, and int cg_max_iter >= 1")
+            or type(cg_max_iter) is not int or cg_max_iter < 1
+            or type(precond_rank) is not int or precond_rank < 0 or precond_rank > U.shape[0]
+            or (generator is not None and not isinstance(generator, torch.Generator))):
+        raise ValueError("require int k in [1, m], finite cg_tol >= 0, int cg_max_iter >= 1, int precond_rank in [0, n], and generator None or torch.Generator")
     w_col, X, R = weights.unsqueeze(1), torch.zeros_like(U), U.clone()
-    P, u2 = R.clone(), U.square().sum(dim=0)
-    u_norm, rr = u2.sqrt(), u2.clone()
+    u2 = U.square().sum(dim=0)
+    u_norm = u2.sqrt()
     tol_vec = float(cg_tol) * u_norm
-    active, cg_iters = rr.sqrt() > tol_vec, 0
-    for it in range(cg_max_iter):
-        if not bool(active.any()):
-            break
-        AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
-        pAp = (P * AP).sum(dim=0)
-        alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
-        X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
-        rr_new = R.square().sum(dim=0)
-        beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
-        rr, active = rr_new, rr_new.sqrt() > tol_vec
-        P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
-        cg_iters = it + 1
+    precond = None if precond_rank == 0 else _nystrom_precond(U, w_col, inv_s2, precond_rank, generator)
+    if precond is None:
+        P, rr = R.clone(), u2.clone()
+        active, cg_iters = rr.sqrt() > tol_vec, 0
+        for it in range(cg_max_iter):
+            if not bool(active.any()):
+                break
+            AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+            pAp = (P * AP).sum(dim=0)
+            alpha = torch.where(active & (pAp > 0.0), rr / pAp.clamp_min(1e-300), 0.0)
+            X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+            rr_new = R.square().sum(dim=0)
+            beta = torch.where(active & (rr > 0.0), rr_new / rr.clamp_min(1e-300), 0.0)
+            rr, active = rr_new, rr_new.sqrt() > tol_vec
+            P = torch.where(active.unsqueeze(0), R + P * beta.unsqueeze(0), 0.0)
+            cg_iters = it + 1
+    else:
+        U_hat, coeff = precond
+        Z = R + U_hat @ (coeff * (U_hat.T @ R))
+        P, rz = Z.clone(), (R * Z).sum(dim=0)
+        active, cg_iters = u_norm > tol_vec, 0
+        for it in range(cg_max_iter):
+            if not bool(active.any()):
+                break
+            AP = P + inv_s2 * (U @ (w_col * (U.T @ P)))
+            pAp = (P * AP).sum(dim=0)
+            alpha = torch.where(active & (pAp > 0.0), rz / pAp.clamp_min(1e-300), 0.0)
+            X, R = X + P * alpha.unsqueeze(0), R - AP * alpha.unsqueeze(0)
+            active = R.square().sum(dim=0).sqrt() > tol_vec
+            cg_iters = it + 1
+            if not bool(active.any()):
+                break
+            Z = R + U_hat @ (coeff * (U_hat.T @ R))
+            rz_new = (R * Z).sum(dim=0)
+            beta = torch.where(active & (rz > 0.0), rz_new / rz.clamp_min(1e-300), 0.0)
+            rz = rz_new
+            P = torch.where(active.unsqueeze(0), Z + P * beta.unsqueeze(0), 0.0)
     BX = X + inv_s2 * (U @ (w_col * (U.T @ X)))
     r = U - BX
     r2, ux, upper_cap = r.square().sum(dim=0), (U * X).sum(dim=0), inv_s2 * u2

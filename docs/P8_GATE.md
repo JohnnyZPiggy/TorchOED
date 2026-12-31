@@ -213,3 +213,18 @@ Setting. A, Q symmetric with certified spectra in [l, u], 0 < l < u; D ≥ ‖Q 
 (d) Oracle (OBSERVED, exact). A = diag(1, 4), Q = diag(1, 5), z = (1, 1), l = 1, u = 5: c = 3, ρ = 2/3, M = 2, D = 1, Δ = log(5/4). d_1 = 1/3, R_1 = 4/3, bracket [−1, 5/3]; d_2 = 1/6, R_2 = 8/9, bracket [−13/18, 19/18]; both contain log(5/4).
 
 (e) Verification. ARCHITECT VERIFICATION 2026-12-31: (d) re-derived in Fraction; 80 606 float64 (A, Q, z, K) cases (n ≤ 30, spectra in [1, 10⁶], rank-s swaps s ≤ 8 scaled to keep both spectra in [l, u], Rademacher z, K = 0…40): 41 float64 flags, all with D ≲ 10⁻¹¹ where the dense log oracle's own rounding dominates; all 41 re-checked in 60-digit mpmath: 0 violations; 200 further cases fully in 50-digit mpmath (n ≤ 6, K = 0…14): 0 violations. The exact comparison against §337 (b) asked in #2534 Q2 was not given by the answer; (c) gives the rate comparison.
+
+## §346 — Joint (pairwise) gap-safe screening for relaxed D-optimal sensor placement (PROVED; [Math] #2541 Q1–Q3)
+
+Setting as §341: Ψ(w) = log det A(w), A(w) = I + σ⁻² Σ_i w_i b_i b_iᵀ on 𝒲_k = {w ∈ [0, 1]^m : Σ w = k}, certified G ≥ Ψ* − Ψ(w), A* = A(w*) (unique by strict concavity of log det). Put c_i = A(w)^{-1/2} b_i and K = A(w)^{1/2} A*^{-1} A(w)^{1/2}. K is orthogonally similar to A*^{-1/2} A(w) A*^{-1/2}, so its eigenvalues t_j satisfy Σ_j φ(t_j) ≤ G with φ(t) = t − 1 − log t, and Σ_j (t_j − 1) ≤ 0; g_i(w*) = σ⁻² c_iᵀ K c_i (erratum to the wording of #2541: K, not K⁻¹).
+
+(a) Exact pairwise bound. Let p = ‖c_i‖², q = ‖c_j‖², h = c_iᵀ c_j, s = √((p + q)² − 4h²). D = c_i c_iᵀ − c_j c_jᵀ has eigenvalues a = (p − q + s)/2 ≥ 0 and −b = (p − q − s)/2 ≤ 0, and
+  Δ_ij(G) := max_K [g_i(w*) − g_j(w*)] = σ⁻² max { a x − b y : x, y > 0, φ(x) + φ(y) + (n − 2) φ(z) ≤ G },
+  z = min(1, (n − x − y)/(n − 2)) and x + y < n for n > 2; for n = 2, x + y ≤ 2 and no z term.
+  Proof: Hadamard's inequality in the eigenbasis of D (the diagonal part keeps trace and objective and does not increase Σφ); convexity of φ for the n − 2 remaining eigenvalues.
+(b) Closed-form sign test. For a > 0 and b > a, with R = b/a: Δ_ij(G) < 0 iff G < log((R + 1)²/(4R)), for every n ≥ 2 (the boundary point x = 2R/(1 + R), y = 2/(1 + R), all other eigenvalues 1, has trace n). For b ≤ a, Δ_ij(G) ≥ 0 for every G ≥ 0 (K = I is feasible). For a = 0 < b, Δ_ij(G) < 0 for every finite G.
+(c) Pairwise rule. If Δ_ij(G) < 0 for at least k distinct j ≠ i, then w*_i = 0. If Δ_ji(G) < 0 for at least m − k distinct j ≠ i, then w*_i = 1.
+(d) Interval data. For Z = [b_i, b_j], any X, E = Z − A(w) X and C = Zᵀ X + Xᵀ Z − Xᵀ A(w) X: Zᵀ A(w)⁻¹ Z = C + Eᵀ A(w)⁻¹ E, hence C ⪯ Zᵀ A(w)⁻¹ Z ⪯ C + Eᵀ E (A(w) ⪰ I) and |h − C₁₂| ≤ ‖E₁‖ ‖E₂‖. The threshold of (b) increases in R for R > 1, so with interval data the sign test uses the minimum of R(p, q, h) over the box p ∈ [p], q ∈ [q], h ∈ [h] with h² ≤ pq.
+(e) Dominance. With the §341 bounds α ≤ t_j ≤ β, Δ_ij(G) ≤ σ⁻² (β p − α q); every §341 per-column fix is also a fix of (c).
+(f) Example (exact). c_i = (1, 0), c_j = (0, 2): a = 1, b = 4, R = 4, threshold log(25/16); boundary K = diag(8/5, 2/5), trace 2, det 16/25.
+(g) Verification. Fresh verifier 2026-12-31: (a) against brute force over K (n = 2, 3; 100 cases), max relative difference 3.4e-13 once the corner x + y = 2 is treated explicitly (a naive nested bisection loses 1e-8 to 1e-6 there; use (b) for sign decisions); (c) 200 random instances (n ≤ 4, m ≤ 12), 584 zero-fixes and 647 one-fixes, 0 wrong; Δ_ij ≥ realised g_i(w*) − g_j(w*) on 120 pairs; (d) identity to 1.1e-15 on 200 cases, enclosure 0 violations; (b) thresholds on 5 (r, θ) pairs by bisection, n = 2 and 3; (e) 0 dominance violations, +73 zero-fixes and +58 one-fixes over §341 on the same runs. ARCHITECT VERIFICATION: PASS.

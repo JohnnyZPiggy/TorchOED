@@ -1,0 +1,1008 @@
+{
+  "git_sha": "62696c7e13e4c8f61639c08532326a682440ce1c",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "wall_sec": 66.589,
+  "cpu_sec": 526.9688,
+  "seeds": {
+    "S3": 4042,
+    "nystrom": 7080
+  },
+  "ell": 80,
+  "t_list": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500,
+    1000
+  ],
+  "trigger_bar": 4.0,
+  "oracles": {
+    "O1": true,
+    "O1_fail": null,
+    "O2": true,
+    "O2_fail": null,
+    "O3": true,
+    "O3_fail": null
+  },
+  "decision": "REUSE-SUFFICES",
+  "by_tol": {
+    "1e-06": {
+      "rows": [
+        {
+          "t": 1,
+          "status": "",
+          "rel_l1": 0.0,
+          "exact_gap": 23.053341731154177,
+          "S": null,
+          "alpha": null,
+          "beta": null,
+          "beta_over_alpha": null,
+          "rebuilt": false,
+          "kappa_0": 118017.77775221507,
+          "kappa_F": 883.0244967364522,
+          "kappa_R": 883.0244967364522,
+          "kappa_T": 883.0244967364522,
+          "v0": {
+            "sum_col_iters": 203452,
+            "max_iter": 719,
+            "setup": 0,
+            "total_matvecs": 203752,
+            "G_bar": 23.053343000237106
+          },
+          "vF": {
+            "sum_col_iters": 30647,
+            "max_iter": 107,
+            "setup": 80,
+            "total_matvecs": 31027,
+            "G_bar": 23.05334309771689
+          },
+          "vR": {
+            "sum_col_iters": 30647,
+            "max_iter": 107,
+            "setup": 80,
+            "total_matvecs": 31027,
+            "G_bar": 23.05334309771689
+          },
+          "vT": {
+            "sum_col_iters": 30647,
+            "max_iter": 107,
+            "setup": 80,
+            "total_matvecs": 31027,
+            "G_bar": 23.05334309771689,
+            "ref_t": 1,
+            "rebuilt": false
+          },
+          "ratio_R_over_F": 1.0
+        },
+        {
+          "t": 2,
+          "status": "",
+          "rel_l1": 0.002858202900736702,
+          "exact_gap": 22.22511628722853,
+          "S": 45.27846075298356,
+          "alpha": 0.0,
+          "beta": 92.54611608222453,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117621.2857075195,
+          "kappa_F": 883.0378279824002,
+          "kappa_R": 900.7698221471882,
+          "kappa_T": 883.0378279824002,
+          "v0": {
+            "sum_col_iters": 203212,
+            "max_iter": 712,
+            "setup": 0,
+            "total_matvecs": 203512,
+            "G_bar": 22.225117411257457
+          },
+          "vF": {
+            "sum_col_iters": 30626,
+            "max_iter": 107,
+            "setup": 80,
+            "total_matvecs": 31006,
+            "G_bar": 22.225117701170433
+          },
+          "vR": {
+            "sum_col_iters": 30920,
+            "max_iter": 108,
+            "setup": 0,
+            "total_matvecs": 31220,
+            "G_bar": 22.225117655266672
+          },
+          "vT": {
+            "sum_col_iters": 61546,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 62226,
+            "G_bar": 22.225117701170433,
+            "ref_t": 2,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0069018899567825
+        },
+        {
+          "t": 5,
+          "status": "",
+          "rel_l1": 0.009502083815472599,
+          "exact_gap": 20.558514246713287,
+          "S": 42.78363313324289,
+          "alpha": 0.0,
+          "beta": 87.5558449844437,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117619.49543872115,
+          "kappa_F": 884.6753047642123,
+          "kappa_R": 900.882671100385,
+          "kappa_T": 884.6753047642123,
+          "v0": {
+            "sum_col_iters": 203495,
+            "max_iter": 719,
+            "setup": 0,
+            "total_matvecs": 203795,
+            "G_bar": 20.558515193769722
+          },
+          "vF": {
+            "sum_col_iters": 30658,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31038,
+            "G_bar": 20.55851558070981
+          },
+          "vR": {
+            "sum_col_iters": 31325,
+            "max_iter": 112,
+            "setup": 0,
+            "total_matvecs": 31625,
+            "G_bar": 20.558515497224363
+          },
+          "vT": {
+            "sum_col_iters": 61920,
+            "max_iter": 111,
+            "setup": 80,
+            "total_matvecs": 62600,
+            "G_bar": 20.55851558070981,
+            "ref_t": 5,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0189123010503254
+        },
+        {
+          "t": 10,
+          "status": "",
+          "rel_l1": 0.018440347087090348,
+          "exact_gap": 18.23192129773082,
+          "S": 38.790438042063386,
+          "alpha": 0.0,
+          "beta": 79.56830826633865,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118307.30467073769,
+          "kappa_F": 880.5733133207972,
+          "kappa_R": 902.8025456452157,
+          "kappa_T": 880.5733133207972,
+          "v0": {
+            "sum_col_iters": 203545,
+            "max_iter": 719,
+            "setup": 0,
+            "total_matvecs": 203845,
+            "G_bar": 18.231922278198425
+          },
+          "vF": {
+            "sum_col_iters": 30646,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31026,
+            "G_bar": 18.231922365152116
+          },
+          "vR": {
+            "sum_col_iters": 31648,
+            "max_iter": 113,
+            "setup": 0,
+            "total_matvecs": 31948,
+            "G_bar": 18.2319225661532
+          },
+          "vT": {
+            "sum_col_iters": 61926,
+            "max_iter": 113,
+            "setup": 80,
+            "total_matvecs": 62606,
+            "G_bar": 18.231922365152116,
+            "ref_t": 10,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0297170115387095
+        },
+        {
+          "t": 20,
+          "status": "",
+          "rel_l1": 0.03344250426002913,
+          "exact_gap": 15.755652082007401,
+          "S": 33.98757559859044,
+          "alpha": 0.0,
+          "beta": 69.96085749015847,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118238.8091175306,
+          "kappa_F": 898.8131615115299,
+          "kappa_R": 913.5296332133565,
+          "kappa_T": 898.8131615115299,
+          "v0": {
+            "sum_col_iters": 203479,
+            "max_iter": 721,
+            "setup": 0,
+            "total_matvecs": 203779,
+            "G_bar": 15.75565316675278
+          },
+          "vF": {
+            "sum_col_iters": 30751,
+            "max_iter": 109,
+            "setup": 80,
+            "total_matvecs": 31131,
+            "G_bar": 15.755653183307999
+          },
+          "vR": {
+            "sum_col_iters": 31928,
+            "max_iter": 114,
+            "setup": 0,
+            "total_matvecs": 32228,
+            "G_bar": 15.755653108853835
+          },
+          "vT": {
+            "sum_col_iters": 62302,
+            "max_iter": 111,
+            "setup": 80,
+            "total_matvecs": 62982,
+            "G_bar": 15.755653183307999,
+            "ref_t": 20,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0352381870161576
+        },
+        {
+          "t": 50,
+          "status": "",
+          "rel_l1": 0.06548661281586313,
+          "exact_gap": 10.68035394397603,
+          "S": 26.436008102560436,
+          "alpha": 0.0,
+          "beta": 54.85378592286823,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117941.23775674346,
+          "kappa_F": 886.6735305319805,
+          "kappa_R": 908.2092570412402,
+          "kappa_T": 886.6735305319805,
+          "v0": {
+            "sum_col_iters": 204739,
+            "max_iter": 708,
+            "setup": 0,
+            "total_matvecs": 205039,
+            "G_bar": 10.680354992414237
+          },
+          "vF": {
+            "sum_col_iters": 30631,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31011,
+            "G_bar": 10.68035508522587
+          },
+          "vR": {
+            "sum_col_iters": 32170,
+            "max_iter": 113,
+            "setup": 0,
+            "total_matvecs": 32470,
+            "G_bar": 10.680354820995717
+          },
+          "vT": {
+            "sum_col_iters": 62402,
+            "max_iter": 113,
+            "setup": 80,
+            "total_matvecs": 63082,
+            "G_bar": 10.68035508522587,
+            "ref_t": 50,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0470478217406727
+        },
+        {
+          "t": 100,
+          "status": "",
+          "rel_l1": 0.0966585234199612,
+          "exact_gap": 5.504102966684911,
+          "S": 16.184459151238343,
+          "alpha": 0.0,
+          "beta": 34.33979757170033,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118119.8142077921,
+          "kappa_F": 881.181870979578,
+          "kappa_R": 901.1676170071837,
+          "kappa_T": 881.181870979578,
+          "v0": {
+            "sum_col_iters": 205046,
+            "max_iter": 723,
+            "setup": 0,
+            "total_matvecs": 205346,
+            "G_bar": 5.504103891952752
+          },
+          "vF": {
+            "sum_col_iters": 30691,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31071,
+            "G_bar": 5.504104082696301
+          },
+          "vR": {
+            "sum_col_iters": 32217,
+            "max_iter": 114,
+            "setup": 0,
+            "total_matvecs": 32517,
+            "G_bar": 5.504104202258532
+          },
+          "vT": {
+            "sum_col_iters": 62126,
+            "max_iter": 112,
+            "setup": 80,
+            "total_matvecs": 62806,
+            "G_bar": 5.504104082696301,
+            "ref_t": 100,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0465385729458336
+        },
+        {
+          "t": 200,
+          "status": "",
+          "rel_l1": 0.10924183512511534,
+          "exact_gap": 0.43631790910271206,
+          "S": 5.940423133633118,
+          "alpha": 0.0,
+          "beta": 13.808426720838774,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117703.24003710947,
+          "kappa_F": 880.2078315935707,
+          "kappa_R": 901.8858960390813,
+          "kappa_T": 880.2078315935707,
+          "v0": {
+            "sum_col_iters": 205143,
+            "max_iter": 725,
+            "setup": 0,
+            "total_matvecs": 205443,
+            "G_bar": 0.43631892094154523
+          },
+          "vF": {
+            "sum_col_iters": 30674,
+            "max_iter": 109,
+            "setup": 80,
+            "total_matvecs": 31054,
+            "G_bar": 0.43631893316532455
+          },
+          "vR": {
+            "sum_col_iters": 32274,
+            "max_iter": 115,
+            "setup": 0,
+            "total_matvecs": 32574,
+            "G_bar": 0.43631885698636097
+          },
+          "vT": {
+            "sum_col_iters": 61742,
+            "max_iter": 110,
+            "setup": 80,
+            "total_matvecs": 62422,
+            "G_bar": 0.43631893316532455,
+            "ref_t": 200,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0489469955561281
+        },
+        {
+          "t": 500,
+          "status": "",
+          "rel_l1": 0.1091547268402067,
+          "exact_gap": 0.0034839044088528226,
+          "S": 0.43980370776500877,
+          "alpha": 0.062126119603484464,
+          "beta": 2.4756775982043164,
+          "beta_over_alpha": 39.849223064391474,
+          "rebuilt": true,
+          "kappa_0": 117714.3891113789,
+          "kappa_F": 879.7083043715361,
+          "kappa_R": 901.7950665578793,
+          "kappa_T": 879.7083043715361,
+          "v0": {
+            "sum_col_iters": 205397,
+            "max_iter": 725,
+            "setup": 0,
+            "total_matvecs": 205697,
+            "G_bar": 0.0034849371554628306
+          },
+          "vF": {
+            "sum_col_iters": 30702,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31082,
+            "G_bar": 0.0034851501411594654
+          },
+          "vR": {
+            "sum_col_iters": 32240,
+            "max_iter": 115,
+            "setup": 0,
+            "total_matvecs": 32540,
+            "G_bar": 0.003485074931518284
+          },
+          "vT": {
+            "sum_col_iters": 61422,
+            "max_iter": 109,
+            "setup": 80,
+            "total_matvecs": 62102,
+            "G_bar": 0.0034851501411594654,
+            "ref_t": 500,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0469081783669005
+        },
+        {
+          "t": 1000,
+          "status": "",
+          "rel_l1": 0.10915269846580436,
+          "exact_gap": 4.082984617070906e-07,
+          "S": 0.0034874315313970783,
+          "alpha": 0.9164843543831807,
+          "beta": 1.0870758592082013,
+          "beta_over_alpha": 1.1861368434814508,
+          "rebuilt": false,
+          "kappa_0": 117714.52124483003,
+          "kappa_F": 879.7077526022749,
+          "kappa_R": 901.7949755371695,
+          "kappa_T": 879.708150329119,
+          "v0": {
+            "sum_col_iters": 205176,
+            "max_iter": 724,
+            "setup": 0,
+            "total_matvecs": 205476,
+            "G_bar": 2.1363039479638246e-06
+          },
+          "vF": {
+            "sum_col_iters": 30665,
+            "max_iter": 108,
+            "setup": 80,
+            "total_matvecs": 31045,
+            "G_bar": 2.2350192523390433e-06
+          },
+          "vR": {
+            "sum_col_iters": 32280,
+            "max_iter": 115,
+            "setup": 0,
+            "total_matvecs": 32580,
+            "G_bar": 2.312233505108452e-06
+          },
+          "vT": {
+            "sum_col_iters": 30688,
+            "max_iter": 108,
+            "setup": 0,
+            "total_matvecs": 30988,
+            "G_bar": 2.281390237612868e-06,
+            "ref_t": 500,
+            "rebuilt": false
+          },
+          "ratio_R_over_F": 1.049444354968594
+        }
+      ],
+      "totals": {
+        "0": 2045684,
+        "F": 310491,
+        "R": 320729,
+        "T": 562841
+      },
+      "rebuild_iterates": [
+        2,
+        5,
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ],
+      "n_rebuilds": 8,
+      "rebuild_frac_post_t1": 0.8888888888888888,
+      "max_R_over_F": 1.049444354968594,
+      "T_over_min_FR": 1.8127449748946025
+    },
+    "1e-08": {
+      "rows": [
+        {
+          "t": 1,
+          "status": "",
+          "rel_l1": 0.0,
+          "exact_gap": 23.053341731154177,
+          "S": null,
+          "alpha": null,
+          "beta": null,
+          "beta_over_alpha": null,
+          "rebuilt": false,
+          "kappa_0": 118017.77775221507,
+          "kappa_F": 883.0244967364522,
+          "kappa_R": 883.0244967364522,
+          "kappa_T": 883.0244967364522,
+          "v0": {
+            "sum_col_iters": 273549,
+            "max_iter": 945,
+            "setup": 0,
+            "total_matvecs": 273849,
+            "G_bar": 23.05334173124308
+          },
+          "vF": {
+            "sum_col_iters": 40387,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40767,
+            "G_bar": 23.053341731230063
+          },
+          "vR": {
+            "sum_col_iters": 40387,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40767,
+            "G_bar": 23.053341731230063
+          },
+          "vT": {
+            "sum_col_iters": 40387,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40767,
+            "G_bar": 23.053341731230063,
+            "ref_t": 1,
+            "rebuilt": false
+          },
+          "ratio_R_over_F": 1.0
+        },
+        {
+          "t": 2,
+          "status": "",
+          "rel_l1": 0.002858202900736702,
+          "exact_gap": 22.22511628722853,
+          "S": 45.27845801857197,
+          "alpha": 0.0,
+          "beta": 92.54611061276273,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117621.2857075195,
+          "kappa_F": 883.0378279824002,
+          "kappa_R": 900.7698221471882,
+          "kappa_T": 883.0378279824002,
+          "v0": {
+            "sum_col_iters": 273242,
+            "max_iter": 948,
+            "setup": 0,
+            "total_matvecs": 273542,
+            "G_bar": 22.22511628734017
+          },
+          "vF": {
+            "sum_col_iters": 40408,
+            "max_iter": 140,
+            "setup": 80,
+            "total_matvecs": 40788,
+            "G_bar": 22.225116287340086
+          },
+          "vR": {
+            "sum_col_iters": 40714,
+            "max_iter": 141,
+            "setup": 0,
+            "total_matvecs": 41014,
+            "G_bar": 22.225116287341905
+          },
+          "vT": {
+            "sum_col_iters": 81122,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 81802,
+            "G_bar": 22.225116287340086,
+            "ref_t": 2,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0055408453466705
+        },
+        {
+          "t": 5,
+          "status": "",
+          "rel_l1": 0.009502083815472599,
+          "exact_gap": 20.558514246713287,
+          "S": 42.78363053418374,
+          "alpha": 0.0,
+          "beta": 87.55583978564724,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117619.49543872115,
+          "kappa_F": 884.6753047642123,
+          "kappa_R": 900.882671100385,
+          "kappa_T": 884.6753047642123,
+          "v0": {
+            "sum_col_iters": 273046,
+            "max_iter": 947,
+            "setup": 0,
+            "total_matvecs": 273346,
+            "G_bar": 20.55851424683732
+          },
+          "vF": {
+            "sum_col_iters": 40327,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40707,
+            "G_bar": 20.558514246802048
+          },
+          "vR": {
+            "sum_col_iters": 41266,
+            "max_iter": 143,
+            "setup": 0,
+            "total_matvecs": 41566,
+            "G_bar": 20.55851424680833
+          },
+          "vT": {
+            "sum_col_iters": 81404,
+            "max_iter": 144,
+            "setup": 80,
+            "total_matvecs": 82084,
+            "G_bar": 20.558514246802048,
+            "ref_t": 5,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0211020217652984
+        },
+        {
+          "t": 10,
+          "status": "",
+          "rel_l1": 0.018440347087090348,
+          "exact_gap": 18.23192129773082,
+          "S": 38.790435544637006,
+          "alpha": 0.0,
+          "beta": 79.56830327069684,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118307.30467073769,
+          "kappa_F": 880.5733133207972,
+          "kappa_R": 902.8025456452157,
+          "kappa_T": 880.5733133207972,
+          "v0": {
+            "sum_col_iters": 272532,
+            "max_iter": 948,
+            "setup": 0,
+            "total_matvecs": 272832,
+            "G_bar": 18.231921297823902
+          },
+          "vF": {
+            "sum_col_iters": 40308,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40688,
+            "G_bar": 18.231921297826204
+          },
+          "vR": {
+            "sum_col_iters": 41763,
+            "max_iter": 144,
+            "setup": 0,
+            "total_matvecs": 42063,
+            "G_bar": 18.231921297827
+          },
+          "vT": {
+            "sum_col_iters": 81586,
+            "max_iter": 143,
+            "setup": 80,
+            "total_matvecs": 82266,
+            "G_bar": 18.231921297826204,
+            "ref_t": 10,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.033793747542273
+        },
+        {
+          "t": 20,
+          "status": "",
+          "rel_l1": 0.03344250426002913,
+          "exact_gap": 15.755652082007401,
+          "S": 33.98757337991185,
+          "alpha": 0.0,
+          "beta": 69.96085305189452,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118238.8091175306,
+          "kappa_F": 898.8131615115299,
+          "kappa_R": 913.5296332133565,
+          "kappa_T": 898.8131615115299,
+          "v0": {
+            "sum_col_iters": 273322,
+            "max_iter": 948,
+            "setup": 0,
+            "total_matvecs": 273622,
+            "G_bar": 15.755652082122594
+          },
+          "vF": {
+            "sum_col_iters": 40546,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40926,
+            "G_bar": 15.755652082102102
+          },
+          "vR": {
+            "sum_col_iters": 42229,
+            "max_iter": 146,
+            "setup": 0,
+            "total_matvecs": 42529,
+            "G_bar": 15.755652082096105
+          },
+          "vT": {
+            "sum_col_iters": 82004,
+            "max_iter": 143,
+            "setup": 80,
+            "total_matvecs": 82684,
+            "G_bar": 15.755652082102102,
+            "ref_t": 20,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0391682548990862
+        },
+        {
+          "t": 50,
+          "status": "",
+          "rel_l1": 0.06548661281586313,
+          "exact_gap": 10.68035394397603,
+          "S": 26.43600602614876,
+          "alpha": 0.0,
+          "beta": 54.853781768664255,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117941.23775674346,
+          "kappa_F": 886.6735305319805,
+          "kappa_R": 908.2092570412402,
+          "kappa_T": 886.6735305319805,
+          "v0": {
+            "sum_col_iters": 273116,
+            "max_iter": 947,
+            "setup": 0,
+            "total_matvecs": 273416,
+            "G_bar": 10.680353944061835
+          },
+          "vF": {
+            "sum_col_iters": 40415,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40795,
+            "G_bar": 10.680353944047681
+          },
+          "vR": {
+            "sum_col_iters": 42441,
+            "max_iter": 148,
+            "setup": 0,
+            "total_matvecs": 42741,
+            "G_bar": 10.680353944065416
+          },
+          "vT": {
+            "sum_col_iters": 82199,
+            "max_iter": 143,
+            "setup": 80,
+            "total_matvecs": 82879,
+            "G_bar": 10.680353944047681,
+            "ref_t": 50,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0477019242554235
+        },
+        {
+          "t": 100,
+          "status": "",
+          "rel_l1": 0.0966585234199612,
+          "exact_gap": 5.504102966684911,
+          "S": 16.184456910814134,
+          "alpha": 0.0,
+          "beta": 34.339793087048854,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 118119.8142077921,
+          "kappa_F": 881.181870979578,
+          "kappa_R": 901.1676170071837,
+          "kappa_T": 881.181870979578,
+          "v0": {
+            "sum_col_iters": 273753,
+            "max_iter": 951,
+            "setup": 0,
+            "total_matvecs": 274053,
+            "G_bar": 5.504102966799309
+          },
+          "vF": {
+            "sum_col_iters": 40335,
+            "max_iter": 140,
+            "setup": 80,
+            "total_matvecs": 40715,
+            "G_bar": 5.504102966771342
+          },
+          "vR": {
+            "sum_col_iters": 42611,
+            "max_iter": 148,
+            "setup": 0,
+            "total_matvecs": 42911,
+            "G_bar": 5.504102966788565
+          },
+          "vT": {
+            "sum_col_iters": 81679,
+            "max_iter": 145,
+            "setup": 80,
+            "total_matvecs": 82359,
+            "G_bar": 5.504102966771342,
+            "ref_t": 100,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0539358958614762
+        },
+        {
+          "t": 200,
+          "status": "",
+          "rel_l1": 0.10924183512511534,
+          "exact_gap": 0.43631790910271206,
+          "S": 5.940420875971341,
+          "alpha": 0.0,
+          "beta": 13.808422181709336,
+          "beta_over_alpha": null,
+          "rebuilt": true,
+          "kappa_0": 117703.24003710947,
+          "kappa_F": 880.2078315935707,
+          "kappa_R": 901.8858960390813,
+          "kappa_T": 880.2078315935707,
+          "v0": {
+            "sum_col_iters": 273226,
+            "max_iter": 950,
+            "setup": 0,
+            "total_matvecs": 273526,
+            "G_bar": 0.4363179092061955
+          },
+          "vF": {
+            "sum_col_iters": 40378,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40758,
+            "G_bar": 0.43631790918226443
+          },
+          "vR": {
+            "sum_col_iters": 42615,
+            "max_iter": 148,
+            "setup": 0,
+            "total_matvecs": 42915,
+            "G_bar": 0.4363179091948268
+          },
+          "vT": {
+            "sum_col_iters": 81173,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 81853,
+            "G_bar": 0.43631790918226443,
+            "ref_t": 200,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0529221257176504
+        },
+        {
+          "t": 500,
+          "status": "",
+          "rel_l1": 0.1091547268402067,
+          "exact_gap": 0.0034839044088528226,
+          "S": 0.43980181369664706,
+          "alpha": 0.06212813913984272,
+          "beta": 2.475673071490855,
+          "beta_over_alpha": 39.847854865223354,
+          "rebuilt": true,
+          "kappa_0": 117714.3891113789,
+          "kappa_F": 879.7083043715361,
+          "kappa_R": 901.7950665578793,
+          "kappa_T": 879.7083043715361,
+          "v0": {
+            "sum_col_iters": 273425,
+            "max_iter": 951,
+            "setup": 0,
+            "total_matvecs": 273725,
+            "G_bar": 0.0034839045091246135
+          },
+          "vF": {
+            "sum_col_iters": 40402,
+            "max_iter": 140,
+            "setup": 80,
+            "total_matvecs": 40782,
+            "G_bar": 0.003483904510630964
+          },
+          "vR": {
+            "sum_col_iters": 42619,
+            "max_iter": 148,
+            "setup": 0,
+            "total_matvecs": 42919,
+            "G_bar": 0.003483904505060309
+          },
+          "vT": {
+            "sum_col_iters": 80796,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 81476,
+            "G_bar": 0.003483904510630964,
+            "ref_t": 500,
+            "rebuilt": true
+          },
+          "ratio_R_over_F": 1.0524005688784268
+        },
+        {
+          "t": 1000,
+          "status": "",
+          "rel_l1": 0.10915269846580436,
+          "exact_gap": 4.082984617070906e-07,
+          "S": 0.003484312901946396,
+          "alpha": 0.9165217045939916,
+          "beta": 1.0870352927902245,
+          "beta_over_alpha": 1.186044244606044,
+          "rebuilt": false,
+          "kappa_0": 117714.52124483003,
+          "kappa_F": 879.7077526022749,
+          "kappa_R": 901.7949755371695,
+          "kappa_T": 879.708150329119,
+          "v0": {
+            "sum_col_iters": 273876,
+            "max_iter": 952,
+            "setup": 0,
+            "total_matvecs": 274176,
+            "G_bar": 4.084070610588242e-07
+          },
+          "vF": {
+            "sum_col_iters": 40339,
+            "max_iter": 141,
+            "setup": 80,
+            "total_matvecs": 40719,
+            "G_bar": 4.08368549642546e-07
+          },
+          "vR": {
+            "sum_col_iters": 42628,
+            "max_iter": 148,
+            "setup": 0,
+            "total_matvecs": 42928,
+            "G_bar": 4.0839657344804436e-07
+          },
+          "vT": {
+            "sum_col_iters": 40357,
+            "max_iter": 140,
+            "setup": 0,
+            "total_matvecs": 40657,
+            "G_bar": 4.0839131543179974e-07,
+            "ref_t": 500,
+            "rebuilt": false
+          },
+          "ratio_R_over_F": 1.0542498587882807
+        }
+      ],
+      "totals": {
+        "0": 2736087,
+        "F": 407645,
+        "R": 422353,
+        "T": 738827
+      },
+      "rebuild_iterates": [
+        2,
+        5,
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ],
+      "n_rebuilds": 8,
+      "rebuild_frac_post_t1": 0.8888888888888888,
+      "max_R_over_F": 1.0542498587882807,
+      "T_over_min_FR": 1.8124274797924664
+    }
+  }
+}

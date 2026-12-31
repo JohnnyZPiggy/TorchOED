@@ -33,7 +33,7 @@ With the a-posteriori indicator `gap` of `sandwich_front_bound` (§340(a)/(c) + 
 | F4_n7 | 21 | 3.0 | 0.0001 | 80.0 | 5.0 | 19.0 | 4.0 | 12.000 | 2.333 | 0.0 | 24.0 | 0.429 (9/21) | 1.000 |
 | F4_n7 | 21 | 3.0 | 1e-06 | 321.0 | 5.0 | 210.0 | 4.0 | 64.200 | 35.667 | 0.0 | 97.0 | 0.429 (9/21) | 1.000 |
 
-*Note on exact zero vs float64 roundoff:* `frac (gap=0 & 2V-1)` counts literal `gap == 0.0` (exact floating-point zero). At $Q_S^{\text{cert}} = 2V - 1$, every remaining instance has float64 roundoff `gap` $\le 2.220e-16$ (`70/77` at $\tau = 10^{-3}$, `75/77` at $\tau = 10^{-4}$, `76/77` at $\tau = 10^{-6}$ with `gap <= 1e-15` and $Q_S^{\text{cert}} = 2V - 1$).
+*Note on exact zero vs float64 roundoff:* `frac (gap=0 & 2V-1)` counts literal `gap == 0.0` (exact floating-point zero). At $Q_S^{\text{cert}} = 2V - 1$, every remaining instance has float64 roundoff `gap` $\le 2.220e-16$ (`70/77` at $\tau = 10^{-3}$, `75/77` at $\tau = 10^{-4}$, `76/77` at $\tau = 10^{-6}$ with `gap <= 1e-15` and $Q_S^{\text{cert}} = 2V - 1$). These exact-zero fractions are host-dependent (for example, the Architect's Linux re-run gives `7/12` on `F2_n4` vs `6/12` on Windows, and `6/21` or `7/21` on `F4_n7` vs `8/21` or `9/21` on Windows); the `gap <= 2.22e-16` fractions are the robust statistic.
 
 ## Oracles
 

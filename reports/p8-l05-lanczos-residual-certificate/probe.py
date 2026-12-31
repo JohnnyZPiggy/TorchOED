@@ -26,17 +26,17 @@ def sec356_from_mats(V: torch.Tensor, XV: torch.Tensor, T_H: torch.Tensor, v_unn
         normlogT = float(evT.log().abs().max().item())
         G = float(M * (QT[0].square() * evT.log()).sum().item())
         d, c = 1.0 - math.sqrt(1.0 - omega), 1.0 / math.sqrt(1.0 - omega)
-        r0 = c * (abs(beta) * vhat_n + phi)
         Utv_n = float(((QS.T @ Vtv).square() / evS.clamp_min(1e-300)).sum().sqrt().item())
-        L_p = M * ((2.0 * c * d * normT + r0) / min(1.0, a) + 2.0 * d * normlogT)
-        L_o = M * ((2.0 * c * d * normT + c * (abs(beta) * Utv_n + phi)) / min(1.0, a) + 2.0 * d * normlogT)
-        tail = 0.5 * M * r0 * r0
-        out.update({"applicable": True, "normlogT": normlogT, "G": G, "Utv_norm": Utv_n,
-                    "lo_plain": G - L_p - tail, "hi_plain": G + L_p, "w_plain": 2.0 * L_p + tail,
-                    "lo_ov": G - L_o - tail, "hi_ov": G + L_o, "w_ov": 2.0 * L_o + tail})
+        out.update({"applicable": True, "normlogT": normlogT, "G": G, "Utv_norm": Utv_n})
+        for suf, ph in (("", phi), ("_inf", phi + 1e-14 * normT)):
+            r0 = c * (abs(beta) * vhat_n + ph); tl = 0.5 * M * r0 * r0
+            Lp = M * ((2.0 * c * d * normT + r0) / min(1.0, a) + 2.0 * d * normlogT)
+            Lo = M * ((2.0 * c * d * normT + c * (abs(beta) * Utv_n + ph)) / min(1.0, a) + 2.0 * d * normlogT)
+            out.update({f"lo_plain{suf}": G - Lp - tl, f"hi_plain{suf}": G + Lp, f"w_plain{suf}": 2.0 * Lp + tl,
+                        f"lo_ov{suf}": G - Lo - tl, f"hi_ov{suf}": G + Lo, f"w_ov{suf}": 2.0 * Lo + tl})
     return out
 
-def run_lanczos(U: torch.Tensor, inv_s2: float, Z: torch.Tensor, Lam: float, quad_tol: float, mode: str, *, diag: bool = True, capture_b2: dict | None = None):
+def run_lanczos(U: torch.Tensor, inv_s2: float, Z: torch.Tensor, Lam: float, quad_tol: float, mode: str, *, diag: bool = True, capture_b2: dict | None = None, inflate_phi: bool = False):
     n, B = Z.shape; j = n; znorm2 = Z.square().sum(dim=0); znorm = znorm2.sqrt()
     q = torch.where(znorm.unsqueeze(0) > 0.0, Z / znorm.clamp_min(1e-300).unsqueeze(0), 0.0)
     q_prev = torch.zeros_like(q)
@@ -88,9 +88,10 @@ def run_lanczos(U: torch.Tensor, inv_s2: float, Z: torch.Tensor, Lam: float, qua
                 step_recs.append(sr)
                 if sr["applicable"]:
                     rl, rh = float(r_lo[il]), float(r_hi[il])
-                    if not (math.isfinite(rl) and math.isfinite(rh)) or max(rl, sr["lo_ov"]) > min(rh, sr["hi_ov"]):
-                        radau_excl += 1; c_lo[il], c_hi[il] = sr["lo_ov"], sr["hi_ov"]
-                    else: c_lo[il], c_hi[il] = max(rl, sr["lo_ov"]), min(rh, sr["hi_ov"])
+                    slo, shi = (sr["lo_ov_inf"], sr["hi_ov_inf"]) if inflate_phi else (sr["lo_ov"], sr["hi_ov"])
+                    if not (math.isfinite(rl) and math.isfinite(rh)) or max(rl, slo) > min(rh, shi):
+                        radau_excl += 1; c_lo[il], c_hi[il] = slo, shi
+                    else: c_lo[il], c_hi[il] = max(rl, slo), min(rh, shi)
             conv = (c_hi - c_lo) <= quad_tol * znorm2[act]; fin = conv | (t == j - 1)
             if t == j - 1: stalled += int((~conv).sum().item())
             for il, p_i in enumerate(act.tolist()):
@@ -114,11 +115,10 @@ def check_o3(cap: dict) -> dict:
     mp.mp.dps = 50
     U, inv_s2, V, T_H, vu, beta, M = cap["U"], cap["inv_s2"], cap["V"], cap["T_H"], cap["v_unnorm"], cap["beta"], cap["M"]
     n, k = V.shape
-    X_m = mp.matrix((torch.eye(n, dtype=torch.float64) + inv_s2 * (U @ U.T)).tolist())
-    V_m, T_m = mp.matrix(V.tolist()), mp.matrix((T_H + torch.eye(k, dtype=torch.float64)).tolist())
+    U_m, V_m, T_m = mp.matrix(U.tolist()), mp.matrix(V.tolist()), mp.matrix((T_H + torch.eye(k, dtype=torch.float64)).tolist())
     vu_m, b_m, M_m = mp.matrix([[x] for x in vu.tolist()]), mp.mpf(beta), mp.mpf(M)
     evS, QS = mp.eigh(V_m.T * V_m); om = max(abs(e - 1) for e in evS)
-    F_m = X_m * V_m - V_m * T_m
+    F_m = V_m + mp.mpf(inv_s2) * (U_m * (U_m.T * V_m)) - V_m * T_m
     for r in range(n): F_m[r, k - 1] -= vu_m[r, 0]
     ph = mp.sqrt(max(mp.eigh(F_m.T * F_m)[0]))
     vh_m = vu_m / b_m if b_m > 0 else mp.matrix(n, 1)
@@ -131,12 +131,14 @@ def check_o3(cap: dict) -> dict:
     L_o = M_m * ((2 * c * d * nT + c * (abs(b_m) * Utv_n + ph)) / min(mp.mpf(1), a) + 2 * d * nlT)
     tail, f64 = mp.mpf("0.5") * M_m * r0 * r0, cap["f64"]
     re = lambda a1, a2: float(abs(a1 - mp.mpf(a2)) / max(abs(a1), mp.mpf("1e-300")))
-    errs = {"omega": re(om, f64["omega"]), "phi": re(ph, f64["phi"]), "lo_plain": re(G - L_p - tail, f64["lo_plain"]), "hi_plain": re(G + L_p, f64["hi_plain"]),
+    errs = {"omega": re(om, f64["omega"]), "lo_plain": re(G - L_p - tail, f64["lo_plain"]), "hi_plain": re(G + L_p, f64["hi_plain"]),
             "w_plain": re(2 * L_p + tail, f64["w_plain"]), "lo_ov": re(G - L_o - tail, f64["lo_ov"]), "hi_ov": re(G + L_o, f64["hi_ov"]), "w_ov": re(2 * L_o + tail, f64["w_ov"])}
-    return {"pass": max(errs.values()) <= 1e-6, "max_rel_err": max(errs.values()), "rel_errs": errs}
+    phi_abs, phi_sc = float(abs(ph - mp.mpf(f64["phi"]))), float(abs(ph - mp.mpf(f64["phi"])) / nT)
+    return {"pass": max(errs.values()) <= 1e-6 and phi_sc <= 1e-14, "max_rel_err": max(errs.values()),
+            "phi_f64": f64["phi"], "phi_mp": float(ph), "phi_abs_err": phi_abs, "phi_over_normT": phi_sc, "normT": float(nT), "rel_errs": errs}
 
-def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict | None = None):
-    rows, b2_inv, o2_viol, o2_checked = [], [], [], 0
+def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict | None = None, inflate_phi: bool = False):
+    rows, b2_inv, o2_viol, o2_checked, w_key = [], [], [], 0, ("w_ov_inf" if inflate_phi else "w_ov")
     for f_idx, bname in enumerate(("B1", "B2", "L1", "L2")):
         U, w0, s2, r_list = make_base(bname)
         n, m, inv_s2, k_sel, q_idx = U.shape[0], U.shape[1], 1.0 / s2, int(w0.sum()), r_list.index(4)
@@ -145,7 +147,7 @@ def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict 
         ev_A, V_A = torch.linalg.eigh(inv_s2 * (U_A @ U_A.T))
         Z = torch.randint(0, 2, (n, N_PROBES), generator=torch.Generator().manual_seed(PROBE_SEED), dtype=torch.int8).to(torch.float64).mul_(2.0).sub_(1.0)
         tr_A = ((V_A.T @ Z).square() * torch.log1p(ev_A.clamp_min(0.0)).unsqueeze(1)).sum(dim=0)
-        A_res = {eps: run_lanczos(U_A, inv_s2, Z, lam_A, (eps / 16.0) / n, mode, diag=diag, capture_b2=(capture_b2 if bname == "B2" else None)) for eps in EPS_LIST}
+        A_res = {eps: run_lanczos(U_A, inv_s2, Z, lam_A, (eps / 16.0) / n, mode, diag=diag, capture_b2=(capture_b2 if bname == "B2" else None), inflate_phi=inflate_phi) for eps in EPS_LIST}
         acc = {eps: {"mv_Q": 0, "diag_mv": N_NEIGHBORS * A_res[eps][3], "stalled": N_NEIGHBORS * A_res[eps][4], "radau_excl": N_NEIGHBORS * A_res[eps][5],
                      "comp_inv": 0, "pair_inv": 0, "comp_cv": 0, "pair_cv": 0, "comp_wf": 0, "pair_wf": 0, "w_ratios": []} for eps in EPS_LIST}
         def chk_rec(rec, tr, lo, hi, tag, eps, p_i, lam):
@@ -153,19 +155,21 @@ def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict 
             if rec is None: return
             if rec["applicable"]:
                 o2_checked += 1; tol = 1e-9 * max(1.0, abs(tr))
-                if tr < rec["lo_plain"] - tol or tr > rec["hi_plain"] + tol or tr < rec["lo_ov"] - tol or tr > rec["hi_ov"] + tol:
-                    o2_viol.append({"mode": mode, "base": bname, "tag": tag, "eps": eps, "probe": p_i, "truth": tr, **rec})
+                if any(tr < rec[f"lo_{k}"] - tol or tr > rec[f"hi_{k}"] + tol for k in ("plain", "ov", "plain_inf", "ov_inf")):
+                    o2_viol.append({"mode": mode, "inflate_phi": inflate_phi, "base": bname, "tag": tag, "eps": eps, "probe": p_i, "truth": tr, **rec})
             if mode == "P" and bname == "B2" and lo > hi + 1e-12 * max(1.0, abs(lo), abs(hi)):
                 tol = 1e-9 * max(1.0, abs(tr))
                 b2_inv.append({"tag": tag, "eps": eps, "probe": p_i, "omega": rec["omega"], "beta_over_lam": rec["beta"] / lam, "applicable": rec["applicable"],
-                               "w_plain": rec.get("w_plain"), "w_ov": rec.get("w_ov"), "ov_contains": (rec["lo_ov"] - tol <= tr <= rec["hi_ov"] + tol) if rec["applicable"] else None})
+                               "w_plain": rec.get("w_plain"), "w_ov": rec.get("w_ov"), "w_ov_inf": rec.get("w_ov_inf"),
+                               "ov_contains": (rec["lo_ov"] - tol <= tr <= rec["hi_ov"] + tol) if rec["applicable"] else None,
+                               "ov_inf_contains": (rec["lo_ov_inf"] - tol <= tr <= rec["hi_ov_inf"] + tol) if rec["applicable"] else None})
         for eps in EPS_LIST:
             eta, (lo_A, hi_A, _, _, _, _, rA) = eps / 16.0, A_res[eps]
             for p_i, (a, b, t) in enumerate(zip(lo_A.tolist(), hi_A.tolist(), tr_A.tolist())):
                 ci, wf, cv = tally(a, b, t, eta)
                 acc[eps]["comp_inv"] += N_NEIGHBORS * ci; acc[eps]["comp_wf"] += N_NEIGHBORS * wf; acc[eps]["comp_cv"] += N_NEIGHBORS * cv
                 chk_rec(rA[p_i], t, a, b, "A", eps, p_i, lam_A)
-                if rA[p_i] and rA[p_i]["applicable"]: acc[eps]["w_ratios"].append(rA[p_i]["w_ov"] / eta)
+                if rA[p_i] and rA[p_i]["applicable"]: acc[eps]["w_ratios"].append(rA[p_i][w_key] / eta)
         for j in range(1, N_NEIGHBORS + 1):
             g = torch.Generator().manual_seed(100000 + 10000 * f_idx + 1000 * q_idx + j)
             wj = w0.clone(); wj[sel[torch.randperm(k_sel, generator=g)[:4]]] = 0.0; wj[unsel[torch.randperm(m - k_sel, generator=g)[:4]]] = 1.0
@@ -173,14 +177,14 @@ def eval_mode(mode: str, ref_2567: dict, *, diag: bool = True, capture_b2: dict 
             ev_Q, V_Q = torch.linalg.eigh(inv_s2 * (U_Q @ U_Q.T)); tr_Q = ((V_Q.T @ Z).square() * torch.log1p(ev_Q.clamp_min(0.0)).unsqueeze(1)).sum(dim=0)
             for eps in EPS_LIST:
                 eta, (lo_A, hi_A, _, _, _, _, _), st = eps / 16.0, A_res[eps], acc[eps]
-                lo_Q, hi_Q, mv_Q, dmv_Q, stl_Q, rex_Q, rQ = run_lanczos(U_Q, inv_s2, Z, lam_Q, eta / n, mode, diag=diag, capture_b2=(capture_b2 if bname == "B2" else None))
+                lo_Q, hi_Q, mv_Q, dmv_Q, stl_Q, rex_Q, rQ = run_lanczos(U_Q, inv_s2, Z, lam_Q, eta / n, mode, diag=diag, capture_b2=(capture_b2 if bname == "B2" else None), inflate_phi=inflate_phi)
                 st["mv_Q"] += mv_Q; st["diag_mv"] += dmv_Q; st["stalled"] += stl_Q; st["radau_excl"] += rex_Q
                 for p_i in range(N_PROBES):
                     a, b, tq, ta = float(lo_Q[p_i]), float(hi_Q[p_i]), float(tr_Q[p_i]), float(tr_A[p_i])
                     ci, cwf, ccv = tally(a, b, tq, eta); pi, pwf, pcv = tally(a - float(hi_A[p_i]), b - float(lo_A[p_i]), tq - ta, 2.0 * eta)
                     st["comp_inv"] += ci; st["comp_wf"] += cwf; st["comp_cv"] += ccv; st["pair_inv"] += pi; st["pair_wf"] += pwf; st["pair_cv"] += pcv
                     chk_rec(rQ[p_i], tq, a, b, f"Q{j}", eps, p_i, lam_Q)
-                    if rQ[p_i] and rQ[p_i]["applicable"]: st["w_ratios"].append(rQ[p_i]["w_ov"] / eta)
+                    if rQ[p_i] and rQ[p_i]["applicable"]: st["w_ratios"].append(rQ[p_i][w_key] / eta)
         for eps in EPS_LIST:
             st, ref = acc[eps], ref_2567[(bname, eps)]; prim = N_NEIGHBORS * A_res[eps][2] + st["mv_Q"]; wr = st.pop("w_ratios")
             rows.append({"base": bname, "eps": eps, "matvecs_primary": prim, "matvecs_ref_2567": ref, "ratio_to_2567": prim / ref, **st,
@@ -194,19 +198,20 @@ def main():
     cap: dict = {}
     p_nodiag, _, _, _ = eval_mode("P", ref_2567, diag=False)
     p_rows, b2_inv, v_p, n_p = eval_mode("P", ref_2567, diag=True, capture_b2=cap)
-    r1_rows, _, v_r1, n_r1 = eval_mode("R1", ref_2567, diag=True)
+    r1_rows, _, v_r1, n_r1 = eval_mode("R1", ref_2567, diag=True, inflate_phi=False)
+    r1_inf_rows, _, v_r1i, n_r1i = eval_mode("R1", ref_2567, diag=True, inflate_phi=True)
     o1_ok = all(r["matvecs_primary"] == ref_2579[(r["base"], r["eps"])]["matvecs_primary"] and r["comp_inv"] == ref_2579[(r["base"], r["eps"])]["comp_inv"] and r["pair_inv"] == ref_2579[(r["base"], r["eps"])]["pair_inv"] for r in p_nodiag if r["base"] != "B2")
-    o2 = {"pass": len(v_p) == 0 and len(v_r1) == 0, "checked_P": n_p, "checked_R1": n_r1, "violations": v_p + v_r1}
+    o2 = {"pass": len(v_p) == 0 and len(v_r1) == 0 and len(v_r1i) == 0, "checked_P": n_p, "checked_R1": n_r1, "checked_R1_inf": n_r1i, "violations": v_p + v_r1 + v_r1i}
     o3 = check_o3(cap) if cap else {"pass": False, "reason": "no_b2_capture"}
-    r1_clean = all(r["comp_inv"] == 0 and r["pair_inv"] == 0 and r["comp_cv"] == 0 and r["pair_cv"] == 0 for r in r1_rows)
-    r1_fast = all(r["ratio_to_2567"] <= 1.25 for r in r1_rows)
+    r1_clean = all(r["comp_inv"] == 0 and r["pair_inv"] == 0 and r["comp_cv"] == 0 and r["pair_cv"] == 0 for r in r1_inf_rows)
+    r1_fast = all(r["ratio_to_2567"] <= 1.25 for r in r1_inf_rows)
     dec = "FIX-GO" if (r1_clean and r1_fast and o1_ok and o2["pass"] and o3["pass"]) else ("FIX-COSTLY" if (r1_clean and o1_ok and o2["pass"] and o3["pass"]) else "NO-FIX")
     out = {"git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
            "host": {"os": platform.platform(), "cpu": platform.processor(), "python": sys.version.split()[0], "torch": torch.__version__, "mpmath": mp.__version__},
            "wall_sec": round(time.perf_counter() - t0, 4), "cpu_sec": round(time.process_time() - c0, 4),
            "seeds": {"probes": PROBE_SEED, "swaps": "100000+10000*f+1000*q+j"},
            "oracles": {"O1": {"pass": o1_ok, "b2_nodiag": [r for r in p_nodiag if r["base"] == "B2"]}, "O2": o2, "O3": o3},
-           "P_rows": p_rows, "R1_rows": r1_rows, "b2_inverted_P": b2_inv, "decision": dec}
+           "P_rows": p_rows, "R1_rows": r1_rows, "R1_inf_rows": r1_inf_rows, "b2_inverted_P": b2_inv, "decision": dec}
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"decision": dec, "O1": o1_ok, "O2": o2["pass"], "O3": o3["pass"], "b2_inv": len(b2_inv), "wall_sec": out["wall_sec"], "cpu_sec": out["cpu_sec"]}, indent=2))
 

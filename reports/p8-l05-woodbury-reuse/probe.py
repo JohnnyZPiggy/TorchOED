@@ -51,7 +51,7 @@ def run_r(mod, U: torch.Tensor, w0: torch.Tensor, s2: float, r: int, ref_2607: d
     sp_wall = time.perf_counter() - tw_sp0
     mod.sensor_swap_bounds_batch = orig_batch
 
-    o3_seq_match = sp["accepted_seq"][:8] == ref_2607["accepted_seq"]
+    o3_seq_match = [[r_, a_] for r_, a_ in sp["accepted_seq"][:8]] == ref_2607["accepted_seq"]
     o3_mv_match = sum(sp_step_mv[:8]) == int(ref_2607["matvecs"])
 
     tw_w0 = time.perf_counter()
@@ -69,7 +69,6 @@ def run_r(mod, U: torch.Tensor, w0: torch.Tensor, s2: float, r: int, ref_2607: d
     t_star, agree_cnt, false_imp, max_cont_err = None, 0, 0, 0.0
     o1_fail, o2_out = None, None
     w_wall_loop = 0.0
-
     for idx_t, st in enumerate(sp["trace"]):
         t = st["t"]
         rem, add = st["rem"], st["add"]
@@ -160,8 +159,9 @@ def run_r(mod, U: torch.Tensor, w0: torch.Tensor, s2: float, r: int, ref_2607: d
             Y, X_Y = Z_all[:, sel_idx], X[:, sel_idx]
             J = torch.diag(torch.cat((torch.ones(r, dtype=torch.float64), -torch.ones(r, dtype=torch.float64))))
             H = J + Y.T @ X_Y
+            B = Y.T @ X
             cond_H = float(torch.linalg.cond(H))
-            M = torch.linalg.solve(H, Y.T @ X)
+            M = torch.linalg.solve(H, B)
             X = X - X_Y @ M
             w_wall_loop += time.perf_counter() - tu0
             w[r_idx] = 0.0
@@ -174,8 +174,9 @@ def run_r(mod, U: torch.Tensor, w0: torch.Tensor, s2: float, r: int, ref_2607: d
                 E1_exp = Z_all[:, idx50] - (X50 + inv_s2 * (U @ (w1_col * (U.T @ X50))))
                 E1_form = E0_all[:, idx50] - E0_all[:, sel_idx] @ M[:, idx50]
                 diff_f = float((E1_exp - E1_form).norm("fro"))
+                hm_f = float((Y @ J @ (H @ M[:, idx50] - B[:, idx50])).norm("fro"))
                 o2_tol = 1e-8 * e0_frob + 1e-12
-                o2_out = {"pass": diff_f <= o2_tol, "diff_frob": diff_f, "tol": o2_tol, "e0_frob": e0_frob}
+                o2_out = {"pass": diff_f <= o2_tol, "diff_frob": diff_f, "yj_hmb_frob": hm_f, "tol": o2_tol, "e0_frob": e0_frob}
 
         steps_out.append({
             "t": t, "cert_W": int(cert_w.sum()), "cert_SP": int(cert_sp.sum()),
@@ -184,16 +185,14 @@ def run_r(mod, U: torch.Tensor, w0: torch.Tensor, s2: float, r: int, ref_2607: d
             "cond_H": cond_H, "b_min": b_min, "cum_mv_W": w_cum_mv, "cum_mv_SP": sp_cum_mv,
         })
 
-    row = {
-        "r": r, "steps": len(steps_out), "accepted_swaps": sp["accepted_swaps"], "cg0_iters": cg0,
-        "t_star": t_star, "agree_count": agree_cnt, "false_improvements": false_imp,
-        "max_containment_err": max_cont_err, "o1_fail": o1_fail,
-        "o3_seq_match": o3_seq_match, "o3_mv_match": o3_mv_match,
-        "sp_mv_first8": sum(sp_step_mv[:8]), "ref_2607_mv8": int(ref_2607["matvecs"]),
-        "cum_mv_W": w_cum_mv, "cum_mv_SP": sp_cum_mv, "mv_ratio_W_over_SP": w_cum_mv / max(1, sp_cum_mv),
-        "wall_W_sec": round(w_wall_setup + w_wall_loop, 4), "wall_SP_sec": round(sp_wall, 4),
-        "per_step": steps_out,
-    }
+    row = {"r": r, "steps": len(steps_out), "accepted_swaps": sp["accepted_swaps"], "cg0_iters": cg0,
+           "t_star": t_star, "agree_count": agree_cnt, "false_improvements": false_imp,
+           "max_containment_err": max_cont_err, "o1_fail": o1_fail,
+           "o3_seq_match": o3_seq_match, "o3_mv_match": o3_mv_match,
+           "sp_mv_first8": sum(sp_step_mv[:8]), "ref_2607_mv8": int(ref_2607["matvecs"]),
+           "cum_mv_W": w_cum_mv, "cum_mv_SP": sp_cum_mv, "mv_ratio_W_over_SP": w_cum_mv / max(1, sp_cum_mv),
+           "wall_W_sec": round(w_wall_setup + w_wall_loop, 4), "wall_SP_sec": round(sp_wall, 4),
+           "per_step": steps_out}
     return row, o2_out
 
 

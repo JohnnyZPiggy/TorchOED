@@ -117,7 +117,7 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 
 | ID | Gap | Minimal action | Default if not resolved |
 |---|---|---|---|
-| U1 | Timing against another solver at equal certificate tolerance. R `OptimalDesign` agreement (C2.1) is on values only | One bounded CPU comparison on frozen catalogue problems: TorchOED vs `od_REX` wall time at the same efficiency target, via `r-oracle.yml` | Report values only; no speed claim against other software |
+| U1 | Timing against another solver at equal certificate tolerance. R `OptimalDesign` agreement (C2.1) is on values only | Omitted by scope; no external timing ranking (SCIENTIST DELEGATE, Issue #2399, 2027-01-01 00:54 UTC). External value agreement (C2.1, V1) and internal matched CPU/CUDA performance (C4.2) are reported separately, with their limitations and source versions | Values only; no speed claim against other software |
 | U2 | Single table of certificate types per public solver (which of X/F/N/P/S each returns) | Derive from the return keys frozen by #1072 and the gates; no new experiment | Required for §4; Architect writes it in the section draft |
 | U3 | Fixed evidence cut-off for every number | Use the cut-off above; any later merge updates this map first | — |
 | U4 | Literature positioning with verified references (OED software and theory) | Bibliography built only from references already in `report/*/` bibliographies and verified entries; no invented references | Omit comparisons that lack a verified reference |
@@ -126,3 +126,5 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 ## 12. Drafting order
 
 §3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.
+
+Drafted: §3 Framework (`paper/sections/framework.tex`, built by `paper/main.tex`).

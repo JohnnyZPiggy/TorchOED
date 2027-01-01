@@ -1,0 +1,73 @@
+\section{Framework}\label{sec:framework}
+
+This section fixes the objects shared by all solvers, the four internal packages that implement them, the contract of every public call and the dependency and API policy. Certificates are defined in the certification section; here only the keys that carry them are named.
+
+\subsection{Problem classes}\label{sec:framework-problems}
+
+Fix a finite candidate set of $m$ points with feature rows $f_1,\dots,f_m\in\mathbb{R}^p$, $m\ge p$, stacked as $F\in\mathbb{R}^{m\times p}$. A \emph{design measure} is a vector $w$ in the simplex $\Delta_m:=\{w\in\mathbb{R}^m: w\ge 0,\ \mathbf{1}^\top w=1\}$, and its information matrix is
+\begin{equation}\label{eq:framework-information}
+  M(w):=\sum_{i=1}^m w_i f_i f_i^\top=F^\top\diag(w)F .
+\end{equation}
+An \emph{exact design} with $n$ runs is a vector of $n$ candidate indices $(i_1,\dots,i_n)$, with information $\sum_{j=1}^n f_{i_j}f_{i_j}^\top$. A criterion $\Phi$ is a function on symmetric positive definite $p\times p$ matrices that the solvers maximise. The D, A and I criteria are
+\begin{equation}\label{eq:framework-criteria}
+  \Phi_D(M)=\log\det M,\qquad \Phi_A(M)=-\tr(M^{-1}),\qquad \Phi_I(M)=-\tr(M^{-1}B),
+\end{equation}
+with a symmetric positive semidefinite moment matrix $B$ supplied by the caller; they are implemented once, as \texttt{d\_optimality}, \texttt{a\_optimality} and \texttt{i\_optimality} in \texttt{criteria/optimality.py}.
+
+All problem classes of the paper are posed through $F$, $w$ and~\eqref{eq:framework-information}; \cref{tab:framework-problems} lists them with their public entry points. Three reductions connect the classes.
+\begin{enumerate}[label=(\alph*)]
+  \item A finite scenario set of $N$ parameter values or prior draws is a tensor $F\in\mathbb{R}^{N\times m\times p}$ with one common weight vector $w$. The mean of the scenario criteria is the Bayesian or pseudo-Bayesian objective; the minimum of the scenario efficiencies is the maximin objective.
+  \item A nonlinear model enters through its local Fisher information at a fixed nominal parameter value $\theta_0$. The row $f_i$ of $F$ is then a likelihood-specific information factor of one observation at candidate $x_i$, so that $f_if_i^\top$ is its expected Fisher information at $\theta_0$. For an independent scalar Gaussian response with mean $\mu(x_i,\theta)$ and known common standard deviation $\sigma$, $f_i=\sigma^{-1}\nabla_\theta\mu(x_i,\theta_0)$; the common factor $\sigma^{-2}$ rescales $M(w)$ and does not change the D-, A- or I-optimal designs. For a Bernoulli response with logit $\eta(x_i,\theta)$ and success probability $p_i$ at $\theta_0$, the score is $(y_i-p_i)\nabla_\theta\eta(x_i,\theta_0)$ and $f_i=\sqrt{p_i(1-p_i)}\,\nabla_\theta\eta(x_i,\theta_0)$. Autograd supplies only the scalar-response parameter Jacobian rows $\nabla_\theta\mu$ or $\nabla_\theta\eta$ (\texttt{jacobian\_features}); the likelihood factor is applied by the caller, as in the Bernoulli-logit benchmark (\texttt{reports/w22-local-logistic/score.py}). With these rows, $M(w)$ in~\eqref{eq:framework-information} is the normalised local Fisher information of the design measure, and each finite-candidate solver applies to $F$ under its own rank, feasibility and criterion assumptions. The design and its certificate are local to $\theta_0$; they do not certify a design for the unknown parameter of the nonlinear model.
+  \item An exact design is obtained from an approximate one by rounding to $n$ runs (\texttt{efficient\_rounding}) and, for D, by 1-swap polishing (\texttt{round\_and\_polish}), or directly by exchange search (\texttt{optimal\_design}).
+\end{enumerate}
+Two classes are not finite-candidate problems: continuous designs on $[-1,1]^k$ for full quadratic models, whose candidate set is the cube, and sensor placement in a linear Bayesian inverse problem, where the information operator is accessed only through matrix--vector products with a parameter-to-observable matrix $U$ and the target is $\log\det(I+H)$ for the prior-preconditioned data-misfit Hessian $H$ determined by $U$, the sensor weights and the noise level.
+
+\begin{table}[t]
+\centering
+\caption{Problem classes and public entry points. ``Certificate keys'' are the returned dictionary keys that carry the bound; their types are given in the certification section.}\label{tab:framework-problems}
+\small
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Class & Input & Objective & Entry point; certificate keys \\
+\midrule
+Approximate & $F\in\mathbb{R}^{m\times p}$ & $\max_{w\in\Delta_m}\Phi(M(w))$, $\Phi\in\{\Phi_D,\Phi_A,\Phi_I\}$ & \texttt{approximate\_design}; \texttt{efficiency\_bound} \\
+Scenario mean & $F\in\mathbb{R}^{N\times m\times p}$ & mean over scenarios of $\Phi(M_s(w))$ & \texttt{approximate\_design}; \texttt{efficiency\_bound} \\
+Maximin & $F\in\mathbb{R}^{N\times m\times p}$ & $\max_{w}\min_s$ standardized efficiency & \texttt{maximin\_design}; \texttt{ratio\_bound}, \texttt{worst\_efficiency\_lower} \\
+Exact & $F$, $n$ & $\max\Phi$ over $n$-run index vectors & \texttt{optimal\_design}; \texttt{efficiency\_lower\_bound} \\
+Rounding & $F$, $w$, $n$ & $n$-run design near $w$ & \texttt{round\_and\_polish}; \texttt{efficiency\_bound} \\
+Continuous & $k$ & $\max\Phi$ over designs on $[-1,1]^k$ & \texttt{continuous\_design}; \texttt{efficiency\_bound} \\
+Sensor & $U$, weights & bracket of $\log\det(I+H)$ & \texttt{sensor\_logdet\_bounds}; \texttt{lower}, \texttt{upper} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Packages}\label{sec:framework-packages}
+
+The implementation is split into four internal packages by responsibility (\texttt{docs/MODULAR\_ARCHITECTURE.md}, \S2). A function moved into a package has one implementation there; older module paths re-export it.
+\begin{enumerate}[label=(\alph*)]
+  \item \texttt{operators}: tensor operations shared by several methods. Information assembly (\texttt{exact\_information}, \texttt{weighted\_information} in \texttt{operators/information.py}), rank-one and rank-$k$ updates (\texttt{low\_rank.py}), simplex and spectraplex projections (\texttt{projections.py}) and factorisation and spectral primitives (\texttt{spectral.py}).
+  \item \texttt{criteria}: objective definitions and criterion-specific derivatives, one implementation per convention, normalisation and sign (\texttt{optimality.py}, \texttt{kiefer.py} for $\Phi_q$).
+  \item \texttt{certificates}: evaluation of a bound from a supplied design and supplied reference values or dual variables. Finite-candidate equivalence bounds (\texttt{finite.py}), Bernstein enclosures on the cube (\texttt{continuous.py}, \texttt{box\_certificate}), maximin bounds (\texttt{robust.py}), rounding (\texttt{rounding.py}, \texttt{efficient\_rounding}) and safe screening (\texttt{screening.py}).
+  \item \texttt{solvers}: iteration state, step sizes, active sets, stopping rules and the calls to certificate evaluators. Examples are pairwise and away-step Frank--Wolfe (\texttt{frank\_wolfe.py}), multiplicative updates (\texttt{multiplicative.py}), PDHG (\texttt{pdhg.py}), maximin (\texttt{maximin.py}), exchange search (\texttt{exchange.py}), the differentiable layer (\texttt{differentiable.py}, \texttt{linear\_optimal\_layer}) and the matrix-free sensor bounds (\texttt{sensor.py}, \texttt{sensor\_logdet\_bounds}). There is no common solver base class.
+\end{enumerate}
+The import direction is public entry points $\to$ \texttt{solvers} $\to$ \texttt{certificates}, \texttt{criteria}, \texttt{operators}. At the evidence cut-off, \texttt{operators} imports no other package module except the input-validation helper \texttt{\_validation}. The two exceptions to the direction are recorded: \texttt{certificates/robust.py} calls \texttt{approximate\_design} in \texttt{box\_affine\_bound} and \texttt{box\_a\_bound} to compute the reference information matrix when the caller does not supply it, and the provisional module \texttt{criteria/decision.py} imports two private solver helpers. No separate \texttt{backends} package exists; CPU and CUDA execute the same torch code.
+
+\subsection{Call contract}\label{sec:framework-contract}
+
+Every public solver follows the same contract.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Tensors.} Inputs are torch tensors; the finite-candidate solvers require float64 features. Tensor results are returned on the device of the input. A solver may run a documented sub-step on another device: for CUDA inputs, \texttt{maximin\_design} runs its active-set sub-solves on the CPU (PR~\#2094). Where a float32 search is offered (the \texttt{gram="float32"} option of \texttt{approximate\_design}), the finish and the certificate are computed in float64.
+  \item \emph{Validation.} Arguments are checked at the public call, which is the trust boundary; the checks cover the properties the computation uses.
+  \item \emph{Result.} The call returns a dictionary whose keys are frozen (\cref{sec:framework-policy}). Each entry point in \cref{tab:framework-problems} returns its certificate keys in the same dictionary as the design. When \texttt{approximate\_design} reaches \texttt{max\_iter}, the current design and its certificate are returned as computed; a bound below the requested tolerance is reported, not raised.
+  \item \emph{Differentiation.} Criteria and information operators are compositions of torch operations, so autograd differentiates them in $F$ and $w$. Derivatives of an optimal design with respect to $F$ are provided by \texttt{linear\_optimal\_layer} through implicit differentiation (differentiability section).
+\end{enumerate}
+
+\subsection{Dependency and API policy}\label{sec:framework-policy}
+
+The only mandatory runtime dependency is \texttt{torch>=2.2}. The test \texttt{tests/test\_smoke.py} asserts that the installed requirement list is exactly \texttt{["torch>=2.2"]}, that every module of the package imports only \texttt{torch} and the standard-library modules \texttt{fractions}, \texttt{itertools} and \texttt{collections}, and that no package source calls \texttt{.numpy(} or \texttt{.cpu(}. PyDOE, NumPy, SciPy, R and Julia packages are development references: they are called by tests and by the workflow \texttt{r-oracle.yml}, never by the package.
+
+The public API is the set of names in \texttt{torchoed.\_\_all\_\_} (149 names at the evidence cut-off), their parameters and the documented keys of the returned dictionaries (\texttt{docs/API\_POLICY.md}). Names are frozen by \texttt{tests/test\_public\_api.py}, signatures by \texttt{tests/test\_api\_signatures.py} and return kinds and keys by \texttt{tests/test\_api\_return\_keys.py}; a committed key may not disappear. The public submodules \texttt{torchoed.causal}, \texttt{torchoed.causal\_budget}, \texttt{torchoed.causal\_confounding} and \texttt{torchoed.quantum} are frozen by \texttt{tests/test\_api\_submodules.py}. Changes follow Semantic Versioning~2.0.0 with a deprecation period of at least two minor releases and 90 days. Functions documented but not exported in \texttt{torchoed.\_\_all\_\_} are provisional.
+
+\begin{remark}[Scope of the framework claim]\label{rem:framework-scope}
+The claim of this section is a software-design claim: one implementation per operator, criterion, certificate and solver family, a fixed import direction with two recorded exceptions, and a frozen public API. No user study, no comparison of usability with other software and no claim that the package layout is optimal are made.
+\end{remark}

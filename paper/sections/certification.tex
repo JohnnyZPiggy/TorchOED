@@ -23,7 +23,7 @@ Types \textsf{S} and one of \textsf{X}, \textsf{F}, \textsf{N} or \textsf{P} may
 
 \subsection{Approximate designs on a finite candidate set}\label{sec:certification-approximate}
 
-Fix $F$ and $w\in\Delta_m$ with $M=M(w)$ positive definite, as in \cref{sec:framework-problems}. Put $s_i(w):=f_i^\top M^{-1}f_i$ and $\tau(w):=p$ for D, and $s_i(w):=f_i^\top M^{-1}BM^{-1}f_i$ and $\tau(w):=\tr(BM^{-1})$ for A and I ($B=I_p$ for A). For $w^*\in\Delta_m$ with $M(w^*)$ positive definite define the efficiencies
+Throughout this section $\operatorname{rank}F=p$ and, for A and I, the moment matrix $B$ is symmetric positive definite, with $B=I_p$ for A; this is the setting of \texttt{docs/P3\_GATE.md} \S149, and the A and I paths of \texttt{approximate\_design} factor $B$ by Cholesky. The positive semidefinite $B$ admitted by the criterion definition of \cref{sec:framework-problems} is a definition only, not a guarantee that a solver accepts it or that an optimum is attained: for $F=I_2$, $B=\diag(1,0)$ and $w=(t,1-t)$ with $0<t<1$, the information is $\diag(t,1-t)$ and $\tr(BM(w)^{-1})=1/t$, whose infimum $1$ is attained by no design with nonsingular information, and $B=0$ leaves the A and I efficiencies below undefined. Fix $w\in\Delta_m$ with $M=M(w)$ positive definite. Put $s_i(w):=f_i^\top M^{-1}f_i$ and $\tau(w):=p$ for D, and $s_i(w):=f_i^\top M^{-1}BM^{-1}f_i$ and $\tau(w):=\tr(BM^{-1})$ for A and I ($B=I_p$ for A). For $w^*\in\Delta_m$ with $M(w^*)$ positive definite define the efficiencies
 \begin{equation}\label{eq:certification-efficiency}
   \mathrm{eff}_D(w;w^*):=\Bigl(\frac{\det M(w)}{\det M(w^*)}\Bigr)^{1/p},\qquad
   \mathrm{eff}_B(w;w^*):=\frac{\tr(BM(w^*)^{-1})}{\tr(BM(w)^{-1})}.
@@ -37,14 +37,14 @@ For every $w^*\in\Delta_m$ with $M(w^*)$ positive definite, $\mathrm{eff}_D(w;w^
 This is \texttt{docs/P3\_GATE.md} \S149, items 2 and 3. For D, the eigenvalues of $M^{-1}M(w^*)$ are positive and by the arithmetic--geometric mean inequality $\mathrm{eff}_D(w;w^*)^{-1}\le \tr(M^{-1}M(w^*))/p=\sum_i w^*_i s_i(w)/p\le \max_i s_i(w)/p$. For A and I, with $\bar s:=\max_i s_i(w)$ and $Z:=M^{-1}BM^{-1}/\bar s$, one has $\tr(ZM(w^*))\le 1$, and H\"older's inequality for the nuclear norm gives $\tau(w)^2/\bar s\le \tr(BM(w^*)^{-1})$.
 \end{proof}
 
-The key \texttt{efficiency\_bound} of \texttt{approximate\_design} is $\beta(w):=\tau(w)/\max_i s_i(w)$ (D: $p/\max_i s_i(w)$) at the returned weights, with the maximum over all $m$ candidates; with \texttt{method="pdhg"} it is the larger of $\beta(w)$ and the dual bound of \texttt{docs/P5\_GATE.md} \S241(c), a lower bound on the same efficiency. By \cref{prop:certification-equivalence} and the existence of an optimum (\S149, item 4) it lower-bounds the efficiency of the returned design relative to the relaxed optimum over $\Delta_m$ on the given candidates. The bound is of type \textsf{N} and \textsf{S}: the candidate set is finite and the float64 evaluation carries no rounding margin. The float32 search option (\texttt{gram="float32"}) recomputes the finish and the certificate in float64 (\texttt{docs/P11\_GATE.md} \S246).
+The key \texttt{efficiency\_bound} of \texttt{approximate\_design} is $\beta(w):=\tau(w)/\max_i s_i(w)$ (D: $p/\max_i s_i(w)$) at the returned weights, with the maximum over all $m$ candidates; with \texttt{method="pdhg"} it is the larger of $\beta(w)$ and the dual bound of \texttt{docs/P5\_GATE.md} \S241(c), a lower bound on the same efficiency. By \cref{prop:certification-equivalence} and the existence of an optimum with nonsingular information (\S149, item 4, which uses $\operatorname{rank}F=p$ and, for A and I, $B\succ0$) it lower-bounds the efficiency of the returned design relative to the relaxed optimum over $\Delta_m$ on the given candidates. The bound is of type \textsf{N} and \textsf{S}: the candidate set is finite and the float64 evaluation carries no rounding margin. The float32 search option (\texttt{gram="float32"}) recomputes the finish and the certificate in float64 (\texttt{docs/P11\_GATE.md} \S246).
 
-For a three-way tensor $F\in\mathbb{R}^{N\times m\times p}$ the same key is the \S158 bound for the mean criterion $N^{-1}\sum_j\Phi(M_j(w))$: the sensitivities are the means over scenarios $j$ of the scenario sensitivities, and the reference set is $\Delta_m$ with the $N$ supplied scenarios held fixed. The bound is of type \textsf{N} and \textsf{S}, and it is not a bound for the true prior. Averaging scenario certificates does not give a valid bound (\S158, anti-averaging oracle).
+For a three-way tensor $F\in\mathbb{R}^{N\times m\times p}$ whose scenario slices $F_j$ have full column rank, with one symmetric positive definite $B_j$ per scenario for I (\texttt{docs/P3\_GATE.md} \S158), the same key is the \S158 bound for the mean criterion $N^{-1}\sum_j\Phi(M_j(w))$: the sensitivities are the means over scenarios $j$ of the scenario sensitivities, and the reference set is $\Delta_m$ with the $N$ supplied scenarios held fixed. The bound is of type \textsf{N} and \textsf{S}, and it is not a bound for the true prior. Averaging scenario certificates does not give a valid bound (\S158, anti-averaging oracle).
 
 \subsection{Exact designs and rounding}\label{sec:certification-exact}
 
 \begin{proposition}[Rounding and chained bounds]\label{prop:certification-rounding}
-Let $w\in\Delta_m$ have support $\mathcal{S}$ with $|\mathcal{S}|\le n$, let $c$ be the counts returned by \texttt{efficient\_rounding}$(w,n)$ and put $\varepsilon:=\min_{i\in\mathcal{S}}c_i/(nw_i)$.
+Let $w\in\Delta_m$ with $M(w)$ positive definite have support $\mathcal{S}$ with $|\mathcal{S}|\le n$, let $c$ be the counts returned by \texttt{efficient\_rounding}$(w,n)$ and put $\varepsilon:=\min_{i\in\mathcal{S}}c_i/(nw_i)$.
 \begin{enumerate}[label=(\alph*)]
   \item $M(c/n)\succeq\varepsilon M(w)$; hence $\mathrm{eff}_D(c/n;w)\ge\varepsilon$ and $\mathrm{eff}_B(c/n;w)\ge\varepsilon$, and $\varepsilon\ge 1-(|\mathcal{S}|-1)/n$.
   \item The exact design $c$ has efficiency at least $\varepsilon\beta(w)$ relative to the relaxed optimum over $\Delta_m$, and therefore relative to every exact $n$-run design on the candidates.
@@ -60,7 +60,7 @@ The key \texttt{epsilon} of \texttt{efficient\_rounding} is $\varepsilon$ of \cr
 
 \subsection{Maximin designs over finite scenario sets}\label{sec:certification-maximin}
 
-Let $N$ scenarios share the candidates, with information matrices $M_j(w)$ and local optimal values $\kappa_j$ of the scenario criterion on $\Delta_m$. For D put $R(w):=\min_j\exp\bigl((\log\det M_j(w)-\kappa_j)/p\bigr)$; for A and I, with $C_j(w):=\tr(B_jM_j(w)^{-1})$ and $\kappa_j$ its minimum, put $R(w):=\min_j \kappa_j/C_j(w)$. Let $R^*:=\sup_{v\in\Delta_m}R(v)$. The function $R(w)$ is the worst-scenario standardised efficiency and $R(w)/R^*$ is the efficiency of $w$ relative to the best common maximin design.
+Let $N$ scenarios share the candidates, with information matrices $M_j(w)$ and local optimal values $\kappa_j$ of the scenario criterion on $\Delta_m$; each $F_j$ has full column rank and, for A and I, each $B_j$ is symmetric positive definite, with $B_j=I_p$ for A (\S161, \S162). For D put $R(w):=\min_j\exp\bigl((\log\det M_j(w)-\kappa_j)/p\bigr)$; for A and I, with $C_j(w):=\tr(B_jM_j(w)^{-1})$ and $\kappa_j$ its minimum, put $R(w):=\min_j \kappa_j/C_j(w)$. Let $R^*:=\sup_{v\in\Delta_m}R(v)$. The function $R(w)$ is the worst-scenario standardised efficiency and $R(w)/R^*$ is the efficiency of $w$ relative to the best common maximin design.
 
 \begin{proposition}[Maximin certificates]\label{prop:certification-maximin}
 Let each $\kappa_j$ be enclosed by a local design $w^{(j)}$ with value $a_j$ and a positive local certificate $\beta_j$ of \cref{prop:certification-equivalence}, and let $\lambda$ be a probability vector on the scenarios.
@@ -116,9 +116,9 @@ For pairwise Frank--Wolfe with the A or I criterion on at least $10^4$ candidate
 \toprule
 Entry point; key & Bounded quantity & Reference & Type & Condition \\
 \midrule
-\texttt{approximate\_design}; \texttt{efficiency\_bound} & lower bound on the efficiency of $w$ & relaxed: $\Delta_m$ on the candidates & \textsf{N}, \textsf{S} & $M(w)\succ0$ \\
-same, $F\in\mathbb{R}^{N\times m\times p}$ & lower bound on the efficiency of $w$ for the mean scenario criterion & relaxed, $N$ fixed scenarios & \textsf{N}, \textsf{S} & not the true prior \\
-\texttt{efficient\_rounding}; \texttt{epsilon} & lower bound on the efficiency of $c/n$ relative to $w$ & the input $w$ & \textsf{N} & $n\ge|\mathcal{S}|$ \\
+\texttt{approximate\_design}; \texttt{efficiency\_bound} & lower bound on the efficiency of $w$ & relaxed: $\Delta_m$ on the candidates & \textsf{N}, \textsf{S} & $M(w)\succ0$; A, I: $B\succ0$ \\
+same, $F\in\mathbb{R}^{N\times m\times p}$ & lower bound on the efficiency of $w$ for the mean scenario criterion & relaxed, $N$ fixed scenarios & \textsf{N}, \textsf{S} & not the true prior; I: $B_j\succ0$ \\
+\texttt{efficient\_rounding}; \texttt{epsilon} & lower bound on the efficiency of $c/n$ relative to $w$ & the input $w$ & \textsf{N} & $n\ge|\mathcal{S}|$, $M(w)\succ0$ \\
 \texttt{round\_and\_polish}; \texttt{efficiency\_bound} & lower bound on the D-efficiency of the final $n$-run design & relaxed, hence integer & \textsf{N}, \textsf{S} & CPU, D \\
 \texttt{optimal\_design}; \texttt{efficiency\_lower\_bound} & lower bound on the efficiency of the exact design & relaxed, hence integer & \textsf{N}, \textsf{S} & unstructured D, A, I \\
 \texttt{maximin\_design}; \texttt{worst\_efficiency\_lower} & lower bound on $R(w)$ & local scenario optima & \textsf{N}, \textsf{S} & finite scenarios \\

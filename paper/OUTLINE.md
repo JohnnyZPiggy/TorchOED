@@ -1,0 +1,128 @@
+# L18 outline and claim–evidence map
+
+Working title: **TorchOED: a PyTorch-native framework for certified, scalable and differentiable optimal experimental design.**
+Status: M0 → M1 (outline). Evidence cut-off: `main` = `91f69e13b45d1e78a8011e478f9d62ebec3f74a6` (2027-01-01). Decision: Scientist decision 2026-12-31, relayed by the SCIENTIST DELEGATE, Issue #2399, 22:20 UTC. Venue, authorship, preprint and submission are human Scientist decisions and are not discussed here.
+
+## 0. Rules for this map
+
+- A row marked **E** is established theory or an established algorithm. It is cited, implemented and tested, and is never claimed as a contribution.
+- A row marked **C** is a proposed contribution of the paper. It is stated only within the scope of its evidence.
+- Evidence is a committed gate section (`docs/<P>_GATE.md` §n), a merge commit on `main` with its pull request, and a directory under `reports/`. Issue numbers without "PR" are task Issues.
+- Certificate types are named once and used throughout:
+  - **X** exact: rational arithmetic or exhaustive enumeration on the stated instance;
+  - **F** floating-point enclosed: a float64 bound with a proved rounding margin;
+  - **N** numerical: a float64 bound without a proved rounding margin;
+  - **P** probabilistic: holds with probability at least 1 − δ over the probes;
+  - **S** conditional: certifies a finite surrogate (finite candidate set, finite scenario set or finite prior sample), not the continuum or the true prior.
+- Status of a row: **SUPPORTED** (existing evidence suffices), **NARROW** (the claim must be narrowed to the stated scope), **GAP** (essential and not yet supported; §11 lists the minimal action or the omission).
+
+## 1. Thesis
+
+One set of torch primitives (information operators, criteria, certificates, solvers) covers exact, approximate, robust, Bayesian and structured design. Every returned design carries a certificate of a stated type (§0). The same code runs on CPU and CUDA and is differentiable where the problem is smooth. The paper demonstrates the thesis on representative applications. It reports measured speed with its hardware and the cases where CUDA or float32 is slower, and it does not claim universal validity from numerical tests.
+
+## 2. Sections
+
+| § | Section | Content | Main rows |
+|---|---|---|---|
+| 1 | Introduction | Thesis; contributions C1–C5; scope and non-claims | — |
+| 2 | Background | Information matrix, Kiefer criteria, equivalence theorem, exchange and first-order algorithms, rounding, Bayesian and maximin design | E1–E6 |
+| 3 | Framework | Unified formulation; modules operators / criteria / certificates / solvers; API and dependency policy | C1 |
+| 4 | Certification | Certificate types X/F/N/P/S; approximate, rounding, maximin, continuum-box and matrix-free certificates | C2.1–C2.6 |
+| 5 | Differentiability | Autograd Jacobians for local design; differentiable design layers; gradient Bayesian and grid-free continuous design | C3.1–C3.4 |
+| 6 | Scalability | Certified lazy scans; CPU/CUDA curves to m = 10⁶–10⁷; negative results | C4.1–C4.5 |
+| 7 | Applications | A1 robust maximin; A2 sensor placement; A3 integer multi-objective fronts; A4 causal allocation; A5 data selection (negative) | A1–A5 |
+| 8 | Validation protocol | External oracles; frozen held-out cases including mismatches | V1–V3 |
+| 9 | Limitations | Consolidated non-claims | L1–L6 |
+| 10 | Availability | Code, tests, evidence tree, reproduction commands | — |
+| App. | Supplement | Detailed proofs (gate text), further cases, negative results, scripts; archived reports in `report/` | — |
+
+## 3. Established background (cited, not claimed)
+
+| ID | Item | Implemented in / tested by |
+|---|---|---|
+| E1 | Kiefer–Wolfowitz equivalence theorem and D/A/I/E/Φ_q criteria for approximate designs | `docs/P3_GATE.md` §149–§150, §152; `approximate_design` (#676) |
+| E2 | Fedorov / modified Fedorov exchange for exact designs | `docs/M3_FEDOROV_EXCHANGE_GATE.md`; `optimal_design`; PyDOE and AlgDesign references (capability matrix P1) |
+| E3 | Frank–Wolfe with away and pairwise steps; multiplicative algorithm; mirror descent; Chambolle–Pock PDHG | `docs/P5_GATE.md` §172, §174, §220, §240 |
+| E4 | Efficient rounding of approximate designs | `docs/P3_GATE.md` §151; `efficient_rounding` (#677, #680) |
+| E5 | Nested Monte Carlo and PCE bounds on expected information gain; policy-based adaptive design | `docs/P7_GATE.md` §179, §196, §199 |
+| E6 | Standardized maximin and minimax efficiency; Bayesian linear inverse problems | `docs/P3_GATE.md` §161–§162; `docs/P8_GATE.md` §198 |
+
+The new-versus-established boundary for each C row in §4–§6 is recorded in its "Scope" column. Literature positioning requires verified references (U4 in §11).
+
+## 4. Claim–evidence map: framework and certification
+
+| ID | Claim (scoped) | Evidence | Type | Scope / limits | Status |
+|---|---|---|---|---|---|
+| C1 | A torch-only library with one canonical implementation per operator, criterion, certificate and solver family, with a frozen public API | `docs/MODULAR_ARCHITECTURE.md`; migration slices M1a–M6 and M3i (capability matrix P4 row; e.g. `operators/spectral.py` PR #1710 `62c14661`); `docs/API_POLICY.md`; frozen names, signatures and return keys (#874, #997, #1072); 0.11.0 candidate 146 root exports (PR #1980 `17cd34c5`) | — | Software-design claim; no external user study; `backends/` not split out | SUPPORTED |
+| C2.1 | Approximate D/A/I designs on a finite candidate set return an equivalence-theorem efficiency bound | §149–§152; R `OptimalDesign` 1.0.1 `od_REX` P1–P4 ([w21-optimaldesign-refs](../reports/w21-optimaldesign-refs/)); catalogue v1: 99 problems, 93 MATCH at the 6 s limit, the other 6 MATCH at `t.max = 60`, 0 certificate violations ([i1-catalogue-grid-r](../reports/i1-catalogue-grid-r/), [i1-catalogue-grid-r-tmax60](../reports/i1-catalogue-grid-r-tmax60/)) | N, S | Finite candidate set; bound is the classical equivalence bound (E1), the contribution is its uniform return with every solver | SUPPORTED |
+| C2.2 | Rounding to n runs returns a rounding-loss bound; CPU D `round_and_polish` chains an efficiency bound through 1-swap polishing | §151, §155; R `od_PUK` ε 20/20 ([w21-optimaldesign-rounding](../reports/w21-optimaldesign-rounding/)); exact example det 24 → 36 (#789) | X on tests, N in general | Rounding bound is classical (E4); polishing chain is TorchOED | SUPPORTED |
+| C2.3 | Standardized maximin D/A/I designs over finite scenario sets return a ratio certificate, with a float64-enclosed version | §161–§162; §315 (D) PR #2200 `58008a85`, §317 (A) PR #2231 `356141db`, §322 (I) PR #2264 `a0bdd294`; S1-M2 A certified ratio 0.999999273764 | S, F | Finite scenario set; float64 enclosure only for the `ratio_bound_certified` key | SUPPORTED |
+| C2.4 | Continuum parameter-box certificates for maximin efficiency by branch and bound | §175–§176, §234, §236, §281; P9 exit 6/6 continuum references certified (PR #1717 `b2747a89`); §281 log boxes 6/6 MATCH ([p9-box-log](../reports/p9-box-log/summary.md), PR #1977 `861494f2`) | N | One-parameter boxes on the six published Michaelis–Menten / exponential-decay cases; no general-dimension claim | NARROW |
+| C2.5 | Matrix-free probabilistic D bounds and A certificates for sensor placement in linear Bayesian inverse problems | §198 (b)–(d), §228, §229; `sensor_logdet_bounds` / `sensor_gap_bound` (PR #1423 `bd91273f`); certified probe count (PR #1599 `ad3f0f4f`) | P | Linear-Gaussian model; level 1 − δ stated per call; later P8/L05 results (`f27bb284`, `401dd9b8`) are supplement only | SUPPORTED |
+| C2.6 | Certified lazy sensitivity scans: the certificate and the iterates are unchanged while most candidates are skipped | §304 and §307 (A, pairwise FW) PR #2168 `54269a54`, PR #2199 `5291bf80`; §306 and §310/§311 (maximin) PR #2152 `291f4632`, PR #2187 `31775e4f` | F | Identical `efficiency_bound` and iteration count on S1-A2; speed in C4.1 | SUPPORTED |
+
+## 5. Claim–evidence map: differentiability
+
+| ID | Claim (scoped) | Evidence | Type | Scope / limits | Status |
+|---|---|---|---|---|---|
+| C3.1 | Local designs for nonlinear models from autograd Jacobians through the same approximate-design solvers | `jacobian_features`; ICAOD 1.0.2 logistic local D reproduced ([w22-local-logistic](../reports/w22-local-logistic/), #805); Michaelis–Menten vs R `OptimalDesign` ([w22-local-mm](../reports/w22-local-mm/), #796) | N | Local (linearised) designs only | SUPPORTED |
+| C3.2 | A differentiable D-optimal design layer with implicit derivatives, including degenerate optima | §248 (PR #1731 `9a33efff`); autograd vs central differences 8.56e-11 relative (PR #1734 `0d780b8a`); §252 `linear_optimal_layer` (PR #1776 `e1a25175`); §275 (PR #1928 `331b6764`); §278 one-sided derivative (PR #1957 `6228eff8`) | N | Support-restricted Newton solve; CG adjoint 10–26× slower than Woodbury at p ≤ 30 (PR #1798 `5f5a5433`, negative) | SUPPORTED |
+| C3.3 | Gradient-trained adaptive Bayesian design reproduces a published benchmark | `spce_policy_design` (§199); DAD location finding sPCE 10.839 ± 0.040 vs published 10.926 ± 0.036, MATCH under the 2-sigma rule (PR #1861 `69939bf0`) | — | One training seed; sNMC 11.586 below published 12.382; earlier runs NO MATCH (PR #1586, #1619) | NARROW |
+| C3.4 | Grid-free continuous design on [−1, 1]^k with a Bernstein sensitivity bound | §166, §168 (`box_certificate` #1001, `continuous_design` #1016); OEDBench k ≤ 5, 15/15 certified (#1045) | N | Full quadratic models on the cube; ball/simplex bounds are weaker (§9 L4) | SUPPORTED |
+
+## 6. Claim–evidence map: scalability
+
+| ID | Claim (scoped) | Evidence | Type | Scope / limits | Status |
+|---|---|---|---|---|---|
+| C4.1 | Certified lazy scans reduce CPU time without changing the result | §304: S1-A2 identical 2 305 iterations, 8.63× (AMD) / 6.77× (Intel) less CPU time; S1-A3 (m = 10⁶) certified in 49.1 s (PR #2168 `54269a54`); §306: S1-M2 D 0.656× wall (PR #2152 `291f4632`) | F | Frozen S1 cases (`benchmarks/s1/`, [s1-baseline-cpu](../reports/s1-baseline-cpu/summary.md), PR #2097 `08cc2f5e`) | SUPPORTED |
+| C4.2 | Same-host CPU vs CUDA approximate designs to m = 10⁶ with agreeing certificates | A100, p = 10, float64, 5 seeds: CUDA/CPU 8.62× (D pairwise) to 32.35× (A pairwise) at m = 10⁶; 0.56–0.87× at m = 10⁴; 120/120 bounds ≥ 1 − 1e-6; max relative CUDA–CPU difference 5.479e-12 ([p5-approx-curves-gpu](../reports/p5-approx-curves-gpu/summary.md), #1119) | N | CPU baseline: 12-thread Xeon on the same VM; one GPU model per row | SUPPORTED |
+| C4.3 | Certified maximin at m = 1 000 001 candidates | 60 scenarios, T4: D 34.64 s, A 109.06 s, certified; same-host 1-thread CPU 47.76 s / 136.54 s ([p3-maximin-million-cuda](../reports/p3-maximin-million-cuda/summary.md), PR #2072 `8b829a54`) | S | Two-vCPU host; CPU rows 1 thread; sub-solves moved to CPU afterwards (PR #2094) | SUPPORTED |
+| C4.4 | Certified sensor placement with 10⁶ parameters | Tesla T4, float64: N = 1000 (n = 10⁶) D bracket and A certificate ([p8-sensor-1e6](../reports/p8-sensor-1e6/summary.md), PR #1579 `82972174`) | P | One instance family (N = 40 dense check: D bracket and A certificate contain the exact values; N = 1000: D bracket [79.9887, 97.7684], A `efficiency_lower` 0.998898, 841.06 s); δ = 0.05 | SUPPORTED |
+| C4.5 | Negative scalability results reported with equal weight | CUDA slower: bootstrap 0.040–0.416× (w19-bootstrap-gpu), pseudo-Bayesian D 0.41–0.95× (#861), CUDA A maximin slower than 1-thread CPU (PR #2204), warm start slower on CUDA (PR #2162); float32: no gain or slower in most rows (PR #1779, #1801, #1942 `6b068382`, #1965 `bdde8171`; S1 1.23× D, 1.01× A, PR #2112 `e81c523a`) | — | Main text: one table; details in the supplement | SUPPORTED |
+
+## 7. Applications (main text)
+
+| ID | Study | Shared thesis shown | Evidence | Status |
+|---|---|---|---|---|
+| A1 | Robust maximin design of nonlinear models | C2.3, C2.4, C4.3 | Published cases 6/6 MATCH with `method="interior"` in 3.5–6.5 s vs 249–295 s (PR #1905 `cdece294`); whole-interval box certificates 6/6 (PR #1906 `95bb0908`); ICAOD 1.0.2 2/2 MATCH (PR #1662 `28b3beca`) | SUPPORTED |
+| A2 | Sensor placement for a linear Bayesian inverse problem | C2.5, C4.4 | P8 exit 2/2 (capability matrix P8 row); [p8-sensor-1e6](../reports/p8-sensor-1e6/summary.md) | SUPPORTED |
+| A3 | Integer and multi-objective design fronts | C1, C2.2 | §262 adaptive D–A front δ = 9.86e-4 ≤ 1e-3, cost-front gap 8.44e-3 (PR #1830 `18709aa2`); §271 integer front bound (PR #1904 `90d1eeb7`) | SUPPORTED |
+| A4 | Causal effect allocation | C1, C2 (type S) | End-to-end three-stage workflow, 1 000 replicates, coverage 0.937–0.960 (PR #1967 `2d2fe358`, [p16-effect-workflow](../reports/p16-effect-workflow/summary.md)); certified integer allocations beat random in effect squared error, z −4.9 to −7.8 (PR #1952 `e7126aa6`) | SUPPORTED |
+| A5 | Information-optimal data selection: a documented failure | Limits of the information objective | Class-quota logdet loses to stratified random on 4/4 cells ([s-rq1-stratified](../reports/s-rq1-stratified/summary.md), PR #2033 `b37ba0a0`); second backbone trails random by 1.0–8.4 pp (PR #2313 `82ffe6eb`) | SUPPORTED |
+
+Supplement only (not main text): DRO value of sample information (P13), quantum measurement design (P17), dynamical-system input design (P8 §211–§247), experimentation-platform tools (P10), industrial DOE parity (P2).
+
+## 8. Validation protocol
+
+| ID | Claim | Evidence | Status |
+|---|---|---|---|
+| V1 | External-oracle agreement on published or frozen references, with mismatches reported | PyDOE, AlgDesign, R `OptimalDesign`, skpr, FrF2, rsm, mixexp, ICAOD, PopED, gsDesign, `pwr`, idefix (capability matrix Ext column; `docs/TECH_REPORT.md` "External-oracle evidence"); R/Julia runs only through `r-oracle.yml` | SUPPORTED |
+| V2 | Frozen held-out cases fixed before the related code and run once as-is | H1–H72 (`docs/TECH_REPORT.md` "Held-out record"); mismatches kept, e.g. H52, H55–H56, H64, H67, H72 (#2446) | SUPPORTED (H73–H74 frozen 2026-12-30, run once as-is ≥ 2027-01-06, #2486) |
+| V3 | Independent recomputation of headline numbers at review | ARCHITECT-ACCEPT reviews on the cited pull requests | SUPPORTED |
+
+## 9. Limitations (one paragraph each in the paper)
+
+- L1 Type-S certificates certify the finite surrogate, not the continuum or the true prior (C2.1, C2.3, A4).
+- L2 Type-P certificates hold at level 1 − δ over probes; probes reused for selection lose validity (archived `report/` and `reports/p8-l05-selection-coverage/`).
+- L3 Speed-ups depend on problem size and hardware; CUDA is slower below m ≈ 10⁵ and in several solver phases (C4.5).
+- L4 Grid-free ball certificates are loose (D median 0.158 at depth 3, [i1-catalogue-ball-cert](../reports/i1-catalogue-ball-cert/)).
+- L5 Information-optimal data selection does not beat random subsets on the tested language benchmarks (A5).
+- L6 Several defaults stop at `max_iter` below the target certificate (H64, H67; #944, #978).
+
+## 10. Availability
+
+Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` holds scripts, frozen inputs and results with SHA-256; `report/` holds the archived stand-alone technical reports L01–L16.
+
+## 11. Unresolved essentials
+
+| ID | Gap | Minimal action | Default if not resolved |
+|---|---|---|---|
+| U1 | Timing against another solver at equal certificate tolerance. R `OptimalDesign` agreement (C2.1) is on values only | One bounded CPU comparison on frozen catalogue problems: TorchOED vs `od_REX` wall time at the same efficiency target, via `r-oracle.yml` | Report values only; no speed claim against other software |
+| U2 | Single table of certificate types per public solver (which of X/F/N/P/S each returns) | Derive from the return keys frozen by #1072 and the gates; no new experiment | Required for §4; Architect writes it in the section draft |
+| U3 | Fixed evidence cut-off for every number | Use the cut-off above; any later merge updates this map first | — |
+| U4 | Literature positioning with verified references (OED software and theory) | Bibliography built only from references already in `report/*/` bibliographies and verified entries; no invented references | Omit comparisons that lack a verified reference |
+| U5 | GPU rows come from different GPU models (A100, L4, T4) | State the model per row; no cross-model ranking | — |
+
+## 12. Drafting order
+
+§3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.

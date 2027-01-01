@@ -127,4 +127,4 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 
 §3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.
 
-Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), §7 Applications (`paper/sections/applications.tex`), §5 Differentiability (`paper/sections/differentiability.tex`), all built by `paper/main.tex`.
+Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), §7 Applications (`paper/sections/applications.tex`), §5 Differentiability (`paper/sections/differentiability.tex`), §8 Validation protocol (`paper/sections/validation.tex`), all built by `paper/main.tex`.

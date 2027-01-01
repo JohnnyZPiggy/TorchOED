@@ -34,13 +34,13 @@ At one million candidates, A-optimal pairwise median solve time is **5.23 s on A
 - **AI & Data Selection:** certified log-det selection, differentiable/decision-focused layers, and failure-regime diagnostics.
 - **Causal & Bayesian OED:** intervention/effect allocation under confounding, analytic/variational EIG, quantum and inverse problems.
 
-## 📄 Research manuscripts (in development)
+## 📄 Flagship paper and archived reports
 
-Working manuscripts in this public repository; see the [paper pipeline registry](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) for status and scope (no draft claims are treated as established results; formal submission and preprints remain Scientist decisions):
+One flagship manuscript is in preparation: **L18 — TorchOED: a PyTorch-native framework for certified, scalable and differentiable optimal experimental design** ([`paper/`](https://github.com/JohnnyZPiggy/TorchOED/tree/main/paper/)). Earlier stand-alone drafts are archived unchanged as internal technical reports in [`report/`](https://github.com/JohnnyZPiggy/TorchOED/tree/main/report/); see the [paper pipeline registry](https://github.com/JohnnyZPiggy/TorchOED/blob/main/docs/PAPER_PIPELINE.md) (no draft claim is treated as an established result; formal submission and preprints remain Scientist decisions):
 
-- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (manuscript in development)
-- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (manuscript in development)
-- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (manuscript in development)
+- [L11](https://github.com/JohnnyZPiggy/TorchOED/tree/main/report/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination* (archived technical report)
+- [L07](https://github.com/JohnnyZPiggy/TorchOED/tree/main/report/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes* (archived technical report)
+- [L14](https://github.com/JohnnyZPiggy/TorchOED/tree/main/report/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs* (archived technical report)
 
 ## 🌐 Research ecosystem
 

@@ -46,13 +46,13 @@ main 开发分支科研成果 · 2026 年 12 月 25 日。
 - **AI 与数据选择：** 带证书 log-det 选择、可微与决策导向层以及失效区间诊断。
 - **因果与贝叶斯 OED：** 混杂下干预/效应分配、解析/变分 EIG、量子与反问题。
 
-## 📄 研究手稿（撰写中）
+## 📄 旗舰论文与归档报告
 
-以下公开仓库工作手稿状态以[论文流水线注册表](docs/PAPER_PIPELINE.md)为准（草稿结论不作为既定成果；正式投稿与预印本由 Scientist 决定）：
+唯一在写的旗舰手稿：**L18 — TorchOED: a PyTorch-native framework for certified, scalable and differentiable optimal experimental design**（[`paper/`](paper/)）。早期独立草稿已原样归档为内部技术报告，见 [`report/`](report/)；状态以[论文流水线注册表](docs/PAPER_PIPELINE.md)为准（草稿结论不作为既定成果；正式投稿与预印本由 Scientist 决定）：
 
-- [L11](papers/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination*（撰写中）
-- [L07](papers/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*（撰写中）
-- [L14](papers/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*（撰写中）
+- [L11](report/L11/) — *When Loose Information Surrogates Mislead: Skewed-Prior Regret Maps and Two-Stage Causal Graph Discrimination*（归档技术报告）
+- [L07](report/L07/) — *Certified Finite-Scenario Standardized Maximin Optimal Design at Scale via Active-Set Screening and Outward Floating-Point Envelopes*（归档技术报告）
+- [L14](report/L14/) — *Why Information-Optimal Subset Selection Loses to Random Sampling: Outlier Amplification, Label Shift, and Failure of Quota Repairs*（归档技术报告）
 
 ## 🌐 科研生态
 

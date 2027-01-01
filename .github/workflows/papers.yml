@@ -3,12 +3,12 @@ name: Papers CI
 on:
   pull_request:
     paths:
-      - "papers/**"
+      - "report/**"
       - ".github/workflows/papers.yml"
   push:
     branches: [main]
     paths:
-      - "papers/**"
+      - "report/**"
       - ".github/workflows/papers.yml"
 
 jobs:
@@ -30,9 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for tex in papers/*/main.tex papers/*/submission/main.tex papers/*/submission-*/main.tex; do
+          for tex in report/*/main.tex report/*/submission/main.tex report/*/submission-*/main.tex; do
             dir="$(dirname "$tex")"
-            id="${dir#papers/}"
+            id="${dir#report/}"
             id="${id//\//-}"
             if [ -f "$dir/figures/make_data.py" ]; then
               python -I "$dir/figures/make_data.py"
@@ -50,4 +50,4 @@ jobs:
             fi
             grep "Output written on" "$log"
           done
-          git diff --exit-code -- papers/
+          git diff --exit-code -- report/

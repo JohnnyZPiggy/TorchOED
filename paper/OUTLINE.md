@@ -18,7 +18,7 @@ Status: M0 → M1 (outline). Evidence cut-off: `main` = `91f69e13b45d1e78a8011e4
 
 ## 1. Thesis
 
-One set of torch primitives (information operators, criteria, certificates, solvers) covers exact, approximate, robust, Bayesian and structured design. Every returned design carries a certificate of a stated type (§0). The same code runs on CPU and CUDA and is differentiable where the problem is smooth. The paper demonstrates the thesis on representative applications. It reports measured speed with its hardware and the cases where CUDA or float32 is slower, and it does not claim universal validity from numerical tests.
+One set of torch primitives (information operators, criteria, certificates, solvers) covers exact, approximate, robust, Bayesian and structured design. Every design returned by a certificate-bearing entry point (the §4 certificate-target table, U2) carries a certificate of a stated type (§0) and names the quantity it bounds and its reference set (relaxed, integer or finite surrogate); some public solvers, e.g. `gradient_design`, return no optimality certificate. The same code runs on CPU and CUDA and is differentiable where the problem is smooth. The paper demonstrates the thesis on representative applications. It reports measured speed with its hardware and the cases where CUDA or float32 is slower, and it does not claim universal validity from numerical tests.
 
 ## 2. Sections
 
@@ -118,7 +118,7 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 | ID | Gap | Minimal action | Default if not resolved |
 |---|---|---|---|
 | U1 | Timing against another solver at equal certificate tolerance. R `OptimalDesign` agreement (C2.1) is on values only | Omitted by scope; no external timing ranking (SCIENTIST DELEGATE, Issue #2399, 2027-01-01 00:54 UTC). External value agreement (C2.1, V1) and internal matched CPU/CUDA performance (C4.2) are reported separately, with their limitations and source versions | Values only; no speed claim against other software |
-| U2 | Single table of certificate types per public solver (which of X/F/N/P/S each returns) | Derive from the return keys frozen by #1072 and the gates; no new experiment | Required for §4; Architect writes it in the section draft |
+| U2 | Single table of certificate types per public solver (which of X/F/N/P/S each returns) | Derive from the return keys frozen by #1072 and the gates; no new experiment | Resolved in §4 (`paper/sections/certification.tex`, table `tab:certification-targets`): bounded quantity, reference set, type and condition per key, including value enclosure vs optimality certificate (SCIENTIST DELEGATE, Issue #2399, 2027-01-01 02:54 UTC) |
 | U3 | Fixed evidence cut-off for every number | Use the cut-off above; any later merge updates this map first | — |
 | U4 | Literature positioning with verified references (OED software and theory) | Bibliography built only from references already in `report/*/` bibliographies and verified entries; no invented references | Omit comparisons that lack a verified reference |
 | U5 | GPU rows come from different GPU models (A100, L4, T4) | State the model per row; no cross-model ranking | — |
@@ -127,4 +127,4 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 
 §3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.
 
-Drafted: §3 Framework (`paper/sections/framework.tex`, built by `paper/main.tex`).
+Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), both built by `paper/main.tex`.

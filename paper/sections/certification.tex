@@ -1,0 +1,146 @@
+\section{Certification}\label{sec:certification}
+
+A certificate is a returned number together with an inequality that relates it to a named mathematical quantity. This section fixes, for every certificate-bearing entry point, the quantity that is bounded, the feasible set over which any optimum in that quantity is taken, the arithmetic status of the bound and the conditions under which it holds. \Cref{tab:certification-targets} collects the result for the entry points on which the claims of this paper rest; \cref{rem:certification-scope} names the other exported functions with certificate keys and the solvers that return none.
+
+\subsection{Targets, references and types}\label{sec:certification-types}
+
+Every certificate in this paper has one of two targets.
+\begin{enumerate}[label=(\alph*)]
+  \item A \emph{value enclosure} bounds the criterion value at the returned design itself. It makes no statement about any optimum.
+  \item An \emph{optimality certificate} bounds the distance from the returned design to an optimum, either as an efficiency ratio in $(0,1]$ or as an additive gap in the units of the criterion. It names its \emph{reference set}: the feasible set over which that optimum is taken.
+\end{enumerate}
+Three reference sets occur: a \emph{relaxed} set (design measures on the candidates, $\Delta_m$, or the capped simplex $\mathcal{W}_k$ of \cref{sec:certification-sensor}), an \emph{integer} set (exact $n$-run designs or $k$-subsets of sensors) and a \emph{finite surrogate} (a supplied finite scenario set in place of a parameter region or prior). Since every exact $n$-run design with counts $c$ has normalised information $M(c/n)$ with $c/n\in\Delta_m$, the relaxed optimum of~\eqref{eq:framework-criteria} is at least the integer optimum; an efficiency bound relative to the relaxed optimum is therefore also a bound relative to the integer optimum, and it is weaker by the relaxation gap.
+
+The arithmetic status of a bound is one of the following types.
+\begin{enumerate}[label=(\alph*)]
+  \item[\textsf{X}] \emph{Exact}: the inequality is verified in rational arithmetic or by exhaustive enumeration on the stated instance.
+  \item[\textsf{F}] \emph{Floating-point enclosed}: the bound is computed in float64 with a proved rounding margin, conditional on a stated model of the arithmetic.
+  \item[\textsf{N}] \emph{Numerical}: the inequality is proved in exact arithmetic and evaluated in float64 without a rounding margin.
+  \item[\textsf{P}] \emph{Probabilistic}: the inequality holds on an event of probability at least $1-\delta$ over random probe vectors.
+  \item[\textsf{S}] \emph{Surrogate}: the inequality concerns a finite candidate set, a finite scenario set or a finite prior sample, not a continuum or the true prior.
+\end{enumerate}
+Types \textsf{S} and one of \textsf{X}, \textsf{F}, \textsf{N} or \textsf{P} may hold together. A type-\textsf{P} bound is not an \textsf{F} enclosure: the reported float64 endpoints of a probabilistic bracket carry no rounding margin.
+
+\subsection{Approximate designs on a finite candidate set}\label{sec:certification-approximate}
+
+Throughout this section $\operatorname{rank}F=p$ and, for A and I, the moment matrix $B$ is symmetric positive definite, with $B=I_p$ for A; this is the setting of \texttt{docs/P3\_GATE.md} \S149, and the A and I paths of \texttt{approximate\_design} factor $B$ by Cholesky. The positive semidefinite $B$ admitted by the criterion definition of \cref{sec:framework-problems} is a definition only, not a guarantee that a solver accepts it or that an optimum is attained: for $F=I_2$, $B=\diag(1,0)$ and $w=(t,1-t)$ with $0<t<1$, the information is $\diag(t,1-t)$ and $\tr(BM(w)^{-1})=1/t$, whose infimum $1$ is attained by no design with nonsingular information, and $B=0$ leaves the A and I efficiencies below undefined. Fix $w\in\Delta_m$ with $M=M(w)$ positive definite. Put $s_i(w):=f_i^\top M^{-1}f_i$ and $\tau(w):=p$ for D, and $s_i(w):=f_i^\top M^{-1}BM^{-1}f_i$ and $\tau(w):=\tr(BM^{-1})$ for A and I ($B=I_p$ for A). For $w^*\in\Delta_m$ with $M(w^*)$ positive definite define the efficiencies
+\begin{equation}\label{eq:certification-efficiency}
+  \mathrm{eff}_D(w;w^*):=\Bigl(\frac{\det M(w)}{\det M(w^*)}\Bigr)^{1/p},\qquad
+  \mathrm{eff}_B(w;w^*):=\frac{\tr(BM(w^*)^{-1})}{\tr(BM(w)^{-1})}.
+\end{equation}
+
+\begin{proposition}[Equivalence-theorem bound]\label{prop:certification-equivalence}
+For every $w^*\in\Delta_m$ with $M(w^*)$ positive definite, $\mathrm{eff}_D(w;w^*)\ge p/\max_i s_i(w)$ for D and $\mathrm{eff}_B(w;w^*)\ge \tau(w)/\max_i s_i(w)$ for A and I.
+\end{proposition}
+
+\begin{proof}
+This is \texttt{docs/P3\_GATE.md} \S149, items 2 and 3. For D, the eigenvalues of $M^{-1}M(w^*)$ are positive and by the arithmetic--geometric mean inequality $\mathrm{eff}_D(w;w^*)^{-1}\le \tr(M^{-1}M(w^*))/p=\sum_i w^*_i s_i(w)/p\le \max_i s_i(w)/p$. For A and I, with $\bar s:=\max_i s_i(w)$ and $Z:=M^{-1}BM^{-1}/\bar s$, one has $\tr(ZM(w^*))\le 1$, and H\"older's inequality for the nuclear norm gives $\tau(w)^2/\bar s\le \tr(BM(w^*)^{-1})$.
+\end{proof}
+
+The key \texttt{efficiency\_bound} of \texttt{approximate\_design} is $\beta(w):=\tau(w)/\max_i s_i(w)$ (D: $p/\max_i s_i(w)$) at the returned weights, with the maximum over all $m$ candidates; with \texttt{method="pdhg"} it is the larger of $\beta(w)$ and the dual bound of \texttt{docs/P5\_GATE.md} \S241(c), a lower bound on the same efficiency. By \cref{prop:certification-equivalence} and the existence of an optimum with nonsingular information (\S149, item 4, which uses $\operatorname{rank}F=p$ and, for A and I, $B\succ0$) it lower-bounds the efficiency of the returned design relative to the relaxed optimum over $\Delta_m$ on the given candidates. The bound is of type \textsf{N} and \textsf{S}: the candidate set is finite and the float64 evaluation carries no rounding margin. The float32 search option (\texttt{gram="float32"}) recomputes the finish and the certificate in float64 (\texttt{docs/P11\_GATE.md} \S246).
+
+For a three-way tensor $F\in\mathbb{R}^{N\times m\times p}$ whose scenario slices $F_j$ have full column rank, with one symmetric positive definite $B_j$ per scenario for I (\texttt{docs/P3\_GATE.md} \S158), the same key is the \S158 bound for the mean criterion $N^{-1}\sum_j\Phi(M_j(w))$: the sensitivities are the means over scenarios $j$ of the scenario sensitivities, and the reference set is $\Delta_m$ with the $N$ supplied scenarios held fixed. The bound is of type \textsf{N} and \textsf{S}, and it is not a bound for the true prior. Averaging scenario certificates does not give a valid bound (\S158, anti-averaging oracle).
+
+\subsection{Exact designs and rounding}\label{sec:certification-exact}
+
+\begin{proposition}[Rounding and chained bounds]\label{prop:certification-rounding}
+Let $w\in\Delta_m$ with $M(w)$ positive definite have support $\mathcal{S}$ with $|\mathcal{S}|\le n$, let $c$ be the counts returned by \texttt{efficient\_rounding}$(w,n)$ and put $\varepsilon:=\min_{i\in\mathcal{S}}c_i/(nw_i)$.
+\begin{enumerate}[label=(\alph*)]
+  \item $M(c/n)\succeq\varepsilon M(w)$; hence $\mathrm{eff}_D(c/n;w)\ge\varepsilon$ and $\mathrm{eff}_B(c/n;w)\ge\varepsilon$, and $\varepsilon\ge 1-(|\mathcal{S}|-1)/n$.
+  \item The exact design $c$ has efficiency at least $\varepsilon\beta(w)$ relative to the relaxed optimum over $\Delta_m$, and therefore relative to every exact $n$-run design on the candidates.
+  \item For D, if 1-swap polishing started at $c$ returns the information matrix $A_f$ with $\Delta:=\log\det A_f-\log\det\bigl(\sum_i c_if_if_i^\top\bigr)$, the final design has D-efficiency at least $\min\bigl(1,\varepsilon\beta(w)e^{\Delta/p}\bigr)$ relative to the same two references.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is \texttt{docs/P3\_GATE.md} \S151, items 3 and 4: termwise $c_i/n\ge\varepsilon w_i$, $\det^{1/p}$ is monotone and homogeneous of degree~$1$ and $\tr(BM^{-1})$ is antitone and homogeneous of degree~$-1$. (b) multiplies (a) by \cref{prop:certification-equivalence}. (c) is \S155, item 5: the observed determinant-root improvement contributes the factor $e^{\Delta/p}$, and the argument holds at any stop of the search.
+\end{proof}
+
+The key \texttt{epsilon} of \texttt{efficient\_rounding} is $\varepsilon$ of \cref{prop:certification-rounding}(a); its reference is the input design $w$, not an optimum. The key \texttt{efficiency\_bound} of \texttt{round\_and\_polish} (CPU, D) is the bound of~(c), and \texttt{input\_efficiency\_bound} is $\beta(w)$. The key \texttt{efficiency\_lower\_bound} of \texttt{optimal\_design} on its unstructured D, A and I path is the larger of the equivalence bound of the exchange search at the returned design and a dual floor, the maximum of $\mathrm{eff}(c/n;v)\,\beta(v)$ over multiplicative-update iterates $v\in\Delta_m$ (\texttt{certificates/finite.py}). Since $\mathrm{eff}(c/n;w^*)=\mathrm{eff}(c/n;v)\,\mathrm{eff}(v;w^*)$ for D, A and I, each dual-floor term lower-bounds, by \cref{prop:certification-equivalence}, the efficiency of the returned exact design relative to the relaxed optimum, and hence relative to the best exact $n$-run design. All three are of type \textsf{N} and \textsf{S}; the exact oracles of \S151 and \S155 (for instance $\det 24\to 36$, bound $(4/5)\sqrt{3/2}$) hold in rational arithmetic (\textsf{X}). The structured options of \texttt{optimal\_design} (blocks, split plots, strip plots, covariates) are outside this section.
+
+\subsection{Maximin designs over finite scenario sets}\label{sec:certification-maximin}
+
+Let $N$ scenarios share the candidates, with information matrices $M_j(w)$ and local optimal values $\kappa_j$ of the scenario criterion on $\Delta_m$; each $F_j$ has full column rank and, for A and I, each $B_j$ is symmetric positive definite, with $B_j=I_p$ for A (\S161, \S162). For D put $R(w):=\min_j\exp\bigl((\log\det M_j(w)-\kappa_j)/p\bigr)$; for A and I, with $C_j(w):=\tr(B_jM_j(w)^{-1})$ and $\kappa_j$ its minimum, put $R(w):=\min_j \kappa_j/C_j(w)$. Let $R^*:=\sup_{v\in\Delta_m}R(v)$. The function $R(w)$ is the worst-scenario standardised efficiency and $R(w)/R^*$ is the efficiency of $w$ relative to the best common maximin design.
+
+\begin{proposition}[Maximin certificates]\label{prop:certification-maximin}
+Let each $\kappa_j$ be enclosed by a local design $w^{(j)}$ with value $a_j$ and a positive local certificate $\beta_j$ of \cref{prop:certification-equivalence}, and let $\lambda$ be a probability vector on the scenarios.
+\begin{enumerate}[label=(\alph*)]
+  \item The value of \texttt{worst\_efficiency\_lower} is at most $R(w)$, in exact arithmetic.
+  \item The value of \texttt{ratio\_bound} is at most $R(w)/R^*$, in exact arithmetic, for every such $\lambda$.
+  \item If \texttt{maximin\_design} is called with \texttt{method="interior"} on more than $2000$ candidates (the active-set path, which is the only path that returns the key \texttt{ratio\_bound\_certified}), the value of that key is at most the exact value of the bound in~(b) at the stored data, under the floating-point model of \texttt{docs/P3\_GATE.md} \S315 (D), \S317 (A) or \S322 (I); it is $0$ when any step of that model fails.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In exact arithmetic, (a) and (b) are \S161 (D) and \S162 (A, I) with the enclosed normalisers $a_j\le \kappa_j\le a_j-p\log\beta_j$ (D) and $\beta_ja_j\le \kappa_j\le a_j$ (A, I); the upper bound on $\log R^*$ (D) or the lower bound on $1/R^*$ (A, I) follows from the arithmetic--geometric mean inequality, respectively convexity and homogeneity of $C_j$, applied to the $\lambda$-mixture of the scenarios. (c) is the outward-rounded evaluation of the same expression: \S315(a) bounds the assembly error of each $M_j$, \S315(b)--(c) and \S317(a)--(c) enclose values and sensitivities, and \S315(d), \S317(d) and \S322(c) combine them monotonically.
+\end{proof}
+
+Both keys of~(a)--(b) are of type \textsf{N} and \textsf{S}; \texttt{ratio\_bound\_certified} is of type \textsf{F} and \textsf{S}. None of them certifies a continuum parameter set or a true prior. With \texttt{screen=True} the certificate is evaluated on the remaining candidates and bounds the optimum of the full problem (\S299(d), \S302(d); I: \S323).
+
+\subsection{Continuum certificates}\label{sec:certification-continuum}
+
+\emph{Design space.} For the full quadratic model on $\mathcal{X}=[-1,1]^k$, let $P(x):=f(x)^\top Qf(x)$ with $Q=M^{-1}$ (D) or $Q=M^{-1}BM^{-1}$ (A, I) at the returned design, and let $\bar P\ge\max_{x\in\mathcal{X}}P(x)$ be the maximum Bernstein coefficient after subdivision. Then the D-efficiency relative to the best probability measure on $\mathcal{X}$ is at least $p/\bar P$, and for A and I the ratio of the infimum of $\tr(BM_\nu^{-1})$ over measures $\nu$ on $\mathcal{X}$ to $\tr(BM^{-1})$ is at least $\tr(BM^{-1})/\bar P$ (\texttt{docs/P4\_GATE.md} \S166). This is the key \texttt{efficiency\_bound} of \texttt{continuous\_design} and \texttt{box\_certificate}, with \texttt{upper}${}=\bar P$. Its reference set is the set of all probability measures on the cube, not a candidate grid. It is of type \textsf{N}; with rational $Q$ and rational boxes the enclosure is exact (\textsf{X}).
+
+\emph{Parameter boxes.} For a finite candidate set and features $f(x,\theta)$ that are $C^2$ in $\theta$ on a compact box $\Theta$, let $\varrho^*_\Theta:=\sup_{v\in\Delta_m}\inf_{\theta\in\Theta}(\log\det M(v,\theta)-\kappa(\theta))/p$ with $\kappa(\theta)$ the local optimum (D), or the analogous standardised log-efficiency for A. The keys \texttt{lower} and \texttt{upper} of \texttt{box\_maximin\_design} satisfy $\texttt{lower}\le\varrho^*_\Theta\le\texttt{upper}$, and \texttt{lower} is a lower bound on the worst-case standardised log-efficiency of the returned weights over all of $\Theta$ (\texttt{docs/P9\_GATE.md} \S175; Hessian bounds \S185, \S281). The bound holds only if the caller-supplied Hessian bounds are valid on every sub-box; it is of type \textsf{N} over the continuum of parameters and finite in the candidates.
+
+\subsection{Matrix-free sensor placement}\label{sec:certification-sensor}
+
+Let $\theta\in\mathbb{R}^d$ have prior $\mathcal{N}(0,\Gamma)$ with $\Gamma\succ0$, let $U=\Gamma^{1/2}O^\top\in\mathbb{R}^{d\times m}$, where the rows of $O\in\mathbb{R}^{m\times d}$ are the observation functionals of $m$ candidate sensors with noise variance $\sigma^2$, and for $w$ in $\mathcal{W}_k:=\{w\in[0,1]^m:\mathbf{1}^\top w=k\}$ put $H(w):=\sigma^{-2}U\diag(w)U^\top$. The D criterion is $\Psi(w):=\log\det(I_d+H(w))$, twice the expected information gain in nats, and $\Psi^*:=\max_{\mathcal{W}_k}\Psi$. The A criterion is $\Phi_A(w):=\tr\bigl(\Gamma^{1/2}(I_d+H(w))^{-1}\Gamma^{1/2}\bigr)$, minimised, with $\Phi_A^*:=\min_{\mathcal{W}_k}\Phi_A$. For a $k$-subset $S$ of sensors write $\Psi(S)$ and $\Phi_A(S)$ for the values at its indicator vector, and $\Psi^*_{\mathrm{int}}$, $\Phi^*_{A,\mathrm{int}}$ for the optima over $k$-subsets.
+
+\begin{proposition}[Sensor certificates]\label{prop:certification-sensor}
+Fix $w\in\mathcal{W}_k$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Value enclosure.} The bracket $[\Psi_-(w),\Psi_+(w)]$ returned as \texttt{lower}, \texttt{upper} by \texttt{sensor\_logdet\_bounds} satisfies $\Psi_-(w)\le\Psi(w)\le\Psi_+(w)$ on an event of probability at least $1-\delta$ over the probes. It bounds the objective at $w$, not $\Psi^*$.
+  \item \emph{Gap.} The key \texttt{gap} of \texttt{sensor\_gap\_bound} is a number $\gamma(w)$ with $0\le\Psi^*-\Psi(w)\le\gamma(w)$, deterministically in exact arithmetic; the key \texttt{gap} of \texttt{sensor\_placement} has the same property, computed from the $m\times m$ kernel $U^\top U$.
+  \item \emph{Combination.} On the event of~(a), $\Psi_-(w)\le\Psi^*\le\Psi_+(w)+\gamma(w)$.
+  \item \emph{A efficiency.} The key \texttt{efficiency\_lower} of \texttt{sensor\_a\_certificate} equals $\max\bigl(0,1-\bar\gamma_A/\phi_-\bigr)$, where $\bar\gamma_A$ (\texttt{gap\_upper}) bounds the Frank--Wolfe gap and $\phi_-$ (\texttt{phi\_lower}) is a one-sided Hutchinson lower bound on $\Phi_A(w)$; with probability at least $1-\delta$ over fresh probes, $\Phi_A^*/\Phi_A(w)\ge\texttt{efficiency\_lower}$.
+  \item \emph{Integer designs.} If $\bar\Psi\ge\Psi^*$, then $\bar\Psi-\Psi(S)\ge\Psi^*_{\mathrm{int}}-\Psi(S)$ for every $k$-subset $S$. If $\underline{\Phi}_A\le\Phi_A^*$, then $\Phi_A(S)-\Phi^*_{A,\mathrm{int}}\le\Phi_A(S)-\underline{\Phi}_A$ and $\Phi^*_{A,\mathrm{int}}/\Phi_A(S)\ge\underline{\Phi}_A/\Phi_A(S)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) \texttt{docs/P8\_GATE.md} \S198(b)--(c): for each probe $z$ the Gauss--Radau rule with node~$0$ is a lower and the Gauss rule an upper bound on $z^\top\log(I+H)z$, and the probe means are combined with a relative accuracy $\eta$. (b) \S198(a) and~(d): concavity of $\Psi$ on $\mathcal{W}_k$ gives $\Psi^*\le\Psi(w)+\nabla\Psi(w)^\top(v-w)$ with $v$ the indicator of the $k$ largest gradient entries, and the residual intervals of inexact solves bound the gradient entries from both sides. (c) Since $w\in\mathcal{W}_k$, $\Psi(w)\le\Psi^*$; add~(b) to~(a). (d) \S209(a)--(c): convexity gives $\Phi_A^*\ge\Phi_A(w)-\gamma_A(w)$ with the Frank--Wolfe gap $\gamma_A(w)\le\bar\gamma_A$; the gap bound holds deterministically, and the lower trace bound holds on the event. (e) Every indicator of a $k$-subset lies in $\mathcal{W}_k$, so $\Psi^*_{\mathrm{int}}\le\Psi^*$ and $\Phi^*_{A,\mathrm{int}}\ge\Phi_A^*$ (\S205(a)).
+\end{proof}
+
+The level $\delta$ in~(a) is reported in the key \texttt{delta}. With a fixed probe count $\ell$, as in the default $\ell=4000$, it is $\delta=2/(\ell\eta^2)$ (\S198(c)), and a value $\delta\ge1$ gives no guarantee. With \texttt{probes=None} the count is the smaller of the certified Bernstein and Chebyshev counts of \S228 for the requested $\delta$, under the assumptions stated there. Part~(d) needs fresh probes after the design is chosen (\S209(c)), a certified bound on $\norm{\Gamma^{1/2}}_2$ (\texttt{gamma\_norm\_bound}) and a probe count that is either the \S229 count or independently justified. The key \texttt{loss} of \texttt{sensor\_round} is $\bar\Psi-\Psi(S)$ for a caller-supplied \texttt{upper}${}=\bar\Psi$ (not a number when \texttt{upper} is omitted); it is a bound of~(e) when $\bar\Psi\ge\Psi^*$, for example $\bar\Psi$ equal to \texttt{value} plus \texttt{gap} of \texttt{sensor\_placement}. The key \texttt{loss\_bound} of \texttt{sensor\_a\_placement} is $\Phi_A(S)-\underline{\Phi}_A$ with $\underline{\Phi}_A$ the relaxed lower bound \texttt{lower} (value minus gap). Both are of type \textsf{N} and their reference is the integer optimum over $k$-subsets. The relaxed efficiency of~(d) does not transfer to a rounded subset: for a subset the available floor is $\underline{\Phi}_A/\Phi_A(S)$ of~(e), which may be much smaller. All bounds of \cref{prop:certification-sensor} are evaluated in float64 without outward rounding.
+
+\subsection{Certificate-preserving scans}\label{sec:certification-lazy}
+
+For pairwise Frank--Wolfe with the A or I criterion on at least $10^4$ candidates (CPU), a lazy scan keeps for each candidate an upper bound on its current sensitivity, obtained from the last exact evaluation multiplied by step factors $\rho$ satisfying $s_i(w^{+})\le\rho\,s_i(w)$ for consecutive iterates $w$, $w^+$, and evaluates exactly only those candidates whose bound reaches the best evaluated value (\texttt{docs/P5\_GATE.md} \S304(a)--(c)). In exact arithmetic the scan returns the exact maximiser of the current sensitivities, so the iterates and the returned \texttt{efficiency\_bound} coincide with those of the full scan. In float64 a candidate is skipped only under the rounding margins of \S307(c) (A) and the step factor of \S314 (I), which are proved conditionally on classical backward-error bounds for the kernels used. The scan changes no certificate; the returned bound keeps the type of \cref{sec:certification-approximate}. The corresponding scans for maximin designs are \S306, \S310--\S311 and \S324.
+
+\begin{table}[t]
+\centering
+\caption{Certificate targets by entry point. ``Reference'' is the feasible set of the optimum that an optimality certificate refers to; a value enclosure has none. Types as in \cref{sec:certification-types}.}\label{tab:certification-targets}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.15\linewidth} l >{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
+\toprule
+Entry point; key & Bounded quantity & Reference & Type & Condition \\
+\midrule
+\texttt{approximate\_design}; \texttt{efficiency\_bound} & lower bound on the efficiency of $w$ & relaxed: $\Delta_m$ on the candidates & \textsf{N}, \textsf{S} & $M(w)\succ0$; A, I: $B\succ0$ \\
+same, $F\in\mathbb{R}^{N\times m\times p}$ & lower bound on the efficiency of $w$ for the mean scenario criterion & relaxed, $N$ fixed scenarios & \textsf{N}, \textsf{S} & not the true prior; I: $B_j\succ0$ \\
+\texttt{efficient\_rounding}; \texttt{epsilon} & lower bound on the efficiency of $c/n$ relative to $w$ & the input $w$ & \textsf{N} & $n\ge|\mathcal{S}|$, $M(w)\succ0$ \\
+\texttt{round\_and\_polish}; \texttt{efficiency\_bound} & lower bound on the D-efficiency of the final $n$-run design & relaxed, hence integer & \textsf{N}, \textsf{S} & CPU, D \\
+\texttt{optimal\_design}; \texttt{efficiency\_lower\_bound} & lower bound on the efficiency of the exact design & relaxed, hence integer & \textsf{N}, \textsf{S} & unstructured D, A, I \\
+\texttt{maximin\_design}; \texttt{worst\_efficiency\_lower} & lower bound on $R(w)$ & local scenario optima & \textsf{N}, \textsf{S} & finite scenarios \\
+\texttt{maximin\_design}; \texttt{ratio\_bound} & lower bound on $R(w)/R^*$ & relaxed, finite scenarios & \textsf{N}, \textsf{S} & finite scenarios \\
+\texttt{maximin\_design}; \texttt{ratio\_bound\_certified} & outward-rounded lower bound on $R(w)/R^*$ & relaxed, finite scenarios & \textsf{F}, \textsf{S} & interior method, $m>2000$; \S315 model \\
+\texttt{box\_maximin\_design}; \texttt{lower}, \texttt{upper} & enclosure of $\varrho^*_\Theta$; \texttt{lower} bounds the worst case of the returned $w$ & relaxed, all $\theta\in\Theta$ & \textsf{N} & valid Hessian bounds \\
+\texttt{continuous\_design}, \texttt{box\_certificate}; \texttt{efficiency\_bound} & lower bound on the efficiency of the design & all measures on $[-1,1]^k$ & \textsf{N} (\textsf{X} rational) & full quadratic model \\
+\texttt{sensor\_logdet\_bounds}; \texttt{lower}, \texttt{upper} & value enclosure of $\Psi(w)$ & none & \textsf{P} & level $1-\delta$ (\texttt{delta}) \\
+\texttt{sensor\_placement}, \texttt{sensor\_gap\_bound}; \texttt{gap} & upper bound on $\Psi^*-\Psi(w)$ & relaxed: $\mathcal{W}_k$ & \textsf{N} & --- \\
+\texttt{sensor\_a\_certificate}; \texttt{efficiency\_lower} & lower bound on $\Phi_A^*/\Phi_A(w)$ & relaxed: $\mathcal{W}_k$ & \textsf{P} & fresh probes; certified $\norm{\Gamma^{1/2}}_2$ \\
+\texttt{sensor\_round}; \texttt{loss} & upper bound on $\Psi^*_{\mathrm{int}}-\Psi(S)$ & integer: $k$-subsets & \textsf{N} & upper $\ge\Psi^*$ \\
+\texttt{sensor\_a\_placement}; \texttt{loss\_bound} & upper bound on $\Phi_A(S)-\Phi^*_{A,\mathrm{int}}$ & integer: $k$-subsets & \textsf{N} & --- \\
+\texttt{gradient\_design} & no optimality certificate & --- & --- & local projected Adam \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Scope of the certification claim]\label{rem:certification-scope}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \Cref{tab:certification-targets} lists the entry points used in this paper. Further exported functions return bounds of the same kinds, among them \texttt{e\_optimal\_design}, \texttt{kiefer\_design}, \texttt{d\_optimal\_design}, \texttt{k2\_exchange}, \texttt{maximin\_certificate}, \texttt{regret\_robust\_design}, \texttt{ball\_certificate}, \texttt{simplex\_certificate} and the structured paths of \texttt{optimal\_design}; their targets are stated in their gate sections and are not used here. Some public solvers return no optimality certificate; for example \texttt{gradient\_design} maximises a differentiable objective by projected Adam from a supplied start and returns \texttt{design}, \texttt{value} and \texttt{history}.
+  \item The bounds of \cref{prop:certification-equivalence,prop:certification-rounding,prop:certification-maximin} are the equivalence-theorem and rounding bounds of the optimal-design literature, evaluated uniformly; the sensor certificates combine established quadrature, trace-estimation and Frank--Wolfe bounds. The paper claims their uniform return with every listed solver, the floating-point enclosures of \S315, \S317 and \S322 and the matrix-free evaluation, not new optimality theory.
+  \item A bound relative to a relaxed reference is not a bound relative to an integer reference with the same number, except in the direction stated in \cref{sec:certification-types}; a value enclosure is not an optimality certificate; a surrogate certificate says nothing about the continuum or the prior it approximates.
+\end{enumerate}
+\end{remark}

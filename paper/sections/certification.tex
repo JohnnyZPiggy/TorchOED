@@ -13,7 +13,7 @@ Three reference sets occur: a \emph{relaxed} set (design measures on the candida
 
 The arithmetic status of a bound is one of the following types.
 \begin{enumerate}[label=(\alph*)]
-  \item[\textsf{X}] \emph{Exact}: the inequality is verified in rational arithmetic or by exhaustive enumeration on the stated instance.
+  \item[\textsf{X}] \emph{Exact}: the inequality is verified in exact (rational or integer) arithmetic on the stated instance, including exhaustive enumeration whose comparisons are exact. An enumeration evaluated in float64 is exhaustive in the domain but not exact in arithmetic; it is a numerical check and is not of type \textsf{X}.
   \item[\textsf{F}] \emph{Floating-point enclosed}: the bound is computed in float64 with a proved rounding margin, conditional on a stated model of the arithmetic.
   \item[\textsf{N}] \emph{Numerical}: the inequality is proved in exact arithmetic and evaluated in float64 without a rounding margin.
   \item[\textsf{P}] \emph{Probabilistic}: the inequality holds on an event of probability at least $1-\delta$ over random probe vectors.

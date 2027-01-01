@@ -1,0 +1,151 @@
+\section{Scalability}\label{sec:scalability}
+
+This section reports measured cost at large candidate sets and large parameter dimension. Every timing is an observed wall time, in seconds, of one library version on one named host, and every ratio is formed within one run. No ranking across library versions, GPU models or external software is made (\texttt{paper/OUTLINE.md}, U1 and U5). A certificate reported with a timing keeps the target, reference set and type fixed in \cref{sec:certification}; a timing never upgrades a type.
+
+\subsection{Protocol}\label{sec:scalability-protocol}
+
+For each study we state the library commit, the benchmark driver, the hardware, the arithmetic, the timing boundary (what is inside the timed interval), the number of timed solves per cell and the certificate target. A speed-up is the ratio $t_{\mathrm{ref}}/t$ of the reference wall time to the wall time of the variant, so a value above $1$ means that the variant is faster. When several seeds are timed, the speed-up of a cell is the median over seeds of the paired ratios, and the range over seeds is reported with it; a ratio of separately aggregated medians is not used. Agreement between devices is reported separately for the objective value and for the certificate; neither implies the other, nor equal iteration counts, nor bitwise equal iterates.
+
+\subsection{Certificate-preserving lazy scans}\label{sec:scalability-lazy}
+
+For the A criterion ($B=I_p$) the sensitivity of candidate $i$ at information $M$ is $s_i=\norm{M^{-1}f_i}^2$. If $M$ and $N$ are symmetric positive definite, then $N^{-1}f=(N^{-1}M)(M^{-1}f)$, hence
+\begin{equation}\label{eq:scalability-envelope}
+  \norm{N^{-1}f}^2\le\norm{N^{-1}M}_2^2\,\norm{M^{-1}f}^2
+\end{equation}
+in exact arithmetic. Multiplying the step factors $\norm{N^{-1}M}_2^2$ of consecutive iterates gives the cached upper envelope of \cref{sec:certification-lazy}. The three levels of the resulting claim are distinct.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Exact arithmetic.} A candidate whose envelope is below the best evaluated sensitivity is not a maximiser, so the lazy scan returns the same maximiser as the full scan whenever the maximiser is unique.
+  \item \emph{Conditional floating-point.} Under the rounding margins of \texttt{docs/P5\_GATE.md} \S307(c), tightened in \S321, and their backward-error assumptions, a candidate of maximal exact sensitivity is not skipped. Floating-point evaluation can still reorder near-tied candidates: with relative evaluation error at most $\epsilon$, the order of two candidates is preserved when $s_2/s_1<(1-\epsilon)/(1+\epsilon)$, and not in general otherwise. Identical float64 trajectories of the lazy and the full scan are therefore an observation on the stated instances, not a theorem.
+  \item \emph{Certificate.} The returned \texttt{efficiency\_bound} is computed by a full numerical scan before return; it is of type \textsf{N} and \textsf{S} (\cref{sec:certification-approximate}). The conditional envelope of~(b) does not make it an \textsf{F} enclosure.
+\end{enumerate}
+
+\Cref{tab:scalability-lazy} reports the evidence by version on the cases of \texttt{benchmarks/s1/cases.py} (the AMD Windows rows of PR \#2168 used host-generated inputs with their own digest; the other rows used the frozen digests): S1-A2 ($m=10^5$, $p=10$) and S1-A3 ($m=10^6$, $p=10$), pairwise Frank--Wolfe, one CPU thread. The first row used an \emph{ad hoc} skip margin of $10^{-9}$, not the later proved margin; the second row is the cost of replacing it by the margin of~\S307. The third row is a later ablation at a tighter tolerance; its ratios are not to be multiplied with those of the first two rows. The last row is a further scan filter with identical stored weights, bound and iteration count.
+
+\begin{table}[t]
+\centering
+\caption{Lazy A scans, pairwise Frank--Wolfe, one CPU thread. Full: every candidate rescored at each step; lazy: envelope~\eqref{eq:scalability-envelope}. Wall times in seconds. Ratio: reference time over variant time, the reference being the full scan (\#2168), the \emph{ad hoc} margin (\#2199, \#2290) and the unfiltered scan (\#2320); $<1$: variant slower.}\label{tab:scalability-lazy}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X r@{}}
+\toprule
+Version (merge, PR) & Margin & Case, host: wall times & Ratio\\
+\midrule
+\texttt{54269a54} (\#2168) & ad hoc $10^{-9}$ & S1-A2, AMD Ryzen~7 4800H, Windows, torch 2.15.0: full 45.516, lazy 5.272; 2\,305 iterations and bound 0.999999077 in both & 8.634\\
+ & & S1-A2, Intel Xeon 2.10\,GHz, Linux, torch 2.16.0 (review recompute, canonical input digest): full 25.034, lazy 3.695; identical bound & 6.775\\
+ & & S1-A3, AMD: lazy 49.090; the full scan did not finish within the 300\,s cap & ---\\
+\texttt{5291bf80} (\#2199) & \S307, proved & AMD Ryzen~7 4800H: S1-A2 ad hoc 5.332, proved 7.635; S1-A3 50.273, 67.608 & 0.698, 0.744\\
+\texttt{fb47992a} (\#2290) & \S307/\S321 & AMD Ryzen~7 4800H, WSL Linux, torch 2.15.0, tolerance $10^{-9}$, frozen digests; proved vs ad-hoc ablation: S1-A2 9.2662 (includes profiling-wrapper overhead) vs 6.9255 (overhead target missed), S1-A3 69.4404 vs 66.1703; iterations 4\,041 and 6\,658 equal & 0.747, 0.953\\
+\texttt{9999c164} (\#2320) & \S307/\S321 & S1-A2, host of the \#2290 row: before 9.0882, scalar filter 7.5814; weights, bound and 4\,041 iterations identical & 1.199\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the run of the last row, the 4\,040 lazy steps rescored 1\,518\,153 candidates in total, a mean of 375.78 per step (0.376\,\% of $10^5$; median 47, maximum 42\,540), in addition to two full rescans. The scan still reads all $m$ cached keys at every step and performs the matrix operations of the update, so this is neither a sublinear complexity bound nor a guaranteed wall-time reduction. For standardised maximin D designs the analogous screen of \texttt{docs/P3\_GATE.md} \S306, implemented with a relative margin of $10^{-9}$ (\S306(e) leaves the margin to the implementation), reduced the wall time on S1-M2 ($m=1\,000\,001$, $60$ scenarios, $p=2$; host-generated input) from 37.850\,s to 24.845\,s (speed-up $1.523$) with identical \texttt{ratio\_bound} $0.999999752013$ (\texttt{291f4632}, PR \#2152; AMD Ryzen~7 4800H, Windows, one thread, one observed run).
+
+\subsection{CPU and CUDA approximate designs to one million candidates}\label{sec:scalability-cuda}
+
+The study of \texttt{reports/p5-approx-curves-gpu/} timed \texttt{approximate\_design} with D and A criteria and the away-step and pairwise Frank--Wolfe methods on seeded Gaussian candidate matrices with $p=10$ in float64 with tolerance $10^{-6}$, at $m\in\{10^4,10^5,10^6\}$ and five seeds per cell (library \texttt{d0fe995d}, driver \texttt{a3454e08}). Both devices were on one virtual machine: an NVIDIA A100-SXM4-40GB and a 12-thread Intel Xeon CPU. Inputs were generated and moved to the device before timing, CUDA was synchronised, and each seed, device and method was timed once, with no untimed warm-up, so CUDA initialisation falls inside the first timed CUDA call. \Cref{tab:scalability-cuda} gives the paired speed-up CPU/CUDA of \cref{sec:scalability-protocol} from the 120 stored rows.
+
+\begin{table}[t]
+\centering
+\caption{Paired CPU/CUDA speed-up of \texttt{approximate\_design}: median over five seeds of $t_{\mathrm{CPU}}/t_{\mathrm{CUDA}}$, range over seeds and number of seeds with CUDA faster. A100-SXM4-40GB vs 12-thread Xeon, same virtual machine; float64, $p=10$, tolerance $10^{-6}$.}\label{tab:scalability-cuda}
+\small
+\begin{tabular}{@{}r l l r r r@{}}
+\toprule
+$m$ & Criterion & Method & Median & Range & CUDA faster\\
+\midrule
+$10^4$ & D & pairwise & 0.560 & 0.430--0.780 & 0/5\\
+$10^4$ & D & away & 0.606 & 0.600--1.229 & 1/5\\
+$10^4$ & A & pairwise & 0.578 & 0.542--1.128 & 1/5\\
+$10^4$ & A & away & 0.869 & 0.843--1.348 & 2/5\\
+$10^5$ & D & pairwise & 1.843 & 1.157--2.367 & 5/5\\
+$10^5$ & D & away & 1.319 & 1.183--1.881 & 5/5\\
+$10^5$ & A & pairwise & 2.788 & 2.462--2.967 & 5/5\\
+$10^5$ & A & away & 5.281 & 5.033--5.675 & 5/5\\
+$10^6$ & D & pairwise & 8.619 & 8.217--10.535 & 5/5\\
+$10^6$ & D & away & 9.134 & 8.767--9.506 & 5/5\\
+$10^6$ & A & pairwise & 32.352 & 32.238--34.853 & 5/5\\
+$10^6$ & A & away & 31.284 & 31.217--33.340 & 5/5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $m=10^4$ CUDA is slower in 16 of the 20 pairs; for A pairwise the ratio of the separate medians would be $1.007$, although only one of five pairs is faster on CUDA, which is why paired ratios are used. At $m=10^5$ and $m=10^6$ all 40 pairs are faster on CUDA. Three sizes do not locate a crossover and do not establish it for other hardware. All 120 stored \texttt{efficiency\_bound} values meet the target $1-10^{-6}$ (minimum $0.999999000391$). Separately, the largest relative CPU--CUDA difference of the objective value is $5.479\times10^{-12}$, the largest absolute difference of the bound is $5.466\times10^{-8}$, and the iteration counts differ in 12 of the 60 pairs. The certificates are of type \textsf{N} and \textsf{S}. The study does not measure transfer time or any later library version.
+
+\subsection{Maximin designs at one million candidates}\label{sec:scalability-maximin}
+
+The case S1-M2 is the exponential-decay model with $p=2$ on a grid of $m=1\,000\,001$ candidates and a finite set of $60$ scenarios, with target $\texttt{ratio\_bound}\ge1-10^{-6}$. Two runs timed \texttt{maximin\_design} on a Tesla T4 and on one CPU thread of the same host (two vCPUs recorded for the historical run), in float64, with feature construction and device transfer outside the timed interval and one timed solve per cell; the historical run also rechecked each result outside the timed interval. The historical run (library \texttt{bdfca93b}, \texttt{reports/p3-maximin-million-cuda/}, PR \#2072, merge \texttt{8b829a54}) started a process per row and its input was not hash-matched to the frozen case; the later run (library \texttt{f594efea}, \texttt{reports/s1-certified-lazy-gpu/}, PR \#2204, merge \texttt{477172fa}) checked the frozen input digest, used one untimed CUDA warm-up and a fixed cell order, and came after PR \#2094 had moved the active-set sub-solves to the CPU for CUDA input. \Cref{tab:scalability-maximin} gives the ratios within each run.
+
+\begin{table}[t]
+\centering
+\caption{S1-M2 maximin designs: wall times in seconds and speed-up $t_{\mathrm{CPU}}/t_{\mathrm{CUDA}}$ within each run (Tesla T4 vs one CPU thread of the same host, float64; one solve per cell).}\label{tab:scalability-maximin}
+\small
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+Library & Screen & D: CUDA / CPU & D ratio & A: CUDA / CPU & A ratio\\
+\midrule
+\texttt{bdfca93b} (historical) & --- & 34.64 / 47.76 & 1.379 & 109.06 / 136.54 & 1.252\\
+\texttt{f594efea} & on & 12.78 / 28.87 & 2.259 & 82.69 / 55.07 & 0.666\\
+\texttt{f594efea} & off & 19.11 / 38.27 & 2.002 & 89.18 / 66.07 & 0.741\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All stored rows meet the target (the four historical S1-M2 rows, a historical reference row at $m=100\,001$ and the eight later rows). For the A criterion CUDA is faster in the historical run and slower in the later one; neither an unconditional benefit of CUDA nor a causal effect of the intervening changes follows from single runs of different versions. The historical peak GPU allocations were 3254.57\,MiB (D) and 3273.82\,MiB (A).
+
+Three quantities must not be conflated. First, \texttt{ratio\_bound} is the relative certificate of \cref{prop:certification-maximin}(b), $\beta\le R(w)/R^*$, of type \textsf{N} and \textsf{S}; both runs store this unrounded key and not \texttt{ratio\_bound\_certified}, which was introduced later (PR \#2200). Second, \texttt{worst\_efficiency\_lower} $=l\le R(w)$ bounds the absolute worst-scenario efficiency. The implementation forms $\beta=l/\bar U$ with $\bar U\ge R^*$ (D: $\bar U=\exp$ of the upper bound on $\log R^*$; A: the $\lambda$-mixture bound of the proof of \cref{prop:certification-maximin}), so $l\le R(w)\le R^*\le l/\beta$, and a relative certificate close to $1$ does not imply a high efficiency in every scenario. From the stored historical CUDA values, $R^*\in[0.7875406223,\,0.7875409264]$ for D and $R^*\in[0.6078174605,\,0.6078178160]$ for A; these brackets are derived from stored floats and are not machine enclosures. The best common design on this scenario set thus loses about 21\,\% (D) and 39\,\% (A) efficiency in its worst scenario, while being numerically optimal for the finite maximin problem. Third, the CPU and CUDA solves return different designs: their \texttt{ratio\_bound} values differ by $1.09\times10^{-7}$ (D) and $3.00\times10^{-7}$ (A). The recheck agreement of at most $2.4\times10^{-13}$ recorded by the historical run compares each returned design with a recomputation of its own certificate, not the two devices. No machine-enclosed or continuous-parameter result at this scale is claimed.
+
+\subsection{Sensor placement with one million parameters}\label{sec:scalability-sensor}
+
+The study of \texttt{reports/p8-sensor-1e6/} (run source \texttt{86635789}, PR \#1579, merge \texttt{82972174}) applies \cref{sec:certification-sensor} on an $N\times N$ grid with a structured prior applied by the discrete sine transform (DST-I). Its scaling axes are separate: the parameter dimension $d=N^2$, the number of candidate sensors $m$ and the number $k$ of sensors chosen. For $N=1000$, $d=10^6$, $m=200$ and $k=20$. With $V=\diag(\sqrt w)$, $K=U^\top U$, $K_2=U^\top\Gamma U$ and $C=I_m+\sigma^{-2}VKV$, the identities of Sylvester and Woodbury give, for all $w\in\mathcal{W}_k$ including zero weights,
+\begin{equation}\label{eq:scalability-small-side}
+  \Psi(w)=\log\det C,\qquad \Phi_A(w)=\tr\Gamma-\sigma^{-2}\tr\bigl(C^{-1}VK_2V\bigr).
+\end{equation}
+These are classical identities. The optimisation therefore factors only $m\times m$ matrices once the kernels $K$ and $K_2$ are built. ``Matrix-free'' here means that no dense $d\times d$ information or posterior matrix is formed or factored; it does not mean that no dense tensor is formed. The matrix $U\in\mathbb{R}^{d\times m}$ is materialised (1\,600\,000\,000 bytes, 1525.879\,MiB), whereas a dense float64 $d\times d$ array would need $8\times10^{12}$ bytes. The certificates of \cref{prop:certification-sensor} use matrix--vector products with the materialised $U$ and $U^\top$, and the A certificate also applies $\Gamma^{1/2}$ through the DST-I.
+
+\begin{table}[t]
+\centering
+\caption{Stages of the $N=1000$ sensor run ($d=10^6$, $m=200$, $k=20$): Tesla T4, PyTorch 2.14.1+cu130, float64, $\delta=0.05$. Wall times in seconds.}\label{tab:scalability-sensor}
+\small
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Stage & Kind & Wall\\
+\midrule
+\texttt{build\_U\_K\_K2} & preprocessing (DST-I prior, $U$, $K$, $K_2$) & 3.9693\\
+\texttt{d\_relaxed} & $m\times m$ optimisation, D & 0.6343\\
+\texttt{d\_round} & rounding to $k$ sensors, D & 0.0204\\
+\texttt{a\_placement} & $m\times m$ optimisation and subset swaps, A & 186.0305\\
+\texttt{d\_logdet\_bounds} & certificate: D value bracket & 192.0276\\
+\texttt{d\_gap\_bound} & certificate: D gap & 34.2747\\
+\texttt{a\_certificate} & certificate: A efficiency & 424.1067\\
+\midrule
+Sum & & 841.0635\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:scalability-sensor} lists the seven stages. The three certificate stages take 650.4090\,s, 77.33\,\% of the stage sum. The peak recorded GPU allocation is 12239.64\,MiB, in \texttt{d\_gap\_bound}; preprocessing peaks at 3633.2\,MiB. The total wall time of 1031.89\,s reported by the run includes a second instance with $N=40$ and is not the time of the million-parameter solve. The relaxed A Frank--Wolfe solve stopped at its limit of 2000 iterations. The results are the D value bracket $[79.9887,\,97.7684]$ of \cref{prop:certification-sensor}(a), a value enclosure of $\Psi(w)$ at the returned relaxed design with no reference set, and the A \texttt{efficiency\_lower} $0.998898$ of~(d), relative to the relaxed set $\mathcal{W}_k$, both of type \textsf{P} at $\delta=0.05$; by \cref{prop:certification-sensor}(e) they do not transfer to the rounded subset as the same number. Dense cross-checks were run only at $N=40$ ($d=1600$), where the bracket and the A certificate contain the exact values. No dense baseline at $d=10^6$ was run, so no speed-up over dense computation is claimed, and the study does not scale the number of candidate sensors.
+
+\subsection{Negative results}\label{sec:scalability-negative}
+
+\Cref{tab:scalability-negative} collects the measured cases in which the faster-looking option was slower or gave little. They carry the same weight as the positive rows.
+
+\begin{table}[t]
+\centering
+\caption{Negative and neutral scalability results. Ratio $t_{\mathrm{ref}}/t$ of the variant against its reference; $<1$: variant slower.}\label{tab:scalability-negative}
+\small
+\begin{tabularx}{\textwidth}{@{}X l r@{}}
+\toprule
+Study (evidence) & Variant vs reference & Ratio\\
+\midrule
+Residual bootstrap, stackloss and ChemReact, $B\in\{10^4,10^5,10^6\}$, Tesla T4, float64, transfer included, five seeds, paired cell medians (\texttt{reports/w19-bootstrap-gpu/}) & CUDA vs CPU & 0.041--0.389\\
+Shared-prior D design, $m=10^4$ ($N=32$) and $m=10^5$ ($N=129$), Tesla T4 vs one Xeon thread, paired, 50 moves per solve (\texttt{reports/w22-prior-cuda/}, PR \#861) & CUDA vs CPU & 0.410, 0.955\\
+Approximate designs at $m=10^4$ (\cref{tab:scalability-cuda}) & CUDA vs CPU & 0.560--0.869\\
+S1-M2 maximin A, later run (\cref{tab:scalability-maximin}) & CUDA vs one CPU thread & 0.666, 0.741\\
+S1-M2 maximin, warm-started local solves, Tesla T4, unscreened cells (\texttt{reports/s1-warm-locals-cuda/}, PR \#2162) & warm vs cold start & D 0.675, A 0.655\\
+Proved skip margin of \S307 (\cref{tab:scalability-lazy}) & proved vs ad hoc margin & 0.70--0.953\\
+S1-M2 maximin, float32 scan, same host (\texttt{reports/s1-baseline-cuda/}, PR \#2112) & float32 vs float64 scan & 1.01--1.23\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the warm-start study all eight cells remained certified and the screened cells give 0.667 (D) and 0.661 (A); the same warm start had shortened S1-M2 A on the CPU by 23.1\,\% (PR \#2145) but lengthened the local solves on the GPU. The float32 scan gives a modest gain on D (CUDA 1.23, one CPU thread 1.15) and essentially none on A (1.01 on both), where the sequential local solves dominate the wall time; for D the float32 scan also changed the iteration count (CUDA 121 to 82, CPU 159 to 87), so the gain is not per iteration. The certificate is always recomputed in float64 (\cref{sec:certification-approximate}). Earlier float32 ablations of the approximate-design solvers gave losses, for example 0.726 (away steps, \texttt{reports/p11-float32-away/}) and 0.812 (multiplicative updates, \texttt{reports/p11-float32-multiplicative/}).

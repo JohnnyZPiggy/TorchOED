@@ -1,0 +1,253 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Applied Mathematics Letters}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\svec}{\operatorname{svec}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\ones}{\mathbf{1}}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Spectral Bounds and A-Posteriori Gradient-Error Stopping Rules for Matrix-Free Adjoints of Entropic Optimal-Design Layers}
+
+\author{[HUMAN: author names]}
+\address{[HUMAN: institutional affiliations and addresses]}
+
+\begin{abstract}
+Differentiating an optimal experimental design layer $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires solving a bordered $m \times m$ adjoint system whose Hessian combines a diagonal barrier term $D = \tau\diag(1/w)$ with a rank-$q$ ($q = p(p+1)/2$) information-matrix Gram term $UU^\top$. Under the narrowed scope of our overlap and literature audit (\texttt{report/L02/AUDIT.md}), this paper claims no priority on residual-based stopping in general; its plausibly distinct content is twofold (Section~\ref{sec:main}): (1)~the OED-specific spectrum bound $K = 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$ for the $D$-preconditioned adjoint operator $P = D^{-1/2}(D + UU^\top)D^{-1/2}$ of the entropic D-optimal layer (showing that the tempting candidate $1 + \max_i w_i d_i^2/\tau$ is false), and (2)~the explicit feature-gradient transfer constant in the exact-arithmetic tangent-coercivity bound $E_{\text{grad}}$ using recomputed residuals (reported float64 values are numerical stopping indicators, not rigorous enclosures). Implicit-function-theorem differentiation, Nesterov's $\tau\log m$ smoothing bound, and conjugate-gradient finite termination ($\le \min(m, q+1)$ steps) and $\kappa$-rate bounds are classical and only stated as context. The entropic D layer, linear-criterion A/I layer, and entropic A/I layer are presented as supporting formulations; the unregularized D-optimal layer belongs to companion report~L01 and is cited as a prerequisite only. Measured CPU benchmarks (\texttt{reports/p12-cg-adjoint/summary.md}) show CG--Woodbury feature-gradient differences of at most $3.92\times10^{-14}$ while documenting that CG backward is $10.0\times$--$26.1\times$ slower than Woodbury for $p \le 30$.
+\end{abstract}
+
+\begin{keyword}
+optimal experimental design \sep implicit differentiation \sep entropy regularization \sep matrix-free conjugate gradient \sep a-posteriori stopping rule
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+In bilevel learning and differentiable experimental design, a finite-candidate optimal-design layer maps a feature matrix $F(\theta) \in \R^{m \times p}$ to optimal design weights $w^*(\theta) \in \Delta_m$ under a D-, A-, or I-optimality criterion, and propagates gradients of a downstream loss $\ell(w^*, M^*)$ back to $F(\theta)$. Generic differentiable optimization layers \cite{amos2017optnet,agrawal2019differentiable,agrawal2019cone,blondel2022efficient}, support-restricted implicit differentiation \cite{bertrand2020implicit}, and approximate hypergradient analyses \cite{pedregosa2016hyperparameter,grazzi2020iteration,ehrhardt2024analyzing} establish implicit-function-theorem (IFT) differentiation and iterative-adjoint error bounds. In particular, Ehrhardt \& Roberts \cite{ehrhardt2024analyzing} provide general computable residual-based a-posteriori hypergradient bounds, including approximate lower-level solves, so this paper claims no priority on residual-based stopping. Likewise, entropy smoothing over the simplex carries Nesterov's classical $\tau\log m$ approximation bound \cite{nesterov2005smooth}, and conjugate gradient (CG) finite termination in at most the number of distinct eigenvalues together with the $\kappa$-rate bound are classical \cite{hestenes1952methods,saad2003iterative}. None of these classical or prior results is claimed as new.
+
+Consistent with the distinctness decision in \texttt{report/L02/AUDIT.md}, our plausibly distinct content (stated as plausible rather than an established exhaustive novelty) is:
+\begin{enumerate}
+\item \emph{OED-specific spectrum bound $K$ for the $D$-preconditioned entropic-D adjoint (Theorem~\ref{thm:spectrum}):} $\lambda_{\min}(P) \ge 1$ and $\lambda_{\max}(P) \le K := 1 + \min(\sum_i w_i d_i^2, \max_i d_i)/\tau$, together with a counterexample refuting $1 + \max_i w_i d_i^2/\tau$.
+\item \emph{Explicit feature-gradient transfer constant in $E_{\text{grad}}$ (Theorem~\ref{thm:stop}):} an exact-arithmetic tangent-coercivity bound on $\|\tilde{\lambda} - \lambda\|_2$ and on the Frobenius feature-gradient error of the weight-adjoint path using recomputed residuals $r_y = z - G\tilde{y}$ and $r_s = \ones - G\tilde{s}$, for fixed forward quantities $(M, B, w)$ (float64 outputs are numerical stopping indicators, not rigorous enclosures).
+\end{enumerate}
+The entropic D-optimal layer, the unregularized A/I linear-criterion layer, and the entropic A/I layer are stated as supporting formulations in Sections~\ref{sec:setting} and~\ref{sec:supporting}.
+
+\paragraph{Relation to L01 and L18}
+The companion short report L01 \cite{torchoed2026l01} (\texttt{report/L01/main.tex}) treats the unregularized finite-candidate D-optimal layer---its finite-gap Lambert-$W$ support certificate, $C^1$ non-differentiability counterexample, and one-sided directional derivative at degenerate optima---and is cited here solely as the $\tau \to 0$ baseline and template for the linear-criterion support certificate, without claiming any L01 result. Section~5.2 of the companion framework manuscript (\texttt{paper/main.tex}, paragraph \emph{Entropic layers}) summarizes \texttt{entropic\_d\_layer} and \texttt{entropic\_linear\_layer}, notes that \texttt{efficiency\_bound} is an exact-optimiser formula rather than an iterate floor, reports the negative CPU CG-adjoint timing result ($10$--$26\times$ slower than Woodbury for $p \le 30$, gradient differences $\le 3.9\times 10^{-14}$, similar peak RSS), and states that $E_{\text{grad}}$ is a numerical stopping indicator, whereas the present manuscript proves the spectrum bound $K$ with its counterexample, the tangent-coercivity and transfer-constant bound $E_{\text{grad}}$, the low-rank preconditioner identity, and the supporting A/I formulations and exact oracles.
+
+\section{Setting, Notation, and Supporting Entropic D Layer}\label{sec:setting}
+
+\begin{assumption}[Finite-candidate entropic optimal-design setting]\label{assump:entropic}
+Fix integers $1 \le p \le m$, $q := p(p+1)/2$, and $d_\theta \ge 1$, an open parameter set $\Theta \subseteq \R^{d_\theta}$, and regularization parameter $\tau > 0$.
+\begin{enumerate}
+\item[(a)] The feature map $\theta \mapsto F(\theta) \in \R^{m \times p}$ is $C^1$ on $\Theta$, and $F(\theta)$ has full column rank $p$ for every $\theta \in \Theta$, with rows $f_i^\top \in \R^{1 \times p}$ and rank-one matrices $A_i := f_i f_i^\top$.
+\item[(b)] For weights $w \in \Delta_m := \{w \in \R_{\ge 0}^m : \ones^\top w = 1\}$ with $M(w) := \sum_{i=1}^m w_i A_i \succ 0$, write $B := M(w)^{-1}$, Cholesky factor $M = LL^\top$, whitened features $a_i := L^{-1} f_i$, leverages $d_i := \|a_i\|_2^2 = f_i^\top B f_i$, and $U \in \R^{m \times q}$ with rows $U_i := \svec(a_i a_i^\top)$ (diagonal entries unchanged, off-diagonal entries scaled by $\sqrt{2}$, each unordered pair once), so $(UU^\top)_{ij} = (f_i^\top B f_j)^2$.
+\item[(c)] All theoretical bounds below are evaluated in exact arithmetic.
+\end{enumerate}
+Neither outward-rounded floating-point enclosures nor global float64 convergence of damped Newton is assumed.
+\end{assumption}
+
+Under Assumption~\ref{assump:entropic}, the entropy-regularized D-optimal design problem is
+\begin{equation}\label{eq:entropic-d}
+w_\tau(\theta) := \arg\max_{w \in \Delta_m} \Psi_\tau(w), \qquad \Psi_\tau(w) := \log\det M(w) - \tau \sum_{i=1}^m w_i \log w_i.
+\end{equation}
+At $w = w_\tau$ (which is strictly positive), define $D := \tau\diag(1/w)$ and $G := D + UU^\top \succ 0$. Matrix-vector products with $G$ cost $O(mp^2)$ without forming $U$:
+\begin{equation}\label{eq:matvec}
+(Gv)_i = \frac{\tau}{w_i} v_i + a_i^\top X a_i, \qquad X := \sum_{j=1}^m v_j a_j a_j^\top.
+\end{equation}
+For an upstream weight gradient $z = \nabla_w \ell \in \R^m$, the bordered adjoint system solves
+\begin{equation}\label{eq:bordered-adjoint}
+y = G^{-1} z, \qquad s = G^{-1}\ones, \qquad \lambda = -\Bigl(y - \frac{\ones^\top y}{\ones^\top s}\, s\Bigr),
+\end{equation}
+and the weight-adjoint contribution to the gradient of $\ell$ with respect to feature row $f_i$ is
+\begin{equation}\label{eq:feat-grad}
+\nabla_{f_i}^{\text{adj}} \ell = -2\lambda_i b_i + 2 w_i T f_i, \qquad b_i := B f_i, \quad T := \sum_{j=1}^m \lambda_j b_j b_j^\top.
+\end{equation}
+For a general downstream loss $\ell(w, M)$ with $M = \sum_{i=1}^m w_i f_i f_i^\top$, the total upstream weight derivative entering~\eqref{eq:bordered-adjoint} is $z_i = \partial_{w_i}\ell + f_i^\top \operatorname{sym}(\partial_M \ell) f_i$, while the full feature gradient $\nabla_{f_i}\ell$ adds the fixed-weight direct term $2 w_i \operatorname{sym}(\partial_M \ell) f_i$, which is exact and is not part of the adjoint error bound $E_{\text{grad}}$ below. % src: docs/P12_GATE.md@§251(e)
+
+\begin{proposition}[Supporting formulation: entropic D-optimal layer]\label{prop:entropic-d}
+Under Assumption~\ref{assump:entropic}:
+\begin{enumerate}
+\item[(a)] \emph{Well-posedness:} $w_\tau$ exists, is unique and strictly positive, satisfies $w_\tau = \softmax(d(w_\tau)/\tau)$, and is $C^1$ on $\Theta$ by the implicit function theorem.
+\item[(b)] \emph{Implicit derivative:} Along a direction $\dot{F}$ with $E = \sum_{i=1}^m w_i (\dot{f}_i f_i^\top + f_i \dot{f}_i^\top)$ and $\beta_i = 2\dot{f}_i^\top B f_i - f_i^\top B E B f_i$, the derivative solves $[-G, \ones; \ones^\top, 0][\dot{w}; \dot{\alpha}] = [-\beta; 0]$. For every $v \in \R^m$, $v^\top G v \ge (\tau/\max_i w_i)\|v\|_2^2$, so the bordered matrix is invertible and the projected Hessian on $\{\ones^\top v = 0\}$ has smallest singular value $\ge \tau/\max_i w_i \ge \tau$.
+\item[(c)] \emph{Woodbury adjoint:} Equations~\eqref{eq:bordered-adjoint}--\eqref{eq:feat-grad} give the exact reverse-mode gradient, and $G^{-1}v = D^{-1}v - D^{-1}U(I_q + U^\top D^{-1}U)^{-1}U^\top D^{-1}v$ costs $O(mq^2 + q^3) = O(mp^4 + p^6)$ with no $m \times m$ storage.
+\item[(d)] \emph{Regularization gap (classical \cite{nesterov2005smooth}):} With $w_0$ a D-optimal design and $H(w) := -\sum_{i=1}^m w_i \log w_i$, $0 \le \log\det M(w_0) - \log\det M(w_\tau) \le \tau(H(w_\tau) - H(w_0)) \le \tau \log m$, so the D-efficiency of $w_\tau$ is at least $\exp(-\tau\log m/p)$. Tightness of $\tau\log m$ is not claimed.
+\item[(e)] \emph{Float64 scaling caveat (observed):} For small $\tau$ (e.g.\ $\tau = 0.01$), optimal weights can reach $10^{-171}$, making the unscaled bordered matrix (entries $\tau/w_i$) unusable in float64; implementations should solve in the scaled variable $\dot{w} = \diag(w)x$ or via the Woodbury form in~(c), which applies only $D^{-1} = \diag(w)/\tau$. % src: docs/P12_GATE.md@L20
+\end{enumerate}
+\end{proposition}
+
+\section{Main Results: Spectrum Bound $K$ and Stopping Rule $E_{\text{grad}}$}\label{sec:main}
+
+When $p$ is large, the $O(mp^4 + p^6)$ Woodbury setup can dominate, motivating matrix-free $D$-preconditioned CG using~\eqref{eq:matvec}. Theorems~\ref{thm:spectrum} and~\ref{thm:stop} establish our two plausibly distinct results.
+
+\begin{theorem}[Spectrum bound $K$ for the $D$-preconditioned adjoint]\label{thm:spectrum}
+Under Assumption~\ref{assump:entropic}, let $P := D^{-1/2} G D^{-1/2} = I_m + V V^\top$ where $V := D^{-1/2}U$ and $C := V^\top V \in \R^{q \times q}$. Then
+\begin{equation}\label{eq:spectrum}
+\begin{aligned}
+\lambda_{\min}(P) &\ge 1, \\
+\lambda_{\max}(P) &= 1 + \lambda_{\max}(C) \le K := 1 + \frac{\min\bigl(\sum_{i=1}^m w_i d_i^2,\, \max_i d_i\bigr)}{\tau}.
+\end{aligned}
+\end{equation}
+The candidate bound $1 + \max_i w_i d_i^2/\tau$ is false: for $p = 1$, $a_i = 1$, and uniform weights $w_i = 1/m$, $\lambda_{\max}(P) = 1 + 1/\tau$, whereas $1 + \max_i w_i d_i^2/\tau = 1 + 1/(m\tau)$.
+
+\emph{Classical CG consequences (exact arithmetic only; \cite{hestenes1952methods,saad2003iterative}):} Because $P = I_m + VV^\top$ has at most $q + 1$ distinct eigenvalues, exact-arithmetic CG terminates in at most $\min(m, q + 1)$ iterations. Furthermore, $D$-preconditioned CG initialized at $0$ satisfies $\|D^{-1/2}r_k\|_2 / \|D^{-1/2}r_0\|_2 \le 2\sqrt{K}\,\rho^k$ with $\rho := (\sqrt{K}-1)/(\sqrt{K}+1)$, so $\lceil \log(2\sqrt{K}/\varepsilon)/\log(1/\rho)\rceil$ iterations suffice in exact arithmetic (not a floating-point guarantee).
+\end{theorem}
+
+\begin{proof}
+Since $VV^\top \succeq 0$, $\lambda_{\min}(P) \ge 1$ and $\lambda_{\max}(P) = 1 + \lambda_{\max}(C)$. First, $\lambda_{\max}(C) \le \tr(C) = \tr(D^{-1}UU^\top) = \tau^{-1}\sum_{i=1}^m w_i \|U_i\|_2^2 = \tau^{-1}\sum_{i=1}^m w_i d_i^2$. Second, for every symmetric $X \in \R^{p \times p}$ with $\|X\|_F = 1$, Cauchy--Schwarz gives $(a_i^\top X a_i)^2 \le \|a_i\|_2^2 (a_i^\top X^2 a_i) = d_i\, a_i^\top X^2 a_i$; multiplying by $w_i/\tau$, summing over $i$, and using $\sum_{i=1}^m w_i a_i a_i^\top = I_p$ yields $\svec(X)^\top C \svec(X) = \tau^{-1}\sum_{i=1}^m w_i (a_i^\top X a_i)^2 \le (\max_i d_i/\tau)\tr(X^2) = \max_i d_i/\tau$. Taking the minimum gives~\eqref{eq:spectrum}. The finite-termination and $\kappa$-rate bounds follow from classical Krylov theory \cite{hestenes1952methods,saad2003iterative}.
+\end{proof}
+
+\begin{theorem}[Tangent coercivity and a-posteriori stopping rule $E_{\text{grad}}$]\label{thm:stop}
+Under Assumption~\ref{assump:entropic}, set $\mu := \tau / \max_i w_i$ and $\Pi := I_m - \ones\ones^\top/m$.
+\begin{enumerate}
+\item[(a)] \emph{Tangent coercivity:} For every $e \in \R^m$ with $\ones^\top e = 0$, $\|\Pi G e\|_2 \ge \mu \|e\|_2$.
+\item[(b)] \emph{Adjoint error bound:} Given approximate solves $\tilde{y} \approx G^{-1}z$ and $\tilde{s} \approx G^{-1}\ones$ with $\ones^\top \tilde{s} \neq 0$, set $\alpha := (\ones^\top \tilde{y})/(\ones^\top \tilde{s})$, $v := \tilde{y} - \alpha \tilde{s}$, and $\tilde{\lambda} := -v$. For every $v \in \R^m$ with $c := \ones^\top v / m$ and $v_0 := v - c\ones$, we have $\Pi(z - G v_0) = \Pi(z - G v) + c\,\Pi G\ones$ (so $E$ requires the $c\,\Pi G\ones$ term whenever $c \neq 0$) and
+\begin{equation}\label{eq:e-bound}
+\|\tilde{\lambda} - \lambda\|_2 \le E := \sqrt{m c^2 + \frac{\|\Pi(z - G v_0)\|_2^2}{\mu^2}}.
+\end{equation}
+With exact $\alpha$ and $\ones^\top \tilde{s} \neq 0$, $c = 0$ and $E = \|\Pi(r_y - \alpha r_s)\|_2 / \mu \le (\|r_y\|_2 + |\alpha|\|r_s\|_2)/\mu$, where $r_y := z - G\tilde{y}$ and $r_s := \ones - G\tilde{s}$ are recomputed directly from $G\tilde{y}$ and $G\tilde{s}$ (not taken from the CG recurrence).
+\item[(c)] \emph{Feature-gradient stopping rule:} Let $\tilde{g}$ and $g$ denote the weight-adjoint feature gradients~\eqref{eq:feat-grad} formed from $\tilde{\lambda}$ and $\lambda$, respectively. Then
+\begin{equation}\label{eq:egrad}
+\|\tilde{g} - g\|_F \le E_{\text{grad}} := 2E\left[\max_{1\le i\le m} \|b_i\|_2 + \|\diag(w)F\|_2 \sqrt{\sum_{i=1}^m \|b_i\|_2^4}\right],
+\end{equation}
+where $\|\diag(w)F\|_2$ may be replaced by $\|\diag(w)F\|_F$. Stopping when $E_{\text{grad}}$ is at most the requested absolute tolerance controls the adjoint-solve error only, for fixed forward quantities $(M, B, w)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $G = D + UU^\top \succeq D \succeq \mu I_m$, for $\ones^\top e = 0$ we have $\|\Pi G e\|_2 \|e\|_2 \ge e^\top \Pi G e = e^\top G e \ge \mu \|e\|_2^2$. Since $\ones^\top\lambda = \ones^\top v_0 = 0$, the decomposition $\tilde{\lambda} - \lambda = -(v_0 + \lambda) - c\ones$ is orthogonal, and $\Pi G(v_0 + \lambda) = \Pi(Gv_0 - z)$ because $G(-\lambda) = z - \beta\ones$ with $\beta = \ones^\top y/\ones^\top s$; Part~(a) then gives~\eqref{eq:e-bound}. For~\eqref{eq:egrad}, subtracting~\eqref{eq:feat-grad} for $\tilde{\lambda}$ and $\lambda$ gives row~$i$ equal to $-2\delta_i b_i + 2 w_i (\Delta T) f_i$ with $\delta = \tilde{\lambda} - \lambda$ and $\Delta T = \sum_{j=1}^m \delta_j b_j b_j^\top$; applying the triangle inequality, $(\sum_{i=1}^m \|\delta_i b_i\|_2^2)^{1/2} \le (\max_i \|b_i\|_2)\|\delta\|_2$, and $\|\diag(w)F \Delta T\|_F \le \|\diag(w)F\|_2 \|\Delta T\|_F$ with $\|\Delta T\|_F \le \|\delta\|_2 \sqrt{\sum_{j=1}^m \|b_j\|_2^4}$ yields~\eqref{eq:egrad}.
+\end{proof}
+
+\begin{remark}[Exact-arithmetic theorem vs.\ float64 stopping indicator]\label{rem:float64-stop}
+In the implementation (\texttt{\_eval} in \texttt{src/torchoed/solvers/differentiable.py}), $r = (z - G\tilde{y}) - \alpha(\ones - G\tilde{s})$ has projection $\Pi r = \Pi(z - Gv)$ in exact arithmetic, and $\sqrt{m c^2 + \|\Pi r\|_2^2/\mu^2}$ equals $E$ in~\eqref{eq:e-bound} when $c = 0$ (which holds in exact arithmetic for exact $\alpha$ whenever $\ones^\top \tilde{s} \neq 0$). The reported float64 $E$ and $E_{\text{grad}}$ are therefore recomputed-residual numerical stopping indicators derived from the $c = 0$ identity, not rigorous enclosures of solve, forward, or rounding error; this is an algebraic scope statement, not an observed failure. % src: docs/P12_GATE.md@§251(e)
+\end{remark}
+
+\begin{proposition}[Low-rank preconditioner]\label{prop:lowrank}
+Under Assumption~\ref{assump:entropic}, let $Q_k \in \R^{q \times k}$ hold the top-$k$ orthonormal eigenvectors of $C = V^\top V$ and set $U_k := U Q_k$. For $1 \le k \le q$ (with $\sigma_{q+1}(C) := 0$), the preconditioned operator $(D + U_k U_k^\top)^{-1/2} G (D + U_k U_k^\top)^{-1/2}$ has condition number exactly $1 + \sigma_{k+1}(C)$ (by shared eigenvectors); for $k = 0$ (preconditioner $D$ alone), $1 + \sigma_1(C)$ is in general only an upper bound. % src: docs/P12_GATE.md@§251(e)
+Approximate directions or support-restricted rows do not inherit this identity, and the setup cost may exceed the CG savings (not required by implementations).
+\end{proposition}
+
+\section{Supporting Layers: Linear-Criterion and Entropic A/I}\label{sec:supporting}
+
+For a positive-definite weight matrix $W \succ 0$ (A-optimal: $W = I_p$; I-optimal: $W$ a moment matrix, possibly $C^1$ in $\theta$), define the linear criterion $\varphi(w) := \tr(W B)$, $C_W := B W B$, and directional derivatives $\psi_i(w) := f_i^\top C_W f_i = \tr(C_W A_i)$. When $W(\theta)$ depends on $\theta$, the $\dot{W}$ term in the implicit derivative below is a separate direct path, distinct from the feature-adjoint path. At an optimum $w^*$ of $\min_{w\in\Delta_m} \varphi(w)$, $\psi_i(w^*) \le \varphi(w^*)$ for all $i$, with equality on the support $S = \{i : w_i^* > 0\}$.
+
+\begin{proposition}[Supporting formulation: unregularized A/I-optimal layer]\label{prop:linear}
+Under Assumption~\ref{assump:entropic}(a)--(c) with $W \succ 0$:
+\begin{enumerate}
+\item[(a)] \emph{Implicit derivative:} On $S$, let $H_{ij} := \tr[W(B A_j B A_i B + B A_i B A_j B)]$ ($v^\top H v = 2\tr((B^{1/2}WB^{1/2})(B^{1/2}EB^{1/2})^2) > 0$ iff $E = \sum_i v_i A_i \neq 0$). With $N = \sum_{i\in S} w_i \dot{A}_i$ and $b_i = \tr(C_W \dot{A}_i) + \tr(A_i B \dot{W} B) - \tr[A_i(B N C_W + C_W N B)]$, under strict complementarity ($\psi_i < \varphi$ off $S$) and linear independence of $\{A_i\}_{i\in S}$, the bordered system $[H, \ones; \ones^\top, 0][\dot{w}_S; \dot{\lambda}] = [b; 0]$ is invertible with $\dot{w}_i = 0$ off $S$, $\dot{M} = N + \sum_{i\in S}\dot{w}_i A_i$, $\dot{\varphi} = \dot{\lambda}$, and $w^*(\theta), M^*(\theta)$ are $C^1$.
+\item[(b)] \emph{Uniqueness:} $M^*$ is unique by strict convexity of $\tr(W M^{-1})$. Weights are unique under strict complementarity and linear independence of $\{A_i\}$ on the equality set; linear independence on a chosen positive support alone is insufficient (counterexample: $p = 1$, $f_1 = f_2 = 1$).
+\item[(c)] \emph{Support certificate and float64 flooring:} Adapting the corrected L01 support-certificate pattern \cite{torchoed2026l01} (no novelty claimed here for the certificate) to $\varphi$, from a feasible $w$ define $\rho_f := \max_i \|f_i\|_2^2$, $\underline{a} := \lambda_{\min}(W)$, $\bar{\varphi} := \varphi(w)$, $g := \max_i \psi_i(w) - \bar{\varphi} \ge 0$, $\delta := \sqrt{g \rho_f^3 / \underline{a}}$, $\ell^* := \max(\underline{a}/\bar{\varphi}, \lambda_{\min}(M) - \delta)$, $\beta := 1/\lambda_{\min}(M)$, $\beta^* := 1/\ell^*$, $e := \beta\beta^*\delta$, and $h_i := \|f_i\|_2^2 \|W\|_2 e(\beta + \beta^*)$. Then $\|M - M^*\|_F \le \delta$, $\|B^* - B\|_2 \le e$, and $|\psi_i(w^*) - \psi_i(w)| \le h_i$. Every $i$ with $\psi_i + h_i < \bar{\varphi} - g$ satisfies $w_i^* = 0$ in every optimum. Letting $\mathcal{T}$ be the unscreened indices, $\mathcal{V} := [\svec(A_i)]_{i\in \mathcal{T}}$, and $r := \sum_{i\notin \mathcal{T}} w_i A_i$, if $\mathcal{V}$ has full column rank $|\mathcal{T}|$ (hence $|\mathcal{T}| \le p(p+1)/2$) with $\sigma := \min_{\|x\|_2 = 1}\|\mathcal{V}x\|_2 > 0$, then the restricted weights satisfy $\|w_{\mathcal{T}}^* - w_{\mathcal{T}}\|_2 \le b_{\mathcal{T}} := (\delta + \|r\|_F)/\sigma$ (and the full vector satisfies $\|w^* - w\|_2 \le (b_{\mathcal{T}}^2 + \|w_{\mathcal{T}^c}\|_2^2)^{1/2}$); if $w_i > b_{\mathcal{T}}$ for all $i \in \mathcal{T}$, then $\mathcal{T}$ is the exact support and $w^*$ is unique (otherwise the uniqueness test abstains). Positivity of the smallest thin-SVD singular value of a wide $\mathcal{V}$ does not suffice: for $p = 2$, $W = I_2$, $f = (e_1, e_2, (e_1+e_2)/\sqrt{2}, (e_1-e_2)/\sqrt{2})$, and $w = (1/4, 1/4, 1/4, 1/4)$, $\mathcal{T} = \{1,2,3,4\}$ yields a $3 \times 4$ matrix $\mathcal{V}$ with thin-SVD minimum $1$ and $b_{\mathcal{T}} = 0 < 1/4$, yet $(1/2, 1/2, 0, 0)$ and $(0, 0, 1/2, 1/2)$ are both A-optimal; the implementation abstains whenever $|\mathcal{T}| > p(p+1)/2$. % src: docs/P12_GATE.md@§252(f)
+\emph{Float64 requirement (observed):} naive float64 evaluation is unsafe (giving $120$ wrong screenings in $1\,800$ near-converged iterates); $w$ must be renormalised to $\sum_i w_i = 1$ and $g$ floored to $g \leftarrow \max(g,0) + 64\,p\,\varepsilon_{64}\,\bar{\varphi}$, which is an empirical safeguard against those observed float64 failures, not an outward-rounded guarantee of zero false screenings. % src: docs/P12_GATE.md@L28,§252(f)
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Supporting formulation: entropic A/I-optimal layer]\label{prop:entropic-ai}
+Under Assumption~\ref{assump:entropic} with $W \succ 0$, consider $w_\tau := \arg\min_{w\in\Delta_m} \Phi_\tau(w)$ where $\Phi_\tau(w) := \varphi(w) + \tau\sum_{i=1}^m w_i \log w_i$.
+\begin{enumerate}
+\item[(a)] \emph{Well-posedness:} $w_\tau$ exists, is unique and strictly positive, satisfies $w_\tau = \softmax(\psi(w_\tau)/\tau)$, and is $C^1$ on $\Theta$.
+\item[(b)] \emph{Exact low-rank Hessian factor:} $H_{ij} = 2(f_i^\top B f_j)(f_i^\top C_W f_j) \succeq 0$. Choosing $R$ with $RR^\top = B$ (e.g.\ $R = L^{-\top}$), diagonalizing $R^\top W R = Q \diag(k) Q^\top$, and setting $T_i = a_i a_i^\top$, the rows $U_i = \svec(Q^\top T_i Q)$ scaled coordinatewise by $\sqrt{k_a + k_b}$ for coordinate $(a,b)$ satisfy $H = U U^\top$ exactly with $q = p(p+1)/2$ columns. The matrix-free product $(Hv)_i = f_i^\top(B E C_W + C_W E B)f_i$ ($E = \sum_{j=1}^m v_j A_j$) costs $O(mp^2 + p^3)$.
+\item[(c)] \emph{Implicit derivative and Woodbury adjoint:} With $D = \tau\diag(1/w)$ and $G = D + H \succeq (\tau/\max_i w_i)I_m$, $[G, \ones; \ones^\top, 0][\dot{w}; \dot{\nu}] = [b; 0]$ where $b_i = 2\dot{f}_i^\top C_W f_i + f_i^\top \dot{C}_W f_i$ ($\dot{C}_W = B\dot{W}B - B E_0 C_W - C_W E_0 B$, $E_0 = \sum_{i=1}^m w_i(\dot{f}_i f_i^\top + f_i \dot{f}_i^\top)$). The Woodbury solve $G^{-1}v = D^{-1}v - D^{-1}U(I_q + U^\top D^{-1}U)^{-1}U^\top D^{-1}v$ costs $O(mq^2 + q^3)$ with no $m\times m$ storage. For upstream $z = \nabla_w \ell$, $y = G^{-1}z$, $s = G^{-1}\ones$, $\eta = y - s(\ones^\top y)/(\ones^\top s)$, and $R_\eta = \sum_{i=1}^m \eta_i A_i$, the implicit gradients are $\nabla_{f_i}\ell = 2 \eta_i C_W f_i - 2 w_i (C_W R_\eta B + B R_\eta C_W)f_i$ and $\nabla_W \ell = B R_\eta B$.
+\item[(d)] \emph{Regularization bound (classical \cite{nesterov2005smooth}):} $0 \le \varphi(w_\tau) - \varphi^* \le \tau \log m$, giving A/I-efficiency $\varphi^*/\varphi(w_\tau) \ge \max(0, 1 - \tau\log m/\varphi(w_\tau))$, and $\varphi^* \ge \varphi(w_\tau) - (\max_i \psi_i(w_\tau) - \varphi(w_\tau))$.
+\item[(e)] \emph{Damped Newton and small-weight caveat:} Damped Newton in log-weights with Armijo backtracking satisfies $d^\top \nabla \Phi_\tau = -d^\top G d < 0$ unless stationary and achieves local quadratic convergence (no global float64 convergence claim). For small $\tau = 0.01$, float64 weights can become very small (below $10^{-150}$ in $3$ of $30$ random instances in verification---still representable float64 numbers, not IEEE underflow to zero): report very small weights, never clip silently. % src: docs/P12_GATE.md@L45
+\end{enumerate}
+\end{proposition}
+
+\section{Numerical Evidence}\label{sec:numerics}
+
+\subsection{Matrix-Free CG Adjoint Benchmark}
+
+Table~\ref{tab:cg} reports all six $(m, p)$ configurations from the merged CPU benchmark \texttt{reports/p12-cg-adjoint/summary.md} (recorded host: \texttt{AMD Ryzen 7 4800H with Radeon Graphics}, $8$ threads, $16$ logical CPUs, \texttt{Windows-11-10.0.26300-SP0}, Python~$3.14.6$, PyTorch~$2.15.0\text{+cpu}$; $\tau = 0.1$, \texttt{adjoint\_tol} $= 10^{-8}$, seeded \texttt{torch.randn(m, p, dtype=torch.float64)} with seed $251 + m + p$). % src: reports/p12-cg-adjoint/summary.md@L6-L12
+
+\begin{table}[h]
+\centering
+\caption{Measured float64 entropic-D adjoint benchmark comparing Woodbury (\texttt{wb}) and $D$-preconditioned CG (\texttt{cg}) at $\tau = 0.1$, $\texttt{adjoint\_tol} = 10^{-8}$ (\texttt{reports/p12-cg-adjoint/summary.md}).}
+\label{tab:cg}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rr rrr rrr rrr}
+\toprule
+$m$ & $p$ & fwd wb (s) & bwd wb (s) & RSS wb (MB) & fwd cg (s) & bwd cg (s) & RSS cg (MB) & CG iters & final $E_{\text{grad}}$ & $\|g_{\text{cg}} - g_{\text{wb}}\|_F$ \\
+\midrule
+10\,000 & 10 & 0.062 & 0.014 & 23.1 & 0.064 & 0.143 & 22.6 & 75 & $2.09\times 10^{-9}$ & $2.26\times 10^{-14}$ \\ % src: reports/p12-cg-adjoint/summary.md@L18
+10\,000 & 20 & 0.298 & 0.037 & 64.8 & 0.342 & 0.592 & 64.3 & 145 & $2.54\times 10^{-9}$ & $8.30\times 10^{-15}$ \\ % src: reports/p12-cg-adjoint/summary.md@L19
+10\,000 & 30 & 1.194 & 0.119 & 137.8 & 1.479 & 1.227 & 132.2 & 180 & $7.30\times 10^{-9}$ & $9.09\times 10^{-15}$ \\ % src: reports/p12-cg-adjoint/summary.md@L20
+100\,000 & 10 & 1.213 & 0.123 & 206.8 & 1.130 & 2.216 & 228.8 & 80 & $3.77\times 10^{-10}$ & $3.92\times 10^{-14}$ \\ % src: reports/p12-cg-adjoint/summary.md@L21
+100\,000 & 20 & 3.552 & 0.396 & 578.4 & 3.172 & 10.350 & 610.4 & 155 & $2.80\times 10^{-9}$ & $1.48\times 10^{-14}$ \\ % src: reports/p12-cg-adjoint/summary.md@L22
+100\,000 & 30 & 12.287 & 1.102 & 1174.3 & 12.671 & 20.189 & 1172.6 & 190 & $4.82\times 10^{-9}$ & $1.20\times 10^{-14}$ \\ % src: reports/p12-cg-adjoint/summary.md@L23
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+All six rows satisfied $E_{\text{grad}} \le 10^{-8}$, with feature-gradient differences $\|g_{\text{cg}} - g_{\text{wb}}\|_F$ between $8.30\times 10^{-15}$ and $3.92\times 10^{-14}$ (between two float64 solves, not against the exact gradient). % src: reports/p12-cg-adjoint/summary.md@L26
+As a negative result on this CPU for $p \le 30$, CG backward was $10.0\times$ to $26.1\times$ slower than Woodbury (e.g.\ $20.189\text{ s}$ vs.\ $1.102\text{ s}$ at $m = 100\,000, p = 30$), and peak RSS increase was similar ($1172.6\text{ MB}$ vs.\ $1174.3\text{ MB}$ at $m = 100\,000, p = 30$) because the forward Newton pass still uses Woodbury. % src: reports/p12-cg-adjoint/summary.md@L27-L28
+
+\subsection{Exact Gate Oracles and Verification}
+
+\begin{itemize}
+\item \emph{Entropic D oracle:} $m = 3$, $p = 2$, $f_i(\theta) = (1, \theta x_i)$, $x = (-1, 0, 1)$, $\tau = 0.1$ gives $w_\tau = (a, 1 - 2a, a)$ solving $1/(2a) = \tau\log(a/(1 - 2a))$, with $a = 0.49998865285064592475\ldots$, $1 - 2a = 0.00002269429870815049\ldots$, and $dw_\tau/d\theta = 0$ exactly. % src: docs/P12_GATE.md@L21
+\item \emph{Linear-criterion A-optimal oracle:} $f(x) = (1, x, x^2)$ on $x \in \{-1, -\theta, 0, \theta, 1\}$, $W = I_3$: for every $\theta \in (0, 1)$, the unique optimum is $w = (1/4, 0, 1/2, 0, 1/4)$, $\varphi^* = 8$, $\psi(x) = 8 - 20 x^2(1 - x^2)$ ($\psi(\pm 1/2) = 17/4$), and $d\varphi^*/d\theta = 0$, $dw^*/d\theta = 0$. % src: docs/P12_GATE.md@L29
+\item \emph{Entropic A-optimal oracle:} $f_i(\theta) = (1, \theta x_i)$, $x = (-1, 0, 1)$, $W = I_3$, $\tau = 0.1$ gives $w_\tau = ((1-t)/2, t, (1-t)/2)$ solving $\theta^{-2}(1-t)^{-2} + \tau\log(2t/(1-t)) = 0$; at $\theta = 1$, $t = 0.0000226891511996670899051551675252$ and $dt/d\theta = 0.000453587480539484577184583787753$. % src: docs/P12_GATE.md@L46
+\end{itemize}
+In the Architect's verification ($20$ random instances, $m \le 2\,000$, $p \le 8$, $\tau \in \{1, 0.1, 0.01\}$), $\lambda_{\max}(P) \le K$ had $0$ violations ($1 + \max_i d_i/\tau$ attained to $10^{-8}$), $E \ge \|\tilde{\lambda}-\lambda\|_2$ held across $365$ Jacobi-PCG iterates (max ratio $0.097$) and $750$ perturbed vectors (max ratio $1 - 10^{-12}$), $E_{\text{grad}}$ had $0$ violations (max ratio $0.0073$), and Proposition~\ref{prop:lowrank} held to $1 + 6\times 10^{-11}$. % src: docs/P12_GATE.md@L37
+All gate oracles and layer implementations are tested in \path{tests/test_entropic_d_layer_249.py}, \path{tests/test_entropic_cg_251.py}, \path{tests/test_linear_layer_252.py}, \path{tests/test_linear_finish_252.py}, and \path{tests/test_entropic_linear_255.py}.
+
+\section{Limitations and Negative Results}\label{sec:limitations}
+
+\begin{enumerate}
+\item \emph{CG slower than Woodbury for $p \le 30$:} On the tested CPU, CG backward was $10.0\times$--$26.1\times$ slower than Woodbury at $p \le 30$, and peak RSS was comparable because the forward Newton pass uses Woodbury (\texttt{reports/p12-cg-adjoint/summary.md}). Matrix-free CG is therefore not a general speed-up at moderate $p$.
+\item \emph{Exact-arithmetic bounds vs.\ float64 stopping indicators:} The CG finite-termination count and $\kappa$-rate in Theorem~\ref{thm:spectrum} hold in exact arithmetic only, not as floating-point guarantees. Reported float64 $E$ and $E_{\text{grad}}$ values are recomputed-residual numerical stopping indicators based on the $c = 0$ identity (Remark~\ref{rem:float64-stop}), not rigorous enclosures of solve, forward, or rounding error.
+\item \emph{Adjoint-solve error only:} $E_{\text{grad}}$ controls the discrepancy between the approximate CG adjoint and the exact adjoint for fixed forward quantities $(M, B, w)$ on the weight-adjoint path; it does not bound forward-solve Newton error or the fixed-weight direct term $2 w_i \operatorname{sym}(\partial_M\ell)f_i$.
+\item \emph{Finite candidate set and very small weights at small $\tau$:} All layers assume a finite candidate matrix $F \in \R^{m \times p}$. For small $\tau$ ($\tau = 0.01$), float64 weights can become very small ($10^{-171}$ for entropic D; below $10^{-150}$ in $3/30$ instances for entropic A/I---representable float64 numbers, not IEEE underflow to zero), requiring scaled solves or explicit reporting.
+\item \emph{Float64 flooring for linear-criterion screening:} The unregularized A/I support certificate (Proposition~\ref{prop:linear}(c)) requires weight renormalisation and gap flooring $g \leftarrow \max(g,0) + 64\,p\,\varepsilon_{64}\,\bar{\varphi}$ in float64 as an empirical safeguard against the observed float64 failures, not an outward-rounded guarantee of zero false screenings.
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+
+Differentiable optimization layers were introduced for dense quadratic programs in OptNet \cite{amos2017optnet} and generalized to disciplined convex cone programs \cite{agrawal2019differentiable,agrawal2019cone}, declarative networks \cite{gould2022deep}, modular fixed-point/KKT implicit differentiation \cite{blondel2022efficient}, and entropy-regularized Sinkhorn fixed points \cite{eisenberger2022unified}. Support-restricted implicit differentiation for sparse solutions was developed by Bertrand et al.~\cite{bertrand2020implicit}, while nonsmooth conservative-Jacobian differentiation was studied by Bolte et al.~\cite{bolte2021nonsmooth}; the unregularized D-optimal case is treated separately in L01 \cite{torchoed2026l01}.
+
+Approximate hypergradient methods with iterative linear solves include Pedregosa \cite{pedregosa2016hyperparameter}, iMAML \cite{rajeswaran2019meta}, Neumann-series approximations \cite{lorraine2020optimizing}, non-asymptotic iteration complexity for AID-CG \cite{grazzi2020iteration}, and Ehrhardt \& Roberts \cite{ehrhardt2024analyzing}, who derive general computable residual-based a-posteriori hypergradient bounds including approximate lower-level solves. Consequently, L02 claims no priority on residual-based stopping; its plausibly distinct content is the OED-specific spectrum bound $K$ (Theorem~\ref{thm:spectrum}) and the explicit feature-gradient transfer constant in $E_{\text{grad}}$ (Theorem~\ref{thm:stop}), stated as plausible rather than an established exhaustive novelty. Classical entropy smoothing over the simplex is due to Nesterov \cite{nesterov2005smooth}, and the finite-termination and condition-number bounds for conjugate gradients are classical \cite{hestenes1952methods,saad2003iterative}. In experimental design, gradient-based simulation and variational Bayesian OED optimize continuous designs via expected information gain \cite{huan2013simulation,foster2020unified} rather than differentiating finite-candidate D/A/I information-matrix layers with OED-specific spectral adjoint bounds and transfer constants.
+
+\paragraph{CRediT authorship contribution statement}
+\texttt{[HUMAN: complete CRediT authorship contribution statement.]}
+
+\paragraph{Declaration of competing interest}
+\texttt{[HUMAN: declare any competing financial interests or personal relationships.]}
+
+\paragraph{Funding}
+\texttt{[HUMAN: disclose funding sources or state that no specific grant was received.]}
+
+\paragraph{Data and code availability}
+All code (\path{src/torchoed/solvers/differentiable.py}), gate verifications (\path{docs/P12_GATE.md} \S248 L01 prerequisite PR~\#1731, \S249 entropic D layer PR~\#1741, \S251 matrix-free CG adjoint PR~\#1798, \S252 linear-criterion A/I layer PR~\#1776, \S255 entropic A/I layer PR~\#1827), committed tests (\path{tests/test_entropic_d_layer_249.py}, \path{tests/test_entropic_cg_251.py}, \path{tests/test_linear_layer_252.py}, \path{tests/test_linear_finish_252.py}, \path{tests/test_entropic_linear_255.py}), and the merged CPU benchmark (\path{reports/p12-cg-adjoint/summary.md}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (evidence cutoff \texttt{7bb69db2}; M6 draft PR~\#2427 \texttt{ee465259}; M6 technical revision PR~\#2437 \texttt{59a7fccf}).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author(s) used [HUMAN: list AI tools/models and versions, e.g., Claude, GPT, Antigravity/Codex] in order to [HUMAN: specify roles in proof drafting, literature search, code/experiment execution, and manuscript drafting]. After using this tool/service, the author(s) [HUMAN: confirm review, editing, and verification before submission] and take(s) full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

@@ -1,0 +1,116 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\emergencystretch=3em
+\sloppy
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\journal{Pattern Recognition Letters}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Task-Aware Information-Optimal Data Selection on Frozen Embeddings: Partial BANKING77 Evidence, Equivalence Bounds, and Missing-Evidence Blocker}
+
+\author{[HUMAN: Author Names]}
+\address{[HUMAN: Institutional Affiliations]}
+
+\begin{abstract}
+We consolidate the merged repository evidence and literature audit for task-aware information-optimal data selection (\texttt{v\_opt} / I-optimality with target covariance $B = X_{\mathrm{pool}}^\top X_{\mathrm{pool}}/m$) on frozen-embedding linear probes. On BANKING77 under \texttt{SmolLM2-135M} (protocol~v2, AMD Ryzen~7 4800H, Python~\texttt{3.14.6}, PyTorch~\texttt{2.15.0+cpu}, 4~threads; PR~\#1865, \texttt{31a6063d}), replacing parameter-oriented D-optimality (\texttt{logdet}) with \texttt{v\_opt} raises held-out accuracy from $0.1679$ to $0.2802$ at $k=500$ ($+11.2$\,pp) and from $0.5240$ to $0.6036$ at $k=2{,}000$ ($+8.0$\,pp), with tight $\Phi_V$ lower-bound gaps ($0.000023$ and $0.000001$). Nevertheless, \texttt{v\_opt} still trails uniform \texttt{random} sampling ($0.4985$ at $k=500$, $-21.8$\,pp; $0.7258$ at $k=2{,}000$, $-12.2$\,pp) and continues to over-select high-norm embeddings ($\mathrm{rel}\,\|x\|^2 = 2.968\times$ and $2.309\times$). Because merged \texttt{v\_opt} evidence is BANKING77-only (CLINC150, second backbones/targets~$B$, modern task-aware baselines, and large-scale $m=10^5$--$10^6$ certified stopping are all \texttt{NOT\_RUN}), this draft is recorded as \textbf{BLOCKED-with-draft}.
+\end{abstract}
+
+\begin{keyword}
+optimal experimental design \sep V-optimality \sep data subset selection \sep frozen embeddings \sep equivalence theorem
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction and Missing-Evidence Blocker}\label{sec:intro}
+
+\paragraph{Missing-evidence blocker status}
+This document is a compact \emph{Pattern Recognition Letters}-style technical report prepared strictly from merged repository evidence, with outcome \textbf{BLOCKED-with-draft}. Per \path{docs/PAPER_PIPELINE.md} (row~L15, maturity M1) and \path{report/L15/AUDIT.md} (verdicts \emph{PARTIAL} for H1 and \emph{UNCLEAR} for H2), three missing-evidence blockers prevent a defensible standalone contribution: (i)~\texttt{v\_opt} has been evaluated only on a single dataset and backbone (BANKING77 under \texttt{SmolLM2-135M}, PR~\#1865), where it still trails uniform \texttt{random} by $21.8$\,pp ($k=500$) and $12.2$\,pp ($k=2{,}000$), while CLINC150, other datasets, second backbones, and downstream target matrices~$B$ distinct from pool covariance are \texttt{NOT\_RUN}; (ii)~head-to-head comparisons against modern task-aware baselines (BAIT, CRAIG, GRAD-MATCH, GLISTER, bilevel coresets, LESS/influence) are \texttt{NOT\_RUN}; and (iii)~while small-scale convexity and Frank--Wolfe $\Phi_V$ duality are proved in \path{docs/P10_GATE.md} \S219(a), a certified equivalence-theorem stopping rule with floating-point error certification at $m=10^5$--$10^6$ is \texttt{NOT\_RUN}. % src: report/L15/README.md@L22-L27,L33-L35; report/L15/AUDIT.md@L95-L100; docs/PAPER_PIPELINE.md@L25
+
+\paragraph{Companion-manuscript overlap}
+In \path{report/L14/revised/main.tex} (merged \texttt{bd8f6219}), Sections~3 and~4 already report the BANKING77 and CLINC150 \texttt{SmolLM2-135M} failure regimes of \texttt{logdet}, \texttt{diversity}, and \texttt{v\_opt} (BANKING77) relative to \texttt{random}, together with the negative cluster-quota (\texttt{logdet\_groups}) and class-quota (\texttt{logdet\_prop}) repairs; failure-regime literature audited in \path{report/L14/AUDIT.md} is cited rather than duplicated here. In the companion flagship \path{paper/main.pdf} and Supplement \path{paper/supplement.pdf}, Section~7.5 (Application~A5, Table~12) reports the class-quota \texttt{logdet} vs.\ \texttt{strat\_random} deficits on BANKING77 and CLINC150 and the \texttt{all-MiniLM-L6-v2} BANKING77/LEDGAR results, while Section~S5 (Table~S3) lists L15 as M1 with no \texttt{main.tex} and no L18 section overlap. % src: report/L14/revised/main.tex@L54,L103,L169; paper/sections/applications.tex@L55-L67; paper/supplement.tex@L294-L295
+
+\paragraph{Literature context}
+Classical optimal design theory \cite{kiefer1960equivalence,kiefer1974general,pukelsheim2006optimal,atkinson2007optimum} establishes prediction-targeted criteria (I-/V-/c-optimality) and directional-derivative equivalence bounds for convex approximate designs, and Bayesian experimental design \cite{chaloner1995bayesian} frames task-specific predictive utilities. In machine learning, task-aware subset selection has been pursued via influence functions \cite{koh2017understanding}, gradient-matching coresets (CRAIG \cite{mirzasoleiman2020coresets}, GRAD-MATCH \cite{killamsetty2021gradmatch}), bilevel coresets \cite{borsos2020coresets,killamsetty2021glister}, Fisher-embedding active learning (BAIT \cite{ash2021gone}), and targeted instruction-tuning selection (LESS \cite{xia2024less}). Unlike label- or validation-gradient methods, cold-start \texttt{v\_opt} relies solely on unlabeled feature geometry~$X_{\mathrm{pool}}$ and target matrix~$B$. % src: report/L15/AUDIT.md@L29-L88,L100
+
+\section{Setting, Small-Scale Certificate (H2), and Merged BANKING77 Evidence (H1)}\label{sec:evidence}
+
+\begin{assumption}[Frozen-embedding linear-probe V-optimal selection setting]\label{assump:vopt}
+Fix integers $m \ge d \ge 1$ and budget $k \in \{1,\dots,m\}$. Let $X_{\mathrm{pool}} \in \R^{m \times d}$ denote frozen pool embeddings with rows $x_i^\top \in \R^{1 \times d}$ ($i \in \{1,\dots,m\}$), ridge parameter $\lambda > 0$, and positive semidefinite target matrix $B := X_{\mathrm{pool}}^\top X_{\mathrm{pool}}/m \in \R^{d \times d}$. For simplex weights $w \in \Delta_m := \{v \in \R_{\ge 0}^m : \sum_{i=1}^m v_i = 1\}$ and $M(w) := \lambda I_d + \sum_{i=1}^m w_i x_i x_i^\top \succ 0$, the V-/I-optimal objective is $\Phi_V(w) := \tr(B M(w)^{-1})$. Floating-point large-scale ($m = 10^5$--$10^6$) error certification is not assumed and remains \texttt{NOT\_RUN}.
+\end{assumption}
+
+\begin{proposition}[Small-scale convexity and dual lower bound (\texttt{docs/P10\_GATE.md} \S219(a))]\label{prop:vopt}
+Under Assumption~\ref{assump:vopt}, $\Phi_V(w)$ is convex on $\Delta_m$, and by Kiefer's general equivalence theory \cite{kiefer1974general,pukelsheim2006optimal}, the Frank--Wolfe directional derivative yields a valid dual lower bound on $\min_{v \in \Delta_m} \Phi_V(v)$ in exact arithmetic (verified at small scale in \path{docs/P10_GATE.md} \S219(a), PR~\#1865, \texttt{31a6063d}).
+\end{proposition}
+
+\begin{remark}[What Proposition~\ref{prop:vopt} does not claim]\label{rem:nonclaim}
+Proposition~\ref{prop:vopt} does not establish a floating-point-certified stopping rule at $m = 10^5$--$10^6$, nor does a small $\Phi_V$ optimization gap guarantee downstream classification accuracy above uniform \texttt{random} sampling, because $\Phi_V$ minimizes linear-regression prediction variance under a well-specified model rather than multiclass classification error on frozen embeddings.
+\end{remark}
+
+All P14 measurements in Table~\ref{tab:banking77} were recorded on AMD Ryzen~7 4800H (Windows~11, Python~\texttt{3.14.6}, PyTorch~\texttt{2.15.0+cpu}, 4~threads; commits verified on \texttt{main} at \texttt{dfd9cff6}).
+
+\begin{table}[ht]
+\centering
+\caption{Merged P14 linear-probe evidence on BANKING77 (protocol~v2, \texttt{SmolLM2-135M}) and status of missing L15 runs. Every value is copied verbatim from \texttt{report/L15/README.md} and the cited summaries.}\label{tab:banking77}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Method / Study & PR (SHA) & Acc.\ ($k=500$) & Acc.\ ($k=2{,}000$) & Diagnostics / Notes & Status \\
+\midrule
+\texttt{random} (baseline) & \#1816 (\texttt{9c5e12a2}) & $0.4985$ & $0.7258$ & Protocol v2 reference & OBSERVED \\
+\texttt{logdet} (D-opt) & \#1865 (\texttt{31a6063d}) & $0.1679$ & $0.5240$ & $-33.06$\,pp / $-20.18$\,pp vs.\ \texttt{random} & OBSERVED \\
+\texttt{logdet\_groups} & \#1848 (\texttt{59cede7f}) & $0.3831$ & $0.6663$ & Cluster quotas (\S259); still below \texttt{random} & OBSERVED (neg.) \\
+\texttt{v\_opt} (I-opt, H1) & \#1865 (\texttt{31a6063d}) & $0.2802$ & $0.6036$ & $\mathrm{rel}\,\|x\|^2 = 2.968\times / 2.309\times$; & OBSERVED \\
+ & & & & $\Phi_V$ gap $0.000023 / 0.000001$ & (partial, $<$ \texttt{random}) \\
+RQ1 diagnostics & \#2024 (\texttt{a6169580}) & --- & --- & BANKING77 \& CLINC150 (\texttt{logdet}/\texttt{diversity} only) & OBSERVED (no \texttt{v\_opt}) \\
+\texttt{logdet\_prop} (\S287) & \#2033 (\texttt{b37ba0a0}) & --- & --- & Trails \texttt{strat\_random} by $11.5$--$28.6$\,pp & OBSERVED (neg.) \\
+CLINC150 / 2nd backbone & --- & --- & --- & \texttt{v\_opt} / c-opt on CLINC150 or new $B$ & \texttt{NOT\_RUN} \\
+Task-aware baselines & --- & --- & --- & BAIT, CRAIG, GRAD-MATCH, GLISTER, LESS & \texttt{NOT\_RUN} \\
+Large-scale stopping (H2) & --- & --- & --- & Certified $\Phi_V$ stopping at $m = 10^5$--$10^6$ & \texttt{NOT\_RUN} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+% src: report/L15/README.md@L16-L27; report/L15/AUDIT.md@L95-L100
+
+\section{Limitations, Blocker Summary, and End Matter}\label{sec:limitations}
+
+\paragraph{Limitations and why L15 is BLOCKED-with-draft}
+On BANKING77, \texttt{v\_opt} partially reduces the \texttt{logdet} deficit ($+11.2$\,pp at $k=500$, $+8.0$\,pp at $k=2{,}000$) while achieving tight $\Phi_V$ lower-bound gaps ($2.3\times 10^{-5}$ and $10^{-6}$), yet still underperforms uniform \texttt{random} by $21.8$\,pp and $12.2$\,pp and retains strong high-norm selection ($2.31$--$2.97\times$). Without (1)~\texttt{v\_opt} on CLINC150 and a second backbone or downstream target matrix~$B$, (2)~comparisons against BAIT, CRAIG, GRAD-MATCH, GLISTER, bilevel coresets, and LESS/influence, and (3)~a verified large-scale ($m=10^5$--$10^6$) certified stopping rule, neither H1 nor H2 supports a standalone paper. No new experiments were run for this archive revision.
+
+\paragraph{CRediT authorship contribution statement}
+\texttt{[HUMAN: provide CRediT authorship contribution statement.]}
+
+\paragraph{Declaration of competing interest}
+\texttt{[HUMAN: declare any competing financial interests or personal relationships.]}
+
+\paragraph{Funding}
+\texttt{[HUMAN: disclose funding sources or state that no specific grant was received.]}
+
+\begin{sloppypar}
+\paragraph{Data and code availability}
+All merged reports (\path{reports/p14-w87/}, \path{reports/p14-w87-groups/summary.md}, \path{reports/p14-w87-v/summary.md}, \path{reports/s-rq1-diagnostics/summary.md}, \path{reports/s-rq1-stratified/summary.md}; PRs~\#1816, \#1848, \#1865, \#2024, \#2033) and gate files (\path{docs/P10_GATE.md} \S219, \path{docs/P14_GATE.md} \S259, \S287) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED}.
+\end{sloppypar}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, research code, mathematics drafts, numerical analysis, and manuscript text were produced with AI agents (Claude Architect, GPT Mathematician, Antigravity/Codex Engineer; model versions \texttt{[HUMAN: confirm]}) under the SAE workflow recorded in the public repository. \texttt{[HUMAN: confirm human review, editing, and assumption of full responsibility for the content of the published article prior to submission.]}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

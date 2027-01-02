@@ -32,7 +32,7 @@
   2. Abstract: **PASS** (182 words, single unsectioned paragraph).
   3. Keywords: **PASS** (5 keywords).
   4. AI declaration placement: **PASS** (immediately before `\bibliographystyle` / `\bibliography`, with `[HUMAN: ...]` placeholders).
-  5. Minor non-blocking items flagged for the Architect (not edited per task rule): line 58 still cites the pre-archive path `papers/L11/main.tex` (now `report/L11/main.tex`), and `% src:` comments on lines 44, 252, 254 cite `papers/L11/figures/make_data.py`; `main.tex` uses `cleveref` with a shared `theorem` counter (renders cleanly under local MiKTeX pdfTeX 1.40.27, but flagged in case CI TeX Live pdfTeX 1.40.28 ever builds it).
+  5. Minor non-blocking items flagged for the Architect: the stale pre-archive `papers/L11/` paths were updated to `report/L11/` in Amendment A1 (#2694); `main.tex` uses `cleveref` with a shared `theorem` counter (renders cleanly under local MiKTeX pdfTeX 1.40.27, but flagged in case CI TeX Live pdfTeX 1.40.28 ever builds it).
 
 ---
 
@@ -63,8 +63,8 @@
   *(Note: `latexmk` was unavailable on this Windows host due to missing `perl`; three-pass `pdflatex` + `bibtex` produced a fully converged build with 0 undefined/multiply-defined references or citations.)*
 - **TeX engine version:** `MiKTeX-pdfTeX 4.21 (MiKTeX 25.4)` / `MiKTeX pdfTeX-1.40.27`
 - **File hashes and pairing:**
-  - `report/L11/revised/main.tex` SHA-256: `1163f4b1ca1620dbf88290b88f8c2a72844477a05c62129cf03d1b9dc22fab90` (28,250 bytes, 271 lines)
-  - `report/L11/revised/main.pdf` SHA-256: `8956b9da65aae0adf48976c2bc6b2b1db8af3255ec762afcec388f3be67de246` (458,610 bytes)
+  - `report/L11/revised/main.tex` SHA-256: `78afa7d1d7bb65cc6c6b1ba1ef5478c8a44767b584fbb4ee6a0f507ac71341b4` (28,250 bytes, 271 lines; post-A1)
+  - `report/L11/revised/main.pdf` SHA-256: `b42937c8a012ed7308fe61ed3a065f9d86e139dbb6265e2f1c4b4c47ea5de255` (458,610 bytes; post-A1)
 - **Build diagnostics:**
   - Preprint page count (`[preprint,12pt]`): **11 pages**
   - Published-length estimate (`[final,5p,times,twocolumn]`, built in scratch outside repo): **5 pages** (≤ 6-page SPL limit)
@@ -84,6 +84,7 @@
 - **§4 A prior-dependent floor and computable certificates (`sec:bounds`):** Added **complete self-contained proofs** for `prop:nonuniform` (Proposition 7, with $\chi^2$ bound pointer to Appendix B) and `thm:cert` (Theorem 9, all parts (a)–(d)); renamed tail bound $T(R) \to \varepsilon_{\mathrm{tail}}(R)$ to avoid clashing with target $T \in \mathcal{T}$.
 - **§5 Numerical evidence (`sec:emp`):** Tightened prose; folded the crossing-safe quadrature remark (`rem:crossing`) into the final paragraph of §5 without dropping any number or qualification.
 - **§6 Related work and limitations (`sec:rel-lim`):** Tightened prose; preserved all 11 citations, all limitations, Data & Code Availability (with explicit `docs/P16_GATE.md` section pointers), and the Generative-AI declaration placeholder.
+- **A1:** archived paths `papers/L11/` → `report/L11/` (4 occurrences: 1 prose pointer, 3 `% src:` comments); Architect amendment, #2694.
 
 ---
 

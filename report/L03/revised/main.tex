@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\emergencystretch=2em
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Certified Mixed-Precision and Lazy Screening for Optimal Experimental Design: Verified Bounds, Empirical Overhead, and Consolidation Audit}
+\author{[HUMAN: Author Names and Affiliations]}
+\date{[HUMAN: Date --- Internal Technical Draft, Not for Submission]}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consolidate the verified mathematical gates and merged CPU/CUDA measurements on mixed-precision (float32/float64) and lazy candidate screening for approximate and finite-scenario maximin optimal experimental design (OED). Under a float32 scan paired with float64 certification, a-priori float32 sensitivity intervals (\texttt{docs/P11\_GATE.md} \S253, \S276) and outward-rounded binary64 lazy-scan skip envelopes (\texttt{docs/P3\_GATE.md} \S310--\S311; \texttt{docs/P5\_GATE.md} \S307, \S321) preserve candidate-elimination and maximisation decisions in exact arithmetic and conditionally under standard IEEE-754 rounding models, without altering the final float64 optimality certificate. Across merged Ryzen~7 4800H CPU and NVIDIA Tesla~T4 CUDA benchmarks, however, mixed precision is not a universal speedup: on S1-M2 ($m=10^6$, 60 scenarios), \texttt{scan="float32"} yields $1.23\times$ (CUDA) and $1.15\times$ (CPU) on D-optimality (with changed iteration counts) and $1.01\times$ on A-optimality; float32 away-step D-optimality is slower than float64 on T4 ($\text{f32/f64}$ wall ratio $1.290$--$1.991\times$ at $m=10^5$--$10^6$) and on CPU ($0.97$--$0.99\times$ speedup); restricted intermediate scans slow S1-M2 D ($1.150\times$); and replacing an ad-hoc $10^{-9}$ skip margin by the proved \S307 margin slows lazy A scans ($7.6\text{\,s}$ vs.\ $5.3\text{\,s}$ on S1-A2; $67.6\text{\,s}$ vs.\ $50.3\text{\,s}$ on S1-A3). Because \texttt{docs/PAPER\_PIPELINE.md} consolidates L03 into L07, H1 and H3 are absorbed by companion manuscripts, and vendor BLAS/CUDA kernel rounding assumptions remain unformalised, this draft is recorded as a \textbf{BLOCKED-with-draft} technical report pending a human scope decision.
+\end{abstract}
+
+\noindent\textbf{Keywords:} optimal experimental design; mixed-precision arithmetic; safe screening; lazy sensitivity scan; floating-point verification.
+
+\section{Introduction and Standalone Blocker}\label{sec:intro}
+
+\paragraph{Standalone blocker status.}
+This manuscript is a compact \emph{Statistics and Computing}-style technical report (compiled with portable \texttt{article.cls} as \texttt{sn-jnl.cls} is not installed locally) prepared strictly from merged repository evidence, with outcome \textbf{BLOCKED-with-draft}. Three concrete blockers prevent a defensible standalone journal submission at the current evidence freeze: (i)~\texttt{docs/PAPER\_PIPELINE.md} records that ``L03 and L16 remain consolidated into L07,'' and the core certified lazy-scan and empirical trade-off claims (H1, H3) are already carried in companion manuscripts; (ii)~the single candidate claim rated \emph{plausibly new} in \texttt{report/L03/AUDIT.md} (H2: a-priori float32 sensitivity intervals in \path{maximin_design(scan="float32")}) has no formalisation of vendor BLAS/CUDA kernel rounding assumptions beyond standard IEEE-754 models (\texttt{report/L03/README.md}); and (iii)~measured mixed-precision wall-time gains are modest or negative across most workloads ($1.01\times$ on S1-M2 A; $1.290$--$1.991\times$ slowdown on float32 away-step D on Tesla~T4), leaving an unresolved human decision on whether H2 warrants a standalone paper rather than remaining consolidated into L07 and L18. % src: report/L03/README.md@L46-L49; report/L03/AUDIT.md@L36-L38; docs/PAPER_PIPELINE.md@L32
+
+\paragraph{Companion-manuscript overlap.}
+In the archived companion manuscript \path{report/L07/revised/main.tex} (merged \texttt{ad8a5f10}), Proposition~4 (\texttt{prop:lazy-env}) and Table~2 already cover the certified binary64 lazy full-set scan and the S1-M2 GPU/CPU lazy-screening ratios ($0.669\times$ CUDA D, $0.754\times$ CPU D, $0.927\times$ CUDA A, $0.834\times$ CPU A), deferring additional GPU and float32 solver-engineering studies to \texttt{report/L07/main.tex} Appendix~C. In the companion flagship manuscript \texttt{paper/main.pdf} and Supplement \texttt{paper/supplement.pdf}, Section~6.2 (Table~2), Section~6.6 (Table~6), and Section~S2.6 report the certificate-preserving lazy A scans (\S307/\S321, including the proved-margin slowdown $7.635\text{\,s}$ vs.\ $5.332\text{\,s}$ on S1-A2 and $67.608\text{\,s}$ vs.\ $50.273\text{\,s}$ on S1-A3), the S1-M2 \texttt{scan="float32"} ratios ($1.23\times$ CUDA D, $1.15\times$ CPU D, $1.01\times$ A), and earlier float32 away/multiplicative losses. % src: report/L07/revised/main.tex@L54,L226,L329; paper/sections/scalability.tex@L22-L42,L130-L151; paper/supplement.tex@L101-L106
+
+\paragraph{Literature context.}
+Classical safe screening in optimal design \cite{pronzato2003removing,harman2007improvements,pronzato2013delimitation} and sparse convex optimisation \cite{elghaoui2010safe,ndiaye2017gap} eliminates provably non-optimal candidates under exact arithmetic. Conversely, mixed-precision numerical linear algebra \cite{carson2018accelerating,higham2022mixed,abdelfattah2021survey}, GPU Tensor Core iterative refinement and mixed-precision training \cite{haidar2018harnessing,micikevicius2018mixed}, classical rounding-error analysis \cite{higham2002accuracy}, and rigorous floating-point and interval verification \cite{rump2006verification,rump2010verification,moore2009introduction} do not target candidate-set screening in OED. The narrow technical space documented here couples a-priori float32 sensitivity intervals and outward-rounded float64 lazy-scan skip margins with active-set and Frank--Wolfe OED solvers, together with an explicit empirical accounting of where mixed precision and certification help or hurt. % src: report/L03/AUDIT.md@L14-L27,L42-L45
+
+\section{Setting and Verified Gate Results}\label{sec:gates}
+
+\begin{assumption}[Finite-candidate approximate and maximin OED setting]\label{assump:setting}
+Fix integers $p \ge 1$, $m \ge p$, and $K \ge 1$. For each scenario $k \in \{1,\dots,K\}$, let $F_k \in \R^{m \times p}$ have candidate rows $f_{k,i}^\top \in \R^{1 \times p}$ ($i \in \{1,\dots,m\}$) and full column rank. Design weights lie in the probability simplex $\Delta_m := \{w \in \R_{\ge 0}^m : \sum_{i=1}^m w_i = 1\}$, with scenario information matrix $M_k(w) := \sum_{i=1}^m w_i f_{k,i} f_{k,i}^\top \in \R^{p \times p}$ ($M(w) := M_1(w)$ when $K=1$). Whenever $M_k(w) \succ 0$, the D- and A-sensitivities of candidate $i$ are $d_{k,i}(w) := f_{k,i}^\top M_k(w)^{-1} f_{k,i}$ and $a_{k,i}(w) := \|M_k(w)^{-1} f_{k,i}\|_2^2$. Floating-point bounds below assume IEEE-754 binary32/binary64 arithmetic under the standard kernel backward-error models stated in the cited gates; vendor BLAS/CUDA kernel rounding guarantees outside those models are not assumed.
+\end{assumption}
+
+Table~\ref{tab:gates} lists the verified gate sections supporting candidate hypotheses H1 and H2 in \texttt{report/L03/README.md}. Every gate below carries an independent \texttt{ARCHITECT VERIFICATION: PASS} record in its gate file; no new proof is introduced here.
+
+\begin{table}[ht]
+\centering
+\caption{Verified mathematical gates for mixed-precision and lazy OED screening. Status reflects the gate record: exact-arithmetic inequalities are unconditional, whereas floating-point skip and interval bounds are conditional on the stated kernel rounding models.}\label{tab:gates}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Gate section & Scope & Merge PR / SHA & Gate status \\
+\midrule
+\texttt{P11\_GATE} \S246 & Mixed-precision Gram rounding & PR~\#2098 (\texttt{c61233ac}) & PROVED (Q1--Q2 PASS) \\
+\texttt{P11\_GATE} \S250 & Float32 D-sensitivities + f64 intervals & PR~\#2098 (\texttt{c61233ac}) & PROVED / OBSERVED \\
+\texttt{P11\_GATE} \S253 & A-priori float32 D-sensitivity bound & PR~\#2098 (\texttt{c61233ac}) & PROVED (Q1--Q3 PASS) \\
+\texttt{P11\_GATE} \S276 & A-priori float32 A-sensitivity + screening & PR~\#2098 (\texttt{c61233ac}) & PROVED (Q1--Q3 PASS) \\
+\texttt{P3\_GATE} \S310 & Float64 maximin score envelopes & PR~\#2187 (\texttt{31775e4f}) & PROVED (Q1--Q4 PASS) \\
+\texttt{P3\_GATE} \S311 & A-posteriori \texttt{cholesky\_inverse} $\bar\rho$ & PR~\#2187 (\texttt{31775e4f}) & PROVED (Q1--Q4 PASS) \\
+\texttt{P5\_GATE} \S307 & Certified float64 lazy-A skip margin & PR~\#2199 (\texttt{5291bf80}) & PROVED (conditional) \\
+\texttt{P5\_GATE} \S321 & SVD-residual bound on $\|\hat{X}\|_2$ & PR~\#2265 (\texttt{fcc6b15e}) & PROVED (conditional) \\
+\bottomrule
+\end{tabular}
+\end{table}
+% src: report/L03/README.md@L17-L19,L43; docs/P11_GATE.md@L3-L35; docs/P3_GATE.md@L290-L307; docs/P5_GATE.md@L226-L233
+
+\begin{proposition}[Summary of verified screening and skip guarantees]\label{prop:summary}
+Under Assumption~\ref{assump:setting}:
+\begin{enumerate}
+\item[(a)] \emph{A-priori float32 sensitivity intervals (H2; \texttt{docs/P11\_GATE.md} \S246, \S250, \S253, \S276).} Evaluating candidate sensitivities in float32 using a single a-priori constant per iteration (with zero per-candidate float64 work) yields valid interval enclosures around exact D- and A-sensitivities under the stated float64-Cholesky / float32-TRSM kernel assumptions, enabling safe candidate screening and \path{maximin_design(scan="float32")} (PR~\#2098, \texttt{c61233ac}, \path{tests/test_maximin_float32_scan.py}).
+\item[(b)] \emph{Outward-rounded lazy skip envelopes (H1; \texttt{docs/P3\_GATE.md} \S310--\S311, \texttt{docs/P5\_GATE.md} \S307, \S321).} Multiplying cached candidate sensitivities by certified step factors $\bar\rho$ with outward binary64 margins preserves the full-scan maximiser (no false skip) under the stated backward-error or a-posteriori residual checks, failing closed to full evaluation whenever a check fails (PR~\#2187, \texttt{31775e4f}; PR~\#2199, \texttt{5291bf80}; PR~\#2265, \texttt{fcc6b15e}). In \S321, tightening the step-factor residual bound reduces $\varepsilon_\rho$ from $3.5\times 10^{-8}$--$0.84$ to $\approx 1.2\times 10^{-11}$ (Architect recompute across 20 pairs: $\mathrm{cert}/\mathrm{exact}-1 \approx 1.2\times 10^{-11}$). % src: report/L03/README.md@L17-L19,L43
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[What Proposition~\ref{prop:summary} does not claim]\label{rem:nonclaims}
+Proposition~\ref{prop:summary} does not claim: (i)~a universal wall-time speedup from float32 or lazy screening, because per-iteration launch, local-solve, and certification costs can outweigh scan savings (Section~\ref{sec:empirical}); (ii)~unconditional machine-arithmetic proofs for opaque vendor BLAS/CUDA kernels, because \S253/\S276/\S307 state rather than prove library-kernel error bounds; or (iii)~that the returned \texttt{efficiency\_bound} or \texttt{ratio\_bound} is an outward-rounded interval enclosure, because the final certificate is evaluated in standard float64.
+\end{remark}
+
+\section{Merged Empirical CPU and CUDA Trade-Offs (H3)}\label{sec:empirical}
+
+All timings below are verbatim merged observations from the cited repository reports; absolute wall times are never compared across different hosts or library versions.
+
+\begin{table}[ht]
+\centering
+\caption{Merged mixed-precision and certified-screening measurements, including every negative result. Ratios $<1$ indicate speedup when formatted as variant/reference ($\text{f32/f64}$ or $\text{screen=True/False}$), and $>1$ indicate speedup when formatted as reference/variant (CPU/CUDA speedup); the convention of each source report is stated explicitly.}\label{tab:empirical}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Report / PR (SHA) & Host & Comparison & Measured result \\
+\midrule
+\texttt{p11-profile-cuda-2} & Tesla T4 & Pre-cast-once f32 profile & Cast-per-step overhead \\
+PR~\#1942 (\texttt{6b068382}) & & & motivated cast-once fix \\
+\texttt{p11-cuda-float32-cast} & Tesla T4 & $\text{f32/f64}$ wall ratio ($p=10$) & D \texttt{mult} $10^6$: $0.877\times$ ($174.94/199.49\text{\,s}$) \\
+PR~\#1993 (\texttt{cb1db8f7}) & & & A \texttt{mult} $10^6$: $0.981\times$ ($326.51/332.95\text{\,s}$) \\
+ & & & D \texttt{away} $10^5$--$10^6$: $1.290$--$1.991\times$ (slower) \\
+\texttt{s1-cpu-baseline} & Ryzen 7 & $\text{f64/f32}$ speedup & W1 \texttt{away} D: $0.97\times$ (8t), $0.99\times$ (1t) \\
+PR~\#2046 (\texttt{8e95ca55}) & 4800H & (target $\ge 1.5\times$ missed) & W3 \texttt{mult} D: $1.12\times$ (8t) \\
+\texttt{s1-baseline-cuda} & T4 / Xeon & \texttt{scan="float32"} vs f64 & CUDA D: $1.23\times$ (121$\to$82 iters), A: $1.01\times$ \\
+PR~\#2112 (\texttt{e81c523a}) & (same VM) & on S1-M2 ($m=10^6$, 60 scen.) & CPU D: $1.15\times$ (159$\to$87 iters), A: $1.01\times$ \\
+\texttt{s1-maximin-restricted} & Ryzen 7 & Restricted scan ($c=0.9$) & S1-M2 D: $1.150\times$ ($54.58/47.48\text{\,s}$, \\
+PR~\#2139 (\texttt{e6eecdce}) & 4800H & vs full scan (negative) & P1 MISS, slower) \\
+\texttt{P5\_GATE} \S307 & Ryzen 7 & Proved \S307 vs ad-hoc $10^{-9}$ & S1-A2: $7.6\text{\,s}$ vs $5.3\text{\,s}$ (slowdown) \\
+PR~\#2199 (\texttt{5291bf80}) & 4800H & lazy A margin (not f32) & S1-A3: $67.6\text{\,s}$ vs $50.3\text{\,s}$ (slowdown) \\
+\texttt{s1-certified-lazy-gpu} & T4 / Xeon & \S311 \texttt{screen=True/False} & CUDA D: $0.669\times$, A: $0.927\times$ \\
+PR~\#2204 (\texttt{477172fa}) & (same VM) & on S1-M2 & CPU D: $0.754\times$, A: $0.834\times$ \\
+\texttt{P5\_GATE} \S321 & Ryzen 7 & Certified \S321 vs uncertified & S1-A3: $101.1\text{\,s}$ vs $98.3\text{\,s}$ ($1.028\times$, 1 vs 18 re-anchors) \\
+PR~\#2265 (\texttt{fcc6b15e}) & 4800H & lazy A & S1-A2: $11.74\text{\,s}$ vs $9.65\text{\,s}$ ($1.217\times$, MISS, \#2276) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+% src: report/L03/README.md@L19-L25,L43-L48; reports/p11-cuda-float32-cast/summary.md@L38-L43; reports/s1-cpu-baseline/summary.md@L23-L25; reports/s1-baseline-cuda/summary.md@L48-L58; reports/s1-maximin-restricted/summary.md@L35-L36; reports/s1-certified-lazy-gpu/summary.md@L14-L21
+
+Three diagnostic patterns emerge from Table~\ref{tab:empirical}:
+\begin{enumerate}
+\item \emph{Certification overhead is a real cost, distinct from float32.} Replacing the ad-hoc $10^{-9}$ skip margin in lazy A scans by the proved \S307 margin slows S1-A2 from $5.3\text{\,s}$ to $7.6\text{\,s}$ and S1-A3 from $50.3\text{\,s}$ to $67.6\text{\,s}$ (PR~\#2199; \texttt{docs/CAPABILITY\_MATRIX.md} P3 row). Tightening the step-factor residual bound via \S321 (PR~\#2265) brings S1-A3 to $1.028\times$ of uncertified ($101.1\text{\,s}$ vs.\ $98.3\text{\,s}$, cutting re-anchors from 18 to 1), while S1-A2 remains a $1.217\times$ MISS ($11.74\text{\,s}$ vs.\ $9.65\text{\,s}$; follow-up \#2276). % src: report/L03/README.md@L19,L43
+\item \emph{Float32 does not beat rank-1 float64 updates.} After casting $F$ once (PR~\#1993, fixing the per-step cast overhead of PR~\#1942), float32 helps multiplicative D at $m=10^6$ ($\text{f32/f64} = 0.877\times$, $174.94\text{\,s}$ vs.\ $199.49\text{\,s}$) and leaves multiplicative A near parity ($0.981\times$), but away-step D in float32 is $1.290$--$1.991\times$ slower than float64 on T4 ($6.14\text{\,s}$ vs.\ $4.76\text{\,s}$ at $10^5$; $22.36\text{\,s}$ vs.\ $11.23\text{\,s}$ at $10^6$) and $0.97$--$0.99\times$ on CPU (PR~\#2046), while \texttt{gram="float32"} is unsupported for away-step A. % src: reports/p11-cuda-float32-cast/summary.md@L32,L38-L43; reports/s1-cpu-baseline/summary.md@L23-L25
+\item \emph{Local-solve dominance limits maximin scan gains.} On S1-M2, \texttt{scan="float32"} yields $1.23\times$ (CUDA) and $1.15\times$ (CPU) on D---with fewer iterations (121$\to$82 CUDA, 159$\to$87 CPU), so the gain is not purely per iteration---and $1.01\times$ on A, where sequential local solves dominate wall time (PR~\#2112). By contrast, certified \S311 lazy screening on S1-M2 D cuts wall time to $0.669\times$ on T4 and $0.754\times$ on CPU (PR~\#2204), whereas restricted intermediate scans slow S1-M2 D to $1.150\times$ (PR~\#2139). % src: reports/s1-baseline-cuda/summary.md@L48-L58; reports/s1-certified-lazy-gpu/summary.md@L14-L21; reports/s1-maximin-restricted/summary.md@L35-L36
+\end{enumerate}
+
+\section{Limitations, Blocker Analysis, and End Matter}\label{sec:limitations}
+
+\paragraph{Limitations and why L03 is BLOCKED-with-draft.}
+First, \texttt{report/L03/AUDIT.md} rates H1 and H3 as \emph{PARTIAL} relative to \cite{higham2002accuracy,rump2006verification,rump2010verification,carson2018accelerating,haidar2018harnessing,abdelfattah2021survey,micikevicius2018mixed}, and both are already absorbed into \path{report/L07/revised/main.tex} and \texttt{paper/main.pdf} (\S6.2, \S6.6) / \texttt{paper/supplement.pdf} (\S S2.6), matching the consolidation decision in \texttt{docs/PAPER\_PIPELINE.md}. Second, while H2 (a-priori float32 sensitivity intervals \S253/\S276 with zero per-candidate float64 work) is rated \emph{PLAUSIBLY NEW} relative to exact-arithmetic OED/Lasso screening \cite{pronzato2003removing,harman2007improvements,pronzato2013delimitation,elghaoui2010safe,ndiaye2017gap}, vendor BLAS/CUDA kernel rounding assumptions are not yet formalised independently of standard IEEE-754 models, and S1-M2 \texttt{scan="float32"} delivers only $1.01\times$ on A and $1.15$--$1.23\times$ on D (with changed iteration counts). Third, no new experiments or formal proofs were run for this archive revision; M2 items (\texttt{[Math]} \#2212, \#2195) and M4 frozen-manifest checks remain outside scope.
+
+\paragraph{Data and code availability.}
+All code (\path{src/torchoed/solvers/maximin.py}, \path{src/torchoed/solvers/approximate.py}), gate proofs (\path{docs/P11_GATE.md} \S246/\S250/\S253/\S276, \path{docs/P3_GATE.md} \S310--\S311, \path{docs/P5_GATE.md} \S307/\S321), tests (\path{tests/test_maximin_float32_scan.py}, \path{tests/test_maximin_lazy_certified_311.py}), and merged reports (PRs~\#1942, \#1993, \#2046, \#2098, \#2112, \#2139, \#2187, \#2199, \#2204, \#2265) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED}.
+
+\paragraph{Funding and competing interests.}
+\texttt{[HUMAN: disclose funding sources and declare any competing interests.]}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, research code, mathematics drafts, numerical analysis, and manuscript text were produced with AI agents (Claude Architect, GPT Mathematician, Antigravity/Codex Engineer; model versions \texttt{[HUMAN: confirm]}) under the SAE workflow recorded in the public repository. \texttt{[HUMAN: confirm human review, editing, and assumption of full responsibility for the content of the published article prior to submission.]}
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\end{document}

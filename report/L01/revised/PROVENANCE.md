@@ -57,7 +57,7 @@
   - Committed preprint build (`[preprint,12pt]`): **9 pages**.
   - Measured published-length estimate (`[final,5p,times,twocolumn]` test build outside repo): **4 pages** (≤ 8-page ORL limit).
 - **File digests (exact paired build from committed `main.tex`):**
-  - `report/L01/revised/main.tex`: `2c73cce68f403b4d25b8383e816be18076966e6efa1d5d31c5328e98385fba38` (22,137 bytes)
+  - `report/L01/revised/main.tex`: `1d69c645cbae787d3f5b2811e9a975c30221aa6fd4f313049369ceb9ee1baf88` (21,945 bytes)
   - `report/L01/revised/main.pdf`: `087bb8d805a926cf6127177fb8c042d373aaa49a3780121ebe450cedae33afff` (420,792 bytes, 9 pages)
 
 ---

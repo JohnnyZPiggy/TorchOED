@@ -34,6 +34,10 @@
 \begin{document}
 \maketitle
 
+\begin{abstract}
+Optimal experimental design for linear and linearised models rests on classical theory: the equivalence theorem, exchange and first-order algorithms, and rounding bounds. TorchOED is a PyTorch-native library that poses exact, approximate, robust, Bayesian and structured design problems through one set of torch primitives (information operators, criteria, certificates and solvers), with one implementation of each and a frozen public API. It proposes no new criterion and no new equivalence theory. Its contribution is a framework in which every certificate-bearing entry point returns its bound under a documented key that fixes the bounded quantity, the reference set, the arithmetic type (exact, floating-point enclosed, numerical or probabilistic) and whether the bound refers only to a finite surrogate. Optimal D-, A- and I-designs are differentiated under stated support conditions: implicit derivatives when the support is smooth, one-sided D derivatives when a support point is lost, and a counterexample without a directional derivative when the equality set is dependent. With $p=10$ in float64 on an NVIDIA A100 and a 12-thread Xeon CPU of the same virtual machine, approximate D and A designs at one million candidates ran 8.6 to 32.4 times faster on CUDA (medians over five seeds), and all 120 stored numerical efficiency bounds were at least $1-10^{-6}$; at $10^4$ candidates CUDA was faster in 4 of 20 pairs. Negative results are reported with equal weight, among them that class-quota log-det selection of training data for a linear probe on frozen embeddings lost to stratified random subsets with the same class counts in all four tested cells.
+\end{abstract}
+
 \input{sections/introduction}
 
 \input{sections/background}
@@ -51,6 +55,8 @@
 \input{sections/validation}
 
 \input{sections/limitations}
+
+\input{sections/conclusion}
 
 \input{sections/availability}
 

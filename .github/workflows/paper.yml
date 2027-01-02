@@ -1,0 +1,41 @@
+name: Paper PDF
+
+on:
+  pull_request:
+    paths:
+      - "paper/**"
+      - ".github/workflows/paper.yml"
+  push:
+    branches: [main]
+    paths:
+      - "paper/**"
+      - ".github/workflows/paper.yml"
+  workflow_dispatch:
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-latex-extra texlive-science texlive-fonts-recommended
+      - name: Build paper/main.tex
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd paper
+          latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+          if grep -E "undefined|multiply defined" main.log; then
+            echo "ERROR: undefined or multiply defined references in paper/main.tex" >&2
+            exit 1
+          fi
+          grep "Output written on" main.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: L18-main-${{ github.sha }}
+          path: paper/main.pdf
+          if-no-files-found: error

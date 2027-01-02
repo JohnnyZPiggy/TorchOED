@@ -56,8 +56,8 @@
   *(Note: `latexmk` was unavailable on this Windows host due to missing `perl`; three-pass `pdflatex` + `bibtex` produced a fully converged build with 0 undefined/multiply-defined references or citations.)*
 - **TeX engine version:** `MiKTeX-pdfTeX 4.21 (MiKTeX 25.4)` / `MiKTeX pdfTeX-1.40.27`
 - **File hashes and pairing:**
-  - `report/L07/revised/main.tex` SHA-256: `5306065f4a529aabeecd2ab804ca8e4886e3611f13dc30e2d21971c4ae9666ca` (48,115 bytes, 398 lines)
-  - `report/L07/revised/main.pdf` SHA-256: `45d28151a76ee0501cf35001c07b8aae3e0f712ceba7007f4f8d9937a886d975` (585,561 bytes)
+  - `report/L07/revised/main.tex` SHA-256: `e3d5ec2b287af124565f75ec3b386a14292c7ceaf09eb8595d4b0d34f37b47b9` (48,486 bytes, 398 lines; post-A1)
+  - `report/L07/revised/main.pdf` SHA-256: `962910f82b8c7f7ba94ae6e4b7dde1c9352352f84d2c1f9e99538c75a92eb0f1` (586,433 bytes; post-A1)
 - **Build diagnostics:**
   - Preprint page count (`[preprint,12pt]`): **18 pages** (JSPI has no Letter page limit).
   - Undefined / multiply-defined references or citations: **0**
@@ -82,6 +82,7 @@
 - **§6 Numerical evidence and negative findings (`sec:exp`):** Replaced internal tags (`B8`, `#2204`, `#2281`, `#2344`, `#2351`, `#2360`, `#1992`) in prose, Figure 1 axis labels, and Table 3 caption with descriptive report names (full PR/issue provenance retained in Data and Code Availability).
 - **§7 Related work and conclusion (`sec:related`):** Updated archived path to `report/L07/main.tex`; expanded Data and Code Availability with all committed `Fraction`/`mpmath` oracle test paths and merged report/PR identifiers.
 - **Appendix A (`app:oracles`):** **Restored** exact $p = 1$ scalar verification oracles ($K=m=2, p=1, w=(1/4,3/4)$, $\beta_{\mathrm{D}} = 7\sqrt{91}/118 \approx 0.565896 \le 7/10$, $\beta_{\mathrm{AI}} = 14/29 \le 7/10$) from `report/L07/main.tex` Appendix A.
+- **A1:** scale note made consistent with η of Theorem 12 (γ₃₃ ≈ 3.66e-15 at m = 10⁶; archived γ₂₂ value attributed to a pure pairwise tree); Step 3 contradiction of Theorem 5 stated exactly; Architect amendment, #2695.
 
 ---
 
@@ -95,3 +96,4 @@
 - `[HUMAN: separate Highlights file (3–5 bullets, ≤ 85 chars each) for Editorial Manager]`
 - `[HUMAN: licence choice, subscription vs. Gold OA route, and any APC/institutional agreement verification]`
 - `[HUMAN: promotion from archived/M6 to M7, arXiv posting, and formal submission]`
+- The archived `report/L07/main.tex` and `docs/P3_GATE.md` §315(e) carry the pure-pairwise-tree depth; left unchanged (archive byte-identity).

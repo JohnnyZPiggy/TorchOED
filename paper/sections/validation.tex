@@ -1,0 +1,68 @@
+\section{Validation protocol}\label{sec:validation}
+
+A certificate of \cref{sec:certification} bounds a quantity of a computed design, under the stated type, if the code computes what the gate text proves. Three checks address that condition: comparison with external reference software on fixed instances, frozen held-out cases run once with public defaults, and recomputation of reported numbers at review. None of them proves correctness beyond the instances checked, and none replaces the type of a certificate; \cref{sec:validation-limits} states what they do not establish.
+
+\subsection{External oracles}\label{sec:validation-oracles}
+
+\emph{Rules.} Reference software is a development dependency only and never a numerical backend of the library. R references now run only through the manually dispatched workflow \texttt{.github/workflows/r-oracle.yml}, which installs R~4.5.2 and the package versions pinned in \texttt{tools/r\_packages.txt}, checks each installed version against its pin, and records the run identifier, the source commit, the installed package versions and the R session information with the outputs; a reference script may install a further package at a stated version, as the OptimalDesign and ICAOD scripts do. Several early references (reports of Weeks~3--13, among them the AlgDesign and daewr comparisons below) ran in hosted notebook sessions under R~4.6.1, as their recorded session information shows. Each comparison fixes in advance the inputs, the reference call, the compared quantity and the tolerance. Where the compared quantity is a criterion value, the reference design is rescored by one TorchOED evaluation, so that both designs are measured by the same function of the same features. A verdict is one of MATCH, NO MATCH (recorded as MISMATCH in some reports), NOT\_RUN (the reference was not run or returned no usable result) and NR (no reference result was obtainable: the package was unavailable or the source was inaccessible); a later authorised run is recorded beside the original verdict and does not replace it.
+
+\emph{Record.} The ledger \texttt{docs/TECH\_REPORT.md}, section ``External-oracle evidence'', has 75 comparison rows, one per published example or separately recorded comparison. Thirty-one rows record a plain MATCH; eight record NO MATCH in the frozen or the final verdict, for example the A value of the AlgDesign 1.2.1.2 \texttt{Federov} example, the seven-factor definitive screening design of daewr 1.2-11 and the skpr 1.9.2 power comparison at the frozen tolerance; fourteen record NOT\_RUN or NR at least initially. \Cref{tab:validation-oracles} lists the comparisons that bear on the claims of \cref{sec:certification,sec:differentiability,sec:applications}.
+
+\begin{table}[t]
+\centering
+\caption{External comparisons used by the claims of this paper. Versions as recorded with each run; all rows except AlgDesign ran through \texttt{r-oracle.yml}, with rescoring in PyTorch~2.15.0 float64 on CPU. Report directories are under \texttt{reports/}. Values only; no timing comparison is made (\texttt{paper/OUTLINE.md}, U1).}\label{tab:validation-oracles}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Reference & Instances and compared quantity & Recorded result\\
+\midrule
+OptimalDesign 1.0.1 \texttt{od\_REX} & Approximate D, A, I designs P1--P4; value relative to R and returned bound (\texttt{w21-optimaldesign-refs}, PR \#678) & Efficiency relative to R $\ge 1-10^{-8}$; bound $\ge 1-10^{-9}$\\
+OptimalDesign 1.0.1 \texttt{od\_REX} & OEDBench catalogue v1, 99 problems (\texttt{i1-catalogue-grid-r}, \texttt{i1-catalogue-grid-r-tmax60}) & 93 MATCH, 6 NO MATCH with the 6\,s R time limit; the 6 cases rerun with \texttt{t.max = 60}: 6 MATCH; 0 certificate violations\\
+OptimalDesign 1.0.1 \texttt{od\_PUK} & Efficient rounding, 5 weight vectors $\times$ 4 run sizes (\texttt{w21-optimaldesign-rounding}) & 20 PASS against the exhaustive maximum $\varepsilon$; counts differ only at ties\\
+ICAOD 1.0.2 & Local logistic D (\cref{sec:differentiability-local}); shared finite-prior logistic D, A, I (\texttt{w22-prior-logistic}); standardised maximin Michaelis--Menten (\cref{sec:applications-maximin}) & Local PASS (efficiency relative to R $1.0000000000027$); finite prior 3/3 MATCH; \texttt{minimax} NOT\_RUN in three attempts on the W23 instance, completed on two intervals in PR \#1662\\
+PopED 0.7.0 & First-order population Fisher information (\texttt{p8-poped-fo}); 56 three-sample schedules of \texttt{population\_design} (\texttt{p8-poped-design}) & Maximum relative difference over both cases $1.1\times10^{-10}$ (reduced) and $6.2\times10^{-9}$ (full); one further PopED type, with a standard-deviation parametrisation of $\sigma$, differs by design; $4.49\times10^{-11}$ on all 56 schedules\\
+idefix 1.1.0 & CEA choice design, DB-error rescored by \texttt{choice\_error} (\texttt{p4-idefix-cea/run3}) & Equal, $2.01203500863872$\\
+AlgDesign 1.2.1.2 & \texttt{Federov} documentation example, shared D, A, I values (\texttt{w12-published}) & D MATCH, A NO MATCH, I MATCH\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The PopED schedule comparison shows why the compared quantity and the tolerance are stated with each verdict. The report labels the run FAIL because $\log\det M(w)$ falls below the best single schedule by $4.84\times10^{-6}$, more than its threshold $10^{-6}$. Every single schedule is a feasible mixture, so with $L^*$ the optimal log-determinant over mixtures of the 56 schedules, the returned bound $\beta=0.9999990320$ ($p=5$) gives only the inequality $\max_g\log\det I_g-\log\det M(w)\le L^*-\log\det M(w)\le -p\log\beta$, not an equality; in the saved float64 numbers the two outer sides are $4.839915\times10^{-6}$ and $4.839929\times10^{-6}$. This near-equality is consistent with the stopping rule \texttt{tol = 1e-6}, which allows a gap up to $-5\log(1-10^{-6})\approx5.0000025\times10^{-6}$, whereas the FAIL threshold is an absolute log-determinant difference of $10^{-6}$; the rescore enumerates single schedules and does not prove that the best one is the optimal mixture. The label is kept as recorded and the explanation is stated beside it.
+
+\subsection{Frozen held-out cases}\label{sec:validation-heldout}
+
+\emph{Rules.} Each week's held-out cases are committed in \texttt{docs/WEEK\_GOAL.md}, with inputs, the public call and an acceptance rule, before the source changes of that week. They are run as written, with public defaults and only the arguments frozen with the case, once at the end of the week; the verdict is recorded in \texttt{reports/w<N>-heldout/}; the code is not tuned against them, and a verdict is not re-judged after a later fix.
+
+\emph{Record.} Cases H1--H72 were frozen and run in Weeks~3--26. H1--H56 cover exact and classical designs, nominal nonlinear and Bayesian exact designs, model analysis and the Studio interface; H1--H8 were run in Weeks~3 and~4, and H31, H32 and H39 carry authorised completions after an initial NOT\_RUN. Their NO MATCH verdicts are H24 (mixture vertex coordinates at $10^{-12}$, with the exact Fraction check passing), H32, H52, H55 and H56; time FAIL and reference NOT\_RUN entries are also recorded. H57--H72 exercise the approximate-design, maximin, allocation and posterior entry points: 13 of the 16 cases are MATCH (\cref{tab:validation-heldout}). The three others show failures that a user of the defaults meets. In H64 and H67 the run stops at the default \texttt{max\_iter} with recomputed efficiency below the frozen threshold $1-10^{-6}$; in H72 the certificate holds, with \texttt{reason = "certified"}, \texttt{worst\_efficiency\_lower} within its frozen interval and \texttt{ratio\_bound} $0.9999997936$, but the frozen clause \texttt{screened} $\ge 1$ fails because no candidate was screened. Cases H73--H74 were frozen on 2026-12-30 and are not run at the evidence cut-off of this paper.
+
+\begin{table}[t]
+\centering
+\caption{Frozen held-out cases H57--H72 (Weeks~21--26), as recorded in \texttt{docs/TECH\_REPORT.md} and \texttt{reports/w25-heldout/}, \texttt{reports/w26-heldout/}.}\label{tab:validation-heldout}
+\small
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+\toprule
+Week & Cases & Entry points & Verdicts\\
+\midrule
+21 & H57--H59 & \texttt{approximate\_design}, D, A, I against R \texttt{od\_REX} & 3 MATCH\\
+22 & H60--H62 & Local nonlinear D against R \texttt{od\_REX}; shared-prior D against an exact oracle & 3 MATCH\\
+23 & H63--H65 & \texttt{approximate\_design} D; \texttt{maximin\_design} D, A & H64 NO MATCH (0.99999881 at \texttt{max\_iter} $10^4$); 2 MATCH\\
+24 & H66--H68 & \texttt{e\_optimal\_design} (adaptive); \texttt{kiefer\_design} ($q=-0.5$); \texttt{maximin\_design} D & H67 NO MATCH (0.9999966645 at \texttt{max\_iter} $10^5$); 2 MATCH\\
+25 & H69--H70 & Node and effect posteriors; \texttt{measurement\_allocation}, A & 2 MATCH\\
+26 & H71--H72 & \texttt{graph\_posterior\_rate\_}\allowbreak\texttt{allocation}; \texttt{maximin\_design} D, \texttt{method="interior"}, \texttt{screen=True} & H71 MATCH; H72 MISMATCH (\texttt{screened} $=0$)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Recomputation at review}\label{sec:validation-review}
+
+Under the project's governance rules, a change enters \texttt{main} only after a review at an exact commit, recorded by a comment \texttt{ARCHITECT-ACCEPT} followed by the full commit hash, with continuous integration passing on that commit; any later commit voids the acceptance, and each merge is audited against this record. Continuous integration runs the test suite on Ubuntu and Windows with Python~3.11 and 3.13 and on macOS with Python~3.13, the full suite once more with PyTorch~2.2.0 on Python~3.11, and the tests against NumPy and SciPy reference implementations, which fail if any of them is skipped. The review checks each expected value of a new test against an independent oracle (exact rational arithmetic, exhaustive enumeration, or a dense \texttt{torch.linalg} evaluation), recomputes the headline number of every reported experiment, and recomputes a headline number for at least one in ten source changes. Mathematics enters the code only after the gate text has been checked independently, including numerical checks of its identities in exact rational arithmetic on small instances. The cited pull requests carry these reviews.
+
+\subsection{What validation does not establish}\label{sec:validation-limits}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Agreement with a reference on an instance is evidence for that instance and tolerance; it is not a proof of correctness elsewhere, and it does not raise the type of a certificate.
+  \item A reference can stop early or be inaccurate: in the six catalogue NO MATCH verdicts of \cref{tab:validation-oracles} the R value was below the TorchOED value at the 6\,s limit, and they became MATCH when R was given more time; in one gsDesign 4.0.0 futility case the reference bounds differ from TorchOED by $1.7\times10^{-5}$ and miss the package's own $\alpha$-spending by $8.8\times10^{-7}$ (PR \#1570; \texttt{docs/TECH\_REPORT.md}).
+  \item The comparisons are on values; no speed ranking against other software is made.
+  \item The held-out cases are few per week and are written within the project; they are not an external benchmark.
+  \item Recomputation at review is done within the project; it is not an external replication.
+\end{enumerate}

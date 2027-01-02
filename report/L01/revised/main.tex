@@ -1,0 +1,192 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Operations Research Letters}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\vecsym}{\operatorname{vec}_{\mathrm{sym}}}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Support-Certified Differentiation and Non-Differentiability of Finite-Candidate D-Optimal Designs}
+
+\author{[HUMAN: author names]}
+\address{[HUMAN: institutional affiliations and addresses]}
+
+\begin{abstract}
+Differentiating a finite-candidate D-optimal experimental design $w^*(\theta) \in \Delta_m$ with respect to candidate features $F(\theta) \in \R^{m \times p}$ requires knowing when the active support is exact and unique, and understanding failure at degenerate optima. Within the scope of our literature audit, we establish two results in exact arithmetic. First, we prove a computable finite-gap support and uniqueness certificate (Theorem~\ref{thm:cert}): from any feasible iterate $w$ with duality gap $g$, Lambert-$W$ eigenvalue enclosures $aM_0 \preceq M^* \preceq bM_0$ identify a candidate set $S$, and full column rank of the symmetric rank-one basis $T$ on $S$ combined with a positivity margin guarantees that $S$ is the exact support, $w^*$ is unique, and $\|w_S^* - w_S\|_2 \le R$, verifying the hypotheses for classical implicit KKT differentiation. Second, we construct an explicit $C^1$ family with $p=2$ and $m=3$ whose unique optimal information matrix $M^*(t)$ has no directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}). Classical one-sided sensitivity under linear independence is noted as a specialisation without claiming novelty, and merged float64 CPU checks illustrate the certificate and degenerate caveats.
+\end{abstract}
+
+\begin{keyword}
+D-optimal experimental design \sep implicit differentiation \sep support certificate \sep directional differentiability \sep parametric optimization
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+Embedding an approximate D-optimal experimental design solver inside a differentiable pipeline requires differentiating $w^*(\theta) \in \arg\max_{w \in \Delta_m} \log\det M(w,\theta)$ and its unique optimal information matrix $M^*(\theta)$ with respect to parameters $\theta$ governing candidate rows $f_i(\theta) \in \R^p$ \cite{kiefer1960equivalence,pukelsheim2006optimal}. When strict complementarity holds and the active rank-one matrices $\{f_i f_i^\top : i \in S\}$ are linearly independent, classical implicit differentiation yields a bordered KKT linear system \cite{fiacco1976sensitivity,robinson1980strongly}. In practice, an approximate solver returns a positive-gap iterate $w$, and parametric families pass through degenerate regimes where supports merge or enter the active set.
+
+Safe elimination of non-optimal support points from a duality gap is classical in D-optimal design algorithms: Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derive gap-based inequalities that safely remove candidate points that cannot belong to any optimal support. In Theorem~\ref{thm:cert} below, the non-support elimination step ($d_i(w^*) \le d_i(w)/a < p$) follows that tradition and is neither claimed as new nor claimed to dominate those rules. What Theorem~\ref{thm:cert} adds---not found in the literature covered by our audit---is an exact-support and uniqueness certificate for $w^*$ combining full column rank of the symmetric rank-one basis $T$ on the surviving set $S$ with a positivity margin $\min_{i \in S} w_i > R$, together with the explicit $w$-distance bounds $\|w_S^* - w_S\|_2 \le R$ and $\|w^* - w\|_2 \le (R^2 + \|w_{S^c}\|_2^2)^{1/2}$.
+
+When uniqueness fails at a degenerate optimum, directional differentiability can fail completely. Our second contribution---likewise not found in the literature covered by our audit---is an explicit $C^1$ family with $p=2$ and $m=3$ whose unique optimal information matrix $M^*(t)$ has no directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}). By contrast, one-sided directional derivatives under linear independence of active rank-one matrices are D-optimal specialisations of classical parametric nonlinear-programming sensitivity \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation,dontchev2009implicit} and are noted in Section~\ref{sec:classical} without claiming novelty. Full technical details, worked examples, and additional remarks appear in the archived technical report (\texttt{report/L01/main.tex}); the one-sided derivative at a lost support point and the counterexample of Proposition~\ref{prop:counterexample} (regimes~(ii)--(iii)), together with the finite-gap support test, are summarized in Section~5 of the companion framework manuscript (\texttt{paper/main.tex}).
+
+\section{Setting and Computable Support Certificate}\label{sec:cert}
+
+Let $\Sym(p)$ denote the space of $p \times p$ real symmetric matrices equipped with the Frobenius inner product, and let $\vecsym : \Sym(p) \to \R^{p(p+1)/2}$ be the isometric symmetric vectorization that scales off-diagonal entries by $\sqrt{2}$. Over the probability simplex $\Delta_m := \{w \in \R^m_{\ge 0} : \sum_{i=1}^m w_i = 1\}$, for a feature matrix $F \in \R^{m \times p}$ with rows $f_i^\top \in \R^{1 \times p}$ and rank-one matrices $A_i := f_i f_i^\top \in \Sym(p)$, the finite-candidate D-optimal design problem is
+\begin{equation}\label{eq:d-opt}
+\max_{w \in \Delta_m} \log\det M(w), \qquad M(w) := \sum_{i=1}^m w_i A_i.
+\end{equation}
+Under Assumption~\ref{assump:setting}(a), by the Kiefer--Wolfowitz equivalence theorem \cite{kiefer1960equivalence,kiefer1974general}, the optimal information matrix $M^* := M(w^*)$ is unique, and with $d_i(w) := f_i^\top M(w)^{-1} f_i$, a design $w^* \in \Delta_m$ is optimal if and only if $d_i(w^*) \le p$ for all $i \in \{1,\dots,m\}$, with equality on the positive support $S_+ := \{i : w_i^* > 0\} \subseteq S_0 := \{i : d_i(w^*) = p\}$.
+
+\begin{assumption}[Finite-candidate D-optimal setting]\label{assump:setting}
+Fix integers $1 \le p \le m$ and $q \ge 1$ and an open set $\Theta \subseteq \R^q$.
+\begin{enumerate}
+\item[(a)] The feature map $\theta \mapsto F(\theta) \in \R^{m \times p}$ is $C^1$ on $\Theta$, and $F(\theta)$ has full column rank $p$ for every $\theta \in \Theta$.
+\item[(b)] The iterate $w \in \Delta_m$ is feasible with $M_0 := M(w) \succ 0$ and duality gap $g := \max_{1 \le i \le m} d_i(w) - p \ge 0$.
+\item[(c)] All quantities in Theorem~\ref{thm:cert} are evaluated in exact arithmetic.
+\end{enumerate}
+Neither strict complementarity nor uniqueness of $w^*$ is assumed in advance, and no outward-rounded floating-point enclosure is assumed.
+\end{assumption}
+
+In IEEE~754 float64, \texttt{certified=True} is therefore an empirical observation rather than a machine proof.
+
+\begin{theorem}[Finite-gap support and uniqueness certificate]\label{thm:cert}
+Under Assumption~\ref{assump:setting}, let $a \le 1 \le b$ be the two positive roots of $x - 1 - \log x = g$, namely $a := -W_0(-e^{-1-g})$ and $b := -W_{-1}(-e^{-1-g})$ (with $a = b = 1$ when $g = 0$). Then:
+\begin{enumerate}
+\item[(a)] With $X := M_0^{-1/2} M^* M_0^{-1/2}$, every eigenvalue $x$ of $X$ satisfies $x - 1 - \log x \le g$, so $a M_0 \preceq M^* \preceq b M_0$, $d_i(w^*) \le d_i(w)/a$ for all $i \in \{1,\dots,m\}$, and $\|X - I\|_F \le \sqrt{p}\max(1 - a, b - 1)$.
+\item[(b)] Set $S := \{i \in \{1,\dots,m\} : d_i(w) \ge a p\}$, form $T := [\vecsym(M_0^{-1/2} A_i M_0^{-1/2})]_{i \in S} \in \R^{p(p+1)/2 \times |S|}$, and define $\sigma_{\min}(T) := \min_{\|v\|_2 = 1} \|T v\|_2$. If $T$ has full column rank $|S|$ (so $|S| \le p(p+1)/2$, and $\sigma_{\min}(T) > 0$ is its smallest singular value) and
+\begin{equation}\label{eq:cert-margin}
+\begin{aligned}
+\min_{i \in S} w_i > R := \frac{1}{\sigma_{\min}(T)}
+\Bigl(&\sqrt{p}\max(1 - a, b - 1) \\
+&+ \Bigl\|\sum_{i \notin S} w_i \vecsym(M_0^{-1/2} A_i M_0^{-1/2})\Bigr\|_2\Bigr),
+\end{aligned}
+\end{equation}
+then $S$ is the exact support of every optimum, $w^*$ is unique, $\|w_S^* - w_S\|_2 \le R$, and $\|w^* - w\|_2 \le (R^2 + \|w_{S^c}\|_2^2)^{1/2}$. Moreover, strict complementarity off $S$ and linear independence of $\{A_i : i \in S\}$ in $\Sym(p)$ both hold, so classical bordered KKT differentiation \cite{fiacco1976sensitivity,robinson1980strongly} applies locally.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Part (a)).} Fix an optimum $w^* \in \Delta_m$ of \eqref{eq:d-opt}, and let $x_1, \dots, x_p > 0$ be the eigenvalues of $X = M_0^{-1/2} M^* M_0^{-1/2} \succ 0$. Optimality of $M^*$ gives $\log\det X = \log\det M^* - \log\det M_0 \ge 0$, while
+\[
+\tr X = \tr(M_0^{-1} M^*) = \sum_{i=1}^m w_i^* \tr(M_0^{-1} A_i) = \sum_{i=1}^m w_i^* d_i(w) \le \max_{1 \le i \le m} d_i(w) = p + g.
+\]
+Since $x - 1 - \log x \ge 0$ for all $x > 0$, each eigenvalue $x_r$ satisfies
+\[
+0 \le x_r - 1 - \log x_r \le \sum_{j=1}^p (x_j - 1 - \log x_j) = \tr X - p - \log\det X \le g.
+\]
+Strict convexity of $x \mapsto x - 1 - \log x$ on $(0,\infty)$ with unique minimum $0$ at $x=1$ implies $a \le x_r \le b$ for all $r \in \{1,\dots,p\}$, where $a = -W_0(-e^{-1-g}) \le 1 \le b = -W_{-1}(-e^{-1-g})$ ($a=b=1$ if $g=0$). Thus $aI \preceq X \preceq bI$, equivalently $aM_0 \preceq M^* \preceq bM_0$. Inverting yields $(M^*)^{-1} \preceq a^{-1} M_0^{-1}$, so $d_i(w^*) = f_i^\top (M^*)^{-1} f_i \le d_i(w)/a$ for all $i \in \{1,\dots,m\}$. Furthermore, $\|X - I\|_F = \bigl(\sum_{r=1}^p (x_r - 1)^2\bigr)^{1/2} \le \sqrt{p}\max(1 - a, b - 1)$.
+
+\emph{Step 2 (Part (b)).} For all $i \notin S$, $d_i(w) < a p$, so Step~1 gives $d_i(w^*) \le d_i(w)/a < p$. By Kiefer--Wolfowitz optimality \cite{kiefer1960equivalence}, this implies $w_i^* = 0$ for all $i \notin S$, together with strict complementarity off $S$. Expanding
+\[
+M^* - M_0 = \sum_{i \in S}(w_i^* - w_i) A_i - \sum_{i \notin S} w_i A_i,
+\]
+conjugating by $M_0^{-1/2}$, and applying the isometry $\vecsym$ gives
+\[
+T(w_S^* - w_S) = \vecsym(X - I) + \sum_{i \notin S} w_i \vecsym(M_0^{-1/2} A_i M_0^{-1/2}).
+\]
+Because $T$ has full column rank $|S|$ (which requires $|S| \le p(p+1)/2$ and is equivalent to linear independence of $\{A_i : i \in S\}$ in $\Sym(p)$ since $M_0^{-1/2}(\cdot)M_0^{-1/2}$ is invertible), $\sigma_{\min}(T) > 0$, and the triangle inequality combined with Step~1 yields
+\[
+\|w_S^* - w_S\|_2 \le \frac{\|T(w_S^* - w_S)\|_2}{\sigma_{\min}(T)} \le R.
+\]
+Hence $w_i^* \ge w_i - \|w_S^* - w_S\|_2 \ge w_i - R > 0$ for all $i \in S$ by \eqref{eq:cert-margin}, so $S$ is the exact support of $w^*$. Since $w_{S^c}^* = 0$, $\|w^* - w\|_2 = (\|w_S^* - w_S\|_2^2 + \|w_{S^c}\|_2^2)^{1/2} \le (R^2 + \|w_{S^c}\|_2^2)^{1/2}$. Finally, for every other optimum $v^* \in \Delta_m$, uniqueness of $M^*$ gives $M(v^*) = M^*$ and the same elimination step gives $v_{S^c}^* = 0$, so $T(w_S^* - v_S^*) = \vecsym(M_0^{-1/2}(M(w^*) - M(v^*))M_0^{-1/2}) = 0$; full column rank of $T$ implies $v^* = w^*$.
+\end{proof}
+
+\begin{remark}[Necessity of full column rank and scope]\label{rem:full-col-rank}
+Positivity of the smallest thin-SVD singular value of a wide $T$ ($|S| > p(p+1)/2$) does not suffice. In exact arithmetic, for $p = 2$, $f = (e_1, e_2, (e_1 + e_2)/\sqrt{2}, (e_1 - e_2)/\sqrt{2})$, and $w = (1/4, 1/4, 1/4, 1/4)$, one has $M_0 = I/2$, $g = 0$, $a = b = 1$, and $S = \{1, 2, 3, 4\}$; the $3 \times 4$ matrix $T$ has $T T^\top$ eigenvalues $8, 4, 4$ (thin-SVD minimum $2$) and right-hand side $R = 0$, yet $(1/2, 1/2, 0, 0)$ and $(0, 0, 1/2, 1/2)$ are both D-optimal. The implementation \texttt{d\_optimal\_layer} (\texttt{src/torchoed/solvers/differentiable.py}, line~56) evaluates the singular-value test only when $p \le |S| \le p(p+1)/2$. Theorem~\ref{thm:cert} does not claim that its non-support elimination improves on Pronzato \cite{pronzato2003removing} or Harman and Pronzato \cite{harman2007improvements}, nor does it provide a machine-certified proof in float64 without outward rounding. % src: docs/P12_GATE.md@§248(e)
+\end{remark}
+
+\section{Non-Differentiability of $M^*(t)$ in a $C^1$ Family}\label{sec:counterexample}
+
+When uniqueness of $w^*$ fails, even the unique optimal information matrix $M^*(t)$ need not admit a one-sided directional derivative.
+
+\begin{proposition}[$C^1$ counterexample with no directional derivative]\label{prop:counterexample}
+In exact arithmetic, let $p = 2$, $m = 3$, $f_1 := e_1$, $f_2 := e_2$, and $f_3(t) := (1 + h(t))e_1 + t e_2$ for $t \in \R$, where $h(t) := t^2 \sin(\log|t|)$ for $t \ne 0$ and $h(0) := 0$. All rows are $C^1$ in $t$. At $t = 0$, $f_3(0) = f_1$, the optimal weights are non-unique, and $M^*(0) = I_2/2$. Along $t \downarrow 0$ with $\sin(\log t) = 1$, $M_{12}^*(t)/t \to 1/2$, whereas along $t \downarrow 0$ with $\sin(\log t) = -1$, $M_{12}^*(t)/t \to 0$. Consequently, $M^*(t)$ has no directional derivative at $t = 0$, and no rule depending only on $(F(0), \dot{F}(0))$ can return one. % src: docs/P12_GATE.md@§275(a)
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 ($C^1$ regularity and $t = 0$ optimum).} For $t \ne 0$, $|h(t)| \le t^2$ and $h'(t) = 2t\sin(\log|t|) + t\cos(\log|t|) \to 0$ as $t \to 0$, so $h \in C^1(\R)$ with $h(0) = h'(0) = 0$; hence every row $f_i(t)$ is $C^1$. At $t = 0$, $f_3(0) = f_1 = e_1$, so $M(w) = \diag(w_1 + w_3, w_2)$ is maximized over $\Delta_3$ if and only if $w_1 + w_3 = w_2 = 1/2$, yielding unique $M^*(0) = I_2/2$ and non-unique optimal weights.
+
+\emph{Step 2 (Convergence of $s(t)$).} Fix $t \ne 0$, parametrize $\Delta_3$ by $s := w_1 + w_3$ and $z := w_3$ (so $w_2 = 1 - s$ and $w_1 = s - z$) on the compact triangle $\mathcal{K} := \{(s,z) \in \R^2 : 0 \le z \le s \le 1\}$, and set $u(t) := 1 + h(t)$. Then
+\[
+M(w) = \begin{pmatrix} s + z(u(t)^2 - 1) & u(t) z t \\ u(t) z t & (1 - s) + t^2 z \end{pmatrix},
+\]
+and direct expansion yields $\det M(w) = (1 - s)(s + z(u(t)^2 - 1)) + t^2 z(s - z)$. Because $u(t)^2 - 1 = 2h(t) + h(t)^2 = O(t^2)$, both $(1 - s)z(u(t)^2 - 1)$ and $t^2 z(s - z)$ are $O(t^2)$ uniformly on the compact set $\mathcal{K}$, so $\det M(w) \to (1 - s)s$ uniformly on $\mathcal{K}$ as $t \to 0$. Because $s \mapsto (1 - s)s$ attains its unique maximum on $[0,1]$ at $s = 1/2$, every maximizer $(s(t), z(t)) \in \mathcal{K}$ satisfies $s(t) \to 1/2$ as $t \to 0$.
+
+\emph{Step 3 (Two subsequential limits).} For fixed $s \in (0,1)$ and $t \ne 0$, $\det M(w) = -t^2 z^2 + (t^2 s + (1 - s)(u(t)^2 - 1))z + s(1 - s)$ is strictly concave in $z$, with unique maximizer on $[0, s]$ given by
+\[
+z(t) = \operatorname{clip}\!\Bigl(\tfrac{1}{2}\bigl(s(t) + (1 - s(t))\tfrac{u(t)^2 - 1}{t^2}\bigr),\, 0,\, s(t)\Bigr).
+\]
+Since $(u(t)^2 - 1)/t^2 = 2\sin(\log|t|) + O(t^2)$ and $s(t) \to 1/2$: along $t \downarrow 0$ with $\sin(\log t) = 1$, the unconstrained maximizer tends to $3/4 > 1/2$, so $z(t) = s(t) \to 1/2$ and $M_{12}^*(t)/t = u(t) z(t) \to 1/2$; along $t \downarrow 0$ with $\sin(\log t) = -1$, the unconstrained maximizer tends to $-1/4 < 0$, so $z(t) = 0$ and $M_{12}^*(t)/t = 0$. Therefore $\lim_{t \downarrow 0}(M^*(t) - M^*(0))/t$ does not exist. Because $F(0)$ and $\dot{F}(0)$ are independent of $h$, no rule depending only on $(F(0), \dot{F}(0))$ can return a directional derivative.
+\end{proof}
+
+\begin{remark}[Scope of Proposition~\ref{prop:counterexample}]\label{rem:counterexample-scope}
+Proposition~\ref{prop:counterexample} exploits non-uniqueness of $w^*(0)$ (here $f_3(0) = f_1$) and a $C^1 \setminus C^2$ perturbation $h$ ($h'(t)/t = 2\sin\log|t| + \cos\log|t|$ has no limit as $t \to 0$, so $h''(0)$ does not exist). It does not rule out one-sided directional differentiability when $\{A_i : i \in S_0\}$ is linearly independent (Section~\ref{sec:classical}), nor does it assert non-differentiability for real-analytic families.
+\end{remark}
+
+\section{Relation to Classical Sensitivity and Numerical Illustration}\label{sec:classical}
+
+\paragraph{Classical sensitivity at degenerate optima}
+When strict complementarity fails ($S_+ \subsetneq S_0$) but $\{A_i : i \in S_0\}$ is linearly independent in $\Sym(p)$, linear independence of active constraints holds on $\Delta_m$ and linear independence of $\{A_i : i \in S_0\}$ is equivalent to Robinson's strong second-order sufficient condition. Existence and uniqueness of the one-sided directional derivative via a tangent-cone quadratic program (with Gram matrix $H_{ij} := (f_i^\top (M^*)^{-1} f_j)^2$) is therefore a D-optimal specialisation of classical parametric sensitivity theory \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation,dontchev2009implicit}, stated for completeness rather than claimed as new. A positive float64 duality gap cannot certify the equalities $d_i(w^*) = p$ or $w_i^* = 0$, so any degenerate directional derivative is conditional on caller-supplied active-set tolerances; full statements, the bordered adjoint on the active ray face, and a worked example appear in \texttt{report/L01/main.tex}.
+
+\paragraph{Numerical illustration (float64)}
+Table~\ref{tab:implicit-vs-unrolled} summarises the four \texttt{implicit} float64 CPU rows from the merged benchmark \texttt{reports/p12-unrolled-vs-implicit/summary.md} (AMD Ryzen~7 4800H, Windows-11-10.0.26300-SP0, Python~3.14.6, \texttt{torch 2.15.0+cpu}) against a central-difference reference at $10^{-6}$ using fresh approximate designs (a numerical reference, not exact ground truth); across the $12$ unrolled configurations in the same report ($9$ measured, $3$ skipped above the $8$~GB forward-memory cap), relative gradient error ranged from ``2.02e-08 to 2.88 for measured unrolled rows'' ($1000$ and $10000$ steps reached $2.02143\times 10^{-8}$ at $m=50, p=3$). % src: reports/p12-unrolled-vs-implicit/summary.md@L3,L7,L14-L16,L18-L20,L22-L24,L26-L28,L30
+In \texttt{tests/test\_d\_layer\_degenerate\_275.py} (float64), Proposition~\ref{prop:counterexample} is checked numerically at $t_1 = \exp(\pi/2 - 2\pi)$ ($|M_{12}^*(t_1)/t_1 - 0.50004034975879| \le 10^{-6}$) and $t_2 = \exp(-\pi/2 - 2\pi)$ ($|M_{12}^*(t_2)/t_2| \le 10^{-9}$), % src: tests/test_d_layer_degenerate_275.py@L39-L41
+and at a degenerate $t = 0$ instance, substituting approximate weights $w = ((1-z)/2, (1-z)/2, z)$ for $z \in \{10^{-16}, 10^{-13}, 10^{-9}\}$ returns \texttt{certified is False}. % src: tests/test_d_layer_degenerate_275.py@L44-L50
+
+\begin{table}[h]
+\centering
+\caption{Merged float64 CPU gradient-error rows (\texttt{implicit}) from \texttt{reports/p12-unrolled-vs-implicit/summary.md} against central differences at $10^{-6}$ (fresh approximate designs).} % src: reports/p12-unrolled-vs-implicit/summary.md@L7
+\label{tab:implicit-vs-unrolled}
+\begin{tabular}{rrlr}
+\toprule
+$m$ & $p$ & Relative error & Certificate \\
+\midrule
+50 & 3 & $2.02134\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L13; results.json@L13-L26
+1000 & 5 & $7.88149\times 10^{-7}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L17; results.json@L77-L90
+10000 & 10 & $2.19728\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L21; results.json@L141-L154
+100000 & 10 & $4.97594\times 10^{-8}$ & \texttt{certified=true} \\ % src: reports/p12-unrolled-vs-implicit/summary.md@L25; results.json@L200-L213
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Limitations}
+Theorem~\ref{thm:cert} holds in exact arithmetic; float64 \texttt{certified=True} is an empirical observation rather than a machine proof (which would require outward rounding of $g, a, b, \sigma_{\min}(T)$). No runtime or scaling claim is made. Four paywalled classical references \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation} are cited without theorem numbers because their full texts were not opened for verbatim theorem/page verification.
+
+\paragraph{CRediT authorship contribution statement}
+\texttt{[HUMAN: complete CRediT authorship contribution statement.]}
+
+\paragraph{Declaration of competing interest}
+\texttt{[HUMAN: declare any competing financial interests or personal relationships.]}
+
+\paragraph{Funding}
+\texttt{[HUMAN: disclose funding sources or state that no specific grant was received.]}
+
+\paragraph{Data and code availability}
+All code (\path{src/torchoed/solvers/differentiable.py}), tests (\path{tests/test_d_optimal_layer_248.py}, \path{tests/test_d_layer_degenerate_275.py}, \path{tests/test_d_directional_278.py}), gate verifications (\path{docs/P12_GATE.md} \S248, \S275, \S278; PRs \#1731, \#1928, \#1957; M6 revision and \S248(e) erratum PR~\#2431), and merged CPU reports (\path{reports/p12-layer-demo/}, \path{reports/p12-unrolled-vs-implicit/}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (M6 revision \texttt{c0766b50}; registry \texttt{3c7bb616}).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author(s) used [HUMAN: list AI tools/models and versions, e.g., Claude, GPT, Antigravity/Codex] in order to [HUMAN: specify roles in proof drafting, literature search, code/experiment execution, and manuscript drafting; see \path{report/L01/submission/HUMAN_GATE.md}]. After using this tool/service, the author(s) [HUMAN: confirm review, editing, and verification before submission] and take(s) full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

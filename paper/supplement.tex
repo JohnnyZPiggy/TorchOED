@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\usepackage[capitalise]{cleveref}
+\linespread{1.12}\emergencystretch=3em\sloppy\setlength{\parskip}{3pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{lemma}{Lemma}{Lemmas}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Supplement to ``TorchOED: a PyTorch-native framework for certified, scalable and differentiable optimal experimental design''}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope, evidence cut-off and notation}\label{sec:s1}
+
+This supplement accompanies the main manuscript (\texttt{paper/main.pdf}) and assembles the proofs, gate references, reproducibility records, supporting studies, negative findings and archived-report index needed to verify every flagship claim from already merged repository evidence. No new claim, experiment, theorem or bibliography entry is introduced beyond the main text and its bibliography.
+
+\paragraph{Evidence cut-off.}
+The evidence cut-off for this supplement is \texttt{main} commit \texttt{915e75daa193993a8bcc775278b3179fe5fb3b26} (2 January 2027), which incorporates the main-text cross-reference and Section~5 local-domain edits (PR~\#2698). Every file under \texttt{src/}, \texttt{tests/}, \texttt{docs/}, \texttt{reports/}, \texttt{report/} and \texttt{examples/} is unchanged since the main-text code cut-off \texttt{91f69e13b45d1e78a8011e478f9d62ebec3f74a6} (1 January 2027; Section~11 of the main text). Gate documents are cited as \texttt{docs/<Px>\_GATE.md} \S$n$ with line ranges at the cut-off.
+
+\paragraph{Certificate types.}
+Every numerical statement in this supplement carries its arithmetic and scope type from Section~4 of the main text:
+\begin{enumerate}[label=(\alph*)]
+  \item[\textsf{X}] \emph{Exact}: verified in exact (rational or integer) arithmetic on the stated instance, including exhaustive enumeration with exact comparisons (a float64 enumeration is numerical, not \textsf{X}).
+  \item[\textsf{F}] \emph{Floating-point enclosed}: computed in binary64 with a proved rounding margin, conditional on a stated model of the arithmetic.
+  \item[\textsf{N}] \emph{Numerical}: inequality proved in exact arithmetic and evaluated in float64 without a rounding margin.
+  \item[\textsf{P}] \emph{Probabilistic}: holds on an event of probability at least $1-\delta$ over independent random probe vectors (float64 endpoints carry no rounding margin).
+  \item[\textsf{S}] \emph{Surrogate}: certifies a finite candidate set, finite scenario set or finite prior sample, not a continuum or the true prior.
+\end{enumerate}
+Type~\textsf{S} combines with \textsf{X}, \textsf{F}, \textsf{N} or \textsf{P}.
+
+\paragraph{Reproducing stored results.}
+As stated in Section~11 of the main text and \texttt{paper/OUTLINE.md} \S10, the cut-off commit fixes archived numbers, scripts and sources, while an individual stored experiment was in general executed with an earlier library commit recorded in its summary, and its driver script may enter at a different commit (for \texttt{reports/p8-sensor-1e6/}, library \texttt{86635789}, driver merged in \texttt{82972174}). Reproducing a stored result requires the recorded library commit, the recorded driver revision, the recorded environment, arguments, inputs and seeds, and a fresh output directory so stored evidence is not overwritten. Running a driver against the cut-off library checks the cut-off version and is not a reproduction of the stored run.
+
+\section{Proofs and proof references}\label{sec:s2}
+
+Each subsection below corresponds to a main-text proposition, remark, example or contribution row in \texttt{paper/OUTLINE.md} \S\S4--5. Classical results (E1--E6 of \texttt{paper/OUTLINE.md} \S3: Kiefer--Wolfowitz equivalence~\cite{kiefer1960equivalence,kiefer1974general}, exchange algorithms~\cite{atkinson2007optimum}, first-order solvers~\cite{silvey1978algorithm,yu2010monotonic,lacostejulien2015global,ahipasaoglu2008linear}, efficient rounding~\cite{pukelsheim2006optimal}, nested Monte Carlo / PCE bounds~\cite{foster2019variational,rainforth2024modern} and standardized maximin / linear-Gaussian inverse problems~\cite{dette1997standardized,dette2007maximin,joshi2009sensor}) are cited rather than re-proved.
+
+\subsection{Proposition~4.1 and C2.1: approximate-design equivalence bounds}\label{sec:s2-approx}
+\emph{Statement.} For $w\in\Delta_m$ with $M(w)\succ0$, $\operatorname{rank}F=p$ and $B\succ0$ (A: $B=I_p$), $\mathrm{eff}_D(w;w^*)\ge p/\max_i s_i(w)$ and $\mathrm{eff}_B(w;w^*)\ge\tau(w)/\max_i s_i(w)$ relative to $\Delta_m$; for $N$ fixed scenarios, the mean-criterion sensitivity is the mean of scenario sensitivities.
+\emph{Source.} Classical equivalence theory (E1,~\cite{kiefer1960equivalence,kiefer1974general,pukelsheim2006optimal}); \texttt{docs/P3\_GATE.md} \S149--\S150 (L1--L80) and \S158 (L116--L158), verified at merge \texttt{91f69e13} (cut-off; implemented in PR~\#676, PR~\#837).
+\emph{Status.} Exact-arithmetic proof; returned \texttt{efficiency\_bound} is evaluated in float64 without outward rounding (type~\textsf{N}, \textsf{S}).
+\emph{Proof reference.} Section~4.2 of the main text gives the two-line AM--GM (D) and nuclear-norm H\"older (A/I) proof of Proposition~4.1; \S158 extends the concave/convex support-function inequality linearly to $N^{-1}\sum_{j=1}^N\Phi(M_j(w))$ and provides an anti-averaging counterexample showing that averaging per-scenario bounds is invalid.
+
+\subsection{Proposition~4.2 and C2.2: rounding and chained 1-swap polishing}\label{sec:s2-round}
+\emph{Statement.} For $w\in\Delta_m$ with support $\mathcal{S}$, $|\mathcal{S}|\le n$, \texttt{efficient\_rounding} yields counts $c$ with $\varepsilon=\min_{i\in\mathcal{S}}c_i/(nw_i)\ge 1-(|\mathcal{S}|-1)/n$ and efficiency $\ge\varepsilon\beta(w)$ relative to $\Delta_m$ and $n$-run exact designs; for CPU D, 1-swap polishing with log-determinant gain $\Delta$ yields efficiency $\ge\min(1,\varepsilon\beta(w)e^{\Delta/p})$.
+\emph{Source.} Classical rounding (E4,~\cite{pukelsheim2006optimal}); \texttt{docs/P3\_GATE.md} \S151 (L81--L115; PR~\#677, PR~\#680) and \S155 (PR~\#789).
+\emph{Status.} Exact-arithmetic proof (\textsf{X} on rational oracles such as $\det 24\to 36$ with bound $(4/5)\sqrt{3/2}$); type~\textsf{N}, \textsf{S} in general float64 calls.
+\emph{Proof (transcribed from \S151 and \S155).} Since $c_i/n\ge\varepsilon w_i$ for every $i\in\mathcal{S}$ and $w_i=0$ off $\mathcal{S}$, $M(c/n)=\sum_i (c_i/n)f_if_i^\top\succeq\varepsilon M(w)$. Positive homogeneity of degree~$1$ and Loewner monotonicity of $\det^{1/p}$ (respectively degree~$-1$ and antitonicity of $\tr(BM^{-1})$) give $\mathrm{eff}(c/n;w)\ge\varepsilon$. Multiplying by Proposition~4.1 gives $\mathrm{eff}(c/n;w^*)=\mathrm{eff}(c/n;w)\,\mathrm{eff}(w;w^*)\ge\varepsilon\beta(w)$, which bounds the integer optimum because every $n$-run design satisfies $c'/n\in\Delta_m$. For D-polishing starting from $c$ and ending at $A_f$ with $\Delta=\log\det A_f-\log\det(n M(c/n))$, the determinant-root ratio is $\mathrm{eff}_D(A_f/n;c/n)=e^{\Delta/p}$; multiplying by $\varepsilon\beta(w)$ and capping at~$1$ yields part~(c) at any stop of the search.
+
+\subsection{Proposition~4.3 and C2.3: standardized maximin certificates and binary64 enclosures}\label{sec:s2-maximin}
+\emph{Statement.} For $N$ scenarios with enclosed local optima ($a_j\le\kappa_j\le a_j-p\log\beta_j$ for D; $\beta_ja_j\le\kappa_j\le a_j$ for A/I) and any $\lambda\in\Delta_N$, \texttt{worst\_efficiency\_lower} $\le R(w)$ and \texttt{ratio\_bound} $\le R(w)/R^*$ in exact arithmetic (type~\textsf{N}, \textsf{S}); on the active-set interior path ($m>2000$), \texttt{ratio\_bound\_certified} is an outward-rounded lower bound under the binary64 model (type~\textsf{F}, \textsf{S}).
+\emph{Source.} \texttt{docs/P3\_GATE.md} \S161 (L159--L183), \S162 (L184--L199), \S315 (L309--L317, PR~\#2200 \texttt{58008a85}), \S317 (L318--L326, PR~\#2231 \texttt{356141db}), \S322 (L327--L334, PR~\#2264 \texttt{a0bdd294}).
+\emph{Status.} Exact-arithmetic duality in (a)--(b) (\textsf{N}, \textsf{S} in float64); conditional binary64 interval enclosure in (c) (\textsf{F}, \textsf{S}, assuming standard IEEE binary64 arithmetic without overflow/underflow and the cited reduction-depth model~\cite{higham2002accuracy,rump2010verification}).
+\emph{Proof outline (reference to \S315, \S317, \S322).}
+(1)~\emph{Assembly error (\S315(a)):} forming $\hat M_k$ from rounded products $\mathrm{fl}(\mathrm{fl}(w_if_{ia})f_{ib})$ and a reduction of maximum leaf depth~$d$ gives $|\hat M_k-M_k|\le\gamma_{d+2}H_k$ entrywise with $H_{k,ab}=\sum_iw_i|f_{ia}f_{ib}|$ and $\varepsilon_k=\mathrm{up}(\gamma_{d+2}\norm{\hat H_k}_F/(1-\gamma_{d+2}))\ge\norm{\hat M_k-M_k}_2$.
+(2)~\emph{Perturbation (\S315(b), \S317(a)--(c), \S322(a)--(b)):} with certified $J_k\ge\norm{\hat M_k^{-1}}_2$ and $\delta_k=\mathrm{up}(J_k\varepsilon_k)<1$, $(1-\delta_k)\hat M_k\preceq M_k\preceq(1+\delta_k)\hat M_k$ encloses $\log\det M_k$, $\tr(M_k^{-1})$ and $\tr(B_kM_k^{-1})$; for A sensitivities, $M_k^{-1}f=(I+\hat M_k^{-1}E)^{-1}\hat M_k^{-1}f$ yields the $(1\pm\delta_k)^{-2}$ factor, whereas for I sensitivities \S322(b) uses the $B_k$-norm reverse triangle inequality because $(1\pm\delta_k)^{-2}$ fails for non-commuting $B_k$ (counterexample $G=I$, $B=\diag(1,100)$, $M=[[1,1/10],[1/10,1]]$, $f=(1,0)$, giving $20000/9801 > 100/81$).
+(3)~\emph{Monotone combination (\S315(d), \S317(d), \S322(c)):} outward-rounded evaluation of the \S161/\S162 ratio preserves monotonicity in every enclosed quantity and fails closed to~$0$ whenever any precondition ($\delta_k<1$, $e_k<1$, $l_k>0$, Cholesky, finite values) fails.\footnote{Notation harmonization: \S315/\S317/\S322 write $K$ for the scenario count ($N$ in the main text) and $k$ for the scenario index ($j$ in the main text).}
+
+\subsection{C2.4: continuum parameter-box certificates}\label{sec:s2-box}
+\emph{Statement.} For $C^2$ features $f(x,\theta)$ on a compact parameter box $\Theta$ and finite candidates, \texttt{box\_maximin\_design} returns \texttt{lower} $\le\varrho^*_\Theta\le$ \texttt{upper}, where \texttt{lower} lower-bounds the worst-case standardized log-efficiency of the returned design over all $\theta\in\Theta$.
+\emph{Source.} \texttt{docs/P9\_GATE.md} \S175--\S176 (L5--L43), \S185 (L104--L125), \S202 (L207--L215), \S204 (L216--L225), \S231 (L284--L295), \S234--\S236 (L305--L335), \S281 (L336--L344; PR~\#1717 \texttt{b2747a89}, PR~\#1906 \texttt{95bb0908}, PR~\#1977 \texttt{861494f2}).
+\emph{Status.} Exact-arithmetic branch-and-bound proof conditional on caller-supplied Hessian bounds; evaluated in float64 without outward rounding (type~\textsf{N} over the parameter continuum, finite in candidates).
+\emph{Proof outline.} On each sub-box $B\subseteq\Theta$ with centre $\theta_0$, Taylor's theorem with the supplied metric Hessian bound (\S185, \S202, \S204, or log-parameterized \S281) bounds the deviation of $\log\det M(w,\theta)-\kappa(\theta)$ from its centre or affine linearisation over all $\theta\in B$. Taking the minimum over sub-boxes yields a valid lower bound on $\inf_{\theta\in\Theta}(\log\det M(w,\theta)-\kappa(\theta))/p$, while the finite-scenario master optimum over box centres upper-bounds $\varrho^*_\Theta$; refining the worst-gap box closes the bracket.
+
+\subsection{Proposition~4.4 and C2.5: matrix-free sensor placement certificates}\label{sec:s2-sensor}
+\emph{Statement.} For $w\in\mathcal{W}_k$, \texttt{sensor\_logdet\_bounds} encloses $\Psi(w)$ with probability $\ge 1-\delta$ (type~\textsf{P}); \texttt{sensor\_gap\_bound} and \texttt{sensor\_placement} upper-bound $\Psi^*-\Psi(w)$ deterministically in exact arithmetic (type~\textsf{N}); \texttt{sensor\_a\_certificate} lower-bounds $\Phi_A^*/\Phi_A(w)$ with probability $\ge 1-\delta$ over fresh probes (type~\textsf{P}); integer-subset loss bounds follow from $\mathbf{1}_S\in\mathcal{W}_k$ (type~\textsf{N}).
+\emph{Source.} \texttt{docs/P8\_GATE.md} \S198 (L5--L13, PR~\#1406, PR~\#1423 \texttt{bd91273f}), \S205 (L22--L29, PR~\#1470), \S209 (L37--L44, PR~\#1488), \S214 (L55--L61, PR~\#1509), \S228 (L73--L80, PR~\#1599 \texttt{ad3f0f4f}), \S229 (L81--L88, PR~\#1612).
+\emph{Status.} Exact-arithmetic inequalities for deterministic gaps and quadrature/concentration bounds; float64 evaluation without outward rounding (type~\textsf{P} for probe brackets, type~\textsf{N} for deterministic gaps and integer loss bounds).
+\emph{Proof outline.}
+(a)~\emph{D value bracket (\S198(b)--(c), \S228):} for each probe $z$, Lanczos Gauss--Radau with fixed node~$0$ lower-bounds $z^\top\log(I+H)z$ and Gauss upper-bounds it; Chebyshev ($s\ge\lceil 2/(\delta\eta^2)\rceil$) and Bernstein (\S228(b), $s=\max(1,\lceil(c+4\eta)\hat r\log(2/\delta)/\eta^2\rceil)$ with $c=4$ Gaussian, $c=16$ Rademacher) fix the probe count from deterministic spectral bounds before drawing probes.
+(b)~\emph{D gap (\S198(a),(d)):} concavity of $\Psi$ gives $\Psi^*-\Psi(w)\le\nabla\Psi(w)^\top(v-w)$, and true-residual intervals from inexact solves $Bx_i\approx u_i$ bound each gradient coordinate deterministically.
+(c)~\emph{A certificate (\S209(a)--(c), \S229):} convexity gives $\Phi_A^*\ge\Phi_A(w)-\bar\gamma_A$ via true-residual intervals; one-sided Gaussian/Rademacher Chernoff--Bernstein bounds (\S229(a)--(c)) give $\Phi_A(w)\ge Q_{\mathrm{lo}}/(1+\varepsilon)$ with probability $\ge 1-\delta$ over fresh probes.
+(d)~\emph{Integer subsets (\S205(a)--(b)):} $\mathbf{1}_S\in\mathcal{W}_k$ gives $\Psi^*_{\mathrm{int}}\le\Psi^*$; monotone submodularity of $\Psi(S)$ gives the conditional greedy upper bound $\Psi(S_g)/\alpha_k$ with $\alpha_k=1-(1-1/k)^k$.
+
+\subsection{C2.6: certificate-preserving lazy sensitivity scans}\label{sec:s2-lazy}
+\emph{Statement.} For pairwise Frank--Wolfe (A, I) and active-set maximin (D, A, I), multiplying cached candidate sensitivities by step factors $\rho_h$ yields an upper envelope that never skips a true maximiser in exact arithmetic and preserves the full-scan maximum under conditional binary64 margins.
+\emph{Source.} \texttt{docs/P5\_GATE.md} \S304 (L217--L225, PR~\#2168 \texttt{54269a54}), \S307 (L226--L233, PR~\#2199 \texttt{5291bf80}), \S314 (L234--L241, PR~\#2214 \texttt{efbdb8eb}), \S319 (L242--L251, PR~\#2245 \texttt{6686853b}), \S321 (L252--L258, PR~\#2290 \texttt{fb47992a}); \texttt{docs/P3\_GATE.md} \S306 (L272--L280, PR~\#2152 \texttt{291f4632}), \S310--\S311 (L290--L308, PR~\#2187 \texttt{31775e4f}), \S324 (L344--L351).
+\emph{Status.} Exact-arithmetic skip inequality; binary64 skip rule conditional on classical kernel error bounds (\S307) or a-posteriori residual/SVD/SPD tests (\S311, \S319, \S321, \S324, type~\textsf{F} conditional); final returned \texttt{efficiency\_bound} is computed by a full float64 scan (type~\textsf{N}, \textsf{S}).
+\emph{Proof (transcribed from \S304(a),(c) and \S314(a)).}
+Let $M,N\succ0$ be consecutive information matrices. For A ($B=I_p$), $N^{-1}f=(N^{-1}M)(M^{-1}f)$ gives $\norm{N^{-1}f}^2\le\norm{N^{-1}M}_2^2\norm{M^{-1}f}^2$, so $\rho_A=\norm{N^{-1}M}_2^2$ is sharp over $f\ne0$. For I ($B=CC^\top\succ0$), setting $y=C^\top M^{-1}f$ gives $s_I(N;f)=\norm{C^\top N^{-1}M C^{-\top}y}^2\le\norm{C^\top N^{-1}MC^{-\top}}_2^2 s_I(M;f)$, defining the sharp factor $\rho_I$. For D, with $M=L_cL_c^\top$ and $C=L_c^{-1}NL_c^{-\top}$, $\rho_D=1/\lambda_{\min}(C)$ satisfies $f^\top N^{-1}f\le\rho_D f^\top M^{-1}f$. By induction, $s_i(w_t)\le s_i(w_{t_i})\prod_{h=t_i+1}^t\rho_h$; evaluating every candidate whose bound is $\ge$ the incumbent maximum guarantees the exact maximiser is never skipped. Binary64 outward-rounded factors (\S307(c), \S311(d), \S319(d), \S321(b), \S324(a)--(c)) inflate the envelope and deflate the incumbent so the computed full-scan maximum is preserved, failing closed to a full scan on any rejected residual or SPD test.
+
+\subsection{Remark~4.5: scope of the certification claim}\label{sec:s2-remark}
+\emph{Statement.} Table~1 of the main text fixes the bounded quantity, reference set, type and conditions for every entry point used in the paper; other exported certificate-bearing functions follow their respective gate sections, while \texttt{gradient\_design} returns no optimality certificate.
+\emph{Source.} \texttt{tests/api\_return\_keys.json} (frozen by \#1072), \texttt{src/torchoed/solvers/gradient.py} (PR~\#1281), and Section~4 of the main text.
+\emph{Status.} Software-contract specification; no proof required beyond the individual gate sections cited in Table~1 of the main text.
+
+\subsection{C3.2 and Example~5.1: derivatives of optimal designs in three regimes}\label{sec:s2-diff}
+\emph{Statement.} For $C^1$ features $F(\theta)\in\mathbb{R}^{m\times p}$ ($\operatorname{rank}F=p$), D-, A- and I-optimal designs fall into three regimes: (i)~smooth support with strict complementarity and independent $\{A_i\}_{i\in S_+}$, giving a $C^1$ implicit derivative; (ii)~lost support point ($S_+\subsetneq S_0$) with independent $\{A_i\}_{i\in S_0}$, giving a unique one-sided derivative via a strictly convex QP; (iii)~dependent equality set, where no directional derivative need exist. Entropic layers ($\tau>0$) are globally $C^1$ with regularization bounds $m^{-\tau/p}$ (D) and $\tau\log m$ (A/I) at the exact regularised optimum.
+\emph{Source.} \texttt{docs/P12\_GATE.md} \S248 (L5--L14, PR~\#1731 \texttt{9a33efff}, erratum~(e) PR~\#2431 \texttt{c0766b50}), \S249 (L15--L24, PR~\#1741 \texttt{6fe695e1}), \S251 (L34--L41, PR~\#1798 \texttt{5f5a5433}), \S252 (L25--L33, PR~\#1776 \texttt{e1a25175}, erratum~(f) PR~\#2437 \texttt{59a7fccf}), \S255 (L42--L51, PR~\#1827 \texttt{bbcd6d4b}), \S275 (L52--L58, PR~\#1928 \texttt{331b6764}), \S278 (L59--L65, PR~\#1957 \texttt{6228eff8}).
+\emph{Status.} Exact-arithmetic proofs for all three regimes, the counterexample, Example~5.1, and the support-uniqueness test; float64 evaluation without outward rounding (type~\textsf{N}; \texttt{d\_optimal\_directional} returns no certificate).
+
+\emph{Proof of the regime-(iii) counterexample (transcribed from \S275(a)).}
+Let $p=2$, $f_1=e_1$, $f_2=e_2$, and $f_3(t)=(1+h(t))e_1+te_2$ with $h(t)=t^2\sin(\log|t|)$ and $h(0)=0$, which are $C^1$ at $t=0$ with $\dot f_3(0)=e_2$. At $t=0$, $f_3(0)=f_1$, so $A_3=A_1$ (dependent equality set), $M^*(0)=I_2/2$, and optimal weights are non-unique. Setting $s=w_1+w_3$, $z=w_3$ and $a=1+h(t)$, direct expansion gives
+\[
+  \det M(w)=(1-s)\bigl(s+z(a^2-1)\bigr)+t^2z(s-z).
+\]
+For $t\ne0$, maximizing over $z\in[0,s]$ yields $z=\operatorname{clip}\bigl((s+(1-s)(a^2-1)/t^2)/2,\,0,\,s\bigr)$ while $s\to 1/2$ as $t\downarrow0$. Since $(a^2-1)/t^2 = 2\sin(\log|t|)+t^2\sin^2(\log|t|)$, along $t_n\downarrow0$ with $\sin(\log t_n)=1$ one gets $z\to 1/2$ and $M^*_{12}(t_n)/t_n = az\to 1/2$, whereas along $t'_n\downarrow0$ with $\sin(\log t'_n)=-1$ one gets $z\to 0$ and $M^*_{12}(t'_n)/t'_n\to 0$. Hence $M^*(t)$ has no directional derivative at $t=0$, and no rule using only $\dot f_i(0)$ can return one.
+
+\emph{Proof of Example~5.1 (transcribed from \S275(b) and \S278(b)).}
+Let $p=2$, $f_1=e_1$, $f_2=e_2$, $f_3(t)=(1+t)(e_1+e_2)/\sqrt2$, and $c=(1+t)^2$. By coordinate-swap symmetry and uniqueness of $M^*$, the optimum has $w_1=w_2=(1-z)/2$ and $w_3=z\in[0,1]$, giving $M^*_{11}=M^*_{22}=(1+(c-1)z)/2$, $M^*_{12}=cz/2$, and $\det M=(1-z)(1+(2c-1)z)/4$. Maximizing over $z\in[0,1]$ yields $z=0$ for $c\le 1$ ($-2\le t\le 0$) and $z=(c-1)/(2c-1)$ for $c>1$. At $t=1/10$, $c=121/100$, so $z=21/142$, $M^*_{11}=14641/28400$, $M^*_{12}=2541/28400$, $\mathrm{d}z/\mathrm{d}t=2(1+t)/(2c-1)^2=5500/5041$, $\mathrm{d}M^*_{11}/\mathrm{d}t=27951/100820$, and $\mathrm{d}M^*_{12}/\mathrm{d}t=82951/100820$. At $t=0$, $w^*=(1/2,1/2,0)$ is unique, $d=(2,2,2)$, and $\{A_1,A_2,A_3\}$ is linearly independent in $\mathrm{Sym}(2)$, so regime~(ii) holds: \S278(a) gives $H=[[4,0,2],[0,4,2],[2,2,4]]$ and $b=\pm(0,0,4)$, whose QP minimiser is $\dot w=(-1,-1,2)$, $\dot M=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ for $+\dot f_3$ and $\dot w=0$, $\dot M=0$ for $-\dot f_3$.
+
+\emph{Proof references for regimes~(i)--(ii) and entropic layers.}
+The bordered KKT system and finite-gap support/uniqueness test (requiring full column rank $|S|\le p(p+1)/2$, erratum~\S248(e)) are proved in \texttt{docs/P12\_GATE.md} \S248(a),(c),(e) (L7--L14) and for A/I in \S252(a)--(c),(f) (L27--L33). The QP formulation of regime~(ii) and its adjoint are in \S278(a)--(d) (L61--L65). Well-posedness, Woodbury adjoints and $\tau\log m$ regularization bounds for entropic layers are in \S249(a)--(d) (L17--L20) and \S255(a)--(d) (L44--L47); the CG adjoint spectrum and stopping indicator $E_{\mathrm{grad}}$ are in \S251(a)--(e) (L36--L40).\footnote{Notation harmonization: \S248/\S252 write $B=M^{*-1}$ ($M^{*-1}$ in the main text) and $W$ for the A/I moment matrix ($B$ in Section~4 of the main text, $W$ in Section~5).}
+
+\subsection{C3.3: gradient-trained adaptive Bayesian design}\label{sec:s2-policy}
+\emph{Statement.} \texttt{spce\_policy\_design} optimises the pathwise gradient of the sPCE lower bound on total EIG; \texttt{policy\_eig\_bounds} evaluates Monte Carlo estimates of the sPCE lower-bound and sNMC upper-bound expectations with standard errors.
+\emph{Source.} Classical variational/contrastive EIG bounds (E5,~\cite{foster2019variational,foster2021deep,rainforth2024modern}); \texttt{docs/P7\_GATE.md} \S196 (L23--L30, PR~\#1398) and \S199 (L31--L39, PR~\#1407).
+\emph{Status.} Exact-arithmetic expectation inequalities; reported values are float64 Monte Carlo estimates with standard errors (no certificate type of Section~4 applies).
+
+\subsection{C3.4: grid-free continuous design and Bernstein enclosure}\label{sec:s2-continuous}
+\emph{Statement.} For the full quadratic model on $\mathcal{X}=[-1,1]^k$, if $U_L\ge\max_{x\in\mathcal{X}}P(x)$ is the maximum tensor Bernstein coefficient at subdivision depth~$L$, then $\mathrm{eff}_D\ge p/U_L$ and $\mathrm{eff}_B\ge\tr(BM^{-1})/U_L$ over all probability measures on $\mathcal{X}$; the vertex-direction optimiser with exact line search converges to the continuum optimum for D and for A/I with $B\succ0$.
+\emph{Source.} \texttt{docs/P4\_GATE.md} \S166 (L5--L29, PR~\#1001) and \S168 (L54--L74, PR~\#1016).
+\emph{Status.} Exact-arithmetic proof (\textsf{X} with rational $Q$ and boxes); float64 evaluation without outward rounding (type~\textsf{N}).
+\emph{Proof (transcribed from \S166 and \S168).}
+For any probability measure $\nu$ on $\mathcal{X}$ with $M_\nu\succ0$, eigenvalue AM--GM gives $\det(M_\nu)/\det(M)\le(\tr(M^{-1}M_\nu)/p)^p=(\int P\,\mathrm{d}\nu/p)^p\le(U_L/p)^p$ for D; for A/I, convexity of $\tr(BN^{-1})$ with gradient $-N^{-1}BN^{-1}$ at $tM$ ($t>0$) gives $C_\nu\ge 2C/t-\int P\,\mathrm{d}\nu/t^2\ge 2C/t-U_L/t^2$, whose maximum at $t=U_L/C$ yields $C_\nu\ge C^2/U_L$. Mapping $x=-1+2z$ ($z\in[0,1]^k$) writes the degree-$2q$ polynomial $P$ in the tensor Bernstein basis of coordinate degree $n=2q$; nonnegativity and partition of unity of Bernstein polynomials imply $\max_j b_j\ge\max_{\mathcal{X}}P$. Midpoint de Casteljau subdivision forms every child coefficient as a convex combination of parent coefficients, so $U_L$ is nonincreasing and $U_L\downarrow\max_{\mathcal{X}}P$ at rate $O(2^{-L})$. For the vertex step $M_\alpha=(1-\alpha)M+\alpha vv^\top$ with $v=f(x^+)$, $d=v^\top M^{-1}v$, $h=v^\top M^{-1}BM^{-1}v$: $\det M_\alpha=\det M(1-\alpha)^{p-1}(1+\alpha(d-1))$ is uniquely maximised at $\alpha=(d-p)/(p(d-1))$ when $d>p$, and $C_\alpha=(1+t)(C-th/(1+td))$ ($t=\alpha/(1-\alpha)$) is strictly convex with unique positive root when $h>C$ and $B\succ0$. Monotone iterates stay uniformly SPD ($\lambda_{\min}\ge\det M_0/R^{p-1}$ for D, $\lambda_{\min}(B)/C_0$ for A/I), so vanishing oracle error $U_L-P(x^+)\to 0$ implies convergence to the continuum optimum.
+
+\section{Reproducibility}\label{sec:s3}
+
+Tables~\ref{tab:s3-repro} and~\ref{tab:s3-repro-2} map every numerical result in the main text to its certificate type, library commit, driver path and adding commit, entry point, inputs/seeds, hardware (GPU model stated per row; \texttt{paper/OUTLINE.md} U5) and stored output directory under \texttt{reports/}. Entries not recorded in the corresponding \texttt{summary.md}/\texttt{README.md} are marked \emph{not recorded}.
+
+\begin{table}[t]
+\centering
+\caption{Reproducibility ledger (Part~1: Certification and Differentiability) at cut-off \texttt{915e75da}. ``Lib.~SHA'' is the library commit recorded by the run; ``Driver (added)'' is the driver path and the merged commit that added it.}\label{tab:s3-repro}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.09\textwidth} >{\raggedright\arraybackslash}p{0.06\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Result & Type & Lib.~SHA & Driver (added) & Entry point, inputs \& seeds & Hardware & Output dir.\\
+\midrule
+C2.1 refs & \textsf{N}, \textsf{S} & not recorded & \path{reports/w21-optimaldesign-refs/run.py} (\texttt{ce42f7af}) & \path{approximate_design}, P1--P4 vs \path{od_REX}; deterministic & R 4.5.2 CI + CPU & \path{reports/w21-optimaldesign-refs/}\\
+C2.1 cat. & \textsf{N}, \textsf{S} & \texttt{4e58ce91}, \texttt{2489c252} & \path{reports/i1-catalogue-grid-r/run.py} (\texttt{ce3bca35}), \path{reports/i1-catalogue-grid-r-tmax60/run.py} (\texttt{78be2983}) & 99 OEDBench v1 problems vs \path{od_REX} (6\,s, 60\,s) & R 4.5.2 CI; AMD Ryzen 7 4800H & \path{reports/i1-catalogue-grid-r/}, \path{reports/i1-catalogue-grid-r-tmax60/}\\
+C2.2 round & \textsf{X}/\textsf{N}, \textsf{S} & not recorded & \path{reports/w21-optimaldesign-rounding/run.py} (\texttt{7a0c1ad3}) & \path{efficient_rounding} vs \path{od_PUK}, 5$\times$4 cases, seed 20261129 & R 4.5.2 CI + CPU & \path{reports/w21-optimaldesign-rounding/}\\
+C2.3 max.\ cert. & \textsf{F}, \textsf{S} & \texttt{58008a85}, \texttt{356141db}, \texttt{a0bdd294} & unit tests / S1-M1, S1-M2 (\path{benchmarks/s1/}) & \path{maximin_design} (\texttt{interior}), \path{ratio_bound_certified} & AMD Ryzen 7 4800H (1T) & PR \#2200, \#2231, \#2264\\
+C2.4 box & \textsf{N} & \texttt{861494f2} & \path{reports/p9-box-log/run.py} (\texttt{861494f2}) & \path{box_maximin_design} (\S281 log), 6 MM/Exp boxes & AMD Ryzen 7 4800H & \path{reports/p9-box-log/}\\
+C3.1 local & \textsf{N}, \textsf{S} & \texttt{44ffd64d} & \path{reports/w22-local-mm/score.py} (\texttt{d9f6bdc9}), \path{reports/w22-local-logistic/score.py} (\texttt{94e8fe62}) & \path{jacobian_features} + \path{approximate_design}; MM seed 0, ICAOD seed 1 & AMD Ryzen 7 4800H (1T) & \path{reports/w22-local-mm/}, \path{reports/w22-local-logistic/}\\
+\S5 Ex.~5.1 & \textsf{N} & \texttt{331b6764}, \texttt{6228eff8} & \path{tests/test_d_layer_degenerate_275.py}, \path{tests/test_d_directional_278.py} & \path{d_optimal_layer}, \path{d_optimal_directional}; deterministic & CPU float64 (CI) & PR \#1928, \#1957\\
+\S5 plumb. & \textsf{N} & \texttt{0d780b8a} & \path{examples/p12_design_layer.py} (\texttt{0d780b8a}) & \path{d_optimal_layer} scale demo, $x=0.7$, $\theta\in\{0.5,2\}$ & AMD Ryzen 7 4800H (1T) & PR \#1734\\
+\S5 CG adj. & \textsf{N} & \texttt{5f5a5433} & PR~\#1798 benchmark (not in \path{reports/}) & \path{entropic_d_layer} (\texttt{cg}), $m\in\{10^4,10^5\}$, $p\in\{10,20,30\}$, $\tau=0.1$ & AMD Ryzen 7 4800H (8T) & PR \#1798\\
+C3.3 DAD & --- & \texttt{69939bf0} & \path{reports/p7-dad-location-3/driver.py} (\texttt{69939bf0}) & \path{spce_policy_design}, $K=2,T=30$, stage seeds 1,2,3; $L=5\times10^5$, 2048 rollouts & Tesla T4 (4k steps) + NVIDIA L4 & \path{reports/p7-dad-location-3/}\\
+C3.4 cont. & \textsf{N} & \texttt{f979f5fb}, \texttt{642f6013} & \path{benchmarks/oedbench/run.py} (\texttt{a29ae77c}) & \path{continuous_design} (15 cube $k\le5$), \path{ball_certificate} (ball cat.) & AMD Ryzen 7 4800H (1T/8T) & \path{reports/i1-oedbench-continuous/}, \path{reports/i1-catalogue-ball-cert/}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Reproducibility ledger (Part~2: Scalability, Applications and Validation) at cut-off \texttt{915e75da}. Every \texttt{reports/} path and SHA resolves at the cut-off.}\label{tab:s3-repro-2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.09\textwidth} >{\raggedright\arraybackslash}p{0.06\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Result & Type & Lib.~SHA & Driver (added) & Entry point, inputs \& seeds & Hardware & Output dir.\\
+\midrule
+C4.1 lazy & \textsf{N}, \textsf{S} (\textsf{F} env.) & \texttt{54269a54}, \texttt{5291bf80}, \texttt{fb47992a}, \texttt{9999c164}, \texttt{291f4632} & \path{benchmarks/s1/cases.py} (frozen S1-A2, A3, M2) & \path{approximate_design} (\texttt{pairwise}), \path{maximin_design} (\texttt{screen=True}) & AMD Ryzen 7 4800H (1T); Xeon 2.10\,GHz & PR \#2168, \#2199, \#2290, \#2320, \#2152\\
+C4.2 curves & \textsf{N}, \textsf{S} & \texttt{d0fe995d} & \path{reports/p5-approx-curves-gpu/bench.py} (\texttt{4e4d6328}, drv \texttt{a3454e08}) & \path{approximate_design} D/A, away/pairwise, $p=10$, $m\in\{10^4,10^5,10^6\}$, seeds 0--4 & NVIDIA A100-SXM4-40GB vs 12T Xeon & \path{reports/p5-approx-curves-gpu/}\\
+C4.3 max.\ $10^6$ & \textsf{N}, \textsf{S} & \texttt{bdfca93b}, \texttt{f594efea} & \path{reports/p3-maximin-million-cuda/run.py} (\texttt{8b829a54}), \path{reports/s1-certified-lazy-gpu/run.py} (\texttt{477172fa}) & \path{maximin_design} S1-M2 ($m=10^6+1$, 60 scen., $p=2$) & Tesla T4 vs 1T CPU (same VM) & \path{reports/p3-maximin-million-cuda/}, \path{reports/s1-certified-lazy-gpu/}\\
+C4.4 / A2 & \textsf{P}, \textsf{N} & \texttt{86635789} & \path{reports/p8-sensor-1e6/run.py} (\texttt{82972174}) & \path{sensor_*}, $N\in\{40,1000\}$, $m=200$, $k=20$, $\delta=0.05$, probe seed 0 & Tesla T4 (float64, torch 2.14.1+cu130) & \path{reports/p8-sensor-1e6/}\\
+C4.5 neg. & \textsf{N}, \textsf{S} & \texttt{4b97ea17}, \texttt{f5028eba}, \texttt{c6e5d536}, \texttt{91817f4c} & \path{reports/w22-prior-cuda/bench.py} (\texttt{fc545c87}), \path{reports/s1-warm-locals-cuda/run.py} (\texttt{68b732d7}), \path{reports/s1-baseline-cuda/run.py} (\texttt{e81c523a}) & bootstrap (seeds 0--4), shared-prior, S1-M2 warm/float32, away/mult f32 & Tesla T4 vs CPU; AMD Ryzen 7 4800H & \path{reports/w19-bootstrap-gpu/}, \path{reports/w22-prior-cuda/}, \path{reports/s1-warm-locals-cuda/}, \path{reports/s1-baseline-cuda/}, \path{reports/p11-float32-away/}, \path{reports/p11-float32-multiplicative/}\\
+A1 maximin & \textsf{N}, \textsf{S} & \texttt{cdece294}, \texttt{95bb0908}, \texttt{28b3beca} & PR~\#1905, \#1906, \#1662 scripts & \path{maximin_design}, \path{box_maximin_design}, ICAOD seed 1 (6 intervals) & AMD Ryzen 7 4800H (1T); R 4.5.2 CI & \path{reports/p9-icaod-mm/}, PR \#1905, \#1906\\
+A3 fronts & \textsf{N}, \textsf{S} & \texttt{18709aa2}, \texttt{90d1eeb7} & \path{tests/test_compound_run_counts_271.py} (\texttt{90d1eeb7}) & \path{torchoed.solvers.compound} D--A, cost, integer fronts; deterministic & AMD Ryzen 7 4800H & PR \#1830, \#1904\\
+A4 causal & \textsf{S} & \texttt{2d2fe358} & \path{examples/p16_effect_workflow.py} (\texttt{2d2fe358}) & 3-stage \path{budgeted_allocation}, C1--C3, 1000 replicates & AMD Ryzen 7 4800H & \path{reports/p16-effect-workflow/}\\
+A5 select & --- & \texttt{b37ba0a0}, \texttt{82ffe6eb} & \path{benchmarks/p14/run.py} (\texttt{9b63388d}) & \path{select_subset_groups}, \path{select_subset}, seeds 0--4, $k\in\{500,2000\}$ & AMD Ryzen 7 4800H & \path{reports/s-rq1-stratified/}, PR \#2313\\
+V1 oracles & \textsf{N} & per row & \path{.github/workflows/r-oracle.yml}, \path{tools/r_packages.txt} & 75 ledger rows in \path{docs/TECH_REPORT.md} & R 4.5.2 CI (R 4.6.1 early) + CPU & \path{reports/p8-poped-fo/}, \path{reports/p8-poped-design/}, \path{reports/p4-idefix-cea/}, \path{reports/w12-published/}\\
+V2 heldout & \textsf{N}/\textsf{X} & per week & \path{reports/w<N>-heldout/run.py} (e.g.\ \texttt{4c9fb316}, \texttt{c7a300a3}) & H1--H72 frozen in \path{docs/WEEK_GOAL.md}, run once as-is & CPU float64 & \path{reports/w25-heldout/}, \path{reports/w26-heldout/}, \path{docs/TECH_REPORT.md}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Generic verification commands.}
+In a clean checkout of the cut-off commit \texttt{915e75da} (with Python~3.11+ and PyTorch~2.2+):
+\begin{verbatim}
+pip install -e ".[test]"
+pytest -q
+\end{verbatim}
+External R reference values are regenerated only via the manually dispatched GitHub Actions workflow \texttt{.github/workflows/r-oracle.yml} (R~4.5.2 with versions pinned in \texttt{tools/r\_packages.txt}).
+
+\section{Supporting and negative results}\label{sec:s4}
+
+\subsection{Supplement-only studies (\texttt{paper/OUTLINE.md} \S7)}\label{sec:s4-studies}
+
+\paragraph{DRO value of sample information (P13).}
+\emph{Question:} How tightly can TorchOED bracket expected value of sample information (EVSI) under total-variation (TV) and KL ambiguity sets?
+\emph{Result:} \texttt{evsi} (\S254, PR~\#1793 \texttt{fc323bcf}), \texttt{gaussian\_evsi} (\S256, PR~\#1858 \texttt{9146f734}; deterministic $J\ge 3$ at rank~$\le 2$, \S283, PR~\#1996 \texttt{43784049}) and \texttt{robust\_evsi} (\S261, PR~\#1815 \texttt{c1570d19}) achieve TV LP brackets $\le 4.7\times 10^{-9}$ across 300 instances (PR~\#1891 \texttt{c49bdca4}; all 30 TV rows converge in $\le 27$ iterations with best-bracket tracking, PR~\#1955 \texttt{a9f2df30}) and KL interior-point median bracket width $7\times 10^{-10}$ across 300 instances (PR~\#1910 \texttt{33a18a8b}), type~\textsf{N}, \textsf{S}; on the P13-C3 pricing example, EVSI gains $1.4\%$ over EIG without cost and $59\%$ of net value at $k=0.1$ (PR~\#1886 \texttt{b325a710}), and the best net experiment changes in 3/4 ambiguity sets across 60 refreshed rows (PR~\#1930 \texttt{784458e7}).
+\emph{Limitation:} Brackets are finite-surrogate numerical bounds (type~\textsf{N}, \textsf{S}) on discrete outcome/prior models; earlier subgradient runs stopped at \texttt{max\_iter} with loose brackets (PR~\#1831 \texttt{b1686a5f}).
+\emph{Pointer:} \texttt{docs/CAPABILITY\_MATRIX.md} (P13 row) and \texttt{docs/P13\_GATE.md}.
+
+\paragraph{Quantum measurement design (P17).}
+\emph{Question:} Can TorchOED certify finite-shot and worst-case measurement allocations for noisy single- and two-qubit tomography?
+\emph{Result:} \texttt{torchoed.quantum} (\S269--\S270, PR~\#1862 \texttt{3978341f}, PR~\#1880 \texttt{ad6804f3}) and shared interior-point search converge on 20/20 worst-case instances in $\le 7$ iterations versus 6/20 previously (PR~\#1926 \texttt{32722717}); exact finite-shot Bayes-risk intervals (\S274, PR~\#1949 \texttt{6bf7306c}, type~\textsf{X}/\textsf{N}) show gains over uniform allocation of $0.0006\%$, $0.030\%$ and $0.047\%$ at $N=30, 300, 3000$; under realistic channel and readout noise, robust allocation achieves worst-case gains of $0.32\%$--$3.15\%$ over uniform (average up to $6.78\%$), while nominal designs underperform uniform in the worst case at every tilt level (PR~\#1951 \texttt{ca4353c3}, type~\textsf{N}, \textsf{S}).
+\emph{Limitation:} Simulator-only Pauli POVM models; no hardware quantum experiment.
+\emph{Pointer:} \texttt{docs/CAPABILITY\_MATRIX.md} (P17 row) and \texttt{report/L12/main.pdf}.
+
+\paragraph{Dynamical-system input and sampling design (P8 \S211--\S247).}
+\emph{Question:} Can approximate-design certificates extend to continuous-time ODE sampling times and frequency-domain input spectra for SISO output-error models?
+\emph{Result:} \texttt{sampling\_time\_design} (\S203, PR~\#1455) matches 4/6 nominal theophylline targets (\S233, PR~\#1652, \texttt{reports/p8-theophylline/}, type~\textsf{N}); \texttt{input\_spectrum\_design} (\S211 D, PR~\#1507; \S217 L/c, PR~\#1547) and continuum refinement \texttt{input\_spectrum\_refine} (\S244--\S245, PR~\#1689, PR~\#1699; singular c-optimal \S247, PR~\#1732 \texttt{64f022fd}) recover the two-atom second-order OE reference weights ($1/2$ to $10^{-5}$) with continuum efficiency bound $\ge 1-10^{-12}$ (type~\textsf{N}; \texttt{reports/p8-input-oe2/}, PR~\#1681).
+\emph{Limitation:} Local (nominal-parameter) linearised Fisher information only; unregularized L/c Frank--Wolfe has no global convergence proof (\S217(e)).
+\emph{Pointer:} \texttt{docs/P8\_GATE.md} \S203, \S211, \S217, \S233, \S242--\S247 and \texttt{docs/CAPABILITY\_MATRIX.md} (P8 row).
+
+\paragraph{Experimentation-platform tools (P10).}
+\emph{Question:} Do TorchOED's power, group-sequential, always-valid, k-DPP and evaluation-set primitives match established R references?
+\emph{Result:} \texttt{power\_means}/\texttt{power\_proportions} match R \texttt{pwr} 1.3-0 on 6/6 cases (PR~\#1566, \texttt{reports/p10-pwr/}); \texttt{group\_sequential\_bounds} matches \texttt{gsDesign} 4.0.0 on 5/5 cases (PR~\#1535) and \texttt{group\_sequential\_futility} on 3/4 \texttt{test.type} 3/4 cases (case~(b) differs by $1.7\times 10^{-5}$ on the \texttt{gsDesign} side; PR~\#1570); \texttt{dpp\_batch} (\S222, \S230, PR~\#1565, PR~\#1618) beats random on 4/4 frozen S1--S4 cases (PR~\#1621); \texttt{evaluation\_subset}/\texttt{evaluation\_estimate} (\S238--\S239, PR~\#1676, PR~\#1683) provides design-unbiased SYG variance estimates (all type~\textsf{N}).
+\emph{Limitation:} CPU float64 only; no large-scale online A/B-platform deployment study.
+\emph{Pointer:} \texttt{docs/CAPABILITY\_MATRIX.md} (P10 row).
+
+\paragraph{Industrial DOE parity (P2).}
+\emph{Question:} How closely do TorchOED's classical industrial DOE constructors, structured exact designs and analysis tools match R references?
+\emph{Result:} Across Weeks~9--19, TorchOED matches \texttt{FrF2} 2.3-5 (22/22 catalogue, 6/6 minimum-aberration/blocked, 3/3 Plackett--Burman; PR~\#469, \#261), \texttt{rsm} 2.10.6 (7/7 CCD/BBD; PR~\#258, \#262), \texttt{mixexp} 1.2.7.1 (4/4 simplex lattice, 3/3 centroid, 2/2 constrained \texttt{Xvert} at $10^{-6}$; PR~\#321, \#572), \texttt{DoE.base} 1.2-5 (8/8 orthogonal arrays; PR~\#573), \texttt{skpr} 1.9.2 (split-split-plot SS1 \texttt{1280/63} exact, 12/12 GLM power within 4 MC SE; PR~\#473, \#472), and \texttt{lm}/\texttt{anova} (2/2 published examples at $10^{-8}$; PR~\#562, \#576), type~\textsf{N} (\textsf{X} on exact Fraction oracles).
+\emph{Limitation:} Documented gaps accepted by Scientist decision (2026-11-21, \#516): \texttt{daewr} $k=7$ DSD shape differs ($15\times 7$ vs $17\times 7$, $k\in\{21,22\}$ impossible; \texttt{reports/w10-dsd/}), \texttt{mixexp::Xvert} coordinates fail at $10^{-12}$ (single-precision R output; \texttt{reports/w11-mixref/}), and structured blocking/split-plot CUDA timing remains CPU-only.
+\emph{Pointer:} \texttt{docs/CAPABILITY\_MATRIX.md} (P2 and parity checklist).
+
+\subsection{Later P8/L05 probabilistic-certificate results (C2.5)}\label{sec:s4-p8l05}
+
+Two merged commits after the \texttt{reports/p8-sensor-1e6/} run address finite-precision loss of orthogonality in Lanczos log-det quadrature (cited in \texttt{paper/OUTLINE.md} C2.5):
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Reorthogonalised intersection (\texttt{f27bb284}, PR~\#2652).} Adds \texttt{reorth=True} to \texttt{sensor\_logdet\_bounds}, intersecting the Gauss--Radau/Gauss bracket with the \S356(b) residual-based interval under full reorthogonalisation (tested in \texttt{tests/test\_sensor\_reorth\_356.py}; type~\textsf{P}, float64 without outward rounding).
+  \item \emph{Local resolvent bracket on plain Lanczos (\texttt{401dd9b8}, PR~\#2659; \texttt{reports/p8-l05-local-resolvent-bracket/}).} Evaluates the \S361(b) local resolvent bracket intersected with plain Lanczos Radau (\texttt{L\_inter}) against reorthogonalised \texttt{R1\_inf} across 8 rows (4 bases $\times$ $\varepsilon\in\{0.5,0.1\}$, 16 probes, seed 33700; AMD Ryzen~7 4800H, Python 3.14.6, PyTorch 2.15.0+cpu, wall 529.7492\,s). Pre-registered decision: \texttt{LOCAL-GO} --- 0 component inversions, 0 pair inversions and 0 containment violations on all 8 rows at $1.0000\times$ the matvecs and $0.7173\times$--$0.9507\times$ the wall time of \texttt{R1\_inf}. \emph{Scope:} \S361(e) labels every float64 bracket \emph{conditional} (no outward rounding; rounding inflation remains parked in \texttt{[Math]} \#2646), and \texttt{L\_inter} is a research probe not wired into \texttt{sensor\_logdet\_bounds}.
+\end{enumerate}
+
+\subsection{Consolidated negative findings and held-out mismatches}\label{sec:s4-negative}
+
+Table~\ref{tab:s4-neg} collects all negative results and held-out mismatches from the main text (Section~9 L1--L6, C4.5, A5, and Section~8.2 held-out record) once each, with their pointers and without re-interpretation.
+
+\begin{table}[t]
+\centering
+\caption{Consolidated negative findings and held-out mismatches at cut-off \texttt{915e75da}.}\label{tab:s4-neg}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+ID & Category & Recorded finding & Pointer\\
+\midrule
+L1 & Surrogate scope & Type-\textsf{S} certificates bind only the finite candidate/scenario/plug-in problem; 4/6 finite maximin \path{worst_efficiency_lower} values exceed continuum $R^*_{\mathrm{ref}}$. & Main \S7.1, \S9 L1\\
+L2 & Type-\textsf{P} selection reuse & Reused probes have no pointwise coverage guarantee; low-probe diagnostic ($s=50$, $N=50$, 2\,000 reps): reused miss rate 81.15\,\% / 47.00\,\% vs fresh 10.50\,\% / 3.70\,\%. & \path{reports/p8-l05-selection-coverage/} (\texttt{f0d785aa})\\
+L3 / C4.5 & CUDA / float32 slowdowns & CUDA slower on bootstrap (0.041--0.389$\times$), shared-prior (0.410, 0.955$\times$), $m=10^4$ approx (16/20 pairs), later S1-M2 A (0.666, 0.741$\times$), warm-start locals (0.675 D, 0.655 A); float32 scan 1.01--1.23$\times$ (away 0.726$\times$, mult 0.812$\times$); CG adjoint 10--26$\times$ slower than Woodbury. & Main Table~5, \S5.2, \S6.5\\
+L4 & Grid-free cube / ball & Cube quadratic optimum already lies on $\{-1,0,1\}^k$ (0/15 gain $>10^{-9}$); ball bounds 0.151--0.180 ($k=2$--$5$, depth 3) and 0.034 ($k=6$, depth 2). & \path{reports/i1-oedbench-continuous/}, \path{reports/i1-catalogue-ball-cert/}\\
+L5 / A5 & Data selection failure & Class-quota logdet loses to stratified random 4/4 cells by 11.5--28.6\,pp (SmolLM2-135M); all-MiniLM-L6-v2 unconstrained logdet trails random by 1.01--8.39\,pp (P1 MISS 2/4). & \path{reports/s-rq1-stratified/} (\texttt{b37ba0a0}), PR~\#2313 (\texttt{82ffe6eb})\\
+L6 & \texttt{max\_iter} below target & Default FW maximin hits \texttt{max\_iter}=2000 on 6/6 intervals (2/6 meet rule); sensor A stops at \texttt{max\_iter}=2000; entropic \path{efficiency_bound} is exact-optimiser formula, not iterate bound. & Main \S5.2, \S6.4, \S7.1, \S9 L6\\
+H52 & Held-out mismatch (W19) & ToothGrowth Studio ANOVA: one row per dummy column vs R grouped terms (NO MATCH; kept un-rejudged after W20 fix). & \path{reports/w19-heldout/}, \path{docs/TECH_REPORT.md}\\
+H55--H56 & Held-out mismatch (W20) & \texttt{chickwts} / \texttt{OrchardSprays} Studio fit: deep-tail ANOVA $p$-value relative error $3.12\times 10^{-8}$ / $3.27\times 10^{-6}$ (abs.\ $\approx 2\times 10^{-17}$; NO MATCH). & \path{reports/w20-heldout/}, \path{docs/TECH_REPORT.md}\\
+H64 & Held-out mismatch (W23) & \path{maximin_design(F, "D")} stops at \texttt{max\_iter} $10^4$ with recomputed efficiency $0.99999881 < 1-10^{-6}$ (bound $0.9999667$; NO MATCH). & \path{reports/w23-heldout/summary.md}\\
+H67 & Held-out mismatch (W24) & \path{kiefer_design(F, -0.5)} stops at \texttt{max\_iter} $10^5$ with recomputed efficiency $0.9999966645 < 1-10^{-6}$ (bound $0.9999925$; NO MATCH). & \path{reports/w24-heldout/summary.md}\\
+H72 & Held-out mismatch (W26) & \path{maximin_design} (\texttt{screen=True}) certifies (\path{ratio_bound} $0.9999997936$), but fails frozen clause \texttt{screened} $\ge 1$ (\texttt{screened} $=0$; MISMATCH). & \path{reports/w26-heldout/summary.md}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Index of archived technical reports}\label{sec:s5}
+
+Table~\ref{tab:s5-reports} indexes the 13 stand-alone technical reports archived unchanged in \texttt{report/} (from \texttt{papers/} at commit \texttt{401dd9b8}, PR~\#2664 \texttt{91f69e13}; index \texttt{report/README.md}). Five reports (L03, L08, L10, L15, L16) had no \texttt{main.tex} or \texttt{main.pdf} at archive; their working focuses from \texttt{report/README.md} are listed instead. Revised journal-style versions under \texttt{report/<ID>/revised/} are separate and not part of the L18 evidence.
+
+\begin{table}[t]
+\centering
+\caption{Archived technical reports in \texttt{report/} at cut-off \texttt{915e75da}. Maturity values are copied verbatim from \texttt{report/README.md}.}\label{tab:s5-reports}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+ID & Title (from \path{report/<ID>/main.tex}) & Path & Main-text claims & Archived maturity\\
+\midrule
+L01 & Support-Certified Differentiation, Non-Differentiability, and One-Sided Sensitivity of Finite-Candidate D-Optimal Designs & \path{report/L01/main.pdf} & C3.2 & M6\\
+L02 & Spectral Bounds and A-Posteriori Gradient-Error Stopping Rules for Matrix-Free Adjoints of Entropic Optimal-Design Layers & \path{report/L02/main.pdf} & C3.2 & M6\\
+L03 & Certified mixed-precision screening (no \path{main.tex}) & not built (\path{report/L03/}) & C4.5 & M2 (proposed in \#2289)\\
+L06 & Tangent-Dual Bounds for Standardized A-Optimal Design under Continuous Parameter Uncertainty & \path{report/L06/main.pdf} & C2.4 & M5\\
+L07 & Optimality Certificates and Safe Screening for Standardized Maximin Experimental Design & \path{report/L07/main.pdf} & C2.3, C2.6, C4.1, C4.3 & M6\\
+L08 & Distributionally robust value of sample information (no \path{main.tex}) & not built (\path{report/L08/}) & none (S4 only) & M0\\
+L10 & Certified approximation of multi-objective frontiers (no \path{main.tex}) & not built (\path{report/L10/}) & A3 & M0\\
+L11 & When Loose Information Surrogates Mislead: Certified Achieved Information Ratios for Bayesian Hypothesis-Discrimination Designs under Skewed Priors & \path{report/L11/main.pdf} & none (P16 archive) & M6\\
+L12 & Exact-Arithmetic Finite-Shot Bayes-Risk Enclosures and Integer-Shot Allocation Bounds for Noisy Single-Qubit Tomography & \path{report/L12/main.pdf} & none (S4 only) & M6\\
+L13 & Finite-Budget Bayes-Risk Structure and Exact-Moment Genie Lower Bounds for Causal Effect Intervention Allocation in Linear-Gaussian SCMs & \path{report/L13/main.pdf} & A4 & M6\\
+L14 & When Information-Based Data Selection Underperforms Random Sampling on Frozen Text Embeddings & \path{report/L14/main.pdf} & A5, L5 & M6\\
+L15 & Task-aware information-optimal data selection (no \path{main.tex}) & not built (\path{report/L15/}) & none & M1\\
+L16 & Scalable information optimization on GPUs (no \path{main.tex}) & not built (\path{report/L16/}) & C4.2, C4.3, C4.5 & M2 (proposed in \#2315)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}

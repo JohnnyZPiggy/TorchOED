@@ -35,7 +35,7 @@ One set of torch primitives (information operators, criteria, certificates, solv
 | 9 | Limitations | Consolidated non-claims | L1–L6 |
 | 10 | Conclusion | Framework vs established theory; scope of a certificate; conditional differentiability; one measured scale result; main limitation | C1–C4, L1–L2 |
 | 11 | Availability | Code, tests, evidence tree, reproduction commands | — |
-| App. | Supplement | Detailed proofs (gate text), further cases, negative results, scripts; archived reports in `report/` | — |
+| App. | Supplement | S1 scope/cut-off/notation; S2 proofs and gate references; S3 reproducibility ledger; S4 supporting/negative results; S5 archived reports index (`paper/supplement.tex`, `paper/supplement.pdf`); assembled (#2701) | — |
 
 ## 3. Established background (cited, not claimed)
 

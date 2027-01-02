@@ -84,11 +84,11 @@ The new-versus-established boundary for each C row in §4–§6 is recorded in i
 
 | ID | Study | Shared thesis shown | Evidence | Status |
 |---|---|---|---|---|
-| A1 | Robust maximin design of nonlinear models | C2.3, C2.4, C4.3 | Published cases 6/6 MATCH with `method="interior"` in 3.5–6.5 s vs 249–295 s (PR #1905 `cdece294`); whole-interval box certificates 6/6 (PR #1906 `95bb0908`); ICAOD 1.0.2 2/2 MATCH (PR #1662 `28b3beca`) | SUPPORTED |
+| A1 | Robust maximin design of nonlinear models | C2.3, C2.4, C4.3 | Six reference maximin values derived in `docs/P9_GATE.md` §231(c)/§235(d) (equivalence theorem; not literature tables): finite-scenario `method="interior"` 6/6 certified and dense rescore ≥ ref − 1e-3 in 3.468–6.487 s vs 249.3–294.6 s for the default Frank–Wolfe capped at 2 000 iterations, which met the rule 2/6 (PR #1905 `cdece294`); whole-interval box brackets contain the reference 6/6 (PR #1906 `95bb0908`); ICAOD 1.0.2 reproduces the reference on 2 of the 3 Michaelis–Menten intervals (PR #1662 `28b3beca`) | SUPPORTED |
 | A2 | Sensor placement for a linear Bayesian inverse problem | C2.5, C4.4 | P8 exit 2/2 (capability matrix P8 row); [p8-sensor-1e6](../reports/p8-sensor-1e6/summary.md) | SUPPORTED |
-| A3 | Integer and multi-objective design fronts | C1, C2.2 | §262 adaptive D–A front δ = 9.86e-4 ≤ 1e-3, cost-front gap 8.44e-3 (PR #1830 `18709aa2`); §271 integer front bound (PR #1904 `90d1eeb7`) | SUPPORTED |
+| A3 | Integer and multi-objective design fronts | C1, C2.2 | `docs/P15_GATE.md` §260(a) adaptive D–A front δ = 9.86e-4 ≤ 1e-3 and §262 cost-front gap 8.44e-3 (PR #1830 `18709aa2`); §271 integer front bound, regression constants of `tests/test_compound_run_counts_271.py` (PR #1904 `90d1eeb7`); functions in `torchoed.solvers.compound`, not root exports | SUPPORTED |
 | A4 | Causal effect allocation | C1, C2 (type S) | End-to-end three-stage workflow, 1 000 replicates, coverage 0.937–0.960 (PR #1967 `2d2fe358`, [p16-effect-workflow](../reports/p16-effect-workflow/summary.md)); certified integer allocations beat random in effect squared error, z −4.9 to −7.8 (PR #1952 `e7126aa6`) | SUPPORTED |
-| A5 | Information-optimal data selection: a documented failure | Limits of the information objective | Class-quota logdet loses to stratified random on 4/4 cells ([s-rq1-stratified](../reports/s-rq1-stratified/summary.md), PR #2033 `b37ba0a0`); second backbone trails random by 1.0–8.4 pp (PR #2313 `82ffe6eb`) | SUPPORTED |
+| A5 | Information-optimal data selection: a documented failure | Limits of the information objective | Class-quota logdet loses to stratified random on 4/4 cells ([s-rq1-stratified](../reports/s-rq1-stratified/summary.md), PR #2033 `b37ba0a0`); second backbone (all-MiniLM-L6-v2, unconstrained logdet, BANKING77 and LEDGAR) trails random by 1.0–8.4 pp, pre-registered P1 MISS 2/4 (PR #2313 `82ffe6eb`) | SUPPORTED |
 
 Supplement only (not main text): DRO value of sample information (P13), quantum measurement design (P17), dynamical-system input design (P8 §211–§247), experimentation-platform tools (P10), industrial DOE parity (P2).
 
@@ -127,4 +127,4 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 
 §3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.
 
-Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), all built by `paper/main.tex`.
+Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), §7 Applications (`paper/sections/applications.tex`), all built by `paper/main.tex`.

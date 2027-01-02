@@ -56,15 +56,15 @@
   - Committed preprint build (`[preprint,12pt]`): **10 pages**.
   - Measured published-length estimate (`[final,5p,times,twocolumn]` test build outside repo): **4 pages** (concise Letter length, well within ~5–7 pp project target).
 - **File digests (exact paired build from committed `main.tex`):**
-  - `report/L12/revised/main.tex`: `b8d0b373e80007d6b95732ee817c06944c539f3109d5700b6513194920e387d9` (21,083 bytes)
-  - `report/L12/revised/main.pdf`: `c4b415407b590154d3a8f6a26b7600f58f242989479b138caf403c4714193120` (439,067 bytes, 10 pages)
+  - `report/L12/revised/main.tex`: `cf0c413bad68c33b31d709732519e7c20863d822683ce6ca1675e4e7736c0d8e` (21,148 bytes)
+  - `report/L12/revised/main.pdf`: `6ad2c670bda0cd74dd6e15fa01e868b8cf2fdf5ad620ca95a6427f1c6dfdd62d` (439,149 bytes, 10 pages)
 
 ---
 
 ## 4. Change List by Section (relative to `report/L12/submission/main.tex`)
 
 - **Abstract:** Preserved every mathematical claim, $N=1$ counterexample ($8/25 < 26/81$), $U/L \le 4.02$, and exact-arithmetic vs. float64/midpoint-quadrature distinction (191 words); explicit $\|\cdot\|_2$ norm; replaced "supplementary technical version" with "archived technical report".
-- **§1 Introduction (`sec:intro`):** Replaced `papers/L12/AUDIT.md` → `report/L12/AUDIT.md`; added one sentence stating the exact overlap with Section 4.1 (P17 paragraph) of the companion L18 framework Supplement (`paper/supplement.pdf`) and pointing to `report/L12/main.tex` Section 2.
+- **§1 Introduction (`sec:intro`):** Replaced `papers/L12/AUDIT.md` → `report/L12/AUDIT.md`; added one sentence stating the exact overlap with Section S4.1 (P17 paragraph) of the companion L18 framework Supplement (`paper/supplement.pdf`) and pointing to `report/L12/main.tex` Section 2.
 - **§2 Setting and Main Result (`sec:main`):** Promoted the inline Bloch-ball / prior / noisy-POVM / integer-allocation setup into titled Assumption 1 (`assump:qubit`, items `(a)`–`(c)`) with every symbol defined before use and a standalone non-assumptions sentence; added Definition 1 (`def:bayes-risk`); stated Theorems 1–2 (`thm:enclosure`, `thm:cert`) under Assumption 1 with `:=` definitions, explicit domains, and `"for every"` (replacing `"for any"`); structured Theorem 1's proof into labelled Steps 1–3 and resolved three symbol clashes ($C \to \Sigma_0$, $B \to K$, $D \to \Lambda$, and upright Beta function $\mathrm{B}$); in Remark 1 (`rem:integer-gap`) explicitly stated the binding §274 relaxed-$U$ scope (any continuous-relaxation reduction of $U$ over uniform is a reduction of relaxed $U$ only, never of $R$ or integer counts); in Remark 2 (`rem:scope`) added the one-line Cauchy--Schwarz reason for $U/L > 1$ and explicit scope exclusions (incl. no finite-shot multi-qubit certificate).
 - **§3 Exact Finite-Shot Examples and Supporting Numerics (`sec:example`):** Replaced `papers/L12/main.tex` → `report/L12/main.tex`; added explicit $\|\cdot\|_2$ norm and `float64` qualifier in Table 1 caption; preserved every rational and decimal value verbatim.
 - **§4 Limitations and Related Work (`sec:limitations`):** Replaced `papers/L12/main.tex` → `report/L12/main.tex` and `HUMAN_GATE.md` → `report/L12/submission/HUMAN_GATE.md`; added Elsevier placeholder paragraphs (`CRediT authorship contribution statement`, `Declaration of competing interest`, `Funding`) and `Data and code availability` with exact PR/SHA provenance pointers.

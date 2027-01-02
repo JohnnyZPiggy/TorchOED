@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             latexmk texlive-latex-extra texlive-science texlive-fonts-recommended
-      - name: Build paper/main.tex
+      - name: Build paper/main.tex and paper/supplement.tex
         shell: bash
         run: |
           set -euo pipefail
@@ -34,8 +34,16 @@ jobs:
             exit 1
           fi
           grep "Output written on" main.log
+          latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
+          if grep -E "undefined|multiply defined" supplement.log; then
+            echo "ERROR: undefined or multiply defined references in paper/supplement.tex" >&2
+            exit 1
+          fi
+          grep "Output written on" supplement.log
       - uses: actions/upload-artifact@v4
         with:
           name: L18-main-${{ github.sha }}
-          path: paper/main.pdf
+          path: |
+            paper/main.pdf
+            paper/supplement.pdf
           if-no-files-found: error

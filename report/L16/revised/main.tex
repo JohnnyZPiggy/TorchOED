@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\emergencystretch=2em
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+
+\title{Scalable Certified Optimal Experimental Design on Commodity GPUs: Phase-Split Profiling, Where GPUs Lose, and Consolidation Audit}
+\author{[HUMAN: Author Names and Affiliations]}
+\date{[HUMAN: Date --- Internal Technical Draft, Not for Submission]}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consolidate the merged GPU and same-host CPU evidence for million-candidate ($m = 10^6$) certified approximate and finite-scenario standardized maximin optimal experimental design (OED) in pure PyTorch float64 arithmetic. On an NVIDIA Tesla~T4 (driver \texttt{580.82.07}, Python \texttt{3.13.18}, PyTorch \texttt{2.14.1+cu130}, CUDA \texttt{13.0}), active-set maximin D- and A-optimality at $m = 1\,000\,001$ ($K = 60$, $p = 2$) certify to $\texttt{ratio\_bound} \ge 1 - 10^{-6}$, and certified \S311 lazy screening cuts S1-M2 D wall time to $12.781\text{\,s}$ on CUDA versus $28.870\text{\,s}$ on 1-thread CPU ($0.669\times$ vs.\ unscreened CUDA). Crucially, GPUs do not win uniformly: on S1-M2 A, CUDA ($82.685\text{\,s}$) is slower than same-host 1-thread CPU ($55.072\text{\,s}$) because 60 sequential per-scenario local solves consume $59.428\text{\,s}$ ($71.6\%$ of $83.026\text{\,s}$ wall time); warm-starting active-set sub-solves reduces \texttt{solve\_sub} from $16.160\text{\,s}$ to $6.010\text{\,s}$ ($0.372\times$, iterations $181 \to 70$), while \S324 lazy I screening on S1-M2 CPU misses its $0.8\times$ target ($0.941\times$, $220.590\text{\,s}$ vs.\ $234.538\text{\,s}$), and float32 away-step D is $1.290$--$1.991\times$ slower than float64 on T4. Because \texttt{docs/PAPER\_PIPELINE.md} consolidates L16 into L07 and every candidate claim (H1--H3) is already carried by \texttt{report/L07/revised/main.tex} and L18 \texttt{paper/main.pdf} (\S6.2--\S6.4, \S6.6), this draft is recorded as \textbf{BLOCKED-with-draft}.
+\end{abstract}
+
+\noindent\textbf{Keywords:} optimal experimental design; GPU computing; phase-split profiling; maximin design; optimality certificates.
+
+\section{Introduction and Standalone Blocker}\label{sec:intro}
+
+\paragraph{Standalone blocker status.}
+This document is a compact \emph{Statistics and Computing}-style technical report (compiled with portable \texttt{article.cls} as \texttt{sn-jnl.cls} is not installed locally) synthesized strictly from merged repository evidence, with outcome \textbf{BLOCKED-with-draft}. Two concrete blockers prevent a defensible standalone submission: (i)~\texttt{docs/PAPER\_PIPELINE.md} explicitly consolidates L16 into L07 (``absorbs the L16 GPU evidence as one subsection''; ``L03 and L16 remain consolidated into L07''), and all three candidate claims in \texttt{report/L16/README.md} (H1 million-candidate certified solves, H2 where GPUs help and lose, H3 frozen S1 benchmark) are already carried in \texttt{report/L07/revised/main.tex} and the companion flagship L18; and (ii)~the remaining unabsorbed engineering detail (T4 phase-split profiles and warm-start ablations) covers only one GPU model (Tesla~T4) per S1 run (no L4/A100/H100 or multi-GPU scaling), includes a missed target on S1-M2 CPU I lazy screening ($0.941\times$ vs.\ $\le 0.8\times$, PR~\#2314), and has no external solver baseline (such as \texttt{OptimalDesign} \texttt{od\_REX} or SOCP) on smaller $m$. % src: report/L16/README.md@L51-L55; docs/PAPER_PIPELINE.md@L30-L32
+
+\paragraph{Companion-manuscript overlap.}
+In \path{report/L07/revised/main.tex} (merged \texttt{ad8a5f10}), Table~2 and the surrounding text already report the certified S1-M2 GPU/CPU screening and lazy-scan ratios ($0.669\times$ CUDA D, $0.754\times$ CPU D, $0.927\times$ CUDA A, $0.834\times$ CPU A), deferring additional GPU and float32 solver-engineering studies to \path{report/L07/main.tex} Appendix~C. In the companion flagship \texttt{paper/main.pdf} and Supplement \texttt{paper/supplement.pdf}, Section~6.2 (Table~2), Section~6.3 (Table~3: A100 vs.\ 12-thread Xeon approximate D/A to $m = 10^6$), Section~6.4 (Table~4: Tesla~T4 vs.\ 1-thread CPU S1-M2 maximin D/A historical and lazy-screened runs), Section~6.6 (Table~6: negative GPU/CPU and warm-start results), and Sections~S2.6 and~S3 already present the million-candidate certified solves, the negative GPU-vs-CPU regimes, and the frozen S1 benchmark. % src: report/L07/revised/main.tex@L54,L329; paper/sections/scalability.tex@L22-L96,L130-L151; paper/supplement.tex@L101-L106,L180-L185
+
+\paragraph{Literature context.}
+Large-scale first-order and exchange algorithms for approximate optimal design---modified Frank--Wolfe and minimum-volume enclosing ellipsoids \cite{ahipasaoglu2008linear,todd2007khachiyan,todd2016minimum,lacostejulien2015global}, multiplicative updates \cite{silvey1978algorithm,yu2010monotonic}, alternating support exchange \cite{yang2013optimal}, and randomized exchange (\texttt{REX}) \cite{harman2020randomized}---together with SOCP/MISOCP and convex sensor-selection formulations \cite{sagnol2011computing,sagnol2015computing,joshi2009sensor} and safe support-point elimination \cite{harman2007improvements}, target CPU solvers or exact/asymptotic convergence without commodity-GPU phase-split profiling. Data-selection and coreset methods \cite{bachem2017practical,mirzasoleiman2020coresets,killamsetty2021gradmatch} do not compute float64 equivalence-theorem OED certificates or GPU-specific OED kernels. The narrow systems record consolidated here documents both positive and negative GPU regimes on frozen S1 cases. % src: report/L16/AUDIT.md@L15-L29,L44-L47
+
+\section{Setting, Frozen S1 Benchmark, and Hardware Protocol}\label{sec:protocol}
+
+\begin{assumption}[Frozen S1 solver-level benchmark and hardware protocol]\label{assump:s1}
+Fix integers $p \ge 1$, $m \ge p$, and $K \ge 1$, with candidate matrices $F_k \in \R^{m \times p}$ ($k \in \{1,\dots,K\}$) of full column rank and simplex weights $w \in \Delta_m := \{v \in \R_{\ge 0}^m : \sum_{i=1}^m v_i = 1\}$. Benchmark inputs are defined in \path{benchmarks/s1/cases.py} (PR~\#2097, \texttt{08cc2f5e}): approximate-design Gaussian cases S1-A1/A2/A3 ($m \in \{10^4, 10^5, 10^6\}$, $p=10$) and finite-scenario exponential-decay maximin cases S1-M1/M2 ($m \in \{100\,001, 1\,000\,001\}$, $K=60$, $p=2$). Every wall-time ratio is formed within the same host and library commit using \texttt{torch.cuda.synchronize()} around timed calls; absolute wall times are never compared across distinct hosts or commits.
+\end{assumption}
+
+All Tesla~T4 runs below share the recorded Colab GPU environment unless noted: NVIDIA Tesla~T4 ($15\,360\text{\,MiB}$ VRAM, driver \texttt{580.82.07}), Python \texttt{3.13.18}, PyTorch \texttt{2.14.1+cu130}, CUDA \texttt{13.0}, and same-host Intel Xeon CPU (\texttt{torch.set\_num\_threads(1)} for CPU rows). Compute-unit (CU) usage recorded in each report: $1.24\text{\,CU}$ (PR~\#1965), $0.82\text{\,CU}$ (PR~\#1993), $0.29\text{\,CU}$ (PR~\#2072), $0.06\text{\,CU}$ (PR~\#2204), $0.40\text{\,CU}$ (PR~\#2229), and $0.29\text{\,CU}$ (PR~\#2314). Supporting verified certification gates include \texttt{docs/P5\_GATE.md} \S304 (PR~\#2168, \texttt{54269a54}: CPU S1-A3 $m=10^6$ certified in $49.1\text{\,s}$ vs.\ $300\text{\,s}$ cap), \texttt{docs/P3\_GATE.md} \S310--\S311 (PR~\#2187, \texttt{31775e4f}), \S315 (PR~\#2200, \texttt{58008a85}: rounding-certified maximin D ratio), and \S317 (PR~\#2231, \texttt{356141db}: rounding-certified maximin A ratio). % src: report/L16/README.md@L17-L29; reports/p5-cuda-a-1e6/summary.md@L5-L6; reports/p11-cuda-float32-cast/summary.md@L5-L6; reports/p3-maximin-million-cuda/summary.md@L5-L6; reports/s1-certified-lazy-gpu/summary.md@L4-L6; reports/s1-cuda-a-profile/summary.md@L4-L6; reports/s1-warm-lazy-i/summary.md@L4-L7
+
+\section{Merged GPU vs.\ CPU Measurements and Where GPUs Lose}\label{sec:results}
+
+Table~\ref{tab:gpu} collects the merged Tesla~T4 and same-host CPU results from \texttt{report/L16/README.md}, preserving every negative and profile-dominated result verbatim.
+
+\begin{table}[ht]
+\centering
+\caption{Merged Tesla~T4 CUDA and same-host 1-thread CPU measurements at $m = 10^5$--$10^6$ (float64 certificates unless noted). Absolute times are comparable only within the same row/report.}\label{tab:gpu}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Report / PR (SHA) & Task / Scale & Positive / CUDA result & Negative / CPU-win / Profile result \\
+\midrule
+\texttt{w21-approx-rank-gpu}, & Rank-2 scaling & Rank-2 curves through & Historical scaling only (no \\
+\texttt{w21-rank-scale-gpu} & through $10^7$ & $m = 10^7$ (PRs~\#774, \#779) & maximin phase split) \\
+\texttt{p5-cuda-a-1e6} & Approx.\ A, $m=10^6$ & \texttt{away} f64: $81.59\text{\,s}$ ($6\,704$ iters, & \texttt{mult}/\texttt{mirror}/\texttt{pdhg} $>600\text{\,s}$ CAP; \\
+PR~\#1965 (\texttt{bdde8171}) & (\texttt{tol}=$10^{-9}$, $1.24\text{\,CU}$) & $4.72\times$ CUDA speedup at $10^5$) & \texttt{gram="float32"} $1.001\times$ at $10^5$ \\
+\texttt{p11-cuda-float32-cast} & Approx.\ D/A, $10^5$--$10^6$ & \texttt{away} f64 at $10^6$: $11.23\text{\,s}$ D, & \texttt{away} D f32/f64 wall $1.290$--$1.991\times$ \\
+PR~\#1993 (\texttt{cb1db8f7}) & (\texttt{tol}=$10^{-6}$, $0.82\text{\,CU}$) & $51.53\text{\,s}$ A (f32 \texttt{mult} D $0.877\times$) & (slower on T4); \texttt{away} A f32 unsupported \\
+\texttt{p3-maximin-million-cuda} & Maximin $m=10^6$ & T4: $34.64\text{\,s}$ D ($3254.57\text{\,MiB}$), & Same-host CPU: $47.76\text{\,s}$ D, $136.54\text{\,s}$ A \\
+PR~\#2072 (\texttt{8b829a54}) & ($K=60$, $0.29\text{\,CU}$) & $109.06\text{\,s}$ A ($3273.82\text{\,MiB}$) & (modest $1.379\times$ D, $1.252\times$ A speedup) \\
+\texttt{s1-certified-lazy-gpu} & S1-M2 \S311 lazy & CUDA D \texttt{screen=True}: $12.781\text{\,s}$ & \textbf{CUDA A slower than CPU:} $82.685\text{\,s}$ \\
+PR~\#2204 (\texttt{477172fa}) & ($0.06\text{\,CU}$) & vs.\ CPU $28.870\text{\,s}$ ($0.669\times$ / $0.754\times$) & CUDA vs.\ $55.072\text{\,s}$ 1-thread CPU \\
+\texttt{s1-cuda-a-profile} & S1-M2 A phase split & CUDA D locals: $0.774\text{\,s}$ ($4.4\%$ & \textbf{A locals dominate:} $59.428\text{\,s}$ CUDA \\
+PR~\#2229 (\texttt{0611b51a}) & ($0.40\text{\,CU}$) & of $17.636\text{\,s}$ wall) & ($71.6\%$ of $83.026\text{\,s}$) vs.\ $44.408\text{\,s}$ CPU \\
+\texttt{s1-cuda-a-outer-profile} & S1-M2 A outer & Total $71.036\text{\,s}$, locals $46.084\text{\,s}$, & \texttt{solve\_sub} $16.160\text{\,s}$ ($64.8\%$ outer, CPU); \\
+PR~\#2274 (\texttt{c8f51a55}) & phase split & outer $24.952\text{\,s}$ & \texttt{\_maximin\_ratio\_certified\_a} $4.837\text{\,s}$ ($19.4\%$) \\
+\texttt{s1-warm-lazy-i} & Warm CUDA A + & \texttt{solve\_sub} $6.010\text{\,s}$ ($0.372\times$, $41.3\%$ & \textbf{P3 MISS (CPU I):} lazy on $220.590\text{\,s}$ \\
+PR~\#2314 (\texttt{6ff243f0}) & CPU I \S324 ($0.29\text{\,CU}$) & outer; iters $181\to 70$; wall $42.216\text{\,s}$) & vs.\ off $234.538\text{\,s}$ ($0.941\times$, $>0.8\times$); cert $4.839\text{\,s}$ \\
+\texttt{s1-cuda-i-active-locals} & S1-M2 I CUDA & Wall $108.08\text{\,s} \to 37.46\text{\,s}$ ($0.347\times$); & Locals still $16.55\text{\,s}$ (down from \\
+PR~\#2345 (\texttt{13ce3310}) & active-set locals & $0.169\times$ same-SHA Colab CPU & $81.46\text{\,s}$) \\
+\texttt{s1-cuda-i-seeded-profile} & S1-M2 I CUDA & Seeded $40.20\text{\,s} \to 26.48\text{\,s}$ ($0.659\times$); & \texttt{\_maximin\_ratio\_certified\_i} $42.3\%$ \\
+PR~\#2352 (\texttt{8d6218b0}) & seeded + \S332 & with \S332: $25.38\text{\,s}$ ($0.958\times$) & of outer time outside locals \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+% src: report/L16/README.md@L17-L29,L39,L47-L54; reports/p5-cuda-a-1e6/summary.md@L13-L26; reports/p11-cuda-float32-cast/summary.md@L21-L43; reports/p3-maximin-million-cuda/summary.md@L13-L28; reports/s1-certified-lazy-gpu/summary.md@L14-L21; reports/s1-cuda-a-profile/summary.md@L20-L22; reports/s1-warm-lazy-i/summary.md@L24-L48
+
+\begin{remark}[Where GPUs win vs.\ where they lose]\label{rem:gpu-loss}
+Across Table~\ref{tab:gpu}, CUDA wins when large $m$-vector candidate scans dominate: approximate A \texttt{away} at $m=10^5$ ($4.72\times$, PR~\#1965), S1-M2 D maximin ($12.781\text{\,s}$ CUDA vs.\ $28.870\text{\,s}$ CPU with \S311 screening, PR~\#2204), and S1-M2 I maximin after active-set local solves ($0.169\times$ CPU wall, PR~\#2345; $25.38\text{\,s}$ seeded with \S332, PR~\#2352). CUDA loses whenever small sequential per-scenario solves or launch/synchronization overheads dominate: S1-M2 A ($82.685\text{\,s}$ CUDA vs.\ $55.072\text{\,s}$ 1-thread CPU, PR~\#2204; $59.428\text{\,s}$ = $71.6\%$ in 60 local solves, PR~\#2229), warm-started outer phases where CPU-bound \path{solve_sub} ($6.010\text{\,s}$, $41.3\%$) and \path{_maximin_ratio_certified_a} ($4.839\text{\,s}$, $33.3\%$, \path{ratio_bound_certified} $= 0.999999257327021$, max I diff $3.331\times 10^{-16}$, \path{lazy_evals} $= [1\,000\,001, 78\,911, 52\,964]$, PR~\#2314) remain dominant, and float32 away-step D ($1.290$--$1.991\times$ slower on T4, PR~\#1993).
+\end{remark}
+
+\section{Limitations, Blocker Summary, and End Matter}\label{sec:limitations}
+
+\paragraph{Limitations and why L16 is BLOCKED-with-draft.}
+First, every candidate claim in \texttt{report/L16/README.md} (H1--H3) is already carried by \path{report/L07/revised/main.tex} (Table~2, with Appendix~C of \path{report/L07/main.tex}) and by the flagship \texttt{paper/main.pdf} (\S6.2--\S6.4, \S6.6) and \texttt{paper/supplement.pdf} (\S S2.6, \S S3), matching the consolidation in \texttt{docs/PAPER\_PIPELINE.md}. Second, the S1 GPU studies cover only a single Tesla~T4 per run (no L4/A100/H100 or multi-GPU scaling), include the P3 MISS on S1-M2 CPU I lazy screening ($0.941\times$, PR~\#2314), and lack an external solver baseline (\texttt{OptimalDesign} \texttt{od\_REX} or SOCP) on smaller $m$. Third, no new GPU runs were performed for this archive revision.
+
+\begin{sloppypar}
+\paragraph{Data and code availability.}
+All benchmark drivers (\path{benchmarks/s1/cases.py}, \path{reports/p3-maximin-million-cuda/}, \path{reports/p3-maximin-million-profile/}, \path{reports/p5-cuda-a-1e6/}, \path{reports/p11-cuda-float32-cast/}, \path{reports/s1-certified-lazy-gpu/}, \path{reports/s1-cuda-a-profile/}, \path{reports/s1-cuda-a-outer-profile/}, \path{reports/s1-warm-lazy-i/}, \path{reports/s1-cuda-i-active-locals/}, \path{reports/s1-cuda-i-seeded-profile/}) and gate verifications (\path{docs/P3_GATE.md} \S161--\S162, \S310--\S311, \S315, \S317; \path{docs/P5_GATE.md} \S172, \S174, \S304) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED}.
+\end{sloppypar}
+
+\paragraph{Funding and competing interests.}
+\texttt{[HUMAN: disclose funding sources and declare any competing interests.]}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, research code, mathematics drafts, numerical analysis, and manuscript text were produced with AI agents (Claude Architect, GPT Mathematician, Antigravity/Codex Engineer; model versions \texttt{[HUMAN: confirm]}) under the SAE workflow recorded in the public repository. \texttt{[HUMAN: confirm human review, editing, and assumption of full responsibility for the content of the published article prior to submission.]}
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\end{document}

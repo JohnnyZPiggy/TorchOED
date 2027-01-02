@@ -1,0 +1,219 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Statistics \& Probability Letters}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\pa}{\operatorname{pa}}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Finite-Budget Bayes-Risk Structure and Exact-Moment Genie Lower Bounds for Causal Effect Intervention Allocation}
+
+\author{[HUMAN: author names]}
+\address{[HUMAN: institutional affiliations and addresses]}
+
+\begin{abstract}
+We study nonadaptive intervention allocation for estimating a total causal effect $\theta$ on a known linear-Gaussian structural causal model (SCM) under a finite unit budget $N$ with known noise variances and independent Gaussian edge priors. Within the scope of our literature audit, we establish two results. First, we characterise the exact finite-budget Bayes risk $R(n) = \E[\Var(\theta \mid D)]$: on two different models we prove that $-R(n)$ is neither submodular nor supermodular---a three-node chain shows that $-R$ is not submodular, and a single-edge model with observational and interventional units shows that $-R$ is not supermodular. Second, we derive a nodewise genie lower bound $B(n) \le R(n)$ from exact rational prior-predictive path-incidence moments $(A_j, B_{jT})$, together with a rotated-cone convex program $B^*(N) \le \min_{\sum n_T = N} R(n)$ and an exact-arithmetic supporting-hyperplane certificate over the allocation simplex. The genie bound bounds $R$ and $\min R$, not the true risk minimiser. Classical normal--inverse-gamma posteriors for unknown noise, non-convexity of the Poisson relaxation, and prior-mean linearization degeneracy are summarised with full details in the archived technical report.
+\end{abstract}
+
+\begin{keyword}
+Bayesian experimental design \sep causal effect estimation \sep structural causal models \sep intervention allocation \sep Bayes risk \sep convex lower bound
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+Estimating a total causal effect $\theta$ from source $i$ to target $t$ in a known linear-Gaussian directed acyclic graph (DAG) \cite{pearl2009causality} under a finite budget of $N$ experimental units requires choosing nonadaptive counts $n_T$ for each candidate intervention target $T \in \mathcal{T}$. Under squared-error loss, the Bayesian criterion is the finite-budget Bayes risk $R(n) = \E[\Var(\theta \mid D)]$ \cite{bernardo1994bayesian,chaloner1995bayesian}, where $\theta$ is the sum of directed path products of unknown edge weights.
+
+In budgeted intervention design for causal \emph{structure learning}, maximizing expected resolved edges is monotone submodular and admits a $(1 - 1/e)$ greedy guarantee \cite{ghassami2018budgeted,agrawal2019abcd}. Below, on two different models in the known-noise setting of Assumption~\ref{assump:scm}, we prove that $-R(n)$ is neither submodular (three-node chain) nor supermodular (single-edge observational/interventional model), so those submodular structure-learning guarantees do not transfer to effect estimation. Separately, the submodularity-ratio literature shows that non-submodularity alone does not preclude greedy guarantees in fixed-covariance subset selection or linear-model Bayesian A-optimal design \cite{das2011submodular,bian2017guarantees}; we do not claim whether a submodularity-ratio $(\gamma,\alpha)$ guarantee holds for $R(n)$.
+
+Standard ingredients used here---the law of total variance / Rao--Blackwellization, the add-one Poisson derivative \cite[Ch.~19]{last2017lectures}, Cauchy--Schwarz inequalities, supporting hyperplanes of convex functions, and conjugate normal--inverse-gamma (NIG) regression \cite{gelman2013bayesian,bernardo1994bayesian}---are classical. Within the scope of our literature audit (making no global priority claim), our specific contributions in the known-noise model are: (i)~the finite-budget Bayes-risk non-submodularity and non-supermodularity counterexamples on two different models (Section~\ref{sec:structure}), and (ii)~the nodewise genie lower bound $B(n) \le R(n)$ via exact rational path-incidence moments and the certified convex simplex program $B^*(N) \le \min_{\sum n_T = N} R(n)$ (Section~\ref{sec:genie}). The genie bound bounds $R$ and $\min R$, not the true risk minimiser. Full technical details appear in the archived technical report (\texttt{report/L13/main.tex}); Section~7.4 of the companion framework manuscript (\texttt{paper/main.tex}) summarizes only the three-stage delta-method surrogate workflow, its contrast with the exact Bayes risk $\E[\Var(\theta \mid D)]$, and the 1000-replicate CPU workflow results, whereas the structural counterexamples and genie convex lower bound proved here are specific to this Letter.
+
+\section{Setting and Bayes-Risk Structure}\label{sec:structure}
+
+\begin{assumption}[Known-DAG linear-Gaussian SCM and known-noise setting]\label{assump:scm}
+Fix an integer $q \ge 2$, a known DAG $G$ on nodes $\{0, \dots, q-1\}$ in topological order with edge set $E$ and parent sets $\pa(j)$ of size $p_j := |\pa(j)|$, and distinct nodes $i \ne t$ with set $\mathcal{P}$ of directed $i \to t$ paths.
+\begin{enumerate}
+\item[(a)] For each node $j \in \{0, \dots, q-1\}$, the structural equation is
+\begin{equation}\label{eq:scm}
+X_j = \sum_{k \in \pa(j)} w_{jk} X_k + \varepsilon_j, \qquad \varepsilon_j \sim \mathcal{N}(0, \sigma_j^2) \text{ independent across } j,
+\end{equation}
+with known noise variances $\sigma_j^2 > 0$.
+\item[(b)] Edge-weight vectors $w_j := (w_{jk})_{k \in \pa(j)}$ have independent Gaussian priors $w_j \sim \mathcal{N}(0, \tau^2 I_{p_j})$ across nodes $j$, with known $\tau > 0$.
+\item[(c)] Fix a finite menu $\mathcal{T}$ of target sets $T \subseteq \{0, \dots, q-1\}$, a known intervention scale $\kappa > 0$, and an integer budget $N \ge 1$. Each unit assigned to $T \in \mathcal{T}$ sets $X_s \sim \mathcal{N}(0, \kappa^2)$ independently for $s \in T$ (contributing no structural likelihood factor for $s \in T$) and generates $X_j$ for $j \notin T$ by~\eqref{eq:scm}; units are conditionally independent given $w$. A nonadaptive allocation is $n = (n_T)_{T \in \mathcal{T}} \in \mathbb{Z}_{\ge 0}^{|\mathcal{T}|}$ with $\sum_{T \in \mathcal{T}} n_T = N$.
+\end{enumerate}
+Neither unknown noise variances nor adaptive sequential allocation is assumed, and no directed rounding in floating-point arithmetic is assumed.
+\end{assumption}
+
+\begin{definition}[Total causal effect and finite-budget Bayes risk]\label{def:risk}
+Under Assumption~\ref{assump:scm}, the \emph{total causal effect} of $i$ on $t$ is $\theta := \sum_{P \in \mathcal{P}} \prod_{(a \to b) \in P} w_{ba}$ \cite{pearl2009causality}, and the \emph{Bayes risk} of a nonadaptive allocation $n$ is $R(n) := \E[\Var(\theta \mid D)]$, averaged over the prior $w$ and the data $D$ generated under allocation $n$.
+\end{definition}
+
+In the archived technical report (\texttt{report/L13/main.tex}), we record the classical conjugate NIG baseline under unknown noise variances \cite{gelman2013bayesian,bernardo1994bayesian} (to which our finite-budget results are not extended, and for which leading-order agreement of the scaled linearized variance fails under misspecified planning variances) as well as unbiased Rao--Blackwellized estimators of $R(n)$. Under Assumption~\ref{assump:scm}, node posteriors are independent Gaussian with covariance $V_j := (\tau^{-2} I_{p_j} + \sigma_j^{-2}\Phi_j^\top \Phi_j)^{-1}$ and mean $m_j := \sigma_j^{-2} V_j \Phi_j^\top y_j$, where $(\Phi_j, y_j)$ collect the parent regressors and responses of units not targeting $j$.
+
+\begin{theorem}[Monotonicity and failure of submodularity and supermodularity]\label{thm:structure}
+Under Assumption~\ref{assump:scm} and Definition~\ref{def:risk}, the Bayes risk $R(n)$ satisfies:
+\begin{enumerate}
+\item[(a)] \emph{Monotonicity:} For nested datasets $D \subset D'$, $R(D) - R(D') = \E[(\E[\theta \mid D'] - \E[\theta \mid D])^2] \ge 0$, so $R(n)$ is nonincreasing in every coordinate $n_T$.
+\item[(b)] \emph{Neither submodular nor supermodular:} On the three-node chain $1 \to 2 \to 3$ (relabelling nodes $\{0,1,2\}$ as $\{1,2,3\}$) with $\sigma_j = \tau = \kappa = 1$ and $\theta = w_{21} w_{32}$, let $h(s) := \sqrt{\pi/(2s)}\, e^{1/(2s)} \operatorname{erfc}(1/\sqrt{2s})$ for $s > 0$. Then
+\begin{equation}\label{eq:chain-counterexample}
+\begin{aligned}
+R(\{1,3\}\text{-unit}) &= R(\{2\}\text{-unit}) = R(\emptyset) = 1, \\
+R(\text{both}) &= 1 - (1 - h(1))^2 < 1,
+\end{aligned}
+\end{equation}
+so $-R$ is not submodular (exact value $0.881443$, simulation $0.88098 \pm 6\times 10^{-4}$). % src: docs/P16_GATE.md@L73
+Conversely, on the single edge $X \to Y$ with $\theta = w_{YX}$, $\sigma_X = \sigma_Y = \tau = \kappa = 1$, and targets $\mathcal{T} = (A, B)$ with $A = \emptyset$ (observational) and $B = \{X\}$ (interventional), every unit gives an independent regressor $Z_r \sim \mathcal{N}(0,1)$, so $R(0,0) = 1$, $R(1,0) = R(0,1) = \E[1/(1 + Z_1^2)] = h(1)$, and $R(1,1) = \E[1/(1 + Z_1^2 + Z_2^2)]$. The gain of one $B$-unit at $n_A = 0$ is $\E[Z_2^2/(1 + Z_2^2)] = 1 - h(1) \approx 0.344320$, % src: docs/P16_GATE.md@§280(h)
+strictly exceeding its gain after one $A$-unit, $\E[Z_2^2/((1 + Z_1^2)(1 + Z_1^2 + Z_2^2))] \approx 0.194224$, % src: docs/P16_GATE.md@§280(h)
+so $-R$ is not supermodular. The two failures are shown on two different models.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Part (a)).} Applying the law of total variance to $\theta$ conditioned on $D \subset D'$ gives $\Var(\theta \mid D) = \E[\Var(\theta \mid D') \mid D] + \Var(\E[\theta \mid D'] \mid D)$; taking expectations yields $R(D) - R(D') = \E[(\E[\theta \mid D'] - \E[\theta \mid D])^2] \ge 0$. Adding a unit enlarges $D$, so $R(n)$ is nonincreasing in every $n_T$.
+
+\emph{Step 2 (Part (b), non-submodularity).} On the chain $1 \to 2 \to 3$, a single $\{1,3\}$-unit informs only $w_{21}$ while leaving $w_{32}$ at its zero-mean prior, so $\E[\theta \mid D] = 0$ and $\Var(\theta \mid D) = \E[w_{21}^2 \mid D]\,\E[w_{32}^2]$, giving $R(\{1,3\}\text{-unit}) = \E[w_{21}^2]\,\tau^2 = 1$; symmetrically, $R(\{2\}\text{-unit}) = 1$. With both units, node posterior independence gives
+\[
+\Var(\theta \mid D) = \E[w_{21}^2 \mid D_1]\,\E[w_{32}^2 \mid D_2] - (\E[w_{21} \mid D_1])^2 (\E[w_{32} \mid D_2])^2,
+\]
+where $D_1$ and $D_2$ denote the independent single-unit observations of edges $1 \to 2$ and $2 \to 3$. Since $\E[\Var(w_{21} \mid D_1)] = \E[1/(1 + Z^2)] = h(1)$ for $Z \sim \mathcal{N}(0,1)$, taking expectations gives $R(\text{both}) = 1 - (1 - h(1))^2 < 1$, proving~\eqref{eq:chain-counterexample}.
+
+\emph{Step 3 (Part (b), non-supermodularity).} On the single edge $X \to Y$, both $A = \emptyset$ and $B = \{X\}$ generate i.i.d.\ regressors $Z_r \sim \mathcal{N}(0,1)$ with $\Var(\theta \mid D) = 1/(1 + \sum_r Z_r^2)$. Pointwise, $(1 + Z_1^2)(1 + Z_1^2 + Z_2^2) \ge 1 + Z_2^2$, with strict inequality whenever $Z_1 Z_2 \ne 0$. Hence $Z_2^2/((1 + Z_1^2)(1 + Z_1^2 + Z_2^2)) \le Z_2^2/(1 + Z_2^2)$ pointwise and strictly almost surely; taking expectations gives $R(1,0) - R(1,1) < R(0,0) - R(0,1)$.
+\end{proof}
+
+\begin{remark}[Scope of Theorem~\ref{thm:structure}]\label{rem:structure-scope}
+The two counterexamples in Part~(b) use different graphs, so neither model alone demonstrates both failures. Non-submodularity does not by itself settle whether a submodularity-ratio $(\gamma, \alpha)$ greedy guarantee \cite{das2011submodular,bian2017guarantees} holds for $R(n)$, because those guarantees are proved for fixed-covariance subset selection or linear-model Bayesian A-optimality rather than random-regressor SCM path products; no such guarantee is claimed or ruled out. Theorem~\ref{thm:structure} holds under Assumption~\ref{assump:scm} (known noise variances) and is not extended to the unknown-noise NIG model.
+\end{remark}
+
+Two further structural properties are proved in the archived technical report (\texttt{report/L13/main.tex}): (i)~the Poisson relaxation $F(\lambda) := \E[R(N)]$ with independent $N_T \sim \mathrm{Pois}(\lambda_T)$ has classical add-one gradient $\partial F/\partial \lambda_T = \E[R(N + e_T) - R(N)]$ \cite[Ch.~19]{last2017lectures} and is non-convex on the nonnegative orthant on the chain above (not claimed on every fixed-budget simplex); and (ii)~when every directed $i \to t$ path has length $\ge 2$, prior-mean linearization at $\bar{w} = 0$ degenerates ($\nabla\theta(0) = 0 \implies v \equiv 0$) while $R(n) > 0$ varies across allocations on the chain (with no general ordering between $v$ and $R$ claimed).
+
+\section{Genie Lower Bound and Certified Simplex Allocation}\label{sec:genie}
+
+\begin{theorem}[Nodewise genie lower bound]\label{thm:genie}
+Under Assumption~\ref{assump:scm} and Definition~\ref{def:risk}, for each node $j \in \{0,\dots,q-1\}$ write $\theta = d_j + c_j^\top w_j$, where $c_j := \partial \theta / \partial w_j$ and $d_j$ depend only on $w_{-j}$. Define
+\begin{equation}\label{eq:moments}
+A_j := \E\bigl[\|c_j\|_2^2\bigr], \qquad
+B_{jT} := \begin{cases}
+\sigma_j^{-2}\,\E\bigl[c_j^\top x_{\pa(j)} x_{\pa(j)}^\top c_j \mid T\bigr], & j \notin T,\\
+0, & j \in T,
+\end{cases}
+\end{equation}
+where $x_{\pa(j)}$ is the parent vector of one unit under target $T$ and expectations are prior-predictive over $(w, x)$. Then for every nonadaptive allocation $n$,
+\begin{equation}\label{eq:genie-bound}
+B(n) := \max_{j:\, A_j > 0} \frac{A_j^2}{\tau^{-2} A_j + \sum_{T \in \mathcal{T}} n_T B_{jT}} \le R(n),
+\end{equation}
+with $B(n) := 0$ if no $A_j > 0$. Whenever some path effect is nonconstant, $B(n) > 0$ even when $\E[\nabla \theta] = 0$.
+\end{theorem}
+
+\begin{proof}
+Fix a node $j$ with $A_j > 0$ and a nonadaptive allocation $n$. Conditioning on $(D, w_{-j})$ cannot increase expected posterior variance, and nodewise likelihood factorisation under Assumption~\ref{assump:scm} gives
+\[
+R(n) \ge \E\bigl[\Var(\theta \mid D, w_{-j})\bigr] = \E\bigl[c_j^\top H_j^{-1} c_j\bigr],
+\]
+where $H_j := \tau^{-2} I_{p_j} + \sigma_j^{-2} \sum_{r:\, j \notin T_r} x_r x_r^\top \succ 0$ is the posterior precision matrix of $w_j$. Applying Cauchy--Schwarz pointwise to $H_j^{-1/2} c_j$ and $H_j^{1/2} c_j$ gives $(c_j^\top c_j)^2 \le (c_j^\top H_j^{-1} c_j)(c_j^\top H_j c_j)$. Taking square roots and applying Cauchy--Schwarz under expectation yields
+\[
+\E\bigl[c_j^\top H_j^{-1} c_j\bigr] \ge \frac{(\E[\|c_j\|_2^2])^2}{\E[c_j^\top H_j c_j]} = \frac{A_j^2}{\tau^{-2} A_j + \sum_{T \in \mathcal{T}} n_T B_{jT}}.
+\]
+Maximizing over all $j$ with $A_j > 0$ yields~\eqref{eq:genie-bound}.
+\end{proof}
+
+\begin{proposition}[Exact rational path-incidence moments]\label{prop:moments}
+Under Assumption~\ref{assump:scm}, index edges by $e \in E$, and let $m(P) \in \{0,1\}^E$ be the edge-incidence vector of a directed path $P$. For $\alpha \in \{0,1,2,3,4\}^E$, define $M(\alpha) := \prod_{e \in E} \mu(\alpha_e)$ with $\mu(0) = 1$, $\mu(2) = \tau^2$, $\mu(4) = 3\tau^4$, and $\mu(\text{odd}) = 0$. For $u \in \pa(j)$, let $D_u := [m(P) - \mathbf{1}_{(u,j)} : P \in \mathcal{P} \text{ containing } (u,j)]$. For target $T \in \mathcal{T}$, delete all edges into $T$ and let $H_T(s,u)$ list the incidence vectors of all $s \to u$ paths in the mutilated graph ($H_T(s,s) := [0]$), with innovation variance $v_s := \kappa^2$ if $s \in T$ and $v_s := \sigma_s^2$ otherwise. Then
+\begin{equation}\label{eq:exact-moments}
+\begin{aligned}
+A_j &= \sum_{u \in \pa(j)} \sum_{d \in D_u} \tau^{2|d|}, \\
+B_{jT} &= \sigma_j^{-2} \sum_{s=0}^{q-1} v_s \sum_{u,u' \in \pa(j)} \sum_{\substack{d \in D_u,\, d' \in D_{u'}\\ h \in H_T(s,u),\, h' \in H_T(s,u')}} M(d + d' + h + h') \quad (j \notin T),
+\end{aligned}
+\end{equation}
+which are exact rationals whenever $\sigma^2, \tau^2, \kappa^2$ are rational.
+\end{proposition}
+
+\begin{proof}
+Because $w_e \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,\tau^2)$ under Assumption~\ref{assump:scm}(b), $\E[\prod_{e \in E} w_e^{\alpha_e}] = M(\alpha)$ for every $\alpha \in \{0,1,2,3,4\}^E$. Writing $c_{ju} = \sum_{d \in D_u} \prod_e w_e^{d_e}$, distinct paths $d \ne d'$ in $c_{ju}^2$ differ on at least one edge and therefore carry an odd exponent whose expectation vanishes, leaving $A_j = \sum_{u \in \pa(j)} \sum_{d \in D_u} \tau^{2|d|}$. For $j \notin T$, expanding the mutilated SCM~\eqref{eq:scm} gives $x_u = \sum_{s=0}^{q-1} (\sum_{h \in H_T(s,u)} \prod_e w_e^{h_e})\,\eta_s$ with independent zero-mean innovations $\eta_s$ of variance $v_s$, independent of $w$. Hence $\E[x_u x_{u'} \mid w, T] = \sum_{s=0}^{q-1} v_s \sum_{h \in H_T(s,u),\, h' \in H_T(s,u')} \prod_e w_e^{h_e + h'_e}$; multiplying by $c_{ju} c_{ju'}$ and taking expectation over $w$ yields~\eqref{eq:exact-moments}.
+\end{proof}
+
+\begin{theorem}[Certified convex program over the allocation simplex]\label{thm:convex}
+Under Assumption~\ref{assump:scm} and Definition~\ref{def:risk}, over the allocation simplex $\Delta_{\mathcal{T}} := \{\xi \in \R_{\ge 0}^{|\mathcal{T}|} : \sum_{T \in \mathcal{T}} \xi_T = 1\}$,
+\begin{equation}\label{eq:convex-prog}
+B^*(N) := \min_{\xi \in \Delta_{\mathcal{T}}} \max_{j:\, A_j > 0} \frac{A_j^2}{\tau^{-2} A_j + N \sum_{T \in \mathcal{T}} \xi_T B_{jT}} \le \min_{\sum_T n_T = N} R(n)
+\end{equation}
+is a convex program (rotated second-order cones). In exact arithmetic, for every $\xi \in \Delta_{\mathcal{T}}$ and every active index $j$ attaining the maximum in $B(N\xi)$, let $g_T := -N A_j^2 B_{jT} / (\tau^{-2} A_j + N \sum_{S \in \mathcal{T}} \xi_S B_{jS})^2$. Then
+\begin{equation}\label{eq:cert}
+B^*(N) \ge \ell(\xi) := B(N\xi) + \min_{T \in \mathcal{T}} g_T - \sum_{T \in \mathcal{T}} \xi_T g_T
+\end{equation}
+holds unconditionally for feasible $\xi \in \Delta_{\mathcal{T}}$, active $j$, and exact $(A, B, g)$ (if no $A_j > 0$, $B^*(N) = 0$ and~\eqref{eq:cert} is not used). For every fixed integer allocation $n$ with $\sum_T n_T = N$, $R(n) - \ell(\xi)$ upper-bounds the excess risk $R(n) - \min_{\sum m_T = N} R(m)$.
+\end{theorem}
+
+\begin{proof}
+Each $f_j(\xi) := A_j^2 / (\tau^{-2} A_j + N \sum_{T \in \mathcal{T}} \xi_T B_{jT})$ is the reciprocal of a positive affine function on $\Delta_{\mathcal{T}}$ and is therefore convex, with rotated second-order cone epigraph $\zeta(\tau^{-2} A_j + N \sum_{T \in \mathcal{T}} \xi_T B_{jT}) \ge A_j^2$, $\zeta \ge 0$; hence $B(N\xi) = \max_{j:\, A_j > 0} f_j(\xi)$ is convex on $\Delta_{\mathcal{T}}$. Because $n/N \in \Delta_{\mathcal{T}}$ for every integer allocation $n$ with $\sum_T n_T = N$, Theorem~\ref{thm:genie} gives $B^*(N) \le B(n) \le R(n)$, establishing~\eqref{eq:convex-prog}. Fix $\xi \in \Delta_{\mathcal{T}}$ and an active index $j$ with $f_j(\xi) = B(N\xi)$; then $g = \nabla f_j(\xi)$ is a subgradient of the convex function $\xi' \mapsto B(N\xi')$ at $\xi$. Thus for every $\xi' \in \Delta_{\mathcal{T}}$, $B(N\xi') \ge B(N\xi) + g^\top(\xi' - \xi) \ge B(N\xi) + \min_{T \in \mathcal{T}} g_T - \sum_{T \in \mathcal{T}} \xi_T g_T = \ell(\xi)$; taking the minimum over $\xi' \in \Delta_{\mathcal{T}}$ yields~\eqref{eq:cert}.
+\end{proof}
+
+\begin{remark}[Scope of Theorems~\ref{thm:genie} and~\ref{thm:convex}]\label{rem:genie-scope}
+Both $B(n)$ and $B^*(N)$ bound the Bayes risk $R(n)$ and its minimum $\min_{\sum n_T = N} R(n)$, not the true risk-minimising allocation: an allocation attaining $B^*(N)$ need not minimise $R(n)$ because the genie and Jensen gap $R(n) - B(n)$ depends on $n$. In IEEE~754 float64 without directed rounding, \eqref{eq:cert} is not a machine-certified enclosure; similarly, replacing $R(n)$ by a Monte Carlo estimate $\hat{R}(n)$ introduces sampling uncertainty and is not unbiased if the same draws are reused to select $n$. Theorem~\ref{thm:genie} sits alongside Bayesian information inequalities such as the van~Trees / Bayesian Cram\'{e}r--Rao bound \cite{gill1995applications} without claiming equivalence or dominance.
+\end{remark}
+
+\section{Numerical Illustration and Scope}\label{sec:numerics}
+
+On the three-node chain $0 \to 1 \to 2$ ($\sigma=\tau=\kappa=1$, $\mathcal{T} = (\emptyset, \{0\}, \{1\})$), 30-digit numerical quadrature gives $R(1,0,0) = R(0,1,0) \approx 0.7259885528935537763$ and $R(0,0,1) = 1$, % src: docs/P16_GATE.md@L72
+while Proposition~\ref{prop:moments} gives exact moments $A_1 = A_2 = 1$, $B_{1T} = (1,1,0)$, $B_{2T} = (4,4,1)$, and $B^*(N) = 1/(1+N)$ attained whenever $n_{\{1\}} = 0$ (Table~\ref{tab:chain}; not claimed $R$-optimal). % src: docs/P16_GATE.md@L80
+On a five-node DAG ($0\to 1, 0\to 2, 0\to 3, 1\to 2, 1\to 3, 1\to 4, 2\to 3, 2\to 4$; source $0$, target $4$; $\sigma=\tau=\kappa=1$; $\mathcal{T} = (\emptyset, \{1\}, \{2\})$), Proposition~\ref{prop:moments} yields exact values $B(1,0,0) = 1$ and $B^*(N) = 2/(1+N)$. % src: docs/P16_GATE.md@L80
+In the merged known-noise 3-stage CPU workflow report (\texttt{reports/p16-effect-workflow/summary.md}, 1000 replicates, float64; full table in \texttt{report/L13/main.tex}), calibration holds across all 12 case-policy pairs ($|z| \le 2.18$, coverage $0.937$--$0.960$), % src: reports/p16-effect-workflow/summary.md@L35-L36
+while \texttt{observational} outperforms \texttt{adaptive} on P16-C1 and P16-C2 because stage-1 uniform interventions discard downstream node observations. % src: reports/p16-effect-workflow/summary.md@L39
+
+\begin{table}[h]
+\centering
+\caption{Three-node chain $0 \to 1 \to 2$ ($\sigma=\tau=\kappa=1$): proved exact genie bound $B^*(N) = 1/(1+N)$ vs.\ Monte Carlo Bayes risk $R$ at $n_{\{1\}} = 0$ allocations (attaining $B^*(N)$; not claimed $R$-optimal; $10^7$ draws, $\text{SE} \le 7\times 10^{-5}$).}
+\label{tab:chain}
+\begin{tabular}{rrrr}
+\toprule
+$N$ & $B^*(N)$ (exact) & $R$ (Monte Carlo) & $B^*(N)/R$ \\
+\midrule
+1 & $1/2 = 0.50000$ & $0.72604$ & $0.69$ \\ % src: docs/P16_GATE.md@L80
+2 & $1/3 \approx 0.33333$ & $0.53912$ & $0.62$ \\ % src: docs/P16_GATE.md@L80
+4 & $1/5 = 0.20000$ & $0.33199$ & $0.60$ \\ % src: docs/P16_GATE.md@L80
+8 & $1/9 \approx 0.11111$ & $0.17485$ & $0.64$ \\ % src: docs/P16_GATE.md@L80
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Related work and limitations}
+Surveys of Bayesian optimal design \cite{chaloner1995bayesian,ryan2016review,rainforth2024modern} and observational adjustment or posterior estimation in linear-Gaussian SCMs \cite{henckel2022graphical,pensar2020bayesian} address different objectives (expanded related work appears in \texttt{report/L13/main.tex}). Limitations: known DAG, known noise variances for Theorems~\ref{thm:structure}--\ref{thm:convex}, independent Gaussian edge priors, nonadaptive units, Jensen looseness $B^*(N)/R \in [0.60, 0.69]$ on the chain, path-count scaling ($q \le 8$), and float64 evaluation without directed rounding.
+
+\paragraph{CRediT authorship contribution statement}
+\texttt{[HUMAN: complete CRediT authorship contribution statement.]}
+
+\paragraph{Declaration of competing interest}
+\texttt{[HUMAN: declare any competing financial interests or personal relationships.]}
+
+\paragraph{Funding}
+\texttt{[HUMAN: disclose funding sources or state that no specific grant was received.]}
+
+\paragraph{Data and code availability}
+All code (\path{src/torchoed/causal.py}), tests (\path{tests/test_causal_unknown_noise_279.py}, \path{tests/test_causal_bayes_risk_280.py}, \path{tests/test_causal_risk_bound_282.py}), gate verifications (\path{docs/P16_GATE.md} \S279 PR~\#1966, \S280 PR~\#1979, \S282 PR~\#1997; M6 revision \texttt{e245fdfb}; \S280(h) clarification \texttt{1240b08}), and the merged CPU workflow report (\path{reports/p16-effect-workflow/}, PR~\#1967) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (registry \texttt{3c7bb616}).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author(s) used [HUMAN: list AI tools/models and versions, e.g., Claude, GPT, Antigravity/Codex] in order to [HUMAN: specify roles in proof drafting, literature search, code/experiment execution, and manuscript drafting; see \path{report/L13/submission/HUMAN_GATE.md}]. After using this tool/service, the author(s) [HUMAN: confirm review, editing, and verification before submission] and take(s) full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

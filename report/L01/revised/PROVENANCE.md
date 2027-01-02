@@ -23,7 +23,7 @@
   - Keywords: 3–6 keywords (5 included).
   - Cover letter: mandatory at submission to state novelty and contribution beyond existing literature (`[HUMAN: finalize before any submission]`).
 - **LaTeX template / class:** `elsarticle` (`\documentclass[preprint,12pt]{elsarticle}` for submission; `[final,5p,times,twocolumn]` used for published-page estimate).
-- **Figure and bibliography rules:** No figures; numerical bibliography (`\bibliographystyle{elsarticle-num}`, pointing unchanged to `../references.bib`, 11 DOI-verified entries).
+- **Figure and bibliography rules:** No figures; numerical bibliography (`\bibliographystyle{elsarticle-num}`, pointing unchanged to `../references.bib`, 11 cited entries (of 15 in `../references.bib`)).
 - **Preprint / prior publication policy:** Elsevier permits posting on non-commercial preprint servers and institutional/code repositories prior to submission; the archived report in this public repository must be disclosed at submission (`[HUMAN: confirm disclosure wording]`).
 - **Generative-AI policy:** AI tools cannot be listed as authors; substantive use in manuscript preparation must be disclosed in a dedicated section before references; human authors must review, edit, and take full responsibility. Placeholder declaration kept without attesting human review.
 - **Open-access route and mandatory fees:** Hybrid journal supporting traditional subscription publishing with **no mandatory APC** (optional Gold Open Access carries an APC; `[HUMAN: verify current route/APC and institutional agreement]`).
@@ -44,7 +44,7 @@
   - `report/L01/submission/CHECKLIST.md` — git blob `938ac5c204e7164ba1fd32944a082029654212ff`
   - `report/L01/submission/REPRODUCIBILITY.md` — git blob `e12420dc42f34f7e18e8f964a6a0ec5904420421`
   - `report/L01/submission/HUMAN_GATE.md` — git blob `9205bde111784590889e442d0fce365ddae8a599`
-- **Evidence cut-off:** M6 revision `c0766b50` (registry `3c7bb616`); `src/torchoed/solvers/differentiable.py` (line 56 verified unchanged at `ad8a5f10`); `docs/P12_GATE.md` §248, §275, §278 (PRs `#1731`, `#1928`, `#1957`, `#2431`); `tests/test_d_optimal_layer_248.py`, `tests/test_d_layer_degenerate_275.py`, `tests/test_d_directional_278.py`; `reports/p12-layer-demo/`, `reports/p12-unrolled-vs-implicit/`.
+- **Evidence cut-off:** M6 revision `c0766b50` (registry `3c7bb616`); `src/torchoed/solvers/differentiable.py` (line 56 verified unchanged at `ad8a5f10`); `docs/P12_GATE.md` §248, §275, §278 (PRs `#1731`, `#1928`, `#1957`; M6 revision and §248(e) erratum PR `#2431`); `tests/test_d_optimal_layer_248.py`, `tests/test_d_layer_degenerate_275.py`, `tests/test_d_directional_278.py`; `reports/p12-layer-demo/`, `reports/p12-unrolled-vs-implicit/`.
 
 ---
 
@@ -57,15 +57,15 @@
   - Committed preprint build (`[preprint,12pt]`): **9 pages**.
   - Measured published-length estimate (`[final,5p,times,twocolumn]` test build outside repo): **4 pages** (≤ 8-page ORL limit).
 - **File digests (exact paired build from committed `main.tex`):**
-  - `report/L01/revised/main.tex`: `d0d42a152cb2297a2f30d584259c9721396c086ad7efc6059eb78ae7e2b79d7c` (21,680 bytes)
-  - `report/L01/revised/main.pdf`: `7b6d9dad8d1dd07b3456b9d34bc28ae9ee91e437ea6f61fed6db5741659e3408` (420,004 bytes, 9 pages)
+  - `report/L01/revised/main.tex`: `2c73cce68f403b4d25b8383e816be18076966e6efa1d5d31c5328e98385fba38` (22,137 bytes)
+  - `report/L01/revised/main.pdf`: `087bb8d805a926cf6127177fb8c042d373aaa49a3780121ebe450cedae33afff` (420,792 bytes, 9 pages)
 
 ---
 
 ## 4. Change List by Section (relative to `report/L01/submission/main.tex`)
 
 - **Abstract:** Preserved every mathematical claim, scope qualification, and exact-arithmetic vs. float64 distinction; minor phrasing tightening.
-- **§1 Introduction (`sec:intro`):** Replaced `papers/L01/main.tex` → `report/L01/main.tex`; added one sentence noting overlap with Section 5 (regimes (ii)–(iii)) of the companion L18 framework manuscript (`paper/main.tex`); removed decorative `\emph{and uniqueness}`.
+- **§1 Introduction (`sec:intro`):** Replaced `papers/L01/main.tex` → `report/L01/main.tex`; added one sentence noting overlap with Section 5 of the companion L18 framework manuscript (`paper/main.tex`: regimes (ii)–(iii) and the finite-gap support test); removed decorative `\emph{and uniqueness}`.
 - **§2 Setting and Computable Support Certificate (`sec:cert`):** Defined $\Sym(p)$ and $\vecsym$ before use; added titled Assumption 1 (`assump:setting`) with items `(a)`–`(c)` and a standalone non-assumptions sentence; stated Theorem 1 (`thm:cert`) under Assumption 1 with `:=` definitions and explicit quantifier domains; structured the proof into labelled Step 1 (Part (a)) and Step 2 (Part (b)) with `"for all"` / `"for every"` (replacing `"for any"`); expanded Remark 1 (`rem:full-col-rank`) to include the exact-arithmetic vs. float64 and Pronzato/Harman–Pronzato non-claims.
 - **§3 Non-Differentiability of $M^*(t)$ in a $C^1$ Family (`sec:counterexample`):** Stated Proposition 1 (`prop:counterexample`) explicitly in exact arithmetic with `:=` definitions; renamed the proof variable $a = 1 + h(t) \to u(t) := 1 + h(t)$ to eliminate the symbol clash with Lambert-$W$ root $a$ from Theorem 1; structured the proof into labelled Steps 1–3; added Remark 2 (`rem:counterexample-scope`) stating what Proposition 1 does not claim.
 - **§4 Relation to Classical Sensitivity and Numerical Illustration (`sec:classical`):** Replaced `papers/L01/main.tex` → `report/L01/main.tex`; marked the numerical illustration and Table 1 caption explicitly as float64; removed trailing periods from `elsarticle` `\paragraph` titles (preventing `..`); added Elsevier placeholder paragraphs (`CRediT authorship contribution statement`, `Declaration of competing interest`, `Funding`) and `Data and code availability` with `\path{...}` provenance pointers; updated `HUMAN_GATE.md` path in the Generative-AI placeholder to `report/L01/submission/HUMAN_GATE.md`. Every number preserved verbatim.

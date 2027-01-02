@@ -43,9 +43,9 @@ D-optimal experimental design \sep implicit differentiation \sep support certifi
 
 Embedding an approximate D-optimal experimental design solver inside a differentiable pipeline requires differentiating $w^*(\theta) \in \arg\max_{w \in \Delta_m} \log\det M(w,\theta)$ and its unique optimal information matrix $M^*(\theta)$ with respect to parameters $\theta$ governing candidate rows $f_i(\theta) \in \R^p$ \cite{kiefer1960equivalence,pukelsheim2006optimal}. When strict complementarity holds and the active rank-one matrices $\{f_i f_i^\top : i \in S\}$ are linearly independent, classical implicit differentiation yields a bordered KKT linear system \cite{fiacco1976sensitivity,robinson1980strongly}. In practice, an approximate solver returns a positive-gap iterate $w$, and parametric families pass through degenerate regimes where supports merge or enter the active set.
 
-Safe elimination of non-optimal support points from a duality gap is classical in D-optimal design algorithms: Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derive gap-based inequalities that safely remove candidate points that cannot belong to any optimal support. In Theorem~\ref{thm:cert} below, the non-support elimination step ($d_i(w^*) \le d_i(w)/a < p$) follows that tradition and is neither claimed as new nor claimed to dominate those rules. Theorem~\ref{thm:cert} adds---within the literature covered by our audit---an exact-support and uniqueness certificate for $w^*$ combining full column rank of the symmetric rank-one basis $T$ on the surviving set $S$ with a positivity margin $\min_{i \in S} w_i > R$, together with the explicit $w$-distance bounds $\|w_S^* - w_S\|_2 \le R$ and $\|w^* - w\|_2 \le (R^2 + \|w_{S^c}\|_2^2)^{1/2}$.
+Safe elimination of non-optimal support points from a duality gap is classical in D-optimal design algorithms: Pronzato \cite{pronzato2003removing} and Harman and Pronzato \cite{harman2007improvements} derive gap-based inequalities that safely remove candidate points that cannot belong to any optimal support. In Theorem~\ref{thm:cert} below, the non-support elimination step ($d_i(w^*) \le d_i(w)/a < p$) follows that tradition and is neither claimed as new nor claimed to dominate those rules. What Theorem~\ref{thm:cert} adds---not found in the literature covered by our audit---is an exact-support and uniqueness certificate for $w^*$ combining full column rank of the symmetric rank-one basis $T$ on the surviving set $S$ with a positivity margin $\min_{i \in S} w_i > R$, together with the explicit $w$-distance bounds $\|w_S^* - w_S\|_2 \le R$ and $\|w^* - w\|_2 \le (R^2 + \|w_{S^c}\|_2^2)^{1/2}$.
 
-When uniqueness fails at a degenerate optimum, directional differentiability can fail completely. Our second contribution---likewise not found in the literature covered by our audit---is an explicit $C^1$ family with $p=2$ and $m=3$ whose unique optimal information matrix $M^*(t)$ has no directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}). By contrast, one-sided directional derivatives under linear independence of active rank-one matrices are D-optimal specialisations of classical parametric nonlinear-programming sensitivity \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation,dontchev2009implicit} and are noted in Section~\ref{sec:classical} without claiming novelty. Full technical details, worked examples, and additional remarks appear in the archived technical report (\texttt{report/L01/main.tex}); the same support-certification and degenerate-differentiability regimes (regimes~(ii)--(iii)) are summarized in Section~5 of the companion framework manuscript (\texttt{paper/main.tex}).
+When uniqueness fails at a degenerate optimum, directional differentiability can fail completely. Our second contribution---likewise not found in the literature covered by our audit---is an explicit $C^1$ family with $p=2$ and $m=3$ whose unique optimal information matrix $M^*(t)$ has no directional derivative at $t=0$ (Proposition~\ref{prop:counterexample}). By contrast, one-sided directional derivatives under linear independence of active rank-one matrices are D-optimal specialisations of classical parametric nonlinear-programming sensitivity \cite{robinson1980strongly,jittorntrum1984solution,shapiro1988perturbation,bonnans2000perturbation,dontchev2009implicit} and are noted in Section~\ref{sec:classical} without claiming novelty. Full technical details, worked examples, and additional remarks appear in the archived technical report (\texttt{report/L01/main.tex}); the one-sided derivative at a lost support point and the counterexample of Proposition~\ref{prop:counterexample} (regimes~(ii)--(iii)), together with the finite-gap support test, are summarized in Section~5 of the companion framework manuscript (\texttt{paper/main.tex}).
 
 \section{Setting and Computable Support Certificate}\label{sec:cert}
 
@@ -53,12 +53,12 @@ Let $\Sym(p)$ denote the space of $p \times p$ real symmetric matrices equipped 
 \begin{equation}\label{eq:d-opt}
 \max_{w \in \Delta_m} \log\det M(w), \qquad M(w) := \sum_{i=1}^m w_i A_i.
 \end{equation}
-By the Kiefer--Wolfowitz equivalence theorem \cite{kiefer1960equivalence,kiefer1974general}, the optimal information matrix $M^* := M(w^*)$ is unique, and with $d_i(w) := f_i^\top M(w)^{-1} f_i$, a design $w^* \in \Delta_m$ is optimal if and only if $d_i(w^*) \le p$ for all $i \in \{1,\dots,m\}$, with equality on the positive support $S_+ := \{i : w_i^* > 0\} \subseteq S_0 := \{i : d_i(w^*) = p\}$.
+Under Assumption~\ref{assump:setting}(a), by the Kiefer--Wolfowitz equivalence theorem \cite{kiefer1960equivalence,kiefer1974general}, the optimal information matrix $M^* := M(w^*)$ is unique, and with $d_i(w) := f_i^\top M(w)^{-1} f_i$, a design $w^* \in \Delta_m$ is optimal if and only if $d_i(w^*) \le p$ for all $i \in \{1,\dots,m\}$, with equality on the positive support $S_+ := \{i : w_i^* > 0\} \subseteq S_0 := \{i : d_i(w^*) = p\}$.
 
 \begin{assumption}[Finite-candidate D-optimal setting]\label{assump:setting}
-Fix integers $1 \le p \le m$ and an open parameter neighborhood $\Theta \subseteq \R^q$.
+Fix integers $1 \le p \le m$ and $q \ge 1$ and an open set $\Theta \subseteq \R^q$.
 \begin{enumerate}
-\item[(a)] The feature map $\theta \mapsto F(\theta) \in \R^{m \times p}$ is $C^1$ on $\Theta$, and $F(\theta)$ has full column rank $p$ at the evaluation point.
+\item[(a)] The feature map $\theta \mapsto F(\theta) \in \R^{m \times p}$ is $C^1$ on $\Theta$, and $F(\theta)$ has full column rank $p$ for every $\theta \in \Theta$.
 \item[(b)] The iterate $w \in \Delta_m$ is feasible with $M_0 := M(w) \succ 0$ and duality gap $g := \max_{1 \le i \le m} d_i(w) - p \ge 0$.
 \item[(c)] All quantities in Theorem~\ref{thm:cert} are evaluated in exact arithmetic.
 \end{enumerate}
@@ -124,7 +124,7 @@ In exact arithmetic, let $p = 2$, $m = 3$, $f_1 := e_1$, $f_2 := e_2$, and $f_3(
 \begin{proof}
 \emph{Step 1 ($C^1$ regularity and $t = 0$ optimum).} For $t \ne 0$, $|h(t)| \le t^2$ and $h'(t) = 2t\sin(\log|t|) + t\cos(\log|t|) \to 0$ as $t \to 0$, so $h \in C^1(\R)$ with $h(0) = h'(0) = 0$; hence every row $f_i(t)$ is $C^1$. At $t = 0$, $f_3(0) = f_1 = e_1$, so $M(w) = \diag(w_1 + w_3, w_2)$ is maximized over $\Delta_3$ if and only if $w_1 + w_3 = w_2 = 1/2$, yielding unique $M^*(0) = I_2/2$ and non-unique optimal weights.
 
-\emph{Step 2 (Uniform convergence of $s(t)$).} Fix $t \ne 0$, parametrize $\Delta_3$ by $s := w_1 + w_3$ and $z := w_3$ (so $w_2 = 1 - s$ and $w_1 = s - z$) on the compact triangle $\mathcal{K} := \{(s,z) \in \R^2 : 0 \le z \le s \le 1\}$, and set $u(t) := 1 + h(t)$. Then
+\emph{Step 2 (Convergence of $s(t)$).} Fix $t \ne 0$, parametrize $\Delta_3$ by $s := w_1 + w_3$ and $z := w_3$ (so $w_2 = 1 - s$ and $w_1 = s - z$) on the compact triangle $\mathcal{K} := \{(s,z) \in \R^2 : 0 \le z \le s \le 1\}$, and set $u(t) := 1 + h(t)$. Then
 \[
 M(w) = \begin{pmatrix} s + z(u(t)^2 - 1) & u(t) z t \\ u(t) z t & (1 - s) + t^2 z \end{pmatrix},
 \]
@@ -138,7 +138,7 @@ Since $(u(t)^2 - 1)/t^2 = 2\sin(\log|t|) + O(t^2)$ and $s(t) \to 1/2$: along $t 
 \end{proof}
 
 \begin{remark}[Scope of Proposition~\ref{prop:counterexample}]\label{rem:counterexample-scope}
-Proposition~\ref{prop:counterexample} exploits non-uniqueness of $w^*(0)$ (here $f_3(0) = f_1$) and a $C^1 \setminus C^2$ perturbation $h$. It does not rule out one-sided directional differentiability when $\{A_i : i \in S_0\}$ is linearly independent (Section~\ref{sec:classical}), nor does it assert non-differentiability for real-analytic families.
+Proposition~\ref{prop:counterexample} exploits non-uniqueness of $w^*(0)$ (here $f_3(0) = f_1$) and a $C^1 \setminus C^2$ perturbation $h$ ($h'(t)/t = 2\sin\log|t| + \cos\log|t|$ has no limit as $t \to 0$, so $h''(0)$ does not exist). It does not rule out one-sided directional differentiability when $\{A_i : i \in S_0\}$ is linearly independent (Section~\ref{sec:classical}), nor does it assert non-differentiability for real-analytic families.
 \end{remark}
 
 \section{Relation to Classical Sensitivity and Numerical Illustration}\label{sec:classical}
@@ -180,7 +180,7 @@ Theorem~\ref{thm:cert} holds in exact arithmetic; float64 \texttt{certified=True
 \texttt{[HUMAN: disclose funding sources or state that no specific grant was received.]}
 
 \paragraph{Data and code availability}
-All code (\path{src/torchoed/solvers/differentiable.py}), tests (\path{tests/test_d_optimal_layer_248.py}, \path{tests/test_d_layer_degenerate_275.py}, \path{tests/test_d_directional_278.py}), gate verifications (\path{docs/P12_GATE.md} \S248, \S275, \S278; PRs \#1731, \#1928, \#1957, \#2431), and merged CPU reports (\path{reports/p12-layer-demo/}, \path{reports/p12-unrolled-vs-implicit/}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (M6 revision \texttt{c0766b50}; registry \texttt{3c7bb616}).
+All code (\path{src/torchoed/solvers/differentiable.py}), tests (\path{tests/test_d_optimal_layer_248.py}, \path{tests/test_d_layer_degenerate_275.py}, \path{tests/test_d_directional_278.py}), gate verifications (\path{docs/P12_GATE.md} \S248, \S275, \S278; PRs \#1731, \#1928, \#1957; M6 revision and \S248(e) erratum PR~\#2431), and merged CPU reports (\path{reports/p12-layer-demo/}, \path{reports/p12-unrolled-vs-implicit/}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (M6 revision \texttt{c0766b50}; registry \texttt{3c7bb616}).
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 

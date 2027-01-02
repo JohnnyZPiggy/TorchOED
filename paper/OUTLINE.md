@@ -103,9 +103,9 @@ Supplement only (not main text): DRO value of sample information (P13), quantum 
 ## 9. Limitations (one paragraph each in the paper)
 
 - L1 Type-S certificates certify the finite surrogate, not the continuum or the true prior (C2.1, C2.3, A4).
-- L2 Type-P certificates hold at level 1 − δ over probes; probes reused for selection lose validity (archived `report/` and `reports/p8-l05-selection-coverage/`).
+- L2 Type-P certificates hold at level 1 − δ per design and per call over independent probes; a selected design is covered by fresh probes after selection (conditional on the search history) or by a union bound over a fixed finite library; reused probes without such control have no guarantee; two calls at δ = 0.05 hold jointly with probability ≥ 0.90, not 0.95; the selection-coverage miss rates are a low-probe diagnostic, not a violation of the bound (`reports/p8-l05-selection-coverage/`; SCIENTIST DELEGATE, Issue #2399, 2027-01-01 15:54 UTC).
 - L3 Speed-ups depend on problem size and hardware; CUDA is slower below m ≈ 10⁵ and in several solver phases (C4.5).
-- L4 Grid-free ball certificates are loose (D efficiency bounds 0.151–0.180 at depth 3 for k = 2–5, 0.034 at depth 2 for k = 6, [i1-catalogue-ball-cert](../reports/i1-catalogue-ball-cert/)).
+- L4 The grid-free cube benchmark shows certificate verification, not off-grid gain: for its symmetric full quadratic D/A/I cases the ternary grid attains the cube optimum (sign-flip averaging and ternary moment argument; explanatory, not a contribution; SCIENTIST DELEGATE, Issue #2399, 2027-01-01 14:54 UTC). Grid-free ball certificates are loose (D efficiency bounds 0.151–0.180 at depth 3 for k = 2–5, 0.034 at depth 2 for k = 6, [i1-catalogue-ball-cert](../reports/i1-catalogue-ball-cert/)).
 - L5 Information-optimal data selection does not beat random subsets on the tested language benchmarks (A5).
 - L6 Several defaults stop at `max_iter` below the target certificate (H64, H67; #944, #978).
 
@@ -127,4 +127,4 @@ Repository `JohnnyZPiggy/TorchOED` at the evidence cut-off; `reports/<name>/` ho
 
 §3 Framework → §4 Certification (with U2) → §6 Scalability → §7 Applications A1–A5 → §5 Differentiability → §8 Validation → §9 Limitations → §2 Background → §1 Introduction → §10. Each section is posted as fenced text on its own Issue and committed byte-identically to `paper/`.
 
-Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), §7 Applications (`paper/sections/applications.tex`), §5 Differentiability (`paper/sections/differentiability.tex`), §8 Validation protocol (`paper/sections/validation.tex`), all built by `paper/main.tex`.
+Drafted: §3 Framework (`paper/sections/framework.tex`), §4 Certification (`paper/sections/certification.tex`), §6 Scalability (`paper/sections/scalability.tex`), §7 Applications (`paper/sections/applications.tex`), §5 Differentiability (`paper/sections/differentiability.tex`), §8 Validation protocol (`paper/sections/validation.tex`), §9 Limitations (`paper/sections/limitations.tex`), all built by `paper/main.tex`.

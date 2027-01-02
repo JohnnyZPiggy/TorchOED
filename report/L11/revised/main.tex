@@ -1,0 +1,271 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\journal{Statistics \& Probability Letters}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{remark}{Remark}{Remarks}
+
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\BC}{\operatorname{BC}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lse}{\operatorname{logsumexp}}
+\newcommand{\rhocert}{\rho_{\mathrm{cert}}}
+\newcommand{\rhobase}{\rho_{\mathrm{base}}}
+\newcommand{\rhat}{\hat{r}}
+\newcommand{\ser}{\operatorname{se}_r}
+\newcommand{\nL}{n_L}
+\sloppy
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Achieved Information Ratios of the Bhattacharyya Design Surrogate under Skewed Priors}
+
+\author{[HUMAN: author names and affiliations]}
+\address{[HUMAN: institutional affiliation and address]}
+
+\begin{abstract}
+Designs for discriminating among $K$ hypotheses are often chosen by maximizing the pairwise Bhattacharyya lower bound $L_\pi(n) \le I(n)$ of Kolchinsky and Tracey (2017) instead of the mutual information $I(n)$. We study the achieved information ratio $r := I(\nL)/I^*$ of the surrogate maximizer $\nL$, where $I^* := \max_n I(n) > 0$. For two zero-mean Gaussian models and prior $(1-p,p)$, $r$ tends to $0$ along an explicit varying sequence of scalar two-target problems with $p \to 0$, whereas in every fixed two-target family $r$ has a positive limit as $p \to 0$; in one such family the limit is $(\tfrac{1}{200}-1+\log 200)/(49-\log 50) \approx 0.0954427$. For all $K \ge 2$ laws and every positive prior $\pi$, $r \ge c(K,\pi_{\min})$ with $c(K,\pi_{\min}) \sim 1/(2\log(1/\pi_{\min}))$, and an a-posteriori bound on $r$ needs only pairwise Bhattacharyya coefficients. For small-dimension zero-mean Gaussian models, analytical bounds and cell enclosures of the mutual-information integral give a computable lower bound $\rhocert \le r$. On 600 frozen $K=3$ cells this type of bound has median $0.995784$ and minimum $0.546528$ relative to a Monte Carlo reference of $r$ (float64 measurements, not machine-certified integration). % src: docs/P16_GATE.md@§298(c); papers/L11/figures/make_data.py@non-330 combined; reports/s-rq2-small-n-cert6/summary.md@Overall and by D
+\end{abstract}
+
+\begin{keyword}
+Bayesian experimental design \sep hypothesis discrimination \sep mutual information \sep Bhattacharyya bound \sep achieved information ratio
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+A Bayesian design for discriminating among $K \ge 2$ models $P_1,\dots,P_K$ under a prior $\pi$ is canonically chosen by maximizing the mutual information $I(n) = \sum_{k=1}^K \pi_k \KL(P_k^n \,\|\, m^n)$ between hypothesis and observation, where $m^n = \sum_{k=1}^K \pi_k P_k^n$ is the marginal mixture \cite{chaloner1995bayesian,rainforth2024modern}. Since the mixture prevents closed-form evaluation, the design is frequently chosen instead by maximizing the pairwise Bhattacharyya lower bound $L_\pi(n)$ \cite{kailath1967divergence,kolchinsky2017estimating}. The decision question is how much information this choice loses, measured by $r = I(\nL)/I^*$. Under a uniform prior on two zero-mean Gaussian models, $r \ge \log 2 \approx 0.6931$ for every budget $N$ and target menu. % gate: docs/P16_GATE.md@§292(a)
+Whether a floor of this kind survives skewed priors, and how to bound $r$ for a given problem, has not been settled.
+
+This Letter answers both parts. (1)~No prior-independent floor exists: along an explicit varying sequence of two-target scalar Gaussian problems $r \to 0$, while in each fixed family the limit as $p \to 0$ is positive (\cref{sec:collapse}). (2)~For all $K \ge 2$ laws, a prior-dependent floor $c(K,\pi_{\min})$ holds, and an a-posteriori certificate bounds $r$ from pairwise Bhattacharyya coefficients alone; for small-dimension zero-mean Gaussian models, cell enclosures of the mutual-information integral give a sharper computable bound (\cref{sec:bounds}). The benchmark of \cref{sec:emp} supports, but does not prove, the tightness of the computable bound. The bounds $L_\pi(n) \le I(n)$ and $F(n) \ge I(n)$ of \cite{kolchinsky2017estimating} and the $f$-divergence inequalities of \cite{sason2016fdivergence} are not claimed. Proof details not included here, higher-order enclosures and benchmark tables are in the supplementary technical version (\texttt{papers/L11/main.tex}).
+
+\section{Setting}\label{sec:setting}
+
+All logarithms are natural.
+
+\begin{assumption}[Discrete hypothesis-discrimination model]\label{assump:general}
+(a) There are $K \ge 2$ hypotheses with prior $\pi = (\pi_1,\dots,\pi_K) \in (0,1)^K$, $\sum_{k=1}^K \pi_k = 1$, and $\pi_{\min} := \min_k \pi_k > 0$.
+(b) The designs are the integer allocations $n = (n_T)_{T \in \mathcal{T}} \in \mathbb{Z}_{\ge 0}^{|\mathcal{T}|}$ over a finite non-empty target menu $\mathcal{T}$ with $\sum_{T \in \mathcal{T}} n_T = N$ for an integer $N \ge 1$.
+(c) Each allocation $n$ induces observation laws $P_1^n,\dots,P_K^n$ on a common measurable space, with marginal mixture $m^n := \sum_{k=1}^K \pi_k P_k^n$.
+\end{assumption}
+
+Gaussianity, equal prior weights, conditional independence across allocated units (unless stated) and uniqueness of maximizers of $L_\pi$ or $I$ are not assumed.
+
+\begin{assumption}[Zero-mean Gaussian observation model]\label{assump:gaussian}
+In addition to \cref{assump:general}:
+(a) each unit of target $T \in \mathcal{T}$ under hypothesis $k$ yields an observation $Y \sim P_{k,T} := \mathcal{N}(0, C_{k,T})$ on $\R^q$, $q \ge 1$, with $C_{k,T} \succ 0$;
+(b) given hypothesis $k$, the observations of the $N$ allocated units are independent, so $P_k^n = \mathcal{N}(0, S_k(n))$ on $\R^D$ with $D := qN$, block-diagonal $S_k(n) \succ 0$, Lebesgue density $f_k$, and mixture density $m := \sum_{k=1}^K \pi_k f_k$.
+\end{assumption}
+
+Diagonal covariances and large-$N$ asymptotics are not assumed.
+
+For probability measures $P, Q$ on a common space, $\KL(P\,\|\,Q)$ is the Kullback--Leibler divergence and $\BC(P,Q)$ the Bhattacharyya coefficient. Write $\KL_{kl}(n) := \KL(P_k^n\,\|\,P_l^n)$ and $\BC_{kl}(n) := \BC(P_k^n, P_l^n)$. If the units are conditionally independent given $k$ with per-unit laws $P_{k,T}$, put $d_{T,kl} := \KL(P_{k,T}\,\|\,P_{l,T})$ and $\BC_T(k,l) := \BC(P_{k,T}, P_{l,T})$; then $\KL_{kl}(n) = \sum_T n_T d_{T,kl}$ and $\BC_{kl}(n) = \prod_T \BC_T(k,l)^{n_T}$. Let $H(\pi) := -\sum_k \pi_k \log \pi_k$, $Z_k(n) := \sum_{l} \pi_l \BC_{kl}(n)$ and $s(n) := 1 - \sum_k \pi_k Z_k(n)$. The \emph{mutual information} and the \emph{pairwise Bhattacharyya lower bound} are
+\[
+I(n) := \sum_{k=1}^K \pi_k \KL(P_k^n \,\|\, m^n), \qquad L_\pi(n) := -\sum_{k=1}^K \pi_k \log Z_k(n).
+\]
+Under \cref{assump:gaussian}, $I(n) = \int_{\R^D} g(y)\,dy$ with $g(y) := \sum_k \pi_k f_k(y)\log(f_k(y)/m(y))$. For $\nL \in \arg\max_n L_\pi(n)$ and $I^* := \max_n I(n) > 0$, the \emph{achieved information ratio} is $r := I(\nL)/I^* \in [0,1]$; $1-r$ is the \emph{decision regret}.
+
+Under \cref{assump:gaussian} with $K=2$, let $\lambda_{T,1},\dots,\lambda_{T,q} > 0$ be the generalized eigenvalues of $C_{2,T}$ relative to $C_{1,T}$, $\gamma(\lambda) := \frac{1}{2}\log\frac{1+\lambda}{2\sqrt{\lambda}}$ for $\lambda > 0$, and $\gamma_T := \sum_{j=1}^q \gamma(\lambda_{T,j})$. Since $\BC_{12}(n) = \exp(-\sum_T n_T \gamma_T)$ and $L_\pi(n)$ is strictly decreasing in $\BC_{12}(n)$, every maximizer $\nL$, integer or real, is supported in $\arg\max_T \gamma_T$ (not necessarily a singleton). Moreover $\gamma(1/\lambda) = \gamma(\lambda)$ and $\gamma'(\lambda) = (\lambda-1)/(4\lambda(1+\lambda)) > 0$ for $\lambda > 1$. % gate: docs/P16_GATE.md@§290(b),§292(b),§298
+
+\section{Varying-family collapse and fixed-family limits}\label{sec:collapse}
+
+Throughout this section $K=2$, $P := \mathcal{N}(0,1)$, $Q_\lambda := \mathcal{N}(0,\lambda)$ for $\lambda > 0$, and for $p \in (0,1)$, $I_\lambda := I(P, Q_\lambda; p)$ is the mutual information under the prior $(1-p, p)$. Note $\KL(Q_\lambda\,\|\,P) = (\lambda - 1 - \log\lambda)/2$.
+
+\begin{lemma}[Mutual information of a two-point prior]\label{lem:kl-id}
+Let $P_0, Q_0$ be probability measures with $Q_0 \ll P_0$ and $\KL(Q_0\,\|\,P_0) < \infty$, let $p \in (0,1)$, $m_p := (1-p)P_0 + pQ_0$ and $\mathcal{L} := dQ_0/dP_0$. Then
+\begin{equation}\label{eq:kl-id}
+\begin{aligned}
+I(P_0, Q_0; p) &= p\,\KL(Q_0\,\|\,P_0) - \KL(m_p\,\|\,P_0), \\
+0 \le \KL(m_p\,\|\,P_0) &\le p\,\E_{Q_0}[\log(1 + p\mathcal{L})].
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By convexity of $\KL(\cdot\,\|\,P_0)$, $\KL(m_p\,\|\,P_0) \le p\,\KL(Q_0\,\|\,P_0) < \infty$, and $dm_p/dP_0 = 1-p+p\mathcal{L} > 0$ $P_0$-a.e.; all expectations below are therefore finite. Expanding the logarithms in $I = (1-p)\KL(P_0\,\|\,m_p) + p\,\KL(Q_0\,\|\,m_p)$,
+\begin{align*}
+I &= p\,\E_{Q_0}\log\frac{dQ_0}{dP_0} - (1-p)\,\E_{P_0}\log\frac{dm_p}{dP_0} - p\,\E_{Q_0}\log\frac{dm_p}{dP_0} \\
+&= p\,\KL(Q_0\,\|\,P_0) - \KL(m_p\,\|\,P_0).
+\end{align*}
+For the bound, $\KL(m_p\,\|\,P_0) = (1-p)\E_{P_0}[\log(1+p(\mathcal{L}-1))] + p\,\E_{Q_0}[\log(1-p+p\mathcal{L})]$. Since $\E_{P_0}\mathcal{L} = 1$, Jensen's inequality makes the first expectation at most $\log 1 = 0$, and $1-p+p\mathcal{L} \le 1+p\mathcal{L}$.
+\end{proof}
+
+\begin{theorem}[Varying-family collapse]\label{thm:impossibility}
+Under \cref{assump:gaussian} with $K=2$, $q=1$, $|\mathcal{T}|=2$ and $N=1$, let $\nu \ge 8$ be an integer, $\lambda_1 := 1/(2\nu)$, $\lambda_2 := \nu$ and $p := e^{-\nu^2}$. Then target~$1$ is the unique maximizer of $L_\pi$, $I^* > 0$, and
+\begin{equation}\label{eq:inf-zero}
+\begin{aligned}
+0 \le r &= \frac{I_{\lambda_1}}{\max\{I_{\lambda_1}, I_{\lambda_2}\}} \\
+&\le \frac{\tfrac{1}{2\nu} - 1 + \log(2\nu)}{\nu - 1 - \log \nu - 2\log 2 - \tfrac{3}{2}} \longrightarrow 0 \quad (\nu \to \infty).
+\end{aligned}
+\end{equation}
+The bound \eqref{eq:inf-zero} also holds for real allocations under the Gamma experiment $\Psi(n)$ of the supplementary version (Definition~3). Hence no $p$-independent constant $c_0 > 0$ satisfies $r \ge c_0$ for all $K=2$ zero-mean Gaussian design problems.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (surrogate choice).} Since $\gamma(\lambda_1) = \gamma(2\nu) > \gamma(\nu) = \gamma(\lambda_2)$, target~$1$ is the unique maximizer of $L_\pi$, for integer and for real allocations.
+\emph{Step 2 (numerator).} By \cref{lem:kl-id}, $I_{\lambda_1}/p \le \KL(Q_{\lambda_1}\,\|\,P) = (\tfrac{1}{2\nu} - 1 + \log(2\nu))/2$.
+\emph{Step 3 (denominator).} Under $Q_\nu$ write $X = \sqrt{\nu}\,Z$ with $Z \sim \mathcal{N}(0,1)$, so $\log\mathcal{L} = -\frac{1}{2}\log\nu + \frac{\nu-1}{2}Z^2$. Since $\log(1+x) \le \log 2 + (\log x)_+$ for $x > 0$ and $\log p = -\nu^2$,
+\begin{align*}
+\log(1+p\mathcal{L}) &\le \log 2 + \Bigl(\frac{\nu-1}{2}Z^2 - \frac12\log\nu - \nu^2\Bigr)_+ \\
+&\le \log 2 + \frac{\nu-1}{2}\,Z^2\,\mathbf{1}\{Z^2 > \alpha_\nu\}, \qquad \alpha_\nu := \frac{2\nu^2}{\nu-1}.
+\end{align*}
+On $\{Z^2 > \alpha_\nu\}$, $Z^2 \le Z^4/\alpha_\nu$, and $\E Z^4 = 3$; hence $\E_{Q_\nu}[\log(1+p\mathcal{L})] \le \log 2 + 3(\nu-1)^2/(4\nu^2) \le \log 2 + \tfrac34$. By \cref{lem:kl-id}, $I_{\lambda_2}/p \ge (\nu - 1 - \log\nu)/2 - \log 2 - \tfrac34$, which is positive for $\nu \ge 8$ ($\approx 1.017$ at $\nu = 8$).
+\emph{Step 4 (ratio).} $I^* \ge I_{\lambda_2} > 0$, and Steps 2--3 give \eqref{eq:inf-zero}. For real allocations the surrogate selects the same vertex and $I^* \ge I_{\lambda_2}$, so the same bound holds.
+\end{proof}
+
+\begin{proposition}[Fixed-family limit]\label{prop:fixed}
+For every fixed $\lambda > 0$, $\lim_{p \to 0} I_\lambda/p = \KL(Q_\lambda\,\|\,P)$. Consequently, in every fixed two-target scalar family with $N=1$, $\gamma(\lambda_1) > \gamma(\lambda_2)$ and $\KL(Q_{\lambda_2}\,\|\,P) > 0$ (so that $I^* > 0$), $\lim_{p \to 0} r = \min\{1, \KL(Q_{\lambda_1}\,\|\,P)/\KL(Q_{\lambda_2}\,\|\,P)\}$. For $\lambda_1 = 1/200$ and $\lambda_2 = 50$, target~$1$ is the unique maximizer of $L_\pi$ for all $p \in (0,1)$ and
+\begin{equation}\label{eq:fixed-limit}
+\lim_{p \to 0} r = \frac{\tfrac{1}{200}-1+\log 200}{49-\log 50} = 0.0954427\ldots .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For fixed $\lambda$, $\log(1+p\mathcal{L}) \to 0$ pointwise as $p \to 0$ and is dominated for $p \in (0,1)$ by $\log 2 + (\log\mathcal{L})_+ \in L^1(Q_\lambda)$; by dominated convergence $\E_{Q_\lambda}[\log(1+p\mathcal{L})] \to 0$, and \cref{lem:kl-id} gives $I_\lambda/p \to \KL(Q_\lambda\,\|\,P)$. In a family with $\gamma(\lambda_1) > \gamma(\lambda_2)$ the surrogate selects target~$1$ for every $p$ and $r = I_{\lambda_1}/\max\{I_{\lambda_1},I_{\lambda_2}\}$, whose limit is the stated minimum. For $\lambda_1 = 1/200$, $\gamma(1/200) = \gamma(200) > \gamma(50)$, and the limit is \eqref{eq:fixed-limit}. % src: docs/P16_GATE.md@§298(c)
+\end{proof}
+
+\begin{remark}[Scope]\label{rem:fixed}
+\Cref{thm:impossibility} drives $r \to 0$ only along the varying sequence $(\lambda_1(\nu), \lambda_2(\nu))$ with $p = e^{-\nu^2}$; by \cref{prop:fixed}, no fixed two-target family collapses. A separate impossibility theorem for $K \ge 3$ is not claimed. The decimal in \eqref{eq:fixed-limit} is a rounding of the exact expression.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.1cm,
+  xlabel={Parameter $\nu$},
+  ylabel={Ratio $r$},
+  xmin=6, xmax=130, ymin=0, ymax=1.0,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north east, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(a) Bound of \cref{thm:impossibility}}
+]
+\addplot[black, solid, thick] table[x=k, y=bound, col sep=comma] {../figures/fig1_bound.csv};
+\addlegendentry{Upper bound \eqref{eq:inf-zero}}
+\addplot[black, only marks, mark=*, mark size=2.0pt] table[x=k, y=r, col sep=comma] {../figures/fig1_quad.csv};
+\addlegendentry{40-digit quadrature}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.1cm,
+  xlabel={Prior skew $\log_{10} p$},
+  ylabel={Ratio $r$},
+  xmin=-104, xmax=0, ymin=0, ymax=0.52,
+  grid=major, grid style={dotted,gray!50},
+  legend pos=north west, legend style={font=\scriptsize,draw=gray!60},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  title style={font=\footnotesize}, title={(b) Fixed family ($\lambda_1=1/200, \lambda_2=50$)}
+]
+\addplot[black, solid, thick, mark=square*, mark size=1.6pt] table[x=log10p, y=r, col sep=comma] {../figures/fig1_finite_p.csv};
+\addlegendentry{Finite-$p$ ratio $r$}
+\addplot[black!70, dashed, thick, domain=-104:0] {0.0954427};
+\addlegendentry{Limit $0.0954427$}
+\end{axis}
+\end{tikzpicture}
+\caption{Surrogate failure for $K=2$ zero-mean Gaussian models. (a)~The upper bound \eqref{eq:inf-zero} of \cref{thm:impossibility} for $\nu \in [8,128]$ and 40-digit \texttt{mpmath} quadrature at $\nu=8,16,32$ ($r=0.37296, 0.20421, 0.11529$). (b)~Finite-$p$ ratios for $\lambda_1=1/200, \lambda_2=50, N=1$, converging to the limit $0.0954427$ of \cref{prop:fixed} (high-precision quadrature, not interval-certified).}\label{fig:surrogate-failure} % src: docs/P16_GATE.md@§298(c),§298(d)
+\end{figure}
+
+\section{A prior-dependent floor and computable certificates}\label{sec:bounds}
+
+\Cref{sec:collapse} shows that a floor on $r$ must depend on the prior. Put $M := 1/\pi_{\min} > 1$ and
+\[
+B(M) := \frac{2(M\log M - M + 1)}{(1 + M^{-1/2})(\sqrt{M} - 1)^2}.
+\]
+Both $M$ and $B(M)$ depend on $\pi$ only through $\pi_{\min}$ and do not depend on $N$, $\mathcal{T}$ or the observation laws.
+
+\begin{proposition}[Prior-dependent floor and certificate]\label{prop:nonuniform}
+Under \cref{assump:general}, for every feasible integer allocation $n$:
+(a) $s(n) \le -\log(1-s(n)) \le L_\pi(n) \le I(n) \le U_\pi(n) := \min\{H(\pi), \log(1+2Ms(n)), B(M)s(n)\}$, where $L_\pi(n) \le I(n)$ is due to \cite{kolchinsky2017estimating};
+(b) if $I^* > 0$, every maximizer $\nL \in \arg\max_n L_\pi(n)$ satisfies
+\[
+\frac{I(\nL)}{I^*} \ge c(K, \pi_{\min}) := \max\Bigl\{\frac{1}{2M},\; \frac{1}{B(M)}\Bigr\},
+\]
+and $c(K,\pi_{\min}) \sim 1/(2\log(1/\pi_{\min}))$ as $\pi_{\min} \to 0$;
+(c) if, in addition, the units are conditionally independent given $k$, put $\BC_{kl}^{\min} := \min_{T} \BC_T(k,l)$ ($\BC_{kk}^{\min} = 1$), $s_{\max} := 1 - \sum_{k,l=1}^K \pi_k\pi_l(\BC_{kl}^{\min})^N$ and $U_{\max} := \min\{H(\pi), \log(1+2Ms_{\max}), B(M)s_{\max}\}$. Then $U_{\max} \ge I^*$, and if $I^* > 0$,
+\[
+\frac{I(n)}{I^*} \ge \frac{L_\pi(n)}{U_{\max}} \ge \frac{L_\pi(n)}{H(\pi)}.
+\]
+\end{proposition}
+
+\begin{proof}
+(a) Since $\sum_k \pi_k Z_k = 1 - s$, Jensen's inequality gives $L_\pi \ge -\log(1-s) \ge s$; $L_\pi \le I$ is \cite{kolchinsky2017estimating}. For the upper bound $B(M)s$, put $x_k := dP_k^n/dm^n$, which exists since $\pi_k > 0$; then $\sum_k \pi_k x_k = 1$ and $0 \le x_k \le 1/\pi_k \le M$, so $I = \E_{m^n}[\sum_k \pi_k \phi(x_k)]$ with $\phi(x) := x\log x - x + 1$. On $[0,M]$, $\phi(x) \le C(M)(\sqrt{x}-1)^2$ with $C(M) := (M\log M - M + 1)/(\sqrt{M}-1)^2$, and $\sum_k \pi_k(\sqrt{x_k}-1)^2 = 2(1-A)$ with $A := \sum_k \pi_k\sqrt{x_k} \in [M^{-1/2}, 1]$ ($\sqrt{x} \ge x/\sqrt{M}$ on $[0,M]$). Hence $1 - A = (1-A^2)/(1+A) \le (1-A^2)/(1+M^{-1/2})$, and $\E_{m^n}[A^2] = \sum_{k,l}\pi_k\pi_l\BC_{kl}(n) = 1 - s(n)$ gives $I \le 2C(M)s(n)/(1+M^{-1/2}) = B(M)s(n)$. The bound $I \le \log(1+2Ms(n))$ follows from a $\chi^2$ estimate of the posterior relative to $\pi$ (supplementary version, Appendix~B), and $I \le H(\pi)$ is standard.
+(b) Let $n^* \in \arg\max_n I(n)$. By (a), $I(\nL) \ge L_\pi(\nL) \ge L_\pi(n^*) \ge s(n^*)$, and $I^* \le \min\{2M, B(M)\}\, s(n^*)$ because $\log(1+x) \le x$. As $\pi_{\min} \to 0$, $B(M) \sim 2\log M$.
+(c) $\BC_{kl}(n) = \prod_T \BC_T(k,l)^{n_T} \ge (\BC_{kl}^{\min})^N$, so $s(n) \le s_{\max}$ for every $n$; $U_\pi$ is nondecreasing in $s$, and (a) gives $I(n) \le U_{\max}$ for all $n$. With $L_\pi(n) \le I(n)$ and $U_{\max} \le H(\pi)$ the ratio bounds follow. % src: docs/P16_GATE.md@§296
+\end{proof}
+
+\begin{remark}[Scope of \cref{prop:nonuniform}]\label{rem:nonuniform}
+(a) Parts (a)--(b) use neither Gaussianity nor conditional independence; (c) uses conditional independence only to bound $s(n)$ by $s_{\max}$ uniformly in $n$. (b) By \cref{thm:impossibility}, some decay of a floor as $\pi_{\min} \to 0$ is necessary; sharpness of $c(K,\pi_{\min})$ for fixed $K$ is not claimed.
+\end{remark}
+
+For small-dimension Gaussian models the certificate of \cref{prop:nonuniform}(c) can be sharpened by bounding $I(n)$ directly at every feasible allocation.
+
+\begin{theorem}[Computable certificate for Gaussian models]\label{thm:cert}
+Under \cref{assump:gaussian}, fix an allocation $n$ and constants $0 < a \le \min_k \lambda_{\min}(S_k(n))$, $b \ge \max_k \lambda_{\max}(S_k(n))$. Let $F(n) := -\sum_k \pi_k \lse_{l}(\log \pi_l - \KL_{kl}(n)) \ge I(n)$ \cite{kolchinsky2017estimating}.
+(a) $I(n) \le U(n) := \min\{H(\pi), F(n), \min_{j} \sum_{k} \pi_k \KL_{kj}(n)\}$.
+(b) For all $k \ne l$, $I(n) \ge \underline{I}_{kl}(n) := \frac{2\pi_k\pi_l}{\pi_k+\pi_l}(1-\BC_{kl}(n))^2$.
+(c) For every $R > 0$, $\int_{\R^D \setminus [-R,R]^D} g(y)\,dy \le \varepsilon_{\mathrm{tail}}(R) := 2DH(\pi)\exp(-R^2/(2b))$. On a cube $J \subset [-R,R]^D$ with centre $z$, side $h > 0$ and half-diagonal $\delta_J := \sqrt{D}\,h/2$, the bound $|y^\top S_k(n)^{-1}y - z^\top S_k(n)^{-1}z| \le e_k := 2\delta_J\|S_k(n)^{-1}z\|_2 + \delta_J^2/a$ for $y \in J$ gives $f_k(y) \in [l_k, u_k]$ and $m(y) \in [m_l, m_u]$, hence an enclosure of $\int_J g$; summing over a partition of $[-R,R]^D$ and adding $[0, \varepsilon_{\mathrm{tail}}(R)]$ gives $I_{\mathrm{lo}}(n) \le I(n) \le I_{\mathrm{hi}}(n)$.
+(d) Assume $I^* > 0$. Over all $\binom{N+|\mathcal{T}|-1}{|\mathcal{T}|-1}$ feasible allocations put $\tilde{I}_{\mathrm{lo}}(n) := \max\{L_\pi(n), \max_{k\ne l} \underline{I}_{kl}(n), I_{\mathrm{lo}}(n)\}$ and $\tilde{I}_{\mathrm{hi}}(n) := \min\{U(n), I_{\mathrm{hi}}(n)\}$, omitting $I_{\mathrm{lo}}$, $I_{\mathrm{hi}}$ where not computed, and let $U^*$ be the concave global upper bound on $I^*$ of the supplementary version. Then
+\[
+\rhocert := \frac{\tilde{I}_{\mathrm{lo}}(\nL)}{\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\}} \le \frac{I(\nL)}{I^*}.
+\]
+If $\eta \ge 0$ satisfies $I_{\mathrm{hi}}(\nL) \le (1+\eta)I_{\mathrm{lo}}(\nL)$ and $\min\{U^*, \max_n \tilde{I}_{\mathrm{hi}}(n)\} \le (1+\eta)I^*$, then $\rhocert \ge (I(\nL)/I^*)/(1+\eta)^2$.
+\end{theorem}
+
+\begin{proof}
+(a) For every positive density $\varrho$ on $\R^D$, $\sum_k \pi_k \KL(P_k^n\,\|\,\varrho) - I(n) = \KL(m\,\|\,\varrho) \ge 0$; take $\varrho = f_j$ and minimize over $j$.
+(b) Fix $k \ne l$, $\omega := \pi_k + \pi_l$ and $m_{kl} := (\pi_k f_k + \pi_l f_l)/\omega$. Restricting the posterior to $\{k,l\}$ gives $I(n) \ge \pi_k\KL(P_k^n\,\|\,m_{kl}) + \pi_l\KL(P_l^n\,\|\,m_{kl})$. By Pinsker's inequality this is at least $2(\pi_k x^2 + \pi_l y^2)$ with $x := \TV(P_k^n, m_{kl})$, $y := \TV(P_l^n, m_{kl})$; by the triangle inequality $x + y \ge t := \TV(P_k^n, P_l^n)$, and $\min\{\pi_k x^2 + \pi_l y^2 : x+y \ge t\} = \pi_k\pi_l t^2/\omega$. Finally $t = 1 - \int\min(f_k,f_l) \ge 1 - \BC_{kl}(n)$ since $\min(u,v) \le \sqrt{uv}$.
+(c) With posterior weights $q_k := \pi_k f_k/m \in [0,1]$, $0 \le g = \sum_k \pi_k f_k \log(q_k/\pi_k) \le \sum_k \pi_k f_k \log(1/\pi_k)$. Under $P_k^n$ each coordinate is $\mathcal{N}(0, \sigma^2)$ with $\sigma^2 \le b$, so the Gaussian tail bound and a union bound over $D$ coordinates give $P_k^n(\R^D \setminus [-R,R]^D) \le 2De^{-R^2/(2b)}$; summing $\pi_k\log(1/\pi_k)$ times this bound gives $\varepsilon_{\mathrm{tail}}(R)$. For $y = z + u$ with $\|u\|_2 \le \delta_J$, $|2u^\top S_k^{-1}z + u^\top S_k^{-1}u| \le e_k$; interval arithmetic on $f_k$, $m$ and $\log(f_k/m)$ gives the cell enclosure (explicit form in the supplementary version, Section~4).
+(d) By (a) and (c), $\tilde{I}_{\mathrm{hi}}(n) \ge I(n)$ for every $n$, so the denominator is at least $I^* > 0$, and $\tilde{I}_{\mathrm{lo}}(\nL) \le I(\nL)$ by (b), (c) and \cref{prop:nonuniform}(a). Under the additional conditions, $\tilde{I}_{\mathrm{lo}}(\nL) \ge I_{\mathrm{hi}}(\nL)/(1+\eta) \ge I(\nL)/(1+\eta)$ and the denominator is at most $(1+\eta)I^*$.
+\end{proof}
+
+\begin{remark}[Exact versus floating-point evaluation]\label{rem:cert-exact}
+\Cref{thm:cert} holds in exact real arithmetic. A floating-point evaluation of $[I_{\mathrm{lo}}(n), I_{\mathrm{hi}}(n)]$ is an empirical measurement unless outward-rounded interval arithmetic is used; machine-certified numerical integration is not claimed. Second-order, relative, crossing-safe and Gamma-reduced enclosures that sharpen (c) are in the supplementary version (Section~4 and Appendix~A). % src: docs/P16_GATE.md@§305,§326,§328--§331
+\end{remark}
+
+\section{Numerical evidence}\label{sec:emp}
+
+Two frozen linear-Gaussian benchmarks illustrate the bounds; full specifications and tables are in the supplementary version (Section~5 and Appendix~A).
+
+\emph{$K=2$.} A sweep of 61 families across 7 priors $p \in [10^{-5}, 0.5]$ (305 cells per prior; float64 Gauss--Legendre quadrature of the Fourier integral) has worst cell $r = 0.261980$ at $p = 10^{-5}$, with a-posteriori certificate $0.051182$ (\cref{prop:nonuniform}(c)) and floor $0.047410$ (\cref{prop:nonuniform}(b)). % src: reports/s-rq2-nonuniform/summary.md@Worst cell
+
+\emph{$K=3$.} The benchmark has 600 frozen cells: 40 families, 5 priors $\pi=(1-2p, p, p)$ with $p \in [10^{-4}, 1/3]$, $N \in \{1,2,4\}$, $D \in \{1,2,4,8\}$, and all feasible integer allocations enumerated. The primary empirical certificate $\rhobase$ combines \cref{thm:cert} with the second-order and relative enclosures and, for $D \ge 4$, Gamma-reduced boxes; it excludes the crossing-safe quadrature rule. Against the Monte Carlo reference $\rhat$ of $r$ ($N_{\mathrm{MC}} = 20{,}000$ draws per hypothesis, standard error $\ser$), the tightness ratio $\rhobase/\rhat$ has minimum $0.546528$ and median $0.995784$. This measures the bound against $\rhat$, not against the true ratio $r$. The consistency check $\rhobase \le \rhat + 3\ser$ holds in $600/600$ cells, and all 10 worst cells have $D \in \{4,8\}$. All enclosure values are float64 measurements with $1\pm 10^{-12}$ widening, not machine-certified integration or outward-rounded interval proofs. % src: papers/L11/figures/make_data.py@non-330 combined; reports/s-rq2-small-n-cert6/summary.md@Overall and by D
+
+Adding the crossing-safe quadrature rule improves the bound on $101/600$ cells ($87$ at $D=1$, $14$ at $D=2$), with maximum gain $0.002011$; the 6-decimal minimum ($0.546528$) and median ($0.995784$) are unchanged. That rule evaluates moments by $8\times 8$ Gauss--Legendre quadrature, so those $101$ improvements are also conditional on quadrature moments that the $1\pm 10^{-12}$ widening does not bound. % src: papers/L11/figures/make_data.py@non-330 combined; reports/s-rq2-small-n-cert6/summary.md@Source-count table
+
+\section{Related work and limitations}\label{sec:rel-lim}
+
+Asymptotically optimal active hypothesis testing with max-min Kullback--Leibler rates goes back to Chernoff \cite{chernoff1959sequential}, with multihypothesis extensions in \cite{naghshvar2013active,nitinawarat2013controlled,kartik2019active}; Kailath \cite{kailath1967divergence} compared Kullback--Leibler and Bhattacharyya criteria. Kolchinsky and Tracey \cite{kolchinsky2017estimating} established $L_\pi \le I \le F$, and Sason and Verd\'{u} \cite{sason2016fdivergence} developed functional-domination $f$-divergence inequalities; the looseness of variational mutual-information bounds and design surrogates is studied in \cite{poole2019variational,foster2019variational,kleinegesse2020bayesian,rainforth2024modern}. Entropy and $f$-divergence inequalities of this type are known; the results here concern the decision ratio $r$ of the surrogate maximizer: its collapse under skewed priors (\cref{thm:impossibility}, \cref{prop:fixed}) and finite-$N$ floors and certificates (\cref{prop:nonuniform}, \cref{thm:cert}).
+
+The collapse uses a varying $K=2$ zero-mean Gaussian sequence. The enclosures assume zero-mean Gaussian laws in small dimension ($D \in \{1,2,4,8\}$, $N \le 4$), and $8/10$ of the worst cells fall back to $L_\pi$ at $D \ge 4$. The check $\rhobase \le \rhat + 3\ser$ is a Monte Carlo consistency check, not a proof. All results concern $L_\pi$, not variational surrogates.
+
+\paragraph{Data and code availability.}
+All scripts, frozen inputs, gate verifications (\texttt{docs/P16\_GATE.md}), and merged reports (\texttt{reports/s-rq2-*}) are publicly available at \url{https://github.com/JohnnyZPiggy/TorchOED} (evidence cutoff \texttt{f50c806d}; M6 revision \texttt{299461cb}). Gate sections of \texttt{docs/P16\_GATE.md}: uniform-prior floor \S292(a); notation \S290(b), \S292(b); \cref{lem:kl-id}, \cref{thm:impossibility}, \cref{prop:fixed} \S298 (fixed family \S290(a), limit \S298(c), quadrature \S298(d)); \cref{prop:nonuniform} \S296; \cref{thm:cert} \S326 with \S305 ($U^*$) and \S328--\S331 (sharper enclosures).
+
+\paragraph{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.}
+During the preparation of this work, research code, mathematics drafts, numerical analysis, and manuscript text were produced with AI agents (Claude Architect, GPT Mathematician, Antigravity/Codex Engineer; model versions \texttt{[HUMAN: confirm]}) under the SAE workflow recorded in the public repository. \texttt{[HUMAN: confirm human review, editing, and assumption of full responsibility for the content of the published article prior to submission.]}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}

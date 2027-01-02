@@ -57,19 +57,19 @@
   - Committed preprint build (`[preprint,12pt]`): **15 pages**.
   - Measured published-length estimate (`[final,5p,times,twocolumn]` test build outside repo): **6 pages** (≤ 8-page ORL limit).
 - **File digests (exact paired build from committed `main.tex`):**
-  - `report/L06/revised/main.tex`: `4fbed7387837491d5b3a3b91fcebb295fa52646fb20406a9e098043fb1b356cd` (38,095 bytes)
-  - `report/L06/revised/main.pdf`: `f74b735606cf6fdbc3c586643f1402e24365a884f2f46fb95bc2640d2a0bdf34` (493,141 bytes, 15 pages)
+  - `report/L06/revised/main.tex`: `236630182a469b04403192fd6168e0493522cbddddf8ece6f7bf3a57a2cd076c` (38,242 bytes)
+  - `report/L06/revised/main.pdf`: `3e3c49dbb8218ebf11177316cacec3b9fe1e389c2f111e8aaaed24c2b75d6a6d` (493,658 bytes, 15 pages)
 
 ---
 
 ## 4. Change List by Section (relative to `report/L06/submission-orl/main.tex`)
 
 - **Abstract:** Removed internal gate tags (`§289`, `§215`, `§285`, `§313`, `PROVED`, `CONDITIONAL`) while preserving every mathematical claim, exact-vs-float64 qualification, and scope caveat (207 words).
-- **§1 Introduction (`sec:intro`):** Replaced `papers/L06/` → `report/L06/`; removed internal gate tags; added one sentence stating the exact overlap with Sections 4.3 and 7.1 of the companion L18 framework manuscript (`paper/main.tex`: continuum parameter-box bracket `lower <= \varrho^*_\Theta <= upper` of `box_maximin_design` on six D-optimal Michaelis--Menten and exponential-decay intervals, whereas L06 proves the standardized A-optimal tangent-dual bound $L_{A2}$, $O(R)$ counterexample, local $-O(R^2)$ cancellation, and optional $C^3$ refinement $L_{A3}$).
+- **§1 Introduction (`sec:intro`):** Replaced `papers/L06/` → `report/L06/`; removed internal gate tags; added one sentence stating the exact overlap with Sections 4.5 and 7.1 of the companion L18 framework manuscript (`paper/main.tex`: continuum parameter-box bracket `lower <= \varrho^*_\Theta <= upper` of `box_maximin_design` on six D-optimal Michaelis--Menten and exponential-decay intervals, whereas L06 proves the standardized A-optimal tangent-dual bound $L_{A2}$, $O(R)$ counterexample, local $-O(R^2)$ cancellation, and optional $C^3$ refinement $L_{A3}$).
 - **§2 Setting (`sec:setting`):** Promoted the inline box/feature/A-loss setup into titled Assumption 1 (`assump:box`, items `(a)`–`(c)`) with every symbol defined before use and a standalone non-assumptions sentence; replaced `"for any"` with `"for every"` in Lemma 1 (`lem:duality`) and its proof.
 - **§3 Fixed-Dual Baselines (`sec:baseline`):** Stated Propositions 1–2 (`prop:num`, `prop:fixedz`) under Assumption 1 with `:=` definitions, `"for every"`, and multi-line aligned displays (eliminating overfull boxes); kept Example 1 (`ex:diag`) verbatim in mathematical content.
 - **§4 Tangent-Dual Box Bound (`sec:main`):** Stated Definition 1 (`def:tangent`) and Theorems 1–2 (`thm:bound`, `thm:order`) under Assumption 1 with `:=` definitions, multi-line aligned display for $L_{A2}$, and labelled proof Steps 1–5 (replacing internal `papers/L06/AUDIT.md §5` pointer); replaced `"for any"` with `"for every"` in Remark 1 (`rem:proxy`).
-- **§5 Optional Cubic-Remainder Refinement (`sec:cubic`):** Retitled section to remove internal `\S313` tag; stated Theorem 3 (`thm:cubic`) under Assumption 1 with `:=` definitions.
+- **§5 Optional Cubic-Remainder Refinement (`sec:cubic`):** Retitled section to remove internal `\S313` tag; stated Theorem 3 (`thm:cubic`) under Assumption 1 and the setting of Theorem 1 (`thm:bound`: $Z_0 \succ 0$ SPD, $Z_1,\dots,Z_d$ symmetric, Hessian bounds $H_i \ge \sup_B \|\nabla^2 f_i\|$) with `:=` definitions.
 - **§6 Numerical Illustration (`sec:num`):** Replaced `papers/L06/` → `report/L06/`; preserved every exact rational diagonal value, every float64 Michaelis--Menten observation, Table 1 (wrapped in `\resizebox` to eliminate overfull), §285 report numbers (5/5 vs 4/5 boxes, slope 1.055), and PR-only caveat for #2079/#2201.
 - **§7–§8 Limitations, Related Work, and End Matter:** Replaced `papers/L01/`, `papers/L06/`, `papers/L07/` → `report/L01/`, `report/L06/`, `report/L07/`; removed trailing periods from `\paragraph` headings; added Elsevier placeholder paragraphs (`CRediT authorship contribution statement`, `Declaration of competing interest`, `Funding`), expanded `Data and code availability` with exact PR descriptions, and standardized the Generative-AI declaration section before references.
 
